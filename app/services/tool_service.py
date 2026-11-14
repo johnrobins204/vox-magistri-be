@@ -53,18 +53,37 @@ class UnknownToolError(LookupError):
     """Raised by ToolService.invoke when no tool is registered under the given name."""
 
 
+from app.services.tool_intent_resolver import ToolIntentResolver
+
+
 class ToolService:
+
     def __init__(
-        self, default_context: dict[str, Any] | None = None, discover_on_init: bool = True
+        self,
+        default_context: dict[str, Any] | None = None,
+        discover_on_init: bool = True,
     ):
-        """
-        default_context: dict of objects to include in every tool invocation (ai_client, prompt_builder, repos, session, etc.)
-        discover_on_init: if True, run discovery immediately
-        """
-        self.default_context: dict[str, Any] = default_context.copy() if default_context else {}
-        self._registry: dict[str, Callable[[str, dict[str, Any]], Any]] = {}
-        self._modules: dict[str, types.ModuleType] = {}
+        self.default_context = (
+            default_context.copy()
+            if default_context
+            else {}
+        )
+
+        self._registry: dict[
+            str,
+            Callable[[str, dict[str, Any]], Any],
+        ] = {}
+
+        self._modules: dict[
+            str,
+            types.ModuleType,
+        ] = {}
+
         self._lock = threading.RLock()
+
+        # NEW
+        self._intent_resolver = ToolIntentResolver()
+
         if discover_on_init:
             self.reload_tools()
 
@@ -135,6 +154,7 @@ class ToolService:
         """
         with self._lock:
             tool = self._registry.get(name)
+            module = self._modules.get(name)
             defaults = dict(self.default_context)
         if tool is None:
             raise UnknownToolError(f"Unknown tool: {name}")
@@ -155,7 +175,26 @@ class ToolService:
             )
         if "logger" not in ctx:
             ctx["logger"] = _SimpleLogger()
-
+        schema = getattr(
+            module,
+            "TOOL_SCHEMA",
+            None,
+        )
+        if (
+            name == "encounter"
+            and "inference" in ctx
+            and "=" not in args
+            and schema is not None
+        ):
+            ctx["intent"] = (
+                self._intent_resolver.resolve(
+                    tool_name=name,
+                    user_text=args,
+                    schema=schema,
+                    context=ctx,
+                )
+            )
+       
         result = tool(args, ctx)
         return _normalize_result(name, result)
 
