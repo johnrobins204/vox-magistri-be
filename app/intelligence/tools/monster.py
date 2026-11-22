@@ -20,20 +20,23 @@ logger = get_logger(__name__)
 NAME = "monster"
 DESCRIPTION = "Look up a monster's stat block."
 
-_USAGE = "Usage: /monster <monster name> [2014|2024]"
-HELP = (
-    "Usage: /monster <monster name> [2014|2024], e.g. /monster goblin or /monster goblin 2014. "
+USAGE = "/monster <name> [2014|2024]: the player asks about a creature's stats."
+GUIDE_HINT = (
+    "e.g. /monster goblin or /monster goblin 2014. "
     "A monster in the SRD catalog is shown as its stat block; a 2014 or 2024 token picks the "
     "edition. A monster not in the catalog gets a general-knowledge answer, marked as not "
     "checked against the SRD monster text."
 )
-TRAINING_DISCLAIMER = "Not checked against the SRD monster text."
+HELP = (
+    f"Usage: {USAGE} — look up an SRD monster stat block (optional 2014 or 2024 edition), "
+    "or fall back to general D&D knowledge if not in the catalog."
+)
 
 
 def run(args: str, context: dict) -> dict[str, Any]:
     text = (args or "").strip()
     if not text:
-        raise ToolError(_USAGE)
+        raise ToolError(f"Usage: {USAGE}")
     if text.lower() == "help":
         return {"text": HELP, "meta": {"tool": NAME, "help": True}}
 
@@ -56,6 +59,6 @@ def run(args: str, context: dict) -> dict[str, Any]:
         extra={"source": "training", "creature_count": 0, "rendered_chars": 0},
     )
     return {
-        "text": reply.rstrip() + "\n\n" + TRAINING_DISCLAIMER,
+        "text": reply.rstrip(),
         "meta": {"tool": NAME, "source": "training", "creature_ids": []},
     }

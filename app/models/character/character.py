@@ -9,6 +9,10 @@ from pydantic import Field, field_validator, model_validator
 from app.models.base import DomainInvariantError, MutableDomainModel
 from app.models.inventory.treasure import Treasure
 
+from app.models.inventory.containers import InventoryLedger
+from app.models.inventory.mounts_veh import MountOrVehicle
+from app.models.inventory.stronghold_assets import StrongholdAsset
+
 AbilityName = Literal["STR", "DEX", "CON", "INT", "WIS", "CHA"]
 ABILITY_ORDER: tuple[AbilityName, ...] = ("STR", "DEX", "CON", "INT", "WIS", "CHA")
 
@@ -196,6 +200,9 @@ class Character(MutableDomainModel):
     conditions: list[str] = Field(default_factory=list, max_length=8)
     treasure: Treasure = Field(default_factory=Treasure)
     notes: str = Field(default="", max_length=4000)
+    inventory: InventoryLedger = Field(default_factory=InventoryLedger)
+    mounts_and_vehicles: list[MountOrVehicle] = Field(default_factory=list)
+    strongholds: list[StrongholdAsset] = Field(default_factory=list)
 
     @field_validator("conditions", mode="before")
     @classmethod

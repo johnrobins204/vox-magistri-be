@@ -1,8 +1,14 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime
+from uuid import uuid4
 
 from pydantic import BaseModel, ConfigDict, Field
+
+
+def new_domain_id(prefix: str) -> str:
+    """Generate a short prefixed domain identifier (e.g. 'item_a1b2c3d4e5f6')."""
+    return f"{prefix}_{uuid4().hex[:12]}"
 
 
 class DomainInvariantError(ValueError):

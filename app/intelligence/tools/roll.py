@@ -44,15 +44,16 @@ MIN_SIDES = 2
 MAX_SIDES = 1000
 MAX_CONSTANT = 1000
 
-_USAGE = "Invalid dice expression. Usage: /roll [NdM[kh|klK]][+/-...] (e.g. 2d6+3, adv)"
+USAGE = "Invalid dice expression. Usage: /roll [NdM[kh|klK]][+/-...] (e.g. 2d6+3, adv)"
 
-HELP = (
-    "Usage: /roll [NdM[kh|klK]][+/-...], e.g. 2d6+3 or 4d6kh3. "
+GUIDE_HINT = (
     "adv rolls 2d20 and keeps the higher, dis keeps the lower. "
     "Ability words str, dex, con, int, wis, cha add that ability's modifier from "
     "your session character, e.g. /roll 1d20+dex (a bare ability word rolls 1d20 plus it). "
     "Ability terms need a character on this session."
 )
+
+HELP = f"Usage: {USAGE} — evaluate dice expressions (e.g. 1d20+5, 2d6)."
 
 _ABILITY_WORDS = tuple(name.lower() for name in ABILITIES)
 
@@ -133,7 +134,7 @@ def _parse(text: str) -> list[dict[str, Any]]:
     for raw in raws:
         match = _TERM_RE.fullmatch(raw)
         if match is None:
-            raise ToolError(_USAGE)
+            raise ToolError(f"Usage: {USAGE}")
         matches.append(match)
 
     if len(matches) > MAX_TERMS:

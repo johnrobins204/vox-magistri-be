@@ -28,7 +28,7 @@ Follows:
 
 from __future__ import annotations
 
-from app.intelligence.tools.encounter_schema import TOOL_SCHEMA
+from app.intelligence.encounter_schema import TOOL_SCHEMA
 
 from types import SimpleNamespace
 
@@ -38,7 +38,7 @@ from typing import Any
 
 from app.intelligence.tools import ToolError
 
-from app.intelligence.tools.encounter_mapper import (
+from app.intelligence.encounter_mapper import (
     build_search,
     EncounterSearch,
 )
@@ -47,13 +47,14 @@ NAME = "encounter"
 
 DESCRIPTION = "Generate a random monster appropriate for a level and region."
 
-_USAGE = (
+USAGE = (
     "Usage: /encounter level=<1-20> "
     "[region=<region>] "
     "[edition=2014|2024] "
     "[cr_min=<n>] "
     "[cr_max=<n>]"
 )
+GUIDE_HINT = 'E.g. "Build a medium forest ambush for four level 3 players" -> /encounter medium forest ambush for 4 level 3'
 
 # ------------------------------------------------------------------
 # Regions
@@ -115,8 +116,6 @@ LEVEL_CR_TABLE = {
 # ------------------------------------------------------------------
 
 def run(args: str, context: dict) -> dict[str, Any]:
-
-    print(f"ENCOUNTER RAW ARGS: {args!r}")
 
     creatures = context.get("reference", {}).get("creatures", [])
 

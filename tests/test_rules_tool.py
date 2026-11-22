@@ -110,7 +110,6 @@ def test_grounded_answer():
     )
     assert fake.prompts[0] == expected
     assert OPP_DESC in fake.prompts[0]
-    assert rules_tool.TRAINING_DISCLAIMER not in result["text"]
 
 
 # T-31
@@ -118,8 +117,6 @@ def test_nothing_relevant_means_training():
     fake = FakeInference()
     question = "what is the airspeed of a swallow"
     result = rules_tool.run(question, _ctx(fake))
-    assert rules_tool.TRAINING_DISCLAIMER == "Not checked against the SRD rules text."
-    assert result["text"] == "MODEL REPLY\n\n" + rules_tool.TRAINING_DISCLAIMER
     assert result["meta"] == {"tool": "rules", "source": "training", "rule_ids": []}
     assert fake.prompts == [build_rules_prompt(question, [])]
 
@@ -141,7 +138,6 @@ def test_catalog_missing_or_empty_means_training(context_extra):
     ctx = {"inference": fake, **context_extra}
     result = rules_tool.run(question, ctx)
     assert result["meta"] == {"tool": "rules", "source": "training", "rule_ids": []}
-    assert result["text"] == "MODEL REPLY\n\n" + rules_tool.TRAINING_DISCLAIMER
     assert fake.prompts == [build_rules_prompt(question, [])]
 
 

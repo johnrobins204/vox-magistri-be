@@ -1,9 +1,9 @@
-import logging
+from app.services.logger import get_logger
 import math
 
 import httpx
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 OLLAMA_EMBED_URL = "http://localhost:11434/api/embeddings"
 DEFAULT_EMBED_MODEL = "nomic-embed-text"  # Fast, local embedding model

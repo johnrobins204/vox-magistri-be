@@ -168,6 +168,52 @@ def build_narrator_prompt(
     ]
     return "\n\n".join(parts)
 
+# --- player side-chat (SPEC-0023 WP-2) -------------------------------------
+SIDECHAT_ROLE_PROMPT = (
+    "You are a veteran Dungeon Master acting as an out-of-fiction advisor to the player. "
+    "Talk the situation through the way one DM would with another: concrete, practical advice "
+    "in plain language. "
+    "Do not narrate, role-play or describe scenes; if the player wants the story to move on, "
+    "point them to /narrate. "
+    "When a tool below could help, end your reply with a line starting 'Try:' that gives the "
+    "exact command(s) to type, filled in for this situation, e.g. /rules <topic> or "
+    "/monster <name>."
+)
+
+
+@dataclass(frozen=True)
+class ToolGuideEntry:
+    name: str
+    usage: str
+    hint: str
+
+
+def build_tool_guide(tools: Sequence[ToolGuideEntry] = ()) -> str:
+    """Render the side-chat tool directory from discovered tool metadata. Pure."""
+    lines = ["TOOLS (suggest every one that fits; the player types the command):"]
+    for entry in sorted(tools, key=lambda item: item.name):
+        lines.append(f"- {entry.usage}: {entry.hint}" if entry.hint else f"- {entry.usage}")
+    return "\n".join(lines)
+
+
+def build_sidechat_system_prompt(
+    voice_configs: dict[str, str],
+    *,
+    tool_guide: str | None = None,
+) -> str:
+    """
+    Player side-chat system message: the side-chat role sentence, then the dm_analysis config
+    text (only when it is a non-empty str), then the tool guide. Joined with a blank line.
+    No voice line. Pure: no I/O, never raises.
+    """
+    parts = [SIDECHAT_ROLE_PROMPT]
+    analysis = voice_configs.get("dm_analysis") if isinstance(voice_configs, Mapping) else None
+    if isinstance(analysis, str) and analysis:
+        parts.append(analysis)
+    if tool_guide:
+        parts.append(tool_guide)
+    return "\n\n".join(parts)
+
 
 def build_system_prompt(prompts: PromptSettings, voice_configs: dict[str, str]) -> str:
     """
@@ -184,53 +230,8 @@ def build_system_prompt(prompts: PromptSettings, voice_configs: dict[str, str]) 
         f"SENSE:{voice.sensory_focus}|CONSEQ:{voice.consequence_level}"
     )
     return "\n\n".join(parts)
-
-
-# --- player side-chat (SPEC-0023 WP-2) -------------------------------------
-SIDECHAT_ROLE_PROMPT = (
-    "You are a veteran Dungeon Master acting as an out-of-fiction advisor to the player. "
-    "Talk the situation through the way one DM would with another: concrete, practical advice "
-    "in plain language. "
-    "Do not narrate, role-play or describe scenes; if the player wants the story to move on, "
-    "point them to /narrate. "
-    "When a tool below could help, end your reply with a line starting 'Try:' that gives the "
-    "exact command(s) to type, filled in for this situation, e.g. /rules <topic> or "
-    "/monster <name>."
-)
-
-TOOL_GUIDE = "\n".join(
-    [
-        "TOOLS (suggest every one that fits; the player types the command):",
-        "- /narrate <what happens>: the player wants the story to move on. "
-        'E.g. "I want to see what the goblins do next" -> /narrate the goblins ambush the wagon.',
-        "- /rules <rules question naming the rule, e.g. grapple>: the player asks how a rule works. "
-        'E.g. "How does grappling work?" -> /rules grapple',
-        "- /monster <name> [2014|2024]: the player asks about a creature's stats. "
-        'E.g. "What can an owlbear do?" -> /monster owlbear 2024',
-        "- /attack <weapon> [vs <AC>]: the player is making an attack. "
-        'E.g. "I swing my longsword at AC 15" -> /attack longsword vs 15',
-        "- /roll [NdM+K]: the player needs dice rolled without an attack. "
-        'E.g. "Roll 2d6 plus 3" -> /roll 2d6+3',
-    ]
-)
-
-
-def build_sidechat_system_prompt(voice_configs: dict[str, str]) -> str:
-    """
-    Player side-chat system message: the side-chat role sentence, then the dm_analysis config
-    text (only when it is a non-empty str), then the tool guide. Joined with a blank line.
-    No voice line. Pure: no I/O, never raises.
-    """
-    parts = [SIDECHAT_ROLE_PROMPT]
-    analysis = voice_configs.get("dm_analysis") if isinstance(voice_configs, Mapping) else None
-    if isinstance(analysis, str) and analysis:
-        parts.append(analysis)
-    parts.append(TOOL_GUIDE)
-    return "\n\n".join(parts)
-
-
+    
 _ABILITY_ORDER = ("STR", "DEX", "CON", "INT", "WIS", "CHA")
-
 
 def _flat(value: Any) -> str:
     return str(value or "").replace("\r\n", " ").replace("\r", " ").replace("\n", " ")

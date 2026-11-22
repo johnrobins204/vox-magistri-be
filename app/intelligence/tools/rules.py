@@ -17,7 +17,7 @@ from app.config import get_settings
 from app.intelligence.embeddings import cosine_similarity
 from app.intelligence.prompt_builders import build_rules_prompt
 from app.intelligence.tools import ToolError
-from app.intelligence.tools.query_expansion import expand_query_for_5e
+from app.intelligence.query_expansion import expand_query_for_5e
 from app.reference.rules import Rule
 from app.services.logger import get_logger
 
@@ -26,8 +26,9 @@ logger = get_logger(__name__)
 NAME = "rules"
 DESCRIPTION = "Look up a rule from the rules reference."
 
-_USAGE = "Usage: /rules <your rules question>"
-TRAINING_DISCLAIMER = "Not checked against the SRD rules text."
+USAGE = "/rules <rules question naming the rule, e.g. grapple>"
+GUIDE_HINT = 'the player asks how a rule works. E.g. "How does grappling work?" -> /rules grapple'
+
 
 MAX_RULES = 3
 NAME_WEIGHT = 3
@@ -99,9 +100,16 @@ def select_rules(question: str, rules: Sequence[Rule], budget_chars: int, query_
     vec_min = min(r["vector"] for r in raw_results) if raw_results else 0
     vec_range = vec_max - vec_min
 
+    has_vectors = vec_max > 0
     scored = []
+    
     for r in raw_results:
-        # Normalize to 0.0 - 1.0
+        if not has_vectors:
+            if r["lexical"] >= MIN_SCORE:
+                scored.append((r["lexical"], r["rule"]))
+            continue
+
+        # Hybrid mode (both lexical and vector signals present)
         norm_lex = (
             (r["lexical"] - lex_min) / lex_range
             if lex_range > 0
@@ -112,12 +120,7 @@ def select_rules(question: str, rules: Sequence[Rule], budget_chars: int, query_
             if vec_range > 0
             else (1.0 if r["vector"] > 0 else 0.0)
         )
-
-        # Merge Weights: 40% Keyword, 60% Vector (Adjustable)
         hybrid_score = (norm_lex * 0.4) + (norm_vec * 0.6)
-
-        # Apply the equivalent of your MIN_SCORE threshold against the hybrid scale
-        # (Assuming 0.3 out of 1.0 is a decent baseline relevance)
         if hybrid_score >= 0.3 or r["lexical"] >= MIN_SCORE:
             scored.append((hybrid_score, r["rule"]))
 
@@ -156,7 +159,7 @@ def select_rules(question: str, rules: Sequence[Rule], budget_chars: int, query_
 def run(args: str, context: dict) -> dict[str, Any]:
     question = (args or "").strip()
     if not question:
-        raise ToolError(_USAGE)
+        raise ToolError(f"Usage: {USAGE}")
 
     reference = context.get("reference")
     catalog = reference.get("rules") if isinstance(reference, dict) else None
@@ -164,42 +167,27 @@ def run(args: str, context: dict) -> dict[str, Any]:
 
     budget = get_settings().prompts.rules_budget_chars
 
-    # ---------------------------------------------------------
-    # NEW QUERY EXPANSION LOGIC
-    # ---------------------------------------------------------
-    try:
-        inference_service = context.get("inference")
-        ollama_client = getattr(inference_service, "client", None)
-        
-        if inference_service and ollama_client:
-            # Call expand_query_for_5e using the project's client
-            expanded_terms = asyncio.run(expand_query_for_5e(question, client=ollama_client))
-        else:
-            expanded_terms = []
-            
-        if expanded_terms:
-            logger.info(f"Expanded /rules query with terms: {expanded_terms}")
-            combined_question = question + " " + " ".join(expanded_terms)
-        else:
-            combined_question = question
-    except Exception as e:
-        logger.error(f"Query expansion failed, using original query: {e}")
-        combined_question = question
-    # ---------------------------------------------------------
+    chosen = select_rules(question, catalog, budget) if catalog else []
 
-    # Pass the combined question string into the pure select_rules function
-    chosen = select_rules(combined_question, catalog, budget)
+    if catalog and not chosen:
+        try:
+            inference_service = context.get("inference")
+            ollama_client = getattr(inference_service, "client", None)
+            if inference_service and ollama_client:
+                expanded_terms = asyncio.run(expand_query_for_5e(question, client=ollama_client))
+                if expanded_terms:
+                    logger.info("rules.query_expanded", extra={"term_count": len(expanded_terms)})
+                    combined_question = question + " " + " ".join(expanded_terms)
+                    chosen = select_rules(combined_question, catalog, budget)
+        except Exception as e:
+            logger.warning("rules.query_expansion_failed", extra={"error": str(e)})
 
     excerpts = [{"name": r.name, "edition": r.edition, "text": r.description} for r in chosen]
     prompt = build_rules_prompt(question, excerpts)
     reply = context["inference"].generate(prompt)
 
-    if chosen:
-        source = "rules"
-        text = reply
-    else:
-        source = "training"
-        text = reply.rstrip() + "\n\n" + TRAINING_DISCLAIMER
+    source = "rules" if chosen else "training"
+    text = reply
 
     logger.info(
         "rules.consulted",

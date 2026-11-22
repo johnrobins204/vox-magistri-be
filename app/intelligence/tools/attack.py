@@ -24,8 +24,8 @@ DESCRIPTION = "Make an attack with a weapon."
 
 _DEFAULT_RNG = random.Random()
 
-HELP = (
-    "Usage: /attack <weapon> [vs <AC>], e.g. /attack longsword vs 15. "
+USAGE = "/attack <weapon> [vs <AC>]: the player is making an attack. "
+GUIDE_HINT = (
     "Rolls 1d20 plus the weapon's ability modifier from your session character: "
     "STR, or DEX for Finesse weapons (the better of STR and DEX) and Ammunition weapons. "
     "A natural 20 is a critical hit and doubles the weapon's damage dice (flat damage is not doubled). "
@@ -33,6 +33,8 @@ HELP = (
     "without it the DM decides. Damage is rolled only on a hit. "
     "A proficiency bonus and spell attacks are out of scope."
 )
+
+HELP = f"Usage: {USAGE} — roll an attack and/or damage expression."
 
 _CATALOG_MISSING = "The weapon catalog is empty or unavailable."
 _AC_RE = re.compile(r"[0-9]{1,3}")

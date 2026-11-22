@@ -68,14 +68,16 @@ class OllamaInferenceService:
             timeout_seconds=settings.ollama.timeout_seconds,
         )
         self.model_loaded: bool = True
+        
         # Slash dispatch (SPEC-0007 WP-7); None disables it and every message uses the chat path.
         self._tool_service = tool_service
+        tool_guide = tool_service.build_tool_guide() if tool_service is not None else None
 
         # Prompt pipeline (SPEC-0006, SPEC-0023 WP-3): voice configs are read once, here, and
         # feed both the DM system message and the player side-chat system message.
         voice_configs = load_voice_configs()
         self._system_prompt = build_system_prompt(settings.prompts, voice_configs)
-        self._sidechat_prompt = build_sidechat_system_prompt(voice_configs)
+        self._sidechat_prompt = build_sidechat_system_prompt(voice_configs, tool_guide=tool_guide)
         self._max_turns = settings.app.max_turns
         self._max_field_len = settings.app.max_field_len
         # Character species lookup (SPEC-0013 D2): built once here, never per job.

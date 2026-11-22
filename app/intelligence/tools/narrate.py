@@ -16,13 +16,16 @@ from app.intelligence.tools import ToolError
 NAME = "narrate"
 DESCRIPTION = "Describe what happens next in the story."
 
-_USAGE = "Usage: /narrate <what happens>"
-
+USAGE = "/narrate <what happens>"
+GUIDE_HINT = (
+    "the player wants the story to move on. "
+    "E.g. 'I want to see what the goblins do next' -> /narrate the goblins ambush the wagon."
+)
 
 def run(args: str, context: dict) -> dict[str, Any]:
     text = (args or "").strip()
     if not text:
-        raise ToolError(_USAGE)
+        raise ToolError(f"Usage: {USAGE}")
 
     p = get_settings().prompts
     params = NarratorVoiceParams(

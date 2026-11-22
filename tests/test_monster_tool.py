@@ -90,11 +90,9 @@ def test_ambiguity_and_typo_errors_propagate():
 
 # T-23
 def test_true_miss_is_one_flagged_training_call():
-    assert monster_tool.TRAINING_DISCLAIMER == "Not checked against the SRD monster text."
     fake = FakeInference()
     result = monster_tool.run("  Zorbax the Unknowable ", _ctx(fake))
     assert result == {
-        "text": "MODEL REPLY\n\n" + monster_tool.TRAINING_DISCLAIMER,
         "meta": {"tool": "monster", "source": "training", "creature_ids": []},
     }
     assert fake.prompts == [build_monster_prompt("Zorbax the Unknowable")]
@@ -115,7 +113,6 @@ def test_missing_or_empty_catalog_is_training(context_extra):
     ctx = {"inference": fake, **context_extra}
     result = monster_tool.run("Zorbax the Unknowable", ctx)
     assert result["meta"] == {"tool": "monster", "source": "training", "creature_ids": []}
-    assert result["text"] == "MODEL REPLY\n\n" + monster_tool.TRAINING_DISCLAIMER
     assert fake.prompts == [build_monster_prompt("Zorbax the Unknowable")]
 
 

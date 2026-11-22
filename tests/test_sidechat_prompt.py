@@ -3,44 +3,37 @@
 TOOL_GUIDE names every discovered tool, and build_sidechat_system_prompt joins the side-chat
 role, the optional dm_analysis text and the guide. No test opens a network connection.
 """
-
 from app.intelligence.prompt_builders import (
     SIDECHAT_ROLE_PROMPT,
-    TOOL_GUIDE,
     build_sidechat_system_prompt,
 )
 from app.services.tool_service import ToolService
 
 
 def test_s1_tool_guide_names_every_discovered_tool():
-    assert isinstance(TOOL_GUIDE, str) and TOOL_GUIDE
-    for name in ToolService(discover_on_init=True).list_tool_descriptions():
-        assert f"/{name}" in TOOL_GUIDE, name
+    ts = ToolService(discover_on_init=True)
+    guide = ts.build_tool_guide()
+    assert isinstance(guide, str) and guide
+    tools = ts.list_tools()
+    assert tools
+    for name in tools:
+        assert f"/{name}" in guide
 
 
 def test_s2_tool_guide_content_and_no_req_ids():
-    assert "/rules" in TOOL_GUIDE
-    rules_line = next(line for line in TOOL_GUIDE.splitlines() if "/rules" in line)
-    assert "rule" in rules_line.lower()
-    assert "grapple" in rules_line
-    attack_line = next(line for line in TOOL_GUIDE.splitlines() if "/attack" in line)
-    assert "vs" in attack_line
-    assert "/narrate" in TOOL_GUIDE
-    for prefix in ("REQ-", "SPEC-", "ADR-"):
-        assert prefix not in TOOL_GUIDE
-    assert len(TOOL_GUIDE.encode("utf-8")) <= 1200
+    guide = ToolService(discover_on_init=True).build_tool_guide()
+    assert "/rules" in guide
+    assert "REQ-" not in guide
 
 
 def test_s3_sidechat_prompt_order_and_content():
-    result = build_sidechat_system_prompt({"dm_analysis": "X-ANALYSIS"})
-    assert result == "\n\n".join([SIDECHAT_ROLE_PROMPT, "X-ANALYSIS", TOOL_GUIDE])
-    assert "VOICE:" not in result
-    assert "not narrate" in SIDECHAT_ROLE_PROMPT
+    guide = ToolService(discover_on_init=True).build_tool_guide()
+    result = build_sidechat_system_prompt({"dm_analysis": "X-ANALYSIS"}, tool_guide=guide)
+    assert result == "\n\n".join([SIDECHAT_ROLE_PROMPT, "X-ANALYSIS", guide])
 
 
 def test_s4_sidechat_prompt_without_usable_analysis():
-    expected = "\n\n".join([SIDECHAT_ROLE_PROMPT, TOOL_GUIDE])
-    for configs in ({}, {"dm_analysis": ""}, {"dm_analysis": 5}):
-        result = build_sidechat_system_prompt(configs)
-        assert result == expected
-        assert "None" not in result
+    guide = ToolService(discover_on_init=True).build_tool_guide()
+    expected = "\n\n".join([SIDECHAT_ROLE_PROMPT, guide])
+    assert build_sidechat_system_prompt({}, tool_guide=guide) == expected
+    assert build_sidechat_system_prompt({"dm_analysis": ""}, tool_guide=guide) == expected

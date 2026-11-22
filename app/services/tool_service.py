@@ -38,6 +38,7 @@ import types
 from collections.abc import Callable
 from typing import Any
 
+from app.intelligence.prompt_builders import ToolGuideEntry, build_tool_guide
 from app.intelligence.tools import discover_tool_modules
 from app.services.logger import get_logger
 
@@ -113,6 +114,19 @@ class ToolService:
                 name: getattr(self._modules.get(name), "__name__", "")
                 for name in self._registry.keys()
             }
+
+    def build_tool_guide(self) -> str:
+        """Render the side-chat tool guide from currently discovered tool modules."""
+        with self._lock:
+            entries = [
+                ToolGuideEntry(
+                    name=name,
+                    usage=getattr(mod, "USAGE", f"/{name}"),
+                    hint=getattr(mod, "GUIDE_HINT", getattr(mod, "DESCRIPTION", "")),
+                )
+                for name, mod in self._modules.items()
+            ]
+        return build_tool_guide(entries)    
 
     def list_tool_descriptions(self) -> dict[str, str]:
         """

@@ -26,7 +26,7 @@ def _attribution_display_names() -> set[str]:
 
 # SPEC-0014 T-26: every record has exactly the Rule fields.
 def test_t26_rules_records_have_exactly_the_rule_fields():
-    fields = set(Rule.model_fields)
+    fields = set(Rule.model_fields) - {"vector"}
 
     assert _records()
     assert all(set(record) == fields for record in _records())

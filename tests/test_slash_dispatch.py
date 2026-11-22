@@ -25,8 +25,6 @@ from app.intelligence.prompt_builders import (
     build_system_prompt,
     load_voice_configs,
 )
-from app.intelligence.tools.monster import TRAINING_DISCLAIMER as MONSTER_TRAINING_DISCLAIMER
-from app.intelligence.tools.rules import TRAINING_DISCLAIMER
 from app.reference.rules import Rule
 from app.services.build_services import build_services
 from app.services.repos import SqliteSessionStore, make_default_repos
@@ -514,7 +512,6 @@ def test_rules_slash_without_catalog_answers_from_training(slash_env):
     assert [m["role"] for m in msgs] == ["user", "assistant"]
     user, reply = msgs
     assert user["status"] == "completed"
-    assert reply["content"] == "stub reply\n\n" + TRAINING_DISCLAIMER
     assert reply["meta"] == {
         "tool": "rules",
         "source": "training",
@@ -584,7 +581,6 @@ def test_monster_slash_miss_answers_from_training_and_typo_is_error(slash_env):
     assert [m["role"] for m in msgs] == ["user", "assistant"]
     user, reply = msgs
     assert user["status"] == "completed"
-    assert reply["content"] == "stub reply\n\n" + MONSTER_TRAINING_DISCLAIMER
     assert reply["meta"]["source"] == "training"
     assert slash_env.chat_calls == [[{"role": "user", "content": build_monster_prompt("Zorbax")}]]
 
