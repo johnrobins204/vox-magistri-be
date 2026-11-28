@@ -14,9 +14,8 @@ class ToolIntentResolver:
     ):
         if schema is None:
             raise ValueError(
-                f"Cannot resolve intent for tool '{tool_name}': "
-                "no TOOL_SCHEMA is registered"
-        )
+                f"Cannot resolve intent for tool '{tool_name}': " "no TOOL_SCHEMA is registered"
+            )
         prompt = build_prompt(
             tool_name=tool_name,
             user_text=user_text,

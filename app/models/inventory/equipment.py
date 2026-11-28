@@ -138,9 +138,7 @@ class EquipmentLoadout(MutableDomainModel):
         if attuned and not target.requires_attunement:
             raise DomainInvariantError(f"{target.name} does not require attunement")
         if attuned and not target.attuned and self.attuned_count >= self.max_attuned_items:
-            raise DomainInvariantError(
-                f"Attunement limit reached ({self.max_attuned_items} items)"
-            )
+            raise DomainInvariantError(f"Attunement limit reached ({self.max_attuned_items} items)")
         target.attuned = attuned
 
     def equip_armor(self, item_id: str) -> None:

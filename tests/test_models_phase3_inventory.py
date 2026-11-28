@@ -40,10 +40,7 @@ def test_equipped_armor_and_shield_ac_calculation() -> None:
 
 def test_attunement_limit_enforced() -> None:
     char = Character(name="Mira")
-    items = [
-        WondrousItem(name=f"Relic {idx}", requires_attunement=True)
-        for idx in range(4)
-    ]
+    items = [WondrousItem(name=f"Relic {idx}", requires_attunement=True) for idx in range(4)]
     char.inventory.equipment.wondrous_items.extend(items)
     for idx in range(3):
         char.inventory.equipment.set_attuned(items[idx].id, True)

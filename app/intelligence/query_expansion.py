@@ -1,11 +1,11 @@
-import logging
 from app.services.logger import get_logger
 
 logger = get_logger(__name__)
 
-async def expand_query_for_5e(query: str, client = None) -> list[str]:
+
+async def expand_query_for_5e(query: str, client=None) -> list[str]:
     """
-    Translates a natural language player question into canonical 5e terms 
+    Translates a natural language player question into canonical 5e terms
     using the centralized Ollama client.
     """
     if not client:
@@ -28,11 +28,9 @@ Return ONLY a comma-separated list. No introductory text, no markdown, no explan
             return []
 
         expanded_terms = [
-            term.strip().lower() 
-            for term in result_text.strip().split(",") 
-            if term.strip()
+            term.strip().lower() for term in result_text.strip().split(",") if term.strip()
         ]
-        
+
         logger.info(f"Query Expansion: '{query}' -> {expanded_terms}")
         return expanded_terms
 

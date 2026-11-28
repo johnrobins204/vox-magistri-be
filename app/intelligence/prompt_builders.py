@@ -168,6 +168,7 @@ def build_narrator_prompt(
     ]
     return "\n\n".join(parts)
 
+
 # --- player side-chat (SPEC-0023 WP-2) -------------------------------------
 SIDECHAT_ROLE_PROMPT = (
     "You are a veteran Dungeon Master acting as an out-of-fiction advisor to the player. "
@@ -221,7 +222,7 @@ def build_system_prompt(prompts: PromptSettings, voice_configs: dict[str, str]) 
     non-empty str), then the voice settings line. Parts are joined with a blank line.
     """
     parts = [DM_ROLE_PROMPT]
-    dm_voice = voice_configs.get("dm_voice")a
+    dm_voice = voice_configs.get("dm_voice")
     if isinstance(dm_voice, str) and dm_voice:
         parts.append(dm_voice)
     voice = prompts.dm_voice
@@ -230,8 +231,10 @@ def build_system_prompt(prompts: PromptSettings, voice_configs: dict[str, str]) 
         f"SENSE:{voice.sensory_focus}|CONSEQ:{voice.consequence_level}"
     )
     return "\n\n".join(parts)
-    
+
+
 _ABILITY_ORDER = ("STR", "DEX", "CON", "INT", "WIS", "CHA")
+
 
 def _flat(value: Any) -> str:
     return str(value or "").replace("\r\n", " ").replace("\r", " ").replace("\n", " ")

@@ -49,9 +49,7 @@ class InventoryLedger(MutableDomainModel):
         )
 
     def move_item_to_container(self, item_id: str, container_id: str | None) -> None:
-        target_item = next(
-            (i for i in self.all_loose_items() if i.id == item_id), None
-        )
+        target_item = next((i for i in self.all_loose_items() if i.id == item_id), None)
         if target_item is None:
             raise DomainInvariantError(f"Item not found in loose inventory: {item_id}")
 

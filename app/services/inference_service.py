@@ -68,7 +68,7 @@ class OllamaInferenceService:
             timeout_seconds=settings.ollama.timeout_seconds,
         )
         self.model_loaded: bool = True
-        
+
         # Slash dispatch (SPEC-0007 WP-7); None disables it and every message uses the chat path.
         self._tool_service = tool_service
         tool_guide = tool_service.build_tool_guide() if tool_service is not None else None

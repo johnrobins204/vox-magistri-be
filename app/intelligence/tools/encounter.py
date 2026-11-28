@@ -17,7 +17,6 @@ from types import SimpleNamespace
 from typing import Any
 
 from app.intelligence.encounter_mapper import EncounterSearch, build_search
-from app.intelligence.encounter_schema import TOOL_SCHEMA
 from app.intelligence.tools import ToolError
 
 NAME = "encounter"
@@ -26,6 +25,7 @@ DESCRIPTION = "Generate a random monster appropriate for a level and region."
 _DEFAULT_RNG = random.Random()
 
 USAGE = (
+    "Usage: "
     "/encounter [level=<1-20> | <1-20>] "
     "[region=<region> | <region>] "
     "[edition=2014|2024 | 2014|2024] "
@@ -39,7 +39,7 @@ GUIDE_HINT = (
     "Returns a single rendered encounter and candidate metadata. "
     "No LLM calls, file access, or store mutations occur."
 )
-HELP = f"Usage: {USAGE} — pick a matching creature from the reference catalog."
+HELP = f"{USAGE} — pick a matching creature from the reference catalog."
 
 _CATALOG_MISSING = "The creature catalog is empty or unavailable."
 _NO_MATCHES = "No creatures match the requested filters."
@@ -149,7 +149,7 @@ def run(args: str, context: dict) -> dict[str, Any]:
 def _resolve_spec(args: str, context: dict) -> EncounterSpec:
     intent = context.get("intent")
     if intent is not None:
-        if isinstance(intent, (EncounterSpec, EncounterSearch)):
+        if isinstance(intent, EncounterSpec | EncounterSearch):
             return _spec_from_mapped(intent)
         if isinstance(intent, Mapping):
             mapped = build_search(SimpleNamespace(**intent))
@@ -161,7 +161,7 @@ def _resolve_spec(args: str, context: dict) -> EncounterSpec:
 def _spec_from_mapped(mapped: Any) -> EncounterSpec:
     if isinstance(mapped, EncounterSpec):
         return mapped
-    if isinstance(mapped, (EncounterSearch, Mapping)):
+    if isinstance(mapped, EncounterSearch | Mapping):
         raw_region = _get(mapped, "region")
         raw_edition = _get(mapped, "edition")
         raw_level = _get(mapped, "level")
@@ -287,7 +287,7 @@ def _normalize_edition(raw: str) -> str:
 def _to_float_or_none(value: Any) -> float | None:
     if value is None:
         return None
-    if isinstance(value, (int, float)):
+    if isinstance(value, int | float):
         return float(value)
     return _extract_cr_value(str(value))
 
@@ -322,8 +322,10 @@ def _match_region(creature: Any, region: str | None) -> bool:
     if region is None:
         return True
 
-    structured = _get(creature, "regions") or _get(creature, "environments") or _get(creature, "habitat")
-    if isinstance(structured, (list, tuple, set)):
+    structured = (
+        _get(creature, "regions") or _get(creature, "environments") or _get(creature, "habitat")
+    )
+    if isinstance(structured, list | tuple | set):
         normalized_items = {str(item).strip().lower() for item in structured}
         if region in normalized_items:
             return True
@@ -380,7 +382,7 @@ def _extract_cr(creature: Any) -> float | None:
         value = _get(creature, key)
         if value is None:
             continue
-        if isinstance(value, (int, float)):
+        if isinstance(value, int | float):
             return float(value)
         parsed = _extract_cr_value(str(value))
         if parsed is not None:
@@ -410,7 +412,7 @@ def _flatten(value: Any):
     if isinstance(value, Mapping):
         for v in value.values():
             yield from _flatten(v)
-    elif isinstance(value, (list, tuple, set)):
+    elif isinstance(value, list | tuple | set):
         for v in value:
             yield from _flatten(v)
     else:

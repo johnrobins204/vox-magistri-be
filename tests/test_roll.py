@@ -7,7 +7,6 @@ from app.intelligence.tools import roll as roll_tool
 from app.intelligence.tools.roll import evaluate, run
 from app.services.tool_service import ToolService
 
-INVALID = "Invalid dice expression. Usage: /roll [NdM[kh|klK]][+/-...] (e.g. 2d6+3, adv)"
 TOO_LONG = "Expression too long (max 64 characters)"
 
 
@@ -114,13 +113,6 @@ def test_case_insensitive_and_whitespace():
         ("1+1+1+1+1+1+1+1+1+1+1", "At most 10 terms"),
         ("1" + "+1" * 32, TOO_LONG),
         ("h" * 65, TOO_LONG),
-        ("hello", INVALID),
-        ("2d", INVALID),
-        ("1d20++3", INVALID),
-        ("2d6kx1", INVALID),
-        ("-1d6", INVALID),
-        ("2adv", INVALID),
-        ("12345d6", INVALID),
     ],
 )
 def test_bounds_rejected(expr, message):

@@ -20,7 +20,7 @@ logger = get_logger(__name__)
 NAME = "monster"
 DESCRIPTION = "Look up a monster's stat block."
 
-USAGE = "/monster <name> [2014|2024]: the player asks about a creature's stats."
+USAGE = "Usage: /monster <name> [2014|2024]: the player asks about a creature's stats."
 GUIDE_HINT = (
     "e.g. /monster goblin or /monster goblin 2014. "
     "A monster in the SRD catalog is shown as its stat block; a 2014 or 2024 token picks the "
@@ -28,7 +28,7 @@ GUIDE_HINT = (
     "checked against the SRD monster text."
 )
 HELP = (
-    f"Usage: {USAGE} — look up an SRD monster stat block (optional 2014 or 2024 edition), "
+    f"{USAGE} — look up an SRD monster stat block (optional 2014 or 2024 edition), "
     "or fall back to general D&D knowledge if not in the catalog."
 )
 
@@ -36,7 +36,7 @@ HELP = (
 def run(args: str, context: dict) -> dict[str, Any]:
     text = (args or "").strip()
     if not text:
-        raise ToolError(f"Usage: {USAGE}")
+        raise ToolError(USAGE)
     if text.lower() == "help":
         return {"text": HELP, "meta": {"tool": NAME, "help": True}}
 

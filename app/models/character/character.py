@@ -7,11 +7,10 @@ from uuid import uuid4
 from pydantic import Field, field_validator, model_validator
 
 from app.models.base import DomainInvariantError, MutableDomainModel
-from app.models.inventory.treasure import Treasure
-
 from app.models.inventory.containers import InventoryLedger
 from app.models.inventory.mounts_veh import MountOrVehicle
 from app.models.inventory.stronghold_assets import StrongholdAsset
+from app.models.inventory.treasure import Treasure
 
 AbilityName = Literal["STR", "DEX", "CON", "INT", "WIS", "CHA"]
 ABILITY_ORDER: tuple[AbilityName, ...] = ("STR", "DEX", "CON", "INT", "WIS", "CHA")
@@ -187,9 +186,7 @@ class Character(MutableDomainModel):
     id: str = Field(default_factory=lambda: str(uuid4()), min_length=1, max_length=64)
     name: str = Field(..., min_length=1, max_length=60)
     lineage: str = Field(default="", max_length=60)
-    species_id: str | None = Field(
-        default=None, max_length=64, pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$"
-    )
+    species_id: str | None = Field(default=None, max_length=64, pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$")
     char_class: str = Field(default="", max_length=40)
     level: int = Field(default=1, ge=1, le=20)
     hp_current: int = Field(default=10, ge=0, le=999)

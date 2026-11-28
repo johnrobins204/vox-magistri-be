@@ -100,8 +100,7 @@ class ToolService:
         """Return a mapping of tool name -> module __name__ for discovered tools."""
         with self._lock:
             return {
-                name: getattr(self._modules.get(name), "__name__", "")
-                for name in self._registry
+                name: getattr(self._modules.get(name), "__name__", "") for name in self._registry
             }
 
     def build_tool_guide(self) -> str:

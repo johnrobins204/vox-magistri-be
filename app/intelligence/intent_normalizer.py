@@ -13,15 +13,9 @@ def normalize_intent(
 
     return IntentResult(
         tool=tool_name,
-        level=normalize_level(
-            extracted.get("level")
-        ),
-        region=normalize_region(
-            extracted.get("region")
-        ),
-        difficulty=normalize_difficulty(
-            extracted.get("difficulty")
-        ),
+        level=normalize_level(extracted.get("level")),
+        region=normalize_region(extracted.get("region")),
+        difficulty=normalize_difficulty(extracted.get("difficulty")),
         family=extracted.get("family"),
         theme=extracted.get("theme"),
         role=extracted.get("role"),

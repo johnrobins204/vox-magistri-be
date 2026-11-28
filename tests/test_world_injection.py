@@ -151,7 +151,7 @@ def test_budget_zero_skips(make_svc, monkeypatch):
 
         svc.enqueue(session_id="s1", message_id="chat", prompt="hello", store=store)
         wait_idle(svc)
-        assert calls[0][0]["content"] == _baseline_system()
+        assert calls[0][0]["content"] == f"{_baseline_system()}\n\n{ts.build_tool_guide()}"
         assert store.list_calls == 0
 
         svc.enqueue(session_id="s1", message_id="slash", prompt="/roll 1d4", store=store)

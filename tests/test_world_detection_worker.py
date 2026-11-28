@@ -39,6 +39,9 @@ class ToolStub:
     def invoke(self, name, args, ctx):
         return {"text": self.text, "meta": {}}
 
+    def build_tool_guide(self) -> str:
+        return ""
+
 
 class ListEntitiesFails:
     """World store whose reads fail; every other attribute is the real store's."""

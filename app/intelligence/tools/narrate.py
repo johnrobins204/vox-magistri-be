@@ -18,12 +18,12 @@ from app.intelligence.tools import ToolError
 NAME = "narrate"
 DESCRIPTION = "Describe what happens next in the story."
 
-USAGE = "/narrate <what happens>"
+USAGE = "Usage: /narrate <what happens>"
 GUIDE_HINT = (
     "the player wants the story to move on. "
     "E.g. 'I want to see what the goblins do next' -> /narrate the goblins ambush the wagon."
 )
-HELP = f"Usage: {USAGE} — narrate what happens next in the scene."
+HELP = f"{USAGE} — narrate what happens next in the scene."
 
 _INFERENCE_MISSING = "Narration service is unavailable."
 
@@ -31,7 +31,7 @@ _INFERENCE_MISSING = "Narration service is unavailable."
 def run(args: str, context: dict) -> dict[str, Any]:
     text = (args or "").strip()
     if not text:
-        raise ToolError(f"Usage: {USAGE}")
+        raise ToolError(f"{USAGE}")
     if text.lower() == "help":
         return {"text": HELP, "meta": {"tool": NAME, "help": True}}
 

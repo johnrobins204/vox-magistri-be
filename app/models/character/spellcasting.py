@@ -29,9 +29,7 @@ class SpellSlotPool(MutableDomainModel):
 
     def expend(self) -> None:
         if self.remaining < 1:
-            raise DomainInvariantError(
-                f"No level {self.slot_level} spell slots remaining"
-            )
+            raise DomainInvariantError(f"No level {self.slot_level} spell slots remaining")
         self.used_slots += 1
 
     def restore_all(self) -> None:

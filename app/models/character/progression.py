@@ -27,9 +27,7 @@ class ClassLevel(MutableDomainModel):
         if count < 1:
             raise DomainInvariantError("Must spend at least 1 hit die")
         if self.hit_dice_remaining < count:
-            raise DomainInvariantError(
-                f"Not enough d{self.hit_die_sides} hit dice remaining"
-            )
+            raise DomainInvariantError(f"Not enough d{self.hit_die_sides} hit dice remaining")
         self.hit_dice_used += count
 
     def recover_hit_dice(self, count: int) -> int:

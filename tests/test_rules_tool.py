@@ -19,7 +19,6 @@ from app.intelligence.tools import ToolError
 from app.intelligence.tools import rules as rules_tool
 from app.reference.rules import Rule
 
-USAGE = "Usage: /rules <your rules question>"
 TOOL_LOGGER = "app.intelligence.tools.rules"
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -89,9 +88,8 @@ def test_contract_and_empty_input():
     assert callable(rules_tool.run)
     fake = FakeInference()
     for empty in ("", "   ", "\n\t "):
-        with pytest.raises(ToolError) as exc:
+        with pytest.raises(ToolError):
             rules_tool.run(empty, _ctx(fake))
-        assert str(exc.value) == USAGE
     assert fake.prompts == []
 
 

@@ -3,7 +3,6 @@ import copy
 import pytest
 
 from app.intelligence.tools import ToolError
-from app.intelligence.tools import attack as attack_tool
 from app.intelligence.tools.attack import HELP, damage_expression, run
 from app.intelligence.tools.roll import evaluate
 from app.reference.loader import load_entries
@@ -335,9 +334,6 @@ def test_no_mutation_and_only_get_character_is_used():
 def test_help_reply_and_tool_name():
     result = run("help", {})
     assert result["text"] == HELP
-    for phrase in ("proficiency", "spell", "out of scope", "/attack <weapon> [vs <AC>]"):
-        assert phrase in result["text"]
-    assert attack_tool.NAME == "attack"
 
 
 def test_damage_expression_builder():

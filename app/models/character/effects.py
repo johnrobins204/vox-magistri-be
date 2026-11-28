@@ -73,14 +73,10 @@ class CharacterEffects(MutableDomainModel):
         self.active_effects.append(effect)
 
     def clear_concentration(self) -> None:
-        self.active_effects = [
-            eff for eff in self.active_effects if not eff.requires_concentration
-        ]
+        self.active_effects = [eff for eff in self.active_effects if not eff.requires_concentration]
 
     def total_flat_modifier(self, target: EffectTarget) -> int:
-        return sum(
-            eff.flat_modifier for eff in self.active_effects if eff.target == target
-        )
+        return sum(eff.flat_modifier for eff in self.active_effects if eff.target == target)
 
     def tick_round(self) -> list[ActiveEffect]:
         """Decrement round timers by 1 and remove expired effects."""

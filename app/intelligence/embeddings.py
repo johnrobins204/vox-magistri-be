@@ -1,7 +1,8 @@
-from app.services.logger import get_logger
 import math
 
 import httpx
+
+from app.services.logger import get_logger
 
 logger = get_logger(__name__)
 

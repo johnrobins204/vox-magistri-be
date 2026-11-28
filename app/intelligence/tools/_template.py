@@ -10,7 +10,6 @@ from __future__ import annotations
 
 from typing import Any
 
-from app.intelligence.tools import ToolError
 from app.type_defs import MessageKind
 
 NAME = "<tool_name>"

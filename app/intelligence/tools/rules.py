@@ -28,12 +28,14 @@ logger = get_logger(__name__)
 NAME = "rules"
 DESCRIPTION = "Look up a rule from the rules reference."
 
-USAGE = "/rules <rules question naming the rule, e.g. grapple>"
+USAGE = "Usage: /rules <your rules question>"
 GUIDE_HINT = 'the player asks how a rule works. E.g. "How does grappling work?" -> /rules grapple'
 HELP = (
-    f"Usage: {USAGE} — look up a D&D rule from the SRD reference catalog "
+    "Look up a D&D rule from the SRD reference catalog "
     "(or fall back to general rules knowledge if no matching excerpt is found)."
 )
+
+INVALID = f"Invalid rule request.  Use {USAGE}"
 
 _INFERENCE_MISSING = "Rules consultation service is unavailable."
 
@@ -169,7 +171,7 @@ def select_rules(
 def run(args: str, context: dict) -> dict[str, Any]:
     question = (args or "").strip()
     if not question:
-        raise ToolError(f"Usage: {USAGE}")
+        raise ToolError(USAGE)
     if question.lower() == "help":
         return {"text": HELP, "meta": {"tool": NAME, "help": True}}
 

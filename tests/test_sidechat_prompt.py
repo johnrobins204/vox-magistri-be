@@ -3,6 +3,7 @@
 TOOL_GUIDE names every discovered tool, and build_sidechat_system_prompt joins the side-chat
 role, the optional dm_analysis text and the guide. No test opens a network connection.
 """
+
 from app.intelligence.prompt_builders import (
     SIDECHAT_ROLE_PROMPT,
     build_sidechat_system_prompt,
