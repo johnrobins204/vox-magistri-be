@@ -5,11 +5,22 @@ ToolService: discover, register, and invoke tool modules under intelligence.tool
 Responsibilities:
 - Discover tool modules in the intelligence.tools package and register callable tool entrypoints.
 - Provide a stable `invoke(name, args, context, *, client_context)` API for UI and services.
+- Expose tool metadata/schemas for callers without coupling tool execution to LLM orchestration.
 - Allow reloading tools during development.
+
+Boundary rules:
+- ToolService is tool-agnostic: it never inspects tool-specific argument syntax, resolves
+  tool-specific intents, or invokes inference models. Callers own LLM turns and any
+  pre-invocation intent resolution, passing results via `context`.
+- Tools return display-ready output (`str` or `{"text": str, "meta": dict}`) without
+  requiring callers to parse or post-process `"text"`.
 
 Tool contract (expected in each tool module):
 - NAME: str
 - DESCRIPTION: str (optional, one line, shown in the client tool picker)
+- USAGE: str (optional, slash usage string for the tool guide)
+- GUIDE_HINT: str (optional, usage guidance for the tool guide)
+- TOOL_SCHEMA: dict | Any (optional, structured schema exposed to callers)
 - run(args: str, context: dict) -> str | {"text": str, "meta": dict}
 
 Context built for each tool, lowest to highest precedence:
@@ -26,9 +37,9 @@ Error behaviour (ADR-0004 D3):
 - Results are normalized to `{"text": str, "meta": dict}`; any other result type raises TypeError.
 
 Usage:
-    svc = ToolService(default_context={"repos": repos, "inference": inference})
+    svc = ToolService(default_context={"repos": repos, "reference": reference})
     svc.reload_tools()
-    svc.invoke("narrate", "describe the tavern")
+    svc.invoke("attack", "longsword vs 15")
 """
 
 from __future__ import annotations
@@ -51,39 +62,19 @@ SERVER_CONTEXT_KEYS = frozenset(
 
 
 class UnknownToolError(LookupError):
-    """Raised by ToolService.invoke when no tool is registered under the given name."""
-
-
-from app.services.tool_intent_resolver import ToolIntentResolver
+    """Raised by ToolService when no tool is registered under the given name."""
 
 
 class ToolService:
-
     def __init__(
         self,
         default_context: dict[str, Any] | None = None,
         discover_on_init: bool = True,
     ):
-        self.default_context = (
-            default_context.copy()
-            if default_context
-            else {}
-        )
-
-        self._registry: dict[
-            str,
-            Callable[[str, dict[str, Any]], Any],
-        ] = {}
-
-        self._modules: dict[
-            str,
-            types.ModuleType,
-        ] = {}
-
+        self.default_context = default_context.copy() if default_context else {}
+        self._registry: dict[str, Callable[[str, dict[str, Any]], Any]] = {}
+        self._modules: dict[str, types.ModuleType] = {}
         self._lock = threading.RLock()
-
-        # NEW
-        self._intent_resolver = ToolIntentResolver()
 
         if discover_on_init:
             self.reload_tools()
@@ -94,7 +85,7 @@ class ToolService:
     def reload_tools(self) -> None:
         """
         Discover and (re)load tool modules under app.intelligence.tools.
-        This will import modules and register any module that exposes:
+        Imports modules and registers any module that exposes:
             NAME: str
             run: callable(args: str, context: dict) -> Any
         """
@@ -106,13 +97,11 @@ class ToolService:
                 self._modules[name] = mod
 
     def list_tools(self) -> dict[str, str]:
-        """
-        Return a mapping of tool name -> module __name__ for discovered tools.
-        """
+        """Return a mapping of tool name -> module __name__ for discovered tools."""
         with self._lock:
             return {
                 name: getattr(self._modules.get(name), "__name__", "")
-                for name in self._registry.keys()
+                for name in self._registry
             }
 
     def build_tool_guide(self) -> str:
@@ -126,7 +115,7 @@ class ToolService:
                 )
                 for name, mod in self._modules.items()
             ]
-        return build_tool_guide(entries)    
+        return build_tool_guide(entries)
 
     def list_tool_descriptions(self) -> dict[str, str]:
         """
@@ -135,10 +124,21 @@ class ToolService:
         """
         with self._lock:
             descriptions: dict[str, str] = {}
-            for name in self._registry.keys():
+            for name in self._registry:
                 value = getattr(self._modules.get(name), "DESCRIPTION", None)
                 descriptions[name] = value.strip() if isinstance(value, str) else ""
             return descriptions
+
+    def get_tool_schema(self, name: str) -> Any:
+        """
+        Return the optional TOOL_SCHEMA exported by a registered tool module, or None.
+        Raises UnknownToolError if `name` is not registered.
+        """
+        with self._lock:
+            if name not in self._registry:
+                raise UnknownToolError(f"Unknown tool: {name}")
+            module = self._modules.get(name)
+        return getattr(module, "TOOL_SCHEMA", None)
 
     # -------------------------
     # Invocation
@@ -157,7 +157,7 @@ class ToolService:
         name: tool name (as defined by tool module's NAME)
         args: freeform string passed to the tool
         context: server-supplied context, merged over default_context (highest precedence)
-        client_context: untrusted context from the client; protected keys are dropped (see module docstring)
+        client_context: untrusted context from the client; protected keys are dropped
 
         Returns: {"text": str, "meta": dict}
 
@@ -168,11 +168,22 @@ class ToolService:
         """
         with self._lock:
             tool = self._registry.get(name)
-            module = self._modules.get(name)
             defaults = dict(self.default_context)
         if tool is None:
             raise UnknownToolError(f"Unknown tool: {name}")
 
+        ctx = self._build_context(defaults, context, client_context, tool_name=name)
+        result = tool(args, ctx)
+        return _normalize_result(name, result)
+
+    def _build_context(
+        self,
+        defaults: dict[str, Any],
+        context: dict[str, Any] | None,
+        client_context: dict[str, Any] | None,
+        *,
+        tool_name: str,
+    ) -> dict[str, Any]:
         ctx: dict[str, Any] = {}
         dropped: list[str] = []
         for key, value in (client_context or {}).items():
@@ -185,32 +196,13 @@ class ToolService:
             ctx.update(context)
         if dropped:
             logger.warning(
-                "Dropped client context keys for tool %s: %s", name, ", ".join(sorted(dropped))
+                "Dropped client context keys for tool %s: %s",
+                tool_name,
+                ", ".join(sorted(dropped)),
             )
         if "logger" not in ctx:
             ctx["logger"] = _SimpleLogger()
-        schema = getattr(
-            module,
-            "TOOL_SCHEMA",
-            None,
-        )
-        if (
-            name == "encounter"
-            and "inference" in ctx
-            and "=" not in args
-            and schema is not None
-        ):
-            ctx["intent"] = (
-                self._intent_resolver.resolve(
-                    tool_name=name,
-                    user_text=args,
-                    schema=schema,
-                    context=ctx,
-                )
-            )
-       
-        result = tool(args, ctx)
-        return _normalize_result(name, result)
+        return ctx
 
     # -------------------------
     # Helpers
@@ -221,13 +213,13 @@ class ToolService:
         func: Callable[[str, dict[str, Any]], Any],
         module: types.ModuleType | None = None,
     ) -> None:
-        """
-        Manually register a tool function under `name`. Useful for tests or dynamic tools.
-        """
+        """Manually register a tool function under `name`. Useful for tests or dynamic tools."""
         with self._lock:
             self._registry[name] = func
-            if module:
+            if module is not None:
                 self._modules[name] = module
+            else:
+                self._modules.pop(name, None)
 
     def unregister_tool(self, name: str) -> None:
         with self._lock:
@@ -244,11 +236,14 @@ class _SimpleLogger:
         except Exception:
             pass
 
-    def warn(self, msg: str) -> None:
+    def warning(self, msg: str) -> None:
         try:
             logger.warning(msg)
         except Exception:
             pass
+
+    def warn(self, msg: str) -> None:
+        self.warning(msg)
 
     def error(self, msg: str) -> None:
         try:
@@ -266,9 +261,6 @@ def _normalize_result(name: str, result: Any) -> dict[str, Any]:
     raise TypeError(f"Tool {name} returned an unsupported result type")
 
 
-# -------------------------
-# If run directly, demonstrate discovery (no-op if intelligence.tools missing)
-# -------------------------
 if __name__ == "__main__":
     svc = ToolService(default_context={})
     logger.info("Discovered tools: %s", svc.list_tools())

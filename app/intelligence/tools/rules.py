@@ -1,3 +1,4 @@
+# app/intelligence/tools/rules.py
 """
 `/rules` tool (SPEC-0014 WP-2 and WP-7; ADR-0009, PAT-ARCH-009).
 
@@ -7,8 +8,9 @@ builds the rules consult prompt and makes exactly one `generate` call. It never 
 store, never writes messages, and logs counts only.
 """
 
+from __future__ import annotations
+
 import asyncio
-import inspect
 import re
 from collections.abc import Sequence
 from typing import Any
@@ -16,8 +18,8 @@ from typing import Any
 from app.config import get_settings
 from app.intelligence.embeddings import cosine_similarity
 from app.intelligence.prompt_builders import build_rules_prompt
-from app.intelligence.tools import ToolError
 from app.intelligence.query_expansion import expand_query_for_5e
+from app.intelligence.tools import ToolError
 from app.reference.rules import Rule
 from app.services.logger import get_logger
 
@@ -28,7 +30,12 @@ DESCRIPTION = "Look up a rule from the rules reference."
 
 USAGE = "/rules <rules question naming the rule, e.g. grapple>"
 GUIDE_HINT = 'the player asks how a rule works. E.g. "How does grappling work?" -> /rules grapple'
+HELP = (
+    f"Usage: {USAGE} — look up a D&D rule from the SRD reference catalog "
+    "(or fall back to general rules knowledge if no matching excerpt is found)."
+)
 
+_INFERENCE_MISSING = "Rules consultation service is unavailable."
 
 MAX_RULES = 3
 NAME_WEIGHT = 3
@@ -65,8 +72,12 @@ def _name_key(name: str) -> str:
     return re.sub(r"[^a-z0-9]+", " ", name.lower()).strip()
 
 
-
-def select_rules(question: str, rules: Sequence[Rule], budget_chars: int, query_vector: list[float] | None = None) -> list[Rule]:
+def select_rules(
+    question: str,
+    rules: Sequence[Rule],
+    budget_chars: int,
+    query_vector: list[float] | None = None,
+) -> list[Rule]:
     """
     Hybrid Retrieval: Merges Lexical (keyword) and Semantic (vector) scores.
     Matches the Min-Max normalization and weighted merge from the C# architecture.
@@ -102,7 +113,7 @@ def select_rules(question: str, rules: Sequence[Rule], budget_chars: int, query_
 
     has_vectors = vec_max > 0
     scored = []
-    
+
     for r in raw_results:
         if not has_vectors:
             if r["lexical"] >= MIN_SCORE:
@@ -125,7 +136,6 @@ def select_rules(question: str, rules: Sequence[Rule], budget_chars: int, query_
             scored.append((hybrid_score, r["rule"]))
 
     # --- 3. Sort, Deduplicate, and Pack ---
-    # Sort by hybrid score, then edition rank
     scored.sort(
         key=lambda item: (-item[0], _EDITION_RANK.get(item[1].edition, 2), item[1].id),
     )
@@ -160,18 +170,20 @@ def run(args: str, context: dict) -> dict[str, Any]:
     question = (args or "").strip()
     if not question:
         raise ToolError(f"Usage: {USAGE}")
+    if question.lower() == "help":
+        return {"text": HELP, "meta": {"tool": NAME, "help": True}}
 
     reference = context.get("reference")
     catalog = reference.get("rules") if isinstance(reference, dict) else None
     catalog = catalog or []
 
     budget = get_settings().prompts.rules_budget_chars
+    inference_service = context.get("inference")
 
     chosen = select_rules(question, catalog, budget) if catalog else []
 
     if catalog and not chosen:
         try:
-            inference_service = context.get("inference")
             ollama_client = getattr(inference_service, "client", None)
             if inference_service and ollama_client:
                 expanded_terms = asyncio.run(expand_query_for_5e(question, client=ollama_client))
@@ -182,12 +194,15 @@ def run(args: str, context: dict) -> dict[str, Any]:
         except Exception as e:
             logger.warning("rules.query_expansion_failed", extra={"error": str(e)})
 
+    if inference_service is None:
+        raise ToolError(_INFERENCE_MISSING)
+
     excerpts = [{"name": r.name, "edition": r.edition, "text": r.description} for r in chosen]
     prompt = build_rules_prompt(question, excerpts)
-    reply = context["inference"].generate(prompt)
+    reply = inference_service.generate(prompt)
 
     source = "rules" if chosen else "training"
-    text = reply
+    text = str(reply).rstrip()
 
     logger.info(
         "rules.consulted",

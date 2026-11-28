@@ -221,7 +221,7 @@ def build_system_prompt(prompts: PromptSettings, voice_configs: dict[str, str]) 
     non-empty str), then the voice settings line. Parts are joined with a blank line.
     """
     parts = [DM_ROLE_PROMPT]
-    dm_voice = voice_configs.get("dm_voice")
+    dm_voice = voice_configs.get("dm_voice")a
     if isinstance(dm_voice, str) and dm_voice:
         parts.append(dm_voice)
     voice = prompts.dm_voice
