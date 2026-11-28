@@ -5,6 +5,7 @@ import { applyToolSelection, filterTools, slashQuery } from '../lib/slash'
 import type { ToolInfo } from '../types'
 import { SlashPicker } from './SlashPicker'
 
+
 interface ComposerProps {
   draft: string
   onDraftChange: (value: string) => void
@@ -35,9 +36,17 @@ export function Composer({ draft, onDraftChange, onSubmit, canSend }: ComposerPr
   }, [query, tools])
 
   // Reset the highlighted row whenever the query changes.
+// Reset the highlighted row whenever the query changes.
   useEffect(() => {
     setActiveIndex(0)
   }, [query])
+
+  // Clear Escape dismissal whenever the draft changes away from the dismissed text.
+  useEffect(() => {
+    if (dismissedFor !== null && draft !== dismissedFor) {
+      setDismissedFor(null)
+    }
+  }, [draft, dismissedFor])
 
   const select = (tool: ToolInfo) => {
     onDraftChange(applyToolSelection(tool, draft))

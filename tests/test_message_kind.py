@@ -198,3 +198,33 @@ def test_rest_narrative_only_flag_is_stored_and_documented(stub_client, stub_svc
     prop = schema["properties"]["narrative_only"]
     assert prop["type"] == "boolean"
     assert prop["default"] is False
+
+
+# T-14
+def test_replay_client_message_id_with_narrative_only_stores_and_enqueues_nothing(session_store):
+    session_store.create_session("s1")
+    inference = FakeInference()
+    enqueued = []
+    orig_enqueue = inference.enqueue
+    inference.enqueue = lambda *args, **kwargs: (
+        enqueued.append((args, kwargs)),
+        orig_enqueue(*args, **kwargs),
+    )[1]
+
+    payload = {
+        "content": "hi",
+        "client_message_id": "dup-narrative-only-1",
+        "narrative_only": True,
+    }
+
+    # 1. First submission stores 1 row with narrative_only=True and enqueues 1 job
+    submit_user_message(store=session_store, inference=inference, session_id="s1", payload=payload)
+    stored = session_store.list_messages("s1")
+    assert len(stored) == 1
+    assert stored[0]["meta"]["narrative_only"] is True
+    assert len(enqueued) == 1
+
+    # 2. Replaying the same client_message_id stores nothing and enqueues nothing
+    submit_user_message(store=session_store, inference=inference, session_id="s1", payload=payload)
+    assert len(session_store.list_messages("s1")) == 1
+    assert len(enqueued) == 1

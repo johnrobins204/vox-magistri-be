@@ -2,6 +2,7 @@
 set -uo pipefail
 
 OUT=corpus.txt
+rm -f "$OUT"
 TMP="$(mktemp "${OUT}.tmp.XXXX")"
 : > "$TMP"
 printf '%s\n\n' "# CORPUS-V1" >> "$TMP"

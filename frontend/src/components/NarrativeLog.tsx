@@ -172,7 +172,7 @@ export function NarrativeLog({
     if (expanded || messages.length === 0) {
       return { visible: messages, hiddenCount: 0 }
     }
-    // Walk backwards counting player turns: a user row with no tool reply (side-chat
+   // Walk backwards counting player turns: a user row with no tool reply (side-chat
     // included) or whose reply is a /narrate. Other tool commands never start a turn.
     let turns = 0
     let cut = messages.length
