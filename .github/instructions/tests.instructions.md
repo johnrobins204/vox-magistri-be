@@ -5,8 +5,14 @@ applyTo: "tests/**"
 - Use the `app` / `client` fixtures from `tests/conftest.py` (real app, in-memory
   repos, `enable_tool_discovery=False`); no network or Ollama.
 - Each test should map to a Test Spec entry in `docs/specs/` when one exists.
-- `tests/test_backlog_schema.py` guards `.github/BACKLOG.json`; edit the backlog only
-  via `scripts/backlog.py` (its schema constants and this test must stay in sync).
+- `.github/BACKLOG.json` is the sole canonical requirements source, and
+  `docs/requirements/LOG.md` is its generated, read-only view. Requirement
+  mutations MUST go only through `scripts/backlog.py`; never read or hand-edit
+  either aggregate file. `add` and `set` regenerate the full LOG; `sync`
+  regenerates it and `sync --check` checks for drift. Keep the script, schema
+  constants and `tests/test_backlog_schema.py` in sync.
 - `tests/test_patterns.py` is the pattern linter; add a check there when a pattern gains
   a checkable rule, and list it in `docs/patterns/INDEX.md`.
-- Gate before declaring done: `pytest -q`, `ruff check app tests`, `black --check app tests`.
+- For backlog workflow changes, first run `./venv-dnd-server/bin/python -m pytest -q tests/test_backlog_cli.py tests/test_backlog_schema.py`.
+- Gate before declaring done with `scripts/gate.sh`, which runs `pytest -q`,
+  `ruff check app tests`, then `black --check app tests`.

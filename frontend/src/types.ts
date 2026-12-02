@@ -199,9 +199,22 @@ export interface WsErrorEvent {
   message_id?: string
 }
 
+export interface WsTokenEvent {
+  type: 'token'
+  message_id: string
+  content: string
+}
+
+export interface WsCancelledEvent {
+  type: 'cancelled'
+  message_id: string
+}
+
 export type WsEvent =
   | WsSnapshotEvent
   | WsEntryEvent
   | WsDoneEvent
   | WsStatusEvent
   | WsErrorEvent
+  | WsTokenEvent
+  | WsCancelledEvent

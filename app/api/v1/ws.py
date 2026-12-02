@@ -73,7 +73,7 @@ async def _wait_for_terminal(
 
 async def _handle_user_message(
     ws: WebSocket, store, inference, session_id: str, data: dict[str, Any]
-) -> None:
+) -> asyncio.Task | None:
     """
     Handle a `user_message` action.
 
@@ -119,12 +119,12 @@ async def _handle_user_message(
         await _send_error(ws, "Inference queue full; try again later", message_id=message["id"])
         return
 
-    await _await_reply(ws, store, inference, session_id, message)
+    return asyncio.create_task(_await_reply(ws, store, inference, session_id, message))
 
 
 async def _handle_regenerate(
     ws: WebSocket, store, inference, session_id: str, data: dict[str, Any]
-) -> None:
+) -> asyncio.Task | None:
     # Same validation-first shape as user_message; the worker revises the reply in place.
     if inference is None:
         await _send_error(ws, "Inference service unavailable")
@@ -147,39 +147,84 @@ async def _handle_regenerate(
         return
 
     await ws_send(ws, {"type": "entry", "entry": user})
-    await _await_reply(ws, store, inference, session_id, user)
+    return asyncio.create_task(_await_reply(ws, store, inference, session_id, user))
 
 
 async def _await_reply(
     ws: WebSocket, store, inference, session_id: str, user_message: dict[str, Any]
 ) -> None:
-    """Wait for the worker to finish `user_message`; then send its reply and `done`, or `error`."""
+    """Forward service events for `user_message`; persist/reply ordering is worker-owned."""
     user_id = user_message["id"]
-    final = await _wait_for_terminal(store, session_id, user_id, _reply_timeout_seconds(inference))
-    if final is None:
-        await _send_error(ws, "Timed out waiting for reply", message_id=user_id)
-        return
-
-    status = final["status"]
-    if status == "completed":
-        reply = find_reply(store, session_id, user_id)
-        if reply is None:
-            logger.error(
-                "ws.reply.missing",
-                extra={"session_id": session_id, "message_id": user_id},
-            )
-            await _send_error(ws, "Reply not found", message_id=user_id)
-            return
-        await ws_send(ws, {"type": "entry", "entry": reply})
-        await ws_send(
-            ws,
-            {"type": "done", "message_id": user_id, "reply_id": reply["id"]},
-        )
-    elif status == "error":
-        error_text = (final.get("meta") or {}).get("error") or "Inference failed"
-        await _send_error(ws, error_text, message_id=user_id)
-    elif status == "cancelled":
-        await _send_error(ws, "cancelled", message_id=user_id)
+    subscribe = getattr(inference, "subscribe", None)
+    subscription = subscribe(user_id) if callable(subscribe) else None
+    deadline = time.monotonic() + _reply_timeout_seconds(inference)
+    try:
+        while True:
+            if subscription is not None:
+                for event in subscription.drain():
+                    kind = str(event.kind)
+                    if kind == "token":
+                        await ws_send(
+                            ws,
+                            {"type": "token", "message_id": user_id, "content": event.text or ""},
+                        )
+                    elif kind == "done":
+                        reply = find_reply(store, session_id, user_id)
+                        if reply is not None:
+                            await ws_send(ws, {"type": "entry", "entry": reply})
+                        await ws_send(
+                            ws,
+                            {
+                                "type": "done",
+                                "message_id": user_id,
+                                "reply_id": event.reply_id or (reply["id"] if reply else None),
+                            },
+                        )
+                        return
+                    elif kind == "cancelled":
+                        await ws_send(ws, {"type": "cancelled", "message_id": user_id})
+                        return
+                    elif kind == "error":
+                        await _send_error(
+                            ws,
+                            event.error or "Inference failed",
+                            message_id=user_id,
+                        )
+                        return
+            stored = store.get_message(session_id, user_id)
+            if stored is not None and stored.get("status") in {"completed", "error", "cancelled"}:
+                status = stored["status"]
+                if status == "completed":
+                    reply = find_reply(store, session_id, user_id)
+                    if reply is not None:
+                        await ws_send(ws, {"type": "entry", "entry": reply})
+                    await ws_send(
+                        ws,
+                        {
+                            "type": "done",
+                            "message_id": user_id,
+                            "reply_id": reply["id"] if reply else None,
+                        },
+                    )
+                    return
+                if status == "error":
+                    await _send_error(
+                        ws,
+                        (stored.get("meta") or {}).get("error") or "Inference failed",
+                        message_id=user_id,
+                    )
+                    return
+                await ws_send(ws, {"type": "cancelled", "message_id": user_id})
+                return
+            if time.monotonic() >= deadline:
+                await _send_error(ws, "Timed out waiting for reply", message_id=user_id)
+                return
+            await asyncio.sleep(WS_POLL_INTERVAL_SECONDS)
+    finally:
+        if subscription is not None:
+            unsubscribe = getattr(inference, "unsubscribe", None)
+            if callable(unsubscribe):
+                unsubscribe(user_id, subscription)
 
 
 @router.websocket("/sessions/{session_id}")
@@ -197,6 +242,7 @@ async def ws_session(
     try:
         await ws.accept()
         await ws_send(ws, {"type": "snapshot", **build_snapshot(session_store, session_id)})
+        reply_tasks: set[asyncio.Task] = set()
 
         while True:
             try:
@@ -211,9 +257,33 @@ async def ws_session(
 
             action = data.get("action")
             if action == "user_message":
-                await _handle_user_message(ws, session_store, inference, session_id, data)
+                task = await _handle_user_message(ws, session_store, inference, session_id, data)
+                if task is not None:
+                    reply_tasks.add(task)
             elif action == "regenerate":
-                await _handle_regenerate(ws, session_store, inference, session_id, data)
+                task = await _handle_regenerate(ws, session_store, inference, session_id, data)
+                if task is not None:
+                    reply_tasks.add(task)
+            elif action == "cancel":
+                message_id = data.get("message_id")
+                if not isinstance(message_id, str) or not message_id:
+                    await _send_error(ws, "message_id is required")
+                else:
+                    message = session_store.get_message(session_id, message_id)
+                    if message is None:
+                        await _send_error(ws, "Message not found", message_id=message_id)
+                    elif message.get("status") in TERMINAL_STATUSES:
+                        await _send_error(
+                            ws,
+                            f"Message is already {message['status']}",
+                            message_id=message_id,
+                        )
+                    elif inference is None or not inference.cancel(message_id):
+                        await _send_error(
+                            ws,
+                            "Cancellation could not be recorded",
+                            message_id=message_id,
+                        )
             elif action == "status":
                 queue_position = None
                 estimated_wait = None
@@ -233,6 +303,8 @@ async def ws_session(
 
     except WebSocketDisconnect:
         # Client went away; nothing to report.
+        for task in reply_tasks:
+            task.cancel()
         return
     except Exception:
         logger.exception("ws.session.failed", extra={"session_id": session_id})

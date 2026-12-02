@@ -8,6 +8,7 @@ interface SceneBarProps {
   eta: number | null
   onMenuAction: (action: MenuAction) => void
   onRefreshStatus: () => void
+  onCancel?: () => void
 }
 
 export function SceneBar({
@@ -18,6 +19,7 @@ export function SceneBar({
   eta,
   onMenuAction,
   onRefreshStatus,
+  onCancel,
 }: SceneBarProps) {
   return (
     <header className="scene-bar">
@@ -35,6 +37,11 @@ export function SceneBar({
         <button type="button" className="ghost" onClick={onRefreshStatus} disabled={socketStatus !== 'open'}>
           Queue {queuePosition ?? '-'} · {eta ?? '-'}s
         </button>
+        {onCancel ? (
+          <button type="button" className="ghost" onClick={onCancel}>
+            Cancel
+          </button>
+        ) : null}
         <Menu sessionId={sessionId} onAction={onMenuAction} />
       </div>
     </header>

@@ -82,10 +82,12 @@ may keep returning a single string.
    `generate(prompt, *, model=None)` is a one-line wrapper,
    `chat([{"role": "user", "content": prompt}])`, kept for the inference service.
    The service stores it as `_client`, and one private helper acquires `_ollama_lock`
-   around every client call. Worker chat, service `generate`, and WebSocket
-   `generate_tokens` use that helper; the async path calls `generate` through
-   `asyncio.to_thread`. Production code outside the service never accesses the raw
-   client (ADR-0019).
+   around every client call. The FIFO worker owns streamed chat: it builds the prompt,
+   calls `OllamaClient.chat_stream` through the service-owned private helper, and
+   publishes provisional tokens. One-shot tool calls continue to use `generate`; REST
+   and WebSocket subscribe to worker events rather than calling the client. The shared
+   lock spans one stream and is released on success, error, or cancellation. Production
+   code outside the service never accesses the raw client (ADR-0019, ADR-0024).
 7. **No prompt text in logs.** Log counts only, such as the number of history messages
    and total messages. Message content may be personal (PAT-CODE-001, PAT-ARCH-002).
 

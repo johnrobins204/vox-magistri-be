@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createSession, getIntelStatus, getWeapons, getWorldEntities, listMessages, updateMessage } from './lib/api'
 import { openSessionSocket, type SessionSocket } from './lib/ws'
+import { appendToken } from './lib/streaming'
 import { isCanon } from './lib/corrections'
 import { CharacterCreator } from './components/CharacterCreator'
 import { CharacterPanel } from './components/CharacterPanel'
@@ -53,6 +54,7 @@ function App() {
   const [activeCharacterId, setActiveCharacterId] = useState<string | null>(() => loadActiveId())
   const [weapons, setWeapons] = useState<Weapon[]>([])
   const [narrativeOnly, setNarrativeOnly] = useState<boolean>(() => loadNarrativeOnly())
+  const [activeMessageId, setActiveMessageId] = useState<string | null>(null)
   const socketRef = useRef<SessionSocket | null>(null)
 
   const character = resolveActive(roster, activeCharacterId)
@@ -166,10 +168,38 @@ function App() {
           setMessages(byNewest(event.entries))
         } else if (event.type === 'entry') {
           setMessages((existing) => upsertMessage(existing, event.entry))
+          if (event.entry.role === 'user') setActiveMessageId(event.entry.id)
+        } else if (event.type === 'token') {
+          setMessages((existing) => {
+            const pendingId = `pending:${event.message_id}`
+            const pending = existing.find((entry) => entry.id === pendingId)
+            const content = appendToken(
+              { [event.message_id]: pending?.content ?? '' },
+              event.message_id,
+              event.content,
+            )[event.message_id]
+            const next: Message = pending
+              ? { ...pending, content }
+              : {
+                  id: pendingId,
+                  client_message_id: null,
+                  role: 'assistant',
+                  content,
+                  status: 'running',
+                  canon: true,
+                  meta: { reply_to: event.message_id },
+                  created_at: new Date().toISOString(),
+                  updated_at: new Date().toISOString(),
+                }
+            return upsertMessage(existing, next)
+          })
         } else if (event.type === 'status') {
           setQueuePosition(event.queue_position)
           setEta(event.estimated_wait_seconds)
         } else if (event.type === 'done') {
+          setMessages((existing) =>
+            existing.filter((entry) => entry.id !== `pending:${event.message_id}`),
+          )
           // The server never pushes the user message's own status flip; apply it locally.
           setMessages((existing) =>
             existing.map((m) =>
@@ -180,6 +210,16 @@ function App() {
           void loadEntities()
         } else if (event.type === 'error') {
           setErrorText(event.message)
+          if (event.message_id) {
+            setMessages((existing) =>
+              existing.filter((entry) => entry.id !== `pending:${event.message_id}`),
+            )
+          }
+          setIsSending(false)
+        } else if (event.type === 'cancelled') {
+          setMessages((existing) =>
+            existing.filter((entry) => entry.id !== `pending:${event.message_id}`),
+          )
           setIsSending(false)
         }
       },
@@ -312,20 +352,30 @@ function App() {
       setRoster(nextRoster)
       return
     }
-    const fallback = nextRoster[0] ?? null
-    const question = fallback
-      ? `Start a new tale with ${fallback.name}?`
-      : 'Start a new tale without a hero?'
+    const question = 'Start a new tale without a hero?'
     if (!window.confirm(question)) return
     saveRoster(nextRoster)
     setRoster(nextRoster)
-    saveActiveId(fallback?.id ?? null)
-    setActiveCharacterId(fallback?.id ?? null)
-    void startNewSession(fallback)
+    saveActiveId(null)
+    setActiveCharacterId(null)
+    void startNewSession(null)
   }
 
   const askStatus = () => {
     if (socketStatus === 'open') socketRef.current?.sendStatus()
+    void getIntelStatus()
+      .then((intel) => {
+        setModelLoaded(intel.model_loaded)
+        setQueuePosition(intel.queue_position)
+        setEta(intel.estimated_wait_seconds)
+      })
+      .catch(() => undefined)
+  }
+
+  const cancelActive = () => {
+    if (activeMessageId && socketStatus === 'open') {
+      socketRef.current?.sendCancel(activeMessageId)
+    }
   }
 
   const updateCharacterFromCombat = (hpCurrent: number, conditions: string[]) => {
@@ -348,6 +398,7 @@ function App() {
         eta={eta}
         onMenuAction={handleMenuAction}
         onRefreshStatus={askStatus}
+        onCancel={cancelActive}
       />
 
       <div className="board-grid">

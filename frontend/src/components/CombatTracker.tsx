@@ -34,21 +34,35 @@ export function CombatTracker({
   const [initiative, setInitiative] = useState(10)
   const [hp, setHp] = useState(10)
   const [busy, setBusy] = useState(false)
+  const [loadState, setLoadState] = useState<'pending' | 'ready' | 'error'>('pending')
+  const [loadError, setLoadError] = useState('')
+  const [loadVersion, setLoadVersion] = useState(0)
 
   useEffect(() => {
     if (!sessionId) return
     let mounted = true
+    setLoadState('pending')
+    setLoadError('')
+    setEncounter(null)
+    setSetup([])
     void getEncounter(sessionId)
       .then((value) => {
-        if (mounted) setEncounter(value)
+        if (mounted) {
+          setEncounter(value)
+          setLoadState('ready')
+        }
       })
-      .catch(() => {
-        if (mounted) setEncounter(null)
+      .catch((error) => {
+        if (mounted) {
+          setEncounter(null)
+          setLoadError(error instanceof Error ? error.message : 'Failed to load encounter')
+          setLoadState('error')
+        }
       })
     return () => {
       mounted = false
     }
-  }, [sessionId])
+  }, [sessionId, loadVersion])
 
   const run = async (action: () => Promise<Encounter | null>): Promise<boolean> => {
     setBusy(true)
@@ -131,7 +145,16 @@ export function CombatTracker({
         {encounter ? <span className="combat-round">Round {encounter.round}</span> : null}
       </div>
 
-      {!encounter ? (
+      {loadState === 'pending' ? (
+        <div className="combat-load-pending" role="status">Loading combat...</div>
+      ) : loadState === 'error' ? (
+        <div className="combat-load-error" role="alert">
+          <span>{loadError}</span>
+          <button type="button" className="ghost" onClick={() => setLoadVersion((value) => value + 1)}>
+            Retry
+          </button>
+        </div>
+      ) : !encounter ? (
         <div className="combat-setup">
           <div className="combat-setup-row">
             <input

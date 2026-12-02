@@ -15,7 +15,8 @@
         "[COMPLETE] Spec drafting",
         "[COMPLETE] Implementation"
       ],
-      "follow_ups": []
+      "follow_ups": [],
+      "restatement": "App MUST have one centralized logger capturing ERROR/DEBUG/application logs per established best practice; all modules MUST use it"
     },
     {
       "id": "REQ-0002",
@@ -31,7 +32,8 @@
         "[COMPLETE] Spec drafting",
         "[COMPLETE] Implementation"
       ],
-      "follow_ups": []
+      "follow_ups": [],
+      "restatement": "The tool-calling path MUST use one discovery path: `ToolService` MUST register every `app.intelligence.tools` module exposing `NAME: str` and callable `run(args: str, context: dict)` via the shared discovery function; discovery failures MUST be logged via `get_logger`, not swallowed; invocation MUST pass the `inference` service in context; `/api/v1/intel/tools` endpoints MUST reflect that registry; a test MUST exercise discovery and invocation without network or Ollama. The roll dice parser and the narrate body MUST NOT be changed under this requirement."
     },
     {
       "id": "REQ-0003",
@@ -51,7 +53,8 @@
         "Tier: P0 MVP blocker. Evidence: inference_service._update_message_content flips the user message to role=assistant and replaces content, so history is lost.",
         "Depends on: none. ADR likely: no (single-module bug fix).",
         "Architecture review: no ADR required (single-module, reversible, no new dependency, no convention change); no pattern changes."
-      ]
+      ],
+      "restatement": "The inference worker MUST store each generated reply as a new, separate message with `role='assistant'` and `meta.reply_to` set to the originating user message's id, and MUST NOT modify the user message's role or content; `GET /api/v1/sessions/{id}/messages/{message_id}/status` for the user's message_id MUST continue to report the existing status vocabulary (queued/running/completed/error/cancelled); error and cancellation behaviour MUST be preserved; tests MUST run without network or Ollama (stubbed OllamaClient/generate). The session id model, persistence, prompt pipeline and status vocabulary MUST NOT be changed."
     },
     {
       "id": "REQ-0004",
@@ -82,7 +85,8 @@
         "Stage-1 verification 2026-10-11 (non-blocking test gaps): add WS tests for non-dict frame, inference returning None, whitespace-only text, 'Reply not found' path, outer 1011 handler, client_message_id null; add helper test that a falsy client_message_id is not deduped (messages.py:25-29); add route test that exactly 4096 chars is accepted (session.py:173).",
         "Stage-1 verification 2026-10-11: docs/patterns/architecture/PAT-ARCH-001*.md line ~54 still reads 'To be applied by REQ-0004'; update pattern status once the human accepts the implementation.",
         "Stage-1 verification 2026-10-11: store/inference parameters in ws.py (_wait_for_terminal, _find_reply, _handle_user_message) and messages.py:15-17 are untyped; type them with the app.type_defs Protocols. Non-blocking."
-      ]
+      ],
+      "restatement": "There MUST be exactly one session model: session ids MUST be uuid strings on REST, WebSocket and `/api/v1/intel/sessions/{id}/snapshot` (integer `run_id` MUST NOT remain); there MUST be one session-store API (the `SessionStore` Protocol) that every transport uses and that MUST actually persist and return entries (no silent no-ops); there MUST be exactly one WebSocket endpoint, and messages sent over it MUST be stored via the same store as REST (including REQ-0003 semantics: user message plus separate `role='assistant'` message with `meta.reply_to`); the `/intel` snapshot MUST read from that same store and MUST reflect messages created via REST or WS; the duplicate `/api/v1/stream` endpoint MUST be removed or merged; the fate of `SessionService`, `GameService` and the four duplicate in-memory repos MUST be decided and recorded (ADR), and unused duplicates SHOULD be removed; tests MUST run without network or Ollama. Persistence/data layer (REQ-0005), prompt pipeline (REQ-0006), streaming rework (REQ-0007), tools (REQ-0008), auth/CORS (REQ-0009), API contract/schema cleanup (REQ-0010) and repo hygiene (REQ-0012) MUST NOT be changed under this requirement."
     },
     {
       "id": "REQ-0005",
@@ -117,7 +121,8 @@
         "corpus.txt and keys.txt (tracked snapshots) still reference removed InMemorySessionStore/DEFAULT_REPOS and data.* names; regenerate in a separate change",
         "Tracked files dupe-scan.sh, corpus.txt, keys.txt, all_files.txt and dupes.txt were found deleted from the working tree during REQ-0005 session cleanup (cause not identified; unrelated to REQ-0005); restore from HEAD in a separate change and do not stage those deletions with REQ-0005.",
         "Flaky test: tests/test_sqlite_store.py::test_restart_marks_interrupted_messages_as_error asserts updated_at strictly increases across two utcnow() calls; failed once in 1 of ~45 runs under full-suite load (passed 40/40 in isolation). Likely a wall-clock step; use a monotonic-safe assertion (>=) or inject a clock (REQ-0012)."
-      ]
+      ],
+      "restatement": "Sessions and their messages MUST survive a server restart: the single `SessionStore` Protocol implementation MUST persist to durable local storage while keeping the REQ-0004 uuid session-id model and its no-silent-no-op contract; the persistence technology choice MUST be recorded in an ADR and any new runtime dependency MUST be justified per docs/constraints.md; the unimportable `data/` layer MUST be resolved (deleted, quarantined, or kept as recorded WIP); `settings.json` `database.url` MUST be honoured or explicitly removed; the inference worker's in-place mutation of store-returned dicts MUST keep working or be ported to explicit update methods; tests MUST run without network or Ollama. Campaign/character/quest domain (REQ-0015), prompt pipeline (REQ-0006), streaming (REQ-0007), tools (REQ-0008), auth/CORS (REQ-0009), API contract (REQ-0010) and repo hygiene (REQ-0012) MUST NOT be changed"
     },
     {
       "id": "REQ-0006",
@@ -151,21 +156,22 @@
         "settings.prompts.enable_narration/enable_adjudication remain unread until the two-step narrate flow (REQ-0008)",
         "unreadable-path and invalid-UTF-8 branches of load_voice_configs have no automated test; RecursionError on pathological JSON not caught",
         "WS has no prompt length cap (REST caps at 4096 chars); current user message is sent to Ollama in full (see REQ-0010)"
-      ]
+      ],
+      "restatement": "The inference worker and OllamaClient path MUST send an Ollama chat request built from the prompt pipeline (not raw user text): one `system` message from the DM role plus voice settings (`settings.prompts.*` and the corrected voice config file, loaded robustly via get_logger), then at most `settings.app.max_turns` completed prior messages of the session (oldest first, fields truncated to `settings.app.max_field_len`), then the current user message last; prompt builders MUST accept dict messages (no ORM attributes); `OllamaClient` MUST accept a messages list while `generate(prompt)` keeps working for tools; `app/intelligence/prompts.py` MUST import from `app.intelligence.prompting`; REST and WS MUST share this path; the pipeline MUST work with no campaign context; tests MUST run without network or Ollama. Session ids, the SessionStore API, message schema, status vocabulary and REQ-0003 semantics MUST NOT change; streaming (REQ-0007), tool fixes (REQ-0008), auth (REQ-0009), API schema (REQ-0010) and campaign domain (REQ-0015) MUST NOT be changed under this requirement."
     },
     {
       "id": "REQ-0007",
       "title": "Real, non-blocking streaming and honest inference health",
-      "status": "backlog",
+      "status": "completed",
       "created_at": "2026-10-11",
-      "updated_at": "2026-11-07",
-      "adr_id": null,
-      "spec_path": null,
+      "updated_at": "2026-12-02",
+      "adr_id": "ADR-0024",
+      "spec_path": "docs/specs/SPEC-0029-unified-cancellable-ollama-streaming.md",
       "tasks": [
         "[COMPLETE] Restate requirement",
-        "[PENDING] Architecture review",
-        "[PENDING] Spec drafting",
-        "[PENDING] Implementation"
+        "[COMPLETE] Architecture review",
+        "[COMPLETE] Spec drafting",
+        "[COMPLETE] Implemented and verified SPEC-0029 WP-1 through WP-6; cleanup-gap findings resolved; 54 targeted tests, full gate, Ruff/Black, and frontend build pass"
       ],
       "follow_ups": [
         "Tier: P1, needed by the frontend. Evidence: generate_tokens calls sync httpx inside an async generator (blocks the event loop) and emits one 'token'; settings.ollama.stream is unused; the WS path bypasses the FIFO queue so REST and WS can hit Ollama concurrently; cancel cannot stop a running job; model_loaded is hard-coded True.",
@@ -176,8 +182,14 @@
         "Missing artifact: no WS contract doc exists (docs/api/ does not exist); the token, done and cancel events must be documented in the spec.",
         "Cancellation mid-stream is in scope. ADR expected.",
         "Size sketch: client stream method M; worker token channel M; WS token, done and cancel events M; frontend token accumulation S; WS contract doc S. Rough LOC: backend 200-300, frontend 80-120, tests 110-150.",
-        "2026-11-07 priorities assessment (owner-approved): DEFERRED. Owner says local-compute latency (RTX 3070) is acceptable; stream is hard-coded False in app/intelligence/client.py and the WebSocket 'stream' emits one chunk after the whole reply. Revisit if long replies hurt play."
-      ]
+        "2026-11-07 priorities assessment (owner-approved): DEFERRED. Owner says local-compute latency (RTX 3070) is acceptable; stream is hard-coded False in app/intelligence/client.py and the WebSocket 'stream' emits one chunk after the whole reply. Revisit if long replies hurt play.",
+        "Follow-up: running cancellation must be prioritized before reply persistence and terminal emission; close-induced stream errors must become cancelled, and slash/tool terminal cancellation must be handled.",
+        "Follow-up: Ollama chat chunks with missing or null message.content must raise IntelligenceError rather than producing an empty assistant reply.",
+        "Follow-up: bound or evict terminal event retention and initialize/report service health as unknown/false until a real Ollama probe succeeds.",
+        "Follow-up: apply the ADR-0024 sign-offed PAT-ARCH-003/004 streaming and tool wording; keep PAT-ARCH-015 accepted rather than proposed.",
+        "Follow-up: add live network-free REST/WS/frontend reconciliation and running-cancellation tests for all terminal and disconnect acceptance paths."
+      ],
+      "restatement": "The server MUST provide non-blocking, cancellable Ollama token streaming over one serialized REST/WebSocket path and MUST report inference health from a real probe with a documented WebSocket event protocol."
     },
     {
       "id": "REQ-0008",
@@ -211,7 +223,8 @@
         "SPEC-0007 WP-8 red coverage was narrower than specified; production-graph WS tests added",
         "tools.instructions.md/copilot-instructions.md updated; backlog evidence text for REQ-0008 is historical",
         "Minor REQ-0008 cleanups from stage-1 review: stale ToolService.__init__ docstring lists ai_client/prompt_builder; roll.evaluate has no None guard on expr (narrate uses args or \"\"); no slash-level tests for bare /roll or /narrate; no WS test for a ToolError path; OllamaInferenceService.__init__ tool_service param unannotated; default logger injection in ToolService not asserted"
-      ]
+      ],
+      "restatement": "The tool-calling path MUST work end to end: (1) `narrate` MUST implement the `NAME: str` / `run(args: str, context: dict)` contract, MUST produce its reply through a real inference call on the injected `inference` service, and MUST build its prompt with the current `build_narrator_prompt` signature; (2) `roll` MUST be a discoverable tool that parses dice expressions (NdM with +/- modifiers; dice count and sides MUST be bounded; keep/advantage MAY be added if cheap) using an injectable random source and returns structured text and meta; (3) `clear` MUST be removed by human decision (2026-10-11, debug shorthand): `app/intelligence/tools/clear.py` MUST be deleted, `clear` MUST NOT be registered or dispatchable, and no replacement, clear marker, or history-boundary logic MUST be added (an unknown `/clear` MUST produce the normal unknown-tool error); (4) slash commands (`/name args`) MUST be dispatched in the message flow shared by REST and WebSocket; (5) `ToolService` MUST NOT hold a global lock while a tool runs, MUST report unknown tools and tool failures as errors (not HTTP 200 text with `error` null), and MUST NOT let client-supplied `context` override service objects; (6) tests MUST run without network or Ollama, and `tests/test_tool_calling.py` and `.github/instructions/tools.instructions.md` MUST be updated to match. This requirement lifts the REQ-0002 exclusion of the roll parser and narrate body. Streaming (REQ-0007), auth/CORS (REQ-0009), API schema (REQ-0010), campaign domain (REQ-0015) and repo hygiene (REQ-0012) MUST NOT be changed. The two-step narrate/adjudicate flow (`settings.prompts.enable_narration` / `enable_adjudication`) is an open gate and MUST NOT be implemented without an explicit human decision."
     },
     {
       "id": "REQ-0009",
@@ -232,7 +245,8 @@
         "Charter guard: dev-level only. No hardening beyond making the existing token and settings honest and usable from a browser.",
         "Depends on: REQ-0004. ADR likely: yes (WS auth approach is a cross-cutting convention).",
         "2026-11-07 priorities assessment (owner-approved): DEFERRED. Local hobby use; the Charter says no auth hardening beyond sane defaults. Revisit only for remote or shared play."
-      ]
+      ],
+      "restatement": "When development authentication is enabled, the server MUST validate the configured local token for HTTP and WebSocket requests and MUST apply browser CORS settings without adding production hardening."
     },
     {
       "id": "REQ-0010",
@@ -255,7 +269,8 @@
         "CLOSED 2026-11-01: superseded by REQ-0023, which carries only item (1), the pydantic v2 idioms. Status is blocked because the status enum has no superseded or cancelled value; this note records the closure.",
         "Not carried over: items (2)-(9) (status enum, session CRUD, list-messages shape, single error body and 429 path, UTC datetimes, shared message length limit, WS contract doc, OpenAPI snapshot). The error-shape item needs an amendment to accepted ADR-0004 and PAT-ARCH-004 (gates G-3 and G-4 in SPEC-0010). No replacement entry exists for items (2)-(9); human to confirm.",
         "HUMAN: accept, supersede or withdraw ADR-0005 (proposed), PAT-ARCH-005 (proposed) and SPEC-0010 (draft). Not edited by this run."
-      ]
+      ],
+      "restatement": "The API contract MUST be frontend-ready: (1) pydantic v2 idioms only (ConfigDict(from_attributes=True), json_schema_extra, model_dump; no class Config, orm_mode, schema_extra or .dict()) and no deprecation warnings from touched files; (2) message status MUST be one enum shared by schemas and service, using the REQ-0003 vocabulary queued/running/completed/error/cancelled unchanged; (3) session list, get and delete endpoints MUST exist under /api/v1/sessions with uuid ids and 404 on unknown ids, any SessionStore widening MUST be justified per PAT-ARCH-001; (4) the list-messages response shape MUST be explicit and in OpenAPI (envelope or bare list decided by architect), and MessageListResp MUST be used or removed; (5) all REST and intel error bodies MUST share one shape, and the unreachable 429 queue-full path MUST be removed or made reachable; (6) API datetimes MUST serialize as timezone-aware UTC while storage stays naive UTC per ADR-0003; (7) REST and WS MUST enforce one shared user-message length limit via app/services/messages.py, reconciling MessageCreateReq 16384 with MAX_INPUT_TOKENS*4 4096; (8) the WS event contract MUST be documented without token streaming; (9) a committed openapi.json MUST exist with a test that fails on drift, a documented one-command regenerate step, and no new dependency. Streaming (REQ-0007), auth/CORS (REQ-0009), persistence (REQ-0005), prompt pipeline (REQ-0006), tools (REQ-0008), campaign domain (REQ-0015) and repo hygiene (REQ-0012) MUST NOT change; accepted ADRs and patterns MUST NOT change without human sign-off."
     },
     {
       "id": "REQ-0011",
@@ -275,7 +290,8 @@
         "Tier: P2. Evidence: main.py hard-codes host/port/log_dir and ignores settings.server/logging/app.seed_sample_data; reload=True is passed with an app object (uvicorn needs an import string, so reload does not work); inference shutdown runs twice (uvicorn lifespan plus manual); @app.on_event is deprecated; get_settings swallows invalid JSON and returns defaults, reads settings.json relative to CWD, and treats every env var as a possible override; get_namespace uses deprecated .dict(); restart.sh uses a bare 'python' and pkill -f uvicorn.",
         "Depends on: none. ADR likely: no.",
         "2026-11-07 priorities assessment (owner-approved): DEFERRED. Startup and config correctness; revisit if setup friction appears or someone else must run the app."
-      ]
+      ],
+      "restatement": "Application startup MUST honor server, logging, seeding, and reload settings, use lifespan handling, and fail loudly on invalid configuration."
     },
     {
       "id": "REQ-0012",
@@ -295,7 +311,8 @@
         "Tier: P2. Evidence: app/tst.py is an import-time smoke script inside the package (convert to a test or move to scripts/); corpus.txt (152K) is tracked despite being in .gitignore; untracked keys.txt/all_files.txt/dupes.txt; duplicate pack_py.sh; app/intelligence/prompts.py has a broken import; stub modules quest_guide.py/world_guide.py/writer.py; duplicate 'router =' and unused imports in session.py; four separate in-memory repo implementations.",
         "Depends on: REQ-0004, REQ-0005 (decides which in-memory repos survive). ADR likely: no.",
         "2026-11-07 priorities assessment (owner-approved): DEFERRED, low value. Repository hygiene; do opportunistically."
-      ]
+      ],
+      "restatement": "The repository MUST remove or relocate dead runtime code and unintended tracked artifacts while preserving code selected by the persistence architecture."
     },
     {
       "id": "REQ-0013",
@@ -316,7 +333,8 @@
         "Scope: a shared FakeOllama fixture (no network, per tests.instructions.md), an end-to-end create-session, post-message, poll, read test, and WS tests. Each REQ above still owns its own tests.",
         "Depends on: REQ-0003. ADR likely: no.",
         "2026-11-07 priorities assessment (owner-approved): DEFERRED and largely overtaken: tests/ has 440+ tests with a real-app fixture. Re-scope to a fake-Ollama worker and WebSocket end-to-end check if gaps are found."
-      ]
+      ],
+      "restatement": "The test suite MUST provide a network-free fake-Ollama fixture and cover end-to-end message completion, WebSocket behavior, authentication, and prompt construction where gaps remain."
     },
     {
       "id": "REQ-0014",
@@ -337,7 +355,8 @@
         "Scope: author patterns at status proposed only; update .github/copilot-instructions.md 'Known gaps' as items close. Do not change accepted patterns without sign-off.",
         "Depends on: none (best done after REQ-0004/0005). ADR likely: no.",
         "2026-11-07 priorities assessment (owner-approved): PARTLY DONE by REQ-0025 (token-lean workflow, tests/test_patterns.py, INDEX enforcement table). Remaining: backfill spec-category patterns. Low priority."
-      ]
+      ],
+      "restatement": "The project MUST backfill reusable architecture and specification patterns as proposed and MUST refresh agent instructions without changing accepted patterns absent explicit sign-off."
     },
     {
       "id": "REQ-0015",
@@ -359,7 +378,8 @@
         "Depends on: REQ-0005, REQ-0006. ADR likely: yes (domain boundary and storage shape).",
         "Dependency note 2026-11-01: REQ-0020 is the first carve-out of this item (character on the session feeding the prompt); REQ-0021 and REQ-0022 build on it.",
         "2026-11-07 priorities assessment (owner-approved): RE-SCOPED. The 'campaign, quest, scene feeding the prompt' goal is now delivered through world memory: REQ-0026 (entity store, slice A), REQ-0028 (detection and approval queue), REQ-0029 (frontend panel), REQ-0030 (LLM extraction, recap). REQ-0026 uses a nullable session_id (NULL = the single implicit campaign) so a real campaign model can be added later. Do not start REQ-0015 as written; revisit only for a campaign or scene model that world memory does not cover."
-      ]
+      ],
+      "restatement": "The DM MUST receive the smallest persisted campaign, party-character, active-quest, and scene context needed for grounded prompts, with matching CRUD and without adopting a broad campaign schema."
     },
     {
       "id": "REQ-0016",
@@ -381,7 +401,8 @@
         "Depends on: none. ADR likely: no.",
         "COMPLETED AS-BUILT 2026-11-01: design brief at docs/design/playboard-brief.md; frontend app in frontend/ (commits 32351413 'the frontend is born', c94118a7, bdbcfd8f).",
         "Deviation: no API client generation was done; the typed client is hand-written in frontend/src/lib/api.ts and ws.ts. The API gap list part is superseded by REQ-0020, REQ-0007, REQ-0021 and REQ-0022."
-      ]
+      ],
+      "restatement": "The project MUST document a simple, kid-friendly frontend MVP design brief covering screens, user flows, message lifecycle states, and API gaps."
     },
     {
       "id": "REQ-0017",
@@ -402,7 +423,8 @@
         "Depends on: REQ-0016, REQ-0010. ADR likely: yes (new external dependency set, hard to reverse).",
         "COMPLETED AS-BUILT 2026-11-01: React, TypeScript and Vite frontend in frontend/ (commits 32351413, c94118a7, bdbcfd8f).",
         "Deviation: no generated types from an OpenAPI snapshot (REQ-0010 snapshot was never built); the hand-written client is in frontend/src/lib/api.ts and ws.ts. The stack questions were not answered by an ADR."
-      ]
+      ],
+      "restatement": "The project MUST define and implement the frontend stack, repository layout, and development loop, including typed API and WebSocket clients."
     },
     {
       "id": "REQ-0018",
@@ -435,7 +457,8 @@
         "Out of scope for this item: LLM-assisted character-creator features and the classes and backgrounds datasets.",
         "RESOLVED 2026-10-18: Manual frontend checks F-01 to F-07 (SPEC-0011) passed live in the browser, including the backend-down case (F-02). WP-5 and WP-6 flipped to COMPLETE and this item to completed.",
         "docs/from_consultant/dnd_all_species_full_list.json is staged because the ingest script and T-01 to T-08 read it. The directory may become public with the repo; confirm the delivered text is summary-level."
-      ]
+      ],
+      "restatement": "The project MUST keep one reference-data strategy per ADR-0006 and PAT-ARCH-006. Each curated dataset MUST be a single normalized JSON file under app/reference/ with snake_case keys, a unique slug id per entry, separate edition and publisher fields, and an explicit third_party flag. Consultant deliveries MUST stay unmodified under docs/from_consultant/ and MUST NOT be read by the app. Normalization MUST run once at ingest in a reviewable commit. The app MUST load each dataset once at startup; a missing or invalid file MUST log one warning and yield an empty list. Read-only GET routes MUST serve /api/v1/reference/<dataset> with a plural envelope. Reference data MUST NOT be stored in SQLite tables. For species, the character creator MUST offer a two-tier picker (the 10 base 5.5e species first, then a browse-all view with descriptions and character-creation implications). The Hollow One entry MUST be corrected to first-party at ingest. Entries MUST be short summaries with no verbatim rules text (scoped to species and consultant data; allowlisted SRD documents MAY carry verbatim text per PAT-ARCH-006, signed off 2026-11-01). LLM-assisted character-creator features and classes and backgrounds are OUT OF SCOPE."
     },
     {
       "id": "REQ-0019",
@@ -463,7 +486,8 @@
         "PARKED human decision (not resolved here): creatures with srd-2014 and srd-2024 combined = 656 entries / 2,692,306 bytes, over the 2 MB budget. Each SRD alone fits (325 entries / 1.41 MB and 331 / 1.28 MB); names-only actions combined = 1.19 MB. Options: one ruleset, slim actions, or the ADR-0007 reference.db fallback.",
         "Open: whether the creatures consumer (a monster lookup tool or route) is a follow-up spec. Creatures are not committed until a consumer exists.",
         "Open (needs human sign-off; pattern NOT edited): PAT-ARCH-001 text should note that the SessionStore Protocol now includes get_message (added for the message status endpoint). Its Context and Consequences wording is otherwise unchanged."
-      ]
+      ],
+      "restatement": "Bulk open5e reference data MUST be ingested per ADR-0007 option D: `scripts/sync_open5e.py` MUST sync on demand into gitignored `dnd_data/` with a `_manifest.json`, and the app MUST NOT call open5e at runtime; ingest MUST run per dataset only when a named consumer exists, MUST keep only allowlisted documents (SRD 5.1 and SRD 5.2 are canonical; approved third-party documents MAY be allowlisted) and only the projected fields a consumer uses; each committed `app/reference/*.json` MUST stay under 2 MB and 2,000 entries (CI-tested); a dataset that cannot fit MAY fall back to a gitignored, regenerable, read-only `reference.db` under the same `reference[\"<dataset>\"]` key; ingest MUST generate `app/reference/ATTRIBUTION.md` (and `LICENSE-OGL.txt` when an OGL document is allowlisted); ids MUST be app-owned slugs with consultant entries winning over open5e on collision at ingest; ADR-0006 and PAT-ARCH-006 (load once at startup, read-only `/api/v1/reference/<dataset>`, `dnd.db` as pure user data) MUST remain intact; tests MUST run without network; frontend work MUST NOT change under this requirement."
     },
     {
       "id": "REQ-0020",
@@ -501,7 +525,8 @@
         "ADR expected: character storage shape, species id-vs-name, back-compat.",
         "Out of scope: streaming, summaries, attack tool, campaign/quest/scene state.",
         "Size sketch: schema and repos S; Protocol methods S; REST create-session payload M; prompt builder and worker wiring M; frontend species-id model and legacy migration M; frontend createSession(character) S; integration test M. Rough LOC: backend 150-250, frontend 100-150, tests 80-120."
-      ]
+      ],
+      "restatement": "The player's character MUST travel with the session: the client MUST send it on session create; the backend MUST store it on the session as a nullable value that is immutable for the session's life (sessions without a character MUST behave exactly as today); the inference worker MUST include a character section in the DM prompt built by pure builders per PAT-ARCH-003; when the character references a catalog species by `id`, the prompt MUST include that species' `character_creation_implications` from the in-memory reference catalog; species MUST be identified by catalog `id`, and legacy free-text lineage characters MUST keep working; the schema change MUST migrate existing databases per PAT-ARCH-002. Streaming, summaries, attack tool and campaign/quest/scene state MUST NOT change under this requirement (first carve-out of REQ-0015)."
     },
     {
       "id": "REQ-0021",
@@ -525,7 +550,8 @@
         "ADR optional; the architect decides at its turn. The Game Diary frontend is not changed in this slice.",
         "Size sketch: summary column and repos S; summary prompt builder S; worker summarization trigger M; builder integration S; e2e test M. Rough LOC: backend 130-180, frontend 0, tests 80-100.",
         "2026-11-07 priorities assessment (owner-approved): REQ-0030 (world memory slice C) absorbs the rolling summary and the game-night recap; keep this item as the home of its latency and playtest follow-ups and do not execute it separately."
-      ]
+      ],
+      "restatement": "Turns that leave the recent-turn window (`app.max_turns`) MUST be rolled into a per-session summary that MUST survive restart and MUST be prepended to the prompt by the prompt builder; summary generation MUST NOT delay the player's next reply beyond a bounded, documented delay; sessions without a summary MUST behave as today; the Game Diary frontend MUST NOT change under this requirement."
     },
     {
       "id": "REQ-0022",
@@ -560,7 +586,8 @@
         "Minor test gaps (review): AC boundaries 1 and 40 untested; third_party and id tie-breaks in attack.py _lookup untested; _DEFAULT_RNG fallback untested.",
         "Minor (review, spec-silent): character_mods.require_character raises AttributeError if the store object lacks get_character, instead of ToolError. Low risk; real stores always have it.",
         ".github/instructions/tools.instructions.md line 6 says tools never touch the store, which reads oddly beside the added read-only line 9. Reword line 6 in a doc follow-up; the spec allowed only one added line."
-      ]
+      ],
+      "restatement": "`/roll` and a new `/attack <weapon> [vs <AC>]` tool MUST use the active session character's ability modifiers; `/attack` MUST look up the weapon in the reference catalog and MUST roll attack and, only on a hit, damage; the tool MUST follow the existing tool contract (`NAME` and `run(args, context)`, `ToolError` on bad input); the ability heuristic is an accepted MVP simplification; proficiency and spell attacks MUST be out of scope and stated in the tool's help text; the stored character MUST NOT be mutated. Depends on REQ-0020."
     },
     {
       "id": "REQ-0023",
@@ -583,7 +610,8 @@
         "DROPPED from REQ-0010: the single error-shape part (including /intel tool-invoke errors) requires amending accepted ADR-0004 and PAT-ARCH-004 (human sign-off gates G-3 and G-4 in SPEC-0010).",
         "Sequencing: app/api/v1/session.py is also touched by REQ-0020; land REQ-0023 after REQ-0020 or rebase carefully.",
         "2026-11-07 priorities assessment (owner-approved): Low priority carry-over; do opportunistically when touching schemas for REQ-0026."
-      ]
+      ],
+      "restatement": "Pydantic v1 idioms MUST be removed from `app/schemas/v1.py`, `app/api/v1/session.py` and `app/config.py` (`class Config`, `orm_mode` and `schema_extra` become `ConfigDict`; `.dict()` becomes `model_dump()`); the startup 'Valid config keys have changed in V2' warning MUST NOT be emitted; API behaviour MUST NOT change. The error-shape part of REQ-0010 is NOT carried over (it requires amending accepted ADR-0004 and PAT-ARCH-004)."
     },
     {
       "id": "REQ-0024",
@@ -611,7 +639,8 @@
         "Recall/context risks from SPEC-0014 section 4: selection is lexical, so paraphrased questions fall back to training mode. Ollama num_ctx is 4096 but the client sends no num_ctx; if the installed default is 2,048 tokens, set prompts.rules_budget_chars to about 3,000.",
         "Docs: docs/patterns/INDEX.md gained a PAT-ARCH-009 accepted row, and PAT-ARCH-006 and the REQ-0018 note were amended with human approval; the human should confirm these are in the same commit or a separate docs commit.",
         "2026-11-07 priorities assessment (owner-approved): Finish before closing: the 10-question live smoke run is at 4 of 10, and T-37 needs the all-records caplog check. Small; do between world-memory stages."
-      ]
+      ],
+      "restatement": "The DM MUST be able to ask a rules question with a slash tool (`/rules <question>`; name proposed, to be confirmed) whose reply MUST NOT use the narrator voice (`build_narrator_prompt` MUST NOT be used; a pure rules-consult prompt builder per PAT-ARCH-003 MUST be used instead). The tool MUST answer from the in-memory reference catalog of SRD rules (open5e `rules`, SRD 5.1 `srd-2014` and SRD 5.2 `srd-2024` documents only), loaded once at startup per PAT-ARCH-006, by selecting the rule entries relevant to the question and placing their text in the prompt within a bounded character budget held in settings. The tool MUST NOT read `dnd_data/` or call open5e at runtime. If no relevant rule is found, the catalog is empty, or the relevant text would exceed the budget, the tool MUST answer from model training data and MUST set `meta.source` to `training` (otherwise `rules`, with the rule ids used in `meta`); the reply SHOULD state that it is not checked against the rules text. Empty input MUST raise `ToolError`; the tool MUST follow the tool contract in `.github/instructions/tools.instructions.md`, MUST NOT write messages, MUST NOT log prompts, and tests MUST run without network or Ollama. `/narrate`, `/roll`, the `/attack` work (REQ-0022) and the reference routes (REQ-0018, REQ-0019) MUST NOT change under this requirement."
     },
     {
       "id": "REQ-0025",
@@ -629,7 +658,8 @@
       ],
       "follow_ups": [
         "Measure token use over the next sprint and compare with the REQ-0024 baseline (about 6.6M input tokens in one orchestrated run); consider moving the Senior Architect from Opus to Sonnet if ADR quality holds."
-      ]
+      ],
+      "restatement": "The coworking workflow SHOULD minimise model context per call without lowering quality: backlog and log edits MUST go through scripts/backlog.py, implementers MUST read a spec slice (scripts/spec_slice.py), the gate MUST be one quiet script, and mechanically checkable pattern rules MUST be enforced by tests/test_patterns.py. No ADR or spec was needed (tooling and docs only; no accepted pattern changed)."
     },
     {
       "id": "REQ-0026",
@@ -652,7 +682,8 @@
         "Store-level kind/status are not enum-validated in SqliteSessionStore (API validates at the edge; by design per WP-3)",
         "docs/api/openapi.json snapshot and its drift test (SPEC-0010 T-44) do not exist; T-44 is n/a for REQ-0026",
         "Add a test: a /roll slash job with budget > 0 never calls list_entities (review gap; behaviour correct by structure)"
-      ]
+      ],
+      "restatement": "The system MUST persist a world entity store of typed entities (npc, place, faction, quest, item, other), each with a name, aliases, a short description/notes, a status, and a campaign-or-session scope. The status vocabulary MUST be canon, pending, or rejected, defaulting to canon, so a later approval slice needs no destructive migration. The system MUST expose operator CRUD for entities under /api/v1 following PAT-ARCH-005. The system MUST inject selected entities into the DM narrator prompt through a pure builder (PAT-ARCH-003) within a chars budget held in the settings world namespace, using deterministic name/alias-weighted selection that MUST NOT truncate any entity. Entities flagged non-canon MUST be excluded from injection. The system MUST NOT add a runtime dependency or vector database, and MUST NOT implement mention detection, approval queue, LLM extraction, session recap, regenerate/edit controls, or frontend UI in this slice. New tables MUST be introduced only through an ADR-approved extension of PAT-ARCH-008."
     },
     {
       "id": "REQ-0027",
@@ -684,7 +715,8 @@
         "Minor: ws.py sends the user entry snapshotted before enqueue, so it shows status completed while queued (WP-7 asks for the fresh message).",
         "Minor: regenerate check-then-enqueue is not locked, so two concurrent regenerates can both pass the 409 check, running the chat twice and recording two revisions (one reply row is kept).",
         "update_message_status merges meta and cannot delete keys: a rejected regenerate on a message that never had 'error' leaves 'error': null and updated_by behind; a replace-meta store method would clean it up. Also enqueue sets 'queued' before put_nowait, so a non-Full exception leaves the status queued (regenerate now restores, root cause is in enqueue)."
-      ]
+      ],
+      "restatement": "The operator MUST be able to regenerate or edit an assistant reply before relying on it, and MUST be able to mark any message not canon so that it is excluded from the recent-turn context sent to the model and from any later world extraction; the original text MUST remain stored; the message status vocabulary MUST remain unchanged; tests MUST run without network or Ollama."
     },
     {
       "id": "REQ-0028",
@@ -722,7 +754,8 @@
         "Manual smoke with live Ollama is still owed: a chat reply and a /narrate reply create pending rows visible at GET /api/v1/world/entities?status=pending.",
         "Pre-merge checks not yet run by the orchestrator (execute policy). Human to run on a COPY of dnd.db: upgrade to schema v5 with rows kept and evidence NULL; dnd.db sha256 still 6ca160511b1745ee...; python -m scripts.detect_replay <copy> and record the M-1 labels.",
         "M-1 input (orchestrator labelling, not the human's): replay on a copy of dnd.db: 23 replies, 13 candidates, mean 0.57/reply, about 9 of 12 earlier candidates real (Phandolin, Elara, Waterdeep, Street of Lanterns, Avenue of the Faun, Sweet Haven, Harpers' Haven...); likely false: 'Owner', 'Paws' (ampersand joiner), 'Cozy Cottage' marginal. Human still to confirm before relying on default-on (world.detect_mentions is currently true in settings.json)."
-      ]
+      ],
+      "restatement": "After each assistant reply the system MUST detect mentions of known world entities by deterministic name and alias matching and MUST record newly mentioned candidate entities with status pending; pending entities MUST NOT be injected into any prompt until the operator approves them (status canon) or rejects them (status rejected); detection MUST run after the reply is stored and MUST NOT delay the reply; no second model call is allowed in this slice; tests MUST run without network or Ollama."
     },
     {
       "id": "REQ-0029",
@@ -741,7 +774,8 @@
       "follow_ups": [
         "Depends on REQ-0026 (API) and REQ-0028 for the queue half; the entity browse and edit half can ship right after REQ-0026. Frontend lives in frontend/ (React); follow the existing CharacterPanel and SpeciesBrowser components.",
         "REQ-0026 deliberately ships API only (Swagger /docs is the interim operator UI)."
-      ]
+      ],
+      "restatement": "The frontend MUST let the operator list, create, edit and delete world entities and, once the approval queue exists, approve or reject pending entities, using the /api/v1/world/entities contract; the panel MUST show entity kind, status and aliases."
     },
     {
       "id": "REQ-0030",
@@ -768,7 +802,8 @@
         "Depends on REQ-0026 and REQ-0028.",
         "Restatement (2026-12-01, /new-req): The system MUST persist per-session continuity state deterministically (SQLite, no LLM) and MUST render a bounded recap of prior session turns into the prompt. The first slice MUST NOT add campaign or scene schema. Any LLM-based summarization MUST be gated behind a measured playtest checkpoint for summary quality and latency, MUST share the existing _ollama_lock, and MUST NOT add a second resident model unless justified. Reconciliation: REQ-0030 is the owner of rolling summary and recap (absorbs REQ-0021); REQ-0021 remains only for its latency and playtest follow-ups, no duplicate item is created.",
         "Architecture review (2026-12-01): decision = A1, recap from stored canon /narrate turns outside the max_turns window via pure build_recap_section, no new schema, no LLM (113/125). Draft ADR-0020 (docs/adr/0020-session-continuity-deterministic-recap.md, status proposed) NOT yet written: no file-write tool in session. STOPPED for human approval: (1) accept messages table as continuity state; (2) approve PAT-ARCH-003 rule-3 amendment (accepted pattern, not applied); (3) accept checkpoint thresholds (quality >=4/5 recall probes; p50 job.completed <= +2s baseline) and recap budget default 1500 chars; (4) approve fallback B (migration v6 sessions.summary, same locked helper) only if A1 fails. Spec NOT started."
-      ]
+      ],
+      "restatement": "The system MAY run an asynchronous small-model extraction pass to propose entities and facts that deterministic matching missed, MUST route every proposal through the approval queue, MUST maintain a persistent rolling summary of turns that leave the recent-turn window, and MUST produce a session recap at the start of a game night; the extraction and summary calls MUST NOT block reply generation."
     },
     {
       "id": "REQ-0031",
@@ -804,7 +839,8 @@
         "Test gaps (minor): WP-5 lines Damage Vulnerabilities, Damage Resistances, Condition Immunities, the edition=None title and Speed burrow/swim order have no exact-string assertion; the --measure CLI branch is untested; WP-4 services key set and no-GET-route are not asserted.",
         "Docs: ADR-0012 still says size estimate 0.9-1.3 MB (not measured). Measured: 1,452,161 B, 656 entries, both SRDs (see commit message).",
         "Test edit record: tests/test_ingest_open5e.py test_t20 uses an invented dataset name (no_such_dataset) because creatures now has a consumer. Deliberate."
-      ]
+      ],
+      "restatement": "The DM MUST be able to look up a monster stat block with a slash tool (/monster) answering from the in-memory reference catalog loaded once at startup (dnd_data creatures, SRD documents only), looked up deterministically by name and rendered without an LLM, with a flagged training fallback only when no SRD name matches (reworded 2026-11-07 per ADR-0012; no chars budget setting); the tool MUST NOT read dnd_data at runtime or call open5e; tests MUST run without network or Ollama."
     },
     {
       "id": "REQ-0032",
@@ -830,7 +866,8 @@
       ],
       "follow_ups": [
         "Priority 6 of the 2026-11-07 assessment. Depends on REQ-0022. Likely needs an additive sessions column or a world-store table (architect decides; consider reusing the REQ-0026 migration step type). Mostly frontend work."
-      ]
+      ],
+      "restatement": "The operator MUST be able to track combat in a session: enter participants with initiative, step through turns, and apply damage or conditions, with state persisted on the session; participant initiative rolls SHOULD use the session character modifiers (REQ-0022)."
     },
     {
       "id": "REQ-0033",
@@ -849,7 +886,8 @@
       "follow_ups": [
         "Priority 7 (deferred) from the 2026-11-07 assessment; carry-over of the REQ-0024 follow-up that selection is lexical. Candidate cheap fixes: alias and synonym expansion in the reference data, stem matching.",
         "REQ-0024 live smoke 2026-12-02: 10/10 returned meta.source=rules, but paraphrases such as grappled and run away selected weakly related IDs. Use docs/playtests/REQ-0024-rules-smoke-2026-12-02.json as the baseline for recall tuning."
-      ]
+      ],
+      "restatement": "The /rules tool SHOULD find relevant rules entries for paraphrased questions (not only lexical matches) without a new runtime dependency, and MUST keep the flagged training fallback when nothing matches; the 10-question live smoke set from REQ-0024 MUST be re-run and the meta.source recorded per question."
     },
     {
       "id": "REQ-0034",
@@ -870,7 +908,8 @@
         "Robustness (SPEC-0020 WP-6): Composer.tsx select(matches[activeIndex]) can receive undefined in the render between a query change and the reset effect. Guard the lookup or reset activeIndex in the change handler.",
         "Spec drift: SPEC-0020 WP-5 names App.css; the picker styles live in index.css (imported by main.tsx). Correct the spec.",
         "Manual browser checklist (SPEC-0020 T-15..T-26 interaction rows) not automated: frontend has no test runner. npm run build passes. Walk the checklist with the backend running."
-      ]
+      ],
+      "restatement": "When the user types '/' in the chat input box, the React client MUST display a popup listing the tools available from the backend (name and description). The client MUST obtain the tool list from the backend tool-listing mechanism and MUST NOT hardcode tool names. The popup MUST be dismissible with Escape and MUST NOT be shown when the input does not begin with '/'. The popup SHOULD filter entries by the text typed after '/'. The popup MUST allow keyboard navigation (Up/Down/Enter) and mouse selection. The effect of selecting a tool (insert text vs. invoke) is UNRESOLVED and MUST be decided before implementation. Changes MUST be limited to the frontend chat input and at most a minimal backend endpoint if none exists. Scope is a small hobby-project sprint: smallest edit that satisfies the above."
     },
     {
       "id": "REQ-0035",
@@ -891,7 +930,8 @@
         "Spec drift: SPEC-0021 WP-1, WP-3 mining guard and T-1, T-3, T-4, T-20 still say plain chat is narrative. SPEC-0023 WP-1/WP-3 (ADR-0017) made plain chat admin and mining narrate-only. Amend SPEC-0021 with a supersession note or correct the criteria.",
         "Hygiene: hasTool is duplicated in DiaryModal.tsx and NarrativeLog.tsx (move to lib/kind.ts). NarrativeLog.tsx has a line of 111 chars (project limit 100). Spec drift: SPEC-0021 WP-4/WP-5 name App.css; styles live in index.css.",
         "Manual browser checklist (SPEC-0021 M-1..M-10, walked in WP-6) not automated: frontend has no test runner. npm run build passes. Walk the checklist with the backend running."
-      ]
+      ],
+      "restatement": "The client MUST render DM/admin messages (rule lookups, monster lookups, and other tool-generated admin output) as a distinct card inside the narrative transcript, visually separate from narrative messages. Admin cards MUST be collapsible and MUST be collapsible independently of narrative messages. The client MUST provide a 'narrative only' toggle. When the toggle is enabled, the client MUST hide admin cards from the transcript view. When the toggle is enabled, the backend MUST build the context for the next LLM call from narrative messages only, excluding admin messages from the history. The narrative/admin classification MUST be stored per message and MUST NOT be inferred from display text. Open choices (classification of attack/roll, default collapsed state, toggle persistence scope) are listed as open questions and MUST NOT be decided without owner confirmation."
     },
     {
       "id": "REQ-0036",
@@ -910,7 +950,8 @@
       "follow_ups": [
         "Manual browser checklist (SPEC-0022 T1.1, T3.x, T4.x visual rows) not automated: frontend has no test runner. npm run build passes. Walk the checklist with the backend running.",
         "Parity note: the server casefolds text before tokenising (world_mentions.py) while the client matches raw text with the i flag. Non-ASCII folding characters (e.g. U+017F, U+212A) can be marked client-side but not mined server-side. Align, or record the divergence in the mentions.ts mirror comment."
-      ]
+      ],
+      "restatement": "The client MUST visually mark, with a bounding-box animation, each span in a rendered chat or narrative message that names a world entity previously identified by the world-mention detector (REQ-0028). The mark MUST NOT alter stored message text. The following are OPEN and MUST be resolved in architecture review: which entity statuses are boxed (rejected MUST NOT be boxed), the animation style, hover/click behaviour, and whether messages recorded before detection existed are backfilled."
     },
     {
       "id": "REQ-0037",
@@ -933,7 +974,8 @@
         "Test gap (SPEC-0023 WP-2, never raises): tests/test_sidechat_prompt.py has no case for a non-Mapping voice_configs (e.g. None).",
         "Confirm intended: with tool_service None, /narrate with args falls into the side-chat branch (admin, unmined). SPEC-0023 is silent. Add a test if intended. Also tool.dispatch is no longer logged for /narrate with args (inference_service.py slash branch).",
         "Manual browser checklist (SPEC-0023 F-1, F-2 and M rows) not automated: frontend has no test runner. npm run build passes. Walk the checklist with the backend running."
-      ]
+      ],
+      "restatement": "A plain (non-slash) user message MUST NOT be answered in narrator mode. It MUST receive a side-chat reply: an out-of-fiction, advisory exchange between two DMs in a veteran-DM voice that guides the interaction, and it MUST NOT narrate, role-play or describe the scene. The side-chat assistant MUST know the available tools (narrate, rules, monster, attack, roll), what each is for and when to use it, and MUST be able to steer the user toward specific slash-command queries (for example /rule ...) with suggested phrasing when that helps. Narration MUST be produced only through the /narrate tool. The architecture review MUST decide the message kind of the user message and of the side-chat reply, and MUST state how that interacts with the narrative_only toggle, admin-card rendering, the diary, world-entity mining (REQ-0028), canon entity injection, and entity marks (REQ-0036). Existing tests that pin prompt shape MUST be updated. The client SHOULD receive at most a minimal visual cue distinguishing side-chat from narration."
     },
     {
       "id": "REQ-0038",
@@ -955,7 +997,47 @@
         "[COMPLETE] WP-5: Enforce the architectural invariant",
         "[COMPLETE] WP-6: Record and verify the decision"
       ],
-      "follow_ups": []
+      "follow_ups": [],
+      "restatement": "All Ollama model calls MUST enter through a single locked method on OllamaInferenceService. Tools (app/intelligence/tools/rules.py) MUST NOT access the raw Ollama .client. Query expansion (app/intelligence/query_expansion.py) MUST run synchronously under the same lock. The WebSocket generate_tokens path MUST NOT bypass the inference lock. Protocol and type definitions (app/type_defs.py, tool_service) MUST be updated to match. Logs MUST NOT leak user query or prompt content beyond existing policy. Regression tests MUST cover concurrent access and assert no raw .client use outside the service. Backlog and spec docs MUST be updated to reflect the design."
+    },
+    {
+      "id": "REQ-0039",
+      "title": "Fix repo instructions and frontend resilience",
+      "status": "blocked",
+      "created_at": "2026-12-02",
+      "updated_at": "2026-12-02",
+      "adr_id": "ADR-0022",
+      "spec_path": "docs/specs/SPEC-0027-optional-active-hero-and-encounter-load-state.md",
+      "tasks": [
+        "[COMPLETE] Restate requirement",
+        "[COMPLETE] Architecture review",
+        "[COMPLETE] Spec drafting",
+        "[PENDING] Implementation"
+      ],
+      "follow_ups": [
+        "Manual browser/network validation remains: verify 404 versus 401/403/5xx/offline encounter loads, pending/setup/error presentation, Retry success and failure, session changes, and exact/stale/missing active hero rail/session behavior.",
+        "Existing npm audit findings: 1 moderate esbuild advisory GHSA-67mh-4wv8-2f99 and 1 high Vite advisory GHSA-587h-7wmj-h5pm; npm audit fix requires major Vite 8.4.1 upgrade."
+      ],
+      "restatement": "REQ: For the repository work approved at this session, the implementation MUST: (1) correct the Copilot instructions to state that the React client is in frontend/ within this repository and preserve unrelated instruction content while replacing the deleted old instructions file with the new instructions file; (2) add frontend CI validation that runs npm ci and npm run build; (3) change frontend/src/components/CombatTracker.tsx so a confirmed HTTP 404 means no encounter exists, while network, server, and authentication failures display a distinct error/retry state; (4) resolve active-hero behavior consistently across UI and startup logic as either mandatory or optional using the smallest coherent prototype-appropriate behavior, with the selected behavior recorded explicitly; and (5) preserve all existing WIP changes and unrelated work. Existing WIP MUST be inspected before edits and MUST NOT be overwritten."
+    },
+    {
+      "id": "REQ-0040",
+      "title": "Accept ADR-0023 and implement generated requirements log workflow",
+      "status": "completed",
+      "created_at": "2026-12-02",
+      "updated_at": "2026-12-02",
+      "adr_id": "ADR-0023",
+      "spec_path": "docs/specs/SPEC-0028-canonical-requirements-backlog.md",
+      "tasks": [
+        "[COMPLETE] Restate requirement",
+        "[COMPLETE] Architecture review",
+        "[COMPLETE] Spec drafting",
+        "[COMPLETE] Implementation"
+      ],
+      "follow_ups": [
+        "Fix atomic add/set mutations and terse handling of malformed canonical data, then add aggregate-preservation tests for invalid restatements, duplicate IDs, and line-separator/JSON validation."
+      ],
+      "restatement": "ADR-0023 SHALL govern canonical requirements storage: .github/BACKLOG.json MUST be the canonical source and docs/requirements/LOG.md MUST be generated read-only through scripts/backlog.py. The repository SHALL implement CLI generation/synchronization, generated-file checks/tests, documentation/instruction updates, compatibility preservation for existing scripts and agents, and test-first implementation. The implementation MUST use the smallest edit, MUST NOT alter runtime code, MUST preserve unrelated WIP and staged work, MUST pass targeted tests/gates, and MUST NOT commit."
     }
   ]
 }

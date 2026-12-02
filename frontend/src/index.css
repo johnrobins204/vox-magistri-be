@@ -243,6 +243,23 @@ button.ghost:hover:enabled {
   font-size: 0.75rem;
 }
 
+.combat-load-pending {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.combat-load-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.55rem;
+  border: 1px solid rgba(179, 64, 46, 0.5);
+  border-radius: 10px;
+  color: var(--oxblood);
+  font-size: 0.78rem;
+}
+
 .combat-setup,
 .combat-active {
   display: grid;

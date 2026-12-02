@@ -189,8 +189,9 @@ export async function getTools(): Promise<ToolInfo[]> {
 const encounterUrl = (sessionId: string) =>
   `${getApiBaseUrl()}/api/v1/sessions/${encodeURIComponent(sessionId)}/encounter`
 
-export async function getEncounter(sessionId: string): Promise<Encounter> {
+export async function getEncounter(sessionId: string): Promise<Encounter | null> {
   const response = await fetch(encounterUrl(sessionId), { headers: authHeaders() })
+  if (response.status === 404) return null
   return parseJson<Encounter>(response)
 }
 

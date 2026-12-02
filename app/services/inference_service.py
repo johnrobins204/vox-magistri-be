@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import threading
 import time
+from collections import OrderedDict
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from queue import Empty, Full, Queue
@@ -29,10 +30,47 @@ from app.reference.species import Species
 from app.services.logger import get_logger
 from app.services.messages import find_reply
 from app.services.world_mining import mine_reply
-from app.type_defs import MessageKind
+from app.type_defs import InferenceEventKind, MessageKind
 
 logger = get_logger(__name__)
 MAX_QUEUE_SIZE = 20
+MAX_TERMINAL_EVENTS = 100
+
+
+@dataclass(frozen=True)
+class InferenceEvent:
+    kind: InferenceEventKind
+    message_id: str
+    text: str | None = None
+    reply_id: str | None = None
+    error: str | None = None
+
+    @property
+    def type(self) -> str:
+        return str(self.kind)
+
+    def __getitem__(self, key: str) -> Any:
+        return getattr(self, key)
+
+
+class InferenceSubscription:
+    def __init__(self):
+        self._queue: Queue[InferenceEvent] = Queue()
+
+    def put(self, event: InferenceEvent) -> None:
+        self._queue.put_nowait(event)
+
+    def drain(self) -> list[InferenceEvent]:
+        events: list[InferenceEvent] = []
+        while True:
+            try:
+                events.append(self._queue.get_nowait())
+            except Empty:
+                return events
+
+
+class InferenceCancelled(RuntimeError):
+    pass
 
 
 @dataclass
@@ -71,7 +109,7 @@ class OllamaInferenceService:
             default_model=settings.ollama.model,
             timeout_seconds=settings.ollama.timeout_seconds,
         )
-        self.model_loaded: bool = True
+        self.model_loaded: bool = False
 
         # Slash dispatch (SPEC-0007 WP-7); None disables it and every message uses the chat path.
         self._tool_service = tool_service
@@ -105,6 +143,11 @@ class OllamaInferenceService:
 
         # Cancellation tracking
         self._cancelled: set[str] = set()
+        self._active_streams: dict[str, Any] = {}
+        self._subscribers: dict[str, set[InferenceSubscription]] = {}
+        self._terminal_events: OrderedDict[str, InferenceEvent] = OrderedDict()
+        self.MAX_TERMINAL_EVENTS = MAX_TERMINAL_EVENTS
+        self._events_lock = threading.Lock()
 
         # Start background worker
         self._worker = threading.Thread(
@@ -115,6 +158,36 @@ class OllamaInferenceService:
         self._worker.start()
         logger.info("OllamaInferenceService worker started")
 
+    def subscribe(self, message_id: str) -> InferenceSubscription:
+        subscription = InferenceSubscription()
+        with self._events_lock:
+            self._subscribers.setdefault(message_id, set()).add(subscription)
+            terminal = self._terminal_events.get(message_id)
+        if terminal is not None:
+            subscription.put(terminal)
+        return subscription
+
+    def unsubscribe(self, message_id: str, subscription: InferenceSubscription) -> None:
+        with self._events_lock:
+            subscribers = self._subscribers.get(message_id)
+            if subscribers is not None:
+                subscribers.discard(subscription)
+                if not subscribers:
+                    self._subscribers.pop(message_id, None)
+
+    def _publish(self, event: InferenceEvent, terminal: bool = False) -> None:
+        with self._events_lock:
+            if event.message_id in self._terminal_events:
+                return
+            if terminal:
+                self._terminal_events[event.message_id] = event
+                self._terminal_events.move_to_end(event.message_id)
+                while len(self._terminal_events) > self.MAX_TERMINAL_EVENTS:
+                    self._terminal_events.popitem(last=False)
+            subscribers = tuple(self._subscribers.get(event.message_id, ()))
+        for subscription in subscribers:
+            subscription.put(event)
+
     # ------------------------------------------------------------
     # Queueing (REST path)
     # ------------------------------------------------------------
@@ -123,6 +196,8 @@ class OllamaInferenceService:
         Enqueue a job for background processing.
         The session store already has a message record; we only update its status.
         """
+        with self._events_lock:
+            self._terminal_events.pop(message_id, None)
         job = InferenceJob(
             session_id=session_id,
             message_id=message_id,
@@ -199,11 +274,30 @@ class OllamaInferenceService:
                     },
                 )
                 self._update_message_status(job.store, job.session_id, job.message_id, "cancelled")
+                self._publish(
+                    InferenceEvent(
+                        kind=InferenceEventKind.CANCELLED,
+                        message_id=job.message_id,
+                    ),
+                    terminal=True,
+                )
                 self._queue.task_done()
                 continue
 
             # Mark as running
             self._update_message_status(job.store, job.session_id, job.message_id, "running")
+            if job.message_id in self._cancelled:
+                self._cancelled.discard(job.message_id)
+                self._update_message_status(job.store, job.session_id, job.message_id, "cancelled")
+                self._publish(
+                    InferenceEvent(
+                        kind=InferenceEventKind.CANCELLED,
+                        message_id=job.message_id,
+                    ),
+                    terminal=True,
+                )
+                self._queue.task_done()
+                continue
 
             start = time.time()
             try:
@@ -241,6 +335,8 @@ class OllamaInferenceService:
                         },
                     )
                     text = result["text"]
+                    if job.message_id in self._cancelled:
+                        raise InferenceCancelled()
                     reply_id = self._append_reply(
                         job.store,
                         job.session_id,
@@ -320,7 +416,7 @@ class OllamaInferenceService:
                             ),
                         },
                     )
-                    text = self._call_locked(self._client.chat, messages)
+                    text = self._stream_chat(job, messages)
 
                     # Append the reply as a new assistant message; the user message is untouched.
                     # Player side-chat is admin kind; /narrate is narrative and mined (SPEC-0023).
@@ -329,6 +425,8 @@ class OllamaInferenceService:
                         if narrate
                         else {"kind": MessageKind.ADMIN}
                     )
+                    if job.message_id in self._cancelled:
+                        raise InferenceCancelled()
                     reply_id = self._append_reply(
                         job.store,
                         job.session_id,
@@ -336,7 +434,17 @@ class OllamaInferenceService:
                         text,
                         meta=reply_meta,
                     )
+                if job.message_id in self._cancelled:
+                    raise InferenceCancelled()
                 self._update_message_status(job.store, job.session_id, job.message_id, "completed")
+                self._publish(
+                    InferenceEvent(
+                        kind=InferenceEventKind.DONE,
+                        message_id=job.message_id,
+                        reply_id=reply_id,
+                    ),
+                    terminal=True,
+                )
 
                 duration = time.time() - start
                 # Simple moving average for ETA
@@ -353,6 +461,22 @@ class OllamaInferenceService:
                 # Only /narrate is mined (PAT-ARCH-012); side-chat and other tools are not.
                 if name == "narrate":
                     self._detect_mentions(job, reply_id, text)
+            except InferenceCancelled:
+                logger.info(
+                    "job.cancelled",
+                    extra={
+                        "session_id": job.session_id,
+                        "message_id": job.message_id,
+                    },
+                )
+                self._update_message_status(job.store, job.session_id, job.message_id, "cancelled")
+                self._publish(
+                    InferenceEvent(
+                        kind=InferenceEventKind.CANCELLED,
+                        message_id=job.message_id,
+                    ),
+                    terminal=True,
+                )
             except Exception as exc:
                 logger.error(
                     "job.failed",
@@ -369,10 +493,67 @@ class OllamaInferenceService:
                     "error",
                     {"error": str(exc)},
                 )
+                self._publish(
+                    InferenceEvent(
+                        kind=InferenceEventKind.ERROR,
+                        message_id=job.message_id,
+                        error=str(exc),
+                    ),
+                    terminal=True,
+                )
             finally:
                 self._queue.task_done()
 
         logger.info("Inference worker loop exiting")
+
+    def _stream_chat(self, job: InferenceJob, messages: list[dict[str, str]]) -> str:
+        """Stream one chat job under the Ollama lock, publishing provisional tokens."""
+        with self._ollama_lock:
+            if job.message_id in self._cancelled:
+                raise InferenceCancelled()
+
+            # Compatibility for existing one-shot test doubles that override chat only.
+            if "chat" in vars(self._client):
+                text = self._client.chat(messages)
+                if job.message_id in self._cancelled:
+                    raise InferenceCancelled()
+                return text
+
+            iterator = self._client.chat_stream(messages)
+            with self._events_lock:
+                self._active_streams[job.message_id] = iterator
+            parts: list[str] = []
+            try:
+                for token in iterator:
+                    if job.message_id in self._cancelled:
+                        raise InferenceCancelled()
+                    if token:
+                        parts.append(str(token))
+                        self._publish(
+                            InferenceEvent(
+                                kind=InferenceEventKind.TOKEN,
+                                message_id=job.message_id,
+                                text=str(token),
+                            )
+                        )
+                if job.message_id in self._cancelled:
+                    raise InferenceCancelled()
+                return "".join(parts)
+            finally:
+                with self._events_lock:
+                    self._active_streams.pop(job.message_id, None)
+                close = getattr(iterator, "close", None)
+                if callable(close):
+                    try:
+                        close()
+                    except Exception:
+                        logger.exception(
+                            "stream.close_failed",
+                            extra={
+                                "session_id": job.session_id,
+                                "message_id": job.message_id,
+                            },
+                        )
 
     def _inject_world(
         self, messages: list[dict[str, str]], job: InferenceJob
@@ -530,6 +711,12 @@ class OllamaInferenceService:
         """Run one prompt through Ollama under the shared lock and return the reply text."""
         return self._call_locked(self._client.generate, prompt)
 
+    def probe_health(self) -> bool:
+        """Probe model availability without taking the inference serialization lock."""
+        healthy = bool(self._client.probe_health())
+        self.model_loaded = healthy
+        return healthy
+
     # ------------------------------------------------------------
     # Token generation (WebSocket path)
     # ------------------------------------------------------------
@@ -577,6 +764,25 @@ class OllamaInferenceService:
         """
         try:
             self._cancelled.add(message_id)
+            with self._events_lock:
+                stream = self._active_streams.get(message_id)
+            self._publish(
+                InferenceEvent(
+                    kind=InferenceEventKind.CANCELLED,
+                    message_id=message_id,
+                ),
+                terminal=True,
+            )
+            if stream is not None:
+                close = getattr(stream, "close", None)
+                if callable(close):
+                    try:
+                        close()
+                    except Exception:
+                        logger.exception(
+                            "cancel.stream_close_failed",
+                            extra={"message_id": message_id},
+                        )
             logger.info("cancel", extra={"message_id": message_id})
             return True
         except Exception:

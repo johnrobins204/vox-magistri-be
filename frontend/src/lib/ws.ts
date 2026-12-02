@@ -12,6 +12,7 @@ export interface SessionSocket {
   sendUserMessage: (text: string, clientMessageId: string, narrativeOnly: boolean) => void
   sendStatus: () => void
   sendRegenerate: (messageId: string) => void
+  sendCancel: (messageId: string) => void
   close: () => void
 }
 
@@ -60,6 +61,14 @@ export function openSessionSocket(
       socket.send(
         JSON.stringify({
           action: 'regenerate',
+          message_id: messageId,
+        }),
+      )
+    },
+    sendCancel: (messageId: string) => {
+      socket.send(
+        JSON.stringify({
+          action: 'cancel',
           message_id: messageId,
         }),
       )

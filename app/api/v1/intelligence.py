@@ -1,6 +1,8 @@
 # api/v1/intelligence.py
 from __future__ import annotations
 
+import asyncio
+
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import JSONResponse
 
@@ -76,12 +78,13 @@ def invoke_tool(
 # Intelligence Layer Status
 # ------------------------------------------------------------
 @router.get("/status", response_model=IntelligenceStatusResp)
-def intel_status(inference=Depends(get_inference_service)):
+async def intel_status(inference=Depends(get_inference_service)):
     if inference is None:
         raise HTTPException(status_code=503, detail="Inference service unavailable")
 
+    model_loaded = await asyncio.to_thread(inference.probe_health)
     return IntelligenceStatusResp(
-        model_loaded=getattr(inference, "model_loaded", False),
+        model_loaded=model_loaded,
         queue_position=inference.queue_position(None),
         estimated_wait_seconds=inference.estimate_wait(None),
     )

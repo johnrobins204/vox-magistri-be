@@ -17,12 +17,12 @@ reply writer and an Ollama call outside the FIFO worker.
 ## Context
 Applies to every module in `app/intelligence/tools/` and to every caller of
 `ToolService.invoke` (the inference worker and `POST /api/v1/intel/tools/{name}/invoke`).
-It builds on PAT-ARCH-001 (only the worker writes replies) and PAT-ARCH-003 (worker-built
-prompts). Decided in [ADR-0004](../../adr/0004-slash-tools-in-worker.md). Its only dependency
-on unapplied changes is the two amendments to accepted PAT-ARCH-003 flagged in ADR-0004:
-slash-command jobs skip the chat builder (rule 5), and the worker's `chat` and the service's
-`generate` share `_ollama_lock` (rule 6). It does not cover streaming (REQ-0007) or the gated
-two-step narrate/adjudicate flow.
+It builds on PAT-ARCH-001 (only the worker writes replies), PAT-ARCH-003 (worker-built
+prompts), and PAT-ARCH-015 (worker-owned streaming transport). Decided in
+[ADR-0004](../../adr/0004-slash-tools-in-worker.md). Slash-command jobs skip the chat builder
+(rule 5), and tool `generate` calls share `_ollama_lock` with streamed chat. `/narrate`
+remains a chat stream; other slash tools remain one-shot and emit the same terminal event
+channel (ADR-0024).
 
 ## Solution
 1. **Tool contract.** A module exposes `NAME: str` and `run(args: str, context: dict)`, which
@@ -46,8 +46,8 @@ two-step narrate/adjudicate flow.
    role or status.
 4. **LLM access.** Tools call `context["inference"].generate(prompt)`. They never
    access `.client`, `._client`, `OllamaClient`, or a model HTTP endpoint. The service's
-   generation, worker chat, and WebSocket generation share one private locked helper,
-   so Ollama calls never overlap (ADR-0019). Auxiliary model steps receive the
+   one-shot generation and streamed worker chat share one private locked helper,
+   so Ollama calls never overlap (ADR-0019, ADR-0024). Auxiliary model steps receive the
    `generate` callable rather than a transport object.
 5. **Errors.** `invoke` raises `UnknownToolError` or lets exceptions propagate, and takes the
    registry lock only for lookup. HTTP: 200 ok, 404 unknown, 400 `ToolError`, 502

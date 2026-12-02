@@ -1,9 +1,11 @@
 # app/api/v1/session.py (top imports)
+import asyncio
+import json
 from typing import Annotated, Any
 from uuid import uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, Response, status
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 
 from app.deps import get_inference_service, get_session_store, require_local_token
 from app.schemas.v1 import (
@@ -176,6 +178,98 @@ async def get_message_status(
         },
     )
     return resp
+
+
+@router.get(
+    "/sessions/{session_id}/messages/{message_id}/stream",
+    dependencies=[Depends(require_local_token)],
+)
+async def stream_message(
+    session_id: str,
+    message_id: str,
+    store: Annotated[SessionStore, Depends(get_session_store)],
+    inference: Annotated[InferenceService, Depends(get_inference_service)],
+):
+    if store.get_session(session_id) is None:
+        raise HTTPException(status_code=404, detail="Session not found")
+    message = store.get_message(session_id, message_id)
+    if message is None:
+        raise HTTPException(status_code=404, detail="Message not found")
+
+    async def events():
+        status = message.get("status")
+        if status in {"completed", "error", "cancelled"}:
+            if status == "completed":
+                from app.services.messages import find_reply
+
+                reply = find_reply(store, session_id, message_id)
+                yield _frame(
+                    "done",
+                    {
+                        "message_id": message_id,
+                        "reply_id": reply["id"] if reply is not None else None,
+                    },
+                )
+            elif status == "error":
+                yield _frame(
+                    "error",
+                    {"message_id": message_id, "error": (message.get("meta") or {}).get("error")},
+                )
+            else:
+                yield _frame("cancelled", {"message_id": message_id})
+            return
+
+        subscription = inference.subscribe(message_id)
+        try:
+            while True:
+                drained = subscription.drain()
+                for event in drained:
+                    payload = {"message_id": event.message_id}
+                    if event.text is not None:
+                        payload["text"] = event.text
+                    if event.reply_id is not None:
+                        payload["reply_id"] = event.reply_id
+                    if event.error is not None:
+                        payload["error"] = event.error
+                    yield _frame(str(event.kind), payload)
+                    if str(event.kind) in {"done", "cancelled", "error"}:
+                        return
+                await asyncio.sleep(0.01)
+        finally:
+            unsubscribe = getattr(inference, "unsubscribe", None)
+            if callable(unsubscribe):
+                unsubscribe(message_id, subscription)
+
+    return StreamingResponse(events(), media_type="text/event-stream")
+
+
+def _frame(event: str, payload: dict[str, Any]) -> str:
+    return f"event: {event}\ndata: {json.dumps(payload, separators=(',', ':'))}\n\n"
+
+
+@router.post(
+    "/sessions/{session_id}/messages/{message_id}/cancel",
+    dependencies=[Depends(require_local_token)],
+)
+async def cancel_message(
+    session_id: str,
+    message_id: str,
+    store: Annotated[SessionStore, Depends(get_session_store)],
+    inference: Annotated[InferenceService, Depends(get_inference_service)],
+):
+    if store.get_session(session_id) is None:
+        raise HTTPException(status_code=404, detail="Session not found")
+    message = store.get_message(session_id, message_id)
+    if message is None:
+        raise HTTPException(status_code=404, detail="Message not found")
+    if message.get("status") in {"completed", "error", "cancelled"}:
+        raise HTTPException(
+            status_code=409,
+            detail=f"Message is already {message['status']}",
+        )
+    if not inference.cancel(message_id):
+        raise HTTPException(status_code=409, detail="Cancellation could not be recorded")
+    return {"message_id": message_id, "status": "cancelled", "cancelled": True}
 
 
 @router.post(

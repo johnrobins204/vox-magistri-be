@@ -1,7 +1,7 @@
 # vox-magistri-be — Agent Instructions
 
 FastAPI backend for an AI Dungeon Master server. A local Ollama model generates
-narration/adjudication; the client is a separate React app (not in this repo).
+narration/adjudication. The React client is in `frontend/` within this repository.
 
 ## Architecture
 - `app/main.py` — CLI entrypoint (`python -m app.main`). Wires repos → services → FastAPI app, then runs uvicorn.
@@ -16,6 +16,7 @@ narration/adjudication; the client is a separate React app (not in this repo).
 
 ## Known gaps / traps (verified, not guesses)
 - Tool discovery goes through `app.intelligence.tools.discover_tool_modules`, called by `ToolService.reload_tools()`; `tool_handler.get_registry()` shares it. Import failures are logged, not swallowed.
+- All Ollama/model traffic must go through the public `OllamaInferenceService` interface so chat, narration, tools, and future callers share the serialization lock. Never reach into `.client`/`._client` or add another HTTP/model entry point. Add a regression test that fails if a new path bypasses the service.
 - `data/` (the unused SQLAlchemy layer) was deleted under REQ-0005; recover its models for REQ-0015 with `git show 0365f2bf23789f85fef4b89595abd6056b35a1a5:data/models.py`.
 - `app/factory.py` uses deprecated FastAPI `@app.on_event` hooks (works today, but expect a future migration to lifespan handlers).
 
@@ -32,13 +33,15 @@ narration/adjudication; the client is a separate React app (not in this repo).
 - Tests: `pytest` (config in `pyproject.toml`, tests live in `tests/`). Use the `app`/`client` fixtures in `tests/conftest.py` (builds a real app with `:memory:` SQLite repos, no network/Ollama required).
 - Lint/format: `ruff check app tests` and `black app tests`.
 - CI (`.github/workflows/ci.yml`) runs `ruff check`, `black --check` and `pytest`; run the same locally before declaring work done with `scripts/gate.sh` (same three steps, quiet on success).
+- Do not call a feature complete because its isolated helpers have tests. Verify that production wiring has a real caller, exercise the end-to-end or integration path where practical, and record any manual-only gap as incomplete rather than implying runtime coverage.
 - `dupe-scan.sh` was retired; after large refactors, eyeball `git ls-files` for accidentally duplicated basenames under different folders (a recurring issue in this repo's history).
 
 ## Coworking workflow (requirements → architecture → spec → implement → wrap-up)
 For any non-trivial requirement, need, or desired outcome, use the **Coworking
 Orchestrator** custom agent instead of free-form changes. It runs three steps:
 restate the requirement in RFC 2119 language and log it (`scripts/backlog.py add`
-writes the `docs/requirements/LOG.md` row and the `.github/BACKLOG.json` entry) →
+adds the canonical `.github/BACKLOG.json` entry and regenerates the read-only
+`docs/requirements/LOG.md` view) →
 architecture review via the **Senior Architect**
 agent (decides if an ADR is needed, writes it under `docs/adr/` with a weighted
 rubric from `docs/constraints.md`) → spec via the **Spec Writer** agent
@@ -58,9 +61,14 @@ buttons; `/new-req` and `/wrap-up` prompts start the first and last stage.
 
 ## Token-lean workflow rules
 Context size per model call is the main cost, so keep it small:
-- Never read or hand-edit `.github/BACKLOG.json` or `docs/requirements/LOG.md`; use
-  `python scripts/backlog.py` (`next-id`, `list`, `show`, `add`, `set`, `task`,
-  `add-task`, `followup`). Its schema is enforced by `tests/test_backlog_schema.py`.
+- `.github/BACKLOG.json` is the sole canonical requirements source;
+  `docs/requirements/LOG.md` is a generated, read-only view. Mutate requirements
+  only through `python scripts/backlog.py` (`next-id`, `list`, `show`, `add`,
+  `set`, `task`, `add-task`, `followup`, `sync [--check]`). `add` and `set`
+  regenerate the full LOG; use `python scripts/backlog.py sync` to regenerate it
+  and `python scripts/backlog.py sync --check` to check drift. Never read or
+  hand-edit either aggregate file. Its schema is enforced by
+  `tests/test_backlog_schema.py`.
 - Never read a whole spec to implement or verify one work package: use
   `python scripts/spec_slice.py SPEC-NNNN [WP-n | --list]`. New specs stay under
   20,000 bytes and new ADRs under 10,000 bytes (enforced in `tests/test_patterns.py`).

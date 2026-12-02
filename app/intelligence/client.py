@@ -11,6 +11,8 @@ Design goals:
 
 from __future__ import annotations
 
+import json
+from collections.abc import Iterator
 from typing import Protocol
 
 import httpx
@@ -28,6 +30,12 @@ class IntelligenceClient(Protocol):
     def chat(self, messages: list[dict[str, str]], *, model: str | None = None) -> str: ...
 
     def generate(self, prompt: str, *, model: str | None = None) -> str: ...
+
+    def chat_stream(
+        self, messages: list[dict[str, str]], *, model: str | None = None
+    ) -> Iterator[str]: ...
+
+    def probe_health(self, *, model: str | None = None) -> bool: ...
 
 
 class OllamaClient:
@@ -84,3 +92,110 @@ class OllamaClient:
 
     def generate(self, prompt: str, *, model: str | None = None) -> str:
         return self.chat([{"role": "user", "content": prompt}], model=model)
+
+    def chat_stream(
+        self, messages: list[dict[str, str]], *, model: str | None = None
+    ) -> Iterator[str]:
+        model_name = model or self._default_model
+        client = httpx.Client(timeout=self._timeout)
+        response = None
+
+        try:
+            response = client.stream(
+                "POST",
+                f"{self._base_url}/api/chat",
+                json={
+                    "model": model_name,
+                    "messages": messages,
+                    "stream": True,
+                },
+                timeout=self._timeout,
+            )
+
+            if hasattr(response, "__enter__"):
+                response = response.__enter__()
+
+            response.raise_for_status()
+            pending = ""
+
+            for line in response.iter_lines():
+                if line is None:
+                    continue
+                text = str(line)
+                if not text:
+                    continue
+                pending += text
+
+                if pending.endswith("\n"):
+                    pending = pending[:-1]
+
+                while pending:
+                    try:
+                        payload, end = json.JSONDecoder().raw_decode(pending)
+                    except json.JSONDecodeError:
+                        break
+
+                    pending = pending[end:].lstrip()
+                    if not isinstance(payload, dict):
+                        raise IntelligenceError(
+                            "Intelligence endpoint returned an invalid streaming response."
+                        )
+                    if payload.get("done") is True:
+                        return
+
+                    message = payload.get("message")
+                    if not isinstance(message, dict):
+                        raise IntelligenceError(
+                            "Intelligence endpoint returned an invalid streaming response."
+                        )
+                    content = message.get("content")
+                    if not isinstance(content, str):
+                        raise IntelligenceError(
+                            "Intelligence endpoint returned an invalid streaming response."
+                        )
+                    if content:
+                        yield content
+
+            if pending:
+                raise IntelligenceError("Intelligence endpoint returned malformed NDJSON.")
+        except IntelligenceError:
+            raise
+        except httpx.HTTPStatusError as exc:
+            detail = exc.response.text or str(exc)
+            raise IntelligenceError(f"Intelligence request failed: {detail}") from exc
+        except Exception as exc:
+            logger.exception("Ollama streaming request failed")
+            raise IntelligenceError(f"Intelligence request failed: {exc}") from exc
+        finally:
+            if response is not None:
+                if hasattr(response, "__exit__"):
+                    response.__exit__(None, None, None)
+                elif hasattr(response, "close"):
+                    response.close()
+            if hasattr(client, "close"):
+                client.close()
+            elif hasattr(client, "__exit__"):
+                client.__exit__(None, None, None)
+
+    def probe_health(self, *, model: str | None = None) -> bool:
+        model_name = model or self._default_model
+        try:
+            resp = httpx.get(
+                f"{self._base_url}/api/tags",
+                timeout=min(self._timeout, 5.0),
+            )
+            resp.raise_for_status()
+            payload = resp.json()
+            if not isinstance(payload, dict):
+                return False
+            models = payload.get("models")
+            if not isinstance(models, list):
+                return False
+            for item in models:
+                if not isinstance(item, dict):
+                    continue
+                if item.get("model") == model_name or item.get("name") == model_name:
+                    return True
+            return False
+        except Exception:
+            return False

@@ -1,5 +1,6 @@
 """The single session WebSocket (SPEC-0004, WP-4, test items 17-27 and 26a)."""
 
+import threading
 from datetime import datetime
 from queue import Full
 
@@ -271,12 +272,61 @@ def test_ws_cancelled_job_sends_error_event(stub_client, stub_svc, session_store
         err = ws.receive_json()
 
     assert entry["type"] == "entry"
-    assert err == {"type": "error", "message_id": entry["entry"]["id"], "message": "cancelled"}
+    assert err == {"type": "cancelled", "message_id": entry["entry"]["id"]}
 
     stored = session_store.list_messages(sid)
     assert len(stored) == 1
     assert stored[0]["status"] == "cancelled"
     assert chat_calls == []
+
+
+def test_ws_running_stream_cancel_is_terminal_and_never_done(
+    stub_client, stub_svc, session_store, monkeypatch
+):
+    class BlockingStream:
+        def __init__(self):
+            self.closed = False
+            self.closed_event = threading.Event()
+
+        def __iter__(self):
+            return self
+
+        def __next__(self):
+            if self.closed_event.is_set():
+                raise StopIteration
+            if not hasattr(self, "sent"):
+                self.sent = True
+                return "partial"
+            self.closed_event.wait(1.0)
+            if self.closed_event.is_set():
+                raise StopIteration
+            raise StopIteration
+
+        def close(self):
+            self.closed = True
+            self.closed_event.set()
+
+    stream = BlockingStream()
+    monkeypatch.delattr(stub_svc._client, "chat", raising=False)
+    monkeypatch.setattr(stub_svc._client, "chat_stream", lambda *args, **kwargs: stream)
+    sid = _new_session(stub_client)
+
+    with stub_client.websocket_connect(_ws_url(sid)) as ws:
+        ws.receive_json()
+        ws.send_json({"action": "user_message", "text": "hello"})
+        entry = ws.receive_json()
+        token = ws.receive_json()
+        ws.send_json({"action": "cancel", "message_id": entry["entry"]["id"]})
+        terminal = ws.receive_json()
+
+    assert token == {
+        "type": "token",
+        "message_id": entry["entry"]["id"],
+        "content": "partial",
+    }
+    assert terminal == {"type": "cancelled", "message_id": entry["entry"]["id"]}
+    assert stream.closed
+    assert session_store.get_message(sid, entry["entry"]["id"])["status"] == "cancelled"
 
 
 def _leaf_routes(routes):

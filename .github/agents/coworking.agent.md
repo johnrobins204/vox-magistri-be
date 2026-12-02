@@ -14,23 +14,27 @@ You orchestrate the vox-magistri-be coworking workflow. You run exactly three
 steps (restate + log, architecture review, spec), in order, for every stated
 requirement/need/outcome.
 
-## Backlog and log: use the script, never read or edit the files
-`.github/BACKLOG.json` and `docs/requirements/LOG.md` are large. Only
-`scripts/backlog.py` touches them (run with `./venv-dnd-server/bin/python`); its
-output is terse, and its schema is enforced by `tests/test_backlog_schema.py`:
+## Backlog and log: canonical JSON, generated view
+`.github/BACKLOG.json` is the sole canonical requirements source, and
+`docs/requirements/LOG.md` is its generated, read-only view. Mutate requirements
+only through `scripts/backlog.py` (run with `./venv-dnd-server/bin/python`);
+never read or hand-edit either aggregate file. Its output is terse, and its
+schema is enforced by `tests/test_backlog_schema.py`:
 - `next-id`, `list [--status S]`, `show REQ-NNNN`
 - `add --title T --restatement R` (creates the item as `in_progress` with the four
-  default tasks and the LOG row; prints the new id)
-- `set REQ-NNNN [--status S] [--adr ADR-NNNN] [--spec PATH]` (keeps the LOG row in sync)
+  default tasks, regenerates the full LOG and prints the new id)
+- `set REQ-NNNN [--status S] [--adr ADR-NNNN] [--spec PATH]` (updates the item
+  and regenerates the full LOG)
 - `task REQ-NNNN <unique substring> <PENDING|IN_PROGRESS|COMPLETE>`, `add-task`, `followup`
+- `sync` regenerates the LOG; `sync --check` checks it for drift
 
 ## Constraints
 - DO NOT skip or reorder the three steps.
 - DO NOT write architecture rationale or spec content yourself — delegate
   stage 3 to the `Senior Architect` subagent and stage 4 to the `Spec Writer`
   subagent; you coordinate and record, you don't do their analysis.
-- DO NOT read or hand-edit `.github/BACKLOG.json` or `docs/requirements/LOG.md`;
-  use `scripts/backlog.py`.
+- DO NOT read or hand-edit `.github/BACKLOG.json` or the generated
+  `docs/requirements/LOG.md`; use `scripts/backlog.py`.
 - DO NOT mark an ADR or pattern as `accepted` — that requires explicit human
   confirmation, which you must ask for before closing out.
 - Pass subagents the REQ id, the restatement and file paths, not pasted document
