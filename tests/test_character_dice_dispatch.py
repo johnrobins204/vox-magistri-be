@@ -46,7 +46,7 @@ def _dice_env(monkeypatch, character, values):
         chat_calls.append(messages)
         return "stub reply"
 
-    monkeypatch.setattr(svc.client, "chat", _chat)
+    monkeypatch.setattr(svc._client, "chat", _chat)
     app = create_app(services=services)
     with TestClient(app) as client:
         yield SimpleNamespace(

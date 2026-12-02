@@ -135,7 +135,7 @@ def _recording_chat(svc, monkeypatch) -> list[list[dict]]:
         calls.append(copy.deepcopy(messages))
         return f"reply-{len(calls)}"
 
-    monkeypatch.setattr(svc.client, "chat", _chat)
+    monkeypatch.setattr(svc._client, "chat", _chat)
     return calls
 
 

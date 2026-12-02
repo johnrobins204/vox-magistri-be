@@ -1,6 +1,6 @@
-"""Slash dispatch and the shared Ollama lock (SPEC-0007, WP-6 and WP-7).
+"""Slash dispatch and the shared Ollama lock (SPEC-0007 and SPEC-0024 WP-1).
 
-T-43..T-45 (WP-6): `OllamaInferenceService.generate` and the worker's `client.chat` run under one
+T-43..T-45 (WP-6): `OllamaInferenceService.generate` and the worker's `_client.chat` run under one
 `_ollama_lock`.
 T-32..T-42 (WP-7): the worker runs `/name args` through `ToolService` (no chat builder, no
 `client.chat`, lock not held) and stores the result as an assistant reply or a user-message error.
@@ -60,7 +60,7 @@ def slash_env(monkeypatch):
         chat_calls.append(messages)
         return "stub reply"
 
-    monkeypatch.setattr(svc.client, "chat", _chat)
+    monkeypatch.setattr(svc._client, "chat", _chat)
     store = SqliteSessionStore(":memory:")
     store.create_session("s1")
     app = create_app(services={"inference": svc, "session": store, "tool": ts})
@@ -104,7 +104,7 @@ def test_generate_holds_the_ollama_lock(svc, monkeypatch):
         seen["messages"] = messages
         return "generated"
 
-    monkeypatch.setattr(svc.client, "chat", _chat)
+    monkeypatch.setattr(svc._client, "chat", _chat)
 
     assert svc.generate("p") == "generated"
     assert seen["locked"] is True
@@ -120,7 +120,7 @@ def test_worker_chat_holds_the_ollama_lock(svc, session_store, monkeypatch):
         seen["locked"] = svc._ollama_lock.locked()
         return "worker reply"
 
-    monkeypatch.setattr(svc.client, "chat", _chat)
+    monkeypatch.setattr(svc._client, "chat", _chat)
     session_store.create_session("s1")
     session_store.create_message("s1", "u1", {"role": "user", "content": "hello"})
 
@@ -154,7 +154,7 @@ def test_generate_calls_do_not_overlap(svc, monkeypatch):
             active -= 1
         return "gen"
 
-    monkeypatch.setattr(svc.client, "chat", _chat)
+    monkeypatch.setattr(svc._client, "chat", _chat)
     results: list[str] = []
     errors: list[BaseException] = []
 
@@ -178,6 +178,96 @@ def test_generate_calls_do_not_overlap(svc, monkeypatch):
     assert errors == []
     assert results == ["gen", "gen"]
     assert max_active == 1
+
+
+def test_generate_tokens_uses_locked_service_path_off_thread(svc, monkeypatch):
+    loop_thread_id = threading.get_ident()
+    seen = {}
+
+    def _chat(messages, **kw):
+        seen["locked"] = svc._ollama_lock.locked()
+        seen["thread_id"] = threading.get_ident()
+        return "streamed"
+
+    monkeypatch.setattr(svc._client, "chat", _chat)
+
+    async def _collect():
+        return [
+            token
+            async for token in svc.generate_tokens(
+                prompt="hello",
+                session_id="s1",
+                message_id="m1",
+            )
+        ]
+
+    assert asyncio.run(_collect()) == ["streamed"]
+    assert seen["locked"] is True
+    assert seen["thread_id"] != loop_thread_id
+    assert svc._ollama_lock.locked() is False
+
+
+def test_worker_generate_and_generate_tokens_do_not_overlap(svc, session_store, monkeypatch):
+    counter_lock = threading.Lock()
+    release = threading.Event()
+    first_in = threading.Event()
+    active = 0
+    max_active = 0
+
+    def _chat(messages, **kw):
+        nonlocal active, max_active
+        with counter_lock:
+            active += 1
+            max_active = max(max_active, active)
+        first_in.set()
+        release.wait(JOIN_TIMEOUT)
+        with counter_lock:
+            active -= 1
+        return "gen"
+
+    monkeypatch.setattr(svc._client, "chat", _chat)
+    session_store.create_session("s1")
+    session_store.create_message("s1", "u1", {"role": "user", "content": "hello"})
+
+    async def _run_concurrently():
+        async def _tokens():
+            return [
+                token
+                async for token in svc.generate_tokens(
+                    prompt="tokens",
+                    session_id="s1",
+                    message_id="m1",
+                )
+            ]
+
+        tokens_task = asyncio.create_task(_tokens())
+        assert await asyncio.to_thread(first_in.wait, JOIN_TIMEOUT)
+        assert svc.enqueue(session_id="s1", message_id="u1", prompt="hello", store=session_store)
+        generate_task = asyncio.create_task(asyncio.to_thread(svc.generate, "generate"))
+        await asyncio.sleep(0.1)
+        release.set()
+        result = await asyncio.gather(tokens_task, generate_task)
+        await asyncio.to_thread(wait_idle, svc)
+        return result
+
+    assert asyncio.run(_run_concurrently()) == [["gen"], "gen"]
+    assert max_active == 1
+    replies = [m for m in session_store.list_messages("s1") if m["role"] == "assistant"]
+    assert len(replies) == 1
+    assert svc._ollama_lock.locked() is False
+
+
+def test_generate_releases_lock_after_client_error(svc, monkeypatch):
+    def _boom(messages, **kw):
+        assert svc._ollama_lock.locked() is True
+        raise RuntimeError("client failed")
+
+    monkeypatch.setattr(svc._client, "chat", _boom)
+
+    with pytest.raises(RuntimeError, match="client failed"):
+        svc.generate("p")
+
+    assert svc._ollama_lock.locked() is False
 
 
 # T-32
@@ -316,7 +406,7 @@ def plain_env(monkeypatch):
         chat_calls.append(messages)
         return "stub reply"
 
-    monkeypatch.setattr(svc.client, "chat", _chat)
+    monkeypatch.setattr(svc._client, "chat", _chat)
     store = SqliteSessionStore(":memory:")
     store.create_session("s1")
     yield SimpleNamespace(svc=svc, store=store, chat_calls=chat_calls)
@@ -455,7 +545,7 @@ def prod_env(monkeypatch):
         chat_calls.append(messages)
         return "stub reply"
 
-    monkeypatch.setattr(svc.client, "chat", _chat)
+    monkeypatch.setattr(svc._client, "chat", _chat)
     app = create_app(services=services)
     with TestClient(app) as client:
         yield SimpleNamespace(client=client, chat_calls=chat_calls)
@@ -519,6 +609,7 @@ def test_rules_slash_without_catalog_answers_from_training(slash_env):
         "reply_to": user["id"],
         "kind": "admin",
     }
+    assert reply["content"].endswith("\n\n" + "Not checked against the SRD rules text.")
     assert slash_env.chat_calls == [
         [{"role": "user", "content": build_rules_prompt("what is a bonus action", [])}]
     ]

@@ -106,7 +106,7 @@ Raw fixture helper: `_raw_rule(name, document_key, key=None, desc="desc")` retur
 |----|------|----------|
 | T-24 | `rules.json` is committed and within budget (in `tests/test_reference_budget.py`) | `"rules.json"` is among the globbed `REFERENCE_FILES` names; `path.stat().st_size <= 2_000_000`; entry count is `>= 1` and `<= 2_000`. |
 | T-25 | no dropped entries | `OPEN5E_MODELS` gains `"rules": ("app.reference.rules", "Rule")`, so the existing parametrized `test_t25_open5e_file_drops_no_entries` runs for `rules`: `load_entries(rules.json, Rule, "rules")` returns as many entries as the raw array and logs no WARNING. |
-| T-26 | committed dataset shape (in `tests/test_rules_dataset.py`) | Reading `app/reference/rules.json`: every record's key set equals the `Rule` fields; every `edition` is `"5e"` or `"5.5e"` and both appear; every `third_party` is `False`; `id`s are unique; `source_key`s are unique and every one starts with `"srd-2014_"` or `"srd-2024_"`; every `description` is a `str`; the `source` values are exactly the `display_name`s of the two SRD documents as they appear in `app/reference/ATTRIBUTION.md` (`"5e 2014 Rules"`, `"5e 2024 Rules"`). |
+| T-26 | committed dataset shape (in `tests/test_rules_dataset.py`) | Reading `app/reference/rules.json`: every record's key set equals the `Rule` fields; every `edition` is `"5e"` or `"5.5e"` and both appear; every `third_party` is `False`; `id`s are unique; `source_key`s are unique and every one starts with `"srd_"` or `"srd-2024_"`; every `description` is a `str`; the `source` values are exactly the `display_name`s of the two SRD documents as they appear in `app/reference/ATTRIBUTION.md` (`"5e 2014 Rules"`, `"5e 2024 Rules"`). |
 
 ### WP-6: startup load (`tests/test_rules_wiring.py`; build services as `tests/test_reference_wiring.py` does and shut the inference service down in `finally` with `asyncio.run(services["inference"].shutdown())`)
 
@@ -366,6 +366,8 @@ Execute in order. Each package is self-contained: it restates the files, the ass
 
 - **Spec corrections found during implementation:** upstream SRD 5.1 `source_key`s start `srd_` (not `srd-2014_`); T-26 accepts `srd_` and `srd-2024_`. T-23 weapons guard needs three same-name `srd-2014` entries (two get `slug` and `slug-5e`). Example keys in T-21 are illustrative.
 - **Resolved by the human on 2026-11-01:** ADR-0009 and PAT-ARCH-009 accepted; PAT-ARCH-006 wording changes and the REQ-0018 scoping note approved and applied; tool name `/rules` confirmed; 2024 (`srd-2024`, `5.5e`) preferred on ties; Ollama `num_ctx` is 4096 so the 6,000-char budget default stands. Items 1-4 below are closed.
+- **Resolved by ADR-0019 on 2026-12-01:** query expansion may make one additional model call through `inference.generate` on a lexical miss; both calls use the shared service lock. Paraphrase recall quality remains REQ-0033.
+- **Smoke record:** `docs/playtests/REQ-0024-rules-smoke-2026-12-02.json` records `meta.source` and rule ids for all ten questions. The cold-start first sample is not a latency baseline.
 
 - **Open questions (do not block; the ADR default is used and marked):**
   1. **Tool name `/rules` (confirm).** Default used: `rules`. Renaming later means renaming `rules.py`'s `NAME`, the `/rules` strings in tests, the usage message and the docs.
@@ -399,7 +401,7 @@ Execute in order. Each package is self-contained: it restates the files, the ass
 - **Non-goals:**
   - Any read-only `GET` route for `rules` (ADR-0009 decision 3; REQ-0024 freezes the reference routes), any new response model, any OpenAPI change.
   - Any change to `/narrate`, `/roll`, the `/attack` work (REQ-0022), the species or weapons datasets and routes, `OllamaClient` (including `num_ctx`), the inference worker, `ToolService` or `SERVER_CONTEXT_KEYS`.
-  - LLM-assisted or embedding-based selection, a second `generate` call, a shared retrieval module (extract only when a second grounded tool exists).
+  - Embedding-based selection or a shared retrieval module. One locked query-expansion `generate` call is permitted by ADR-0019; semantic recall tuning is REQ-0033.
   - Ingesting other open5e datasets (conditions, spells, creatures, sections, ...) or third-party documents into `rules.json`.
   - Truncating an excerpt to fit the budget; streaming; frontend work; UI for `meta.source`.
   - Editing `docs/requirements/LOG.md`, `.github/BACKLOG.json`, ADR-0009, `PAT-ARCH-006` or `REQ-0018`; marking anything `accepted`.

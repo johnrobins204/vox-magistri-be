@@ -226,7 +226,14 @@ def test_world_store_missing(session_store):
 def test_services_shape():
     services = build_services(make_default_repos(), enable_tool_discovery=False)
     try:
-        assert set(services) == {"session", "tool", "inference", "reference", "world"}
+        assert set(services) == {
+            "session",
+            "encounter",
+            "tool",
+            "inference",
+            "reference",
+            "world",
+        }
         assert services["world"] is services["session"]
     finally:
         asyncio.run(services["inference"].shutdown())

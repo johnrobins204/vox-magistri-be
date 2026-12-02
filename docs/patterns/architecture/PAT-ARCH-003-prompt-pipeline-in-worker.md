@@ -53,7 +53,13 @@ may keep returning a single string.
    `SessionStore.get_character` (ADR-0008). The pipeline
    needs no campaign context. A world section is added by `build_world_section` over
    `WorldStore.list_entities` (ADR-0010, REQ-0026): canon entities selected within a
-   settings chars budget, never truncated. A campaign section is added only when a real
+   settings chars budget, never truncated. For `/narrate`, a bounded earlier-story
+   recap may be assembled from completed canon narrative turns outside the recent
+   message window by a pure builder (ADR-0020, REQ-0030). It precedes character and
+   world context, uses whole entries, and is disabled at budget 0. When a session has
+   an active encounter, narrator and side-chat system prompts also receive a bounded
+   encounter section with round, active participant, turn order, HP, and conditions
+   (ADR-0021, REQ-0032). A campaign section is added only when a real
    campaign source exists (REQ-0015). There is no speculative optional parameter before then.
 4. **Config files load robustly, once.** The voice config is read once when
    `OllamaInferenceService` is constructed. A missing file, invalid JSON, or a
@@ -62,7 +68,7 @@ may keep returning a single string.
    Startup never crashes because of the voice file.
 5. **The worker assembles the prompt at run time, not at enqueue time.** When the job
    runs, the worker calls `job.store.list_messages(job.session_id)`, then the builders,
-   then `client.chat(messages)`. The worker is a single FIFO thread, so every earlier
+   then the inference service's locked chat helper. The worker is a single FIFO thread, so every earlier
    job, including its assistant reply, has finished when the next job runs. Transports
    and `app/services/messages.py` keep enqueueing `prompt=content`. The
    `InferenceService` and `SessionStore` Protocols do not change, except that the worker
@@ -71,12 +77,15 @@ may keep returning a single string.
    current text (ADR-0017). Other slash-command jobs
    ([PAT-ARCH-004](./PAT-ARCH-004-slash-tools-in-worker.md)) skip the chat builder and run
    the tool instead.
-6. **The client has two entry points and one HTTP path.**
+6. **The inference service owns all client entry points.**
    `OllamaClient.chat(messages, *, model=None) -> str` sends the `/api/chat` request.
    `generate(prompt, *, model=None)` is a one-line wrapper,
-   `chat([{"role": "user", "content": prompt}])`, kept for tools.
-   The worker's `chat` call and the inference service's `generate` run under one
-   `_ollama_lock`, so Ollama calls stay serialized (ADR-0004).
+   `chat([{"role": "user", "content": prompt}])`, kept for the inference service.
+   The service stores it as `_client`, and one private helper acquires `_ollama_lock`
+   around every client call. Worker chat, service `generate`, and WebSocket
+   `generate_tokens` use that helper; the async path calls `generate` through
+   `asyncio.to_thread`. Production code outside the service never accesses the raw
+   client (ADR-0019).
 7. **No prompt text in logs.** Log counts only, such as the number of history messages
    and total messages. Message content may be personal (PAT-CODE-001, PAT-ARCH-002).
 
@@ -88,7 +97,7 @@ may keep returning a single string.
   negligible next to LLM latency.
 - Voice config and settings are read at startup, so editing them requires a restart,
   the same as `settings.json`.
-- Worker tests must stub `client.chat` rather than `client.generate`.
+- Worker tests must stub the service-owned `_client.chat`.
 
 ## Examples
 - `app/intelligence/prompt_builders.py`: `load_voice_configs` (line 39), `build_system_prompt`

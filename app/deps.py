@@ -49,6 +49,11 @@ def get_world_store():
     return s.get("world") if isinstance(s, dict) else getattr(s, "world", None)
 
 
+def get_encounter_service():
+    s = get_services()
+    return s.get("encounter") if isinstance(s, dict) else getattr(s, "encounter", None)
+
+
 # existing set_services/get_* functions...
 
 

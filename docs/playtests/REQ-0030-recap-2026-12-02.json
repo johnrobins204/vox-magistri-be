@@ -1,0 +1,58 @@
+{
+  "requirement": "REQ-0030",
+  "spec": "SPEC-0025",
+  "date": "2026-12-02",
+  "status": "passed",
+  "environment": {
+    "model": "llama3.1:8b",
+    "base_url": "http://127.0.0.1:11434",
+    "host": "developer RTX 3070 8 GB host",
+    "recent_message_limit": 2,
+    "recap_budget_chars": 1500,
+    "notes": "Baseline ran first and includes one 7.517 s cold-start sample. Medians use all five samples; do not interpret the negative delta as proof that recap improves latency."
+  },
+  "method": "Five independent in-memory sessions contained the same five older factual narrative turns plus two recent turns. Each probe asked for one older fact. Baseline set recap_budget_chars to 0; comparison used 1500. Both used the same configured model and host, and duration was measured from enqueue until the worker became idle.",
+  "baseline": {
+    "sample_count": 5,
+    "median_duration_seconds": 0.19552946701878682,
+    "correct_recall_count": 1
+  },
+  "recap": {
+    "sample_count": 5,
+    "median_duration_seconds": 0.17534227902069688,
+    "correct_recall_count": 5
+  },
+  "median_delta_seconds": -0.02018718799808994,
+  "probes": [
+    {
+      "question": "What name did the old mapmaker give the brass fox?",
+      "expected": "Ember",
+      "baseline_correct": false,
+      "recap_correct": true
+    },
+    {
+      "question": "Where did the innkeeper hide the iron key?",
+      "expected": "blue gargoyle",
+      "baseline_correct": false,
+      "recap_correct": true
+    },
+    {
+      "question": "How many silver pieces are owed to the ferryman?",
+      "expected": "twelve",
+      "baseline_correct": false,
+      "recap_correct": true
+    },
+    {
+      "question": "Which part of the old bridge is weak?",
+      "expected": "eastern hinge",
+      "baseline_correct": false,
+      "recap_correct": true
+    },
+    {
+      "question": "What birds frighten the healer?",
+      "expected": "ravens",
+      "baseline_correct": true,
+      "recap_correct": true
+    }
+  ]
+}

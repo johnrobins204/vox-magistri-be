@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
+import asyncio
 import threading
 import time
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from queue import Empty, Full, Queue
 from typing import Any
@@ -14,10 +15,13 @@ from app.intelligence.client import OllamaClient
 from app.intelligence.prompt_builders import (
     build_character_section,
     build_chat_messages,
+    build_encounter_section,
     build_sidechat_system_prompt,
     build_system_prompt,
     build_world_section,
     load_voice_configs,
+    pack_recap_turns,
+    select_recap_turns,
     select_world_entities,
 )
 from app.intelligence.tool_handler import detect_tool, message_kind
@@ -62,7 +66,7 @@ class OllamaInferenceService:
         mention_stoplist: Iterable[str] | None = None,
     ):
         # settings must provide ollama.base_url and ollama.model
-        self.client = OllamaClient(
+        self._client = OllamaClient(
             base_url=settings.ollama.base_url,
             default_model=settings.ollama.model,
             timeout_seconds=settings.ollama.timeout_seconds,
@@ -80,6 +84,7 @@ class OllamaInferenceService:
         self._sidechat_prompt = build_sidechat_system_prompt(voice_configs, tool_guide=tool_guide)
         self._max_turns = settings.app.max_turns
         self._max_field_len = settings.app.max_field_len
+        self._recap_budget_chars = settings.app.recap_budget_chars
         # Character species lookup (SPEC-0013 D2): built once here, never per job.
         self._species_by_id: dict[str, Species] = {s.id: s for s in (species or [])}
         # Canon world entities for the narrator (SPEC-0015 WP-6); None or budget 0 disables it.
@@ -247,10 +252,33 @@ class OllamaInferenceService:
                     history = job.store.list_messages(job.session_id)
                     current = job.store.get_message(job.session_id, job.message_id)
                     character = job.store.get_character(job.session_id)
+                    encounter = job.store.get_encounter(job.session_id)
                     # /narrate uses the DM narrator system message; plain chat the side-chat one.
                     system = self._system_prompt if narrate else self._sidechat_prompt
                     current_text = args.strip() if narrate else job.prompt
                     species_resolved = False
+                    recap_pairs = 0
+                    recap_chars = 0
+                    if narrate and self._recap_budget_chars > 0:
+                        recap_turns = select_recap_turns(
+                            history,
+                            job.message_id,
+                            max_turns=self._max_turns,
+                            narrative_only=bool(
+                                current
+                                and (current.get("meta") or {}).get("narrative_only") is True
+                            ),
+                        )
+                        recap, recap_pairs = pack_recap_turns(
+                            recap_turns,
+                            self._recap_budget_chars,
+                        )
+                        if recap:
+                            system = system + "\n\n" + recap
+                            recap_chars = len(recap)
+                    encounter_section = build_encounter_section(encounter)
+                    if encounter_section:
+                        system = system + "\n\n" + encounter_section
                     if character is not None:
                         species = self._species_by_id.get(character.get("species_id") or "")
                         species_resolved = species is not None
@@ -283,10 +311,16 @@ class OllamaInferenceService:
                             "message_count": len(messages),
                             "character": character is not None,
                             "species_resolved": species_resolved,
+                            "recap_pairs": recap_pairs,
+                            "recap_chars": recap_chars,
+                            "encounter_participants": len(
+                                encounter.get("participants", [])
+                                if encounter and encounter.get("active") is True
+                                else []
+                            ),
                         },
                     )
-                    with self._ollama_lock:
-                        text = self.client.chat(messages)
+                    text = self._call_locked(self._client.chat, messages)
 
                     # Append the reply as a new assistant message; the user message is untouched.
                     # Player side-chat is admin kind; /narrate is narrative and mined (SPEC-0023).
@@ -320,12 +354,12 @@ class OllamaInferenceService:
                 if name == "narrate":
                     self._detect_mentions(job, reply_id, text)
             except Exception as exc:
-                logger.exception(
+                logger.error(
                     "job.failed",
                     extra={
                         "session_id": job.session_id,
                         "message_id": job.message_id,
-                        "error": str(exc),
+                        "error_type": type(exc).__name__,
                     },
                 )
                 self._update_message_status(
@@ -477,12 +511,24 @@ class OllamaInferenceService:
         return reply_id
 
     # ------------------------------------------------------------
+    # Locked model access
+    # ------------------------------------------------------------
+    def _call_locked(
+        self,
+        call: Callable[..., str],
+        *args: Any,
+        **kwargs: Any,
+    ) -> str:
+        """Run one client call under the shared Ollama lock."""
+        with self._ollama_lock:
+            return call(*args, **kwargs)
+
+    # ------------------------------------------------------------
     # Single-prompt generation (tools, e.g. narrate)
     # ------------------------------------------------------------
     def generate(self, prompt: str) -> str:
         """Run one prompt through Ollama under the shared lock and return the reply text."""
-        with self._ollama_lock:
-            return self.client.generate(prompt)
+        return self._call_locked(self._client.generate, prompt)
 
     # ------------------------------------------------------------
     # Token generation (WebSocket path)
@@ -504,7 +550,7 @@ class OllamaInferenceService:
                 "ws.generate_tokens.start",
                 extra={"session_id": session_id, "message_id": message_id},
             )
-            text = self.client.generate(prompt)
+            text = await asyncio.to_thread(self.generate, prompt)
             # Simple single-token stream; you can split by sentences or tokens later.
             yield text
             logger.info(
@@ -512,9 +558,13 @@ class OllamaInferenceService:
                 extra={"session_id": session_id, "message_id": message_id},
             )
         except Exception as exc:
-            logger.exception(
+            logger.error(
                 "ws.generate_tokens.failed",
-                extra={"session_id": session_id, "message_id": message_id, "error": str(exc)},
+                extra={
+                    "session_id": session_id,
+                    "message_id": message_id,
+                    "error_type": type(exc).__name__,
+                },
             )
             yield f"[error] {exc}"
 

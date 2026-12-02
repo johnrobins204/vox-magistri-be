@@ -31,7 +31,7 @@ def slash_env(monkeypatch):
         chat_calls.append(messages)
         return "stub reply"
 
-    monkeypatch.setattr(svc.client, "chat", _chat)
+    monkeypatch.setattr(svc._client, "chat", _chat)
     store = SqliteSessionStore(":memory:")
     store.create_session("s1")
     app = create_app(services={"inference": svc, "session": store, "tool": ts})

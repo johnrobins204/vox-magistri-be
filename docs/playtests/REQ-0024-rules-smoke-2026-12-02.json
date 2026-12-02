@@ -1,0 +1,81 @@
+{
+  "requirement": "REQ-0024",
+  "spec": "SPEC-0014",
+  "date": "2026-12-02",
+  "model": "llama3.1:8b",
+  "base_url": "http://127.0.0.1:11434",
+  "sample_count": 10,
+  "results": [
+    {
+      "number": 1,
+      "question": "how does an opportunity attack work",
+      "source": "rules",
+      "rule_ids": ["opportunity-attacks", "melee-attacks", "attack-rolls"],
+      "duration_seconds": 22.26169347896939
+    },
+    {
+      "number": 2,
+      "question": "how does cover work",
+      "source": "rules",
+      "rule_ids": ["cover"],
+      "duration_seconds": 2.0287715420126915
+    },
+    {
+      "number": 3,
+      "question": "what is advantage and disadvantage",
+      "source": "rules",
+      "rule_ids": ["advantage-disadvantage", "advantage-and-disadvantage"],
+      "duration_seconds": 2.8313749650260434
+    },
+    {
+      "number": 4,
+      "question": "how does surprise work",
+      "source": "rules",
+      "rule_ids": ["dexterity", "passive-checks", "hide"],
+      "duration_seconds": 2.9319841290125623
+    },
+    {
+      "number": 5,
+      "question": "how does a short rest work",
+      "source": "rules",
+      "rule_ids": ["temporary-hit-points", "dropping-to-0-hit-points", "hit-points"],
+      "duration_seconds": 2.1203695579897612
+    },
+    {
+      "number": 6,
+      "question": "what is a death saving throw",
+      "source": "rules",
+      "rule_ids": ["saving-throw-proficiencies", "saving-throws", "saving-throws-and-damage"],
+      "duration_seconds": 0.9500566709903069
+    },
+    {
+      "number": 7,
+      "question": "when can I use a bonus action",
+      "source": "rules",
+      "rule_ids": ["bonus-action", "bonus-actions", "actions"],
+      "duration_seconds": 0.9424354300135747
+    },
+    {
+      "number": 8,
+      "question": "how does two-weapon fighting work",
+      "source": "rules",
+      "rule_ids": ["two-weapon-fighting", "weapon-proficiency", "weapon-properties"],
+      "duration_seconds": 1.6997782289981842
+    },
+    {
+      "number": 9,
+      "question": "what does grappled do",
+      "source": "rules",
+      "rule_ids": ["opportunity-attacks", "attack-rolls", "melee-attacks"],
+      "duration_seconds": 1.5656922229682095
+    },
+    {
+      "number": 10,
+      "question": "can they hit me when I run away",
+      "source": "rules",
+      "rule_ids": ["critical-hits", "dropping-to-0-hit-points", "hit-points"],
+      "duration_seconds": 1.3933606559876353
+    }
+  ],
+  "notes": "Hit/miss recording completed as SPEC-0014 requires; semantic relevance is not a pass/fail gate. The weakly related IDs for paraphrased questions are follow-up evidence for REQ-0033. The first request includes model cold-start latency."
+}

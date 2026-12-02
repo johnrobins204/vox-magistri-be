@@ -8,13 +8,11 @@ TMP="$(mktemp "${OUT}.tmp.XXXX")"
 printf '%s\n\n' "# CORPUS-V1" >> "$TMP"
 
 count=0
-# pre-check tools
-command -v python3 >/dev/null 2>&1 || PY_OK=0 && PY_OK=1
 
-git ls-files -z | while IFS= read -r -d '' f; do
+while IFS= read -r -d '' f; do
   rel="${f#./}"
   size=$(wc -c < "$f" 2>/dev/null || echo 0)
-  
+
   if command -v sha256sum >/dev/null 2>&1; then
     sha=$(sha256sum -- "$f" | awk '{print $1}')
   elif command -v shasum >/dev/null 2>&1; then
@@ -41,10 +39,14 @@ PY
     cat -- "$f"
     printf '\n%s\n\n' "===FILE_END==="
   } >> "$TMP" || { printf 'Error writing %s\n' "$f" >&2; continue; }
-  
+
   printf '.' >&2
   count=$((count+1))
-done
+done < <(
+  git ls-files -z -- \
+    '*.py' \
+    '*.tsx' '*.ts' '*.jsx' '*.js' '*.css' '*.html' \
+)
 
 printf '\nPacked %d files into %s\n' "$count" "$OUT" >> "$TMP"
 mv "$TMP" "$OUT"

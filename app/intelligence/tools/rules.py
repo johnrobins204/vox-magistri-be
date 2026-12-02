@@ -10,7 +10,6 @@ store, never writes messages, and logs counts only.
 
 from __future__ import annotations
 
-import asyncio
 import re
 from collections.abc import Sequence
 from typing import Any
@@ -38,6 +37,7 @@ HELP = (
 INVALID = f"Invalid rule request.  Use {USAGE}"
 
 _INFERENCE_MISSING = "Rules consultation service is unavailable."
+TRAINING_DISCLAIMER = "Not checked against the SRD rules text."
 
 MAX_RULES = 3
 NAME_WEIGHT = 3
@@ -184,20 +184,20 @@ def run(args: str, context: dict) -> dict[str, Any]:
 
     chosen = select_rules(question, catalog, budget) if catalog else []
 
-    if catalog and not chosen:
-        try:
-            ollama_client = getattr(inference_service, "client", None)
-            if inference_service and ollama_client:
-                expanded_terms = asyncio.run(expand_query_for_5e(question, client=ollama_client))
-                if expanded_terms:
-                    logger.info("rules.query_expanded", extra={"term_count": len(expanded_terms)})
-                    combined_question = question + " " + " ".join(expanded_terms)
-                    chosen = select_rules(combined_question, catalog, budget)
-        except Exception as e:
-            logger.warning("rules.query_expansion_failed", extra={"error": str(e)})
-
     if inference_service is None:
         raise ToolError(_INFERENCE_MISSING)
+
+    if catalog and not chosen:
+        try:
+            expanded_terms = expand_query_for_5e(question, inference_service.generate)
+            if expanded_terms:
+                combined_question = question + " " + " ".join(expanded_terms)
+                chosen = select_rules(combined_question, catalog, budget)
+        except Exception as exc:
+            logger.warning(
+                "rules.query_expansion_failed",
+                extra={"error_type": type(exc).__name__},
+            )
 
     excerpts = [{"name": r.name, "edition": r.edition, "text": r.description} for r in chosen]
     prompt = build_rules_prompt(question, excerpts)
@@ -205,6 +205,8 @@ def run(args: str, context: dict) -> dict[str, Any]:
 
     source = "rules" if chosen else "training"
     text = str(reply).rstrip()
+    if source == "training":
+        text = f"{text}\n\n{TRAINING_DISCLAIMER}"
 
     logger.info(
         "rules.consulted",

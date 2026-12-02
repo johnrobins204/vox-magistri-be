@@ -100,7 +100,7 @@ def test_ws_client_message_id_is_idempotent(stub_client, stub_svc, session_store
         calls.append(messages)
         return "stub reply"
 
-    monkeypatch.setattr(stub_svc.client, "chat", counting_chat)
+    monkeypatch.setattr(stub_svc._client, "chat", counting_chat)
     sid = _new_session(stub_client)
     payload = {"action": "user_message", "text": "hello", "client_message_id": "c1"}
 
@@ -127,7 +127,7 @@ def test_ws_inference_error_sends_error_event(stub_client, stub_svc, session_sto
     def failing_chat(messages, **kw):
         raise RuntimeError("boom")
 
-    monkeypatch.setattr(stub_svc.client, "chat", failing_chat)
+    monkeypatch.setattr(stub_svc._client, "chat", failing_chat)
     sid = _new_session(stub_client)
 
     with stub_client.websocket_connect(_ws_url(sid)) as ws:
@@ -251,7 +251,7 @@ def test_ws_cancelled_job_sends_error_event(stub_client, stub_svc, session_store
         chat_calls.append(messages)
         raise AssertionError("chat must not be called for a cancelled job")
 
-    monkeypatch.setattr(stub_svc.client, "chat", must_not_chat)
+    monkeypatch.setattr(stub_svc._client, "chat", must_not_chat)
 
     orig_enqueue = stub_svc.enqueue
 
@@ -348,7 +348,7 @@ def test_ws_regenerate(stub_client, stub_svc, monkeypatch):
     sid = _new_session(stub_client)
     with stub_client.websocket_connect(_ws_url(sid)) as ws:
         user_id, reply_id = _one_turn(ws)
-        monkeypatch.setattr(stub_svc.client, "chat", lambda messages, **kw: "v2")
+        monkeypatch.setattr(stub_svc._client, "chat", lambda messages, **kw: "v2")
 
         ws.send_json({"action": "regenerate", "message_id": reply_id})
         user_evt = ws.receive_json()
@@ -433,7 +433,7 @@ def _capture_prompts(svc, monkeypatch) -> list:
         prompts.append([(m["role"], m["content"]) for m in messages])
         return "again reply"
 
-    monkeypatch.setattr(svc.client, "chat", chat)
+    monkeypatch.setattr(svc._client, "chat", chat)
     return prompts
 
 
@@ -473,7 +473,7 @@ def test_ws_failed_regenerate(stub_client, stub_svc, session_store, monkeypatch)
         def failing_chat(messages, **kw):
             raise RuntimeError("boom")
 
-        monkeypatch.setattr(stub_svc.client, "chat", failing_chat)
+        monkeypatch.setattr(stub_svc._client, "chat", failing_chat)
         ws.send_json({"action": "regenerate", "message_id": reply_id})
         ws.receive_json()  # user entry
         err = ws.receive_json()

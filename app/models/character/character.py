@@ -7,6 +7,7 @@ from uuid import uuid4
 from pydantic import Field, field_validator, model_validator
 
 from app.models.base import DomainInvariantError, MutableDomainModel
+from app.models.conditions import normalize_conditions
 from app.models.inventory.containers import InventoryLedger
 from app.models.inventory.mounts_veh import MountOrVehicle
 from app.models.inventory.stronghold_assets import StrongholdAsset
@@ -204,19 +205,7 @@ class Character(MutableDomainModel):
     @field_validator("conditions", mode="before")
     @classmethod
     def _clean_conditions(cls, value: Any) -> list[str]:
-        if value is None:
-            return []
-        seen: set[str] = set()
-        cleaned: list[str] = []
-        for item in value:
-            text = str(item).strip()[:40].strip()
-            if not text:
-                continue
-            key = text.casefold()
-            if key not in seen:
-                seen.add(key)
-                cleaned.append(text)
-        return cleaned
+        return normalize_conditions(value)
 
     @model_validator(mode="after")
     def _clamp_hp(self) -> Character:

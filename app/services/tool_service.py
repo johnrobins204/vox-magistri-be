@@ -26,7 +26,9 @@ Tool contract (expected in each tool module):
 Context built for each tool, lowest to highest precedence:
 1. `client_context` (untrusted). Keys in SERVER_CONTEXT_KEYS, and keys present in
    `default_context`, are dropped; their names (never values) are logged once at WARNING.
-2. `self.default_context` (server objects, e.g. "repos", "inference").
+2. `self.default_context` (server objects, e.g. "repos", "inference"). Tools that
+   require model output call `context["inference"].generate(prompt)`; they never access
+   an Ollama client or other transport implementation.
 3. `context` (server-supplied by the caller; may carry protected keys).
 A "logger" is supplied if none of the above provides one.
 

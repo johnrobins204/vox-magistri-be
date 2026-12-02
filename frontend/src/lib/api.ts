@@ -1,6 +1,10 @@
 import { getApiBaseUrl, getApiToken } from './config'
 import { toCharacterIn, type Character } from './character'
 import type {
+  EntityKind,
+  EntityStatus,
+  Encounter,
+  EncounterParticipantCreate,
   Message,
   MessageListResp,
   SessionCreateResp,
@@ -10,6 +14,7 @@ import type {
   ToolListResp,
   Weapon,
   WeaponListResp,
+  WorldEntity,
   WorldEntityListResp,
 } from '../types'
 
@@ -60,12 +65,80 @@ export async function listMessages(sessionId: string): Promise<MessageListResp> 
   return Array.isArray(body) ? { messages: body } : body
 }
 
-export async function getWorldEntities(sessionId: string): Promise<WorldEntityListResp> {
-  const url = `${getApiBaseUrl()}/api/v1/world/entities?session_id=${encodeURIComponent(sessionId)}`
+export interface WorldEntityCreatePayload {
+  name: string
+  kind: EntityKind
+  aliases?: string[]
+  notes?: string
+  status?: EntityStatus
+  session_id?: string | null
+}
+
+export interface WorldEntityPatchPayload {
+  name?: string
+  kind?: EntityKind
+  aliases?: string[]
+  notes?: string
+  status?: EntityStatus
+}
+
+export async function getWorldEntities(sessionId?: string): Promise<WorldEntityListResp> {
+  const query = sessionId ? `?session_id=${encodeURIComponent(sessionId)}` : ''
+  const url = `${getApiBaseUrl()}/api/v1/world/entities${query}`
   const response = await fetch(url, {
     headers: authHeaders(),
   })
   return parseJson<WorldEntityListResp>(response)
+}
+
+export async function createWorldEntity(
+  payload: WorldEntityCreatePayload,
+): Promise<WorldEntity> {
+  const url = `${getApiBaseUrl()}/api/v1/world/entities`
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: authHeaders(),
+    body: JSON.stringify(payload),
+  })
+  return parseJson<WorldEntity>(response)
+}
+
+export async function updateWorldEntity(
+  entityId: string,
+  changes: WorldEntityPatchPayload,
+): Promise<WorldEntity> {
+  const sanitized = Object.fromEntries(
+    Object.entries(changes).filter(([, value]) => value !== undefined && value !== null),
+  )
+  const url = `${getApiBaseUrl()}/api/v1/world/entities/${encodeURIComponent(entityId)}`
+  const response = await fetch(url, {
+    method: 'PATCH',
+    headers: authHeaders(),
+    body: JSON.stringify(sanitized),
+  })
+  return parseJson<WorldEntity>(response)
+}
+
+export async function deleteWorldEntity(entityId: string): Promise<void> {
+  const url = `${getApiBaseUrl()}/api/v1/world/entities/${encodeURIComponent(entityId)}`
+  const response = await fetch(url, {
+    method: 'DELETE',
+    headers: {
+      Authorization: `Bearer ${getApiToken()}`,
+    },
+  })
+  if (!response.ok) {
+    let detail = `Request failed: ${response.status}`
+    try {
+      const body = (await response.json()) as { detail?: unknown }
+      if (typeof body.detail === 'string' && body.detail) {
+        detail = body.detail
+      }
+    } catch {
+      // Ignore parse errors and keep the default message.
+    }
+    throw new Error(detail)
+  }
 }
 
 export async function updateMessage(
@@ -111,4 +184,81 @@ export async function getTools(): Promise<ToolInfo[]> {
   const response = await fetch(url)
   const body = await parseJson<ToolListResp>(response)
   return body.tools
+}
+
+const encounterUrl = (sessionId: string) =>
+  `${getApiBaseUrl()}/api/v1/sessions/${encodeURIComponent(sessionId)}/encounter`
+
+export async function getEncounter(sessionId: string): Promise<Encounter> {
+  const response = await fetch(encounterUrl(sessionId), { headers: authHeaders() })
+  return parseJson<Encounter>(response)
+}
+
+export async function startEncounter(
+  sessionId: string,
+  participants: EncounterParticipantCreate[],
+): Promise<Encounter> {
+  const response = await fetch(encounterUrl(sessionId), {
+    method: 'POST',
+    headers: authHeaders(),
+    body: JSON.stringify({ participants }),
+  })
+  return parseJson<Encounter>(response)
+}
+
+export async function addEncounterParticipant(
+  sessionId: string,
+  participant: EncounterParticipantCreate,
+): Promise<Encounter> {
+  const response = await fetch(`${encounterUrl(sessionId)}/participants`, {
+    method: 'POST',
+    headers: authHeaders(),
+    body: JSON.stringify(participant),
+  })
+  return parseJson<Encounter>(response)
+}
+
+export async function updateEncounterParticipant(
+  sessionId: string,
+  participantId: string,
+  changes: { hp_current?: number; conditions?: string[] },
+): Promise<Encounter> {
+  const response = await fetch(
+    `${encounterUrl(sessionId)}/participants/${encodeURIComponent(participantId)}`,
+    {
+      method: 'PATCH',
+      headers: authHeaders(),
+      body: JSON.stringify(changes),
+    },
+  )
+  return parseJson<Encounter>(response)
+}
+
+export async function removeEncounterParticipant(
+  sessionId: string,
+  participantId: string,
+): Promise<Encounter | null> {
+  const response = await fetch(
+    `${encounterUrl(sessionId)}/participants/${encodeURIComponent(participantId)}`,
+    { method: 'DELETE', headers: authHeaders() },
+  )
+  return parseJson<Encounter | null>(response)
+}
+
+export async function advanceEncounter(sessionId: string): Promise<Encounter> {
+  const response = await fetch(`${encounterUrl(sessionId)}/advance`, {
+    method: 'POST',
+    headers: authHeaders(),
+  })
+  return parseJson<Encounter>(response)
+}
+
+export async function endEncounter(sessionId: string): Promise<void> {
+  const response = await fetch(encounterUrl(sessionId), {
+    method: 'DELETE',
+    headers: { Authorization: `Bearer ${getApiToken()}` },
+  })
+  if (!response.ok) {
+    await parseJson(response)
+  }
 }

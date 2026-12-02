@@ -8,6 +8,7 @@ from app.reference.loader import load_entries
 from app.reference.rules import RULES_PATH, Rule
 from app.reference.species import load_species
 from app.reference.weapons import WEAPONS_PATH, Weapon
+from app.services.encounter_service import EncounterService
 from app.services.inference_service import OllamaInferenceService
 from app.services.tool_service import ToolService
 from app.services.world_mining import catalog_stoplist
@@ -52,6 +53,7 @@ def build_services(repos: dict[str, Any], enable_tool_discovery: bool = True) ->
 
     return {
         "session": session_store,
+        "encounter": EncounterService(session_store),
         "tool": tool_service,
         "inference": inference,
         "reference": reference,

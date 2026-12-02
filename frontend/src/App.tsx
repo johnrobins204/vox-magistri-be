@@ -5,9 +5,11 @@ import { isCanon } from './lib/corrections'
 import { CharacterCreator } from './components/CharacterCreator'
 import { CharacterPanel } from './components/CharacterPanel'
 import { Composer } from './components/Composer'
+import { CombatTracker } from './components/CombatTracker'
 import { DiaryModal } from './components/DiaryModal'
 import { DiceTray } from './components/DiceTray'
 import { FeatureModal, type FeatureKey } from './components/FeatureModal'
+import { WorldBuilderModal } from './components/WorldBuilderModal';
 import { NarrativeLog } from './components/NarrativeLog'
 import { SceneBar } from './components/SceneBar'
 import { loadActiveId, loadRoster, removeCharacter, resolveActive, saveActiveId, saveRoster, sendableHero, upsertCharacter } from './lib/roster'
@@ -44,6 +46,7 @@ function App() {
   const [errorText, setErrorText] = useState<string>('')
   const [isSending, setIsSending] = useState<boolean>(false)
   const [activeFeature, setActiveFeature] = useState<FeatureKey | null>(null)
+  const [worldBuilderOpen, setWorldBuilderOpen] = useState(false);
   const [diaryOpen, setDiaryOpen] = useState<boolean>(false)
   const [creatorOpen, setCreatorOpen] = useState<boolean>(false)
   const [roster, setRoster] = useState<Character[]>(() => loadRoster())
@@ -269,6 +272,10 @@ function App() {
       setCreatorOpen(true)
       return
     }
+    if (action === 'world-builder') {
+      setWorldBuilderOpen(true)
+      return
+    }
     setActiveFeature(action)
   }
 
@@ -321,6 +328,16 @@ function App() {
     if (socketStatus === 'open') socketRef.current?.sendStatus()
   }
 
+  const updateCharacterFromCombat = (hpCurrent: number, conditions: string[]) => {
+    setRoster((current) => {
+      const next = current.map((entry) =>
+        entry.id === character.id ? { ...entry, hpCurrent, conditions } : entry,
+      )
+      saveRoster(next)
+      return next
+    })
+  }
+
   return (
     <main className="playboard">
       <SceneBar
@@ -360,13 +377,22 @@ function App() {
           />
         </section>
 
-        <DiceTray
-          onRoll={rollDice}
-          disabled={socketStatus !== 'open' || isSending}
-          weapons={weapons}
-          hasCharacter={hasCharacter}
-          onAttack={attack}
-        />
+        <aside className="right-rail">
+          <CombatTracker
+            sessionId={sessionId}
+            character={character}
+            hasCharacter={hasCharacter}
+            onError={setErrorText}
+            onCharacterUpdate={updateCharacterFromCombat}
+          />
+          <DiceTray
+            onRoll={rollDice}
+            disabled={socketStatus !== 'open' || isSending}
+            weapons={weapons}
+            hasCharacter={hasCharacter}
+            onAttack={attack}
+          />
+        </aside>
       </div>
 
       {errorText ? <p className="error-banner">{errorText}</p> : null}
@@ -383,6 +409,13 @@ function App() {
         messages={messages}
         sessionId={sessionId}
         onClose={() => setDiaryOpen(false)}
+      />
+      <WorldBuilderModal
+        open={worldBuilderOpen}
+        sessionId={sessionId}
+        entities={entities}
+        onClose={() => setWorldBuilderOpen(false)}
+        onEntitiesChange={setEntities}
       />
       <CharacterCreator
         open={creatorOpen}

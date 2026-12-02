@@ -23,7 +23,14 @@ def test_build_services_has_no_game_key():
     services = build_services(make_default_repos(), enable_tool_discovery=False)
     try:
         # SPEC-0011 T-21 amendment: ADR-0006 adds the reference catalog to the services shape.
-        assert set(services) == {"session", "tool", "inference", "reference", "world"}
+        assert set(services) == {
+            "session",
+            "encounter",
+            "tool",
+            "inference",
+            "reference",
+            "world",
+        }
     finally:
         asyncio.run(services["inference"].shutdown())
 
@@ -100,12 +107,14 @@ def test_protocol_update_message_status_has_optional_meta():
         assert sig.parameters["meta"].default is None
 
 
-def test_session_store_protocol_unchanged():
+def test_session_store_protocol_includes_message_and_encounter_contract():
     names = {n for n in vars(SessionStore) if not n.startswith("_")}
     assert names == {
         "get_session",
         "create_session",
         "get_character",
+        "get_encounter",
+        "save_encounter",
         "create_message",
         "get_message",
         "get_by_client_id",

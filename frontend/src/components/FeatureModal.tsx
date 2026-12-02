@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 
-export type FeatureKey = 'world-builder' | 'campaign-builder' | 'dice-log' | 'settings'
+export type FeatureKey = 'campaign-builder' | 'dice-log' | 'settings'
 
 interface FeatureModalProps {
   feature: FeatureKey | null
@@ -8,12 +8,6 @@ interface FeatureModalProps {
 }
 
 const FEATURES: Record<FeatureKey, { icon: string; title: string; body: string; roadmap: string }> = {
-  'world-builder': {
-    icon: '🗺',
-    title: 'World Builder',
-    body: 'Shape the realms your tales unfold in — geography, factions, deities, and the laws of magic. The DM will draw on this lore when narrating.',
-    roadmap: 'Backed by the world guidance pipeline (world_guide.py); a dedicated editor arrives with the campaign domain (REQ-0015).',
-  },
   'campaign-builder': {
     icon: '📜',
     title: 'Campaign Builder',

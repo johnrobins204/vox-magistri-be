@@ -7,12 +7,18 @@ from datetime import UTC, datetime
 from typing import Any
 from uuid import uuid4
 
+from app.models.encounter import EncounterState
 from app.services.logger import get_logger
 
 logger = get_logger(__name__)
 
 INTERRUPTED_ERROR = "interrupted by server restart"
 _REVISION_REASONS = frozenset({"edit", "regenerate"})
+
+
+def deepcopy_json(value: Any) -> Any:
+    return None if value is None else json.loads(json.dumps(value))
+
 
 # Append-only (PAT-ARCH-008): (version, table, column, ddl). Never edit an entry.
 # column None = CREATE TABLE IF NOT EXISTS step, guarded by sqlite_master (ADR-0010).
@@ -30,6 +36,7 @@ _MIGRATIONS: list[tuple[int, str, str | None, str]] = [
     ),
     (4, "messages", "canon", "ALTER TABLE messages ADD COLUMN canon INTEGER DEFAULT 1"),
     (5, "world_entities", "evidence", "ALTER TABLE world_entities ADD COLUMN evidence TEXT"),
+    (6, "sessions", "encounter", "ALTER TABLE sessions ADD COLUMN encounter TEXT"),
 ]
 
 
@@ -193,6 +200,60 @@ class SqliteSessionStore:
                     "INSERT INTO sessions (id, created_at, character) VALUES (?, ?, ?)",
                     (session_id, _now().isoformat(), character_text),
                 )
+
+    def get_encounter(self, session_id: str) -> dict[str, Any] | None:
+        with self._lock:
+            row = self._conn.execute(
+                "SELECT encounter FROM sessions WHERE id = ?",
+                (session_id,),
+            ).fetchone()
+            if row is None:
+                raise KeyError(session_id)
+            return None if row[0] is None else json.loads(row[0])
+
+    def save_encounter(
+        self,
+        session_id: str,
+        encounter: dict[str, Any] | None,
+        *,
+        sync_character: bool = False,
+    ) -> dict[str, Any] | None:
+        validated = None if encounter is None else EncounterState.model_validate(encounter)
+        encounter_data = None if validated is None else validated.model_dump(mode="json")
+        with self._lock:
+            with self._conn:
+                row = self._conn.execute(
+                    "SELECT character FROM sessions WHERE id = ?",
+                    (session_id,),
+                ).fetchone()
+                if row is None:
+                    raise KeyError(session_id)
+                character_text = row[0]
+                if validated is not None and sync_character:
+                    linked = next(
+                        (
+                            participant
+                            for participant in validated.participants
+                            if participant.character_link
+                        ),
+                        None,
+                    )
+                    if linked is not None:
+                        if character_text is None:
+                            raise ValueError("linked participant requires a session character")
+                        character = json.loads(character_text)
+                        character["hp_current"] = linked.hp_current
+                        character["conditions"] = list(linked.conditions)
+                        character_text = json.dumps(character)
+                self._conn.execute(
+                    "UPDATE sessions SET encounter = ?, character = ? WHERE id = ?",
+                    (
+                        None if encounter_data is None else json.dumps(encounter_data),
+                        character_text,
+                        session_id,
+                    ),
+                )
+        return deepcopy_json(encounter_data)
 
     def get_character(self, session_id: str) -> dict[str, Any] | None:
         with self._lock:

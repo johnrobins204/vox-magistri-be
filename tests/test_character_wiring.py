@@ -52,7 +52,7 @@ def _recording_chat(svc, monkeypatch) -> list[list[dict]]:
         calls.append(copy.deepcopy(messages))
         return f"reply-{len(calls)}"
 
-    monkeypatch.setattr(svc.client, "chat", _chat)
+    monkeypatch.setattr(svc._client, "chat", _chat)
     return calls
 
 
@@ -79,7 +79,14 @@ def test_build_services_loads_reference_before_inference():
         assert len(inference._species_by_id) == len(services["reference"]["species"]) == 68
         assert "elf" in inference._species_by_id
         assert services["tool"].default_context["reference"] is services["reference"]
-        assert set(services) == {"session", "tool", "inference", "reference", "world"}
+        assert set(services) == {
+            "session",
+            "encounter",
+            "tool",
+            "inference",
+            "reference",
+            "world",
+        }
     finally:
         asyncio.run(inference.shutdown())
 

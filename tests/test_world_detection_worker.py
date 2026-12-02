@@ -75,7 +75,7 @@ def make_svc(reply_text):
 
     def _make(world_store=None, **kwargs):
         svc = make_stub_service(world_store=world_store, **kwargs)
-        svc.client.chat = lambda messages, **kw: reply_text["v"]
+        svc._client.chat = lambda messages, **kw: reply_text["v"]
         services.append(svc)
         return svc
 
@@ -264,7 +264,7 @@ def test_character_and_catalog_names_not_proposed(reply_text):
         settings, tool_service=ts, world_store=store, mention_stoplist=["Goblin"]
     )
     ts.default_context["inference"] = svc
-    svc.client.chat = lambda messages, **kw: reply_text["v"]
+    svc._client.chat = lambda messages, **kw: reply_text["v"]
     try:
         user = _turn(svc, store, "/narrate hi")
 

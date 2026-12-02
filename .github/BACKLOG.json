@@ -588,9 +588,9 @@
     {
       "id": "REQ-0024",
       "title": "Rules consult slash tool (/rules) answering from the SRD rules reference catalog, not the narrator voice",
-      "status": "in_progress",
+      "status": "completed",
       "created_at": "2026-11-01",
-      "updated_at": "2026-11-07",
+      "updated_at": "2026-12-02",
       "adr_id": "ADR-0009",
       "spec_path": "docs/specs/SPEC-0014-rules-consult-tool.md",
       "tasks": [
@@ -598,8 +598,8 @@
         "[COMPLETE] Architecture review",
         "[COMPLETE] Spec drafting",
         "[COMPLETE] Implementation: WP-1 to WP-8 of SPEC-0014 done; gate green (pytest 422 passed, ruff clean, black clean); rules.json regeneration byte-identical across two runs (377,097 bytes, 283 entries)",
-        "[PENDING] Manual 10-question live Ollama smoke run (SPEC-0014 section 4 / WP-8): 4 of 10 run so far; record meta.source (rules or training) per question in the repo or PR note",
-        "[PENDING] Tighten T-37 (tests/test_rules_tool.py, about line 214): the no-secret-in-logs check must iterate over all caplog.records, not only records from the tool logger, to match the spec's 'no log record' wording"
+        "[COMPLETE] Manual 10-question live Ollama smoke run recorded in docs/playtests/REQ-0024-rules-smoke-2026-12-02.json; all 10 completed and meta.source captured",
+        "[COMPLETE] Tighten T-37: no-secret-in-logs assertion now checks all caplog.records, including query expansion records"
       ],
       "follow_ups": [
         "Spec doc drift in docs/specs/SPEC-0014-rules-consult-tool.md: T-26 table row still says srd-2014_ (should be srd_ / srd-2024_); record the T-40 correction (the test uses the client_context= keyword matching the spec text, and the third positional argument of invoke is context); fix the stale 'ADR-0009 (status proposed)' text in sections 1 and 4 (ADR-0009 and PAT-ARCH-009 are now accepted).",
@@ -746,21 +746,28 @@
     {
       "id": "REQ-0030",
       "title": "World memory, slice C: optional small-model extraction, rolling summary and session recap",
-      "status": "backlog",
+      "status": "completed",
       "created_at": "2026-11-07",
-      "updated_at": "2026-11-07",
-      "adr_id": null,
-      "spec_path": null,
+      "updated_at": "2026-12-02",
+      "adr_id": "ADR-0020",
+      "spec_path": "docs/specs/SPEC-0025-deterministic-session-recap.md",
       "tasks": [
         "[COMPLETE] Restate requirement",
-        "[PENDING] Architecture review",
-        "[PENDING] Spec drafting",
-        "[PENDING] Implementation"
+        "[COMPLETE] Architecture review",
+        "[COMPLETE] Spec drafting",
+        "[COMPLETE] Implementation",
+        "[COMPLETE] WP-1: Select recap source turns",
+        "[COMPLETE] WP-2: Render a bounded recap",
+        "[COMPLETE] WP-3: Inject recap into narrator jobs",
+        "[COMPLETE] WP-4: Verify correction-aware continuity",
+        "[COMPLETE] WP-5: Run and record the playtest checkpoint"
       ],
       "follow_ups": [
         "Absorbs and supersedes REQ-0021 (rolling summary); keep REQ-0021 for its latency and playtest follow-ups, which still apply: the worker shares one _ollama_lock, so a summary call can delay the next turn.",
         "Risk: the owner's GPU is an RTX 3070 8 GB; a second resident model may cause load swaps. Spec needs a measured latency checkpoint before any LLM extraction is made default-on.",
-        "Depends on REQ-0026 and REQ-0028."
+        "Depends on REQ-0026 and REQ-0028.",
+        "Restatement (2026-12-01, /new-req): The system MUST persist per-session continuity state deterministically (SQLite, no LLM) and MUST render a bounded recap of prior session turns into the prompt. The first slice MUST NOT add campaign or scene schema. Any LLM-based summarization MUST be gated behind a measured playtest checkpoint for summary quality and latency, MUST share the existing _ollama_lock, and MUST NOT add a second resident model unless justified. Reconciliation: REQ-0030 is the owner of rolling summary and recap (absorbs REQ-0021); REQ-0021 remains only for its latency and playtest follow-ups, no duplicate item is created.",
+        "Architecture review (2026-12-01): decision = A1, recap from stored canon /narrate turns outside the max_turns window via pure build_recap_section, no new schema, no LLM (113/125). Draft ADR-0020 (docs/adr/0020-session-continuity-deterministic-recap.md, status proposed) NOT yet written: no file-write tool in session. STOPPED for human approval: (1) accept messages table as continuity state; (2) approve PAT-ARCH-003 rule-3 amendment (accepted pattern, not applied); (3) accept checkpoint thresholds (quality >=4/5 recall probes; p50 job.completed <= +2s baseline) and recap budget default 1500 chars; (4) approve fallback B (migration v6 sessions.summary, same locked helper) only if A1 fails. Spec NOT started."
       ]
     },
     {
@@ -802,16 +809,24 @@
     {
       "id": "REQ-0032",
       "title": "Initiative and combat tracker",
-      "status": "backlog",
+      "status": "completed",
       "created_at": "2026-11-07",
-      "updated_at": "2026-11-07",
-      "adr_id": null,
-      "spec_path": null,
+      "updated_at": "2026-12-02",
+      "adr_id": "ADR-0021",
+      "spec_path": "docs/specs/SPEC-0026-session-combat-tracker.md",
       "tasks": [
         "[COMPLETE] Restate requirement",
-        "[PENDING] Architecture review",
-        "[PENDING] Spec drafting",
-        "[PENDING] Implementation"
+        "[COMPLETE] Architecture review",
+        "[COMPLETE] Spec drafting",
+        "[COMPLETE] Implementation",
+        "[COMPLETE] WP-1: Define encounter API models",
+        "[COMPLETE] WP-2: Implement pure encounter transitions",
+        "[COMPLETE] WP-3: Persist encounters and linked character updates",
+        "[COMPLETE] WP-4: Add encounter service",
+        "[COMPLETE] WP-5: Expose encounter REST routes",
+        "[COMPLETE] WP-6: Inject encounter context",
+        "[COMPLETE] WP-7: Build compact frontend tracker",
+        "[COMPLETE] WP-8: Remove dead duplicate combat modules"
       ],
       "follow_ups": [
         "Priority 6 of the 2026-11-07 assessment. Depends on REQ-0022. Likely needs an additive sessions column or a world-store table (architect decides; consider reusing the REQ-0026 migration step type). Mostly frontend work."
@@ -822,7 +837,7 @@
       "title": "Better /rules recall for paraphrased questions",
       "status": "backlog",
       "created_at": "2026-11-07",
-      "updated_at": "2026-11-07",
+      "updated_at": "2026-12-02",
       "adr_id": null,
       "spec_path": null,
       "tasks": [
@@ -832,7 +847,8 @@
         "[PENDING] Implementation"
       ],
       "follow_ups": [
-        "Priority 7 (deferred) from the 2026-11-07 assessment; carry-over of the REQ-0024 follow-up that selection is lexical. Candidate cheap fixes: alias and synonym expansion in the reference data, stem matching."
+        "Priority 7 (deferred) from the 2026-11-07 assessment; carry-over of the REQ-0024 follow-up that selection is lexical. Candidate cheap fixes: alias and synonym expansion in the reference data, stem matching.",
+        "REQ-0024 live smoke 2026-12-02: 10/10 returned meta.source=rules, but paraphrases such as grappled and run away selected weakly related IDs. Use docs/playtests/REQ-0024-rules-smoke-2026-12-02.json as the baseline for recall tuning."
       ]
     },
     {
@@ -918,6 +934,28 @@
         "Confirm intended: with tool_service None, /narrate with args falls into the side-chat branch (admin, unmined). SPEC-0023 is silent. Add a test if intended. Also tool.dispatch is no longer logged for /narrate with args (inference_service.py slash branch).",
         "Manual browser checklist (SPEC-0023 F-1, F-2 and M rows) not automated: frontend has no test runner. npm run build passes. Walk the checklist with the backend running."
       ]
+    },
+    {
+      "id": "REQ-0038",
+      "title": "Route all Ollama model calls through a locked OllamaInferenceService; fix rules query expansion serialization defect",
+      "status": "completed",
+      "created_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "adr_id": "ADR-0019",
+      "spec_path": "docs/specs/SPEC-0024-single-locked-ollama-entry-point.md",
+      "tasks": [
+        "[COMPLETE] Restate requirement",
+        "[COMPLETE] Architecture review",
+        "[COMPLETE] Spec drafting",
+        "[COMPLETE] Implementation",
+        "[COMPLETE] WP-1: Centralize the locked service call path",
+        "[COMPLETE] WP-2: Route rules query expansion through the service",
+        "[COMPLETE] WP-3: Formalize the inference boundary",
+        "[COMPLETE] WP-4: Remove direct embedding HTTP access",
+        "[COMPLETE] WP-5: Enforce the architectural invariant",
+        "[COMPLETE] WP-6: Record and verify the decision"
+      ],
+      "follow_ups": []
     }
   ]
 }

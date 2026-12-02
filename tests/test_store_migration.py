@@ -92,6 +92,18 @@ def _make_v4_db(path, extra_statements=()):
         conn.execute("PRAGMA user_version = 4")
 
 
+def _make_v5_db(path, extra_statements=()):
+    _make_v4_db(
+        path,
+        extra_statements=(
+            "ALTER TABLE world_entities ADD COLUMN evidence TEXT",
+            *extra_statements,
+        ),
+    )
+    with closing(sqlite3.connect(path)) as conn:
+        conn.execute("PRAGMA user_version = 5")
+
+
 def _raw_version(path):
     with closing(sqlite3.connect(path)) as conn:
         return conn.execute("PRAGMA user_version").fetchone()[0]
@@ -120,13 +132,13 @@ def test_t01_v1_file_db_keeps_rows_and_gains_character_column(tmp_path, caplog):
     assert "character" in _raw_columns(path, "sessions")
     with closing(sqlite3.connect(path)) as conn:
         assert conn.execute("SELECT character FROM sessions WHERE id='s-old'").fetchone() == (None,)
-    assert _raw_version(path) == 5
+    assert _raw_version(path) == 6
 
     records = _migrated_records(caplog)
     assert len(records) == 1
     assert records[0].levelno == logging.INFO
     assert records[0].__dict__["from"] == 1
-    assert records[0].to == 5
+    assert records[0].to == 6
 
 
 def test_t02_reopen_migrated_file_is_a_noop(tmp_path, caplog):
@@ -141,7 +153,7 @@ def test_t02_reopen_migrated_file_is_a_noop(tmp_path, caplog):
     finally:
         store.close()
 
-    assert _raw_version(path) == 5
+    assert _raw_version(path) == 6
     assert _migrated_records(caplog) == []
 
 
@@ -152,11 +164,11 @@ def test_t03_fresh_file_db_reaches_version_2(tmp_path, caplog):
         SqliteSessionStore(path).close()
 
     assert "character" in _raw_columns(path, "sessions")
-    assert _raw_version(path) == 5
+    assert _raw_version(path) == 6
     records = _migrated_records(caplog)
     assert len(records) == 1
     assert records[0].__dict__["from"] == 0
-    assert records[0].to == 5
+    assert records[0].to == 6
 
 
 def test_t04_half_applied_step_is_skipped_without_error(tmp_path):
@@ -165,24 +177,24 @@ def test_t04_half_applied_step_is_skipped_without_error(tmp_path):
 
     SqliteSessionStore(path).close()
 
-    assert _raw_version(path) == 5
+    assert _raw_version(path) == 6
     assert _raw_columns(path, "sessions").count("character") == 1
 
 
 def test_t05_failing_step_rolls_back_and_raises(tmp_path, monkeypatch):
     path = str(tmp_path / "broken.db")
-    bogus = (6, "sessions", "bogus", "ALTER TABLE no_such_table ADD COLUMN x TEXT")
+    bogus = (7, "sessions", "bogus", "ALTER TABLE no_such_table ADD COLUMN x TEXT")
     monkeypatch.setattr(repos_module, "_MIGRATIONS", [*repos_module._MIGRATIONS, bogus])
 
     with pytest.raises(sqlite3.OperationalError):
         SqliteSessionStore(path)
 
-    assert _raw_version(path) == 5
+    assert _raw_version(path) == 6
     assert "bogus" not in _raw_columns(path, "sessions")
 
     monkeypatch.undo()
     SqliteSessionStore(path).close()
-    assert _raw_version(path) == 5
+    assert _raw_version(path) == 6
 
 
 def test_t06_newer_schema_is_never_lowered(tmp_path, caplog):
@@ -214,7 +226,7 @@ def test_fresh_store_has_world_table():
         store.close()
 
     assert len(columns) == 10
-    assert version == 5
+    assert version == 6
 
 
 def test_fresh_store_has_evidence_column():
@@ -229,7 +241,7 @@ def test_fresh_store_has_evidence_column():
 
     assert len(columns) == 10
     assert "evidence" in columns
-    assert version == 5
+    assert version == 6
     assert read_back["evidence"] is None
 
 
@@ -245,9 +257,36 @@ def test_fresh_store_has_canon_column():
         store.close()
 
     assert "canon" in columns
-    assert version == 5
+    assert version == 6
     assert created["canon"] is True
     assert [m["canon"] for m in listed] == [True]
+
+
+def test_fresh_store_has_encounter_column():
+    store = SqliteSessionStore(":memory:")
+    try:
+        columns = [row[1] for row in store._conn.execute("PRAGMA table_info(sessions)")]
+        version = store._conn.execute("PRAGMA user_version").fetchone()[0]
+    finally:
+        store.close()
+
+    assert "encounter" in columns
+    assert version == 6
+
+
+def test_v5_file_preserves_rows_and_gains_encounter_column(tmp_path):
+    path = str(tmp_path / "v5.db")
+    _make_v5_db(path)
+
+    store = SqliteSessionStore(path)
+    try:
+        assert [m["id"] for m in store.list_messages("s-old")] == ["m-old"]
+        assert store.get_encounter("s-old") is None
+    finally:
+        store.close()
+
+    assert "encounter" in _raw_columns(path, "sessions")
+    assert _raw_version(path) == 6
 
 
 def test_null_and_zero_canon_read_back():
@@ -290,12 +329,12 @@ def test_v1_to_v4_files_upgrade(tmp_path, caplog, make_db):
     assert len(_raw_columns(path, "world_entities")) == 10
     with closing(sqlite3.connect(path)) as conn:
         assert conn.execute("SELECT COUNT(*) FROM world_entities").fetchone() == (0,)
-    assert _raw_version(path) == 5
+    assert _raw_version(path) == 6
     assert len(_migrated_records(caplog)) == 1
 
     caplog.clear()
     SqliteSessionStore(path).close()
-    assert _raw_version(path) == 5
+    assert _raw_version(path) == 6
     assert _migrated_records(caplog) == []
 
 
@@ -317,7 +356,7 @@ def test_v4_file_keeps_entity_row_with_null_evidence(tmp_path):
     finally:
         store.close()
 
-    assert _raw_version(path) == 5
+    assert _raw_version(path) == 6
     with closing(sqlite3.connect(path)) as conn:
         assert conn.execute("SELECT evidence FROM world_entities").fetchall() == [(None,)]
 
@@ -336,6 +375,6 @@ def test_table_step_is_idempotent(tmp_path):
 
     SqliteSessionStore(path).close()
 
-    assert _raw_version(path) == 5
+    assert _raw_version(path) == 6
     with closing(sqlite3.connect(path)) as conn:
         assert conn.execute("SELECT id, name FROM world_entities").fetchall() == [("e-1", "Mira")]

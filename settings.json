@@ -10,7 +10,8 @@
     "environment": "development",      
     "seed_sample_data": false,         
     "max_turns": 6,                    
-    "max_field_len": 240              
+    "max_field_len": 240,
+    "recap_budget_chars": 1500
   },
 
   "server": {

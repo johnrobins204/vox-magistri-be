@@ -44,6 +44,10 @@ def discover_tool_modules(package: str | None = None) -> dict[str, types.ModuleT
             continue
         name = getattr(mod, "NAME", None)
         run_fn = getattr(mod, "run", None)
+
+        if modname.rsplit(".", 1)[-1].startswith("_"):
+            continue
+
         if isinstance(name, str) and callable(run_fn):
             result[name] = mod
         else:

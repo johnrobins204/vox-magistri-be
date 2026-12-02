@@ -222,7 +222,7 @@ def _capture_prompts(svc, monkeypatch) -> list:
         prompts.append([(m["role"], m["content"]) for m in messages])
         return "again reply"
 
-    monkeypatch.setattr(svc.client, "chat", chat)
+    monkeypatch.setattr(svc._client, "chat", chat)
     return prompts
 
 

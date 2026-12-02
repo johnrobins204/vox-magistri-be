@@ -37,8 +37,11 @@ second tool uses the keyword selector (constraints.md 2).
 2. **Select deterministically.** Use a pure, stdlib function over the catalog entries:
    tokenize, score with name matches weighted above body matches, apply a minimum relevance
    threshold, use a fixed edition tie-break, and remove duplicates of the same rule across
-   editions. The function is unit-tested with literal entries. Do not use an LLM call to select
-   unless an ADR accepts the extra worker time.
+   editions. The function is unit-tested with literal entries. A tool MAY add one
+   optional query-expansion call when deterministic selection returns no entries only
+   when an ADR accepts the extra call, and it MUST use
+   `context["inference"].generate` rather than a transport. The final answer remains a
+   separate service call (ADR-0019).
 3. **Bound the excerpt.** One `int` setting holds the budget in characters of excerpt text.
    Pack entries in rank order up to a small constant count. **Never truncate an entry**: skip
    an entry that does not fit. If the top-ranked entry alone does not fit, use training mode.
@@ -55,7 +58,8 @@ second tool uses the keyword selector (constraints.md 2).
    Never log the question or the prompt (PAT-CODE-001).
 
 ## Consequences
-- One Ollama call per question, so the play-loop latency matches `/narrate`. Tests need no
+- A lexical miss MAY make two Ollama calls: one optional expansion call and one final
+  answer call. Both enter through the inference service's shared lock. Tests need no
   network or Ollama.
 - Lexical selection misses paraphrased questions. The flagged fallback makes those misses
   visible rather than hidden.

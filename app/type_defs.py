@@ -24,6 +24,12 @@ class MessageKind(StrEnum):
     ADMIN = "admin"
 
 
+class CombatSide(StrEnum):
+    PLAYER = "player"
+    ALLY = "ally"
+    HOSTILE = "hostile"
+
+
 class WorldStore(Protocol):
     def create_entity(
         self,
@@ -52,6 +58,14 @@ class SessionStore(Protocol):
     def get_session(self, session_id: str) -> list[dict[str, Any]] | None: ...
     def create_session(self, session_id: str, character: dict[str, Any] | None = None) -> None: ...
     def get_character(self, session_id: str) -> dict[str, Any] | None: ...
+    def get_encounter(self, session_id: str) -> dict[str, Any] | None: ...
+    def save_encounter(
+        self,
+        session_id: str,
+        encounter: dict[str, Any] | None,
+        *,
+        sync_character: bool = False,
+    ) -> dict[str, Any] | None: ...
     def create_message(
         self,
         session_id: str,
@@ -87,6 +101,7 @@ class InferenceService(Protocol):
     def validate_token(self, token: str) -> bool: ...
     def queue_position(self, message_id: str) -> int | None: ...
     def estimate_wait(self, message_id: str) -> float | None: ...
+    def generate(self, prompt: str) -> str: ...
     async def generate_tokens(
         self, *, prompt: str, session_id: str | None, message_id: str
     ) -> AsyncGenerator[str]: ...

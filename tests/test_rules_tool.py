@@ -116,7 +116,36 @@ def test_nothing_relevant_means_training():
     question = "what is the airspeed of a swallow"
     result = rules_tool.run(question, _ctx(fake))
     assert result["meta"] == {"tool": "rules", "source": "training", "rule_ids": []}
-    assert fake.prompts == [build_rules_prompt(question, [])]
+    assert result["text"].endswith(rules_tool.TRAINING_DISCLAIMER)
+    assert len(fake.prompts) == 2
+    assert fake.prompts[-1] == build_rules_prompt(question, [])
+
+
+def test_unmatched_question_expands_through_inference_generate():
+    class SequencedInference:
+        def __init__(self):
+            self.prompts = []
+
+        def generate(self, prompt):
+            self.prompts.append(prompt)
+            return "cover" if len(self.prompts) == 1 else "MODEL REPLY"
+
+    inference = SequencedInference()
+    question = "Can I shelter behind the wall?"
+
+    result = rules_tool.run(question, _ctx(inference))
+
+    assert result["meta"] == {
+        "tool": "rules",
+        "source": "rules",
+        "rule_ids": ["cover"],
+    }
+    assert len(inference.prompts) == 2
+    assert "List 3 to 5 official D&D 5e mechanical terms" in inference.prompts[0]
+    assert inference.prompts[-1] == build_rules_prompt(
+        question,
+        [{"name": "Cover", "edition": "5.5e", "text": COVER_DESC}],
+    )
 
 
 # T-32
@@ -228,6 +257,7 @@ def test_logs_counts_only(caplog):
 
     caplog.clear()
     training_question = "airspeed swallow ZZMARKER"
+    secrets.append(training_question)
     with caplog.at_level(logging.DEBUG):
         rules_tool.run(training_question, _ctx(fake))
     training = [r for r in caplog.records if r.name == TOOL_LOGGER]
@@ -237,7 +267,7 @@ def test_logs_counts_only(caplog):
     assert training[0].rule_count == 0
     assert training[0].excerpt_chars == 0
 
-    for record in grounded + training:
+    for record in grounded + training + caplog.records:
         blob = " ".join(str(v) for v in record.__dict__.values()) + record.getMessage()
         for secret in secrets:
             assert secret not in blob

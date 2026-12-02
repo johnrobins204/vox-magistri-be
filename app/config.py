@@ -38,6 +38,7 @@ class AppSettings(BaseModel):
     seed_sample_data: bool = Field(default=False)
     max_turns: int = Field(default=6)
     max_field_len: int = Field(default=240)
+    recap_budget_chars: int = Field(default=1500, ge=0)
 
 
 class ServerSettings(BaseModel):

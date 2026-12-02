@@ -1,12 +1,13 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Annotated, Any
+from typing import Annotated, Any, Self
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, constr
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, constr, model_validator
 
 from app.reference.species import Species
 from app.reference.weapons import Weapon
+from app.type_defs import CombatSide
 
 # ============================================================
 # Existing Models (Preserved Exactly As-Is)
@@ -37,6 +38,60 @@ class AbilitiesIn(BaseModel):
 
 
 CONDITION_STR = Annotated[str, StringConstraints(strip_whitespace=True, max_length=40)]
+
+
+class EncounterParticipantIn(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    name: str = Field(..., min_length=1, max_length=60)
+    side: CombatSide
+    initiative: int = Field(..., ge=-10, le=99)
+    hp_current: int = Field(..., ge=0, le=999)
+    hp_max: int = Field(..., ge=1, le=999)
+    conditions: list[CONDITION_STR] = Field(default_factory=list, max_length=8)
+    character_link: bool = False
+
+    @model_validator(mode="after")
+    def _validate_hp(self) -> Self:
+        if self.hp_current > self.hp_max:
+            raise ValueError("hp_current cannot exceed hp_max")
+        return self
+
+
+class EncounterCreateReq(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    participants: list[EncounterParticipantIn] = Field(min_length=1, max_length=30)
+
+
+class EncounterParticipantUpdateReq(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    hp_current: int | None = Field(default=None, ge=0, le=999)
+    conditions: list[CONDITION_STR] | None = Field(default=None, max_length=8)
+
+    @model_validator(mode="after")
+    def _reject_explicit_nulls(self) -> Self:
+        if any(getattr(self, field) is None for field in self.model_fields_set):
+            raise ValueError("encounter update values cannot be null")
+        return self
+
+
+class EncounterParticipantResp(EncounterParticipantIn):
+    model_config = ConfigDict(extra="forbid")
+
+    id: str
+    order: int
+
+
+class EncounterResp(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    id: str
+    active: bool
+    round: int
+    active_participant_id: str | None
+    participants: list[EncounterParticipantResp]
 
 
 class CharacterIn(BaseModel):

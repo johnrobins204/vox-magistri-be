@@ -44,12 +44,15 @@ two-step narrate/adjudicate flow.
    `role='assistant'` and `meta = {**tool_meta, "reply_to", "tool": NAME}`, then marks the user
    message `completed`; replies also carry `meta.kind` (PAT-ARCH-013). On failure it marks the user message `error` with `meta.error`. No new
    role or status.
-4. **LLM access.** Tools call `context["inference"].generate(prompt)`. It and the worker's
-   `client.chat` share one `_ollama_lock`, so Ollama calls never overlap.
+4. **LLM access.** Tools call `context["inference"].generate(prompt)`. They never
+   access `.client`, `._client`, `OllamaClient`, or a model HTTP endpoint. The service's
+   generation, worker chat, and WebSocket generation share one private locked helper,
+   so Ollama calls never overlap (ADR-0019). Auxiliary model steps receive the
+   `generate` callable rather than a transport object.
 5. **Errors.** `invoke` raises `UnknownToolError` or lets exceptions propagate, and takes the
    registry lock only for lookup. HTTP: 200 ok, 404 unknown, 400 `ToolError`, 502
    `IntelligenceError`, 500 other. The error message goes in `ToolInvokeResp.error`.
-6. Tests stub `inference.generate` / `client.chat`, inject `rng`, and use
+6. Tests stub `inference.generate` / the service-owned `_client.chat`, inject `rng`, and use
    `SqliteSessionStore(":memory:")`.
 
 ## Consequences

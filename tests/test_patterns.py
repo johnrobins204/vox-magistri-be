@@ -16,6 +16,8 @@ from app.services.messages import RESERVED_META_KEYS
 ROOT = Path(__file__).resolve().parent.parent
 APP = ROOT / "app"
 TOOLS = APP / "intelligence" / "tools"
+OLLAMA_CLIENT = APP / "intelligence" / "client.py"
+INFERENCE_SERVICE = APP / "services" / "inference_service.py"
 
 LOGGER = APP / "services" / "logger.py"
 REPOS = APP / "services" / "repos.py"
@@ -158,6 +160,43 @@ def test_pat_arch_004_tool_modules_follow_the_contract(path):
     assert {"NAME", "DESCRIPTION", "run"} <= _top_level_names(
         path
     ), "tool needs NAME, DESCRIPTION and run()"
+
+
+def test_pat_arch_004_tools_use_the_inference_service_boundary():
+    offenders = []
+    for path in _tool_modules():
+        for node in ast.walk(_parse(path)):
+            if isinstance(node, ast.Import | ast.ImportFrom):
+                if isinstance(node, ast.Import):
+                    names = {alias.name for alias in node.names}
+                else:
+                    names = {node.module} if node.module else set()
+                if "app.intelligence.client" in names or "app.services.inference_service" in names:
+                    offenders.append(f"{path.relative_to(ROOT)}: transport/service import")
+            if isinstance(node, ast.Attribute) and node.attr in {"client", "_client"}:
+                offenders.append(f"{path.relative_to(ROOT)}:{node.lineno}: raw client access")
+    assert not offenders, offenders
+
+
+def test_pat_arch_003_004_model_transport_is_service_owned():
+    allowed = {OLLAMA_CLIENT, INFERENCE_SERVICE}
+    offenders = []
+    for path in _py(APP):
+        if path in allowed:
+            continue
+        for node in ast.walk(_parse(path)):
+            where = f"{path.relative_to(ROOT)}:{getattr(node, 'lineno', 0)}"
+            if isinstance(node, ast.Import):
+                if any(alias.name == "httpx" for alias in node.names):
+                    offenders.append(f"{where}: direct httpx access")
+            elif isinstance(node, ast.ImportFrom) and node.module == "app.intelligence.client":
+                if any(alias.name == "OllamaClient" for alias in node.names):
+                    offenders.append(f"{where}: OllamaClient import")
+            elif isinstance(node, ast.Attribute) and node.attr in {"client", "_client"}:
+                offenders.append(f"{where}: raw model client access")
+            elif isinstance(node, ast.Name) and node.id == "OllamaClient":
+                offenders.append(f"{where}: OllamaClient use")
+    assert not offenders, offenders
     bad_imports = _importers([path], ("sqlite3", "app.services.repos", "app.deps"))
     assert not bad_imports, "tools never touch the store directly"
     source = path.read_text(encoding="utf-8")

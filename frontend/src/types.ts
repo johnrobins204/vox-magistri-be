@@ -50,25 +50,51 @@ export interface MessageListResp {
   messages: Message[]
 }
 
-export type EntityKind = 'npc' | 'place' | 'faction' | 'quest' | 'item' | 'other'
-export type EntityStatus = 'canon' | 'pending' | 'rejected'
+export type EntityKind = 'npc' | 'place' | 'faction' | 'quest' | 'item' | 'other';
 
-/** Wire shape of a world entity row from GET /api/v1/world/entities (SPEC-0022). */
+export type EntityStatus = 'canon' | 'pending' | 'rejected';
+
+export interface EntityEvidence {
+  detector?: string;
+  session_id?: string;
+  source_message_id?: string;
+  snippet?: string;
+  first_seen_at?: string;
+  message_ids?: string[];
+}
+
 export interface WorldEntity {
-  id: string
-  session_id: string | null
-  kind: EntityKind
-  name: string
-  aliases: string[]
-  notes: string
-  status: EntityStatus
-  evidence: Record<string, unknown> | null
-  created_at: string
-  updated_at: string
+        id: string;
+        session_id: string | null;
+        name: string;
+        kind: EntityKind;
+        aliases: string[];
+        notes: string;
+        status: EntityStatus;
+        evidence: EntityEvidence | null;
+        created_at: string;
+        updated_at: string;
 }
 
 export interface WorldEntityListResp {
   entities: WorldEntity[]
+}
+
+export interface WorldEntityCreateReq {
+  session_id?: string | null
+  kind: EntityKind
+  name: string
+  aliases?: string[]
+  notes?: string
+  status?: EntityStatus
+}
+
+export interface WorldEntityUpdateReq {
+  kind?: EntityKind
+  name?: string
+  aliases?: string[]
+  notes?: string
+  status?: EntityStatus
 }
 
 export interface Species {
@@ -109,6 +135,38 @@ export interface ToolInfo {
 
 export interface ToolListResp {
   tools: ToolInfo[]
+}
+
+export type CombatSide = 'player' | 'ally' | 'hostile'
+
+export interface EncounterParticipant {
+  id: string
+  name: string
+  side: CombatSide
+  initiative: number
+  hp_current: number
+  hp_max: number
+  conditions: string[]
+  character_link: boolean
+  order: number
+}
+
+export interface Encounter {
+  id: string
+  active: boolean
+  round: number
+  active_participant_id: string | null
+  participants: EncounterParticipant[]
+}
+
+export interface EncounterParticipantCreate {
+  name: string
+  side: CombatSide
+  initiative: number
+  hp_current: number
+  hp_max: number
+  conditions: string[]
+  character_link: boolean
 }
 
 export interface WsSnapshotEvent {

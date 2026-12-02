@@ -32,7 +32,7 @@ def env(session_store):
         chat_calls.append(messages)
         return reply_text["v"]
 
-    svc.client.chat = _chat
+    svc._client.chat = _chat
     session_store.create_session("s1")
     yield SimpleNamespace(
         svc=svc, store=session_store, reply_text=reply_text, chat_calls=chat_calls
@@ -121,7 +121,7 @@ def test_failed_regenerate_keeps_text(env):
     def _boom(messages, **kw):
         raise RuntimeError("model down")
 
-    env.svc.client.chat = _boom
+    env.svc._client.chat = _boom
     _regenerate(env.svc, env.store, reply["id"])
 
     failed_user = env.store.get_message("s1", user["id"])
@@ -132,7 +132,7 @@ def test_failed_regenerate_keeps_text(env):
     assert "revisions" not in unchanged["meta"]
     assert len(env.store.list_messages("s1")) == 2
 
-    env.svc.client.chat = lambda messages, **kw: "v2"
+    env.svc._client.chat = lambda messages, **kw: "v2"
     _regenerate(env.svc, env.store, reply["id"])
 
     recovered = _reply(env.store, user["id"])

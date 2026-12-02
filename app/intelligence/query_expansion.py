@@ -1,16 +1,12 @@
+from collections.abc import Callable
+
 from app.services.logger import get_logger
 
 logger = get_logger(__name__)
 
 
-async def expand_query_for_5e(query: str, client=None) -> list[str]:
-    """
-    Translates a natural language player question into canonical 5e terms
-    using the centralized Ollama client.
-    """
-    if not client:
-        return []
-
+def expand_query_for_5e(query: str, generate: Callable[[str], str]) -> list[str]:
+    """Translate a player question into canonical D&D 5e terms."""
     prompt = f"""You are a D&D 5e rules parser.
 The player asked: "{query}"
 
@@ -18,22 +14,12 @@ List 3 to 5 official D&D 5e mechanical terms, conditions, actions, or skills rel
 Return ONLY a comma-separated list. No introductory text, no markdown, no explanations."""
 
     try:
-        # Use the project's standardized generate method or client
-        if hasattr(client, "generate"):
-            result_text = client.generate(prompt)
-        elif hasattr(client, "chat"):
-            # Fallback if chat is required
-            result_text = client.chat([{"role": "user", "content": prompt}])
-        else:
-            return []
-
+        result_text = generate(prompt)
         expanded_terms = [
             term.strip().lower() for term in result_text.strip().split(",") if term.strip()
         ]
-
-        logger.info(f"Query Expansion: '{query}' -> {expanded_terms}")
+        logger.info("query_expansion.completed", extra={"term_count": len(expanded_terms)})
         return expanded_terms
-
-    except Exception as e:
-        logger.error(f"Query expansion failed: {e}")
+    except Exception as exc:
+        logger.warning("query_expansion.failed", extra={"error_type": type(exc).__name__})
         return []
