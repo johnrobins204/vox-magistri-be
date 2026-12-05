@@ -5,6 +5,8 @@ from typing import Annotated, Any, Self
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, constr, model_validator
 
+from app.reference.creatures import Creature
+from app.reference.rules import Rule
 from app.reference.species import Species
 from app.reference.weapons import Weapon
 from app.type_defs import CombatSide
@@ -341,3 +343,19 @@ class WeaponListResp(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     weapons: list[Weapon]
+
+
+class RuleListResp(BaseModel):
+    """Read-only rules catalog envelope."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    rules: list[Rule]
+
+
+class CreatureListResp(BaseModel):
+    """Read-only creature catalog envelope."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    creatures: list[Creature]

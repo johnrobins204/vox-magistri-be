@@ -11,6 +11,8 @@ export interface WorldBuilderModalProps {
   open: boolean
   sessionId: string | null
   entities: WorldEntity[]
+  focusEntityId?: string | null
+  onFocusCleared?: () => void
   onClose: () => void
   onEntitiesChange: React.Dispatch<React.SetStateAction<WorldEntity[]>>
 }
@@ -81,6 +83,8 @@ export const WorldBuilderModal: React.FC<WorldBuilderModalProps> = ({
   open,
   sessionId,
   entities,
+  focusEntityId,
+  onFocusCleared,
   onClose,
   onEntitiesChange,
 }) => {
@@ -145,6 +149,22 @@ export const WorldBuilderModal: React.FC<WorldBuilderModalProps> = ({
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [open, formState, onClose])
+
+  useEffect(() => {
+    if (!open || !focusEntityId) return
+
+    const matchingEntity = entities.find((entity) => entity.id === focusEntityId)
+    if (matchingEntity) {
+      setActiveTab(matchingEntity.status === 'pending' ? 'discoveries' : 'canon')
+      openEditForm(matchingEntity)
+    } else {
+      setFormState(null)
+      setActiveTab(entities.some((entity) => entity.status === 'pending')
+        ? 'discoveries'
+        : 'canon')
+    }
+    onFocusCleared?.()
+  }, [open, focusEntityId])
 
   const pendingEntities = useMemo(
     () => entities.filter((e) => e.status === 'pending'),

@@ -16,6 +16,14 @@ import type {
   WeaponListResp,
   WorldEntity,
   WorldEntityListResp,
+  CampaignNote,
+  CampaignNoteListResp,
+  CampaignNoteCreateReq,
+  CampaignNoteUpdateReq,
+  Rule,
+  RuleListResp,
+  Creature,
+  CreatureListResp,
 } from '../types'
 
 function authHeaders(): HeadersInit {
@@ -177,6 +185,64 @@ export async function getWeapons(): Promise<Weapon[]> {
   const response = await fetch(url)
   const body = await parseJson<WeaponListResp>(response)
   return body.weapons
+}
+
+export async function getCampaignNotes(sessionId: string): Promise<CampaignNote[]> {
+  const url = `${getApiBaseUrl()}/api/v1/world/notes?session_id=${encodeURIComponent(sessionId)}`
+  const response = await fetch(url, { headers: authHeaders() })
+  const body = await parseJson<CampaignNoteListResp>(response)
+  return body.notes
+}
+
+export async function listCampaignNotes(sessionId: string): Promise<CampaignNote[]> {
+  return getCampaignNotes(sessionId)
+}
+
+export async function createCampaignNote(
+  sessionId: string,
+  payload: CampaignNoteCreateReq,
+): Promise<CampaignNote> {
+  const url = `${getApiBaseUrl()}/api/v1/world/notes?session_id=${encodeURIComponent(sessionId)}`
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: authHeaders(),
+    body: JSON.stringify(payload),
+  })
+  return parseJson<CampaignNote>(response)
+}
+
+export async function updateCampaignNote(
+  noteId: string,
+  changes: CampaignNoteUpdateReq,
+): Promise<CampaignNote> {
+  const url = `${getApiBaseUrl()}/api/v1/world/notes/${encodeURIComponent(noteId)}`
+  const response = await fetch(url, {
+    method: 'PATCH',
+    headers: authHeaders(),
+    body: JSON.stringify(changes),
+  })
+  return parseJson<CampaignNote>(response)
+}
+
+export async function deleteCampaignNote(noteId: string): Promise<void> {
+  const url = `${getApiBaseUrl()}/api/v1/world/notes/${encodeURIComponent(noteId)}`
+  const response = await fetch(url, {
+    method: 'DELETE',
+    headers: { Authorization: `Bearer ${getApiToken()}` },
+  })
+  if (!response.ok) await parseJson(response)
+}
+
+export async function getRules(): Promise<Rule[]> {
+  const response = await fetch(`${getApiBaseUrl()}/api/v1/reference/rules`)
+  const body = await parseJson<RuleListResp>(response)
+  return body.rules
+}
+
+export async function getCreatures(): Promise<Creature[]> {
+  const response = await fetch(`${getApiBaseUrl()}/api/v1/reference/creatures`)
+  const body = await parseJson<CreatureListResp>(response)
+  return body.creatures
 }
 
 export async function getTools(): Promise<ToolInfo[]> {

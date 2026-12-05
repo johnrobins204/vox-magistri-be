@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { createSession, getIntelStatus, getWeapons, getWorldEntities, listMessages, updateMessage } from './lib/api'
+import { createSession, getIntelStatus, getWorldEntities, listMessages, updateMessage } from './lib/api'
 import { openSessionSocket, type SessionSocket } from './lib/ws'
 import { appendToken } from './lib/streaming'
 import { isCanon } from './lib/corrections'
@@ -7,8 +7,8 @@ import { CharacterCreator } from './components/CharacterCreator'
 import { CharacterPanel } from './components/CharacterPanel'
 import { Composer } from './components/Composer'
 import { CombatTracker } from './components/CombatTracker'
+import { CampaignExplorer } from './components/CampaignExplorer'
 import { DiaryModal } from './components/DiaryModal'
-import { DiceTray } from './components/DiceTray'
 import { FeatureModal, type FeatureKey } from './components/FeatureModal'
 import { WorldBuilderModal } from './components/WorldBuilderModal';
 import { NarrativeLog } from './components/NarrativeLog'
@@ -17,7 +17,7 @@ import { loadActiveId, loadRoster, removeCharacter, resolveActive, saveActiveId,
 import { loadNarrativeOnly, saveNarrativeOnly } from './lib/preferences'
 import type { Character } from './lib/character'
 import type { MenuAction } from './components/Menu'
-import type { Message, WsEvent, Weapon, WorldEntity } from './types'
+import type { Message, WsEvent, WorldEntity } from './types'
 
 const SESSION_STORAGE_KEY = 'vox.session_id'
 
@@ -48,37 +48,35 @@ function App() {
   const [isSending, setIsSending] = useState<boolean>(false)
   const [activeFeature, setActiveFeature] = useState<FeatureKey | null>(null)
   const [worldBuilderOpen, setWorldBuilderOpen] = useState(false);
+  const [focusEntityId, setFocusEntityId] = useState<string | null>(null)
+  const [selectedEntityId, setSelectedEntityId] = useState<string | null>(null)
   const [diaryOpen, setDiaryOpen] = useState<boolean>(false)
   const [creatorOpen, setCreatorOpen] = useState<boolean>(false)
   const [roster, setRoster] = useState<Character[]>(() => loadRoster())
   const [activeCharacterId, setActiveCharacterId] = useState<string | null>(() => loadActiveId())
-  const [weapons, setWeapons] = useState<Weapon[]>([])
   const [narrativeOnly, setNarrativeOnly] = useState<boolean>(() => loadNarrativeOnly())
   const [activeMessageId, setActiveMessageId] = useState<string | null>(null)
+  const [combatRequested, setCombatRequested] = useState(false)
+  const [combatActive, setCombatActive] = useState(false)
+  const combatActiveRef = useRef(false)
   const socketRef = useRef<SessionSocket | null>(null)
 
   const character = resolveActive(roster, activeCharacterId)
   const hasCharacter = sendableHero(roster, activeCharacterId) !== null
+  const combatVisible = combatActive || combatRequested
+
+  const handleCombatActive = useCallback((active: boolean) => {
+    if (!active && combatActiveRef.current) {
+      setCombatRequested(false)
+    }
+    combatActiveRef.current = active
+    setCombatActive(active)
+  }, [])
 
   const canSend = useMemo(
     () => socketStatus === 'open' && draft.trim().length > 0 && !isSending,
     [socketStatus, draft, isSending],
   )
-
-  // Weapon picker source: loaded once; on failure the tray simply shows no picker.
-  useEffect(() => {
-    let mounted = true
-    getWeapons()
-      .then((list) => {
-        if (mounted) setWeapons(list)
-      })
-      .catch(() => {
-        // Keep []: the dice tray works without the picker.
-      })
-    return () => {
-      mounted = false
-    }
-  }, [])
 
   // Bootstrap: intel status, then restore the stored session or create a new one.
   useEffect(() => {
@@ -125,6 +123,9 @@ function App() {
   useEffect(() => {
     if (!sessionId) return
     let mounted = true
+    setCombatRequested(false)
+    combatActiveRef.current = false
+    setCombatActive(false)
     setSocketStatus('connecting')
     setEntities([])
 
@@ -248,20 +249,6 @@ function App() {
     sendText(draft)
     setDraft('')
   }, [sendText, draft])
-
-  const rollDice = useCallback(
-    (expression: string) => {
-      sendText(`/roll ${expression}`)
-    },
-    [sendText],
-  )
-
-  const attack = useCallback(
-    (name: string, ac: number | null) => {
-      sendText(ac === null ? `/attack ${name}` : `/attack ${name} vs ${ac}`)
-    },
-    [sendText],
-  )
 
   const changeMessage = async (message: Message, changes: { content?: string; canon?: boolean }) => {
     if (!sessionId) return
@@ -402,9 +389,12 @@ function App() {
       />
 
       <div className="board-grid">
-        <CharacterPanel character={character} />
-
-        <section className="panel thread">
+        <section
+          id="game-table"
+          className="panel thread"
+          aria-label="Game Table"
+        >
+          <h2>Game Table</h2>
           <label className="narrative-only-toggle">
             <input
               type="checkbox"
@@ -428,21 +418,61 @@ function App() {
           />
         </section>
 
-        <aside className="right-rail">
-          <CombatTracker
-            sessionId={sessionId}
-            character={character}
-            hasCharacter={hasCharacter}
-            onError={setErrorText}
-            onCharacterUpdate={updateCharacterFromCombat}
-          />
-          <DiceTray
-            onRoll={rollDice}
-            disabled={socketStatus !== 'open' || isSending}
-            weapons={weapons}
-            hasCharacter={hasCharacter}
-            onAttack={attack}
-          />
+        <CharacterPanel character={character} />
+
+        <aside
+          id="game-tools"
+          className="panel right-rail"
+          aria-label="Game Tools"
+        >
+          <h2>Game Tools</h2>
+          <div className="game-tools-workspace">
+            <div
+              id="campaign-explorer-controller"
+              className="campaign-explorer-controller"
+              hidden={combatVisible}
+            >
+              <CampaignExplorer
+                entities={entities}
+                sessionId={sessionId}
+                selectedEntityId={selectedEntityId}
+                onEntitySelect={(entityId) => {
+                  setSelectedEntityId(entityId)
+                  if (!entityId) return
+                  setFocusEntityId(entityId)
+                  setWorldBuilderOpen(true)
+                }}
+                onCombatOpen={() => {
+                  if (!combatActive) setCombatRequested(true)
+                }}
+              />
+            </div>
+            <div className="combat-workspace" hidden={!combatVisible}>
+              <nav className="combat-breadcrumb" aria-label="Workspace breadcrumb">
+                <span>Campaign Explorer</span>
+                <span aria-hidden="true"> / </span>
+                <strong>Combat</strong>
+                {combatRequested && !combatActive ? (
+                  <button
+                    type="button"
+                    className="combat-back"
+                    aria-label="Back to Campaign Explorer"
+                    onClick={() => setCombatRequested(false)}
+                  >
+                    Back to Campaign Explorer
+                  </button>
+                ) : null}
+              </nav>
+              <CombatTracker
+                sessionId={sessionId}
+                character={character}
+                hasCharacter={hasCharacter}
+                onError={setErrorText}
+                onCharacterUpdate={updateCharacterFromCombat}
+                onActiveChange={handleCombatActive}
+              />
+            </div>
+          </div>
         </aside>
       </div>
 
@@ -465,6 +495,8 @@ function App() {
         open={worldBuilderOpen}
         sessionId={sessionId}
         entities={entities}
+        focusEntityId={focusEntityId}
+        onFocusCleared={() => setFocusEntityId(null)}
         onClose={() => setWorldBuilderOpen(false)}
         onEntitiesChange={setEntities}
       />

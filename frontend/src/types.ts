@@ -127,6 +127,100 @@ export interface WeaponListResp {
   weapons: Weapon[]
 }
 
+export interface CampaignNote {
+  id: string
+  session_id: string
+  title: string
+  content: string
+  created_at: string
+  updated_at: string
+}
+
+export interface CampaignNoteListResp {
+  notes: CampaignNote[]
+}
+
+export interface CampaignNoteCreateReq {
+  title: string
+  content?: string
+}
+
+export interface CampaignNoteUpdateReq {
+  title?: string
+  content?: string
+}
+
+export interface Rule {
+  id: string
+  name: string
+  edition: '5e' | '5.5e' | null
+  source: string
+  publisher: string | null
+  third_party: boolean
+  source_key: string
+  description: string
+  vector: number[]
+}
+
+export interface RuleListResp {
+  rules: Rule[]
+}
+
+export interface StatEntry {
+  name: string
+  desc: string
+  usage?: string | null
+  cost?: number | null
+}
+
+export interface AbilityScores {
+  strength: number
+  dexterity: number
+  constitution: number
+  intelligence: number
+  wisdom: number
+  charisma: number
+}
+
+export interface Creature {
+  id: string
+  name: string
+  edition: '5e' | '5.5e' | null
+  source: string
+  publisher: string | null
+  third_party: boolean
+  source_key: string
+  size: string
+  type: string
+  alignment: string
+  armor_class: number | null
+  armor_detail: string
+  hit_points: number | null
+  hit_dice: string
+  speed: Record<string, number>
+  ability_scores: AbilityScores
+  saving_throws: Record<string, number>
+  skill_bonuses: Record<string, number>
+  damage_vulnerabilities: string
+  damage_resistances: string
+  damage_immunities: string
+  condition_immunities: string
+  passive_perception: number | null
+  senses: Record<string, number>
+  languages: string
+  cr: number
+  experience_points: number | null
+  traits: StatEntry[]
+  actions: StatEntry[]
+  bonus_actions: StatEntry[]
+  reactions: StatEntry[]
+  legendary_actions: StatEntry[]
+}
+
+export interface CreatureListResp {
+  creatures: Creature[]
+}
+
 export interface ToolInfo {
   name: string
   module: string | null

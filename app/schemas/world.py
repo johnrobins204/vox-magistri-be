@@ -20,7 +20,8 @@ NOTES_MAX = 1000
 
 
 def _as_utc(value: datetime) -> datetime:
-    return value if value.tzinfo is not None else value.replace(tzinfo=UTC)
+    value = value if value.tzinfo is not None else value.replace(tzinfo=UTC)
+    return value.astimezone(UTC)
 
 
 # PAT-ARCH-005: the store keeps naive-UTC; the API edge emits aware UTC.
@@ -76,3 +77,44 @@ class WorldEntityResp(BaseModel):
 
 class WorldEntityListResp(BaseModel):
     entities: list[WorldEntityResp]
+
+
+CAMPAIGN_TITLE_MAX = 120
+CAMPAIGN_CONTENT_MAX = 16384
+
+CampaignTitle = Annotated[str, StringConstraints(min_length=1, max_length=CAMPAIGN_TITLE_MAX)]
+CampaignContent = Annotated[str, StringConstraints(max_length=CAMPAIGN_CONTENT_MAX)]
+
+
+class CampaignNoteCreateReq(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    title: CampaignTitle
+    content: CampaignContent = ""
+
+
+class CampaignNotePatchReq(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    title: CampaignTitle | None = None
+    content: CampaignContent | None = None
+
+    @model_validator(mode="after")
+    def _reject_explicit_null(self):
+        nulls = sorted(k for k in self.model_fields_set if getattr(self, k) is None)
+        if nulls:
+            raise ValueError(f"null is not allowed for: {nulls}")
+        return self
+
+
+class CampaignNoteResp(BaseModel):
+    id: str
+    session_id: str
+    title: str
+    content: str
+    created_at: UtcDatetime
+    updated_at: UtcDatetime
+
+
+class CampaignNoteListResp(BaseModel):
+    notes: list[CampaignNoteResp]

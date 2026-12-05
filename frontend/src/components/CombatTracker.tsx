@@ -16,6 +16,7 @@ interface CombatTrackerProps {
   hasCharacter: boolean
   onError: (message: string) => void
   onCharacterUpdate: (hpCurrent: number, conditions: string[]) => void
+  onActiveChange?: (active: boolean) => void
 }
 
 const sideOptions: CombatSide[] = ['hostile', 'ally', 'player']
@@ -26,6 +27,7 @@ export function CombatTracker({
   hasCharacter,
   onError,
   onCharacterUpdate,
+  onActiveChange,
 }: CombatTrackerProps) {
   const [encounter, setEncounter] = useState<Encounter | null>(null)
   const [setup, setSetup] = useState<EncounterParticipantCreate[]>([])
@@ -39,12 +41,16 @@ export function CombatTracker({
   const [loadVersion, setLoadVersion] = useState(0)
 
   useEffect(() => {
-    if (!sessionId) return
+    if (!sessionId) {
+      if (onActiveChange) onActiveChange(false)
+      return
+    }
     let mounted = true
     setLoadState('pending')
     setLoadError('')
     setEncounter(null)
     setSetup([])
+    if (onActiveChange) onActiveChange(false)
     void getEncounter(sessionId)
       .then((value) => {
         if (mounted) {
@@ -55,6 +61,7 @@ export function CombatTracker({
       .catch((error) => {
         if (mounted) {
           setEncounter(null)
+          if (onActiveChange) onActiveChange(false)
           setLoadError(error instanceof Error ? error.message : 'Failed to load encounter')
           setLoadState('error')
         }
@@ -63,6 +70,10 @@ export function CombatTracker({
       mounted = false
     }
   }, [sessionId, loadVersion])
+
+  useEffect(() => {
+    if (onActiveChange) onActiveChange(encounter !== null)
+  }, [encounter, onActiveChange])
 
   const run = async (action: () => Promise<Encounter | null>): Promise<boolean> => {
     setBusy(true)
@@ -163,7 +174,11 @@ export function CombatTracker({
               value={name}
               onChange={(event) => setName(event.target.value)}
             />
-            <select value={side} onChange={(event) => setSide(event.target.value as CombatSide)}>
+            <select
+              aria-label="Participant side"
+              value={side}
+              onChange={(event) => setSide(event.target.value as CombatSide)}
+            >
               {sideOptions.map((value) => (
                 <option key={value} value={value}>{value}</option>
               ))}
@@ -295,6 +310,7 @@ export function CombatTracker({
                 try {
                   await endEncounter(sessionId)
                   setEncounter(null)
+                  if (onActiveChange) onActiveChange(false)
                 } catch (error) {
                   onError(error instanceof Error ? error.message : 'Failed to end combat')
                 } finally {

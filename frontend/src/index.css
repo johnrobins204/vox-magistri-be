@@ -180,10 +180,247 @@ button.ghost:hover:enabled {
   color: var(--brass-bright);
 }
 
+/* ---------- Campaign Explorer visual/accessibility polish ---------- */
+
+:where(button, input, textarea, select):focus-visible {
+  outline: 2px solid var(--brass-bright);
+  outline-offset: 2px;
+}
+
+.campaign-explorer {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  gap: 0.45rem;
+  padding: 0.35rem;
+  overflow-x: hidden;
+}
+
+.campaign-explorer-heading {
+  display: flex;
+  align-items: center;
+  min-height: 1.75rem;
+  font-family: var(--display);
+  font-size: 0.76rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--brass);
+}
+
+.campaign-explorer-search,
+.campaign-note-editor input,
+.campaign-note-editor textarea,
+.reference-browser input,
+.campaign-explorer-rejected {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.campaign-explorer-search {
+  width: 100%;
+  min-height: 1.75rem;
+  padding: 0.2rem 0.45rem;
+  color: var(--ink);
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+}
+
+.campaign-explorer-rejected {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.campaign-explorer-rejected input {
+  width: 0.9rem;
+  height: 0.9rem;
+  accent-color: var(--brass);
+}
+
+.campaign-explorer-tree {
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow: auto;
+  overflow-x: hidden;
+  padding: 0.15rem;
+}
+
+.campaign-explorer-section {
+  min-width: 0;
+}
+
+.campaign-explorer-section-button,
+.campaign-explorer-leaf {
+  width: 100%;
+  min-width: 0;
+  min-height: 1.75rem;
+  padding: 0.2rem 0.45rem;
+  border-radius: 7px;
+  text-align: left;
+  overflow: hidden;
+}
+
+.campaign-explorer-section-button {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: transparent;
+  border-color: transparent;
+  color: var(--brass);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+}
+
+.campaign-explorer-leaf {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: transparent;
+  border-color: transparent;
+  color: var(--ink);
+  font-size: 0.76rem;
+}
+
+.campaign-explorer-section-button:hover:enabled,
+.campaign-explorer-leaf:hover:enabled,
+.campaign-explorer-leaf.selected {
+  background: rgba(200, 164, 110, 0.08);
+  border-color: var(--border);
+  box-shadow: none;
+  transform: none;
+}
+
+.campaign-explorer-name {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.campaign-explorer-status {
+  flex: 0 0 auto;
+  max-width: 5rem;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.campaign-explorer-children {
+  display: grid;
+  min-width: 0;
+  padding-left: 0.55rem;
+}
+
+.campaign-explorer-status-text,
+.campaign-note-status,
+.reference-empty {
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.campaign-note-editor,
+.reference-browser {
+  min-width: 0;
+  min-height: 0;
+  max-height: 55%;
+  overflow: auto;
+  overflow-x: hidden;
+  padding: 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.16);
+  flex: 0 1 auto;
+}
+
+.campaign-note-editor {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.campaign-note-editor label {
+  display: grid;
+  gap: 0.2rem;
+  color: var(--muted);
+  font-size: 0.68rem;
+}
+
+.campaign-note-editor input,
+.campaign-note-editor textarea,
+.reference-browser input {
+  width: 100%;
+  min-height: 1.75rem;
+  padding: 0.2rem 0.45rem;
+  color: var(--ink);
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+}
+
+.campaign-note-editor textarea {
+  min-height: 5.5rem;
+  resize: vertical;
+  font-family: var(--narrative);
+}
+
+.campaign-note-editor button,
+.reference-browser button,
+.combat-tracker button,
+.combat-breadcrumb button {
+  min-height: 1.75rem;
+  padding: 0.2rem 0.45rem;
+}
+
+.campaign-note-editor p,
+.reference-browser p {
+  margin: 0;
+}
+
+.reference-browser {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.reference-browser > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+}
+
+.reference-results {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.reference-results article {
+  min-width: 0;
+  padding: 0.45rem;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  overflow-wrap: anywhere;
+}
+
+.reference-results h3 {
+  margin: 0 0 0.2rem;
+  font-size: 0.78rem;
+  overflow-wrap: anywhere;
+}
+
 /* ---------- Board grid & panels ---------- */
 
 .board-grid {
   display: grid;
+  grid-template-areas: "hero table tools";
   grid-template-columns: 250px minmax(0, 1fr) 280px;
   gap: 0.85rem;
   min-height: 0;
@@ -214,17 +451,76 @@ button.ghost:hover:enabled {
 }
 
 .right-rail {
+  grid-area: tools;
+  padding: 1rem;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   gap: 0.85rem;
   min-height: 0;
+  overflow: hidden;
+}
+
+.game-tools-workspace {
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.game-tools-workspace [hidden] {
+  display: none !important;
+}
+
+.campaign-explorer-controller {
+  min-height: 0;
+  height: 100%;
+  overflow: auto;
+}
+
+.combat-workspace {
+  min-height: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  overflow: hidden;
+}
+
+.combat-breadcrumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.combat-breadcrumb strong {
+  color: var(--brass-bright);
+}
+
+.combat-back {
+  margin-left: auto;
+}
+
+.character-rail {
+  grid-area: hero;
+}
+
+.thread {
+  grid-area: table;
+}
+
+.zone-heading {
+  grid-column: 1 / -1;
 }
 
 .combat-tracker {
   padding: 0.85rem;
   display: grid;
   gap: 0.65rem;
-  max-height: 48vh;
+  flex: 1;
+  min-height: 0;
+  height: 100%;
   overflow: auto;
 }
 
@@ -515,7 +811,7 @@ button.ghost:hover:enabled {
 .thread {
   padding: 1.1rem;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
   min-height: 0;
 }
 
@@ -763,155 +1059,6 @@ button.ghost:hover:enabled {
   color: var(--faint);
   font-size: 0.7rem;
   font-family: var(--mono);
-}
-
-/* ---------- Dice tray ---------- */
-
-.dice-tray {
-  padding: 1rem;
-  display: grid;
-  gap: 0.9rem;
-  align-content: start;
-  overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--border-strong) transparent;
-}
-
-.dice-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.5rem;
-}
-
-.die {
-  font-family: var(--display);
-  font-size: 0.95rem;
-  font-weight: 700;
-  padding: 0.8rem 0.2rem;
-  border-radius: 12px;
-  background:
-    radial-gradient(circle at 32% 26%, rgba(230, 200, 138, 0.16), transparent 55%),
-    linear-gradient(160deg, #2c2216, #17110b);
-}
-
-.die.d20 {
-  grid-column: span 2;
-  color: var(--brass-bright);
-  border-color: var(--brass);
-  box-shadow: 0 0 16px rgba(200, 164, 110, 0.18);
-}
-
-.tray-steppers {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.6rem;
-}
-
-.tray-steppers label {
-  display: grid;
-  gap: 0.3rem;
-  font-size: 0.7rem;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  color: var(--faint);
-}
-
-.stepper {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: rgba(0, 0, 0, 0.3);
-  overflow: hidden;
-}
-
-.stepper button {
-  border: none;
-  border-radius: 0;
-  background: transparent;
-  padding: 0.35rem 0.6rem;
-  font-size: 0.95rem;
-}
-
-.stepper span {
-  font-family: var(--mono);
-  font-size: 0.85rem;
-  color: var(--ink);
-}
-
-.fate-buttons {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.5rem;
-}
-
-.fate-buttons button:first-child {
-  color: var(--vitality);
-  border-color: rgba(122, 158, 95, 0.45);
-}
-
-.fate-buttons button:last-child {
-  color: var(--oxblood);
-  border-color: rgba(179, 64, 46, 0.45);
-}
-
-.custom-roll {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 0.5rem;
-}
-
-.custom-roll input {
-  font-family: var(--mono);
-  font-size: 0.85rem;
-  color: var(--ink);
-  background: rgba(0, 0, 0, 0.35);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 0.5rem 0.7rem;
-  min-width: 0;
-}
-
-.custom-roll input:focus {
-  outline: none;
-  border-color: var(--brass);
-}
-
-.attack-roll {
-  display: grid;
-  gap: 0.4rem;
-}
-
-.attack-label {
-  font-size: 0.7rem;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  color: var(--faint);
-}
-
-.attack-row {
-  display: grid;
-  grid-template-columns: 1fr 4.2rem auto;
-  gap: 0.5rem;
-}
-
-.attack-row select,
-.attack-row input {
-  font-family: var(--mono);
-  font-size: 0.85rem;
-  color: var(--ink);
-  background: rgba(0, 0, 0, 0.35);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 0.5rem 0.7rem;
-  min-width: 0;
-}
-
-.attack-row select:focus,
-.attack-row input:focus {
-  outline: none;
-  border-color: var(--brass);
 }
 
 /* ---------- Composer ---------- */
@@ -1680,10 +1827,20 @@ button.ghost:hover:enabled {
 /* ---------- Responsive ---------- */
 
 @media (max-width: 1080px) {
+  html,
+  body,
+  #root,
+  .playboard {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+
   .board-grid {
+    grid-template-areas: "table" "hero" "tools";
     grid-template-columns: 1fr;
-    grid-template-rows: auto minmax(0, 1fr) auto;
-    overflow: hidden;
+    grid-template-rows: auto auto auto;
+    overflow: visible;
   }
 
   .character-rail {
@@ -1694,13 +1851,35 @@ button.ghost:hover:enabled {
     max-height: 32vh;
   }
 
+  .right-rail {
+    max-height: 70vh;
+  }
+
   .portrait {
     margin: 0;
   }
 
-  .dice-tray {
-    overflow-y: auto;
-    max-height: 30vh;
+}
+
+@media (max-height: 700px) {
+  .right-rail,
+  .game-tools-workspace,
+  .campaign-explorer-controller,
+  .combat-workspace,
+  .combat-tracker {
+    min-height: 0;
+  }
+
+  .right-rail {
+    max-height: 68vh;
+  }
+
+  .combat-tracker,
+  .campaign-explorer-controller,
+  .campaign-explorer,
+  .campaign-note-editor,
+  .reference-browser {
+    overflow: auto;
   }
 }
 

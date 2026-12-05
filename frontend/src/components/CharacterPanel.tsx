@@ -8,7 +8,12 @@ export function CharacterPanel({ character }: CharacterPanelProps) {
   const hpPct = character.hpMax > 0 ? Math.round((character.hpCurrent / character.hpMax) * 100) : 0
 
   return (
-    <aside className="panel character-rail">
+    <aside
+      id="hero-party"
+      className="panel character-rail"
+      aria-label="Hero & Party"
+    >
+      <h2 className="zone-heading">Hero & Party</h2>
       <div className="portrait" aria-hidden="true">
         <span>{character.name.charAt(0).toUpperCase() || '?'}</span>
       </div>

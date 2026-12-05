@@ -1038,6 +1038,23 @@
         "Fix atomic add/set mutations and terse handling of malformed canonical data, then add aggregate-preservation tests for invalid restatements, duplicate IDs, and line-separator/JSON validation."
       ],
       "restatement": "ADR-0023 SHALL govern canonical requirements storage: .github/BACKLOG.json MUST be the canonical source and docs/requirements/LOG.md MUST be generated read-only through scripts/backlog.py. The repository SHALL implement CLI generation/synchronization, generated-file checks/tests, documentation/instruction updates, compatibility preservation for existing scripts and agents, and test-first implementation. The implementation MUST use the smallest edit, MUST NOT alter runtime code, MUST preserve unrelated WIP and staged work, MUST pass targeted tests/gates, and MUST NOT commit."
+    },
+    {
+      "id": "REQ-0041",
+      "title": "Refactor the three-zone playboard around stable identities",
+      "restatement": "The playboard MUST use persistent three-zone identities: left = \"Hero & Party\", center = the game table, and right = \"Game Tools\"; on narrow screens, the game table MUST come first, then Hero & Party, then Game Tools. This is a COMPLETE refactor of the right panel, not merely cleanup: duplicated combat/dice entry points that duplicate slash-tool workflows MUST be removed rather than hidden or redecorated; existing end-to-end behavior MUST remain reachable through the intended slash-tool interface or a justified unique Game Tools affordance.",
+      "status": "completed",
+      "created_at": "2026-12-05",
+      "updated_at": "2026-12-05",
+      "adr_id": "ADR-0025",
+      "spec_path": "docs/specs/SPEC-0030-stable-three-zone-playboard.md",
+      "tasks": [
+        "[COMPLETE] Restate requirement",
+        "[COMPLETE] Architecture review",
+        "[COMPLETE] Spec drafting",
+        "[COMPLETE] Implementation"
+      ],
+      "follow_ups": []
     }
   ]
 }
