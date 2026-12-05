@@ -81,3 +81,22 @@ def test_authorization_and_target_errors_are_stable(store):
     with pytest.raises(MutationError) as missing_character:
         service.mutate("s-1", DamageCommand(amount=1))
     assert missing_character.value.status_code == 404
+
+
+def test_tool_source_is_a_fixed_approved_audit_source(store):
+    service = GameMutationService(store)
+    result = service.mutate(
+        "s-1",
+        DamageCommand(amount=1),
+        source="ToolService:/attack",
+    )
+    audit = store.list_mutation_audit("s-1")[0]
+    assert result["audit_id"] == audit["id"]
+    assert audit["source"] == "ToolService:/attack"
+
+    with pytest.raises(MutationError, match="Audit source is unregistered"):
+        service.mutate(
+            "s-1",
+            DamageCommand(amount=1),
+            source="client-selected",
+        )

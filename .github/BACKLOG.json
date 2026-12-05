@@ -1080,7 +1080,7 @@
       "id": "REQ-0043",
       "title": "Character mutators and gameboard data mutations",
       "restatement": "REQ: The backend MUST provide a safe, auditable API surface for mutating character and monster/gameboard state, including combat outcomes, level-ups, and related game data. The API SHOULD enforce domain invariants and authorization/validation rules, SHALL isolate mutation logic behind character mutators, and MUST NOT permit arbitrary or unsafe writes to gameboard data. Virtual-DM mutation workflows MUST be represented by testable work packages with rollback or error-handling semantics where applicable; implementation is OPTIONAL until explicitly approved.",
-      "status": "in_progress",
+      "status": "completed",
       "created_at": "2026-12-05",
       "updated_at": "2026-12-05",
       "adr_id": "ADR-0027",
@@ -1089,10 +1089,76 @@
         "[COMPLETE] Restate requirement",
         "[COMPLETE] Architecture review",
         "[COMPLETE] Spec drafting",
-        "[PENDING] Implementation"
+        "[COMPLETE] Implementation: WP-1 through WP-5 implemented; gate passed, with WP-5 explicit approval record for attack-damage-commit / ToolService:/attack / attack.py / combat.damage and no compensation post-step"
       ],
       "follow_ups": [
-        "Restated: REQ-0043 MUST revise ADR-0027 and SPEC-0032 to specify one session-scoped POST /api/v1/sessions/{session_id}/mutations endpoint using an explicit typed-mutator registry and a closed extra-field-rejecting Pydantic discriminated union; PAT-ARCH-018 MUST be transitioned to accepted with repository-convention compliance and explicit human sign-off; all correctness, audit, and atomicity requirements MUST remain preserved; implementation MUST NOT begin."
+        "Restated: REQ-0043 MUST revise ADR-0027 and SPEC-0032 to specify one session-scoped POST /api/v1/sessions/{session_id}/mutations endpoint using an explicit typed-mutator registry and a closed extra-field-rejecting Pydantic discriminated union; PAT-ARCH-018 MUST be transitioned to accepted with repository-convention compliance and explicit human sign-off; all correctness, audit, and atomicity requirements MUST remain preserved; implementation MUST NOT begin.",
+        "WP-5 follow-up: make /attack emit deterministic tool-safe failure instead of committed=false when approved hit/damage lacks resolvable session/target preconditions",
+        "WP-5 follow-up: add explicit negative tests for unapproved workflow names and mutation commands",
+        "WP-4 follow-up: remove sync_character from the SessionStore protocol to match SqliteSessionStore and eliminate the stale API mismatch",
+        "WP-5 cleanup blockers resolved: explicit mutation-required precondition failures, negative workflow/command tests, and SessionStore protocol cleanup verified by focused and full relevant gates."
+      ]
+    },
+    {
+      "id": "REQ-0044",
+      "title": "Fix campaign side rail entity categorization",
+      "restatement": "REQ: The campaign side rail MUST place each world entity into its recognized explorer section based on the canonical entity type mapping between frontend and backend; it MUST NOT classify an entity as Other when that entity's type has a recognized mapping. The implementation SHOULD preserve unknown entity types as Other and SHOULD cover frontend enum serialization and backend enum parsing with regression tests.",
+      "status": "in_progress",
+      "created_at": "2026-12-05",
+      "updated_at": "2026-12-05",
+      "adr_id": "ADR-0028",
+      "spec_path": "docs/specs/SPEC-0033-canonical-entity-kind-explorer-mapping.md",
+      "tasks": [
+        "[COMPLETE] Restate requirement",
+        "[COMPLETE] Architecture review",
+        "[COMPLETE] Spec drafting",
+        "[COMPLETE] Implementation"
+      ],
+      "follow_ups": [
+        "Clarification/restated scope: When a world entity is FIRST captured from a /narrate reply, the system MUST populate that newly captured entity lore notes with one bounded contiguous context excerpt consisting of the sentence before the mention, the sentence containing the mention, and the sentence after the mention where available. Existing evidence JSON and snippet behavior SHOULD be reused rather than introducing a second extraction model. Manual categorization MUST remain supported, candidate entities MUST continue to default to Other, and this clarification MUST NOT change canonical entity-kind mapping. Existing lore/evidence and previously captured entities SHALL NOT be overwritten or backfilled by this behavior. This supersedes/redirects SPEC-0033 scope from canonical mapping only to preserve mapping and add first-capture lore context.",
+        "SPEC-0033 WP-3 test gaps: add exact notes==detector.context persistence assertions, first/last sentence mining coverage, complete existing notes/evidence non-rewrite snapshots, mined-row manual PATCH coverage, and create/patch/query round trips for all six canonical kinds.",
+        "SPEC-0033 WP-3 verification completed: exact context persistence, missing-neighbor behavior, existing-note/evidence preservation, and all canonical kind PATCH paths are covered."
+      ]
+    },
+    {
+      "id": "REQ-0045",
+      "title": "Pin narration text to world assets",
+      "restatement": "REQ: The frontend MUST allow users to select narration text, including by double-clicking a word, and trigger a manual 'Pin to world assets' action. The action MUST use the existing world entity persistence and approval pipeline and MUST NOT create a separate persistence or approval mechanism. It SHOULD support a missed automatic detector mention or an explicitly chosen phrase, SHOULD populate a pending entity with the selected text as the proposed name and available surrounding narration as notes/evidence when the existing world entity API supports those fields, and SHOULD otherwise use the most specific existing world endpoint or behavior rather than inventing a parallel flow. Material UX decisions, such as confirmation behavior and context snippet length, MUST be recorded as unresolved human-confirmation questions when not established by repository patterns.",
+      "status": "in_progress",
+      "created_at": "2026-12-05",
+      "updated_at": "2026-12-05",
+      "adr_id": null,
+      "spec_path": "docs/specs/SPEC-0034-manual-narration-world-pinning.md",
+      "tasks": [
+        "[COMPLETE] Restate requirement",
+        "[COMPLETE] Architecture review",
+        "[COMPLETE] Spec drafting",
+        "[COMPLETE] Implemented native narration selection pinning through the existing pending world-entity pipeline; Vitest, frontend production build, Python contract tests, pytest, and ruff verified. Full Black gate remains blocked only by unrelated tests/test_mutation_workflow.py formatting."
+      ],
+      "follow_ups": [
+        "Gate follow-up: black check found tests/test_mutation_workflow.py would be reformatted (unrelated existing file); after formatting tests/test_manual_world_pin_frontend.py, rerun gate and frontend Vitest/npm build before marking Implementation complete.",
+        "Targeted frontend verification completed after cleanup: Vitest 5/5 passed, production build passed, Python contracts 7/7 passed, and the full Python suite plus Ruff passed."
+      ]
+    },
+    {
+      "id": "REQ-0046",
+      "title": "Entity hover cards in narration",
+      "restatement": "The frontend MUST render an entity card overlay when an available named entity is hovered or keyboard-focused while it is rendered/highlighted in narration. The system MUST NOT introduce a separate entity fetch/store and SHOULD reuse the existing world entity persistence/read model and display entities already loaded in App. The card SHOULD identify the entity name, kind, status, aliases, and lore notes; the interaction MUST be dismissible and accessible, and pending/rejected visibility SHALL follow the existing entity-visibility and selection/pinning conventions. The implementation SHOULD use the smallest default for material UX choices where existing patterns do not resolve them.",
+      "status": "blocked",
+      "created_at": "2026-12-05",
+      "updated_at": "2026-12-05",
+      "adr_id": "ADR-0029",
+      "spec_path": "docs/specs/SPEC-0035-narration-entity-cards.md",
+      "tasks": [
+        "[COMPLETE] Restate requirement",
+        "[COMPLETE] Architecture review",
+        "[COMPLETE] Spec drafting",
+        "[COMPLETE] Implemented hover/focus narration entity cards and corrected rendered-card geometry, focus persistence, and Space-key activation. Focused Vitest, Python contract tests, and ruff pass; production build remains blocked by unrelated SceneBar onCancel TS6133."
+      ],
+      "follow_ups": [
+        "Fix NarrativeLog card geometry measurement to measure the fixed EntityCard element rather than the empty wrapper; correct independent pointer/focus persistence and prevent Space default scrolling.",
+        "Unblock frontend/production gate by resolving the unrelated SceneBar onCancel TS6133 or restoring the prop consistently; diagnose and resolve remaining unrelated gate failures (backlog historical snapshot drift and inference cancellation race).",
+        "Implementation verification completed: 24 focused frontend tests pass, 4 focused Python contracts pass, and ruff passes. Browser-manual desktop/narrow viewport verification remains pending; production build is blocked by unrelated SceneBar onCancel TS6133."
       ]
     }
   ]

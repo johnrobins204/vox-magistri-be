@@ -8,6 +8,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from app.intelligence.world_mentions import detect_mentions
 from app.services.world_mining import catalog_stoplist, mine_reply
 
 F1 = (
@@ -34,6 +35,10 @@ def _pending(store):
 
 
 def test_creates_pending_rows(mined):
+    candidates = {
+        candidate.name: candidate
+        for candidate in detect_mentions(F1, mined.list_entities("s1")).candidates
+    }
     result = mine_reply(mined, session_id="s1", reply_id="r1", text=F1)
 
     assert result == {"matched": 1, "proposed": 3, "bumped": 0}
@@ -42,7 +47,11 @@ def test_creates_pending_rows(mined):
     for name, row in rows.items():
         assert row["status"] == "pending"
         assert row["session_id"] is None
-        assert row["notes"] == ""
+        assert row["notes"]
+        assert len(row["notes"]) <= 1000
+        assert name in row["notes"]
+        assert row["notes"] == candidates[name].context
+        assert row["notes"].count(row["evidence"]["snippet"]) <= 1
         assert row["evidence"].keys() == {
             "detector",
             "session_id",
@@ -66,12 +75,18 @@ def test_creates_pending_rows(mined):
 
 def test_pending_mention_bumps_message_ids(mined):
     mine_reply(mined, session_id="s1", reply_id="r1", text=F1)
+    before = {e["name"]: e for e in _pending(mined).values()}
 
     result = mine_reply(mined, session_id="s1", reply_id="r2", text=F1)
 
     assert result == {"matched": 4, "proposed": 0, "bumped": 3}
     rows = _pending(mined)
-    assert all(rows[n]["evidence"]["message_ids"] == ["r1", "r2"] for n in F1_NAMES)
+    for name in F1_NAMES:
+        assert rows[name]["notes"] == before[name]["notes"]
+        assert rows[name]["evidence"] == {
+            **before[name]["evidence"],
+            "message_ids": ["r1", "r2"],
+        }
 
 
 def test_pending_message_ids_capped_at_twenty(mined):
@@ -98,20 +113,29 @@ def test_pending_message_ids_capped_at_twenty(mined):
 
 
 def test_manual_pending_row_untouched(mined):
-    mined.create_entity(name="Old Marta", status="pending", session_id=None, evidence=None)
+    mined.create_entity(
+        name="Old Marta",
+        notes="Operator-written context.",
+        status="pending",
+        session_id=None,
+        evidence=None,
+    )
     before = _pending(mined)["Old Marta"]
 
     mine_reply(mined, session_id="s1", reply_id="r1", text=F1)
 
     after = _pending(mined)["Old Marta"]
+    assert after["notes"] == "Operator-written context."
     assert after["evidence"] is None
     assert after["updated_at"] == before["updated_at"]
 
 
 def test_canon_and_rejected_never_written(mined):
     seed = {"detector": "deterministic", "note": "seed"}
-    mined.create_entity(name="Old Marta", status="canon", evidence=seed)
-    mined.create_entity(name="Captain Harl", status="rejected", evidence=seed)
+    mined.create_entity(name="Old Marta", notes="Canon notes", status="canon", evidence=seed)
+    mined.create_entity(
+        name="Captain Harl", notes="Rejected notes", status="rejected", evidence=seed
+    )
     before = {e["name"]: e for e in mined.list_entities("s1")}
 
     result = mine_reply(mined, session_id="s1", reply_id="r1", text=F1)
@@ -119,6 +143,7 @@ def test_canon_and_rejected_never_written(mined):
     after = {e["name"]: e for e in mined.list_entities("s1")}
     for name in ("Old Marta", "Captain Harl"):
         assert after[name]["updated_at"] == before[name]["updated_at"]
+        assert after[name]["notes"] == before[name]["notes"]
         assert after[name]["evidence"] == seed
     assert result["proposed"] == 1
     assert set(_pending(mined)) == {"Rusty Anchor"}

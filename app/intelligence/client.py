@@ -97,67 +97,62 @@ class OllamaClient:
         self, messages: list[dict[str, str]], *, model: str | None = None
     ) -> Iterator[str]:
         model_name = model or self._default_model
-        client = httpx.Client(timeout=self._timeout)
-        response = None
 
         try:
-            response = client.stream(
-                "POST",
-                f"{self._base_url}/api/chat",
-                json={
-                    "model": model_name,
-                    "messages": messages,
-                    "stream": True,
-                },
-                timeout=self._timeout,
-            )
+            with httpx.Client(timeout=self._timeout) as client:
+                with client.stream(
+                    "POST",
+                    f"{self._base_url}/api/chat",
+                    json={
+                        "model": model_name,
+                        "messages": messages,
+                        "stream": True,
+                    },
+                    timeout=self._timeout,
+                ) as response:
+                    response.raise_for_status()
+                    pending = ""
 
-            if hasattr(response, "__enter__"):
-                response = response.__enter__()
+                    for line in response.iter_lines():
+                        if line is None:
+                            continue
+                        text = str(line)
+                        if not text:
+                            continue
+                        pending += text
 
-            response.raise_for_status()
-            pending = ""
+                        if pending.endswith("\n"):
+                            pending = pending[:-1]
 
-            for line in response.iter_lines():
-                if line is None:
-                    continue
-                text = str(line)
-                if not text:
-                    continue
-                pending += text
+                        while pending:
+                            try:
+                                payload, end = json.JSONDecoder().raw_decode(pending)
+                            except json.JSONDecodeError:
+                                break
 
-                if pending.endswith("\n"):
-                    pending = pending[:-1]
+                            pending = pending[end:].lstrip()
+                            if not isinstance(payload, dict):
+                                raise IntelligenceError(
+                                    "Intelligence endpoint returned an invalid streaming response."
+                                )
+                            if payload.get("done") is True:
+                                return
 
-                while pending:
-                    try:
-                        payload, end = json.JSONDecoder().raw_decode(pending)
-                    except json.JSONDecodeError:
-                        break
+                            message = payload.get("message")
+                            if not isinstance(message, dict):
+                                raise IntelligenceError(
+                                    "Intelligence endpoint returned an invalid streaming response."
+                                )
+                            content = message.get("content")
+                            if not isinstance(content, str):
+                                raise IntelligenceError(
+                                    "Intelligence endpoint returned an invalid streaming response."
+                                )
+                            if content:
+                                yield content
 
-                    pending = pending[end:].lstrip()
-                    if not isinstance(payload, dict):
-                        raise IntelligenceError(
-                            "Intelligence endpoint returned an invalid streaming response."
-                        )
-                    if payload.get("done") is True:
-                        return
-
-                    message = payload.get("message")
-                    if not isinstance(message, dict):
-                        raise IntelligenceError(
-                            "Intelligence endpoint returned an invalid streaming response."
-                        )
-                    content = message.get("content")
-                    if not isinstance(content, str):
-                        raise IntelligenceError(
-                            "Intelligence endpoint returned an invalid streaming response."
-                        )
-                    if content:
-                        yield content
-
-            if pending:
-                raise IntelligenceError("Intelligence endpoint returned malformed NDJSON.")
+                    if pending:
+                        raise IntelligenceError("Intelligence endpoint returned malformed NDJSON.")
         except IntelligenceError:
             raise
         except httpx.HTTPStatusError as exc:
@@ -166,16 +161,6 @@ class OllamaClient:
         except Exception as exc:
             logger.exception("Ollama streaming request failed")
             raise IntelligenceError(f"Intelligence request failed: {exc}") from exc
-        finally:
-            if response is not None:
-                if hasattr(response, "__exit__"):
-                    response.__exit__(None, None, None)
-                elif hasattr(response, "close"):
-                    response.close()
-            if hasattr(client, "close"):
-                client.close()
-            elif hasattr(client, "__exit__"):
-                client.__exit__(None, None, None)
 
     def probe_health(self, *, model: str | None = None) -> bool:
         model_name = model or self._default_model

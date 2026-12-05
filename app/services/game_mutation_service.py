@@ -82,8 +82,16 @@ class GameMutationService:
         if self.store is None:
             raise ValueError("Mutation store is required")
 
-    def mutate(self, session_id: str, command: CharacterMutation) -> dict[str, Any]:
+    def mutate(
+        self,
+        session_id: str,
+        command: CharacterMutation,
+        *,
+        source: str = "rest",
+    ) -> dict[str, Any]:
         try:
+            if source not in {"rest", "ToolService:/attack"}:
+                raise MutationError(409, "Audit source is unregistered")
             if self.store.get_session(session_id) is None:
                 raise MutationError(404, "Session not found")
 
@@ -162,7 +170,7 @@ class GameMutationService:
                         ).model_dump(mode="json")
                     )
                     audit = {
-                        "source": "rest",
+                        "source": source,
                         "command": command.kind,
                         "target_type": "character",
                         "target_id": character.id,
@@ -193,7 +201,7 @@ class GameMutationService:
                 else:
                     raise MutationError(409, "Combat outcome is unsupported")
                 audit = {
-                    "source": "rest",
+                    "source": source,
                     "command": command.kind,
                     "target_type": "encounter",
                     "target_id": encounter.id,
@@ -249,7 +257,7 @@ class GameMutationService:
                 raise MutationError(409, "Character target does not belong to this session")
 
             audit = {
-                "source": "rest",
+                "source": source,
                 "command": command.kind,
                 "target_type": "character",
                 "target_id": target_id,

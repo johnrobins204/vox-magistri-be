@@ -18,6 +18,10 @@ from app.intelligence.character_mods import (
 )
 from app.intelligence.tools import ToolError
 from app.intelligence.tools.roll import MAX_DICE_PER_TERM, MAX_SIDES, MIN_SIDES, evaluate
+from app.services.game_mutation_workflow import (
+    ATTACK_DAMAGE_WORKFLOW,
+    GameMutationWorkflow,
+)
 
 NAME = "attack"
 DESCRIPTION = "Make an attack with a weapon."
@@ -72,6 +76,58 @@ def run(args: str, context: dict) -> dict[str, Any]:
     if damage_roll is not None:
         text += f" Damage: {damage_roll['text']}."
 
+    committed = False
+    audit_id = None
+    if hit is True and isinstance(damage, int) and damage > 0:
+        workflow = context.get("mutation_workflow")
+        mutation = context.get("mutation")
+        store = context.get("store")
+        if workflow is None and mutation is not None and store is not None:
+            workflow = GameMutationWorkflow(mutation, store)
+        if workflow is not None:
+            session_id = context.get("session_id")
+            if not isinstance(session_id, str) or not session_id:
+                raise ToolError("Session not found.")
+            target_id = (
+                context.get("target_id")
+                or context.get("target_participant_id")
+                or context.get("participant_id")
+            )
+            if not isinstance(target_id, str) and store is not None:
+                encounter = store.get_encounter(session_id)
+                if encounter is not None:
+                    participants = encounter.get("participants") or []
+                    target_id = next(
+                        (
+                            participant.get("id")
+                            for participant in participants
+                            if participant.get("character_link") is True
+                        ),
+                        None,
+                    )
+                    if not isinstance(target_id, str):
+                        target_id = encounter.get("active_participant_id")
+            if not isinstance(target_id, str) or not target_id:
+                if context.get("mutation_required") is True:
+                    raise ToolError("Target not found.")
+            else:
+                committed_result = workflow.execute(
+                    ATTACK_DAMAGE_WORKFLOW,
+                    session_id,
+                    "combat.damage",
+                    target_id=target_id,
+                    amount=damage,
+                )
+                committed = True
+                audit_id = committed_result["audit_id"]
+                text += f" Committed damage: {damage}. Audit: {audit_id}."
+    elif (
+        hit is True
+        and (not isinstance(damage, int) or damage <= 0)
+        and (context.get("mutation_workflow") is not None or context.get("mutation") is not None)
+    ):
+        raise ToolError("Damage must be a positive integer.")
+
     return {
         "text": text,
         "meta": {
@@ -87,6 +143,8 @@ def run(args: str, context: dict) -> dict[str, Any]:
             "critical": critical,
             "damage": damage,
             "damage_expression": None if damage_roll is None else damage_roll["meta"]["expression"],
+            "committed": committed,
+            "audit_id": audit_id,
         },
     }
 

@@ -1,3 +1,5 @@
+from contextlib import contextmanager
+
 import httpx
 import pytest
 
@@ -90,6 +92,47 @@ def test_chat_stream_ndjson_chunk_boundaries(streamed):
     assert list(iterator) == ["Hello", " world"]
     assert response.closed
     assert client_module.httpx  # exercise module wiring
+
+
+def test_chat_stream_keeps_httpx_context_manager_alive(streamed):
+    class GuardedResponse(FakeStreamResponse):
+        def iter_lines(self):
+            if self.closed:
+                raise httpx.StreamClosed(
+                    "Attempted to read or stream content, but the stream has been closed."
+                )
+            yield from super().iter_lines()
+
+    class ResponseContext:
+        def __init__(self, response):
+            self.response = response
+
+        @contextmanager
+        def open(self):
+            try:
+                yield self.response
+            finally:
+                self.response.closed = True
+
+    response = GuardedResponse(
+        [
+            '{"message":{"content":"Hello"},"done":false}',
+            '{"done":true}',
+        ]
+    )
+
+    client = FakeClient(timeout=7.0)
+    client.stream = lambda *args, **kwargs: ResponseContext(response).open()
+    streamed.append(client)
+
+    import app.intelligence.client as client_module
+
+    client_module.httpx.Client = lambda *, timeout: client
+    assert list(
+        OllamaClient(BASE_URL, "m1", 7.0).chat_stream([{"role": "user", "content": "hi"}])
+    ) == ["Hello"]
+    assert response.closed
+    assert client.closed
 
 
 def test_chat_stream_close_closes_response(streamed):

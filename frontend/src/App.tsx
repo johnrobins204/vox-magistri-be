@@ -18,6 +18,7 @@ import { loadNarrativeOnly, saveNarrativeOnly } from './lib/preferences'
 import type { Character } from './lib/character'
 import type { MenuAction } from './components/Menu'
 import type { Message, WsEvent, WorldEntity } from './types'
+import { submitManualWorldPin, type ManualWorldPinDraft } from './lib/manualWorldPin'
 
 const SESSION_STORAGE_KEY = 'vox.session_id'
 
@@ -60,6 +61,7 @@ function App() {
   const [combatActive, setCombatActive] = useState(false)
   const combatActiveRef = useRef(false)
   const socketRef = useRef<SessionSocket | null>(null)
+  const manualPinInFlightRef = useRef(false)
 
   const character = resolveActive(roster, activeCharacterId)
   const hasCharacter = sendableHero(roster, activeCharacterId) !== null
@@ -72,6 +74,29 @@ function App() {
     combatActiveRef.current = active
     setCombatActive(active)
   }, [])
+
+  const handleManualPin = useCallback(async (draft: ManualWorldPinDraft): Promise<void> => {
+    if (!sessionId) throw new Error('Create or restore a session before pinning')
+    if (manualPinInFlightRef.current) throw new Error('A world pin is already in progress')
+
+    manualPinInFlightRef.current = true
+    try {
+      const created = await submitManualWorldPin({ ...draft, session_id: sessionId })
+      setEntities((existing) => [created, ...existing])
+    } catch (error) {
+      throw error instanceof Error ? error : new Error('Failed to pin selected text')
+    } finally {
+      manualPinInFlightRef.current = false
+    }
+  }, [sessionId])
+
+  const handleOpenEntityInWorldBuilder = useCallback((entityId: string) => {
+    const matched = entities.find((entity) => entity.id === entityId)
+    if (!matched || matched.status === 'rejected') return
+    setSelectedEntityId(entityId)
+    setFocusEntityId(entityId)
+    setWorldBuilderOpen(true)
+  }, [entities])
 
   const canSend = useMemo(
     () => socketStatus === 'open' && draft.trim().length > 0 && !isSending,
@@ -412,6 +437,9 @@ function App() {
             entities={entities}
             isSending={isSending}
             narrativeOnly={narrativeOnly}
+            sessionId={sessionId}
+            onManualPin={handleManualPin}
+            onOpenEntityInWorldBuilder={handleOpenEntityInWorldBuilder}
             onToggleCanon={toggleCanon}
             onEdit={editMessage}
             onRegenerate={regenerate}

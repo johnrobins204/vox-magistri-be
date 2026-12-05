@@ -75,8 +75,6 @@ class SessionStore(Protocol):
         self,
         session_id: str,
         encounter: dict[str, Any] | None,
-        *,
-        sync_character: bool = False,
     ) -> dict[str, Any] | None: ...
     def commit_mutation(
         self,

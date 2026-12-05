@@ -56,6 +56,7 @@ def mine_reply(
             kind=candidate.kind,
             status="pending",
             session_id=None,
+            notes=candidate.context,
             evidence={
                 "detector": "deterministic",
                 "session_id": session_id,

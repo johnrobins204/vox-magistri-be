@@ -144,9 +144,12 @@ def test_get_patch_delete(client):
     assert body["aliases"] == ["Al"]
     assert body["kind"] == "other"
 
+    categorized = client.patch(url, json={"kind": "npc"}, headers=AUTH).json()
+    assert categorized["kind"] == "npc"
+
     unchanged = client.patch(url, json={}, headers=AUTH)
     assert unchanged.status_code == 200
-    assert unchanged.json() == body
+    assert unchanged.json()["kind"] == "npc"
 
     assert client.patch(url, json={"status": "approved"}, headers=AUTH).status_code == 422
     assert client.patch(url, json={"session_id": None}, headers=AUTH).status_code == 422
@@ -156,6 +159,16 @@ def test_get_patch_delete(client):
     deleted = client.delete(url, headers=AUTH)
     assert deleted.status_code == 204
     assert client.get(url, headers=AUTH).status_code == 404
+
+
+def test_patch_accepts_every_canonical_entity_kind(client):
+    entity = _create(client, name="Changing category")
+    url = f"{ENTITIES}/{entity['id']}"
+
+    for kind in ("npc", "place", "faction", "quest", "item", "other"):
+        patched = client.patch(url, json={"kind": kind}, headers=AUTH)
+        assert patched.status_code == 200
+        assert patched.json()["kind"] == kind
 
 
 def _resolve(spec: dict, schema: dict) -> dict:

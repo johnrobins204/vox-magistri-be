@@ -185,6 +185,9 @@ def test_snippet_and_purity():
     text = "The gate creaked. We met Ash Keep at dusk, and the guard wept. Done."
     d = detect_mentions(text, [])
     assert d.candidates[0].snippet == "We met Ash Keep at dusk, and the guard wept."
+    assert d.candidates[0].context == (
+        "The gate creaked. We met Ash Keep at dusk, and the guard wept. Done."
+    )
     d = detect_mentions("Intro line\nWe met Ash Keep at dusk.", [])
     assert d.candidates[0].snippet == "We met Ash Keep at dusk."
     d = detect_mentions("We met Ash Keep at dusk,\tand left.", [])
@@ -203,3 +206,33 @@ def test_snippet_and_purity():
     assert known == before
     with pytest.raises(dataclasses.FrozenInstanceError):
         detect_mentions(F1, []).candidates[0].name = "x"
+
+
+def test_three_sentence_context_window():
+    text = (
+        "The rain had stopped. We met Ash Keep at dusk, and the guard wept. "
+        "Lanterns burned all night."
+    )
+    candidate = detect_mentions(text, []).candidates[0]
+    assert candidate.snippet == "We met Ash Keep at dusk, and the guard wept."
+    assert candidate.context == (
+        "The rain had stopped. We met Ash Keep at dusk, and the guard wept. "
+        "Lanterns burned all night."
+    )
+
+
+def test_context_omits_missing_neighboring_sentences():
+    first = detect_mentions("Ash Keep stood beyond the bridge. Then the road vanished.", [])
+    assert first.candidates[0].context == (
+        "Ash Keep stood beyond the bridge. Then the road vanished."
+    )
+    last = detect_mentions("The road vanished. Ash Keep stood beyond the bridge.", [])
+    assert last.candidates[0].context == "The road vanished. Ash Keep stood beyond the bridge."
+
+
+def test_context_is_normalized_and_bounded():
+    text = "Before\tline. We met Ash Keep at dusk. " + ("Later " * 400) + "line."
+    candidate = detect_mentions(text, []).candidates[0]
+    assert "\t" not in candidate.context
+    assert "\n" not in candidate.context
+    assert len(candidate.context) <= 1000

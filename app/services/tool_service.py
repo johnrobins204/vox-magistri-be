@@ -59,7 +59,22 @@ logger = get_logger(__name__)
 
 # Keys a client may never supply through `client_context` (ADR-0004 D3).
 SERVER_CONTEXT_KEYS = frozenset(
-    {"inference", "repos", "store", "session_id", "message_id", "logger", "rng"}
+    {
+        "inference",
+        "repos",
+        "store",
+        "session_id",
+        "message_id",
+        "logger",
+        "rng",
+        "mutation",
+        "mutation_workflow",
+        "mutation_required",
+        "target_id",
+        "target_participant_id",
+        "participant_id",
+        "source",
+    }
 )
 
 

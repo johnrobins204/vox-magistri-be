@@ -1,15 +1,25 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Message, WorldEntity } from '../types'
 import { canCorrect, isCanon, isEdited } from '../lib/corrections'
 import { isAdmin, replyIndex } from '../lib/kind'
 import { segmentText } from '../lib/mentions'
+import { placeEntityCard } from '../lib/entityCard'
 import { AdminCard, CanonToggle } from './AdminCard'
+import { EntityCard } from './EntityCard'
+import {
+  prepareManualWorldPin,
+  type ManualWorldPinDraft,
+  type ManualWorldPinResult,
+} from '../lib/manualWorldPin'
 
 interface NarrativeLogProps {
   messages: Message[]
   entities: WorldEntity[]
   isSending: boolean
   narrativeOnly: boolean
+  sessionId?: string
+  onManualPin?: (draft: ManualWorldPinDraft) => Promise<void>
+  onOpenEntityInWorldBuilder?: (entityId: string) => void
   onToggleCanon: (message: Message) => void
   onEdit: (message: Message, text: string) => void
   onRegenerate: (message: Message) => void
@@ -63,17 +73,95 @@ interface BubbleProps {
   message: Message
   entities: WorldEntity[]
   isSending: boolean
+  sessionId?: string
+  onManualPin?: (draft: ManualWorldPinDraft) => Promise<void>
   onToggleCanon: (message: Message) => void
   onEdit: (message: Message, text: string) => void
   onRegenerate: (message: Message) => void
+  activeMarkId: string | null
+  openEntityMark: (entity: WorldEntity, trigger: HTMLElement, markId: string) => void
+  toggleEntityMark: (entity: WorldEntity, trigger: HTMLElement, markId: string) => void
+  cancelEntityLeave: () => void
+  scheduleEntityLeave: () => void
 }
 
-function Bubble({ message, entities, isSending, onToggleCanon, onEdit, onRegenerate }: BubbleProps) {
+function Bubble({
+  message,
+  entities,
+  isSending,
+  sessionId,
+  onManualPin,
+  onToggleCanon,
+  onEdit,
+  onRegenerate,
+  activeMarkId,
+  openEntityMark,
+  toggleEntityMark,
+  cancelEntityLeave,
+  scheduleEntityLeave,
+}: BubbleProps) {
   const isDm = message.role === 'assistant'
   const correctable = canCorrect(message)
   const [editing, setEditing] = useState(false)
   const [editText, setEditText] = useState('')
+  const [pinResult, setPinResult] = useState<ManualWorldPinResult | null>(null)
+  const [pinPosition, setPinPosition] = useState<{ top: number; left: number } | null>(null)
+  const [pinStatus, setPinStatus] = useState<'idle' | 'pending' | 'success' | 'error'>('idle')
+  const [pinError, setPinError] = useState('')
+  const paragraphRef = useRef<HTMLParagraphElement | null>(null)
   const trimmed = editText.trim()
+
+  useEffect(() => {
+    if (editing) {
+      setPinResult(null)
+      setPinPosition(null)
+      return
+    }
+
+    const updateSelection = () => {
+      const selection = window.getSelection()
+      const paragraph = paragraphRef.current
+      if (!selection || selection.isCollapsed || selection.rangeCount === 0 || !paragraph) {
+        setPinResult(null)
+        setPinPosition(null)
+        return
+      }
+
+      const range = selection.getRangeAt(0)
+      if (!paragraph.contains(range.commonAncestorContainer)) {
+        setPinResult(null)
+        setPinPosition(null)
+        return
+      }
+
+      const selectedText = selection.toString()
+      const markSelection = Array.from(paragraph.querySelectorAll<HTMLElement>('.entity-mark')).some(
+        (mark) => (
+          mark.contains(range.startContainer)
+          && mark.contains(range.endContainer)
+        ),
+      )
+      if (markSelection) {
+        setPinResult(null)
+        setPinPosition(null)
+        return
+      }
+      const result = prepareManualWorldPin(selectedText, message.content ?? '', sessionId ?? null)
+      setPinResult(result)
+      setPinStatus('idle')
+      setPinError('')
+      const rect = typeof range.getBoundingClientRect === 'function'
+        ? range.getBoundingClientRect()
+        : paragraph.getBoundingClientRect()
+      setPinPosition({
+        top: Math.max(8, rect.top - 44),
+        left: Math.max(8, rect.left + rect.width / 2),
+      })
+    }
+
+    document.addEventListener('selectionchange', updateSelection)
+    return () => document.removeEventListener('selectionchange', updateSelection)
+  }, [editing, message.content, sessionId])
 
   const startEdit = () => {
     setEditText(message.content ?? '')
@@ -84,6 +172,19 @@ function Bubble({ message, entities, isSending, onToggleCanon, onEdit, onRegener
     if (!trimmed) return
     onEdit(message, trimmed)
     setEditing(false)
+  }
+
+  const submitPin = async () => {
+    if (!pinResult || pinResult.kind !== 'draft' || !onManualPin || pinStatus === 'pending' || pinStatus === 'success') return
+    setPinStatus('pending')
+    setPinError('')
+    try {
+      await onManualPin(pinResult.draft)
+      setPinStatus('success')
+    } catch (error) {
+      setPinStatus('error')
+      setPinError(error instanceof Error ? error.message : 'Failed to pin selected text')
+    }
   }
 
   return (
@@ -112,22 +213,75 @@ function Bubble({ message, entities, isSending, onToggleCanon, onEdit, onRegener
           </div>
         </div>
       ) : (
-        <p>
+        <p ref={paragraphRef}>
           {segmentText(message.content ?? '', entities).map((seg, i) =>
             seg.entity ? (
+              (() => {
+                const markId = `entity-mark-${message.id}-${i}`
+                return (
               <span
                 key={i}
+                id={markId}
+                role="button"
+                tabIndex={0}
                 className={`entity-mark entity-mark-${seg.entity.status}`}
-                title={`${seg.entity.name} · ${seg.entity.kind} · ${seg.entity.status}`}
+                aria-controls={`entity-card-${markId}`}
+                aria-expanded={activeMarkId === markId}
+                onMouseEnter={(event) => openEntityMark(seg.entity!, event.currentTarget, markId)}
+                onMouseLeave={scheduleEntityLeave}
+                onFocus={(event) => openEntityMark(seg.entity!, event.currentTarget, markId)}
+                onBlur={(event) => {
+                  if (!event.currentTarget.parentElement?.contains(event.relatedTarget as Node | null)) {
+                    scheduleEntityLeave()
+                  }
+                }}
+                onClick={(event) => {
+                  const selection = window.getSelection()
+                  if (selection && !selection.isCollapsed && selection.toString().length > 0) return
+                  toggleEntityMark(seg.entity!, event.currentTarget, markId)
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault()
+                    toggleEntityMark(seg.entity!, event.currentTarget, markId)
+                  }
+                }}
+                onMouseDown={cancelEntityLeave}
               >
                 {seg.text}
               </span>
+                )
+              })()
             ) : (
               seg.text
             ),
           )}
         </p>
       )}
+      {pinResult && pinPosition && !editing ? (
+        <div
+          className="manual-pin-toolbar"
+          style={{ top: pinPosition.top, left: pinPosition.left }}
+        >
+          {pinResult.kind === 'draft' ? (
+            <>
+              <button
+                type="button"
+                aria-label="Pin to world assets"
+                disabled={!onManualPin || pinStatus === 'pending' || pinStatus === 'success'}
+                onClick={() => void submitPin()}
+              >
+                {pinStatus === 'pending' ? 'Pinning…' : pinStatus === 'success' ? 'Pinned' : 'Pin to world assets'}
+              </button>
+              {pinStatus === 'error' ? (
+                <span role="status" aria-live="polite">{pinError}</span>
+              ) : pinStatus === 'success' ? (
+                <span role="status" aria-live="polite">Pinned to world assets</span>
+              ) : null}
+            </>
+          ) : null}
+        </div>
+      ) : null}
       <div className="bubble-actions">
         {correctable && !editing ? (
           <>
@@ -155,6 +309,9 @@ export function NarrativeLog({
   entities,
   isSending,
   narrativeOnly,
+  sessionId,
+  onManualPin,
+  onOpenEntityInWorldBuilder,
   onToggleCanon,
   onEdit,
   onRegenerate,
@@ -165,6 +322,19 @@ export function NarrativeLog({
     [all, narrativeOnly],
   )
   const logRef = useRef<HTMLDivElement | null>(null)
+  const cardRef = useRef<HTMLDivElement | null>(null)
+  const leaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const activeMarkRef = useRef<{
+    entity: WorldEntity
+    trigger: HTMLElement
+    markId: string
+  } | null>(null)
+  const [activeMark, setActiveMark] = useState<{
+    entity: WorldEntity
+    trigger: HTMLElement
+    markId: string
+  } | null>(null)
+  const [cardPosition, setCardPosition] = useState({ top: 8, left: 8 })
   const [expanded, setExpanded] = useState(false)
   const replies = useMemo(() => replyIndex(messages), [messages])
 
@@ -198,12 +368,144 @@ export function NarrativeLog({
     [visible],
   )
 
+  const cancelEntityLeave = () => {
+    if (leaveTimerRef.current) {
+      clearTimeout(leaveTimerRef.current)
+      leaveTimerRef.current = null
+    }
+  }
+
+  const openEntityMark = (entity: WorldEntity, trigger: HTMLElement, markId: string) => {
+    cancelEntityLeave()
+    setActiveMark((current) => (
+      current?.markId === markId && current.entity.id === entity.id
+        ? current
+        : { entity, trigger, markId }
+    ))
+  }
+
+  const scheduleEntityLeave = () => {
+    cancelEntityLeave()
+    leaveTimerRef.current = setTimeout(() => {
+      const current = activeMarkRef.current
+      const focused = document.activeElement
+      if (
+        current
+        && (
+          current.trigger.contains(focused)
+          || cardRef.current?.contains(focused)
+        )
+      ) {
+        leaveTimerRef.current = null
+        return
+      }
+      setActiveMark(null)
+      leaveTimerRef.current = null
+    }, 220)
+  }
+
+  const toggleEntityMark = (entity: WorldEntity, trigger: HTMLElement, markId: string) => {
+    cancelEntityLeave()
+    setActiveMark((current) => {
+      if (current?.markId === markId) return null
+      return { entity, trigger, markId }
+    })
+  }
+
+  const dismissEntityCard = (restoreFocus: boolean) => {
+    cancelEntityLeave()
+    const trigger = activeMark?.trigger ?? null
+    setActiveMark(null)
+    if (restoreFocus) trigger?.focus()
+  }
+
   useEffect(() => {
-    logRef.current?.scrollTo({ top: logRef.current.scrollHeight })
+    setActiveMark((current) => {
+      if (!current) return null
+      const matching = entities.find((entity) => entity.id === current.entity.id)
+      if (!matching || matching.status === 'rejected') return null
+      if (matching === current.entity) return current
+      return { ...current, entity: matching }
+    })
+  }, [entities])
+
+  useLayoutEffect(() => {
+    activeMarkRef.current = activeMark
+    if (!activeMark) return
+
+    const placeCard = () => {
+      const triggerRect = activeMark.trigger.getBoundingClientRect()
+      const cardRect = cardRef.current
+        ?.querySelector<HTMLElement>('.entity-card')
+        ?.getBoundingClientRect()
+      setCardPosition(placeEntityCard(
+        triggerRect,
+        {
+          width: cardRect?.width && cardRect.width > 0 ? cardRect.width : 240,
+          height: cardRect?.height && cardRect.height > 0 ? cardRect.height : 180,
+        },
+        { width: window.innerWidth, height: window.innerHeight },
+      ))
+    }
+
+    placeCard()
+    window.addEventListener('resize', placeCard)
+    window.addEventListener('scroll', placeCard, true)
+    return () => {
+      window.removeEventListener('resize', placeCard)
+      window.removeEventListener('scroll', placeCard, true)
+    }
+  }, [activeMark])
+
+  useEffect(() => {
+    const handlePointerDown = (event: PointerEvent) => {
+      const target = event.target as Node
+      if (activeMark?.trigger.contains(target)) return
+      if (cardRef.current?.contains(target)) return
+      dismissEntityCard(false)
+    }
+
+    document.addEventListener('pointerdown', handlePointerDown)
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown)
+    }
+  }, [activeMark])
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      const current = activeMarkRef.current
+      if (event.key === 'Escape' && current) {
+        cancelEntityLeave()
+        const trigger = current.trigger
+        activeMarkRef.current = null
+        setActiveMark(null)
+        trigger.focus()
+      }
+    }
+    document.addEventListener('keydown', handleKeyDown)
+    window.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown)
+      window.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (typeof logRef.current?.scrollTo === 'function') {
+      logRef.current.scrollTo({ top: logRef.current.scrollHeight })
+    }
   }, [visible, isSending])
 
   return (
-    <div className="thread-log" ref={logRef}>
+    <div
+      className="thread-log"
+      ref={logRef}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape' && activeMark) {
+          dismissEntityCard(true)
+        }
+      }}
+    >
       {hiddenCount > 0 ? (
         <button type="button" className="ghost earlier-note" onClick={() => setExpanded(true)}>
           ⬆ {hiddenCount} earlier {hiddenCount === 1 ? 'entry' : 'entries'} — reveal (full tale in the Game Diary)
@@ -251,14 +553,50 @@ export function NarrativeLog({
               message={message}
               entities={entities}
               isSending={isSending}
+              sessionId={sessionId}
+              onManualPin={onManualPin}
               onToggleCanon={onToggleCanon}
               onEdit={onEdit}
               onRegenerate={onRegenerate}
+              activeMarkId={activeMark?.markId ?? null}
+              openEntityMark={openEntityMark}
+              toggleEntityMark={toggleEntityMark}
+              cancelEntityLeave={cancelEntityLeave}
+              scheduleEntityLeave={scheduleEntityLeave}
             />
           )
         })
       )}
       {isSending ? <p className="thinking">The DM is pondering…</p> : null}
+      {activeMark ? (
+        <div
+          ref={cardRef}
+          onMouseEnter={cancelEntityLeave}
+          onMouseLeave={scheduleEntityLeave}
+          onFocusCapture={cancelEntityLeave}
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+              scheduleEntityLeave()
+            }
+          }}
+        >
+          <EntityCard
+            entity={activeMark.entity}
+            labelId={`entity-card-label-${activeMark.markId}`}
+            cardId={`entity-card-${activeMark.markId}`}
+            position={cardPosition}
+            onClose={() => dismissEntityCard(true)}
+            onOpenWorldBuilder={
+              activeMark.entity.status !== 'rejected' && onOpenEntityInWorldBuilder
+                ? () => {
+                    dismissEntityCard(false)
+                    onOpenEntityInWorldBuilder(activeMark.entity.id)
+                  }
+                : undefined
+            }
+          />
+        </div>
+      ) : null}
     </div>
   )
 }

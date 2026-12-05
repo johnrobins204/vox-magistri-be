@@ -83,6 +83,7 @@ class Candidate:
     name: str
     kind: str
     snippet: str
+    context: str
     count: int
 
 
@@ -173,18 +174,41 @@ def _sentence_start(text: str, pos: int) -> bool:
     return text[i - 1] in ",:" and any(c in "\"“‘'" for c in text[i:pos])
 
 
+def _sentence_window(text: str, pos: int, *, before: int, after: int) -> str:
+    boundaries = [0]
+    boundaries.extend(brk.end() for brk in _SENTENCE_BREAK.finditer(text))
+    if boundaries[-1] != len(text):
+        boundaries.append(len(text))
+
+    sentences = [
+        (start, end) for start, end in zip(boundaries, boundaries[1:], strict=False) if start < end
+    ]
+    mention_index = next(
+        (i for i, (start, end) in enumerate(sentences) if start <= pos < end),
+        len(sentences) - 1 if sentences else 0,
+    )
+    window = sentences[max(0, mention_index - before) : mention_index + after + 1]
+    return " ".join(
+        " ".join(text[start:end].split()) for start, end in window if text[start:end].strip()
+    )
+
+
 def _snippet(text: str, pos: int) -> str:
-    start, end = 0, len(text)
-    for brk in _SENTENCE_BREAK.finditer(text):
-        if brk.end() <= pos:
-            start = brk.end()
-        else:
-            end = brk.end()
-            break
-    flat = " ".join(text[start:end].split())
-    if len(flat) > _MAX_SNIPPET:
-        flat = flat[: _MAX_SNIPPET - 1].rstrip() + "…"
-    return flat
+    snippet = _sentence_window(text, pos, before=0, after=0)
+    if len(snippet) > _MAX_SNIPPET:
+        snippet = snippet[: _MAX_SNIPPET - 1].rstrip() + "…"
+    return snippet
+
+
+_MAX_CONTEXT = 1000
+
+
+def _context(text: str, pos: int) -> str:
+    """Contiguous before/mention/after sentence window, using the snippet sentence model."""
+    context = _sentence_window(text, pos, before=1, after=1)
+    if len(context) > _MAX_CONTEXT:
+        context = context[: _MAX_CONTEXT - 1].rstrip() + "…"
+    return context
 
 
 def _known_labels(item: Mapping) -> list[tuple[str, ...]]:
@@ -264,6 +288,7 @@ def detect_mentions(
                 name=tally.name,
                 kind="npc" if tokens[0] in _TITLES else "other",
                 snippet=_snippet(text, tally.first),
+                context=_context(text, tally.first),
                 count=tally.count,
             )
         )
