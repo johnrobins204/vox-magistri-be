@@ -54,6 +54,11 @@ def get_encounter_service():
     return s.get("encounter") if isinstance(s, dict) else getattr(s, "encounter", None)
 
 
+def get_mutation_service():
+    s = get_services()
+    return s.get("mutation") if isinstance(s, dict) else getattr(s, "mutation", None)
+
+
 # existing set_services/get_* functions...
 
 

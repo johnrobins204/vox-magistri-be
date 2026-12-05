@@ -267,6 +267,16 @@ class Character(MutableDomainModel):
         self.touch()
         return True
 
+    def reconcile_progression(self, class_slug: str, total_level: int) -> None:
+        """Set the compact class/level fields to match CharacterProgression."""
+        if not class_slug.strip():
+            raise DomainInvariantError("Progression class identifier is required")
+        if total_level < 1 or total_level > 20:
+            raise DomainInvariantError("Character total level must be between 1 and 20")
+        self.char_class = class_slug
+        self.level = total_level
+        self.touch()
+
     def to_session_payload(self) -> dict[str, Any]:
         return self.model_dump(mode="json")
 

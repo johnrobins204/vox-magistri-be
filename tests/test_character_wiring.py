@@ -86,6 +86,7 @@ def test_build_services_loads_reference_before_inference():
             "inference",
             "reference",
             "world",
+            "mutation",
         }
     finally:
         asyncio.run(inference.shutdown())

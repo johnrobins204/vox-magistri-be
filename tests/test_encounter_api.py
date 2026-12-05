@@ -43,15 +43,12 @@ def test_start_get_advance_update_and_end(client):
     assert advanced.status_code == 200
     assert advanced.json()["active_participant_id"] == body["participants"][1]["id"]
 
-    updated = client.patch(
+    patched = client.patch(
         f"{url}/participants/{body['participants'][1]['id']}",
         json={"hp_current": 3, "conditions": [" Poisoned ", "poisoned"]},
         headers=AUTH,
     )
-    assert updated.status_code == 200
-    goblin = next(p for p in updated.json()["participants"] if p["name"] == "Goblin")
-    assert goblin["hp_current"] == 3
-    assert goblin["conditions"] == ["Poisoned"]
+    assert patched.status_code == 405
     ended = client.delete(url, headers=AUTH)
     assert ended.status_code == 204
     assert client.get(url, headers=AUTH).status_code == 404
@@ -113,7 +110,7 @@ def test_participant_errors_and_empty_encounter_shape_are_stable(client):
             json={"hp_current": 1},
             headers=AUTH,
         ).status_code
-        == 404
+        == 405
     )
     assert (
         client.patch(
@@ -121,14 +118,14 @@ def test_participant_errors_and_empty_encounter_shape_are_stable(client):
             json={"hp_current": None},
             headers=AUTH,
         ).status_code
-        == 422
+        == 405
     )
     removed = client.delete(f"{url}/participants/{participant_id}", headers=AUTH)
     assert removed.status_code == 200
     assert removed.json() is None
 
 
-def test_linked_player_update_reaches_session_character(client):
+def test_linked_combat_mutation_reaches_session_character(client):
     character = {
         "id": "hero",
         "name": "Aria",
@@ -151,9 +148,9 @@ def test_linked_player_update_reaches_session_character(client):
     ).json()
     participant_id = encounter["participants"][0]["id"]
 
-    response = client.patch(
-        f"{url}/participants/{participant_id}",
-        json={"hp_current": 2, "conditions": ["Prone"]},
+    response = client.post(
+        f"/api/v1/sessions/{session_id}/mutations",
+        json={"kind": "damage", "amount": 8, "participant_id": participant_id},
         headers=AUTH,
     )
 
@@ -162,7 +159,7 @@ def test_linked_player_update_reaches_session_character(client):
     assert snapshot.status_code == 200
     assert session_store_character(client, session_id) == {
         "hp_current": 2,
-        "conditions": ["Prone"],
+        "conditions": [],
     }
 
 

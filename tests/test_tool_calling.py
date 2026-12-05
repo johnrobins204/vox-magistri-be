@@ -289,6 +289,7 @@ def test_build_services_wires_tool_service_into_inference():
         "inference",
         "reference",
         "world",
+        "mutation",
     }
     assert services["inference"]._tool_service is services["tool"]
     assert services["tool"].default_context["inference"] is services["inference"]

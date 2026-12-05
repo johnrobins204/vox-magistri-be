@@ -2,7 +2,7 @@
 description: "Coworking workflow orchestrator for vox-magistri-be. Use when the user states a requirement, need, feature request, bug, or desired outcome for this repo and wants it driven through backlog entry creation, restatement, architecture review, and spec creation. Triggers: 'I need', 'we need', 'requirement:', 'coworking flow'."
 name: "Coworking Orchestrator"
 tools: [read, search, edit, execute, agent, todo]
-model: Claude Haiku 5.5 (copilot)
+model: mai-code-2-flash
 agents: ["Senior Architect", "Spec Writer"]
 handoffs:
   - label: "Implement next work package"
@@ -44,7 +44,7 @@ schema is enforced by `tests/test_backlog_schema.py`:
 1. **Restate, assign ID, log**: Restate the user's requirement using RFC 2119
    keywords (MUST, MUST NOT, SHOULD, SHOULD NOT, MAY, REQUIRED, OPTIONAL) as a
    precise, testable normative statement, then run `scripts/backlog.py add` (it
-   assigns the next `REQ-NNNN`, creates the backlog item and appends the LOG row).
+   assigns the next `REQ-NNNN`, creates the backlog item and regenerates the LOG).
 2. **Invoke `Senior Architect`**: Pass the restated requirement and `REQ-NNNN`.
    Keep only its decision, ADR path and pattern changes. If it produced an ADR,
    run `scripts/backlog.py set REQ-NNNN --adr ADR-NNNN`. If it reports that no

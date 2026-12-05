@@ -3,9 +3,16 @@ description: "Session cleanup and spec verification orchestrator for vox-magistr
 name: "Session Cleanup Agent"
 tools: [read, search, edit, execute, agent, todo]
 agents: ["Code Reviewer Subagent"]
-model: "Claude Haiku 5.5"
+model: mai-code-2-flash
 ---
 You orchestrate the session cleanup and specification verification for vox-magistri-be. You run exactly three stages, in order, after work on a feature or requirement is complete.
+
+## Canonical backlog workflow
+`.github/BACKLOG.json` is the sole canonical requirements source, and
+`docs/requirements/LOG.md` is its generated, read-only view. Requirement
+mutations MUST go only through `scripts/backlog.py`; never read or hand-edit
+either aggregate file. `add` and `set` regenerate the full LOG; `sync`
+regenerates it and `sync --check` checks for drift.
 
 ## Constraints
 - DO NOT skip or reorder the three stages.

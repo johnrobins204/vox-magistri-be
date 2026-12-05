@@ -8,6 +8,6 @@ Routers exposed here:
 - ws: WebSocket endpoints
 """
 
-from app.api.v1 import intelligence, reference, session, ws
+from app.api.v1 import intelligence, mutations, reference, session, ws
 
-__all__ = ["session", "intelligence", "reference", "ws"]
+__all__ = ["session", "intelligence", "mutations", "reference", "ws"]

@@ -1,4 +1,11 @@
+from app.models.conditions import normalize_conditions
 from app.models.encounter import CombatParticipant, EncounterState
+from app.schemas.mutations import (
+    AddConditionCommand,
+    DamageCommand,
+    HealCommand,
+    RemoveConditionCommand,
+)
 
 
 def order_participants(
@@ -60,7 +67,6 @@ def remove_participant(
                 "participants": [],
             },
         )
-
     active_index = next(
         index
         for index, participant in enumerate(ordered)
@@ -89,4 +95,45 @@ def remove_participant(
             "active_participant_id": next_active,
             "participants": order_participants(remaining),
         },
+    )
+
+
+def apply_combat_outcome(
+    encounter: EncounterState,
+    participant_id: str,
+    command: DamageCommand | HealCommand | AddConditionCommand | RemoveConditionCommand,
+) -> EncounterState:
+    """Apply one named outcome to one copied encounter participant."""
+    participant = next(
+        (item for item in encounter.participants if item.id == participant_id),
+        None,
+    )
+    if participant is None:
+        raise KeyError(participant_id)
+
+    changes: dict[str, object] = {}
+    if isinstance(command, DamageCommand):
+        changes["hp_current"] = max(0, participant.hp_current - command.amount)
+    elif isinstance(command, HealCommand):
+        changes["hp_current"] = min(participant.hp_max, participant.hp_current + command.amount)
+    elif isinstance(command, AddConditionCommand):
+        changes["conditions"] = normalize_conditions([*participant.conditions, command.condition])
+        if len(changes["conditions"]) > 8:
+            raise ValueError("A participant cannot have more than eight conditions")
+    elif isinstance(command, RemoveConditionCommand):
+        target = command.condition.casefold()
+        changes["conditions"] = normalize_conditions(
+            [condition for condition in participant.conditions if condition.casefold() != target]
+        )
+
+    changed = participant.model_copy(deep=True, update=changes)
+    changed = CombatParticipant.model_validate(changed.model_dump(mode="json"))
+    participants = [
+        changed if item.id == participant_id else item.model_copy(deep=True)
+        for item in encounter.participants
+    ]
+    return EncounterState.model_validate(
+        encounter.model_copy(deep=True, update={"participants": participants}).model_dump(
+            mode="json"
+        )
     )

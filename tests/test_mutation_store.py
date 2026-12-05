@@ -1,0 +1,182 @@
+import sqlite3
+
+import pytest
+
+from app.models.character.character import Character
+from app.models.encounter import CombatParticipant, EncounterState
+from app.services.repos import SqliteSessionStore
+
+
+def character():
+    return Character.model_validate(
+        {
+            "id": "char-1",
+            "name": "Aria",
+            "hp_current": 10,
+            "hp_max": 20,
+            "temp_hp": 2,
+            "conditions": ["Blessed"],
+        }
+    ).model_dump(mode="json")
+
+
+def encounter():
+    participant = CombatParticipant.model_validate(
+        {
+            "id": "part-1",
+            "name": "Aria",
+            "side": "player",
+            "initiative": 15,
+            "hp_current": 10,
+            "hp_max": 20,
+            "character_link": True,
+        }
+    )
+    return EncounterState.model_validate(
+        {
+            "id": "enc-1",
+            "active": True,
+            "round": 2,
+            "active_participant_id": "part-1",
+            "participants": [participant],
+        }
+    ).model_dump(mode="json")
+
+
+def open_store():
+    store = SqliteSessionStore(":memory:")
+    store.create_session("s-1", character())
+    return store
+
+
+def audit(**changes):
+    value = {
+        "source": "rest",
+        "command": "damage",
+        "target_type": "character",
+        "target_id": "char-1",
+        "outcome": "success",
+        "reason": "damage applied",
+    }
+    value.update(changes)
+    return value
+
+
+def test_mutation_state_and_audit_commit_one_transaction_and_return_copies():
+    store = open_store()
+    try:
+        changed = dict(character(), hp_current=7)
+        result = store.commit_mutation(
+            "s-1", character=changed, encounter=encounter(), audit=audit()
+        )
+        changed["hp_current"] = 1
+
+        assert result["character"]["hp_current"] == 7
+        assert result["encounter"]["id"] == "enc-1"
+        assert store.get_character("s-1")["hp_current"] == 7
+        assert store.get_encounter("s-1")["id"] == "enc-1"
+
+        result["character"]["hp_current"] = 99
+        listed = store.list_mutation_audit("s-1")
+        assert store.get_character("s-1")["hp_current"] == 7
+        assert len(listed) == 1
+        assert listed[0]["session_id"] == "s-1"
+        assert listed[0]["target_id"] == "char-1"
+        assert listed[0]["outcome"] == "success"
+    finally:
+        store.close()
+
+
+@pytest.mark.parametrize(
+    "character_value, encounter_value",
+    [
+        ({"not": "a character"}, None),
+        (character(), {"not": "an encounter"}),
+        (dict(character(), id="foreign-character"), encounter()),
+    ],
+)
+def test_invalid_or_foreign_mutation_rolls_back(character_value, encounter_value):
+    store = open_store()
+    before_character = store.get_character("s-1")
+    before_encounter = store.get_encounter("s-1")
+    try:
+        with pytest.raises((ValueError, KeyError)):
+            store.commit_mutation(
+                "s-1",
+                character=character_value,
+                encounter=encounter_value,
+                audit=audit(),
+            )
+        assert store.get_character("s-1") == before_character
+        assert store.get_encounter("s-1") == before_encounter
+        assert store.list_mutation_audit("s-1") == []
+    finally:
+        store.close()
+
+
+def test_foreign_session_and_target_and_sqlite_error_roll_back():
+    store = open_store()
+    store.create_session("s-2", character())
+    try:
+        with pytest.raises(KeyError):
+            store.commit_mutation("missing", character=character(), audit=audit())
+        with pytest.raises(ValueError):
+            store.commit_mutation(
+                "s-1",
+                character=character(),
+                audit=audit(target_id="not-char-1"),
+            )
+
+        real_conn = store._conn
+
+        class FailingConnection:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, exc_type, exc, traceback):
+                if exc_type is not None:
+                    real_conn.rollback()
+                    return False
+                real_conn.commit()
+                return False
+
+            def execute(self, sql, params=()):
+                if "INSERT INTO mutation_audit" in sql:
+                    raise sqlite3.OperationalError("injected")
+                return real_conn.execute(sql, params)
+
+        store._conn = FailingConnection()
+        try:
+            with pytest.raises(sqlite3.OperationalError):
+                store.commit_mutation(
+                    "s-1", character=dict(character(), hp_current=1), audit=audit()
+                )
+        finally:
+            store._conn = real_conn
+
+        assert store.get_character("s-1")["hp_current"] == 10
+        assert store.list_mutation_audit("s-1") == []
+    finally:
+        store.close()
+
+
+def test_audit_is_closed_bounded_and_contains_no_privacy_fields():
+    store = open_store()
+    try:
+        with pytest.raises(ValueError):
+            store.commit_mutation(
+                "s-1",
+                character=character(),
+                audit={**audit(), "prompt": "secret user prompt", "bearer": "secret-token"},
+            )
+        with pytest.raises(ValueError):
+            store.commit_mutation(
+                "s-1",
+                character=character(),
+                audit=audit(reason="x" * 501),
+            )
+
+        listed = store.list_mutation_audit("s-1")
+        assert listed == []
+    finally:
+        store.close()

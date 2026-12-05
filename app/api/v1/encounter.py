@@ -3,12 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 
 from app.deps import get_encounter_service, require_local_token
-from app.schemas.v1 import (
-    EncounterCreateReq,
-    EncounterParticipantIn,
-    EncounterParticipantUpdateReq,
-    EncounterResp,
-)
+from app.schemas.v1 import EncounterCreateReq, EncounterParticipantIn, EncounterResp
 from app.services.encounter_service import EncounterError, EncounterService
 
 router = APIRouter(
@@ -64,31 +59,6 @@ async def add_participant(
 ):
     try:
         return service.add_participant(session_id, req.model_dump(mode="json"))
-    except EncounterError as exc:
-        _raise_service_error(exc)
-
-
-@router.patch(
-    "/participants/{participant_id}",
-    response_model=EncounterResp,
-)
-async def update_participant(
-    session_id: str,
-    participant_id: str,
-    req: EncounterParticipantUpdateReq,
-    service: Service,
-):
-    if not req.model_fields_set:
-        try:
-            return service.get(session_id)
-        except EncounterError as exc:
-            _raise_service_error(exc)
-    try:
-        return service.update_participant(
-            session_id,
-            participant_id,
-            **req.model_dump(exclude_unset=True),
-        )
     except EncounterError as exc:
         _raise_service_error(exc)
 

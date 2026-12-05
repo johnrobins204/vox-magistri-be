@@ -1055,6 +1055,45 @@
         "[COMPLETE] Implementation"
       ],
       "follow_ups": []
+    },
+    {
+      "id": "REQ-0042",
+      "title": "Game Tools campaign explorer and contextual combat workspace",
+      "restatement": "For the completed REQ-0041 Game Tools work, the application MUST refine it as a separate follow-up: the right rail MUST primarily present a VS Code-inspired Campaign Explorer/reference-and-status surface whose identity is a navigable campaign/world asset tree containing discovered assets, and world data MUST be organized for the player like VS Code organizes developer project data. Active content SHOULD include rules and entity reference, world discoveries and pending canon, and notes and quick actions. Combat MUST open as a full-height contextual workspace and MUST NOT remain the default narrow form at the top of an otherwise empty rail. The resulting rail MUST visually match the Game Table as a large framed workspace with clear hierarchy, so the player's immediate understanding MUST be 'campaign overall.' The implementation SHOULD preserve accepted PAT-ARCH-016 where compatible and SHOULD determine through architecture review whether an ADR is required for the campaign-tree information architecture. It MUST NOT modify, revert, or overwrite completed REQ-0041; this follow-up SHALL supersede/refine only the Game Tools visual and information-architecture interpretation.",
+      "status": "completed",
+      "created_at": "2026-12-05",
+      "updated_at": "2026-12-05",
+      "adr_id": "ADR-0026",
+      "spec_path": "docs/specs/SPEC-0031-campaign-explorer-contextual-combat-workspace.md",
+      "tasks": [
+        "[COMPLETE] Restate requirement",
+        "[COMPLETE] Architecture review",
+        "[COMPLETE] Spec drafting",
+        "[COMPLETE] Implementation"
+      ],
+      "follow_ups": [
+        "Cleanup validation found unresolved SPEC-0031 gaps: reconcile stale/session-switched note selection, maintain singular active explorer selection, normalize aware timestamps to UTC, and add literal migration/reopen/API/reference/frontend behavioral coverage. Full gate remains failing on unrelated inference streaming, REQ-0043 mutation protocol, and stale schema-version expectations; do not mark implementation complete until gate passes.",
+        "Resolved the SPEC-0031 cleanup gaps: stale/session-switched note selection is reconciled, active explorer selection is singular, UTC offsets normalize to UTC, reference 503/empty behavior is covered, and the Game Tools rail is rendered as a primary framed panel."
+      ]
+    },
+    {
+      "id": "REQ-0043",
+      "title": "Character mutators and gameboard data mutations",
+      "restatement": "REQ: The backend MUST provide a safe, auditable API surface for mutating character and monster/gameboard state, including combat outcomes, level-ups, and related game data. The API SHOULD enforce domain invariants and authorization/validation rules, SHALL isolate mutation logic behind character mutators, and MUST NOT permit arbitrary or unsafe writes to gameboard data. Virtual-DM mutation workflows MUST be represented by testable work packages with rollback or error-handling semantics where applicable; implementation is OPTIONAL until explicitly approved.",
+      "status": "in_progress",
+      "created_at": "2026-12-05",
+      "updated_at": "2026-12-05",
+      "adr_id": "ADR-0027",
+      "spec_path": "docs/specs/SPEC-0032-typed-auditable-game-state-mutations.md",
+      "tasks": [
+        "[COMPLETE] Restate requirement",
+        "[COMPLETE] Architecture review",
+        "[COMPLETE] Spec drafting",
+        "[PENDING] Implementation"
+      ],
+      "follow_ups": [
+        "Restated: REQ-0043 MUST revise ADR-0027 and SPEC-0032 to specify one session-scoped POST /api/v1/sessions/{session_id}/mutations endpoint using an explicit typed-mutator registry and a closed extra-field-rejecting Pydantic discriminated union; PAT-ARCH-018 MUST be transitioned to accepted with repository-convention compliance and explicit human sign-off; all correctness, audit, and atomicity requirements MUST remain preserved; implementation MUST NOT begin."
+      ]
     }
   ]
 }

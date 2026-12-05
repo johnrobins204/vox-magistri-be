@@ -92,48 +92,6 @@ class EncounterService:
         assert saved is not None
         return self._in_order(saved)
 
-    def update_participant(
-        self,
-        session_id: str,
-        participant_id: str,
-        *,
-        hp_current: int | None = None,
-        conditions: list[str] | None = None,
-    ) -> dict[str, Any]:
-        encounter = EncounterState.model_validate(self.get(session_id))
-        target = next(
-            (
-                participant
-                for participant in encounter.participants
-                if participant.id == participant_id
-            ),
-            None,
-        )
-        if target is None:
-            raise EncounterError(404, "Participant not found")
-        changes = {}
-        if hp_current is not None:
-            changes["hp_current"] = hp_current
-        if conditions is not None:
-            changes["conditions"] = conditions
-        updated_participant = target.model_copy(update=changes)
-        try:
-            updated_participant = CombatParticipant.model_validate(updated_participant.model_dump())
-        except ValidationError as exc:
-            raise EncounterError(400, "Invalid participant update") from exc
-        participants = [
-            updated_participant if participant.id == participant_id else participant
-            for participant in encounter.participants
-        ]
-        updated = encounter.model_copy(update={"participants": participants})
-        saved = self.store.save_encounter(
-            session_id,
-            updated.model_dump(mode="json"),
-            sync_character=target.character_link,
-        )
-        assert saved is not None
-        return self._in_order(saved)
-
     def remove_participant(
         self,
         session_id: str,

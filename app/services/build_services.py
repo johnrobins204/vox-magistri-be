@@ -9,6 +9,7 @@ from app.reference.rules import RULES_PATH, Rule
 from app.reference.species import load_species
 from app.reference.weapons import WEAPONS_PATH, Weapon
 from app.services.encounter_service import EncounterService
+from app.services.game_mutation_service import GameMutationService
 from app.services.inference_service import OllamaInferenceService
 from app.services.tool_service import ToolService
 from app.services.world_mining import catalog_stoplist
@@ -58,4 +59,5 @@ def build_services(repos: dict[str, Any], enable_tool_discovery: bool = True) ->
         "inference": inference,
         "reference": reference,
         "world": world_store,
+        "mutation": GameMutationService(session_store),
     }

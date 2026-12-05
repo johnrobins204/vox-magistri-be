@@ -27,16 +27,16 @@ Defaults:
 
 From the repo root:
 
-1. Start backend: `./venv-dnd-server/bin/python -m app.main --debug`
-2. Start frontend:
-
 ```bash
-cd frontend
-npm install
-npm run dev
+./restart.sh
 ```
 
-Open `http://127.0.0.1:5173`.
+This starts the backend on `http://127.0.0.1:5000` and the Vite frontend on
+`http://127.0.0.1:5173`. Press `Ctrl+C` to stop both.
+
+If frontend dependencies have not been installed yet, run
+`npm --prefix frontend ci` first. Additional arguments are passed to the backend,
+for example `./restart.sh --seed`.
 
 ## Foundation structure
 

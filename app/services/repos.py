@@ -7,6 +7,7 @@ from datetime import UTC, datetime
 from typing import Any
 from uuid import uuid4
 
+from app.models.character.character import Character
 from app.models.encounter import EncounterState
 from app.services.logger import get_logger
 
@@ -37,6 +38,25 @@ _MIGRATIONS: list[tuple[int, str, str | None, str]] = [
     (4, "messages", "canon", "ALTER TABLE messages ADD COLUMN canon INTEGER DEFAULT 1"),
     (5, "world_entities", "evidence", "ALTER TABLE world_entities ADD COLUMN evidence TEXT"),
     (6, "sessions", "encounter", "ALTER TABLE sessions ADD COLUMN encounter TEXT"),
+    (
+        7,
+        "campaign_notes",
+        None,
+        "CREATE TABLE IF NOT EXISTS campaign_notes ("
+        "id TEXT PRIMARY KEY, session_id TEXT NOT NULL REFERENCES sessions(id), "
+        "title TEXT NOT NULL, content TEXT NOT NULL, created_at TEXT NOT NULL, "
+        "updated_at TEXT NOT NULL)",
+    ),
+    (
+        8,
+        "mutation_audit",
+        None,
+        "CREATE TABLE IF NOT EXISTS mutation_audit ("
+        "id TEXT PRIMARY KEY, timestamp TEXT NOT NULL, source TEXT NOT NULL, "
+        "command TEXT NOT NULL, session_id TEXT NOT NULL REFERENCES sessions(id), "
+        "target_type TEXT NOT NULL, target_id TEXT NOT NULL, outcome TEXT NOT NULL, "
+        "reason TEXT NOT NULL)",
+    ),
 ]
 
 
@@ -78,8 +98,36 @@ def _entity_from_row(row: sqlite3.Row) -> dict[str, Any]:
     }
 
 
+def _note_from_row(row: sqlite3.Row) -> dict[str, Any]:
+    return {
+        "id": row["id"],
+        "session_id": row["session_id"],
+        "title": row["title"],
+        "content": row["content"],
+        "created_at": _parse_ts(row["created_at"]),
+        "updated_at": _parse_ts(row["updated_at"]),
+    }
+
+
+def _audit_from_row(row: sqlite3.Row) -> dict[str, Any]:
+    return {
+        "id": row["id"],
+        "timestamp": _parse_ts(row["timestamp"]),
+        "source": row["source"],
+        "command": row["command"],
+        "session_id": row["session_id"],
+        "target_type": row["target_type"],
+        "target_id": row["target_id"],
+        "outcome": row["outcome"],
+        "reason": row["reason"],
+    }
+
+
 # Operator-editable fields of a world entity (SPEC-0015). id/session_id/timestamps are not.
 _ENTITY_EDITABLE = frozenset({"name", "kind", "aliases", "notes", "status", "evidence"})
+_NOTE_EDITABLE = frozenset({"title", "content"})
+_MUTATION_UNSET = object()
+_AUDIT_FIELDS = frozenset({"source", "command", "target_type", "target_id", "outcome", "reason"})
 
 
 class SqliteSessionStore:
@@ -215,8 +263,6 @@ class SqliteSessionStore:
         self,
         session_id: str,
         encounter: dict[str, Any] | None,
-        *,
-        sync_character: bool = False,
     ) -> dict[str, Any] | None:
         validated = None if encounter is None else EncounterState.model_validate(encounter)
         encounter_data = None if validated is None else validated.model_dump(mode="json")
@@ -229,22 +275,6 @@ class SqliteSessionStore:
                 if row is None:
                     raise KeyError(session_id)
                 character_text = row[0]
-                if validated is not None and sync_character:
-                    linked = next(
-                        (
-                            participant
-                            for participant in validated.participants
-                            if participant.character_link
-                        ),
-                        None,
-                    )
-                    if linked is not None:
-                        if character_text is None:
-                            raise ValueError("linked participant requires a session character")
-                        character = json.loads(character_text)
-                        character["hp_current"] = linked.hp_current
-                        character["conditions"] = list(linked.conditions)
-                        character_text = json.dumps(character)
                 self._conn.execute(
                     "UPDATE sessions SET encounter = ?, character = ? WHERE id = ?",
                     (
@@ -263,6 +293,216 @@ class SqliteSessionStore:
             if row is None:
                 raise KeyError(session_id)
             return None if row[0] is None else json.loads(row[0])
+
+    def commit_mutation(
+        self,
+        session_id: str,
+        *,
+        character: dict[str, Any] | None | object = _MUTATION_UNSET,
+        encounter: dict[str, Any] | None | object = _MUTATION_UNSET,
+        audit: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        if not isinstance(session_id, str) or not session_id or len(session_id) > 64:
+            raise ValueError("invalid mutation session id")
+        if not isinstance(audit, dict):
+            raise ValueError("mutation audit is required")
+        unknown = set(audit) - _AUDIT_FIELDS
+        if unknown:
+            raise ValueError(f"unknown mutation audit fields: {sorted(unknown)}")
+        if set(audit) != _AUDIT_FIELDS:
+            raise ValueError("mutation audit fields are incomplete")
+
+        bounded_strings = (
+            ("source", audit["source"], 64),
+            ("command", audit["command"], 64),
+            ("target_type", audit["target_type"], 32),
+            ("target_id", audit["target_id"], 64),
+            ("outcome", audit["outcome"], 32),
+            ("reason", audit["reason"], 500),
+        )
+        for field, value, limit in bounded_strings:
+            if not isinstance(value, str) or not value or len(value) > limit:
+                raise ValueError(f"invalid bounded mutation audit {field}")
+
+        character_data: dict[str, Any] | None = None
+        character_supplied = character is not _MUTATION_UNSET
+        if character_supplied:
+            if not isinstance(character, dict):
+                raise ValueError("character result must be a dictionary")
+            character_data = Character.model_validate(character).model_dump(mode="json")
+            character_text = json.dumps(character_data)
+            json.loads(character_text)
+        else:
+            character_text = None
+
+        encounter_data: dict[str, Any] | None = None
+        encounter_supplied = encounter is not _MUTATION_UNSET
+        if encounter_supplied:
+            if encounter is None:
+                encounter_data = None
+                encounter_text = None
+            elif isinstance(encounter, dict):
+                encounter_data = EncounterState.model_validate(encounter).model_dump(mode="json")
+                encounter_text = json.dumps(encounter_data)
+                json.loads(encounter_text)
+            else:
+                raise ValueError("encounter result must be a dictionary or None")
+        else:
+            encounter_text = None
+
+        for field in ("source", "command", "target_type", "target_id", "outcome", "reason"):
+            json.dumps(audit[field])
+
+        audit_id = str(uuid4())
+        timestamp = _now()
+        timestamp_text = timestamp.isoformat()
+
+        with self._lock:
+            with self._conn:
+                row = self._conn.execute(
+                    "SELECT character, encounter FROM sessions WHERE id = ?", (session_id,)
+                ).fetchone()
+                if row is None:
+                    raise KeyError(session_id)
+
+                existing_character = (
+                    None if row["character"] is None else json.loads(row["character"])
+                )
+                existing_encounter = (
+                    None if row["encounter"] is None else json.loads(row["encounter"])
+                )
+
+                if character_supplied:
+                    if existing_character is None:
+                        raise ValueError("linked session character is required")
+                    if character_data["id"] != existing_character.get("id"):
+                        raise ValueError("character target does not belong to this session")
+                if encounter_supplied and encounter_data is not None:
+                    if existing_encounter is not None:
+                        if encounter_data["id"] != existing_encounter.get("id"):
+                            raise ValueError("encounter target does not belong to this session")
+
+                target_type = audit["target_type"]
+                target_id = audit["target_id"]
+                if target_type == "character":
+                    owned_id = (
+                        character_data["id"]
+                        if character_supplied and character_data is not None
+                        else (
+                            existing_character.get("id") if existing_character is not None else None
+                        )
+                    )
+                    if owned_id is None or target_id != owned_id:
+                        raise ValueError("character target does not belong to this session")
+                elif target_type == "encounter":
+                    owned_id = (
+                        encounter_data["id"]
+                        if encounter_supplied and encounter_data is not None
+                        else (
+                            existing_encounter.get("id") if existing_encounter is not None else None
+                        )
+                    )
+                    if owned_id is None or target_id != owned_id:
+                        raise ValueError("encounter target does not belong to this session")
+                else:
+                    raise ValueError("unsupported mutation target type")
+
+                if character_supplied and encounter_supplied:
+                    cursor = self._conn.execute(
+                        "UPDATE sessions SET character = ?, encounter = ? WHERE id = ?",
+                        (character_text, encounter_text, session_id),
+                    )
+                elif character_supplied:
+                    cursor = self._conn.execute(
+                        "UPDATE sessions SET character = ? WHERE id = ?",
+                        (character_text, session_id),
+                    )
+                elif encounter_supplied:
+                    cursor = self._conn.execute(
+                        "UPDATE sessions SET encounter = ? WHERE id = ?",
+                        (encounter_text, session_id),
+                    )
+                else:
+                    cursor = None
+                if cursor is not None and cursor.rowcount == 0:
+                    raise KeyError(session_id)
+
+                self._conn.execute(
+                    "INSERT INTO mutation_audit "
+                    "(id, timestamp, source, command, session_id, target_type, target_id, "
+                    "outcome, reason) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    (
+                        audit_id,
+                        timestamp_text,
+                        audit["source"],
+                        audit["command"],
+                        session_id,
+                        target_type,
+                        target_id,
+                        audit["outcome"],
+                        audit["reason"],
+                    ),
+                )
+
+        result_character = (
+            deepcopy_json(character_data)
+            if character_supplied
+            else deepcopy_json(existing_character)
+        )
+        result_encounter = (
+            deepcopy_json(encounter_data)
+            if encounter_supplied
+            else deepcopy_json(existing_encounter)
+        )
+        return {
+            "character": result_character,
+            "encounter": result_encounter,
+            "audit": {
+                "id": audit_id,
+                "timestamp": timestamp,
+                "source": audit["source"],
+                "command": audit["command"],
+                "session_id": session_id,
+                "target_type": target_type,
+                "target_id": target_id,
+                "outcome": audit["outcome"],
+                "reason": audit["reason"],
+            },
+        }
+
+    def save_mutation_result(
+        self,
+        session_id: str,
+        *,
+        character: dict[str, Any] | None | object = _MUTATION_UNSET,
+        encounter: dict[str, Any] | None | object = _MUTATION_UNSET,
+        audit: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        return self.commit_mutation(
+            session_id,
+            character=character,
+            encounter=encounter,
+            audit=audit,
+        )
+
+    def list_mutation_audit(self, session_id: str, limit: int = 100) -> list[dict[str, Any]]:
+        if not isinstance(limit, int) or isinstance(limit, bool) or not 1 <= limit <= 1000:
+            raise ValueError("mutation audit limit must be between 1 and 1000")
+        with self._lock:
+            exists = self._conn.execute(
+                "SELECT 1 FROM sessions WHERE id = ?", (session_id,)
+            ).fetchone()
+            if exists is None:
+                raise KeyError(session_id)
+            rows = self._conn.execute(
+                "SELECT * FROM mutation_audit WHERE session_id = ? "
+                "ORDER BY timestamp DESC, id ASC LIMIT ?",
+                (session_id, limit),
+            ).fetchall()
+            return [_audit_from_row(row) for row in rows]
+
+    def list_mutation_audits(self, session_id: str, limit: int = 100) -> list[dict[str, Any]]:
+        return self.list_mutation_audit(session_id, limit)
 
     def create_message(
         self,
@@ -526,6 +766,81 @@ class SqliteSessionStore:
                 cursor = self._conn.execute("DELETE FROM world_entities WHERE id = ?", (entity_id,))
                 if cursor.rowcount == 0:
                     raise KeyError(entity_id)
+
+    def create_note(self, *, session_id: str, title: str, content: str = "") -> dict[str, Any]:
+        note_id = str(uuid4())
+        now = _now()
+        with self._lock:
+            with self._conn:
+                exists = self._conn.execute(
+                    "SELECT 1 FROM sessions WHERE id = ?", (session_id,)
+                ).fetchone()
+                if exists is None:
+                    raise KeyError(session_id)
+                self._conn.execute(
+                    "INSERT INTO campaign_notes "
+                    "(id, session_id, title, content, created_at, updated_at) "
+                    "VALUES (?, ?, ?, ?, ?, ?)",
+                    (note_id, session_id, title, content, now.isoformat(), now.isoformat()),
+                )
+        return {
+            "id": note_id,
+            "session_id": session_id,
+            "title": title,
+            "content": content,
+            "created_at": now,
+            "updated_at": now,
+        }
+
+    def get_note(self, note_id: str) -> dict[str, Any]:
+        with self._lock:
+            row = self._conn.execute(
+                "SELECT * FROM campaign_notes WHERE id = ?", (note_id,)
+            ).fetchone()
+            if row is None:
+                raise KeyError(note_id)
+            return _note_from_row(row)
+
+    def list_notes(self, session_id: str) -> list[dict[str, Any]]:
+        with self._lock:
+            exists = self._conn.execute(
+                "SELECT 1 FROM sessions WHERE id = ?", (session_id,)
+            ).fetchone()
+            if exists is None:
+                raise KeyError(session_id)
+            rows = self._conn.execute(
+                "SELECT * FROM campaign_notes WHERE session_id = ? "
+                "ORDER BY updated_at DESC, id ASC",
+                (session_id,),
+            ).fetchall()
+            return [_note_from_row(row) for row in rows]
+
+    def update_note(self, note_id: str, changes: dict[str, Any]) -> dict[str, Any]:
+        unknown = set(changes) - _NOTE_EDITABLE
+        if unknown:
+            raise ValueError(f"campaign note fields not editable: {sorted(unknown)}")
+        values = dict(changes)
+        values["updated_at"] = _now().isoformat()
+        assignments = ", ".join(f"{column} = ?" for column in values)
+        with self._lock:
+            with self._conn:
+                cursor = self._conn.execute(
+                    f"UPDATE campaign_notes SET {assignments} WHERE id = ?",
+                    [*values.values(), note_id],
+                )
+                if cursor.rowcount == 0:
+                    raise KeyError(note_id)
+                row = self._conn.execute(
+                    "SELECT * FROM campaign_notes WHERE id = ?", (note_id,)
+                ).fetchone()
+            return _note_from_row(row)
+
+    def delete_note(self, note_id: str) -> None:
+        with self._lock:
+            with self._conn:
+                cursor = self._conn.execute("DELETE FROM campaign_notes WHERE id = ?", (note_id,))
+                if cursor.rowcount == 0:
+                    raise KeyError(note_id)
 
     def close(self) -> None:
         with self._lock:

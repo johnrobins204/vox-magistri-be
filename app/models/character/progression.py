@@ -93,7 +93,8 @@ class CharacterProgression(MutableDomainModel):
         hit_die_sides: int = 8,
         subclass_slug: str = "",
     ) -> ClassLevel:
-        if self.classes and self.total_level >= 20:
+        total = sum(class_level.level for class_level in self.classes)
+        if total >= 20:
             raise DomainInvariantError("Character is already at maximum level 20")
         for existing in self.classes:
             if existing.class_slug == class_slug:

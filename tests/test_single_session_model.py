@@ -30,6 +30,7 @@ def test_build_services_has_no_game_key():
             "inference",
             "reference",
             "world",
+            "mutation",
         }
     finally:
         asyncio.run(services["inference"].shutdown())
@@ -121,6 +122,9 @@ def test_session_store_protocol_includes_message_and_encounter_contract():
         "list_messages",
         "update_message_status",
         "update_message",
+        "commit_mutation",
+        "save_mutation_result",
+        "list_mutation_audit",
     }
 
 

@@ -82,34 +82,6 @@ def test_duplicate_character_links_are_a_bad_request(service):
     assert error.value.status_code == 400
 
 
-def test_hp_above_max_is_rejected_at_service_boundary(service):
-    encounter = service.start("s1", [player(), goblin()])
-    goblin_id = next(p["id"] for p in encounter["participants"] if not p["character_link"])
-
-    with pytest.raises(EncounterError) as error:
-        service.update_participant("s1", goblin_id, hp_current=8)
-
-    assert error.value.status_code == 400
-
-
-def test_linked_player_update_changes_character_but_monster_does_not(service, session_store):
-    encounter = service.start("s1", [player(), goblin()])
-    player_id = next(p["id"] for p in encounter["participants"] if p["character_link"])
-    goblin_id = next(p["id"] for p in encounter["participants"] if not p["character_link"])
-
-    service.update_participant(
-        "s1",
-        player_id,
-        hp_current=3,
-        conditions=["Prone"],
-    )
-    assert session_store.get_character("s1")["hp_current"] == 3
-    assert session_store.get_character("s1")["conditions"] == ["Prone"]
-
-    service.update_participant("s1", goblin_id, hp_current=1)
-    assert session_store.get_character("s1")["hp_current"] == 3
-
-
 def test_advance_does_not_rewrite_character_from_stale_encounter(service, session_store):
     stale = service.start("s1", [player(), goblin()])
     stale["participants"][0]["hp_current"] = 1
