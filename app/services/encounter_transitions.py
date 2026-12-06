@@ -1,3 +1,5 @@
+from typing import Any
+
 from app.models.conditions import normalize_conditions
 from app.models.encounter import CombatParticipant, EncounterState
 from app.schemas.mutations import (
@@ -32,18 +34,71 @@ def start_encounter(
     )
 
 
-def advance_turn(encounter: EncounterState) -> EncounterState:
+def advance_turn(
+    encounter: EncounterState,
+    character: Any = None,
+    npc_profile: Any = None,
+    **kwargs: Any,
+) -> EncounterState:
     """Advance one turn, incrementing the round after the final participant."""
-    if not encounter.active:
-        return encounter.model_copy(deep=True)
-    ordered = order_participants(encounter.participants)
+    # Revalidation initializes legacy/missing transient participant state.
+    copied = EncounterState.model_validate(encounter.model_dump(mode="json"))
+    if not copied.active:
+        return copied
+    ordered = order_participants(copied.participants)
     active_ids = [participant.id for participant in ordered]
-    current = active_ids.index(encounter.active_participant_id)
+    current = active_ids.index(copied.active_participant_id)
     next_index = (current + 1) % len(active_ids)
-    return encounter.model_copy(
+    next_actor = ordered[next_index]
+    next_state = copied.actor_economies[next_actor.id]
+    walk_speed = 30
+    if character is not None and next_actor.character_link:
+        economy_profile = getattr(character, "economy_profile", None)
+        combat_stats = getattr(economy_profile, "combat_stats", None)
+        if combat_stats is not None:
+            walk_speed = getattr(combat_stats, "speed_walk", 30)
+    elif npc_profile is not None:
+        combat_stats = getattr(npc_profile, "combat_stats", None)
+        if combat_stats is not None:
+            walk_speed = getattr(combat_stats, "speed_walk", 30)
+    elif next_actor.npc_profile is not None:
+        combat_stats = getattr(next_actor.npc_profile, "combat_stats", None)
+        if combat_stats is not None:
+            walk_speed = getattr(combat_stats, "speed_walk", 30)
+    next_state.movement.walk_remaining = walk_speed
+    next_state.movement.fly_remaining = 0
+    next_state.movement.swim_remaining = 0
+    next_state.movement.climb_remaining = 0
+    next_state.movement.burrow_remaining = 0
+    next_state.finite.action_remaining = 1
+    next_state.finite.bonus_remaining = 1
+    next_state.finite.reaction_remaining = 1
+    next_state.plan.total_steps = 0
+    next_state.plan.completed_steps = 0
+
+    # Character/NPC recharge is reapplied once at start of the next owner's turn.
+    for participant in ordered:
+        if participant.id == next_actor.id:
+            if character is not None:
+                try:
+                    from app.services.action_economy_resolutions import recharge_resources
+
+                    recharge_resources(character, None, "turn")
+                except Exception:
+                    pass
+            elif participant.npc_profile is not None:
+                try:
+                    from app.services.action_economy_resolutions import recharge_resources
+
+                    recharge = recharge_resources(None, participant.npc_profile, "turn")
+                    participant.npc_profile = recharge["npc_profile"]
+                except Exception:
+                    pass
+
+    return copied.model_copy(
         deep=True,
         update={
-            "round": encounter.round + (1 if next_index == 0 else 0),
+            "round": copied.round + (1 if next_index == 0 else 0),
             "active_participant_id": active_ids[next_index],
             "participants": ordered,
         },

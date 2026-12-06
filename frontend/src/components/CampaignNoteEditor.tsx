@@ -83,13 +83,13 @@ export const CampaignNoteEditor: React.FC<CampaignNoteEditorProps> = ({
       </label>
       {error ? <p role="alert">{error}</p> : null}
       {saving ? <p className="campaign-note-status" role="status">Saving…</p> : null}
-      <button type="button" disabled={saving || title.trim().length === 0} onClick={save}>
+      <button type="button" className="button" disabled={saving || title.trim().length === 0} onClick={save}>
         Save
       </button>
       {note ? (
-        <button type="button" disabled={saving} onClick={remove}>Delete</button>
+        <button type="button" className="button" disabled={saving} onClick={remove}>Delete</button>
       ) : null}
-      <button type="button" disabled={saving} onClick={onCancel}>Close</button>
+      <button type="button" className="button" disabled={saving} onClick={onCancel}>Close</button>
     </div>
   )
 }

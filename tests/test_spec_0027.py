@@ -28,7 +28,7 @@ def test_wp2_encounter_load_state():
     assert "setLoadState('pending')" in tracker
     assert "setLoadState('error')" in tracker
 
-    css = (ROOT / "frontend" / "src" / "index.css").read_text()
+    css = "\n".join(path.read_text() for path in (ROOT / "frontend/src").rglob("*.css"))
     assert ".combat-load-error" in css
 
 

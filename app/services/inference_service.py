@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import math
 import threading
 import time
 from collections import OrderedDict
@@ -14,6 +15,7 @@ from uuid import uuid4
 
 from app.intelligence.client import OllamaClient
 from app.intelligence.prompt_builders import (
+    build_campaign_system_section,
     build_character_section,
     build_chat_messages,
     build_encounter_section,
@@ -109,6 +111,8 @@ class OllamaInferenceService:
             default_model=settings.ollama.model,
             timeout_seconds=settings.ollama.timeout_seconds,
         )
+        self._embedding_model: str | None = settings.ollama.embedding_model
+        self._embedding_dimensions: int | None = settings.ollama.embedding_dimensions
         self.model_loaded: bool = False
 
         # Slash dispatch (SPEC-0007 WP-7); None disables it and every message uses the chat path.
@@ -145,6 +149,7 @@ class OllamaInferenceService:
         self._cancelled: set[str] = set()
         self._active_streams: dict[str, Any] = {}
         self._subscribers: dict[str, set[InferenceSubscription]] = {}
+        self._pending_events: OrderedDict[str, list[InferenceEvent]] = OrderedDict()
         self._terminal_events: OrderedDict[str, InferenceEvent] = OrderedDict()
         self.MAX_TERMINAL_EVENTS = MAX_TERMINAL_EVENTS
         self._events_lock = threading.Lock()
@@ -162,7 +167,10 @@ class OllamaInferenceService:
         subscription = InferenceSubscription()
         with self._events_lock:
             self._subscribers.setdefault(message_id, set()).add(subscription)
+            pending = self._pending_events.pop(message_id, [])
             terminal = self._terminal_events.get(message_id)
+        for event in pending:
+            subscription.put(event)
         if terminal is not None:
             subscription.put(terminal)
         return subscription
@@ -185,8 +193,13 @@ class OllamaInferenceService:
                 while len(self._terminal_events) > self.MAX_TERMINAL_EVENTS:
                     self._terminal_events.popitem(last=False)
             subscribers = tuple(self._subscribers.get(event.message_id, ()))
-        for subscription in subscribers:
-            subscription.put(event)
+            if not subscribers and not terminal and event.kind == InferenceEventKind.TOKEN:
+                self._pending_events.setdefault(event.message_id, []).append(event)
+                self._pending_events.move_to_end(event.message_id)
+                while len(self._pending_events) > self.MAX_TERMINAL_EVENTS:
+                    self._pending_events.popitem(last=False)
+            for subscription in subscribers:
+                subscription.put(event)
 
     # ------------------------------------------------------------
     # Queueing (REST path)
@@ -198,6 +211,7 @@ class OllamaInferenceService:
         """
         with self._events_lock:
             self._terminal_events.pop(message_id, None)
+            self._pending_events.pop(message_id, None)
         job = InferenceJob(
             session_id=session_id,
             message_id=message_id,
@@ -314,7 +328,14 @@ class OllamaInferenceService:
                 # /narrate with text is a narrator chat turn (SPEC-0023 WP-4); empty /narrate stays a
                 # tool call and errors with the usage text.
                 narrate = name == "narrate" and bool((args or "").strip())
-                if name is not None and not narrate:
+                list_tools = getattr(self._tool_service, "list_tools", None)
+                narrate_registered = bool(
+                    narrate
+                    and self._tool_service is not None
+                    and callable(list_tools)
+                    and "narrate" in list_tools()
+                )
+                if name is not None and (not narrate or narrate_registered):
                     # Slash job (PAT-ARCH-004): run the tool here, outside _ollama_lock. No chat
                     # builder and no client.chat.
                     logger.info(
@@ -332,6 +353,8 @@ class OllamaInferenceService:
                             "store": job.store,
                             "session_id": job.session_id,
                             "message_id": job.message_id,
+                            "inference": self,
+                            "world_store": self._world_store,
                         },
                     )
                     text = result["text"]
@@ -355,6 +378,22 @@ class OllamaInferenceService:
                     species_resolved = False
                     recap_pairs = 0
                     recap_chars = 0
+                    campaign_prompt: str | None = None
+                    if narrate:
+                        try:
+                            setup = job.store.get_campaign_setup(job.session_id)
+                            campaign_prompt = setup["prompt"] if setup is not None else None
+                        except Exception:
+                            logger.warning(
+                                "campaign_setup.unavailable",
+                                extra={
+                                    "session_id": job.session_id,
+                                    "message_id": job.message_id,
+                                },
+                            )
+                        campaign_section = build_campaign_system_section(campaign_prompt)
+                        if campaign_section:
+                            system = system + "\n\n" + campaign_section
                     if narrate and self._recap_budget_chars > 0:
                         recap_turns = select_recap_turns(
                             history,
@@ -397,7 +436,11 @@ class OllamaInferenceService:
                         ),
                     )
                     if self._world_store is not None and self._world_budget > 0:
-                        messages = self._inject_world(messages, job)
+                        messages = self._inject_world(
+                            messages,
+                            job,
+                            campaign_prompt if narrate else None,
+                        )
                     logger.info(
                         "prompt.built",
                         extra={
@@ -556,7 +599,10 @@ class OllamaInferenceService:
                         )
 
     def _inject_world(
-        self, messages: list[dict[str, str]], job: InferenceJob
+        self,
+        messages: list[dict[str, str]],
+        job: InferenceJob,
+        campaign_prompt: str | None = None,
     ) -> list[dict[str, str]]:
         """Append the canon world section to the system message (SPEC-0015 WP-6). Fail-soft."""
         try:
@@ -567,9 +613,10 @@ class OllamaInferenceService:
                 extra={"session_id": job.session_id, "message_id": job.message_id},
             )
             entities = []
-        selected = select_world_entities(
-            entities, [m["content"] for m in messages[1:]], self._world_budget
-        )
+        query_texts = [m["content"] for m in messages[1:]]
+        if campaign_prompt:
+            query_texts.append(campaign_prompt)
+        selected = select_world_entities(entities, query_texts, self._world_budget)
         section = build_world_section(selected)
         if not section:
             return messages
@@ -696,10 +743,10 @@ class OllamaInferenceService:
     # ------------------------------------------------------------
     def _call_locked(
         self,
-        call: Callable[..., str],
+        call: Callable[..., Any],
         *args: Any,
         **kwargs: Any,
-    ) -> str:
+    ) -> Any:
         """Run one client call under the shared Ollama lock."""
         with self._ollama_lock:
             return call(*args, **kwargs)
@@ -710,6 +757,24 @@ class OllamaInferenceService:
     def generate(self, prompt: str) -> str:
         """Run one prompt through Ollama under the shared lock and return the reply text."""
         return self._call_locked(self._client.generate, prompt)
+
+    def embed(self, text: str, *, model: str | None = None) -> list[float]:
+        """Embed text through the Ollama client under the shared inference lock."""
+        model_name = model or self._embedding_model
+        if not model_name:
+            return []
+        vector = self._call_locked(self._client.embed, text, model=model_name)
+        if not isinstance(vector, list) or not all(
+            isinstance(value, int | float)
+            and not isinstance(value, bool)
+            and math.isfinite(float(value))
+            for value in vector
+        ):
+            raise ValueError("Embedding endpoint returned an invalid vector.")
+        result = [float(value) for value in vector]
+        if self._embedding_dimensions is not None and len(result) != self._embedding_dimensions:
+            raise ValueError("Embedding vector dimension mismatch.")
+        return result
 
     def probe_health(self) -> bool:
         """Probe model availability without taking the inference serialization lock."""

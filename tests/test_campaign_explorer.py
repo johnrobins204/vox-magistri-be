@@ -125,7 +125,7 @@ def test_explorer_and_combat_remain_mounted_across_mode_switches():
 
 
 def test_wp4_compact_density_contract():
-    css = (ROOT / "frontend/src/index.css").read_text()
+    css = "\n".join(path.read_text() for path in (ROOT / "frontend/src").rglob("*.css"))
     explorer = (ROOT / "frontend/src/components/CampaignExplorer.tsx").read_text()
 
     assert "min-height: 1.75rem" in css
@@ -138,7 +138,7 @@ def test_wp4_compact_density_contract():
 
 
 def test_wp4_accessibility_and_status_contract():
-    css = (ROOT / "frontend/src/index.css").read_text()
+    css = "\n".join(path.read_text() for path in (ROOT / "frontend/src").rglob("*.css"))
     explorer = (ROOT / "frontend/src/components/CampaignExplorer.tsx").read_text()
     note = (ROOT / "frontend/src/components/CampaignNoteEditor.tsx").read_text()
     reference = (ROOT / "frontend/src/components/ReferenceBrowser.tsx").read_text()

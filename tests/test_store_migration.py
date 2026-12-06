@@ -128,6 +128,19 @@ def _make_v7_db(path, extra_statements=()):
         conn.execute("PRAGMA user_version = 7")
 
 
+def _make_v8_db(path, extra_statements=()):
+    mutation_audit_ddl = (
+        "CREATE TABLE IF NOT EXISTS mutation_audit ("
+        "id TEXT PRIMARY KEY, timestamp TEXT NOT NULL, source TEXT NOT NULL, "
+        "command TEXT NOT NULL, session_id TEXT NOT NULL REFERENCES sessions(id), "
+        "target_type TEXT NOT NULL, target_id TEXT NOT NULL, outcome TEXT NOT NULL, "
+        "reason TEXT NOT NULL)"
+    )
+    _make_v7_db(path, extra_statements=(mutation_audit_ddl, *extra_statements))
+    with closing(sqlite3.connect(path)) as conn:
+        conn.execute("PRAGMA user_version = 8")
+
+
 def _raw_version(path):
     with closing(sqlite3.connect(path)) as conn:
         return conn.execute("PRAGMA user_version").fetchone()[0]
@@ -156,13 +169,13 @@ def test_t01_v1_file_db_keeps_rows_and_gains_character_column(tmp_path, caplog):
     assert "character" in _raw_columns(path, "sessions")
     with closing(sqlite3.connect(path)) as conn:
         assert conn.execute("SELECT character FROM sessions WHERE id='s-old'").fetchone() == (None,)
-    assert _raw_version(path) == 8
+    assert _raw_version(path) == 13
 
     records = _migrated_records(caplog)
     assert len(records) == 1
     assert records[0].levelno == logging.INFO
     assert records[0].__dict__["from"] == 1
-    assert records[0].to == 8
+    assert records[0].to == 13
 
 
 def test_t02_reopen_migrated_file_is_a_noop(tmp_path, caplog):
@@ -177,8 +190,23 @@ def test_t02_reopen_migrated_file_is_a_noop(tmp_path, caplog):
     finally:
         store.close()
 
-    assert _raw_version(path) == 8
+    assert _raw_version(path) == 13
     assert _migrated_records(caplog) == []
+
+
+def test_fresh_store_has_turn_draft_and_committed_turn_storage():
+    store = SqliteSessionStore(":memory:")
+    try:
+        session_columns = [row[1] for row in store._conn.execute("PRAGMA table_info(sessions)")]
+        turn_columns = [row[1] for row in store._conn.execute("PRAGMA table_info(committed_turns)")]
+        version = store._conn.execute("PRAGMA user_version").fetchone()[0]
+    finally:
+        store.close()
+
+    assert "turn_draft" in session_columns
+    assert "id" in turn_columns
+    assert "identity" in turn_columns
+    assert version == 13
 
 
 def test_t03_fresh_file_db_reaches_version_2(tmp_path, caplog):
@@ -188,11 +216,11 @@ def test_t03_fresh_file_db_reaches_version_2(tmp_path, caplog):
         SqliteSessionStore(path).close()
 
     assert "character" in _raw_columns(path, "sessions")
-    assert _raw_version(path) == 8
+    assert _raw_version(path) == 13
     records = _migrated_records(caplog)
     assert len(records) == 1
     assert records[0].__dict__["from"] == 0
-    assert records[0].to == 8
+    assert records[0].to == 13
 
 
 def test_t04_half_applied_step_is_skipped_without_error(tmp_path):
@@ -201,24 +229,24 @@ def test_t04_half_applied_step_is_skipped_without_error(tmp_path):
 
     SqliteSessionStore(path).close()
 
-    assert _raw_version(path) == 8
+    assert _raw_version(path) == 13
     assert _raw_columns(path, "sessions").count("character") == 1
 
 
 def test_t05_failing_step_rolls_back_and_raises(tmp_path, monkeypatch):
     path = str(tmp_path / "broken.db")
-    bogus = (9, "sessions", "bogus", "ALTER TABLE no_such_table ADD COLUMN x TEXT")
+    bogus = (11, "sessions", "bogus", "ALTER TABLE no_such_table ADD COLUMN x TEXT")
     monkeypatch.setattr(repos_module, "_MIGRATIONS", [*repos_module._MIGRATIONS, bogus])
 
     with pytest.raises(sqlite3.OperationalError):
         SqliteSessionStore(path)
 
-    assert _raw_version(path) == 8
+    assert _raw_version(path) == 13
     assert "bogus" not in _raw_columns(path, "sessions")
 
     monkeypatch.undo()
     SqliteSessionStore(path).close()
-    assert _raw_version(path) == 8
+    assert _raw_version(path) == 13
 
 
 def test_t06_newer_schema_is_never_lowered(tmp_path, caplog):
@@ -250,7 +278,7 @@ def test_fresh_store_has_world_table():
         store.close()
 
     assert len(columns) == 10
-    assert version == 8
+    assert version == 13
 
 
 def test_fresh_store_has_evidence_column():
@@ -265,7 +293,7 @@ def test_fresh_store_has_evidence_column():
 
     assert len(columns) == 10
     assert "evidence" in columns
-    assert version == 8
+    assert version == 13
     assert read_back["evidence"] is None
 
 
@@ -281,7 +309,7 @@ def test_fresh_store_has_canon_column():
         store.close()
 
     assert "canon" in columns
-    assert version == 8
+    assert version == 13
     assert created["canon"] is True
     assert [m["canon"] for m in listed] == [True]
 
@@ -295,7 +323,7 @@ def test_fresh_store_has_encounter_column():
         store.close()
 
     assert "encounter" in columns
-    assert version == 8
+    assert version == 13
 
 
 def test_v5_file_preserves_rows_and_gains_encounter_column(tmp_path):
@@ -310,7 +338,7 @@ def test_v5_file_preserves_rows_and_gains_encounter_column(tmp_path):
         store.close()
 
     assert "encounter" in _raw_columns(path, "sessions")
-    assert _raw_version(path) == 8
+    assert _raw_version(path) == 13
 
 
 def test_null_and_zero_canon_read_back():
@@ -353,12 +381,12 @@ def test_v1_to_v4_files_upgrade(tmp_path, caplog, make_db):
     assert len(_raw_columns(path, "world_entities")) == 10
     with closing(sqlite3.connect(path)) as conn:
         assert conn.execute("SELECT COUNT(*) FROM world_entities").fetchone() == (0,)
-    assert _raw_version(path) == 8
+    assert _raw_version(path) == 13
     assert len(_migrated_records(caplog)) == 1
 
     caplog.clear()
     SqliteSessionStore(path).close()
-    assert _raw_version(path) == 8
+    assert _raw_version(path) == 13
     assert _migrated_records(caplog) == []
 
 
@@ -380,7 +408,7 @@ def test_v4_file_keeps_entity_row_with_null_evidence(tmp_path):
     finally:
         store.close()
 
-    assert _raw_version(path) == 8
+    assert _raw_version(path) == 13
     with closing(sqlite3.connect(path)) as conn:
         assert conn.execute("SELECT evidence FROM world_entities").fetchall() == [(None,)]
 
@@ -399,7 +427,7 @@ def test_table_step_is_idempotent(tmp_path):
 
     SqliteSessionStore(path).close()
 
-    assert _raw_version(path) == 8
+    assert _raw_version(path) == 13
     with closing(sqlite3.connect(path)) as conn:
         assert conn.execute("SELECT id, name FROM world_entities").fetchall() == [("e-1", "Mira")]
 
@@ -413,7 +441,7 @@ def test_fresh_store_has_campaign_notes_table():
         store.close()
 
     assert columns == ["id", "session_id", "title", "content", "created_at", "updated_at"]
-    assert version == 8
+    assert version == 13
 
 
 def test_v6_file_preserves_rows_and_gains_campaign_notes_table(tmp_path):
@@ -430,8 +458,8 @@ def test_v6_file_preserves_rows_and_gains_campaign_notes_table(tmp_path):
 
     assert columns == ["id", "session_id", "title", "content", "created_at", "updated_at"]
     assert count == 1
-    assert version == 8
-    assert _raw_version(path) == 8
+    assert version == 13
+    assert _raw_version(path) == 13
 
 
 def test_fresh_store_has_mutation_audit_table():
@@ -453,7 +481,7 @@ def test_fresh_store_has_mutation_audit_table():
         "outcome",
         "reason",
     ]
-    assert version == 8
+    assert version == 13
 
 
 def test_v7_file_preserves_rows_and_gains_mutation_audit_table(tmp_path):
@@ -482,4 +510,49 @@ def test_v7_file_preserves_rows_and_gains_mutation_audit_table(tmp_path):
     assert note_columns == ["id", "session_id", "title", "content", "created_at", "updated_at"]
     assert note["title"] == "Legacy note"
     assert note["content"] == "preserved"
-    assert _raw_version(path) == 8
+    assert _raw_version(path) == 13
+
+
+def test_v8_file_reaches_v10_and_reopens_as_noop(tmp_path, caplog):
+    path = str(tmp_path / "v8.db")
+    _make_v8_db(
+        path,
+        extra_statements=(
+            "INSERT INTO messages "
+            "(session_id, id, client_message_id, role, content, status, meta, "
+            "created_at, updated_at) VALUES "
+            "('s-old', 'm-extra', 'cm-extra', 'user', 'hello', 'done', '{}', "
+            "'2026-01-01T00:00:01+00:00', '2026-01-01T00:00:01+00:00')",
+            "INSERT INTO world_entities "
+            "(id, session_id, kind, name, created_at, updated_at) VALUES "
+            "('e-old', 's-old', 'npc', 'Mira', "
+            "'2026-01-01T00:00:00+00:00', '2026-01-01T00:00:00+00:00')",
+        ),
+    )
+
+    with caplog.at_level(logging.INFO, logger=LOGGER_NAME):
+        store = SqliteSessionStore(path)
+    try:
+        assert {message["id"] for message in store.list_messages("s-old")} == {
+            "m-old",
+            "m-extra",
+        }
+        assert [entity["id"] for entity in store.list_entities("s-old")] == ["e-old"]
+        assert "campaign_prompt" in _raw_columns(path, "sessions")
+        assert (
+            store._conn.execute(
+                "SELECT 1 FROM sqlite_master "
+                "WHERE type='table' AND name='session_campaign_entities'"
+            ).fetchone()
+            is not None
+        )
+        assert _raw_version(path) == 13
+    finally:
+        store.close()
+
+    caplog.clear()
+    with caplog.at_level(logging.INFO, logger=LOGGER_NAME):
+        reopened = SqliteSessionStore(path)
+    reopened.close()
+    assert _raw_version(path) == 13
+    assert _migrated_records(caplog) == []

@@ -3,7 +3,9 @@
     "base_url": "http://127.0.0.1:11434",
     "model": "llama3.1:8b",           
     "timeout_seconds": 120,
-    "stream": false                    
+    "stream": false,
+    "embedding_model": "nomic-embed-text",
+    "embedding_dimensions": 768
   },
 
   "app": {

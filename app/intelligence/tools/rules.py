@@ -10,6 +10,7 @@ store, never writes messages, and logs counts only.
 
 from __future__ import annotations
 
+import math
 import re
 from collections.abc import Sequence
 from typing import Any
@@ -90,6 +91,7 @@ def select_rules(
 
     # --- 1. Calculate Raw Scores ---
     raw_results = []
+    semantic_count = 0
     for rule in rules:
         # Lexical (Keyword) Scoring
         name_tokens = _tokens(rule.name)
@@ -99,8 +101,20 @@ def select_rules(
 
         # Semantic (Vector) Scoring
         vector_score = 0.0
-        if query_vector and rule.vector:
+        if (
+            query_vector
+            and rule.vector
+            and len(query_vector) == len(rule.vector)
+            and all(
+                isinstance(value, int | float) and math.isfinite(value) for value in query_vector
+            )
+            and all(
+                isinstance(value, int | float) and math.isfinite(value) for value in rule.vector
+            )
+        ):
             vector_score = cosine_similarity(query_vector, rule.vector)
+            if math.isfinite(vector_score):
+                semantic_count += 1
 
         raw_results.append({"rule": rule, "lexical": lexical_score, "vector": vector_score})
 
@@ -113,7 +127,7 @@ def select_rules(
     vec_min = min(r["vector"] for r in raw_results) if raw_results else 0
     vec_range = vec_max - vec_min
 
-    has_vectors = vec_max > 0
+    has_vectors = semantic_count > 0
     scored = []
 
     for r in raw_results:
@@ -181,8 +195,36 @@ def run(args: str, context: dict) -> dict[str, Any]:
 
     budget = get_settings().prompts.rules_budget_chars
     inference_service = context.get("inference")
+    settings = get_settings()
+    embedding_model = settings.ollama.embedding_model
+    embedding_dimensions = settings.ollama.embedding_dimensions
 
-    chosen = select_rules(question, catalog, budget) if catalog else []
+    query_vector: list[float] | None = None
+    has_populated_vectors = any(bool(getattr(rule, "vector", None)) for rule in catalog)
+    if has_populated_vectors and embedding_model and question and inference_service is not None:
+        embed = getattr(inference_service, "embed", None)
+        if callable(embed):
+            try:
+                candidate = embed(question, model=embedding_model)
+                if (
+                    isinstance(candidate, list)
+                    and candidate
+                    and all(
+                        isinstance(value, int | float)
+                        and not isinstance(value, bool)
+                        and math.isfinite(float(value))
+                        for value in candidate
+                    )
+                    and (embedding_dimensions is None or len(candidate) == embedding_dimensions)
+                ):
+                    query_vector = [float(value) for value in candidate]
+            except Exception as exc:
+                logger.warning(
+                    "rules.embedding_failed",
+                    extra={"error_type": type(exc).__name__},
+                )
+
+    chosen = select_rules(question, catalog, budget, query_vector) if catalog else []
 
     if inference_service is None:
         raise ToolError(_INFERENCE_MISSING)

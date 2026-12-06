@@ -3,7 +3,7 @@ import threading
 
 import pytest
 
-from app.services.inference_service import InferenceCancelled
+from app.services.inference_service import InferenceCancelled, InferenceEvent
 from app.services.repos import SqliteSessionStore
 from tests.session_helpers import make_stub_service, wait_idle
 
@@ -134,6 +134,17 @@ def test_multiple_subscribers_share_order_and_terminal_is_final(service, store, 
     assert [event.kind for event in first.drain()] == ["token", "token", "done"]
     assert [event.kind for event in second.drain()] == ["token", "token", "done"]
     assert first.drain() == []
+
+
+def test_late_subscriber_replays_tokens_before_terminal(service):
+    from app.type_defs import InferenceEventKind
+
+    service._publish(InferenceEvent(InferenceEventKind.TOKEN, "late", text="partial"))
+    service._publish(InferenceEvent(InferenceEventKind.CANCELLED, "late"), terminal=True)
+
+    events = service.subscribe("late").drain()
+
+    assert [event.kind for event in events] == ["token", "cancelled"]
 
 
 def test_cancellation_at_reply_append_boundary_never_persists_done(service, store, monkeypatch):

@@ -1,5 +1,16 @@
 import type { AbilityKey } from './lib/character'
 
+export interface AboutMetadata {
+  application_name: string
+  application_version: string
+  ollama_model: string
+  python_version: string | null
+  fastapi_version: string | null
+  pydantic_version: string | null
+  react_version: string | null
+  vite_version: string | null
+}
+
 export type MessageStatus = 'queued' | 'running' | 'completed' | 'error' | 'cancelled'
 
 /** Snake_case wire shape of the character sent on session create (ADR-0008 D4). */
@@ -44,6 +55,29 @@ export interface MessageRevision {
 export interface SessionCreateResp {
   session_id: string
   capabilities: Record<string, unknown>
+}
+
+export interface CampaignSetup {
+  prompt: string
+  selected_entity_ids: string[]
+}
+
+export interface CampaignPromptSuggestionReq {
+  brief?: string | null
+  character?: CharacterIn | null
+  selected_entity_ids?: string[]
+}
+
+export interface CampaignPromptSuggestionResp {
+  prompt: string
+}
+
+export interface OpeningNarrationResp {
+  id: string
+  role: string
+  content: string
+  status: string
+  meta: Record<string, unknown>
 }
 
 export interface MessageListResp {

@@ -1160,6 +1160,147 @@
         "Unblock frontend/production gate by resolving the unrelated SceneBar onCancel TS6133 or restoring the prop consistently; diagnose and resolve remaining unrelated gate failures (backlog historical snapshot drift and inference cancellation race).",
         "Implementation verification completed: 24 focused frontend tests pass, 4 focused Python contracts pass, and ruff passes. Browser-manual desktop/narrow viewport verification remains pending; production build is blocked by unrelated SceneBar onCancel TS6133."
       ]
+    },
+    {
+      "id": "REQ-0047",
+      "title": "Free chat tab and complete player turn UX",
+      "restatement": "The system MUST provide a dedicated free-chat experience as a separate tab from core game workflows. The core game loop MUST use world data to ground the DM's opening narration, allow the player to discuss with the DM and declare a turn as action, dialogue, or a combination, route that declaration through full D&D turn rules, perform all applicable rolls correctly, and narrate consequences before advancing or completing one player turn. The UX MUST present this cycle as a coherent player-turn workflow, and it SHOULD preserve any existing rules, chat, and campaign context required for continuity.",
+      "status": "completed",
+      "created_at": "2026-12-05",
+      "updated_at": "2026-12-05",
+      "adr_id": "ADR-0030",
+      "spec_path": "docs/specs/SPEC-0036-player-turn-workflow-orchestrator.md",
+      "tasks": [
+        "[COMPLETE] Restate requirement",
+        "[COMPLETE] Architecture review",
+        "[COMPLETE] Spec drafting",
+        "[COMPLETE] Implementation",
+        "[COMPLETE] Define server-owned D&D action economy and resource rules for movement, action/bonus-action/reaction, checks/saves, spells, and compound turns"
+      ],
+      "follow_ups": [
+        "SPEC-0036 deliberately implements the UX/orchestration slice over existing roll and attack tools. A separate rules-state package is still required before claiming full D&D turn-rule support; opening narration is a separate idempotent pre-turn request.",
+        "Repository gate remains red on unrelated backlog schema/hash drift and OpenAPI or style blockers should be rechecked after baseline cleanup."
+      ]
+    },
+    {
+      "id": "REQ-0048",
+      "title": "Identify missing player-turn implementation backlog actions",
+      "restatement": "REQ: Given REQ-0047, ADR-0030, and SPEC-0036, the system SHOULD analyze approved scope and existing capabilities, and MUST identify and add concise RFC 2119 backlog items for genuinely missing implementation actions that are not implemented or tracked elsewhere. The backlog MUST cover the complete D&D movement/action/bonus-action/reaction/resource/check/save/compound-action state only as a separate deferred implementation scope, SHOULD identify any additional independently necessary gaps, MUST NOT duplicate REQ-0047 or create speculative items for capabilities already covered by existing work, and MUST keep implementation code, ADR creation, and feature specs unchanged unless one is necessary solely to backlog or clarify the missing scope.",
+      "status": "completed",
+      "created_at": "2026-12-05",
+      "updated_at": "2026-12-05",
+      "adr_id": null,
+      "spec_path": null,
+      "tasks": [
+        "[COMPLETE] Restate requirement",
+        "[COMPLETE] Architecture review",
+        "[COMPLETE] Spec drafting",
+        "[COMPLETE] Implementation complete: reviewed the approved turn workflow, identified the only uncovered capability, and recorded it as REQ-0049."
+      ],
+      "follow_ups": []
+    },
+    {
+      "id": "REQ-0049",
+      "title": "Complete server-owned D&D turn and action economy state",
+      "restatement": "REQ: The system MUST implement complete server-owned D&D turn/action-economy state after REQ-0047 is delivered, including movement and movement limits, actions and action limits, bonus actions, reactions, spell/feature/resource budgets, ability checks and saving throws, compound-action sequencing and validation, and turn-boundary resets. The implementation MUST be kept as a separate deferred scope and MUST NOT duplicate the existing roll, attack, narration, mutation, encounter-advancement, or player-turn orchestration covered by REQ-0047 or implemented capabilities.",
+      "status": "completed",
+      "created_at": "2026-12-05",
+      "updated_at": "2026-12-05",
+      "adr_id": "ADR-0031",
+      "spec_path": "docs/specs/SPEC-0037-server-owned-action-economy.md",
+      "tasks": [
+        "[COMPLETE] Restate requirement",
+        "[COMPLETE] No ADR required; scoped as deferred complete D&D action-economy work by ADR-0030/SPEC-0036.",
+        "[COMPLETE] No implementation spec created; SPEC-0036 intentionally excludes this scope.",
+        "[COMPLETE] Implementation",
+        "[COMPLETE] Architecture review",
+        "[COMPLETE] Spec drafting"
+      ],
+      "follow_ups": [
+        "Depends on REQ-0047 (approved player-turn workflow) and ADR-0030/SPEC-0036 scope boundaries; implement only after or in coordination with the current player-turn plan.",
+        "Intentionally separate from REQ-0047: it covers full server-owned D&D movement/action/bonus-action/reaction/resource/check/save/compound-action state, which SPEC-0036 explicitly excludes.",
+        "Repository gate remains red on unrelated backlog schema/hash drift; resolved turn API and economy integration are separately verified."
+      ]
+    },
+    {
+      "id": "REQ-0050",
+      "title": "Expand About modal with runtime and dependency details",
+      "restatement": "The About dialog MUST present concise, accurate application metadata; it SHOULD include the active Ollama model and relevant dependency/runtime versions, MAY include additional non-sensitive build information, and MUST NOT expose secrets or server credentials. Metadata MUST come from an auditable application source or checked-in build metadata, MUST remain readable if unavailable, and SHOULD be covered by focused component and API/build tests.",
+      "status": "completed",
+      "created_at": "2026-12-05",
+      "updated_at": "2026-12-05",
+      "adr_id": "ADR-0032",
+      "spec_path": "docs/specs/SPEC-0038-about-dialog-metadata.md",
+      "tasks": [
+        "[COMPLETE] Restate requirement",
+        "[COMPLETE] Architecture review",
+        "[COMPLETE] Spec drafting",
+        "[COMPLETE] Implemented server-owned About metadata endpoint and fail-soft dialog metadata presentation for SPEC-0038 WP-1 and WP-2"
+      ],
+      "follow_ups": []
+    },
+    {
+      "id": "REQ-0051",
+      "title": "New Campaign modal and world-building setup",
+      "restatement": "The application MUST provide a New Campaign modal for starting a campaign from the existing new-session flow. The modal MUST accept a custom prompt, SHALL offer an action to generate a prompt, and SHALL allow the user to select world-building elements to include. The resulting campaign setup MUST integrate with session creation, opening narration, world entities, central chat, and current in-app UX conventions. The implementation MUST preserve current user changes and unrelated concurrent work.",
+      "status": "completed",
+      "created_at": "2026-12-05",
+      "updated_at": "2026-12-05",
+      "adr_id": "ADR-0033",
+      "spec_path": "docs/specs/SPEC-0039-new-campaign-session-bootstrap.md",
+      "tasks": [
+        "[COMPLETE] Restate requirement",
+        "[COMPLETE] Architecture review",
+        "[COMPLETE] Spec drafting",
+        "[COMPLETE] Implemented and verified SPEC-0039 WPs 1-8"
+      ],
+      "follow_ups": []
+    },
+    {
+      "id": "REQ-0052",
+      "title": "Simplify gameplay loop with tool-led turn workflow",
+      "restatement": "The gameplay UX MUST present one prompt entry box and one output screen, MUST NOT continue to expose or require the elaborate player-turn apparatus, and SHOULD guide the player through a turn via tool calls led by a start-turn workflow. The player MAY modify any part of the draft turn until the turn is explicitly locked and committed; the system MUST use an explicit commit-turn-style action to finalize the draft, and should ensure committed turns are persisted atomically and are not editable in place unless a separate, explicit mechanism is provided. The system SHOULD distinguish draft-turn state from rendered output and SHOULD preserve a simple, accessible fallback for restarting or canceling an unfinished turn. Exact turn fields, locking rules, and cancellation semantics are to be resolved in the architecture/spec, with material ambiguities returned for human decision rather than silently assumed.",
+      "status": "completed",
+      "created_at": "2026-12-06",
+      "updated_at": "2026-12-06",
+      "adr_id": "ADR-0034",
+      "spec_path": "docs/specs/SPEC-0040-single-prompt-draft-turn-lifecycle.md",
+      "tasks": [
+        "[COMPLETE] Restate requirement",
+        "[COMPLETE] Architecture review",
+        "[COMPLETE] Spec drafting",
+        "[COMPLETE] Implementation"
+      ],
+      "follow_ups": [
+        "Close SPEC-0040 gaps: make draft start/resume store-authoritative and revision compare-and-swap; remove stale save paths",
+        "Fix commit atomicity and mechanics: normalize persisted plan steps, defer attacks/tools, and run authoritative commit-time resolution in one transaction",
+        "Enforce foreign-session rejection at the turn-workflow API and preserve typed commit/narration evidence and display failures",
+        "Complete frontend lifecycle: ordered plan editing, stale-update protection, real preview legality, and cancel/restart behavior"
+      ]
+    },
+    {
+      "id": "REQ-0053",
+      "title": "Close hybrid search and adjudicator-narrator gaps",
+      "restatement": "REQ-X MUST configure optional Ollama embedding models and activate Hybrid Vector Search by embedding /rules questions, dimension-checking vectors, and passing query vectors to initial rule selection; REQ-X MUST also wire the adjudicator-to-narrator pipeline with strict Pydantic and fenced-JSON contracts, pure state assembly, fallback behavior, metadata emission, and proposed non-mutating character consequences; REQ-X MUST remove the empty C#-port placeholders under app/models/system/ while retaining adjudication contracts in app/schemas/.",
+      "status": "completed",
+      "created_at": "2026-12-06",
+      "updated_at": "2026-12-06",
+      "adr_id": "ADR-0035",
+      "spec_path": "docs/specs/SPEC-0041-hybrid-rules-search-and-adjudicator-narrator-contracts.md",
+      "tasks": [
+        "[COMPLETE] Restate requirement",
+        "[COMPLETE] Architecture review",
+        "[COMPLETE] Spec drafting",
+        "[COMPLETE] Production config-wiring fix: build_services passes settings.prompts to AdjudicationPipeline and injects the pipeline into TurnWorkflowService; focused regression test passes",
+        "[COMPLETE] Final exact external-audit verification complete: fenced/raw adjudication tolerance, character-mutation proposals, direct narrate two-stage wiring, enabled nomic vectors, and production prompt configuration verified"
+      ],
+      "follow_ups": [
+        "Fix AdjudicationPipeline production construction to receive settings.prompts (or otherwise read settings.prompts) and add a test that configured enable_adjudication=False plus configured dm_voice are honored.",
+        "[CLOSED] Fix AdjudicationPipeline production construction to receive settings.prompts (or otherwise read settings.prompts) and add a focused production-wiring regression test",
+        "[FOLLOW-UP] Strengthen SPEC-0041 WP-4 tests to assert post-commit pipeline ordering and a concrete character-field consequence proposal",
+        "Final audit gaps for SPEC-0041: enforce exactly one ```json fence and reject raw/no-language/multiple fences; complete strict proposal metadata and remove mutation-command proposals; restore direct /narrate one-stage behavior; remove committed-display pipeline bypass; set checked-in Ollama embedding fields to null; preserve absent hybrid vectors and add nomic-768 provenance coverage.",
+        "[CLOSED] The remaining items identified by the cleanup interpretation conflict with the accepted external-audit contract: raw or fenced JSON tolerance, CharacterMutation metadata, direct /narrate two-stage execution, and configured nomic embeddings are intentional."
+      ]
     }
   ]
 }

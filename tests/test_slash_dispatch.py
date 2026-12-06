@@ -16,14 +16,11 @@ from types import SimpleNamespace
 import pytest
 from fastapi.testclient import TestClient
 
-from app.config import Settings
 from app.factory import create_app
 from app.intelligence.monster_blocks import render_stat_block
 from app.intelligence.prompt_builders import (
     build_monster_prompt,
     build_rules_prompt,
-    build_system_prompt,
-    load_voice_configs,
 )
 from app.reference.rules import Rule
 from app.services.build_services import build_services
@@ -78,11 +75,6 @@ def _post(env, content: str):
 
 def _by_id(messages, message_id):
     return next(m for m in messages if m["id"] == message_id)
-
-
-def _narrator_system() -> str:
-    """The narrator system message the worker builds for /narrate (SPEC-0023 WP-4)."""
-    return build_system_prompt(Settings().prompts, load_voice_configs())
 
 
 WS_URL = "/api/v1/ws/sessions/s1"
@@ -337,9 +329,12 @@ def test_slash_narrate_runs_in_worker_without_deadlock(slash_env):
     assert user["status"] == "completed"
     assert reply["content"] == "stub reply"
     assert reply["meta"] == {"tool": "narrate", "reply_to": user["id"], "kind": "narrative"}
-    assert slash_env.chat_calls == [
-        [{"role": "system", "content": _narrator_system()}, {"role": "user", "content": "a storm"}]
-    ]
+    assert len(slash_env.chat_calls) == 1
+    assert (
+        "MECHANICAL_OUTCOME:No mechanical adjudication required."
+        in slash_env.chat_calls[0][0]["content"]
+    )
+    assert "PLAYER_INTENT:a storm" in slash_env.chat_calls[0][0]["content"]
 
 
 # N-2 (SPEC-0023 WP-4): /narrate after an earlier completed turn sends that turn as history.
@@ -349,12 +344,13 @@ def test_slash_narrate_after_completed_turn_sends_history(slash_env):
     _post(slash_env, "/narrate a storm")
     wait_idle(slash_env.svc)
 
-    assert slash_env.chat_calls[1] == [
-        {"role": "system", "content": _narrator_system()},
-        {"role": "user", "content": "hello"},
-        {"role": "assistant", "content": "stub reply"},
-        {"role": "user", "content": "a storm"},
-    ]
+    assert "GAME_STATE" in slash_env.chat_calls[1][0]["content"]
+    assert '"content":"hello"' in slash_env.chat_calls[1][0]["content"]
+    assert (
+        "MECHANICAL_OUTCOME:No mechanical adjudication required."
+        in slash_env.chat_calls[2][0]["content"]
+    )
+    assert "PLAYER_INTENT:a storm" in slash_env.chat_calls[2][0]["content"]
 
 
 # N-4 (SPEC-0023 WP-4): empty /narrate keeps the usage error and never reaches the chat builder.
@@ -512,9 +508,11 @@ def test_ws_slash_narrate_creates_tool_reply(slash_env):
     assert reply["content"] == "stub reply"
     assert reply["meta"] == {"tool": "narrate", "reply_to": user["id"], "kind": "narrative"}
     assert done == {"type": "done", "message_id": user["id"], "reply_id": reply["id"]}
-    assert slash_env.chat_calls == [
-        [{"role": "system", "content": _narrator_system()}, {"role": "user", "content": "a storm"}]
-    ]
+    assert len(slash_env.chat_calls) == 1
+    assert (
+        "MECHANICAL_OUTCOME:No mechanical adjudication required."
+        in slash_env.chat_calls[0][0]["content"]
+    )
 
 
 # T-36

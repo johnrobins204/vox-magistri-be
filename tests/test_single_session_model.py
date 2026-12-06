@@ -31,6 +31,7 @@ def test_build_services_has_no_game_key():
             "reference",
             "world",
             "mutation",
+            "turn",
         }
     finally:
         asyncio.run(services["inference"].shutdown())
@@ -114,6 +115,7 @@ def test_session_store_protocol_includes_message_and_encounter_contract():
         "get_session",
         "create_session",
         "get_character",
+        "get_campaign_setup",
         "get_encounter",
         "save_encounter",
         "create_message",
@@ -125,6 +127,15 @@ def test_session_store_protocol_includes_message_and_encounter_contract():
         "commit_mutation",
         "save_mutation_result",
         "list_mutation_audit",
+        "get_turn_draft",
+        "start_turn_draft",
+        "update_turn_draft",
+        "cancel_turn_draft",
+        "commit_turn",
+        "get_committed_turn",
+        "list_committed_turns",
+        "save_committed_turn_display",
+        "get_committed_turn_display",
     }
 
 

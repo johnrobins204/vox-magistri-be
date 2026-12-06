@@ -52,7 +52,9 @@ from collections.abc import Callable
 from typing import Any
 
 from app.intelligence.prompt_builders import ToolGuideEntry, build_tool_guide
-from app.intelligence.tools import discover_tool_modules
+from app.intelligence.tools import ToolError, discover_tool_modules
+from app.schemas.action_economy import ActionEconomyPlan
+from app.services.action_economy_transitions import ActionEconomyError
 from app.services.logger import get_logger
 
 logger = get_logger(__name__)
@@ -74,6 +76,11 @@ SERVER_CONTEXT_KEYS = frozenset(
         "target_participant_id",
         "participant_id",
         "source",
+        "action_economy",
+        "actor_id",
+        "pending_effect",
+        "attack_plan",
+        "defer_effects",
     }
 )
 
@@ -190,6 +197,78 @@ class ToolService:
 
         ctx = self._build_context(defaults, context, client_context, tool_name=name)
         result = tool(args, ctx)
+        if name == "attack":
+            economy = ctx.get("action_economy")
+            pending = (
+                result.get("meta", {}).get("pending_effect") if isinstance(result, dict) else None
+            )
+            if (
+                economy is not None
+                and isinstance(pending, dict)
+                and ctx.get("defer_effects") is not True
+            ):
+                session_id = ctx.get("session_id")
+                store = ctx.get("store")
+                if not isinstance(session_id, str) or not session_id:
+                    raise ToolError("Session not found.")
+                actor_id = ctx.get("actor_id")
+                if not isinstance(actor_id, str) or not actor_id:
+                    if store is not None:
+                        encounter = store.get_encounter(session_id)
+                        actor_id = (
+                            encounter.get("active_participant_id")
+                            if encounter is not None
+                            else None
+                        )
+                if not isinstance(actor_id, str) or not actor_id:
+                    raise ToolError("Actor not found.")
+                plan = ActionEconomyPlan(
+                    actor_id=actor_id,
+                    ruleset="5.5e",
+                    steps=[{"kind": "action", "action_id": "attack"}],
+                )
+                try:
+                    committed = economy.commit_step(
+                        session_id,
+                        plan,
+                        source="ToolService:/attack",
+                        pending_effect=pending,
+                    )
+                except ActionEconomyError as exc:
+                    raise ToolError(str(exc)) from None
+                except Exception:
+                    raise ToolError("Mutation could not be committed") from None
+                audit_id = committed["audit"]["id"]
+                damage = pending["amount"]
+                meta = dict(result["meta"])
+                meta["committed"] = True
+                meta["audit_id"] = audit_id
+                meta["pending_effect"] = None
+                meta["committed_effect"] = pending
+                result = {
+                    "text": f"{result['text']} Committed damage: {damage}. Audit: {audit_id}.",
+                    "meta": meta,
+                }
+        return _normalize_result(name, result)
+
+    def preflight(
+        self,
+        name: str,
+        args: str = "",
+        context: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        """Run a registered tool's non-randomizing argument preflight."""
+        with self._lock:
+            module = self._modules.get(name)
+            defaults = dict(self.default_context)
+            registered = name in self._registry
+        if not registered:
+            raise UnknownToolError(f"Unknown tool: {name}")
+        validate = getattr(module, "preflight", None)
+        if not callable(validate):
+            raise ToolError(f"Tool {name} cannot be preflighted")
+        ctx = self._build_context(defaults, context, None, tool_name=name)
+        result = validate(args, ctx)
         return _normalize_result(name, result)
 
     def _build_context(

@@ -7,7 +7,12 @@ from uuid import uuid4
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 from fastapi.responses import JSONResponse, StreamingResponse
 
-from app.deps import get_inference_service, get_session_store, require_local_token
+from app.deps import (
+    get_inference_service,
+    get_session_store,
+    get_world_store,
+    require_local_token,
+)
 from app.schemas.v1 import (
     MessageCreateReq,
     MessageResp,
@@ -15,6 +20,7 @@ from app.schemas.v1 import (
     SessionCreateReq,
     SessionCreateResp,
 )
+from app.services.campaign_setup import resolve_campaign_entities
 from app.services.logger import get_logger
 from app.services.messages import (
     MAX_INPUT_CHARS,
@@ -23,7 +29,7 @@ from app.services.messages import (
     regenerate_reply,
     submit_user_message,
 )
-from app.type_defs import InferenceService, SessionStore
+from app.type_defs import InferenceService, SessionStore, WorldStore
 
 router = APIRouter(prefix="/api/v1", tags=["sessions"])
 logger = get_logger(__name__)
@@ -40,17 +46,49 @@ router = APIRouter(prefix="/api/v1", tags=["sessions"])
 async def create_session(
     response: Response,
     store: Annotated[Any, Depends(get_session_store)],
+    world_store: Annotated[WorldStore | None, Depends(get_world_store)],
     req: SessionCreateReq | None = None,
 ):
-    session_id = str(uuid4())
     character = (
         req.character.model_dump() if req is not None and req.character is not None else None
     )
-    store.create_session(session_id, character=character)
+    campaign_setup = (
+        req.campaign_setup.model_dump()
+        if req is not None and req.campaign_setup is not None
+        else None
+    )
+
+    if campaign_setup is not None:
+        if world_store is None:
+            raise HTTPException(status_code=503, detail="World store unavailable")
+        try:
+            resolve_campaign_entities(
+                world_store,
+                campaign_setup["selected_entity_ids"],
+            )
+        except (KeyError, ValueError) as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    session_id = str(uuid4())
+    try:
+        store.create_session(
+            session_id,
+            character=character,
+            campaign_setup=campaign_setup,
+        )
+    except (KeyError, ValueError) as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
     response.headers["Location"] = f"/api/v1/sessions/{session_id}"
     logger.info(
         "session.created",
-        extra={"session_id": session_id, "has_character": character is not None},
+        extra={
+            "session_id": session_id,
+            "has_character": character is not None,
+            "campaign_setup_entity_count": (
+                len(campaign_setup["selected_entity_ids"]) if campaign_setup is not None else 0
+            ),
+        },
     )
     return SessionCreateResp(session_id=session_id, capabilities={"streaming": True})
 

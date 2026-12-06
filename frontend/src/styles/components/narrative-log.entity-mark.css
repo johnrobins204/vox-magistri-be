@@ -1,0 +1,22 @@
+/* Entity mentions (ADR-0016, SPEC-0022): outline only, so wrapping and line height do not shift. */
+.entity-mark {
+  border-radius: 3px;
+  outline-offset: 2px;
+  animation: entity-box-in 0.6s ease-out 1 both;
+  cursor: pointer;
+  user-select: text;
+}
+
+.entity-mark-canon {
+  outline: 1px solid var(--brass-bright);
+}
+
+.entity-mark-pending {
+  outline: 1px dashed var(--brass);
+}
+
+.entity-mark:focus-visible {
+  outline: 2px solid var(--brass-bright);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 4px rgba(230, 200, 138, 0.14);
+}

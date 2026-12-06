@@ -78,6 +78,19 @@ def run(args: str, context: dict) -> dict[str, Any]:
     return _roll(normalized, specs, rng, mods)
 
 
+def preflight(args: str, context: dict) -> dict[str, Any]:
+    """Validate syntax, bounds and ability availability without rolling."""
+    if args.strip().lower() == "help":
+        return {"text": HELP, "meta": {"tool": NAME, "help": True, "preflight": True}}
+    normalized, specs = _prepare(args)
+    if any(spec["kind"] == "ability" for spec in specs):
+        ability_modifiers(require_character(context))
+    return {
+        "text": normalized,
+        "meta": {"tool": NAME, "expression": normalized, "preflight": True},
+    }
+
+
 def evaluate(expr: str, rng: Any, mods: dict[str, int] | None = None) -> dict[str, Any]:
     normalized, specs = _prepare(expr)
     return _roll(normalized, specs, rng, mods)

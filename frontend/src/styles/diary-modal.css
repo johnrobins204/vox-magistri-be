@@ -1,0 +1,94 @@
+/* ---------- Game Diary ---------- */
+
+.modal.diary {
+  width: min(720px, 100%);
+  max-height: calc(100dvh - 4rem);
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.diary-stats {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--faint);
+}
+
+.diary .modal-header {
+  gap: 0.6rem;
+}
+
+.diary .modal-header .ghost {
+  margin-left: 0;
+}
+
+.diary .modal-header .modal-close {
+  margin-left: 0;
+}
+
+.diary-scroll {
+  overflow-y: auto;
+  min-height: 0;
+  display: grid;
+  gap: 1rem;
+  padding: 0.4rem 0.5rem 0.4rem 0.2rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.diary-entry {
+  display: grid;
+  gap: 0.35rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.diary-entry:last-child {
+  border-bottom: none;
+}
+
+.diary-entry header {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+
+.diary-entry strong {
+  font-family: var(--display);
+  font-size: 0.74rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--brass);
+}
+
+.diary-entry.player strong {
+  color: var(--color-player);
+}
+
+.diary-entry time {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  color: var(--faint);
+}
+
+.diary-entry p {
+  margin: 0;
+  font-family: var(--narrative);
+  font-size: 1.02rem;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.diary-entry.dm p::first-letter {
+  font-family: var(--display);
+  font-size: 1.5em;
+  font-weight: 700;
+  color: var(--brass-bright);
+  padding-right: 0.05em;
+}
+
+.diary-entry.player p {
+  font-style: italic;
+  color: var(--color-player-text);
+}

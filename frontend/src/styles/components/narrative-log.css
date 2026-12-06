@@ -1,0 +1,148 @@
+/* ---------- Narrative log ---------- */
+
+.thread {
+  padding: 1.1rem;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  min-height: 0;
+}
+
+.narrative-only-toggle {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.6rem;
+  font-size: 0.72rem;
+  color: var(--faint);
+  cursor: pointer;
+  user-select: none;
+}
+
+.narrative-only-toggle input {
+  margin: 0;
+  accent-color: var(--brass);
+}
+
+.thread-log {
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  gap: 0.8rem;
+  align-content: start;
+  padding-right: 0.4rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.player-turn-panel {
+  display: grid;
+  gap: 0.55rem;
+  padding: 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface-inset-subtle);
+}
+
+.player-turn-panel form,
+.player-turn-action {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.player-turn-panel label {
+  display: grid;
+  gap: 0.25rem;
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.player-turn-panel textarea,
+.player-turn-panel input,
+.player-turn-panel select {
+  width: 100%;
+  min-width: 0;
+  color: var(--ink);
+  background: var(--surface-inset);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  padding: 0.45rem 0.55rem;
+  font-family: var(--ui);
+}
+
+.player-turn-panel textarea {
+  min-height: 4rem;
+  resize: vertical;
+}
+
+.player-turn-action {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.player-turn-result {
+  display: grid;
+  gap: 0.35rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.player-turn-result p {
+  margin: 0;
+}
+
+.player-turn-error,
+.turn-advanced {
+  color: var(--brass-bright);
+}
+
+/* Draw-in runs once per mount; the end state is the status class's static outline. */
+@keyframes entity-box-in {
+  from {
+    outline-color: transparent;
+    outline-offset: 0.45em;
+  }
+  to {
+    outline-offset: 2px;
+  }
+}
+
+.status-tag {
+  font-size: 0.66rem;
+  font-family: var(--mono);
+  color: var(--faint);
+}
+
+.status-tag.error {
+  color: var(--oxblood);
+}
+
+.thinking {
+  margin: 0;
+  padding-left: 0.4rem;
+  color: var(--brass);
+  font-family: var(--narrative);
+  font-style: italic;
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+.command-echo {
+  margin: 0;
+  padding-left: 0.4rem;
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  color: var(--faint);
+}
+
+.earlier-note {
+  justify-self: center;
+  font-size: 0.72rem;
+  font-weight: 400;
+  color: var(--faint);
+  border-style: dashed;
+  padding: 0.3rem 0.8rem;
+}
+
+.earlier-note:hover:enabled {
+  color: var(--brass-bright);
+}
+

@@ -47,6 +47,11 @@ export function SceneBar({
         >
           Queue {queuePosition ?? "-"} · {eta ?? "-"}s
         </button>
+        {onCancel ? (
+          <button type="button" className="ghost" onClick={onCancel}>
+            Cancel active
+          </button>
+        ) : null}
         <Menu sessionId={sessionId} onAction={onMenuAction} />
       </div>
     </header>

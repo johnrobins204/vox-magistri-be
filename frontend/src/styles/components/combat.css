@@ -1,0 +1,165 @@
+.combat-workspace {
+  min-height: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  overflow: hidden;
+}
+
+.combat-breadcrumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.combat-breadcrumb strong {
+  color: var(--brass-bright);
+}
+
+.combat-back {
+  margin-left: auto;
+}
+
+.combat-tracker {
+  padding: 0.85rem;
+  display: grid;
+  gap: 0.65rem;
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  overflow: auto;
+}
+
+.combat-heading,
+.combat-setup-row,
+.combat-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.combat-round {
+  color: var(--brass-bright);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+}
+
+.combat-load-pending {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.combat-load-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.55rem;
+  border: 1px solid var(--color-danger-border);
+  border-radius: var(--radius-control);
+  color: var(--oxblood);
+  font-size: 0.78rem;
+}
+
+.combat-setup,
+.combat-active {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.combat-setup input,
+.combat-setup select,
+.combat-tracker li input {
+  min-width: 0;
+  color: var(--ink);
+  background: var(--surface-inset);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  padding: 0.35rem 0.45rem;
+}
+
+.combat-setup-row > input {
+  flex: 1;
+}
+
+.combat-setup-row label {
+  display: grid;
+  gap: 0.2rem;
+  color: var(--muted);
+  font-size: 0.65rem;
+}
+
+.combat-setup-row label input {
+  width: 4rem;
+}
+
+.combat-setup-list,
+.combat-order {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+}
+
+.combat-setup-list > div {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.combat-order {
+  list-style: none;
+}
+
+.combat-order li {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.35rem;
+  padding: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 0.75rem;
+}
+
+.combat-order li.active {
+  border-color: var(--brass-bright);
+  background: var(--color-action-soft);
+}
+
+.combat-order li > div {
+  display: grid;
+}
+
+.combat-order li > div span {
+  color: var(--muted);
+}
+
+.combat-order label {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.combat-order label input {
+  width: 3.5rem;
+}
+
+.combat-conditions {
+  grid-column: 1 / -1;
+  width: 100%;
+}
+
+.combat-remove {
+  position: absolute;
+  top: 0.2rem;
+  right: 0.2rem;
+  opacity: 0.65;
+}
+

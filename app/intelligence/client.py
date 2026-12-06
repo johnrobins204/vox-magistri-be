@@ -12,6 +12,7 @@ Design goals:
 from __future__ import annotations
 
 import json
+import math
 from collections.abc import Iterator
 from typing import Protocol
 
@@ -30,6 +31,8 @@ class IntelligenceClient(Protocol):
     def chat(self, messages: list[dict[str, str]], *, model: str | None = None) -> str: ...
 
     def generate(self, prompt: str, *, model: str | None = None) -> str: ...
+
+    def embed(self, text: str, *, model: str | None = None) -> list[float]: ...
 
     def chat_stream(
         self, messages: list[dict[str, str]], *, model: str | None = None
@@ -92,6 +95,41 @@ class OllamaClient:
 
     def generate(self, prompt: str, *, model: str | None = None) -> str:
         return self.chat([{"role": "user", "content": prompt}], model=model)
+
+    def embed(self, text: str, *, model: str | None = None) -> list[float]:
+        model_name = model or self._default_model
+        try:
+            resp = httpx.post(
+                f"{self._base_url}/api/embed",
+                json={"model": model_name, "input": text},
+                timeout=self._timeout,
+            )
+            resp.raise_for_status()
+            payload = resp.json()
+        except httpx.HTTPStatusError as exc:
+            logger.error("Ollama embed HTTP error", extra={"status": exc.response.status_code})
+            raise IntelligenceError("Embedding request failed.") from exc
+        except Exception as exc:
+            logger.warning("Ollama embed request failed", extra={"error_type": type(exc).__name__})
+            raise IntelligenceError("Embedding request failed.") from exc
+
+        if not isinstance(payload, dict):
+            raise IntelligenceError("Embedding endpoint returned an invalid response.")
+        embeddings = payload.get("embeddings")
+        if isinstance(embeddings, list) and embeddings:
+            vector = embeddings[0]
+        else:
+            vector = payload.get("embedding")
+        if not isinstance(vector, list) or not vector:
+            raise IntelligenceError("Embedding endpoint returned an empty vector.")
+        if not all(
+            isinstance(value, int | float) and not isinstance(value, bool) for value in vector
+        ):
+            raise IntelligenceError("Embedding endpoint returned an invalid vector.")
+        result = [float(value) for value in vector]
+        if not all(math.isfinite(value) for value in result):
+            raise IntelligenceError("Embedding endpoint returned a non-finite vector.")
+        return result
 
     def chat_stream(
         self, messages: list[dict[str, str]], *, model: str | None = None

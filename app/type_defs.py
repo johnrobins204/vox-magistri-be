@@ -68,7 +68,13 @@ class WorldStore(Protocol):
 
 class SessionStore(Protocol):
     def get_session(self, session_id: str) -> list[dict[str, Any]] | None: ...
-    def create_session(self, session_id: str, character: dict[str, Any] | None = None) -> None: ...
+    def create_session(
+        self,
+        session_id: str,
+        character: dict[str, Any] | None = None,
+        campaign_setup: dict[str, Any] | None = None,
+    ) -> None: ...
+    def get_campaign_setup(self, session_id: str) -> dict[str, Any] | None: ...
     def get_character(self, session_id: str) -> dict[str, Any] | None: ...
     def get_encounter(self, session_id: str) -> dict[str, Any] | None: ...
     def save_encounter(
@@ -93,6 +99,70 @@ class SessionStore(Protocol):
         audit: dict[str, Any] | None = None,
     ) -> dict[str, Any]: ...
     def list_mutation_audit(self, session_id: str, limit: int = 100) -> list[dict[str, Any]]: ...
+    def get_turn_draft(
+        self, session_id: str, draft_id: str | None = None
+    ) -> dict[str, Any] | None: ...
+    def start_turn_draft(
+        self,
+        session_id: str,
+        draft: dict[str, Any] | Any | None = None,
+        *,
+        prompt: str = "",
+        plan: dict[str, Any] | None = None,
+    ) -> dict[str, Any]: ...
+    def update_turn_draft(
+        self,
+        session_id: str,
+        draft_id: str,
+        revision: int,
+        *,
+        prompt: str | None = None,
+        plan: dict[str, Any] | None = None,
+        validation: dict[str, Any] | Any | None = None,
+    ) -> dict[str, Any]: ...
+    def cancel_turn_draft(
+        self,
+        session_id: str,
+        draft_id: str,
+        revision: int,
+    ) -> dict[str, Any]: ...
+    def commit_turn(
+        self,
+        session_id: str,
+        *,
+        draft_id: str | None = None,
+        revision: int | None = None,
+        identity: str | dict[str, Any] | None = None,
+        commit_identity: str | dict[str, Any] | None = None,
+        turn: dict[str, Any] | None = None,
+        prepared_turn: dict[str, Any] | None = None,
+        immutable_turn: dict[str, Any] | None = None,
+        character: dict[str, Any] | None | object = ...,
+        encounter: dict[str, Any] | None | object = ...,
+        economy: dict[str, Any] | None | object = ...,
+        audit: dict[str, Any] | None = None,
+    ) -> dict[str, Any]: ...
+    def get_committed_turn(
+        self,
+        session_id: str,
+        turn_identity: str,
+    ) -> dict[str, Any] | None: ...
+    def list_committed_turns(self, session_id: str) -> list[dict[str, Any]]: ...
+    def save_committed_turn_display(
+        self,
+        session_id: str,
+        turn_identity: str,
+        *,
+        status: str,
+        narration: str | None = None,
+        display_error: str | None = None,
+        retryable: bool = False,
+        declaration_message_id: str | None = None,
+        reply_message_id: str | None = None,
+    ) -> dict[str, Any]: ...
+    def get_committed_turn_display(
+        self, session_id: str, turn_identity: str
+    ) -> dict[str, Any] | None: ...
     def create_message(
         self,
         session_id: str,
@@ -131,6 +201,7 @@ class InferenceService(Protocol):
     def queue_position(self, message_id: str) -> int | None: ...
     def estimate_wait(self, message_id: str) -> float | None: ...
     def generate(self, prompt: str) -> str: ...
+    def embed(self, text: str, *, model: str | None = None) -> list[float]: ...
     def probe_health(self) -> bool: ...
     async def generate_tokens(
         self, *, prompt: str, session_id: str | None, message_id: str

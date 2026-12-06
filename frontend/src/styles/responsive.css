@@ -1,0 +1,30 @@
+/* ---------- Responsive ---------- */
+
+@media (max-width: 1080px) {
+  html,
+  body,
+  #root,
+  .playboard {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+
+  .board-grid {
+    grid-template-areas: "table" "hero" "tools";
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto auto;
+    overflow: visible;
+  }
+
+  .right-rail {
+    height: min(32rem, 70dvh);
+    max-height: none;
+  }
+}
+
+@media (max-height: 700px) {
+  .right-rail {
+    max-height: 68vh;
+  }
+}

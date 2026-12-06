@@ -368,3 +368,27 @@ def test_real_catalog_attack_runs_end_to_end():
     result = run("Longsword vs 5", context(rng, weapons=weapons))
     assert result["meta"]["weapon"] == "Longsword"
     assert result["meta"]["hit"] is True
+
+
+def test_combat_hit_returns_pending_effect_and_never_writes():
+    rng = ScriptedRng([14, 5])
+    ctx = context(rng)
+    ctx.update(
+        {
+            "combat": True,
+            "action_economy": object(),
+            "actor_id": "hero",
+            "target_id": "goblin",
+        }
+    )
+    ctx["store"] = StubStore(ARIA)
+    result = run("Longsword vs 12", ctx)
+    meta = result["meta"]
+    assert meta["committed"] is False
+    assert meta["audit_id"] is None
+    assert meta["pending_effect"] == {
+        "kind": "combat.damage",
+        "amount": 6,
+        "target_id": "goblin",
+    }
+    assert ctx["store"].calls == [("get_character", "s1")]

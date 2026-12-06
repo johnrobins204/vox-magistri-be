@@ -1,19 +1,225 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent, KeyboardEvent } from 'react'
-import { getTools } from '../lib/api'
+import {
+  getTools,
+  type TurnDraftPlan,
+  type TurnDraftPlanStep,
+  type TurnPlanAbility,
+} from '../lib/api'
 import { applyToolSelection, filterTools, slashQuery } from '../lib/slash'
 import type { ToolInfo } from '../types'
 import { SlashPicker } from './SlashPicker'
 
-
-interface ComposerProps {
+export interface ComposerProps {
   draft: string
   onDraftChange: (value: string) => void
-  onSubmit: () => void
-  canSend: boolean
+  onSubmit?: () => void
+  onPreview?: () => void
+  onCommit?: () => void
+  onCancel?: () => void
+  onRestart?: () => void
+  onStart?: () => void
+  canSend?: boolean
+  inFlight?: boolean
+  commitLocked?: boolean
+  errorText?: string
+  preview?: unknown
+  plan?: TurnDraftPlan
+  onPlanChange?: (plan: TurnDraftPlan) => void
+  draftSaving?: boolean
+  saveError?: boolean
+  onRetrySave?: () => void
 }
 
-export function Composer({ draft, onDraftChange, onSubmit, canSend }: ComposerProps) {
+const STEP_KINDS: TurnDraftPlanStep['kind'][] = [
+  'action',
+  'bonus',
+  'reaction',
+  'move',
+  'check',
+  'save',
+  'cast',
+  'resource',
+  'end-turn',
+]
+
+const ABILITIES: TurnPlanAbility[] = [
+  'strength',
+  'dexterity',
+  'constitution',
+  'intelligence',
+  'wisdom',
+  'charisma',
+]
+
+function replaceStepKind(
+  step: TurnDraftPlanStep,
+  kind: TurnDraftPlanStep['kind'],
+  ruleset: '5.5e',
+): TurnDraftPlanStep {
+  const common = {
+    ruleset,
+    ...(step.tool ? { tool: step.tool } : {}),
+    ...(step.args ? { args: step.args } : {}),
+    ...(step.target_id ? { target_id: step.target_id } : {}),
+    ...(step.target_ids?.length ? { target_ids: step.target_ids } : {}),
+  }
+  switch (kind) {
+    case 'move':
+      return { ...common, kind, distance_feet: 0 }
+    case 'action':
+    case 'bonus':
+    case 'reaction':
+      return { ...common, kind, action_id: 'attack' }
+    case 'check':
+      return { ...common, kind, ability: 'strength', dc: 10 }
+    case 'save':
+      return { ...common, kind, ability: 'dexterity', dc: 10 }
+    case 'cast':
+      return { ...common, kind, spell_id: 'magic-missile', target_ids: step.target_ids ?? [] }
+    case 'resource':
+      return { ...common, kind, resource_id: 'action-surge' }
+    case 'end-turn':
+      return { ...common, kind }
+  }
+}
+
+function PlanEditor({
+  plan,
+  onChange,
+  disabled,
+}: {
+  plan: TurnDraftPlan
+  onChange: (plan: TurnDraftPlan) => void
+  disabled: boolean
+}) {
+  const ruleset = plan.ruleset ?? '5.5e'
+  const steps = plan.steps ?? []
+  const changeSteps = (next: TurnDraftPlanStep[]) =>
+    onChange({ ...plan, ruleset, steps: next })
+  const updateStep = (index: number, patch: Partial<TurnDraftPlanStep>) => {
+    changeSteps(steps.map((step, i) => (i === index ? { ...step, ...patch } : step)))
+  }
+  const replace = (index: number, kind: TurnDraftPlanStep['kind']) => {
+    changeSteps(steps.map((step, i) => (i === index ? replaceStepKind(step, kind, ruleset) : step)))
+  }
+  const move = (index: number, delta: number) => {
+    const destination = index + delta
+    if (destination < 0 || destination >= steps.length) return
+    const next = [...steps]
+    const [step] = next.splice(index, 1)
+    next.splice(destination, 0, step)
+    changeSteps(next)
+  }
+
+  return (
+    <details className="plan-editor">
+      <summary>Ordered plan ({steps.length} {steps.length === 1 ? 'step' : 'steps'})</summary>
+      <div className="plan-editor-body">
+        <p className="plan-editor-help">
+          Optional structured steps are saved with the prompt. Use Move up and Move down to reorder.
+        </p>
+        <ol className="plan-steps">
+          {steps.map((step, index) => (
+            <li key={`${step.kind}-${index}`} className="plan-step">
+              <div className="plan-step-heading">
+                <strong>Step {index + 1}</strong>
+                <button type="button" className="ghost" aria-label={`Move step ${index + 1} up`} disabled={disabled || index === 0} onClick={() => move(index, -1)}>↑ Move up</button>
+                <button type="button" className="ghost" aria-label={`Move step ${index + 1} down`} disabled={disabled || index === steps.length - 1} onClick={() => move(index, 1)}>↓ Move down</button>
+                <button type="button" className="ghost" aria-label={`Remove step ${index + 1}`} disabled={disabled} onClick={() => changeSteps(steps.filter((_, i) => i !== index))}>Remove</button>
+              </div>
+              <div className="plan-fields">
+                <label>
+                  Replace kind
+                  <select
+                    aria-label={`Replace step ${index + 1} kind`}
+                    value={step.kind}
+                    disabled={disabled}
+                    onChange={(event) => replace(index, event.target.value as TurnDraftPlanStep['kind'])}
+                  >
+                    {STEP_KINDS.map((kind) => <option key={kind} value={kind}>{kind}</option>)}
+                  </select>
+                </label>
+                <label>
+                  Tool
+                  <input aria-label={`Step ${index + 1} tool`} value={step.tool ?? ''} disabled={disabled} onChange={(event) => updateStep(index, { tool: event.target.value || undefined })} />
+                </label>
+                <label>
+                  Args
+                  <input aria-label={`Step ${index + 1} args`} value={step.args ?? ''} disabled={disabled} onChange={(event) => updateStep(index, { args: event.target.value || undefined })} />
+                </label>
+                <label>
+                  Target
+                  <input aria-label={`Step ${index + 1} target`} value={step.target_id ?? ''} disabled={disabled} onChange={(event) => updateStep(index, { target_id: event.target.value || undefined })} />
+                </label>
+                <label>
+                  Targets
+                  <input
+                    aria-label={`Step ${index + 1} targets`}
+                    value={(step.target_ids ?? []).join(', ')}
+                    disabled={disabled}
+                    placeholder="id-1, id-2"
+                    onChange={(event) => updateStep(index, { target_ids: event.target.value.split(',').map((value) => value.trim()).filter(Boolean) })}
+                  />
+                </label>
+                {'distance_feet' in step ? (
+                  <label>Distance (feet)<input aria-label={`Step ${index + 1} distance in feet`} type="number" min={0} max={300} value={step.distance_feet ?? 0} disabled={disabled} onChange={(event) => updateStep(index, { distance_feet: Number(event.target.value) })} /></label>
+                ) : null}
+                {'action_id' in step ? (
+                  <label>Action id<input aria-label={`Step ${index + 1} action id`} value={step.action_id ?? ''} disabled={disabled} onChange={(event) => updateStep(index, { action_id: event.target.value })} /></label>
+                ) : null}
+                {'ability' in step ? (
+                  <label>Ability<select aria-label={`Step ${index + 1} ability`} value={step.ability} disabled={disabled} onChange={(event) => updateStep(index, { ability: event.target.value as TurnPlanAbility })}>{ABILITIES.map((ability) => <option key={ability}>{ability}</option>)}</select></label>
+                ) : null}
+                {'skill' in step ? (
+                  <label>Skill<input aria-label={`Step ${index + 1} skill`} value={step.skill ?? ''} disabled={disabled} onChange={(event) => updateStep(index, { skill: event.target.value || undefined })} /></label>
+                ) : null}
+                {'dc' in step ? (
+                  <label>DC<input aria-label={`Step ${index + 1} DC`} type="number" min={1} max={30} value={step.dc ?? 10} disabled={disabled} onChange={(event) => updateStep(index, { dc: Number(event.target.value) })} /></label>
+                ) : null}
+                {'spell_id' in step ? (
+                  <label>Spell id<input aria-label={`Step ${index + 1} spell id`} value={step.spell_id ?? ''} disabled={disabled} onChange={(event) => updateStep(index, { spell_id: event.target.value })} /></label>
+                ) : null}
+                {'resource_id' in step ? (
+                  <label>Resource id<input aria-label={`Step ${index + 1} resource id`} value={step.resource_id ?? ''} disabled={disabled} onChange={(event) => updateStep(index, { resource_id: event.target.value })} /></label>
+                ) : null}
+              </div>
+            </li>
+          ))}
+        </ol>
+        <button
+          type="button"
+          className="button"
+          disabled={disabled || steps.length >= 20}
+          onClick={() => changeSteps([...steps, replaceStepKind({ kind: 'action', action_id: 'attack' }, 'action', ruleset)])}
+        >
+          Add step
+        </button>
+      </div>
+    </details>
+  )
+}
+
+export function Composer({
+  draft,
+  onDraftChange,
+  onSubmit,
+  onPreview,
+  onCommit,
+  onCancel,
+  onRestart,
+  onStart,
+  canSend = true,
+  inFlight = false,
+  commitLocked = false,
+  errorText,
+  preview,
+  plan = { steps: [] },
+  onPlanChange = () => {},
+  draftSaving = false,
+  saveError = false,
+  onRetrySave,
+}: ComposerProps) {
   const [tools, setTools] = useState<ToolInfo[] | null>(null)
   const [activeIndex, setActiveIndex] = useState(0)
   const [dismissedFor, setDismissedFor] = useState<string | null>(null)
@@ -23,38 +229,25 @@ export function Composer({ draft, onDraftChange, onSubmit, canSend }: ComposerPr
   const matches = tools && query !== null ? filterTools(tools, query) : []
   const open = query !== null && matches.length > 0 && dismissedFor !== draft
 
-  // Fetch the tool list once, on the first "/". On error, tools stays null so the next "/" retries.
   useEffect(() => {
     if (query === null || tools !== null || toolsRequested.current) return
     toolsRequested.current = true
     getTools()
-      .then((result) => setTools(result))
+      .then(setTools)
       .catch(() => {})
-      .finally(() => {
-        toolsRequested.current = false
-      })
+      .finally(() => { toolsRequested.current = false })
   }, [query, tools])
 
-  // Reset the highlighted row whenever the query changes.
-// Reset the highlighted row whenever the query changes.
+  useEffect(() => setActiveIndex(0), [query])
   useEffect(() => {
-    setActiveIndex(0)
-  }, [query])
-
-  // Clear Escape dismissal whenever the draft changes away from the dismissed text.
-  useEffect(() => {
-    if (dismissedFor !== null && draft !== dismissedFor) {
-      setDismissedFor(null)
-    }
+    if (dismissedFor !== null && draft !== dismissedFor) setDismissedFor(null)
   }, [draft, dismissedFor])
 
-  const select = (tool: ToolInfo) => {
-    onDraftChange(applyToolSelection(tool, draft))
-  }
+  const select = (tool: ToolInfo) => onDraftChange(applyToolSelection(tool, draft))
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    onSubmit()
+    onSubmit?.()
   }
 
   const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -80,39 +273,44 @@ export function Composer({ draft, onDraftChange, onSubmit, canSend }: ComposerPr
         return
       }
     }
-    if (event.key === 'Enter' && !event.shiftKey) {
-      event.preventDefault()
-      onSubmit()
-    }
   }
 
   return (
     <form className="composer panel" onSubmit={handleSubmit}>
       <label htmlFor="prompt">What do you do?</label>
       {open && (
-        <SlashPicker
-          tools={matches}
-          activeIndex={activeIndex}
-          onSelect={select}
-          onHover={setActiveIndex}
-        />
+        <SlashPicker tools={matches} activeIndex={activeIndex} onSelect={select} onHover={setActiveIndex} />
       )}
       <textarea
         id="prompt"
+        aria-label="Prompt"
         value={draft}
         onChange={(event) => onDraftChange(event.target.value)}
         onKeyDown={handleKeyDown}
         maxLength={4096}
-        placeholder="I inspect the runes carved into the old gate…  (Enter to act, Shift+Enter for a new line)"
-        aria-controls="slash-picker"
+        placeholder="Describe what you do…"
+        aria-controls={open ? 'slash-picker' : undefined}
         aria-expanded={open}
+        disabled={commitLocked}
       />
+      <PlanEditor plan={plan} onChange={onPlanChange} disabled={commitLocked} />
       <div className="composer-row">
         <span>{draft.length}/4096</span>
-        <button type="submit" disabled={!canSend}>
-          Act
-        </button>
+        {draftSaving ? <span role="status">Saving draft…</span> : null}
+        {saveError && onRetrySave ? <button type="button" className="ghost" onClick={onRetrySave}>Retry save</button> : null}
+        {onStart ? <button type="button" className="button" onClick={onStart} disabled={inFlight}>Start turn</button> : null}
+        {onPreview ? <button type="button" className="button" onClick={onPreview} disabled={!canSend || inFlight}>Preview</button> : null}
+        {onCommit ? <button type="button" className="button" onClick={onCommit} disabled={!canSend || inFlight || commitLocked}>Commit</button> : null}
+        {onCancel ? <button type="button" className="button" onClick={onCancel} disabled={inFlight && !commitLocked}>Cancel</button> : null}
+        {onRestart ? <button type="button" className="button" onClick={onRestart} disabled={inFlight}>Restart</button> : null}
       </div>
+      {preview !== undefined ? (
+        <details className="turn-preview">
+          <summary>Disposable preview samples</summary>
+          <pre>{typeof preview === 'string' ? preview : JSON.stringify(preview, null, 2)}</pre>
+        </details>
+      ) : null}
+      {errorText ? <p className="composer-error" role="alert">{errorText}</p> : null}
     </form>
   )
 }

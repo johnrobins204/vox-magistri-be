@@ -118,7 +118,7 @@ def test_character_is_immutable_for_session():
 def test_signatures_match_spec():
     for owner in (SessionStore, SqliteSessionStore):
         sig = inspect.signature(owner.create_session)
-        assert list(sig.parameters) == ["self", "session_id", "character"]
+        assert list(sig.parameters) == ["self", "session_id", "character", "campaign_setup"]
         assert sig.parameters["character"].default is None
 
         sig = inspect.signature(owner.get_character)

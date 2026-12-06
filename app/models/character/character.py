@@ -6,6 +6,7 @@ from uuid import uuid4
 
 from pydantic import Field, field_validator, model_validator
 
+from app.models.action_economy import PersistentEconomyProfile
 from app.models.base import DomainInvariantError, MutableDomainModel
 from app.models.conditions import normalize_conditions
 from app.models.inventory.containers import InventoryLedger
@@ -201,6 +202,12 @@ class Character(MutableDomainModel):
     inventory: InventoryLedger = Field(default_factory=InventoryLedger)
     mounts_and_vehicles: list[MountOrVehicle] = Field(default_factory=list)
     strongholds: list[StrongholdAsset] = Field(default_factory=list)
+    ruleset: Literal["5.5e"] = "5.5e"
+    economy_profile: PersistentEconomyProfile = Field(default_factory=PersistentEconomyProfile)
+    spellcasting: Any = Field(default_factory=dict)
+    progression: Any = Field(default_factory=dict)
+    proficiencies: Any = Field(default_factory=dict)
+    skills: Any = Field(default_factory=dict)
 
     @field_validator("conditions", mode="before")
     @classmethod

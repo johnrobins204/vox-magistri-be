@@ -1,8 +1,21 @@
 # app/factory.py
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
-from app.api.v1 import encounter, intelligence, mutations, reference, session, world, ws
+from app.api.v1 import (
+    about,
+    campaign,
+    encounter,
+    intelligence,
+    mutations,
+    reference,
+    session,
+    turn,
+    world,
+    ws,
+)
 from app.deps import set_services
 from app.services.logger import get_logger
 
@@ -19,6 +32,46 @@ def create_app(*, services, title: str = "DnD DM Server") -> FastAPI:
 
     app = FastAPI(title=title)
 
+    @app.exception_handler(RequestValidationError)
+    async def turn_kind_validation_exception(
+        request: Request,
+        exc: RequestValidationError,
+    ) -> JSONResponse:
+        if request.url.path.endswith("/turn"):
+            try:
+                body = await request.json()
+            except Exception:
+                body = {}
+            kind = body.get("kind")
+            has_dialogue = body.get("dialogue_text") is not None
+            has_action = body.get("action") is not None
+            mismatch = (
+                (kind == "action" and has_dialogue)
+                or (kind == "dialogue" and has_action)
+                or (kind == "combination" and (not has_dialogue or not has_action))
+            )
+            if mismatch:
+                if kind == "action":
+                    detail = "dialogue_text is not allowed for action"
+                elif kind == "dialogue":
+                    detail = "action is not allowed for dialogue"
+                elif not has_dialogue:
+                    detail = "dialogue_text is required"
+                else:
+                    detail = "action is required"
+                return JSONResponse(status_code=400, content={"detail": detail})
+        errors = []
+        for error in exc.errors():
+            errors.append(
+                {
+                    "type": error.get("type"),
+                    "loc": list(error.get("loc", [])),
+                    "msg": error.get("msg"),
+                    "input": error.get("input"),
+                }
+            )
+        return JSONResponse(status_code=422, content={"detail": errors})
+
     # CORS - adjust origins for your dev environment
     app.add_middleware(
         CORSMiddleware,
@@ -31,6 +84,8 @@ def create_app(*, services, title: str = "DnD DM Server") -> FastAPI:
     # ------------------------------------------------------------
     # Include Routers (v1 API)
     # ------------------------------------------------------------
+    app.include_router(about.router)  # /api/v1/about
+    app.include_router(campaign.router)  # /api/v1/campaigns/...
     app.include_router(session.router)  # /api/v1/sessions/...
     app.include_router(intelligence.router)  # /api/v1/intel/...
     app.include_router(ws.router)  # /api/v1/ws/...
@@ -38,6 +93,7 @@ def create_app(*, services, title: str = "DnD DM Server") -> FastAPI:
     app.include_router(world.router)  # /api/v1/world/...
     app.include_router(encounter.router)  # /api/v1/sessions/.../encounter
     app.include_router(mutations.router)  # /api/v1/sessions/.../mutations
+    app.include_router(turn.router)  # /api/v1/sessions/{session_id}/opening|turn
 
     # ------------------------------------------------------------
     # Startup hook: optional warmup

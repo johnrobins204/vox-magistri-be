@@ -7,6 +7,7 @@ No network and no Ollama: `client.chat` is a recording stub that returns `reply_
 """
 
 import asyncio
+import json
 from types import SimpleNamespace
 
 import pytest
@@ -82,9 +83,11 @@ def _last_reply_id(env) -> str:
 
 
 def _system(env, prompt_index: int) -> str:
-    messages = env.chat_calls[prompt_index]
-    assert messages[0]["role"] == "system"
-    return messages[0]["content"]
+    calls = env.chat_calls[prompt_index * 2 : prompt_index * 2 + 2]
+    assert len(calls) == 2
+    prompt = calls[0][0]["content"]
+    state_text = prompt.split("GAME_STATE:", 1)[1].split("\n\n", 1)[0]
+    return json.dumps(json.loads(state_text)["world_entities"])
 
 
 def test_chat_reply_shows_in_pending_queue(env):

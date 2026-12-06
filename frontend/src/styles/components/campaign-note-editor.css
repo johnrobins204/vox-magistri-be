@@ -1,0 +1,52 @@
+/* ---------- Campaign Note Editor ---------- */
+
+.campaign-note-editor {
+  min-width: 0;
+  min-height: 0;
+  max-height: 55%;
+  overflow: auto;
+  overflow-x: hidden;
+  padding: 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-inset-subtle);
+  flex: 0 1 auto;
+
+  display: grid;
+  gap: 0.45rem;
+}
+
+.campaign-note-editor label {
+  display: grid;
+  gap: 0.2rem;
+  color: var(--muted);
+  font-size: 0.68rem;
+}
+
+.campaign-note-editor input,
+.campaign-note-editor textarea {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 1.75rem;
+  padding: 0.2rem 0.45rem;
+  color: var(--ink);
+  background: var(--surface-inset);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+}
+
+.campaign-note-editor textarea {
+  min-height: 5.5rem;
+  resize: vertical;
+  font-family: var(--narrative);
+}
+
+.campaign-note-editor p {
+  margin: 0;
+}
+
+.campaign-note-status {
+  color: var(--muted);
+  font-size: 0.72rem;
+}

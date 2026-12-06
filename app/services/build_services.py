@@ -8,11 +8,15 @@ from app.reference.loader import load_entries
 from app.reference.rules import RULES_PATH, Rule
 from app.reference.species import load_species
 from app.reference.weapons import WEAPONS_PATH, Weapon
+from app.services.action_economy_service import ActionEconomyService
+from app.services.adjudication_pipeline import AdjudicationPipeline
 from app.services.encounter_service import EncounterService
 from app.services.game_mutation_service import GameMutationService
 from app.services.game_mutation_workflow import GameMutationWorkflow
 from app.services.inference_service import OllamaInferenceService
 from app.services.tool_service import ToolService
+from app.services.turn_draft_service import TurnDraftService
+from app.services.turn_workflow_service import TurnWorkflowService
 from app.services.world_mining import catalog_stoplist
 
 
@@ -52,19 +56,39 @@ def build_services(repos: dict[str, Any], enable_tool_discovery: bool = True) ->
     )
     tool_service.default_context["inference"] = inference
     tool_service.default_context["reference"] = reference
+    adjudication = AdjudicationPipeline(inference, prompts=settings.prompts)
 
     mutation = GameMutationService(session_store)
     mutation_workflow = GameMutationWorkflow(mutation, session_store)
     tool_service.default_context["mutation"] = mutation
     tool_service.default_context["mutation_workflow"] = mutation_workflow
     tool_service.default_context["store"] = session_store
+    action_economy = ActionEconomyService(store=session_store)
+    tool_service.default_context["action_economy"] = action_economy
+
+    encounter_service = EncounterService(session_store)
+    draft = TurnDraftService(store=session_store, preview_collaborator=action_economy)
+    turn = TurnWorkflowService(
+        tool_service,
+        session_store,
+        encounter_service,
+        world_store,
+        catalog_stoplist(reference),
+        action_economy,
+        draft_service=draft,
+        pipeline=adjudication,
+    )
+    turn.draft_service = draft
+    turn.draft = draft
+    turn.turn_draft = draft
 
     return {
         "session": session_store,
-        "encounter": EncounterService(session_store),
+        "encounter": encounter_service,
         "tool": tool_service,
         "inference": inference,
         "reference": reference,
         "world": world_store,
         "mutation": mutation,
+        "turn": turn,
     }

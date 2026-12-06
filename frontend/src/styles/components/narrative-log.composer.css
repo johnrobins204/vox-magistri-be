@@ -1,0 +1,162 @@
+/* ---------- Composer ---------- */
+
+.composer {
+  padding: 0.9rem 1.1rem;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.composer label {
+  font-family: var(--display);
+  font-size: 0.85rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--brass);
+}
+
+.composer textarea {
+  width: 100%;
+  min-height: 84px;
+  resize: vertical;
+  font-family: var(--narrative);
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--surface-inset-strong);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  padding: 0.7rem 0.85rem;
+}
+
+.composer textarea:focus-visible {
+  border-color: var(--brass);
+  box-shadow: 0 0 0 3px var(--color-action-selected);
+}
+
+.composer-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--faint);
+  font-size: 0.75rem;
+  font-family: var(--mono);
+}
+
+.composer-row > span {
+  margin-right: auto;
+}
+
+.plan-editor,
+.turn-preview {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface-inset);
+}
+
+.plan-editor summary,
+.turn-preview summary {
+  padding: 0.55rem 0.75rem;
+  color: var(--brass);
+  cursor: pointer;
+}
+
+.plan-editor-body {
+  display: grid;
+  gap: 0.65rem;
+  padding: 0 0.75rem 0.75rem;
+}
+
+.plan-editor-help {
+  margin: 0;
+  color: var(--faint);
+  font-size: 0.78rem;
+}
+
+.plan-steps {
+  display: grid;
+  gap: 0.65rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plan-step {
+  padding: 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+}
+
+.plan-step-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: 0.55rem;
+}
+
+.plan-step-heading strong {
+  margin-right: auto;
+}
+
+.plan-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.55rem;
+}
+
+.plan-fields label {
+  display: grid;
+  gap: 0.25rem;
+  color: var(--faint);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.plan-fields input,
+.plan-fields select {
+  width: 100%;
+  min-width: 0;
+  padding: 0.45rem 0.55rem;
+  color: var(--ink);
+  background: var(--surface-inset-strong);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+}
+
+.display-failure {
+  display: grid;
+  gap: 0.45rem;
+  padding: 0.75rem;
+  border: 1px solid var(--color-danger-border);
+  border-radius: var(--radius-control);
+  background: var(--color-danger-soft);
+}
+
+.committed-turn-result {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.error-banner {
+  margin: 0;
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--color-danger-border);
+  border-radius: var(--radius-control);
+  background: var(--color-danger-soft);
+  color: var(--oxblood);
+  font-size: 0.85rem;
+}
+
+@media (max-width: 520px) {
+  .composer {
+    padding: var(--space-3);
+  }
+
+  .composer-row > button {
+    flex: 1 1 5rem;
+  }
+}

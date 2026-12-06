@@ -1,4 +1,5 @@
 import importlib.util
+import json
 import logging
 import threading
 import uuid
@@ -7,7 +8,7 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from app.config import get_settings
+from app.config import PromptSettings, Settings, get_settings
 from app.factory import create_app
 from app.intelligence import tools as tools_pkg
 from app.intelligence.client import IntelligenceError
@@ -290,6 +291,7 @@ def test_build_services_wires_tool_service_into_inference():
         "reference",
         "world",
         "mutation",
+        "turn",
     }
     assert services["inference"]._tool_service is services["tool"]
     assert services["tool"].default_context["inference"] is services["inference"]
@@ -426,7 +428,11 @@ def test_narrate_builds_current_prompt_and_uses_inference():
         sensory_focus=p.dm_voice.sensory_focus,
         consequence_level=p.dm_voice.consequence_level,
     )
-    expected_prompt = build_narrator_prompt("describe the tavern", expected_params, None)
+    expected_prompt = build_narrator_prompt(
+        "No mechanical adjudication required.",
+        expected_params,
+        "describe the tavern",
+    )
     fake = FakeInference()
 
     result = narrate_tool.run("  describe the tavern  ", {"inference": fake})
@@ -445,6 +451,115 @@ def test_narrate_via_tool_service_uses_injected_inference():
     assert result["text"] == "The tavern hums."
     assert len(fake.prompts) == 1
     assert result["meta"] == {"tool": "narrate"}
+
+
+def test_narrate_adjudicates_with_compact_session_state(monkeypatch):
+    class StateStore:
+        def get_character(self, session_id):
+            return {
+                "id": "hero",
+                "name": "Aria",
+                "hp_current": 12,
+                "conditions": ["blinded"],
+            }
+
+        def get_encounter(self, session_id):
+            return {"id": "enc", "participants": [{"id": "goblin", "hp_current": 7}]}
+
+        def list_messages(self, session_id):
+            return [
+                {
+                    "role": "user",
+                    "content": "/narrate I strike",
+                    "status": "completed",
+                    "canon": True,
+                }
+            ]
+
+    class AdjudicatingInference:
+        def __init__(self):
+            self.prompts = []
+
+        def generate(self, prompt):
+            self.prompts.append(prompt)
+            if len(self.prompts) == 1:
+                return json.dumps(
+                    {
+                        "outcome": "success",
+                        "reason": "The strike lands.",
+                        "targets": ["goblin"],
+                        "consequences": [
+                            {
+                                "type": "damage",
+                                "target": "goblin",
+                                "value": 4,
+                                "detail": "Four damage.",
+                            }
+                        ],
+                        "notes": None,
+                    }
+                )
+            return "The goblin reels."
+
+    prompts = get_settings().prompts.model_copy(update={"enable_adjudication": True})
+    monkeypatch.setattr(
+        narrate_tool,
+        "get_settings",
+        lambda: Settings(prompts=prompts),
+    )
+    fake = AdjudicatingInference()
+
+    result = narrate_tool.run(
+        "I strike the goblin",
+        {"inference": fake, "store": StateStore(), "session_id": "session-1"},
+    )
+
+    assert len(fake.prompts) == 2
+    assert "GAME_STATE" in fake.prompts[0]
+    assert "I strike the goblin" in fake.prompts[1]
+    assert result["meta"]["adjudication"]["outcome"] == "success"
+    assert result["meta"]["proposed_character_mutations"] == [
+        {"kind": "damage", "amount": 4, "participant_id": "goblin"}
+    ]
+
+
+def test_narrate_invalid_adjudication_falls_back_without_state_mutation(monkeypatch):
+    class Store:
+        def get_character(self, session_id):
+            return {"id": "hero", "hp_current": 12}
+
+        def get_encounter(self, session_id):
+            return {}
+
+        def list_messages(self, session_id):
+            return []
+
+    class InvalidInference:
+        def __init__(self):
+            self.prompts = []
+
+        def generate(self, prompt):
+            self.prompts.append(prompt)
+            return "not json" if len(self.prompts) == 1 else "The moment passes."
+
+    monkeypatch.setattr(
+        narrate_tool,
+        "get_settings",
+        lambda: Settings(
+            prompts=PromptSettings(enable_adjudication=True),
+        ),
+    )
+    fake = InvalidInference()
+    store = Store()
+
+    result = narrate_tool.run(
+        "I wait",
+        {"inference": fake, "store": store, "session_id": "session-1"},
+    )
+
+    assert len(fake.prompts) == 2
+    assert "No mechanical adjudication required." in fake.prompts[1]
+    assert "adjudication" not in result["meta"]
 
 
 def test_clear_module_file_is_deleted():

@@ -1,3 +1,9 @@
+from app.models.action_economy import (
+    CharacterEconomyProfile,
+    EconomyCombatStats,
+    NPCProfile,
+    PersistentEconomyProfile,
+)
 from app.models.character.character import (
     ABILITY_ORDER,
     AbilityName,
@@ -27,13 +33,17 @@ __all__ = [
     "AbilitySaveState",
     "AbilityScores",
     "Character",
+    "CharacterEconomyProfile",
     "CharacterClasses",
     "CharacterFeature",
     "CharacterIdentity",
     "ClassLevel",
     "CombatStats",
     "Defenses",
+    "EconomyCombatStats",
     "HitPoints",
+    "NPCProfile",
+    "PersistentEconomyProfile",
     "Proficiencies",
     "Resource",
     "ResourcePool",

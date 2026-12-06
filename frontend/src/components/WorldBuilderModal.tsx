@@ -375,7 +375,7 @@ export const WorldBuilderModal: React.FC<WorldBuilderModalProps> = ({
           </div>
         )}
 
-        <div className="creator-scroll wb-body">
+        <div className="modal-scroll wb-body">
           {formState ? (
             <form className="wb-form" onSubmit={handleFormSubmit}>
               <div className="wb-form-header">
@@ -389,7 +389,7 @@ export const WorldBuilderModal: React.FC<WorldBuilderModalProps> = ({
               </div>
 
               <div className="wb-form-row">
-                <label className="field wb-field-grow">
+                <label className="form-field wb-field-grow">
                   <span>Name *</span>
                   <input
                     type="text"
@@ -402,7 +402,7 @@ export const WorldBuilderModal: React.FC<WorldBuilderModalProps> = ({
                   />
                 </label>
 
-                <label className="field wb-field-kind">
+                <label className="form-field wb-field-kind">
                   <span>Kind</span>
                   <select
                     value={formKind}
@@ -417,7 +417,7 @@ export const WorldBuilderModal: React.FC<WorldBuilderModalProps> = ({
                 </label>
               </div>
 
-              <label className="field">
+              <label className="form-field">
                 <span>Aliases (comma-separated, up to 20)</span>
                 <input
                   type="text"
@@ -427,7 +427,7 @@ export const WorldBuilderModal: React.FC<WorldBuilderModalProps> = ({
                 />
               </label>
 
-              <label className="field">
+              <label className="form-field">
                 <div className="wb-label-row">
                   <span>Lore Notes</span>
                   <span className="wb-char-count">
@@ -469,7 +469,7 @@ export const WorldBuilderModal: React.FC<WorldBuilderModalProps> = ({
                   </button>
                 </div>
               ) : (
-                <label className="field wb-field-kind">
+                <label className="form-field wb-field-kind">
                   <span>Status</span>
                   <select
                     value={formStatus}
@@ -482,7 +482,7 @@ export const WorldBuilderModal: React.FC<WorldBuilderModalProps> = ({
                 </label>
               )}
 
-              <div className="creator-actions">
+              <div className="modal-actions">
                 <button
                   type="button"
                   className="ghost"
@@ -494,7 +494,7 @@ export const WorldBuilderModal: React.FC<WorldBuilderModalProps> = ({
                 >
                   Cancel
                 </button>
-                <button type="submit" disabled={saving}>
+                <button type="submit" className="button" disabled={saving}>
                   {saving
                     ? 'Saving…'
                     : formState.mode === 'edit' && formState.presetStatus === 'canon'
@@ -541,6 +541,7 @@ export const WorldBuilderModal: React.FC<WorldBuilderModalProps> = ({
                           type="button"
                           disabled={isBusy}
                           onClick={() => handleQuickStatus(entity, 'canon')}
+                          className="button"
                         >
                           Approve
                         </button>
@@ -576,7 +577,7 @@ export const WorldBuilderModal: React.FC<WorldBuilderModalProps> = ({
                   placeholder="Search names, aliases, or notes…"
                   onChange={(e) => setSearchQuery(e.target.value)}
                 />
-                <button type="button" onClick={openCreateForm}>
+                <button type="button" className="button" onClick={openCreateForm}>
                   + New Entry
                 </button>
               </div>
@@ -665,7 +666,7 @@ export const WorldBuilderModal: React.FC<WorldBuilderModalProps> = ({
                               <>
                                 <button
                                   type="button"
-                                  className="wb-danger-btn"
+                                  className="button button--danger wb-danger-btn"
                                   disabled={isBusy}
                                   onClick={() => handleDelete(entity.id)}
                                 >

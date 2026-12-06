@@ -89,6 +89,41 @@ class GameMutationService:
         *,
         source: str = "rest",
     ) -> dict[str, Any]:
+        prepared = self.prepare(session_id, command, source=source)
+        try:
+            character_value = prepared.get("character")
+            encounter_value = prepared.get("encounter")
+            audit_value = prepared["audit"]
+            kwargs: dict[str, Any] = {"audit": audit_value}
+            if character_value is not None:
+                kwargs["character"] = character_value
+            if encounter_value is not None:
+                kwargs["encounter"] = encounter_value
+            committed = self.store.commit_mutation(session_id, **kwargs)
+            result: dict[str, Any] = {"audit_id": committed["audit"]["id"]}
+            if committed["character"] is not None:
+                result["character"] = committed["character"]
+            if committed["encounter"] is not None:
+                result["encounter"] = committed["encounter"]
+            return result
+        except MutationError:
+            raise
+        except KeyError as exc:
+            raise MutationError(404, "Session not found") from exc
+        except (DomainInvariantError, ValidationError, ValueError) as exc:
+            raise MutationError(409, "Mutation could not be applied") from exc
+        except Exception as exc:
+            logger.exception("mutation.commit.failed")
+            raise MutationError(500, "Mutation could not be committed") from exc
+
+    def prepare(
+        self,
+        session_id: str,
+        command: CharacterMutation,
+        *,
+        source: str = "rest",
+    ) -> dict[str, Any]:
+        """Revalidate and copy one typed mutation outcome without writing."""
         try:
             if source not in {"rest", "ToolService:/attack"}:
                 raise MutationError(409, "Audit source is unregistered")
@@ -177,16 +212,10 @@ class GameMutationService:
                         "outcome": "success",
                         "reason": f"{command.kind} combat outcome applied to participant",
                     }
-                    committed = self.store.commit_mutation(
-                        session_id,
-                        character=changed_character.model_dump(mode="json"),
-                        encounter=changed_encounter.model_dump(mode="json"),
-                        audit=audit,
-                    )
                     return {
-                        "character": committed["character"],
-                        "encounter": committed["encounter"],
-                        "audit_id": committed["audit"]["id"],
+                        "character": changed_character.model_dump(mode="json"),
+                        "encounter": changed_encounter.model_dump(mode="json"),
+                        "audit": audit,
                     }
 
                 if isinstance(
@@ -208,15 +237,10 @@ class GameMutationService:
                     "outcome": "success",
                     "reason": f"{command.kind} combat outcome applied to participant",
                 }
-                committed = self.store.commit_mutation(
-                    session_id,
-                    encounter=changed_encounter.model_dump(mode="json"),
-                    audit=audit,
-                )
                 return {
-                    "character": committed["character"],
-                    "encounter": committed["encounter"],
-                    "audit_id": committed["audit"]["id"],
+                    "character": None,
+                    "encounter": changed_encounter.model_dump(mode="json"),
+                    "audit": audit,
                 }
 
             raw_character = self.store.get_character(session_id)
@@ -264,14 +288,10 @@ class GameMutationService:
                 "outcome": "success",
                 "reason": f"{command.kind} mutation applied",
             }
-            committed = self.store.commit_mutation(
-                session_id,
-                character=changed_character.model_dump(mode="json"),
-                audit=audit,
-            )
             return {
-                "character": committed["character"],
-                "audit_id": committed["audit"]["id"],
+                "character": changed_character.model_dump(mode="json"),
+                "encounter": None,
+                "audit": audit,
             }
         except MutationError:
             raise

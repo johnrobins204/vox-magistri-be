@@ -113,12 +113,51 @@ class EncounterService:
         encounter = EncounterState.model_validate(self.get(session_id))
         if not encounter.active:
             raise EncounterError(400, "Encounter is not active")
-        saved = self.store.save_encounter(
-            session_id,
-            advance_turn(encounter).model_dump(mode="json"),
-        )
-        assert saved is not None
-        return self._in_order(saved)
+        character = None
+        raw_character = self.store.get_character(session_id)
+        if raw_character is not None:
+            from app.models.character.character import Character
+
+            character = Character.model_validate(raw_character)
+        changed = advance_turn(encounter, character=character)
+        audit = {
+            "source": "server",
+            "command": "end-turn",
+            "target_type": "encounter",
+            "target_id": encounter.id,
+            "outcome": "success",
+            "reason": "encounter turn advanced",
+        }
+        try:
+            kwargs: dict[str, Any] = {
+                "encounter": changed.model_dump(mode="json"),
+                "audit": audit,
+            }
+            next_actor = next(
+                (
+                    participant
+                    for participant in changed.participants
+                    if participant.id == changed.active_participant_id
+                ),
+                None,
+            )
+            if character is not None and next_actor is not None and next_actor.character_link:
+                from app.services.action_economy_resolutions import recharge_resources
+
+                recharged = recharge_resources(character, None, "turn")
+                if recharged["character"] is not None:
+                    recharged_character = recharged["character"]
+                    if isinstance(recharged_character, dict):
+                        recharged_character["id"] = character.id
+                    kwargs["character"] = Character.model_validate(recharged_character).model_dump(
+                        mode="json"
+                    )
+            saved = self.store.commit_mutation(session_id, **kwargs)
+        except (KeyError, ValueError) as exc:
+            raise EncounterError(409, "Encounter turn could not be advanced") from exc
+        except Exception as exc:
+            raise EncounterError(500, "Encounter turn could not be committed") from exc
+        return self._in_order(saved["encounter"])
 
     def end(self, session_id: str) -> None:
         self.get(session_id)

@@ -82,7 +82,7 @@ export function SpeciesBrowser({ species, onPick, onClose }: SpeciesBrowserProps
         </header>
 
         <div className="species-toolbar">
-          <label className="field">
+          <label className="form-field">
             <span>Search by name</span>
             <input
               type="search"
@@ -111,9 +111,9 @@ export function SpeciesBrowser({ species, onPick, onClose }: SpeciesBrowserProps
 
         <div className="species-scroll">
           {species.length === 0 ? (
-            <p className="empty">No species on file.</p>
+            <p className="empty-state">No species on file.</p>
           ) : groups.length === 0 ? (
-            <p className="empty">No species match.</p>
+            <p className="empty-state">No species match.</p>
           ) : (
             groups.map((g) => (
               <section key={g.key} className="species-group">
@@ -141,7 +141,7 @@ export function SpeciesBrowser({ species, onPick, onClose }: SpeciesBrowserProps
                           {s.character_creation_implications}
                         </p>
                         <div className="species-card-actions">
-                          <button type="button" onClick={() => onPick(s)}>
+                          <button type="button" className="button" onClick={() => onPick(s)}>
                             Use this species
                           </button>
                         </div>

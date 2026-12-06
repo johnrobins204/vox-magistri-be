@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Message, WorldEntity } from '../types'
+import type { TurnCommitResultResponse } from '../lib/api'
 import { canCorrect, isCanon, isEdited } from '../lib/corrections'
 import { isAdmin, replyIndex } from '../lib/kind'
 import { segmentText } from '../lib/mentions'
@@ -23,6 +24,8 @@ interface NarrativeLogProps {
   onToggleCanon: (message: Message) => void
   onEdit: (message: Message, text: string) => void
   onRegenerate: (message: Message) => void
+  commitResult?: TurnCommitResultResponse | null
+  onRetryCommittedDisplay?: () => void
 }
 
 // Only the most recent turns render on screen; the full chronicle lives in
@@ -204,7 +207,7 @@ function Bubble({
             rows={4}
           />
           <div className="bubble-actions">
-            <button type="button" className="correction-action" disabled={!trimmed} onClick={saveEdit}>
+            <button type="button" className="button correction-action" disabled={!trimmed} onClick={saveEdit}>
               Save
             </button>
             <button type="button" className="ghost correction-action" onClick={() => setEditing(false)}>
@@ -258,6 +261,21 @@ function Bubble({
           )}
         </p>
       )}
+      {!editing && message.meta && (
+        typeof message.meta.action_result !== 'undefined' ||
+        typeof message.meta.raw_result !== 'undefined'
+      ) ? (
+        <details className="action-evidence">
+          <summary>Action evidence</summary>
+          <pre>{JSON.stringify(
+            typeof message.meta.raw_result !== 'undefined'
+              ? message.meta.raw_result
+              : message.meta.action_result,
+            null,
+            2,
+          )}</pre>
+        </details>
+      ) : null}
       {pinResult && pinPosition && !editing ? (
         <div
           className="manual-pin-toolbar"
@@ -267,6 +285,7 @@ function Bubble({
             <>
               <button
                 type="button"
+                className="button"
                 aria-label="Pin to world assets"
                 disabled={!onManualPin || pinStatus === 'pending' || pinStatus === 'success'}
                 onClick={() => void submitPin()}
@@ -315,6 +334,8 @@ export function NarrativeLog({
   onToggleCanon,
   onEdit,
   onRegenerate,
+  commitResult = null,
+  onRetryCommittedDisplay,
 }: NarrativeLogProps) {
   // Display-only: admin rows stay in the chronicle, they are just not drawn here.
   const messages = useMemo(
@@ -337,6 +358,13 @@ export function NarrativeLog({
   const [cardPosition, setCardPosition] = useState({ top: 8, left: 8 })
   const [expanded, setExpanded] = useState(false)
   const replies = useMemo(() => replyIndex(messages), [messages])
+  const committedReplyVisible = Boolean(
+    commitResult?.reply_message_id
+    && all.some((message) => message.id === commitResult.reply_message_id),
+  )
+  const committedNarration = typeof commitResult?.narration?.text === 'string'
+    ? commitResult.narration.text
+    : null
 
   const { visible, hiddenCount } = useMemo(() => {
     if (expanded || messages.length === 0) {
@@ -517,7 +545,7 @@ export function NarrativeLog({
         </button>
       ) : null}
       {visible.length === 0 && !isSending ? (
-        <p className="empty">The table is quiet. Use /narrate to describe your first move.</p>
+        <p className="empty-state">The table is quiet. Use /narrate to describe your first move.</p>
       ) : (
         visible.map((message) => {
           if (isAdmin(message)) {
@@ -568,6 +596,27 @@ export function NarrativeLog({
         })
       )}
       {isSending ? <p className="thinking">The DM is pondering…</p> : null}
+      {commitResult ? (
+        <section className="committed-turn-result" aria-label="Latest committed turn">
+          {commitResult.status === 'display_failed' ? (
+            <div className="display-failure" role="status">
+              <strong>The turn is committed, but its display is unavailable.</strong>
+              <span>{commitResult.display_error ?? 'The narration could not be displayed.'}</span>
+              {commitResult.retryable && onRetryCommittedDisplay ? (
+                <button type="button" className="button" onClick={onRetryCommittedDisplay}>Retry display</button>
+              ) : null}
+            </div>
+          ) : !committedReplyVisible && committedNarration ? (
+            <p className="bubble dm">{committedNarration}</p>
+          ) : null}
+          {commitResult.action_evidence.length > 0 ? (
+            <details className="action-evidence">
+              <summary>Action evidence</summary>
+              <pre>{JSON.stringify(commitResult.action_evidence, null, 2)}</pre>
+            </details>
+          ) : null}
+        </section>
+      ) : null}
       {activeMark ? (
         <div
           ref={cardRef}

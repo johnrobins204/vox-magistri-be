@@ -100,3 +100,16 @@ def test_tool_source_is_a_fixed_approved_audit_source(store):
             DamageCommand(amount=1),
             source="client-selected",
         )
+
+
+def test_prepare_is_copy_only_and_mutate_commits_prepared_outcome_once(store):
+    service = GameMutationService(store)
+    prepared = service.prepare("s-1", DamageCommand(amount=3))
+
+    assert prepared["character"]["hp_current"] == 9
+    assert store.get_character("s-1")["hp_current"] == 10
+    assert store.list_mutation_audit("s-1") == []
+
+    result = service.mutate("s-1", DamageCommand(amount=3))
+    assert result["character"]["hp_current"] == 9
+    assert len(store.list_mutation_audit("s-1")) == 1

@@ -6,6 +6,7 @@ import pytest
 from app.intelligence.tools import ToolError, attack
 from app.intelligence.tools.attack import run
 from app.models.encounter import CombatParticipant, EncounterState
+from app.services.action_economy_service import ActionEconomyService
 from app.services.game_mutation_service import GameMutationService
 from app.services.game_mutation_workflow import (
     ATTACK_DAMAGE_COMPENSATION,
@@ -105,15 +106,13 @@ def attack_context(store, rng, **overrides):
     return context
 
 
-def test_server_owned_dispatch_commits_only_damage_command(store):
+def test_attack_tool_never_writes_when_mutation_context_is_present(store):
     result = run("Longsword vs 12", attack_context(store, ScriptedRng([14, 5])))
 
-    assert result["meta"]["committed"] is True
-    assert result["meta"]["audit_id"]
-    assert store.get_character("s-1")["hp_current"] == 4
-    audit = store.list_mutation_audit("s-1")
-    assert len(audit) == 1
-    assert audit[0]["source"] == "ToolService:/attack"
+    assert result["meta"]["committed"] is False
+    assert result["meta"]["pending_effect"] is None
+    assert store.get_character("s-1")["hp_current"] == 10
+    assert store.list_mutation_audit("s-1") == []
 
 
 def test_client_context_cannot_override_server_target_session_or_source(store):
@@ -131,8 +130,33 @@ def test_client_context_cannot_override_server_target_session_or_source(store):
             "mutation": "client",
         },
     )
+    assert result["meta"]["committed"] is False
+    assert store.get_character("s-1")["hp_current"] == 10
+
+
+def test_direct_combat_attack_uses_one_server_plan_and_commits_once(store):
+    economy = ActionEconomyService(store=store)
+    context = attack_context(store, ScriptedRng([14, 5]))
+    context["action_economy"] = economy
+    context["actor_id"] = "part-linked"
+    tool_service = ToolService(default_context=context, discover_on_init=False)
+    tool_service.register_tool("attack", attack.run, attack)
+
+    result = tool_service.invoke(
+        "attack",
+        "Longsword vs 12",
+        client_context={
+            "target_id": "missing",
+            "session_id": "missing",
+            "actor_id": "missing",
+            "action_economy": "client",
+        },
+    )
+
     assert result["meta"]["committed"] is True
+    assert result["meta"]["pending_effect"] is None
     assert store.get_character("s-1")["hp_current"] == 4
+    assert len(store.list_mutation_audit("s-1")) == 1
 
 
 def test_miss_does_not_commit(store):
@@ -156,8 +180,8 @@ def test_zero_damage_does_not_commit(store):
     context = attack_context(store, ScriptedRng([20, 1, 1]))
     context["reference"]["weapons"][0].properties = []
 
-    with pytest.raises(ToolError, match="Damage must be a positive integer"):
-        run("Longsword vs 12", context)
+    result = run("Longsword vs 12", context)
+    assert result["meta"]["damage"] == 0
     assert store.get_character("s-1") == before
     assert store.list_mutation_audit("s-1") == []
 
@@ -179,7 +203,9 @@ def test_unapproved_workflow_and_command_are_rejected_without_writes(store):
     workflow = GameMutationWorkflow(GameMutationService(store), store)
 
     with pytest.raises(ToolError, match="Workflow is not approved"):
-        workflow.execute("client-workflow", "s-1", "combat.damage", target_id="part-linked", amount=1)
+        workflow.execute(
+            "client-workflow", "s-1", "combat.damage", target_id="part-linked", amount=1
+        )
     with pytest.raises(ToolError, match="Mutation command is not approved"):
         workflow.execute(
             ATTACK_DAMAGE_WORKFLOW,
@@ -203,16 +229,12 @@ def test_attack_reports_missing_server_preconditions_without_claiming_commit(sto
             context.pop(missing)
             store.save_encounter("s-1", None)
         before = copy.deepcopy(store.get_character("s-1"))
-
-        with pytest.raises(
-            ToolError,
-            match=(
-                "No character on this session"
-                if missing == "session_id"
-                else "Target not found"
-            ),
-        ):
-            run("Longsword vs 12", context)
+        if missing == "session_id":
+            with pytest.raises(ToolError, match="No character"):
+                run("Longsword vs 12", context)
+        else:
+            result = run("Longsword vs 12", context)
+            assert result["meta"]["committed"] is False
 
         assert store.get_character("s-1") == before
         assert store.list_mutation_audit("s-1") == []

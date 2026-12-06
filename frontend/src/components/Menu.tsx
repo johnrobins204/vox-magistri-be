@@ -1,61 +1,103 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from "react";
 
 export type MenuAction =
-  | 'world-builder'
-  | 'campaign-builder'
-  | 'character-builder'
-  | 'game-diary'
-  | 'dice-log'
-  | 'settings'
-  | 'new-tale'
-  | 'copy-session'
+  | "world-builder"
+  | "campaign-builder"
+  | "character-builder"
+  | "game-diary"
+  | "dice-log"
+  | "settings"
+  | "new-tale"
+  | "copy-session"
+  | "about";
 
 interface MenuProps {
-  sessionId: string
-  onAction: (action: MenuAction) => void
+  sessionId: string;
+  onAction: (action: MenuAction) => void;
 }
 
-const ITEMS: { action: MenuAction; icon: string; label: string; hint: string }[] = [
-  { action: 'world-builder', icon: '🗺', label: 'World Builder', hint: 'Realms, regions, and lore' },
-  { action: 'campaign-builder', icon: '📜', label: 'Campaign Builder', hint: 'Quests and story arcs' },
-  { action: 'character-builder', icon: '⚔', label: 'Character Builder', hint: 'Your roster of heroes' },
-  { action: 'game-diary', icon: '📖', label: 'Game Diary', hint: 'The tale so far, as a journal' },
-  { action: 'dice-log', icon: '⚄', label: 'Dice Log', hint: 'Every roll this session' },
-  { action: 'settings', icon: '⚙', label: 'Settings', hint: 'Table preferences' },
-]
+const ITEMS: {
+  action: MenuAction;
+  icon: string;
+  label: string;
+  hint: string;
+}[] = [
+  {
+    action: "world-builder",
+    icon: "🗺",
+    label: "World Builder",
+    hint: "Realms, regions, and lore",
+  },
+  {
+    action: "campaign-builder",
+    icon: "📜",
+    label: "Campaign Builder",
+    hint: "Quests and story arcs",
+  },
+  {
+    action: "character-builder",
+    icon: "⚔",
+    label: "Character Builder",
+    hint: "Your roster of heroes",
+  },
+  {
+    action: "game-diary",
+    icon: "📖",
+    label: "Game Diary",
+    hint: "The tale so far, as a journal",
+  },
+  {
+    action: "dice-log",
+    icon: "⚄",
+    label: "Dice Log",
+    hint: "Every roll this session",
+  },
+  {
+    action: "settings",
+    icon: "⚙",
+    label: "Settings",
+    hint: "Table preferences",
+  },
+  {
+    action: "about",
+    icon: "✦",
+    label: "About Vox Magistri",
+    hint: "The seal and the story",
+  },
+];
 
 export function Menu({ sessionId, onAction }: MenuProps) {
-  const [open, setOpen] = useState(false)
-  const [copied, setCopied] = useState(false)
-  const rootRef = useRef<HTMLDivElement | null>(null)
+  const [open, setOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const rootRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    if (!open) return
+    if (!open) return;
     const onPointerDown = (event: MouseEvent) => {
       if (rootRef.current && !rootRef.current.contains(event.target as Node)) {
-        setOpen(false)
+        setOpen(false);
       }
-    }
+    };
     const onEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false)
-    }
-    document.addEventListener('mousedown', onPointerDown)
-    document.addEventListener('keydown', onEscape)
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onEscape);
     return () => {
-      document.removeEventListener('mousedown', onPointerDown)
-      document.removeEventListener('keydown', onEscape)
-    }
-  }, [open])
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onEscape);
+    };
+  }, [open]);
 
   const copySession = async () => {
     try {
-      await navigator.clipboard.writeText(sessionId)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 1500)
+      await navigator.clipboard.writeText(sessionId);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
     } catch {
       // Clipboard unavailable (non-secure context); nothing sensible to do.
     }
-  }
+  };
 
   return (
     <div className="menu-root" ref={rootRef}>
@@ -79,8 +121,8 @@ export function Menu({ sessionId, onAction }: MenuProps) {
               role="menuitem"
               className="menu-item"
               onClick={() => {
-                setOpen(false)
-                onAction(item.action)
+                setOpen(false);
+                onAction(item.action);
               }}
             >
               <span className="menu-icon" aria-hidden="true">
@@ -100,15 +142,19 @@ export function Menu({ sessionId, onAction }: MenuProps) {
             role="menuitem"
             className="menu-item"
             onClick={() => {
-              void copySession()
+              void copySession();
             }}
           >
             <span className="menu-icon" aria-hidden="true">
               ⧉
             </span>
             <span className="menu-text">
-              <span className="menu-label">{copied ? 'Copied!' : 'Copy Session ID'}</span>
-              <span className="menu-hint mono">{sessionId ? sessionId.slice(0, 8) : '…'}</span>
+              <span className="menu-label">
+                {copied ? "Copied!" : "Copy Session ID"}
+              </span>
+              <span className="menu-hint mono">
+                {sessionId ? sessionId.slice(0, 8) : "…"}
+              </span>
             </span>
           </button>
 
@@ -117,20 +163,22 @@ export function Menu({ sessionId, onAction }: MenuProps) {
             role="menuitem"
             className="menu-item danger"
             onClick={() => {
-              setOpen(false)
-              onAction('new-tale')
+              setOpen(false);
+              onAction("new-tale");
             }}
           >
             <span className="menu-icon" aria-hidden="true">
               ✦
             </span>
             <span className="menu-text">
-              <span className="menu-label">New Tale</span>
-              <span className="menu-hint">Abandon this session, start fresh</span>
+              <span className="menu-label">New Campaign</span>
+              <span className="menu-hint">
+                Abandon this session, start fresh
+              </span>
             </span>
           </button>
         </div>
       ) : null}
     </div>
-  )
+  );
 }

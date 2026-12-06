@@ -1,0 +1,136 @@
+/* ---------- Campaign Explorer ---------- */
+
+.campaign-explorer {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  gap: 0.45rem;
+  padding: 0.35rem;
+  overflow-x: hidden;
+}
+
+.campaign-explorer-heading {
+  display: flex;
+  align-items: center;
+  min-height: 1.75rem;
+  font-family: var(--display);
+  font-size: 0.76rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--brass);
+}
+
+.campaign-explorer-search,
+.campaign-explorer-rejected {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.campaign-explorer-search {
+  width: 100%;
+  min-height: 1.75rem;
+  padding: 0.2rem 0.45rem;
+  color: var(--ink);
+  background: var(--surface-inset);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+}
+
+.campaign-explorer-rejected {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.campaign-explorer-rejected input {
+  width: 0.9rem;
+  height: 0.9rem;
+  accent-color: var(--brass);
+}
+
+.campaign-explorer-tree {
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow: auto;
+  overflow-x: hidden;
+  padding: 0.15rem;
+}
+
+.campaign-explorer-section {
+  min-width: 0;
+}
+
+.campaign-explorer-section-button,
+.campaign-explorer-leaf {
+  width: 100%;
+  min-width: 0;
+  min-height: 1.75rem;
+  padding: 0.2rem 0.45rem;
+  border-radius: var(--radius-xs);
+  text-align: left;
+  overflow: hidden;
+}
+
+.campaign-explorer-section-button {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: transparent;
+  border-color: transparent;
+  color: var(--brass);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+}
+
+.campaign-explorer-leaf {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: transparent;
+  border-color: transparent;
+  color: var(--ink);
+  font-size: 0.76rem;
+}
+
+.campaign-explorer-section-button:hover:enabled,
+.campaign-explorer-leaf:hover:enabled,
+.campaign-explorer-leaf.selected {
+  background: var(--color-action-soft);
+  border-color: var(--border);
+  box-shadow: none;
+  transform: none;
+}
+
+.campaign-explorer-name {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.campaign-explorer-status {
+  flex: 0 0 auto;
+  max-width: 5rem;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.campaign-explorer-children {
+  display: grid;
+  min-width: 0;
+  padding-left: 0.55rem;
+}
+
+.campaign-explorer-status-text {
+  color: var(--muted);
+  font-size: 0.72rem;
+}

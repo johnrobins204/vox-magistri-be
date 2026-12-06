@@ -59,6 +59,31 @@ def get_mutation_service():
     return s.get("mutation") if isinstance(s, dict) else getattr(s, "mutation", None)
 
 
+def get_action_economy_service():
+    s = get_services()
+    economy = s.get("action_economy") if isinstance(s, dict) else getattr(s, "action_economy", None)
+    if economy is not None:
+        return economy
+    turn = s.get("turn") if isinstance(s, dict) else getattr(s, "turn", None)
+    return getattr(turn, "action_economy", None) if turn is not None else None
+
+
+def get_turn_workflow_service():
+    s = get_services()
+    return s.get("turn") if isinstance(s, dict) else getattr(s, "turn", None)
+
+
+def get_turn_draft_service():
+    s = get_services()
+    if isinstance(s, dict):
+        turn = s.get("turn")
+    else:
+        turn = getattr(s, "turn", None)
+    if turn is not None:
+        return getattr(turn, "draft_service", None)
+    return None
+
+
 # existing set_services/get_* functions...
 
 

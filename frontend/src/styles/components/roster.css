@@ -1,0 +1,92 @@
+/* ---------- Roster ---------- */
+
+.roster-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.roster-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 0.4rem;
+  align-items: stretch;
+}
+
+.roster-row.active .roster-main {
+  border-color: var(--brass);
+  box-shadow: 0 0 14px rgba(200, 164, 110, 0.15);
+}
+
+.roster-main {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.55rem 0.7rem;
+  text-align: left;
+  background: var(--surface-inset);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  min-width: 0;
+}
+
+.roster-initial {
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-family: var(--display);
+  font-size: 1rem;
+  color: var(--brass-bright);
+  background: linear-gradient(160deg, #2c2216, #14100b);
+  border: 1px solid var(--border-strong);
+  flex-shrink: 0;
+}
+
+.roster-text {
+  display: grid;
+  gap: 0.05rem;
+  min-width: 0;
+}
+
+.roster-name {
+  font-family: var(--display);
+  font-size: 0.92rem;
+  color: var(--ink);
+}
+
+.roster-sub {
+  font-size: 0.72rem;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.roster-active-tag {
+  margin-left: auto;
+  font-size: 0.64rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--vitality);
+  border: 1px solid rgba(122, 158, 95, 0.45);
+  border-radius: var(--radius-pill);
+  padding: 0.15rem 0.5rem;
+  white-space: nowrap;
+}
+
+.roster-row .ghost {
+  padding: 0.4rem 0.6rem;
+}
+
+.roster-delete:hover:enabled {
+  color: var(--oxblood);
+  border-color: var(--color-danger-border);
+}
+
+.roster-count {
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  color: var(--faint);
+}

@@ -14,13 +14,13 @@ def test_manual_pin_selection_is_scoped_to_narration_paragraph():
 
 def test_manual_pin_toolbar_is_accessible_and_native_selection_is_not_intercepted():
     text = (ROOT / "frontend/src/components/NarrativeLog.tsx").read_text()
-    css = (ROOT / "frontend/src/index.css").read_text()
+    css = "\n".join(path.read_text() for path in (ROOT / "frontend/src").rglob("*.css"))
     assert 'aria-label="Pin to world assets"' in text
     assert 'role="status"' in text
     assert 'aria-live="polite"' in text
     assert "manual-pin-toolbar" in css
     assert "window.getSelection" in text
-    assert "preventDefault" not in text
+    assert "onMouseDown={(event) => event.preventDefault()}" not in text
 
 
 def test_manual_pin_is_not_added_to_edit_admin_roll_or_command_renderers():

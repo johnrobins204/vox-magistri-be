@@ -19,7 +19,7 @@ import os
 from functools import lru_cache
 from typing import Any
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 # ------------------------------------------------------------
 # Namespace Models
@@ -31,6 +31,15 @@ class OllamaSettings(BaseModel):
     model: str = Field(default="llama3.1:8b")
     timeout_seconds: float = Field(default=30.0)
     stream: bool = Field(default=False)
+    embedding_model: str | None = Field(default=None)
+    embedding_dimensions: int | None = Field(default=None, ge=1)
+
+    @field_validator("embedding_model", mode="before")
+    @classmethod
+    def normalize_embedding_model(cls, value):
+        if isinstance(value, str) and not value.strip():
+            return None
+        return value
 
 
 class AppSettings(BaseModel):

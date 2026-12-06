@@ -1,0 +1,119 @@
+// @vitest-environment jsdom
+import { act } from 'react'
+import { createRoot, type Root } from 'react-dom/client'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { AboutModal } from './AboutModel'
+import { getAboutMetadata } from '../lib/api'
+
+vi.mock('../lib/api', async () => {
+  const actual = await vi.importActual<typeof import('../lib/api')>('../lib/api')
+  return {
+    ...actual,
+    getAboutMetadata: vi.fn(),
+  }
+})
+
+describe('AboutModel', () => {
+  let container: HTMLDivElement
+  let root: Root
+
+  beforeEach(() => {
+    container = document.createElement('div')
+    document.body.appendChild(container)
+    root = createRoot(container)
+  })
+
+  afterEach(() => {
+    act(() => root.unmount())
+    container.remove()
+    vi.restoreAllMocks()
+    vi.unstubAllGlobals()
+  })
+
+  it('renders successful metadata after opening', async () => {
+    vi.mocked(getAboutMetadata).mockResolvedValue({
+      application_name: 'Vox Magistri',
+      application_version: '1.2.3',
+      ollama_model: 'llama-test',
+      python_version: '3.13.0',
+      fastapi_version: '0.115.0',
+      pydantic_version: '2.10.0',
+      react_version: '18.3.1',
+      vite_version: '5.4.11',
+    })
+
+    await act(async () => {
+      root.render(<AboutModal open onClose={vi.fn()} />)
+    })
+
+    expect(getAboutMetadata).toHaveBeenCalledTimes(1)
+    expect(container.textContent).toContain('Vox Magistri')
+    expect(container.textContent).toContain('1.2.3')
+    expect(container.textContent).toContain('llama-test')
+    expect(container.textContent).toContain('3.13.0')
+    expect(container.textContent).toContain('0.115.0')
+    expect(container.textContent).toContain('2.10.0')
+    expect(container.textContent).toContain('18.3.1')
+    expect(container.textContent).toContain('5.4.11')
+  })
+
+  it('renders Unavailable for null values and tolerates an empty block', async () => {
+    vi.mocked(getAboutMetadata).mockResolvedValue({
+      application_name: 'Vox Magistri',
+      application_version: '1.2.3',
+      ollama_model: 'llama-test',
+      python_version: null,
+      fastapi_version: null,
+      pydantic_version: null,
+      react_version: null,
+      vite_version: null,
+    })
+
+    await act(async () => {
+      root.render(<AboutModal open onClose={vi.fn()} />)
+    })
+    expect(container.textContent?.match(/Unavailable/g)?.length).toBe(5)
+
+    vi.mocked(getAboutMetadata).mockResolvedValue(undefined as never)
+    await act(async () => {
+      root.render(<AboutModal open={false} onClose={vi.fn()} />)
+    })
+    await act(async () => {
+      root.render(<AboutModal open onClose={vi.fn()} />)
+    })
+    expect(container.textContent).toContain('Vox Magistri')
+  })
+
+  it('keeps identity and controls usable after failure', async () => {
+    vi.mocked(getAboutMetadata).mockRejectedValue(new Error('offline'))
+    const onClose = vi.fn()
+    await act(async () => {
+      root.render(<AboutModal open onClose={onClose} />)
+    })
+
+    expect(container.textContent).toContain('Vox Magistri')
+    expect(container.textContent).toContain('locally inferred Dungeon Master')
+    expect(container.textContent).toContain('Unavailable')
+    const close = container.querySelector('[aria-label="Close About Dialog"]') as HTMLButtonElement
+    close.click()
+    expect(onClose).toHaveBeenCalledTimes(1)
+
+    const backdrop = container.querySelector('[role="dialog"]') as HTMLDivElement
+    backdrop.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+  })
+
+  it('the helper calls only the About endpoint and uses JSON errors', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ detail: 'About unavailable' }), {
+        status: 503,
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    const { getAboutMetadata: fetchAboutMetadata } =
+      await vi.importActual<typeof import('../lib/api')>('../lib/api')
+
+    await expect(fetchAboutMetadata()).rejects.toThrow('About unavailable')
+    expect(fetchMock).toHaveBeenCalledWith('http://127.0.0.1:5000/api/v1/about')
+  })
+})

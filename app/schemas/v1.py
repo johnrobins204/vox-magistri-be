@@ -5,6 +5,7 @@ from typing import Annotated, Any, Self
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, constr, model_validator
 
+from app.models.action_economy import NPCProfile, ParticipantEconomyState, Ruleset
 from app.reference.creatures import Creature
 from app.reference.rules import Rule
 from app.reference.species import Species
@@ -14,6 +15,19 @@ from app.type_defs import CombatSide
 # ============================================================
 # Existing Models (Preserved Exactly As-Is)
 # ============================================================
+
+
+class AboutMetadata(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    application_name: str
+    application_version: str
+    ollama_model: str
+    python_version: str | None
+    fastapi_version: str | None
+    pydantic_version: str | None
+    react_version: str | None
+    vite_version: str | None
 
 
 class SessionCreateResp(BaseModel):
@@ -84,6 +98,7 @@ class EncounterParticipantResp(EncounterParticipantIn):
 
     id: str
     order: int
+    npc_profile: NPCProfile | None = None
 
 
 class EncounterResp(BaseModel):
@@ -94,6 +109,8 @@ class EncounterResp(BaseModel):
     round: int
     active_participant_id: str | None
     participants: list[EncounterParticipantResp]
+    ruleset: Ruleset = "5.5e"
+    actor_economies: dict[str, ParticipantEconomyState] = Field(default_factory=dict)
 
 
 class CharacterIn(BaseModel):
@@ -112,10 +129,52 @@ class CharacterIn(BaseModel):
     conditions: list[CONDITION_STR] = Field(default_factory=list, max_length=8)
 
 
+UUID_LIKE_ID = Annotated[
+    str,
+    StringConstraints(
+        strip_whitespace=True, min_length=1, max_length=64, pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]*$"
+    ),
+]
+
+
+class CampaignSetupIn(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    prompt: str = Field(..., min_length=1, max_length=8000)
+    selected_entity_ids: list[UUID_LIKE_ID] = Field(default_factory=list, max_length=12)
+
+    @model_validator(mode="after")
+    def _reject_duplicate_ids(self) -> Self:
+        if len(set(self.selected_entity_ids)) != len(self.selected_entity_ids):
+            raise ValueError("selected_entity_ids must contain unique items")
+        return self
+
+
+class CampaignPromptSuggestionReq(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    brief: str | None = Field(None, max_length=4000)
+    character: CharacterIn | None = None
+    selected_entity_ids: list[UUID_LIKE_ID] = Field(default_factory=list, max_length=12)
+
+    @model_validator(mode="after")
+    def _reject_duplicate_ids(self) -> Self:
+        if len(set(self.selected_entity_ids)) != len(self.selected_entity_ids):
+            raise ValueError("selected_entity_ids must contain unique items")
+        return self
+
+
+class CampaignPromptSuggestionResp(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    prompt: str = Field(..., min_length=1, max_length=8000)
+
+
 class SessionCreateReq(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     character: CharacterIn | None = None
+    campaign_setup: CampaignSetupIn | None = None
 
 
 ContentStr = constr(min_length=1, max_length=16384)

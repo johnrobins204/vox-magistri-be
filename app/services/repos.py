@@ -9,6 +9,7 @@ from uuid import uuid4
 
 from app.models.character.character import Character
 from app.models.encounter import EncounterState
+from app.schemas.turn import TurnDraft, TurnDraftValidation
 from app.services.logger import get_logger
 
 logger = get_logger(__name__)
@@ -56,6 +57,49 @@ _MIGRATIONS: list[tuple[int, str, str | None, str]] = [
         "command TEXT NOT NULL, session_id TEXT NOT NULL REFERENCES sessions(id), "
         "target_type TEXT NOT NULL, target_id TEXT NOT NULL, outcome TEXT NOT NULL, "
         "reason TEXT NOT NULL)",
+    ),
+    (
+        9,
+        "sessions",
+        "campaign_prompt",
+        "ALTER TABLE sessions ADD COLUMN campaign_prompt TEXT",
+    ),
+    (
+        10,
+        "session_campaign_entities",
+        None,
+        "CREATE TABLE IF NOT EXISTS session_campaign_entities ("
+        "session_id TEXT NOT NULL REFERENCES sessions(id) ON DELETE CASCADE, "
+        "entity_id TEXT NOT NULL REFERENCES world_entities(id) ON DELETE CASCADE, "
+        "position INTEGER NOT NULL, "
+        "PRIMARY KEY (session_id, entity_id), "
+        "UNIQUE (session_id, position))",
+    ),
+    (
+        11,
+        "sessions",
+        "turn_draft",
+        "ALTER TABLE sessions ADD COLUMN turn_draft TEXT",
+    ),
+    (
+        12,
+        "committed_turns",
+        None,
+        "CREATE TABLE IF NOT EXISTS committed_turns ("
+        "id TEXT PRIMARY KEY, session_id TEXT NOT NULL REFERENCES sessions(id), "
+        "draft_id TEXT NOT NULL, revision INTEGER NOT NULL, identity TEXT NOT NULL UNIQUE, "
+        "turn TEXT NOT NULL, committed_at TEXT NOT NULL)",
+    ),
+    (
+        13,
+        "committed_turn_display",
+        None,
+        "CREATE TABLE IF NOT EXISTS committed_turn_display ("
+        "session_id TEXT NOT NULL REFERENCES sessions(id), "
+        "turn_identity TEXT NOT NULL, status TEXT NOT NULL, "
+        "narration TEXT, display_error TEXT, retryable INTEGER NOT NULL DEFAULT 0, "
+        "declaration_message_id TEXT, reply_message_id TEXT, updated_at TEXT NOT NULL, "
+        "PRIMARY KEY (session_id, turn_identity))",
     ),
 ]
 
@@ -240,14 +284,59 @@ class SqliteSessionStore:
                 return None
             return self._messages(session_id)
 
-    def create_session(self, session_id: str, character: dict[str, Any] | None = None) -> None:
+    def create_session(
+        self,
+        session_id: str,
+        character: dict[str, Any] | None = None,
+        campaign_setup: dict[str, Any] | None = None,
+    ) -> None:
         character_text = None if character is None else json.dumps(character)
+        prompt = None if campaign_setup is None else campaign_setup["prompt"]
+        selected_ids = None if campaign_setup is None else campaign_setup["selected_entity_ids"]
         with self._lock:
             with self._conn:
                 self._conn.execute(
-                    "INSERT INTO sessions (id, created_at, character) VALUES (?, ?, ?)",
-                    (session_id, _now().isoformat(), character_text),
+                    "INSERT INTO sessions (id, created_at, character, campaign_prompt) "
+                    "VALUES (?, ?, ?, ?)",
+                    (session_id, _now().isoformat(), character_text, prompt),
                 )
+                if selected_ids is not None:
+                    seen: set[str] = set()
+                    position = 0
+                    for entity_id in selected_ids:
+                        if entity_id in seen:
+                            continue
+                        seen.add(entity_id)
+                        exists = self._conn.execute(
+                            "SELECT 1 FROM world_entities WHERE id = ?", (entity_id,)
+                        ).fetchone()
+                        if exists is None:
+                            raise KeyError(entity_id)
+                        self._conn.execute(
+                            "INSERT INTO session_campaign_entities "
+                            "(session_id, entity_id, position) VALUES (?, ?, ?)",
+                            (session_id, entity_id, position),
+                        )
+                        position += 1
+
+    def get_campaign_setup(self, session_id: str) -> dict[str, Any] | None:
+        with self._lock:
+            row = self._conn.execute(
+                "SELECT campaign_prompt FROM sessions WHERE id = ?", (session_id,)
+            ).fetchone()
+            if row is None:
+                raise KeyError(session_id)
+            if row["campaign_prompt"] is None:
+                return None
+            links = self._conn.execute(
+                "SELECT entity_id FROM session_campaign_entities "
+                "WHERE session_id = ? ORDER BY position",
+                (session_id,),
+            ).fetchall()
+            return {
+                "prompt": row["campaign_prompt"],
+                "selected_entity_ids": [link["entity_id"] for link in links],
+            }
 
     def get_encounter(self, session_id: str) -> dict[str, Any] | None:
         with self._lock:
@@ -293,6 +382,591 @@ class SqliteSessionStore:
             if row is None:
                 raise KeyError(session_id)
             return None if row[0] is None else json.loads(row[0])
+
+    def _validated_turn_draft(self, value: Any) -> TurnDraft:
+        if isinstance(value, TurnDraft):
+            return value.model_copy(deep=True)
+        if not isinstance(value, dict):
+            raise ValueError("turn draft must be a dictionary")
+        return TurnDraft.model_validate(value)
+
+    def get_turn_draft(self, session_id: str, draft_id: str | None = None) -> dict[str, Any] | None:
+        with self._lock:
+            row = self._conn.execute(
+                "SELECT turn_draft FROM sessions WHERE id = ?", (session_id,)
+            ).fetchone()
+            if row is None:
+                raise KeyError(session_id)
+            if row["turn_draft"] is None:
+                return None
+            draft = self._validated_turn_draft(json.loads(row["turn_draft"]))
+            if draft_id is not None and draft.draft_id != draft_id:
+                raise KeyError(draft_id)
+            return draft.model_dump(mode="json")
+
+    def start_turn_draft(
+        self,
+        session_id: str,
+        draft: dict[str, Any] | TurnDraft | None = None,
+        *,
+        prompt: str = "",
+        plan: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        if draft is None:
+            draft_value = TurnDraft(
+                draft_id=str(uuid4()),
+                session_id=session_id,
+                revision=1,
+                lifecycle="active",
+                prompt=prompt,
+                plan=plan if plan is not None else {},
+            )
+        else:
+            draft_value = self._validated_turn_draft(draft)
+        if draft_value.session_id != session_id:
+            raise KeyError(draft_value.draft_id)
+        if draft_value.lifecycle != "active":
+            raise ValueError("new turn draft must be active")
+
+        with self._lock:
+            with self._conn:
+                row = self._conn.execute(
+                    "SELECT turn_draft FROM sessions WHERE id = ?", (session_id,)
+                ).fetchone()
+                if row is None:
+                    raise KeyError(session_id)
+                if row["turn_draft"] is not None:
+                    current = self._validated_turn_draft(json.loads(row["turn_draft"]))
+                    if current.lifecycle == "active":
+                        return current.model_dump(mode="json")
+                text = json.dumps(draft_value.model_dump(mode="json"))
+                json.loads(text)
+                cursor = self._conn.execute(
+                    "UPDATE sessions SET turn_draft = ? WHERE id = ?", (text, session_id)
+                )
+                if cursor.rowcount == 0:
+                    raise KeyError(session_id)
+        return draft_value.model_dump(mode="json")
+
+    def update_turn_draft(
+        self,
+        session_id: str,
+        draft_id: str,
+        revision: int,
+        *,
+        prompt: str | None = None,
+        plan: dict[str, Any] | None = None,
+        validation: dict[str, Any] | TurnDraftValidation | None = None,
+    ) -> dict[str, Any]:
+        if not isinstance(revision, int) or revision < 1:
+            raise ValueError("invalid turn draft revision")
+        with self._lock:
+            with self._conn:
+                row = self._conn.execute(
+                    "SELECT turn_draft FROM sessions WHERE id = ?", (session_id,)
+                ).fetchone()
+                if row is None:
+                    raise KeyError(session_id)
+                if row["turn_draft"] is None:
+                    raise KeyError(draft_id)
+                current = self._validated_turn_draft(json.loads(row["turn_draft"]))
+                if current.draft_id != draft_id:
+                    raise KeyError(draft_id)
+                if current.lifecycle != "active":
+                    raise ValueError("draft is not active")
+                if current.revision != revision:
+                    raise ValueError("stale turn draft revision")
+
+                next_validation = current.validation
+                if validation is not None:
+                    next_validation = (
+                        validation
+                        if isinstance(validation, TurnDraftValidation)
+                        else TurnDraftValidation.model_validate(validation)
+                    )
+                updated_data = current.model_dump(mode="json")
+                updated_data.update(
+                    {
+                        "prompt": current.prompt if prompt is None else prompt,
+                        "plan": (
+                            current.plan.model_dump(mode="json")
+                            if plan is None
+                            else (
+                                plan.model_dump(mode="json")
+                                if hasattr(plan, "model_dump")
+                                else plan
+                            )
+                        ),
+                        "validation": next_validation.model_dump(mode="json"),
+                        "revision": current.revision + 1,
+                    }
+                )
+                updated = TurnDraft.model_validate(updated_data)
+                text = json.dumps(updated.model_dump(mode="json"))
+                self._conn.execute(
+                    "UPDATE sessions SET turn_draft = ? WHERE id = ?", (text, session_id)
+                )
+        return updated.model_dump(mode="json")
+
+    def _terminalize_turn_draft(
+        self,
+        session_id: str,
+        draft_id: str,
+        revision: int,
+        lifecycle: str,
+    ) -> dict[str, Any]:
+        if lifecycle not in {"canceled", "committed"}:
+            raise ValueError("invalid turn draft lifecycle")
+        with self._lock:
+            with self._conn:
+                row = self._conn.execute(
+                    "SELECT turn_draft FROM sessions WHERE id = ?", (session_id,)
+                ).fetchone()
+                if row is None:
+                    raise KeyError(session_id)
+                if row["turn_draft"] is None:
+                    raise KeyError(draft_id)
+                current = self._validated_turn_draft(json.loads(row["turn_draft"]))
+                if current.draft_id != draft_id:
+                    raise KeyError(draft_id)
+                if current.lifecycle != "active":
+                    raise ValueError("draft is not active")
+                if current.revision != revision:
+                    raise ValueError("stale turn draft revision")
+                terminal = current.model_copy(update={"lifecycle": lifecycle}, deep=True)
+                text = json.dumps(terminal.model_dump(mode="json"))
+                self._conn.execute(
+                    "UPDATE sessions SET turn_draft = ? WHERE id = ?", (text, session_id)
+                )
+        return terminal.model_dump(mode="json")
+
+    def cancel_turn_draft(
+        self,
+        session_id: str,
+        draft_id: str,
+        revision: int,
+    ) -> dict[str, Any]:
+        return self._terminalize_turn_draft(session_id, draft_id, revision, "canceled")
+
+    def _committed_turn_from_row(self, row: sqlite3.Row) -> dict[str, Any]:
+        return {
+            "id": row["id"],
+            "session_id": row["session_id"],
+            "draft_id": row["draft_id"],
+            "revision": row["revision"],
+            "identity": row["identity"],
+            "turn": json.loads(row["turn"]),
+            "committed_at": _parse_ts(row["committed_at"]),
+        }
+
+    def get_committed_turn(
+        self,
+        session_id: str,
+        turn_identity: str,
+    ) -> dict[str, Any] | None:
+        with self._lock:
+            row = self._conn.execute(
+                "SELECT * FROM committed_turns WHERE session_id = ? "
+                "AND (id = ? OR draft_id = ? OR identity = ?)",
+                (session_id, turn_identity, turn_identity, turn_identity),
+            ).fetchone()
+            if row is None:
+                return None
+            return self._committed_turn_from_row(row)
+
+    def list_committed_turns(self, session_id: str) -> list[dict[str, Any]]:
+        with self._lock:
+            if (
+                self._conn.execute("SELECT 1 FROM sessions WHERE id = ?", (session_id,)).fetchone()
+                is None
+            ):
+                raise KeyError(session_id)
+            rows = self._conn.execute(
+                "SELECT * FROM committed_turns WHERE session_id = ? "
+                "ORDER BY committed_at DESC, id ASC",
+                (session_id,),
+            ).fetchall()
+            return [self._committed_turn_from_row(row) for row in rows]
+
+    def save_committed_turn_display(
+        self,
+        session_id: str,
+        turn_identity: str,
+        *,
+        status: str,
+        narration: str | None = None,
+        display_error: str | None = None,
+        retryable: bool = False,
+        declaration_message_id: str | None = None,
+        reply_message_id: str | None = None,
+    ) -> dict[str, Any]:
+        if status not in {"success", "display_failed"}:
+            raise ValueError("invalid committed turn display status")
+        if narration is not None and (not isinstance(narration, str) or len(narration) > 65536):
+            raise ValueError("invalid committed turn narration")
+        if display_error is not None and (
+            not isinstance(display_error, str) or len(display_error) > 2000
+        ):
+            raise ValueError("invalid committed turn display error")
+        timestamp = _now().isoformat()
+        with self._lock:
+            with self._conn:
+                owned = self._conn.execute(
+                    "SELECT 1 FROM committed_turns WHERE session_id = ? AND identity = ?",
+                    (session_id, turn_identity),
+                ).fetchone()
+                if owned is None:
+                    raise KeyError(turn_identity)
+                self._conn.execute(
+                    "INSERT INTO committed_turn_display "
+                    "(session_id, turn_identity, status, narration, display_error, "
+                    "retryable, declaration_message_id, reply_message_id, updated_at) "
+                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) "
+                    "ON CONFLICT(session_id, turn_identity) DO UPDATE SET "
+                    "status = excluded.status, narration = excluded.narration, "
+                    "display_error = excluded.display_error, retryable = excluded.retryable, "
+                    "declaration_message_id = excluded.declaration_message_id, "
+                    "reply_message_id = excluded.reply_message_id, updated_at = excluded.updated_at",
+                    (
+                        session_id,
+                        turn_identity,
+                        status,
+                        narration,
+                        display_error,
+                        int(retryable),
+                        declaration_message_id,
+                        reply_message_id,
+                        timestamp,
+                    ),
+                )
+        return {
+            "session_id": session_id,
+            "turn_identity": turn_identity,
+            "status": status,
+            "narration": narration,
+            "display_error": display_error,
+            "retryable": retryable,
+            "declaration_message_id": declaration_message_id,
+            "reply_message_id": reply_message_id,
+        }
+
+    def get_committed_turn_display(
+        self, session_id: str, turn_identity: str
+    ) -> dict[str, Any] | None:
+        with self._lock:
+            row = self._conn.execute(
+                "SELECT * FROM committed_turn_display "
+                "WHERE session_id = ? AND turn_identity = ?",
+                (session_id, turn_identity),
+            ).fetchone()
+            if row is None:
+                return None
+            return {
+                "session_id": row["session_id"],
+                "turn_identity": row["turn_identity"],
+                "status": row["status"],
+                "narration": row["narration"],
+                "display_error": row["display_error"],
+                "retryable": bool(row["retryable"]),
+                "declaration_message_id": row["declaration_message_id"],
+                "reply_message_id": row["reply_message_id"],
+            }
+
+    def commit_turn(
+        self,
+        session_id: str,
+        *,
+        draft_id: str | None = None,
+        revision: int | None = None,
+        identity: str | dict[str, Any] | None = None,
+        commit_identity: str | dict[str, Any] | None = None,
+        turn: dict[str, Any] | None = None,
+        prepared_turn: dict[str, Any] | None = None,
+        immutable_turn: dict[str, Any] | None = None,
+        character: dict[str, Any] | None | object = _MUTATION_UNSET,
+        encounter: dict[str, Any] | None | object = _MUTATION_UNSET,
+        economy: dict[str, Any] | None | object = _MUTATION_UNSET,
+        audit: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        if not isinstance(session_id, str) or not session_id or len(session_id) > 64:
+            raise ValueError("invalid turn session id")
+        prepared = (
+            immutable_turn
+            if immutable_turn is not None
+            else prepared_turn if prepared_turn is not None else turn
+        )
+        if isinstance(prepared, dict):
+            if draft_id is None:
+                draft_id = prepared.get("draft_id")
+            if revision is None:
+                revision = prepared.get("revision")
+            if identity is None:
+                identity = prepared.get("identity") or prepared.get("commit_identity")
+        if identity is None:
+            identity = commit_identity
+
+        if not isinstance(draft_id, str) or not draft_id or len(draft_id) > 64:
+            raise ValueError("invalid turn draft id")
+        if not isinstance(revision, int) or revision < 1:
+            raise ValueError("invalid turn draft revision")
+        if prepared is None:
+            prepared = {}
+        if not isinstance(prepared, dict):
+            raise ValueError("prepared immutable turn must be a dictionary")
+
+        if isinstance(identity, dict):
+            identity_text = json.dumps(identity, sort_keys=True, separators=(",", ":"))
+        else:
+            if not isinstance(identity, str) or not identity or len(identity) > 128:
+                raise ValueError("invalid turn commit identity")
+            identity_text = identity
+
+        turn_text = json.dumps(prepared)
+        json.loads(turn_text)
+        if len(turn_text) > 65536:
+            raise ValueError("prepared turn is too large")
+
+        economy_data: dict[str, Any] | None = None
+        economy_supplied = economy is not _MUTATION_UNSET
+        if economy_supplied:
+            if economy is None:
+                economy_data = None
+            elif isinstance(economy, dict):
+                economy_text = json.dumps(economy)
+                json.loads(economy_text)
+                if len(economy_text) > 65536:
+                    raise ValueError("economy result is too large")
+                economy_data = json.loads(economy_text)
+            else:
+                raise ValueError("economy result must be a dictionary or None")
+
+        character_data: dict[str, Any] | None = None
+        character_supplied = character is not _MUTATION_UNSET
+        character_text: str | None = None
+        if character_supplied:
+            if not isinstance(character, dict):
+                raise ValueError("character result must be a dictionary")
+            character_data = Character.model_validate(character).model_dump(mode="json")
+            character_text = json.dumps(character_data)
+            json.loads(character_text)
+
+        encounter_data: dict[str, Any] | None = None
+        encounter_supplied = encounter is not _MUTATION_UNSET
+        encounter_text: str | None = None
+        if encounter_supplied:
+            if encounter is None:
+                encounter_data = None
+            elif isinstance(encounter, dict):
+                encounter_data = EncounterState.model_validate(encounter).model_dump(mode="json")
+                encounter_text = json.dumps(encounter_data)
+                json.loads(encounter_text)
+            else:
+                raise ValueError("encounter result must be a dictionary or None")
+
+        audit_id: str | None = None
+        timestamp = _now()
+        if audit is not None:
+            if not isinstance(audit, dict):
+                raise ValueError("turn audit must be a dictionary")
+            unknown = set(audit) - _AUDIT_FIELDS
+            if unknown:
+                raise ValueError(f"unknown turn audit fields: {sorted(unknown)}")
+            if set(audit) != _AUDIT_FIELDS:
+                raise ValueError("turn audit fields are incomplete")
+            bounded_strings = (
+                ("source", audit["source"], 64),
+                ("command", audit["command"], 64),
+                ("target_type", audit["target_type"], 32),
+                ("target_id", audit["target_id"], 64),
+                ("outcome", audit["outcome"], 32),
+                ("reason", audit["reason"], 500),
+            )
+            for field, value, limit in bounded_strings:
+                if not isinstance(value, str) or not value or len(value) > limit:
+                    raise ValueError(f"invalid bounded turn audit {field}")
+            if audit["target_type"] not in {"character", "encounter", "economy"}:
+                raise ValueError("unsupported turn audit target type")
+            audit_id = str(uuid4())
+
+        turn_id = str(uuid4())
+        with self._lock:
+            with self._conn:
+                replay = self._conn.execute(
+                    "SELECT * FROM committed_turns " "WHERE session_id = ? AND identity = ?",
+                    (session_id, identity_text),
+                ).fetchone()
+                if replay is not None:
+                    replayed = self._committed_turn_from_row(replay)
+                    if replayed["draft_id"] != draft_id or replayed["revision"] != revision:
+                        raise ValueError("commit identity belongs to a different draft")
+                    return replayed
+
+                row = self._conn.execute(
+                    "SELECT character, encounter, turn_draft FROM sessions WHERE id = ?",
+                    (session_id,),
+                ).fetchone()
+                if row is None:
+                    raise KeyError(session_id)
+                if row["turn_draft"] is None:
+                    raise KeyError(draft_id)
+                draft = self._validated_turn_draft(json.loads(row["turn_draft"]))
+                if draft.draft_id != draft_id:
+                    raise ValueError("draft does not belong to this session")
+                if draft.revision != revision:
+                    raise ValueError("stale turn draft revision")
+                if draft.lifecycle != "active":
+                    raise ValueError("draft is not active")
+                if not draft.validation.valid:
+                    raise ValueError("draft validation failed")
+
+                existing_character = (
+                    None if row["character"] is None else json.loads(row["character"])
+                )
+                existing_encounter = (
+                    None if row["encounter"] is None else json.loads(row["encounter"])
+                )
+                if character_supplied:
+                    if existing_character is None:
+                        raise ValueError("linked session character is required")
+                    if character_data["id"] != existing_character["id"]:
+                        raise ValueError("character target does not belong to this session")
+                if encounter_supplied and encounter_data is not None:
+                    if existing_encounter is not None:
+                        if encounter_data["id"] != existing_encounter["id"]:
+                            raise ValueError("encounter target does not belong to this session")
+                if economy_supplied and economy_data is not None:
+                    if not isinstance(economy_data, dict):
+                        raise ValueError("economy result must be a dictionary")
+
+                if character_supplied and encounter_supplied:
+                    cursor = self._conn.execute(
+                        "UPDATE sessions SET character = ?, encounter = ?, turn_draft = ? "
+                        "WHERE id = ?",
+                        (
+                            character_text,
+                            encounter_text,
+                            json.dumps(
+                                draft.model_copy(
+                                    update={"lifecycle": "committed"}, deep=True
+                                ).model_dump(mode="json")
+                            ),
+                            session_id,
+                        ),
+                    )
+                elif character_supplied:
+                    cursor = self._conn.execute(
+                        "UPDATE sessions SET character = ?, turn_draft = ? WHERE id = ?",
+                        (
+                            character_text,
+                            json.dumps(
+                                draft.model_copy(
+                                    update={"lifecycle": "committed"}, deep=True
+                                ).model_dump(mode="json")
+                            ),
+                            session_id,
+                        ),
+                    )
+                elif encounter_supplied:
+                    cursor = self._conn.execute(
+                        "UPDATE sessions SET encounter = ?, turn_draft = ? WHERE id = ?",
+                        (
+                            encounter_text,
+                            json.dumps(
+                                draft.model_copy(
+                                    update={"lifecycle": "committed"}, deep=True
+                                ).model_dump(mode="json")
+                            ),
+                            session_id,
+                        ),
+                    )
+                else:
+                    cursor = self._conn.execute(
+                        "UPDATE sessions SET turn_draft = ? WHERE id = ?",
+                        (
+                            json.dumps(
+                                draft.model_copy(
+                                    update={"lifecycle": "committed"}, deep=True
+                                ).model_dump(mode="json")
+                            ),
+                            session_id,
+                        ),
+                    )
+                if cursor.rowcount == 0:
+                    raise KeyError(session_id)
+
+                self._conn.execute(
+                    "INSERT INTO committed_turns "
+                    "(id, session_id, draft_id, revision, identity, turn, committed_at) "
+                    "VALUES (?, ?, ?, ?, ?, ?, ?)",
+                    (
+                        turn_id,
+                        session_id,
+                        draft_id,
+                        revision,
+                        identity_text,
+                        turn_text,
+                        timestamp.isoformat(),
+                    ),
+                )
+
+                if audit is not None:
+                    target_type = audit["target_type"]
+                    target_id = audit["target_id"]
+                    if target_type == "character":
+                        owned_id = (
+                            character_data["id"]
+                            if character_supplied and character_data is not None
+                            else (
+                                existing_character.get("id")
+                                if existing_character is not None
+                                else None
+                            )
+                        )
+                        if owned_id is None or target_id != owned_id:
+                            raise ValueError("character target does not belong to this session")
+                    elif target_type == "encounter":
+                        owned_id = (
+                            encounter_data["id"]
+                            if encounter_supplied and encounter_data is not None
+                            else (
+                                existing_encounter.get("id")
+                                if existing_encounter is not None
+                                else None
+                            )
+                        )
+                        if owned_id is None or target_id != owned_id:
+                            raise ValueError("encounter target does not belong to this session")
+                    elif target_type == "economy":
+                        if economy_supplied is False or economy_data is None:
+                            raise ValueError("economy target does not belong to this session")
+
+                    self._conn.execute(
+                        "INSERT INTO mutation_audit "
+                        "(id, timestamp, source, command, session_id, target_type, "
+                        "target_id, outcome, reason) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                        (
+                            audit_id,
+                            timestamp.isoformat(),
+                            audit["source"],
+                            audit["command"],
+                            session_id,
+                            target_type,
+                            target_id,
+                            audit["outcome"],
+                            audit["reason"],
+                        ),
+                    )
+
+        return {
+            "id": turn_id,
+            "session_id": session_id,
+            "draft_id": draft_id,
+            "revision": revision,
+            "identity": identity_text,
+            "turn": deepcopy_json(prepared),
+            "economy": deepcopy_json(economy_data) if economy_supplied else None,
+            "committed_at": timestamp,
+        }
 
     def commit_mutation(
         self,
@@ -375,7 +1049,11 @@ class SqliteSessionStore:
                 if character_supplied:
                     if existing_character is None:
                         raise ValueError("linked session character is required")
-                    if character_data["id"] != existing_character.get("id"):
+                    existing_character_id = existing_character.get("id")
+                    if (
+                        existing_character_id is not None
+                        and character_data["id"] != existing_character_id
+                    ):
                         raise ValueError("character target does not belong to this session")
                 if encounter_supplied and encounter_data is not None:
                     if existing_encounter is not None:
@@ -713,9 +1391,20 @@ class SqliteSessionStore:
         clauses: list[str] = []
         params: list[Any] = []
         if session_id is not None:
-            # Global (NULL-scope) entities are visible in every session.
-            clauses.append("(session_id IS NULL OR session_id = ?)")
-            params.append(session_id)
+            with self._lock:
+                exists = self._conn.execute(
+                    "SELECT 1 FROM sessions WHERE id = ?", (session_id,)
+                ).fetchone()
+                if exists is None:
+                    raise KeyError(session_id)
+            # Global, current-owner, and explicitly linked rows are visible.
+            clauses.append(
+                "(world_entities.session_id IS NULL OR world_entities.session_id = ? "
+                "OR EXISTS (SELECT 1 FROM session_campaign_entities "
+                "WHERE session_campaign_entities.session_id = ? "
+                "AND session_campaign_entities.entity_id = world_entities.id))"
+            )
+            params.extend((session_id, session_id))
         if status is not None:
             clauses.append("status = ?")
             params.append(status)

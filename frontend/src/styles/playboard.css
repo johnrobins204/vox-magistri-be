@@ -1,0 +1,136 @@
+/* ---------- Board grid & panels ---------- */
+
+.board-grid {
+  display: grid;
+  grid-template-areas: "hero table tools";
+  grid-template-columns: 250px minmax(0, 1fr) 280px;
+  gap: 0.85rem;
+  min-height: 0;
+  min-width: 0;
+}
+
+.board-grid > * {
+  min-width: 0;
+  min-height: 0;
+}
+
+.character-rail {
+  grid-area: hero;
+}
+
+.thread,
+.free-chat {
+  grid-area: table;
+}
+
+.zone-heading {
+  grid-column: 1 / -1;
+}
+
+.board-grid [hidden] {
+  display: none !important;
+}
+
+.conversation-window {
+  grid-area: table;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  overflow: hidden;
+}
+
+.conversation-window > .thread {
+  grid-area: auto;
+  min-height: 0;
+}
+
+.game-tabs {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  padding: 0 0.75rem;
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--panel) 82%, black);
+}
+
+.game-tabs [role="tab"] {
+  position: relative;
+  min-width: 0;
+  padding: 0.8rem 1rem 0.7rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--display);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.game-tabs [role="tab"]::after {
+  position: absolute;
+  right: 0.75rem;
+  bottom: -1px;
+  left: 0.75rem;
+  height: 2px;
+  background: transparent;
+  content: "";
+}
+
+.game-tabs [role="tab"][aria-selected="true"] {
+  color: var(--brass-bright);
+}
+
+.game-tabs [role="tab"][aria-selected="true"]::after {
+  background: var(--brass);
+}
+
+.game-tabs [role="tab"]:focus-visible {
+  outline: 2px solid var(--brass-bright);
+  outline-offset: -3px;
+}
+
+.panel {
+  background: linear-gradient(180deg, var(--panel-raised), var(--panel));
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+
+.panel h2 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--brass);
+}
+
+.right-rail {
+  grid-area: tools;
+  padding: 1rem;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 0.85rem;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.game-tools-workspace {
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.game-tools-workspace [hidden] {
+  display: none !important;
+}
+
+.campaign-explorer-controller {
+  min-height: 0;
+  height: 100%;
+  overflow: auto;
+}

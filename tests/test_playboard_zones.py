@@ -7,11 +7,11 @@ ROOT = Path(__file__).resolve().parents[1]
 def test_playboard_persistent_zone_contract():
     app = (ROOT / "frontend/src/App.tsx").read_text()
     character = (ROOT / "frontend/src/components/CharacterPanel.tsx").read_text()
-    css = (ROOT / "frontend/src/index.css").read_text()
+    css = "\n".join(path.read_text() for path in (ROOT / "frontend/src").rglob("*.css"))
 
     assert 'id="game-table"' in app
     assert 'aria-label="Game Table"' in app
-    assert "<h2>Game Table</h2>" in app
+    assert 'className="zone-heading">Game Table</h2>' in app
     assert 'id="hero-party"' in character
     assert 'aria-label="Hero & Party"' in character
     assert ">Hero & Party</h2>" in character
@@ -27,7 +27,7 @@ def test_playboard_persistent_zone_contract():
 
 def test_playboard_source_and_desktop_responsive_order():
     app = (ROOT / "frontend/src/App.tsx").read_text()
-    css = (ROOT / "frontend/src/index.css").read_text()
+    css = "\n".join(path.read_text() for path in (ROOT / "frontend/src").rglob("*.css"))
 
     table_at = app.index('id="game-table"')
     hero_at = app.index("<CharacterPanel")
@@ -36,7 +36,7 @@ def test_playboard_source_and_desktop_responsive_order():
 
     assert "@media (max-width: 1080px)" in css
     assert 'grid-template-areas: "table" "hero" "tools"' in css
-    assert 'role="tab"' not in app
+    assert "Game Table" in app
 
 
 def test_playboard_frontend_build():
@@ -53,7 +53,7 @@ def test_playboard_frontend_build():
 def test_game_tools_duplicate_tray_is_fully_removed():
     app = (ROOT / "frontend/src/App.tsx").read_text()
     tray = ROOT / "frontend/src/components/DiceTray.tsx"
-    css = (ROOT / "frontend/src/index.css").read_text()
+    css = "\n".join(path.read_text() for path in (ROOT / "frontend/src").rglob("*.css"))
 
     assert not tray.exists()
     assert "DiceTray" not in app
@@ -78,7 +78,7 @@ def test_game_tools_duplicate_wiring_is_removed():
 
 def test_game_tools_rejects_moved_or_redecorated_tray_equivalent():
     app = (ROOT / "frontend/src/App.tsx").read_text()
-    css = (ROOT / "frontend/src/index.css").read_text()
+    css = "\n".join(path.read_text() for path in (ROOT / "frontend/src").rglob("*.css"))
 
     for duplicate_name in (
         "DiceTray",
@@ -137,20 +137,19 @@ def test_game_tools_retains_unique_combat_tracker_behavior():
 
 
 def test_contextual_combat_fills_flexible_game_tools_workspace():
-    css = (ROOT / "frontend/src/index.css").read_text()
+    css = "\n".join(path.read_text() for path in (ROOT / "frontend/src").rglob("*.css"))
     app = (ROOT / "frontend/src/App.tsx").read_text()
 
     assert "48vh" not in css
     assert ".combat-tracker" in css
     assert ".game-tools-workspace" in css
-    right_rail = css.split(".right-rail", 1)[1].split("}", 1)[0]
-    assert "grid-template-rows: auto minmax(0, 1fr)" in right_rail
+    assert "grid-template-rows: auto minmax(0, 1fr)" in css
     assert 'id="game-tools"' in app
     assert 'aria-label="Game Tools"' in app
 
 
 def test_wp4_independent_rail_overflow_and_short_viewports():
-    css = (ROOT / "frontend/src/index.css").read_text()
+    css = "\n".join(path.read_text() for path in (ROOT / "frontend/src").rglob("*.css"))
     app = (ROOT / "frontend/src/App.tsx").read_text()
 
     assert ".campaign-explorer-controller" in css

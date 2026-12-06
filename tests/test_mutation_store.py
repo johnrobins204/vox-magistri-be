@@ -180,3 +180,43 @@ def test_audit_is_closed_bounded_and_contains_no_privacy_fields():
         assert listed == []
     finally:
         store.close()
+
+
+def test_turn_commit_replay_and_mutation_store_atomic_rollback():
+    store = open_store()
+    store.start_turn_draft(
+        "s-1",
+        {
+            "draft_id": "d-1",
+            "session_id": "s-1",
+            "revision": 1,
+            "lifecycle": "active",
+            "prompt": "commit",
+            "plan": {"actor_id": "char-1", "steps": []},
+        },
+    )
+    try:
+        store.commit_turn(
+            "s-1",
+            draft_id="d-1",
+            revision=1,
+            identity="turn-1",
+            turn={"narration": "first"},
+            character=dict(character(), hp_current=4),
+            audit=audit(),
+        )
+        replay = store.commit_turn(
+            "s-1",
+            draft_id="d-1",
+            revision=1,
+            identity="turn-1",
+            turn={"narration": "replacement"},
+            character=dict(character(), hp_current=1),
+            audit=audit(),
+        )
+        assert replay["turn"] == {"narration": "first"}
+        assert store.get_character("s-1")["hp_current"] == 4
+        assert len(store.list_committed_turns("s-1")) == 1
+        assert len(store.list_mutation_audit("s-1")) == 1
+    finally:
+        store.close()

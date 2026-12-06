@@ -146,9 +146,9 @@ export function CharacterCreator({
 
         {editing === null ? (
           <>
-            <div className="creator-scroll">
+            <div className="modal-scroll">
               {roster.length === 0 ? (
-                <p className="empty">No heroes yet — forge your first.</p>
+                <p className="empty-state">No heroes yet — forge your first.</p>
               ) : (
                 <ul className="roster-list">
                   {roster.map((c) => (
@@ -184,20 +184,20 @@ export function CharacterCreator({
                 </ul>
               )}
             </div>
-            <footer className="creator-actions">
+            <footer className="modal-actions">
               <span className="roster-count">
                 {roster.length} {roster.length === 1 ? 'hero' : 'heroes'}
               </span>
-              <button type="button" onClick={() => startEdit(newCharacter())}>
+              <button type="button" className="button" onClick={() => startEdit(newCharacter())}>
                 Forge New Hero
               </button>
             </footer>
           </>
         ) : (
           <>
-            <div className="creator-scroll">
+            <div className="modal-scroll">
               <div className="creator-grid">
-                <label className="field span-2">
+                <label className="form-field form-field--span-2">
                   <span>Name</span>
                   <input
                     type="text"
@@ -208,7 +208,7 @@ export function CharacterCreator({
                     autoFocus
                   />
                 </label>
-                <label className="field">
+                <label className="form-field">
                   <span>Lineage</span>
                   <input
                     type="text"
@@ -218,7 +218,7 @@ export function CharacterCreator({
                     maxLength={40}
                   />
                 </label>
-                <label className="field">
+                <label className="form-field">
                   <span>Class</span>
                   <input
                     type="text"
@@ -234,7 +234,7 @@ export function CharacterCreator({
                     ))}
                   </datalist>
                 </label>
-                <label className="field">
+                <label className="form-field">
                   <span>Level</span>
                   <input
                     type="number"
@@ -244,7 +244,7 @@ export function CharacterCreator({
                     onChange={(e) => patch({ level: Number(e.target.value) })}
                   />
                 </label>
-                <label className="field">
+                <label className="form-field">
                   <span>HP (current)</span>
                   <input
                     type="number"
@@ -254,7 +254,7 @@ export function CharacterCreator({
                     onChange={(e) => patch({ hpCurrent: Number(e.target.value) })}
                   />
                 </label>
-                <label className="field">
+                <label className="form-field">
                   <span>HP (max)</span>
                   <input
                     type="number"
@@ -264,7 +264,7 @@ export function CharacterCreator({
                     onChange={(e) => patch({ hpMax: Number(e.target.value) })}
                   />
                 </label>
-                <label className="field">
+                <label className="form-field">
                   <span>Armor Class</span>
                   <input
                     type="number"
@@ -279,11 +279,11 @@ export function CharacterCreator({
               <div className="species-picker">
                 <h3 className="creator-section">Base Species</h3>
                 {speciesFailed ? (
-                  <p className="empty">Species list unavailable</p>
+                  <p className="empty-state">Species list unavailable</p>
                 ) : species === null ? (
-                  <p className="empty">Loading species…</p>
+                  <p className="empty-state">Loading species…</p>
                 ) : baseSpecies.length === 0 ? (
-                  <p className="empty">No base species on file.</p>
+                  <p className="empty-state">No base species on file.</p>
                 ) : (
                   <ul className="species-list">
                     {baseSpecies.map((s) => (
@@ -315,11 +315,11 @@ export function CharacterCreator({
                   <div key={key} className="creator-ability">
                     <span className="ability-key">{key}</span>
                     <div className="stepper">
-                      <button type="button" onClick={() => setAbility(key, editing.abilities[key] - 1)}>
+                      <button type="button" className="button" onClick={() => setAbility(key, editing.abilities[key] - 1)}>
                         −
                       </button>
                       <span>{editing.abilities[key]}</span>
-                      <button type="button" onClick={() => setAbility(key, editing.abilities[key] + 1)}>
+                      <button type="button" className="button" onClick={() => setAbility(key, editing.abilities[key] + 1)}>
                         +
                       </button>
                     </div>
@@ -336,7 +336,7 @@ export function CharacterCreator({
                 ))}
               </div>
 
-              <label className="field">
+              <label className="form-field">
                 <span>Conditions (comma separated)</span>
                 <input
                   type="text"
@@ -351,11 +351,11 @@ export function CharacterCreator({
               ) : null}
             </div>
 
-            <footer className="creator-actions">
+            <footer className="modal-actions">
               <button type="button" className="ghost" onClick={() => setEditing(null)}>
                 ← Roster
               </button>
-              <button type="button" onClick={saveEdit}>
+              <button type="button" className="button" onClick={saveEdit}>
                 Forge Hero
               </button>
             </footer>

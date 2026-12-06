@@ -1,0 +1,129 @@
+.about-logo {
+  display: block;
+  margin: 0 auto 2rem auto;
+
+  width: 320px;
+  max-width: 85%;
+  height: auto;
+  flex-shrink: 0;
+
+  filter: drop-shadow(0 0 24px rgba(184, 134, 11, 0.35));
+}
+
+.about-modal .modal-header h2 {
+  opacity: 0.6;
+  font-size: 0.95rem;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+}
+.about-heading {
+  margin: 0 0 0.5rem 0;
+
+  font-size: 2.5rem;
+  font-weight: 700;
+
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  font-family: var(--display);
+}
+.about-tagline {
+  margin: 0 0 1rem 0;
+
+  font-style: italic;
+
+  color: rgba(255, 255, 255, 0.75);
+  font-family: var(--narrative);
+  font-size: 1rem;
+}
+.about-divider {
+  width: 120px;
+  height: 1px;
+
+  margin: 2rem auto;
+
+  background: linear-gradient(
+    to right,
+    transparent,
+    rgba(199, 168, 109, 0.75),
+    transparent
+  );
+}
+.about-version {
+  margin-top: 2rem;
+
+  opacity: 0.65;
+
+  font-size: 0.9rem;
+
+  letter-spacing: 0.1em;
+}
+.about-modal {
+  width: min(900px, 90vw);
+  max-height: calc(100dvh - 4rem);
+}
+.about-body {
+  text-align: center;
+}
+.about-body > p {
+  max-width: 650px;
+  margin: 0 auto 1.25rem auto;
+  line-height: 1.7;
+}
+.about-hero {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+
+  margin-bottom: 2rem;
+}
+@media (max-width: 700px) {
+  .about-hero {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .about-hero-text {
+    text-align: center;
+  }
+}
+
+.about-hero-text {
+  flex: 1;
+  text-align: left;
+}
+.about-lore {
+  opacity: 0.8;
+  margin: 0;
+  font-family: var(--narrative);
+}
+.about-logo-wrapper {
+  padding: 24px;
+}
+.about-footer {
+  display: grid;
+  gap: 0.5rem;
+
+  opacity: 0.7;
+}
+.about-modal .ghost {
+  opacity: 0.45;
+  transition: opacity 120ms ease;
+}
+
+.about-modal .ghost:hover {
+  opacity: 1;
+}
+.about-body {
+  animation: fade-in-up 0.35s ease-out;
+}
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

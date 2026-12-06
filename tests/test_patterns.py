@@ -101,6 +101,7 @@ def test_pat_arch_003_prompt_builders_are_pure():
 
 
 WORLD_MENTIONS = APP / "intelligence" / "world_mentions.py"
+ADJUDICATION = APP / "intelligence" / "adjudication.py"
 
 
 def test_pat_arch_012_world_mention_detector_is_pure():
@@ -114,6 +115,20 @@ def test_pat_arch_012_world_mention_detector_is_pure():
         "app.deps",
     )
     files = [WORLD_MENTIONS] if WORLD_MENTIONS.exists() else []
+    assert not _importers(files, banned)
+
+
+def test_pat_arch_023_adjudication_assembly_is_pure():
+    # Vacuous until REQ-0053 creates the module (ADR-0035 fixes this path).
+    banned = (
+        "sqlite3",
+        "httpx",
+        "requests",
+        "app.services",
+        "app.intelligence.client",
+        "app.deps",
+    )
+    files = [ADJUDICATION] if ADJUDICATION.exists() else []
     assert not _importers(files, banned)
 
 

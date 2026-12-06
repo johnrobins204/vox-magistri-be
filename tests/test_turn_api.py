@@ -1,0 +1,403 @@
+AUTH = {"Authorization": "Bearer test-token"}
+
+
+def test_opening_is_grounded_persisted_and_idempotent(client, app, monkeypatch):
+    real_inference = None
+    for name in ("inference",):
+        from app.deps import get_services
+
+        real_inference = get_services().get(name)
+    monkeypatch.setattr(real_inference, "generate", lambda prompt: "Grounded opening")
+
+    created = client.post(
+        "/api/v1/sessions",
+        json={
+            "character": {
+                "name": "Aria",
+                "lineage": "Moon Elf",
+                "species_id": "elf",
+                "level": 1,
+                "hp_current": 10,
+                "hp_max": 10,
+                "ac": 12,
+                "abilities": {
+                    "STR": 10,
+                    "DEX": 12,
+                    "CON": 10,
+                    "INT": 12,
+                    "WIS": 12,
+                    "CHA": 12,
+                },
+            }
+        },
+        headers=AUTH,
+    )
+    assert created.status_code == 201
+    session_id = created.json()["session_id"]
+
+    first = client.post(f"/api/v1/sessions/{session_id}/opening", headers=AUTH)
+    assert first.status_code == 200
+    assert first.json()["content"] == "Grounded opening"
+
+    second = client.post(f"/api/v1/sessions/{session_id}/opening", headers=AUTH)
+    assert second.status_code == 200
+    assert second.json() == first.json()
+
+    messages = client.get(f"/api/v1/sessions/{session_id}/messages", headers=AUTH).json()
+    assistants = [message for message in messages if message["role"] == "assistant"]
+    assert len(assistants) == 1
+    assert assistants[0]["meta"]["kind"] == "narrative"
+    assert "reply_to" not in assistants[0]["meta"]
+
+
+def test_opening_uses_exact_fresh_setup_entities_in_order(client, app, monkeypatch):
+    from app.deps import get_services
+
+    world = get_services()["world"]
+    first = world.create_entity(name="Old First", notes="old first notes")
+    second = world.create_entity(name="Second", notes="second notes")
+    unrelated = world.create_entity(name="Unrelated", notes="must not appear")
+
+    created = client.post(
+        "/api/v1/sessions",
+        json={
+            "campaign_setup": {
+                "prompt": "A storm reaches the old coast",
+                "selected_entity_ids": [second["id"], first["id"]],
+            },
+        },
+        headers=AUTH,
+    )
+    assert created.status_code == 201
+    session_id = created.json()["session_id"]
+
+    world.update_entity(first["id"], {"name": "Fresh First", "notes": "fresh first notes"})
+    seen = {}
+
+    def generate(prompt):
+        seen["prompt"] = prompt
+        return "Campaign opening"
+
+    monkeypatch.setattr(get_services()["inference"], "generate", generate)
+    response = client.post(f"/api/v1/sessions/{session_id}/opening", headers=AUTH)
+    assert response.status_code == 200
+    prompt = seen["prompt"]
+    assert "A storm reaches the old coast" in prompt
+    assert "Fresh First" in prompt
+    assert "fresh first notes" in prompt
+    assert "Second" in prompt
+    assert unrelated["name"] not in prompt
+    assert prompt.index("Second") < prompt.index("Fresh First")
+
+    world.delete_entity(second["id"])
+    retry_session = client.post(
+        "/api/v1/sessions",
+        json={
+            "campaign_setup": {
+                "prompt": "Retry prompt",
+                "selected_entity_ids": [first["id"]],
+            }
+        },
+        headers=AUTH,
+    )
+    assert retry_session.status_code == 201
+    retry_id = retry_session.json()["session_id"]
+    retry_response = client.post(f"/api/v1/sessions/{retry_id}/opening", headers=AUTH)
+    assert retry_response.status_code == 200
+    assert "Fresh First" in seen["prompt"]
+
+
+def test_opening_model_failure_is_502_and_retry_creates_one(client, app, monkeypatch):
+    from app.deps import get_services
+
+    created = client.post(
+        "/api/v1/sessions",
+        json={"campaign_setup": {"prompt": "Begin here", "selected_entity_ids": []}},
+        headers=AUTH,
+    )
+    assert created.status_code == 201
+    session_id = created.json()["session_id"]
+    inference = get_services()["inference"]
+
+    def fail(prompt):
+        raise RuntimeError("model unavailable")
+
+    monkeypatch.setattr(inference, "generate", fail)
+    failed = client.post(f"/api/v1/sessions/{session_id}/opening", headers=AUTH)
+    assert failed.status_code == 502
+    assert failed.json() == {"detail": "Inference request failed"}
+
+    messages = client.get(f"/api/v1/sessions/{session_id}/messages", headers=AUTH).json()
+    assert not [message for message in messages if message["role"] == "assistant"]
+
+    monkeypatch.setattr(inference, "generate", lambda prompt: "Recovered opening")
+    first = client.post(f"/api/v1/sessions/{session_id}/opening", headers=AUTH)
+    second = client.post(f"/api/v1/sessions/{session_id}/opening", headers=AUTH)
+    assert first.status_code == 200
+    assert second.status_code == 200
+    assert second.json() == first.json()
+
+    messages = client.get(f"/api/v1/sessions/{session_id}/messages", headers=AUTH).json()
+    openings = [
+        message
+        for message in messages
+        if message["role"] == "assistant" and (message.get("meta") or {}).get("kind") == "narrative"
+    ]
+    assert len(openings) == 1
+
+
+def test_concurrent_opening_calls_persist_one_narrative(client, app, monkeypatch):
+    import concurrent.futures
+    import time
+
+    from app.deps import get_services
+
+    created = client.post(
+        "/api/v1/sessions",
+        json={"character": None},
+        headers=AUTH,
+    )
+    assert created.status_code == 201
+    session_id = created.json()["session_id"]
+    inference = get_services()["inference"]
+    calls = {"count": 0}
+
+    def generate(prompt):
+        calls["count"] += 1
+        time.sleep(0.05)
+        return "One persisted opening"
+
+    monkeypatch.setattr(inference, "generate", generate)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+        responses = list(
+            pool.map(
+                lambda _: client.post(
+                    f"/api/v1/sessions/{session_id}/opening",
+                    headers=AUTH,
+                ),
+                range(2),
+            )
+        )
+
+    assert [response.status_code for response in responses] == [200, 200]
+    assert calls["count"] == 1
+    messages = client.get(f"/api/v1/sessions/{session_id}/messages", headers=AUTH).json()
+    openings = [
+        message
+        for message in messages
+        if message["role"] == "assistant" and (message.get("meta") or {}).get("kind") == "narrative"
+    ]
+    assert len(openings) == 1
+
+
+def test_opening_unknown_session_404(client):
+    response = client.post("/api/v1/sessions/missing/opening", headers=AUTH)
+    assert response.status_code == 404
+    assert response.json() == {"detail": "Session not found"}
+
+
+def test_turn_workflow_dispatches_closed_lifecycle_actions(client):
+    created = client.post("/api/v1/sessions", json={}, headers=AUTH)
+    assert created.status_code == 201
+    session_id = created.json()["session_id"]
+    base = f"/api/v1/sessions/{session_id}/turn-workflow"
+
+    started = client.post(
+        base,
+        json={"action": "start_turn", "prompt": "I listen"},
+        headers=AUTH,
+    )
+    assert started.status_code == 200
+    draft = started.json()["draft"]
+    assert draft["session_id"] == session_id
+    draft_id = draft["draft_id"]
+
+    preview = client.post(
+        base,
+        json={"action": "preview_draft", "draft_id": draft_id, "revision": draft["revision"]},
+        headers=AUTH,
+    )
+    assert preview.status_code == 200
+    assert preview.json()["draft"]["draft_id"] == draft_id
+
+    canceled = client.post(
+        base,
+        json={"action": "cancel_turn", "draft_id": draft_id, "revision": draft["revision"]},
+        headers=AUTH,
+    )
+    assert canceled.status_code == 200
+    assert canceled.json()["draft"]["lifecycle"] == "canceled"
+
+
+def test_turn_workflow_stale_revision_is_409_and_extra_field_is_422(client):
+    created = client.post("/api/v1/sessions", json={}, headers=AUTH)
+    session_id = created.json()["session_id"]
+    base = f"/api/v1/sessions/{session_id}/turn-workflow"
+    started = client.post(
+        base,
+        json={"action": "start_turn", "prompt": "First"},
+        headers=AUTH,
+    )
+    draft = started.json()["draft"]
+
+    stale = client.post(
+        base,
+        json={
+            "action": "update_draft",
+            "draft_id": draft["draft_id"],
+            "revision": draft["revision"] + 1,
+            "prompt": "Second",
+        },
+        headers=AUTH,
+    )
+    assert stale.status_code == 409
+    assert "stale_revision" in stale.json()["detail"]
+
+    unknown = client.post(
+        base,
+        json={"action": "start_turn", "prompt": "No", "unknown": True},
+        headers=AUTH,
+    )
+    assert unknown.status_code == 422
+
+
+def test_immediate_turn_route_is_retired(client):
+    created = client.post("/api/v1/sessions", json={}, headers=AUTH)
+    session_id = created.json()["session_id"]
+    response = client.post(
+        f"/api/v1/sessions/{session_id}/turn",
+        json={"kind": "dialogue", "dialogue_text": "Legacy"},
+        headers=AUTH,
+    )
+    assert response.status_code == 404
+
+
+def test_turn_workflow_never_exposes_or_mutates_foreign_session_draft(client):
+    first = client.post("/api/v1/sessions", json={}, headers=AUTH).json()["session_id"]
+    second = client.post("/api/v1/sessions", json={}, headers=AUTH).json()["session_id"]
+    owned = client.post(
+        f"/api/v1/sessions/{first}/turn-workflow",
+        json={"action": "start_turn", "prompt": "Owned"},
+        headers=AUTH,
+    ).json()["draft"]
+
+    actions = [
+        {
+            "action": "update_draft",
+            "draft_id": owned["draft_id"],
+            "revision": owned["revision"],
+            "prompt": "Foreign",
+        },
+        {
+            "action": "preview_draft",
+            "draft_id": owned["draft_id"],
+            "revision": owned["revision"],
+        },
+        {
+            "action": "cancel_turn",
+            "draft_id": owned["draft_id"],
+            "revision": owned["revision"],
+        },
+        {
+            "action": "restart_turn",
+            "draft_id": owned["draft_id"],
+            "revision": owned["revision"],
+        },
+        {
+            "action": "commit_turn",
+            "draft_id": owned["draft_id"],
+            "revision": owned["revision"],
+        },
+    ]
+    for action in actions:
+        response = client.post(
+            f"/api/v1/sessions/{second}/turn-workflow",
+            json=action,
+            headers=AUTH,
+        )
+        assert response.status_code in {404, 409}
+
+    loaded = client.post(
+        f"/api/v1/sessions/{first}/turn-workflow",
+        json={
+            "action": "preview_draft",
+            "draft_id": owned["draft_id"],
+            "revision": owned["revision"],
+        },
+        headers=AUTH,
+    )
+    assert loaded.status_code == 200
+    assert loaded.json()["draft"]["prompt"] == "Owned"
+
+
+def test_commit_returns_evidence_and_survives_narration_failure(client, app):
+    from app.deps import get_services
+    from app.intelligence.tools import ToolError
+
+    session_id = client.post("/api/v1/sessions", json={}, headers=AUTH).json()["session_id"]
+    tool_service = get_services()["tool"]
+
+    def fail_narration(_args, _context):
+        raise ToolError("narrator unavailable")
+
+    tool_service.register_tool("narrate", fail_narration)
+    base = f"/api/v1/sessions/{session_id}/turn-workflow"
+    started = client.post(
+        base,
+        json={"action": "start_turn", "prompt": "Listen"},
+        headers=AUTH,
+    ).json()["draft"]
+
+    response = client.post(
+        base,
+        json={
+            "action": "commit_turn",
+            "draft_id": started["draft_id"],
+            "revision": started["revision"],
+        },
+        headers=AUTH,
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["status"] == "display_failed"
+    assert body["committed"] is True
+    assert body["committed_turn"]["draft_id"] == started["draft_id"]
+    assert body["action_evidence"] == body["outcomes"]
+    assert body["retryable"] is True
+    assert body["display_error"] == "narrator unavailable"
+    display = get_services()["session"].get_committed_turn_display(
+        session_id, body["committed_turn"]["identity"]
+    )
+    assert display["status"] == "display_failed"
+    assert display["retryable"] is True
+
+    foreign = client.post("/api/v1/sessions", json={}, headers=AUTH).json()["session_id"]
+    rejected = client.post(
+        f"/api/v1/sessions/{foreign}/turn-workflow",
+        json={
+            "action": "retry_display_turn",
+            "turn_identity": body["committed_turn"]["identity"],
+        },
+        headers=AUTH,
+    )
+    assert rejected.status_code == 404
+
+    tool_service.register_tool(
+        "narrate",
+        lambda args, context: {"text": f"Recovered: {args}", "meta": {"tool": "narrate"}},
+    )
+    retried = client.post(
+        base,
+        json={
+            "action": "retry_display_turn",
+            "turn_identity": body["committed_turn"]["identity"],
+        },
+        headers=AUTH,
+    )
+    assert retried.status_code == 200
+    retry_body = retried.json()
+    assert retry_body["status"] == "success"
+    assert retry_body["retryable"] is False
+    assert retry_body["committed_turn"] == body["committed_turn"]
+    assert retry_body["declaration_message_id"] == body["declaration_message_id"]

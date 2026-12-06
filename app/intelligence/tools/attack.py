@@ -18,10 +18,6 @@ from app.intelligence.character_mods import (
 )
 from app.intelligence.tools import ToolError
 from app.intelligence.tools.roll import MAX_DICE_PER_TERM, MAX_SIDES, MIN_SIDES, evaluate
-from app.services.game_mutation_workflow import (
-    ATTACK_DAMAGE_WORKFLOW,
-    GameMutationWorkflow,
-)
 
 NAME = "attack"
 DESCRIPTION = "Make an attack with a weapon."
@@ -53,6 +49,7 @@ def run(args: str, context: dict) -> dict[str, Any]:
     _check_damage(weapon)
     character = require_character(context)
     ability, modifier = weapon_ability(list(weapon.properties), ability_modifiers(character))
+    pending_target = _preflight_combat(context)
     rng = context.get("rng")
     if rng is None:
         rng = _DEFAULT_RNG
@@ -76,55 +73,17 @@ def run(args: str, context: dict) -> dict[str, Any]:
     if damage_roll is not None:
         text += f" Damage: {damage_roll['text']}."
 
-    committed = False
-    audit_id = None
-    if hit is True and isinstance(damage, int) and damage > 0:
-        workflow = context.get("mutation_workflow")
-        mutation = context.get("mutation")
-        store = context.get("store")
-        if workflow is None and mutation is not None and store is not None:
-            workflow = GameMutationWorkflow(mutation, store)
-        if workflow is not None:
-            session_id = context.get("session_id")
-            if not isinstance(session_id, str) or not session_id:
-                raise ToolError("Session not found.")
-            target_id = (
-                context.get("target_id")
-                or context.get("target_participant_id")
-                or context.get("participant_id")
-            )
-            if not isinstance(target_id, str) and store is not None:
-                encounter = store.get_encounter(session_id)
-                if encounter is not None:
-                    participants = encounter.get("participants") or []
-                    target_id = next(
-                        (
-                            participant.get("id")
-                            for participant in participants
-                            if participant.get("character_link") is True
-                        ),
-                        None,
-                    )
-                    if not isinstance(target_id, str):
-                        target_id = encounter.get("active_participant_id")
-            if not isinstance(target_id, str) or not target_id:
-                if context.get("mutation_required") is True:
-                    raise ToolError("Target not found.")
-            else:
-                committed_result = workflow.execute(
-                    ATTACK_DAMAGE_WORKFLOW,
-                    session_id,
-                    "combat.damage",
-                    target_id=target_id,
-                    amount=damage,
-                )
-                committed = True
-                audit_id = committed_result["audit_id"]
-                text += f" Committed damage: {damage}. Audit: {audit_id}."
+    pending_effect = None
+    if pending_target is not None and hit is True and isinstance(damage, int) and damage > 0:
+        pending_effect = {
+            "kind": "combat.damage",
+            "amount": damage,
+            "target_id": pending_target,
+        }
     elif (
         hit is True
         and (not isinstance(damage, int) or damage <= 0)
-        and (context.get("mutation_workflow") is not None or context.get("mutation") is not None)
+        and context.get("action_economy") is not None
     ):
         raise ToolError("Damage must be a positive integer.")
 
@@ -143,8 +102,34 @@ def run(args: str, context: dict) -> dict[str, Any]:
             "critical": critical,
             "damage": damage,
             "damage_expression": None if damage_roll is None else damage_roll["meta"]["expression"],
-            "committed": committed,
-            "audit_id": audit_id,
+            "committed": False,
+            "audit_id": None,
+            "pending_effect": pending_effect,
+        },
+    }
+
+
+def preflight(args: str, context: dict) -> dict[str, Any]:
+    """Validate attack syntax, catalog, character, target and economy without rolling."""
+    if args.strip().lower() == "help":
+        return {"text": HELP, "meta": {"tool": NAME, "help": True, "preflight": True}}
+    name, ac = _parse(args)
+    weapon = _lookup(name, _catalog(context))
+    _check_damage(weapon)
+    character = require_character(context)
+    ability, modifier = weapon_ability(list(weapon.properties), ability_modifiers(character))
+    target = _preflight_combat(context)
+    return {
+        "text": f"{weapon.name} ({ability} {modifier:+d})",
+        "meta": {
+            "tool": NAME,
+            "weapon": weapon.name,
+            "weapon_id": weapon.id,
+            "ability": ability,
+            "modifier": modifier,
+            "ac": ac,
+            "target_id": target,
+            "preflight": True,
         },
     }
 
@@ -224,6 +209,65 @@ def _check_damage(weapon) -> None:
             raise ToolError(message)
     elif _FLAT_RE.fullmatch(damage_dice) is None:
         raise ToolError(message)
+
+
+def _preflight_combat(context: dict) -> str | None:
+    economy = context.get("action_economy")
+    if economy is None:
+        return None
+    target_id = context.get("target_id")
+    if not isinstance(target_id, str) or not target_id:
+        return None
+    session_id = context.get("session_id")
+    store = context.get("store")
+    if not isinstance(session_id, str) or not session_id:
+        raise ToolError("Session not found.")
+    if not isinstance(target_id, str) or not target_id:
+        raise ToolError("Target not found.")
+    if store is None or not callable(getattr(store, "get_encounter", None)):
+        return target_id
+    encounter = store.get_encounter(session_id)
+    if encounter is None:
+        raise ToolError("Target not found.")
+    if encounter.get("active") is not True:
+        raise ToolError("Encounter is not active.")
+    participants = encounter.get("participants") or []
+    if not any(participant.get("id") == target_id for participant in participants):
+        raise ToolError("Target not found.")
+    actor_id = context.get("actor_id")
+    if not isinstance(actor_id, str) or not actor_id:
+        actor_id = encounter.get("active_participant_id")
+    if not isinstance(actor_id, str) or not actor_id:
+        raise ToolError("Actor not found.")
+    if not any(participant.get("id") == actor_id for participant in participants):
+        raise ToolError("Actor not found.")
+
+    preview = getattr(economy, "preview", None)
+    if callable(preview):
+        from app.models.character.character import Character
+        from app.models.encounter import EncounterState
+        from app.schemas.action_economy import ActionEconomyPlan
+
+        raw_character = store.get_character(session_id)
+        character = Character.model_validate(raw_character) if raw_character is not None else None
+        encounter_model = EncounterState.model_validate(encounter)
+        try:
+            plan = ActionEconomyPlan(
+                actor_id=actor_id,
+                ruleset="5.5e",
+                steps=[{"kind": "action", "action_id": "attack"}],
+            )
+            economy.preview(
+                plan,
+                encounter_model,
+                character=character,
+                resolve=False,
+            )
+        except Exception as exc:
+            if hasattr(exc, "detail"):
+                raise ToolError(str(exc.detail)) from None
+            raise ToolError(str(exc)) from None
+    return target_id
 
 
 def _hit(nat: int, total: int, ac: int | None) -> bool | None:

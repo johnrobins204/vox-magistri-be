@@ -232,7 +232,7 @@ export const CampaignExplorer: React.FC<CampaignExplorerProps> = ({
               {notesError ? (
                 <p role="alert">
                   {notesError}{' '}
-                  <button type="button" onClick={reloadNotes}>Retry</button>
+                  <button type="button" className="button" onClick={reloadNotes}>Retry</button>
                 </p>
               ) : null}
             </div>

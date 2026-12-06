@@ -1,0 +1,218 @@
+/* ---------- Character rail ---------- */
+
+.character-rail {
+  padding: 1rem;
+  display: grid;
+  gap: 0.85rem;
+  align-content: start;
+  text-align: center;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.portrait {
+  width: 84px;
+  height: 84px;
+  margin: 0 auto;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-family: var(--display);
+  font-size: 2.1rem;
+  color: var(--brass-bright);
+  background:
+    radial-gradient(
+      circle at 35% 30%,
+      rgba(230, 200, 138, 0.25),
+      transparent 55%
+    ),
+    linear-gradient(160deg, #2c2216, #14100b);
+  border: 2px solid var(--border-strong);
+  box-shadow:
+    0 0 0 4px var(--surface-inset-strong),
+    0 0 26px rgba(200, 164, 110, 0.15);
+}
+
+.panel .char-name {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+}
+
+.char-lineage {
+  margin: -0.6rem 0 0;
+  color: var(--muted);
+  font-family: var(--narrative);
+  font-style: italic;
+  font-size: 0.85rem;
+}
+
+.hp-block {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.hp-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+}
+
+.hp-bar {
+  height: 12px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-inset-deep);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.hp-fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, #4c6b3a, var(--vitality));
+  box-shadow: 0 0 12px rgba(122, 158, 95, 0.5);
+  transition: width 300ms ease;
+}
+
+.ac-chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 0.45rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface-inset);
+}
+
+.ac-value {
+  font-family: var(--display);
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--brass-bright);
+}
+
+.ac-label {
+  font-size: 0.72rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.ability-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.45rem;
+}
+
+.ability {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.45rem 0.2rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface-inset);
+}
+
+.ability-key {
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  color: var(--faint);
+}
+
+.ability-score {
+  font-family: var(--display);
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.ability-mod {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--brass);
+}
+
+.conditions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  justify-content: center;
+}
+
+.condition-chip {
+  font-size: 0.7rem;
+  padding: 0.18rem 0.55rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(127, 107, 168, 0.5);
+  color: var(--arcane);
+  background: rgba(127, 107, 168, 0.12);
+}
+
+@media (max-width: 1080px) {
+  .character-rail {
+    grid-template-areas:
+      "heading heading"
+      "portrait name"
+      "portrait lineage"
+      "health health"
+      "armor armor"
+      "abilities abilities"
+      "conditions conditions";
+    grid-template-columns: 5rem minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-3) var(--space-4);
+    max-height: none;
+    overflow: visible;
+    text-align: left;
+  }
+
+  .character-rail .zone-heading {
+    grid-area: heading;
+  }
+
+  .character-rail .portrait {
+    grid-area: portrait;
+    width: 5rem;
+    height: 5rem;
+    margin: 0;
+  }
+
+  .character-rail .char-name {
+    grid-area: name;
+  }
+
+  .character-rail .char-lineage {
+    grid-area: lineage;
+    margin: 0;
+  }
+
+  .character-rail .hp-block {
+    grid-area: health;
+  }
+
+  .character-rail .ac-chip {
+    grid-area: armor;
+  }
+
+  .character-rail .ability-grid {
+    grid-area: abilities;
+  }
+
+  .character-rail .conditions {
+    grid-area: conditions;
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 520px) {
+  .character-rail .ability-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

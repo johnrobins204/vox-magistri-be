@@ -9,11 +9,9 @@ import logging
 
 import pytest
 
-from app.config import Settings
 from app.intelligence.prompt_builders import (
     build_character_section,
     build_sidechat_system_prompt,
-    build_system_prompt,
     load_voice_configs,
 )
 from app.reference.species import load_species
@@ -87,6 +85,7 @@ def test_build_services_loads_reference_before_inference():
             "reference",
             "world",
             "mutation",
+            "turn",
         }
     finally:
         asyncio.run(inference.shutdown())
@@ -202,15 +201,11 @@ def test_narrate_with_character_appends_section(monkeypatch):
         svc.enqueue(session_id="s1", message_id="u1", prompt="/narrate a storm", store=store)
         wait_idle(svc)
 
-        elf = _catalog()["elf"]
-        section = build_character_section(
-            ARIA, elf.name, elf.character_creation_implications, max_field_len=240
-        )
-        assert [m["role"] for m in calls[0]] == ["system", "user"]
-        assert calls[0][0]["content"] == (
-            build_system_prompt(Settings().prompts, load_voice_configs()) + "\n\n" + section
-        )
-        assert calls[0][1] == {"role": "user", "content": "a storm"}
+        assert len(calls) == 2
+        assert "GAME_STATE" in calls[0][0]["content"]
+        assert '"name":"Aria"' in calls[0][0]["content"]
+        assert "MECHANICAL_OUTCOME:No mechanical adjudication required." in calls[1][0]["content"]
+        assert "PLAYER_INTENT:a storm" in calls[1][0]["content"]
     finally:
         asyncio.run(svc.shutdown())
         store.close()

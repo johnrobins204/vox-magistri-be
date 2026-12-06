@@ -63,6 +63,24 @@ def test_openapi_exposes_encounter_routes_and_models(client):
     assert "EncounterCreateReq" in schema["components"]["schemas"]
 
 
+def test_structural_encounter_input_rejects_economy_overrides(client):
+    session_id = _new_session(client)
+    response = client.post(
+        f"{BASE}/{session_id}/encounter",
+        json={
+            "participants": [
+                {
+                    **_participant("Goblin", 12),
+                    "ruleset": "5.5e",
+                    "actor_economy": {"action_remaining": 99},
+                }
+            ]
+        },
+        headers=AUTH,
+    )
+    assert response.status_code == 422
+
+
 def test_start_active_and_unknown_session_errors(client):
     session_id = _new_session(client)
     url = f"{BASE}/{session_id}/encounter"

@@ -1,0 +1,76 @@
+/* Design tokens — see docs/design/playboard-brief.md */
+:root {
+  /* Brand colors */
+  --bg: #0e0c0a;
+  --bg-glow: #1c140d;
+  --panel: #1a1510;
+  --panel-raised: #221b14;
+  --ink: #e8dcc4;
+  --muted: #9a8b70;
+  --faint: #6b5f4c;
+  --border: rgba(200, 164, 110, 0.18);
+  --border-strong: rgba(200, 164, 110, 0.38);
+  --brass: #c8a46e;
+  --brass-bright: #e6c88a;
+  --oxblood: #b3402e;
+  --vitality: #7a9e5f;
+  --arcane: #7f6ba8;
+
+  /* Semantic colors */
+  --surface-inset-subtle: rgba(0, 0, 0, 0.16);
+  --surface-inset: rgba(0, 0, 0, 0.25);
+  --surface-inset-strong: rgba(0, 0, 0, 0.35);
+  --surface-inset-deep: rgba(0, 0, 0, 0.5);
+  --color-action-soft: rgba(200, 164, 110, 0.08);
+  --color-action-subtle: rgba(200, 164, 110, 0.1);
+  --color-action-selected: rgba(200, 164, 110, 0.12);
+  --color-danger-soft: rgba(179, 64, 46, 0.12);
+  --color-danger-selected: rgba(179, 64, 46, 0.14);
+  --color-danger-border: rgba(179, 64, 46, 0.5);
+  --color-danger-solid: #f4c6be;
+  --color-player: #8fb8a3;
+  --color-player-text: #cfd8c9;
+
+  /* Typography */
+  --display: "Cinzel", serif;
+  --narrative: "Alegreya", serif;
+  --ui: "Space Grotesk", sans-serif;
+  --mono: "IBM Plex Mono", monospace;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+
+  /* Spacing */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+
+  /* Shape and elevation */
+  --radius-xs: 7px;
+  --radius-sm: 8px;
+  --radius-control: 10px;
+  --radius-card: 12px;
+  --radius-panel: 14px;
+  --radius-pill: 999px;
+  --shadow-sm: 0 6px 18px rgba(0, 0, 0, 0.35);
+  --shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+  --shadow-popover: 0 22px 50px rgba(0, 0, 0, 0.65);
+  --focus-ring: 0 0 0 3px rgba(200, 164, 110, 0.12);
+
+  /* Motion */
+  --duration-fast: 120ms;
+  --duration-base: 160ms;
+  --duration-slow: 300ms;
+  --ease-out: ease-out;
+
+  /* Stacking */
+  --z-dropdown: 40;
+  --z-modal: 50;
+  --z-popover: 1000;
+}

@@ -1,0 +1,31 @@
+/* ---------- Admin cards (ADR-0015, SPEC-0021) ---------- */
+.admin-card {
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: rgba(127, 107, 168, 0.08);
+  font-family: var(--mono);
+  font-size: 0.85rem;
+}
+
+.admin-card.non-canon {
+  opacity: 0.6;
+}
+
+.admin-card header {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.75rem;
+}
+
+.admin-card-toggle {
+  flex: 1;
+  text-align: left;
+  font-family: var(--mono);
+}
+
+.admin-card-body {
+  padding: 0 0.75rem 0.6rem 1.2rem;
+  color: var(--muted);
+  white-space: pre-wrap;
+}

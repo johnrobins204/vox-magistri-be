@@ -1,0 +1,6288 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "DnD DM Server",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/v1/about": {
+      "get": {
+        "tags": [
+          "about"
+        ],
+        "summary": "Get About",
+        "operationId": "get_about_api_v1_about_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AboutMetadata"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/campaigns/prompt-suggestion": {
+      "post": {
+        "tags": [
+          "campaigns"
+        ],
+        "summary": "Suggest Campaign Prompt",
+        "operationId": "suggest_campaign_prompt_api_v1_campaigns_prompt_suggestion_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CampaignPromptSuggestionReq"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampaignPromptSuggestionResp"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sessions": {
+      "post": {
+        "tags": [
+          "sessions"
+        ],
+        "summary": "Create Session",
+        "operationId": "create_session_api_v1_sessions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/SessionCreateReq"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Req"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionCreateResp"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{session_id}/messages": {
+      "get": {
+        "tags": [
+          "sessions"
+        ],
+        "summary": "List Messages",
+        "operationId": "list_messages_api_v1_sessions__session_id__messages_get",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MessageResp"
+                  },
+                  "title": "Response List Messages Api V1 Sessions  Session Id  Messages Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "sessions"
+        ],
+        "summary": "Post Message",
+        "operationId": "post_message_api_v1_sessions__session_id__messages_post",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MessageCreateReq"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{session_id}/messages/{message_id}": {
+      "get": {
+        "tags": [
+          "sessions"
+        ],
+        "summary": "Get Message",
+        "operationId": "get_message_api_v1_sessions__session_id__messages__message_id__get",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "message_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Message Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResp"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "sessions"
+        ],
+        "summary": "Patch Message",
+        "operationId": "patch_message_api_v1_sessions__session_id__messages__message_id__patch",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "message_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Message Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MessageUpdateReq"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResp"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{session_id}/messages/{message_id}/status": {
+      "get": {
+        "tags": [
+          "sessions"
+        ],
+        "summary": "Get Message Status",
+        "operationId": "get_message_status_api_v1_sessions__session_id__messages__message_id__status_get",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "message_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Message Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{session_id}/messages/{message_id}/stream": {
+      "get": {
+        "tags": [
+          "sessions"
+        ],
+        "summary": "Stream Message",
+        "operationId": "stream_message_api_v1_sessions__session_id__messages__message_id__stream_get",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "message_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Message Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{session_id}/messages/{message_id}/cancel": {
+      "post": {
+        "tags": [
+          "sessions"
+        ],
+        "summary": "Cancel Message",
+        "operationId": "cancel_message_api_v1_sessions__session_id__messages__message_id__cancel_post",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "message_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Message Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{session_id}/messages/{message_id}/regenerate": {
+      "post": {
+        "tags": [
+          "sessions"
+        ],
+        "summary": "Regenerate Message",
+        "operationId": "regenerate_message_api_v1_sessions__session_id__messages__message_id__regenerate_post",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "message_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Message Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/intel/tools": {
+      "get": {
+        "tags": [
+          "intelligence"
+        ],
+        "summary": "List Tools",
+        "operationId": "list_tools_api_v1_intel_tools_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolListResp"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/intel/tools/{tool_name}/invoke": {
+      "post": {
+        "tags": [
+          "intelligence"
+        ],
+        "summary": "Invoke Tool",
+        "operationId": "invoke_tool_api_v1_intel_tools__tool_name__invoke_post",
+        "parameters": [
+          {
+            "name": "tool_name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Tool Name"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ToolInvokeReq"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolInvokeResp"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/intel/status": {
+      "get": {
+        "tags": [
+          "intelligence"
+        ],
+        "summary": "Intel Status",
+        "operationId": "intel_status_api_v1_intel_status_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntelligenceStatusResp"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/intel/sessions/{session_id}/snapshot": {
+      "get": {
+        "tags": [
+          "intelligence"
+        ],
+        "summary": "Snapshot Session",
+        "operationId": "snapshot_session_api_v1_intel_sessions__session_id__snapshot_get",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionSnapshotResp"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reference/species": {
+      "get": {
+        "tags": [
+          "reference"
+        ],
+        "summary": "List Species",
+        "operationId": "list_species_api_v1_reference_species_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpeciesListResp"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reference/weapons": {
+      "get": {
+        "tags": [
+          "reference"
+        ],
+        "summary": "List Weapons",
+        "operationId": "list_weapons_api_v1_reference_weapons_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeaponListResp"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reference/rules": {
+      "get": {
+        "tags": [
+          "reference"
+        ],
+        "summary": "List Rules",
+        "operationId": "list_rules_api_v1_reference_rules_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleListResp"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reference/creatures": {
+      "get": {
+        "tags": [
+          "reference"
+        ],
+        "summary": "List Creatures",
+        "operationId": "list_creatures_api_v1_reference_creatures_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatureListResp"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/world/entities": {
+      "get": {
+        "tags": [
+          "world"
+        ],
+        "summary": "List Entities",
+        "operationId": "list_entities_api_v1_world_entities_get",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/EntityStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/EntityKind"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Kind"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorldEntityListResp"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "world"
+        ],
+        "summary": "Create Entity",
+        "operationId": "create_entity_api_v1_world_entities_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorldEntityCreateReq"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorldEntityResp"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/world/entities/{entity_id}": {
+      "get": {
+        "tags": [
+          "world"
+        ],
+        "summary": "Get Entity",
+        "operationId": "get_entity_api_v1_world_entities__entity_id__get",
+        "parameters": [
+          {
+            "name": "entity_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Entity Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorldEntityResp"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "world"
+        ],
+        "summary": "Patch Entity",
+        "operationId": "patch_entity_api_v1_world_entities__entity_id__patch",
+        "parameters": [
+          {
+            "name": "entity_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Entity Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorldEntityPatchReq"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorldEntityResp"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "world"
+        ],
+        "summary": "Delete Entity",
+        "operationId": "delete_entity_api_v1_world_entities__entity_id__delete",
+        "parameters": [
+          {
+            "name": "entity_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Entity Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/world/notes": {
+      "get": {
+        "tags": [
+          "world"
+        ],
+        "summary": "List Notes",
+        "operationId": "list_notes_api_v1_world_notes_get",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampaignNoteListResp"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "world"
+        ],
+        "summary": "Create Note",
+        "operationId": "create_note_api_v1_world_notes_post",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CampaignNoteCreateReq"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampaignNoteResp"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/world/notes/{note_id}": {
+      "get": {
+        "tags": [
+          "world"
+        ],
+        "summary": "Get Note",
+        "operationId": "get_note_api_v1_world_notes__note_id__get",
+        "parameters": [
+          {
+            "name": "note_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Note Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampaignNoteResp"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "world"
+        ],
+        "summary": "Patch Note",
+        "operationId": "patch_note_api_v1_world_notes__note_id__patch",
+        "parameters": [
+          {
+            "name": "note_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Note Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CampaignNotePatchReq"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampaignNoteResp"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "world"
+        ],
+        "summary": "Delete Note",
+        "operationId": "delete_note_api_v1_world_notes__note_id__delete",
+        "parameters": [
+          {
+            "name": "note_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Note Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{session_id}/encounter": {
+      "post": {
+        "tags": [
+          "encounter"
+        ],
+        "summary": "Start Encounter",
+        "operationId": "start_encounter_api_v1_sessions__session_id__encounter_post",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EncounterCreateReq"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EncounterResp"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "encounter"
+        ],
+        "summary": "Get Encounter",
+        "operationId": "get_encounter_api_v1_sessions__session_id__encounter_get",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EncounterResp"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "encounter"
+        ],
+        "summary": "End Encounter",
+        "operationId": "end_encounter_api_v1_sessions__session_id__encounter_delete",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{session_id}/encounter/participants": {
+      "post": {
+        "tags": [
+          "encounter"
+        ],
+        "summary": "Add Participant",
+        "operationId": "add_participant_api_v1_sessions__session_id__encounter_participants_post",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EncounterParticipantIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EncounterResp"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{session_id}/encounter/participants/{participant_id}": {
+      "delete": {
+        "tags": [
+          "encounter"
+        ],
+        "summary": "Remove Participant",
+        "operationId": "remove_participant_api_v1_sessions__session_id__encounter_participants__participant_id__delete",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "participant_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Participant Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/EncounterResp"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Remove Participant Api V1 Sessions  Session Id  Encounter Participants  Participant Id  Delete"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{session_id}/encounter/advance": {
+      "post": {
+        "tags": [
+          "encounter"
+        ],
+        "summary": "Advance Encounter",
+        "operationId": "advance_encounter_api_v1_sessions__session_id__encounter_advance_post",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EncounterResp"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{session_id}/mutations": {
+      "post": {
+        "tags": [
+          "mutations"
+        ],
+        "summary": "Mutate Character",
+        "operationId": "mutate_character_api_v1_sessions__session_id__mutations_post",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/DamageCommand"
+                  },
+                  {
+                    "$ref": "#/components/schemas/HealCommand"
+                  },
+                  {
+                    "$ref": "#/components/schemas/TempHpCommand"
+                  },
+                  {
+                    "$ref": "#/components/schemas/AddConditionCommand"
+                  },
+                  {
+                    "$ref": "#/components/schemas/RemoveConditionCommand"
+                  },
+                  {
+                    "$ref": "#/components/schemas/LevelUpCommand"
+                  }
+                ],
+                "discriminator": {
+                  "propertyName": "kind",
+                  "mapping": {
+                    "damage": "#/components/schemas/DamageCommand",
+                    "heal": "#/components/schemas/HealCommand",
+                    "temp_hp": "#/components/schemas/TempHpCommand",
+                    "condition_add": "#/components/schemas/AddConditionCommand",
+                    "condition_remove": "#/components/schemas/RemoveConditionCommand",
+                    "level_up": "#/components/schemas/LevelUpCommand"
+                  }
+                },
+                "title": "Command"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CharacterMutationResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "mutations"
+        ],
+        "summary": "List Mutation Audit",
+        "operationId": "list_mutation_audit_api_v1_sessions__session_id__mutations_get",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1000,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MutationAuditList"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{session_id}/opening": {
+      "post": {
+        "tags": [
+          "turn"
+        ],
+        "summary": "Open Session",
+        "operationId": "open_session_api_v1_sessions__session_id__opening_post",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpeningNarrationResp"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{session_id}/turn-workflow": {
+      "post": {
+        "tags": [
+          "turn"
+        ],
+        "summary": "Turn Workflow",
+        "operationId": "turn_workflow_api_v1_sessions__session_id__turn_workflow_post",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/StartTurnAction"
+                  },
+                  {
+                    "$ref": "#/components/schemas/UpdateDraftAction"
+                  },
+                  {
+                    "$ref": "#/components/schemas/PreviewDraftAction"
+                  },
+                  {
+                    "$ref": "#/components/schemas/CancelTurnAction"
+                  },
+                  {
+                    "$ref": "#/components/schemas/RestartTurnAction"
+                  },
+                  {
+                    "$ref": "#/components/schemas/CommitTurnAction"
+                  }
+                ],
+                "discriminator": {
+                  "propertyName": "action",
+                  "mapping": {
+                    "start_turn": "#/components/schemas/StartTurnAction",
+                    "update_draft": "#/components/schemas/UpdateDraftAction",
+                    "preview_draft": "#/components/schemas/PreviewDraftAction",
+                    "cancel_turn": "#/components/schemas/CancelTurnAction",
+                    "restart_turn": "#/components/schemas/RestartTurnAction",
+                    "commit_turn": "#/components/schemas/CommitTurnAction"
+                  }
+                },
+                "title": "Action"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/TurnDraftOperationResp"
+                    },
+                    {
+                      "$ref": "#/components/schemas/TurnDraftPreviewResp"
+                    },
+                    {
+                      "$ref": "#/components/schemas/TurnCommitResultResp"
+                    }
+                  ],
+                  "title": "Response Turn Workflow Api V1 Sessions  Session Id  Turn Workflow Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AbilitiesIn": {
+        "properties": {
+          "STR": {
+            "type": "integer",
+            "maximum": 30.0,
+            "minimum": 1.0,
+            "title": "Str"
+          },
+          "DEX": {
+            "type": "integer",
+            "maximum": 30.0,
+            "minimum": 1.0,
+            "title": "Dex"
+          },
+          "CON": {
+            "type": "integer",
+            "maximum": 30.0,
+            "minimum": 1.0,
+            "title": "Con"
+          },
+          "INT": {
+            "type": "integer",
+            "maximum": 30.0,
+            "minimum": 1.0,
+            "title": "Int"
+          },
+          "WIS": {
+            "type": "integer",
+            "maximum": 30.0,
+            "minimum": 1.0,
+            "title": "Wis"
+          },
+          "CHA": {
+            "type": "integer",
+            "maximum": 30.0,
+            "minimum": 1.0,
+            "title": "Cha"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "STR",
+          "DEX",
+          "CON",
+          "INT",
+          "WIS",
+          "CHA"
+        ],
+        "title": "AbilitiesIn"
+      },
+      "AbilityScores": {
+        "properties": {
+          "strength": {
+            "type": "integer",
+            "title": "Strength",
+            "default": 10
+          },
+          "dexterity": {
+            "type": "integer",
+            "title": "Dexterity",
+            "default": 10
+          },
+          "constitution": {
+            "type": "integer",
+            "title": "Constitution",
+            "default": 10
+          },
+          "intelligence": {
+            "type": "integer",
+            "title": "Intelligence",
+            "default": 10
+          },
+          "wisdom": {
+            "type": "integer",
+            "title": "Wisdom",
+            "default": 10
+          },
+          "charisma": {
+            "type": "integer",
+            "title": "Charisma",
+            "default": 10
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "AbilityScores"
+      },
+      "AboutMetadata": {
+        "properties": {
+          "application_name": {
+            "type": "string",
+            "title": "Application Name"
+          },
+          "application_version": {
+            "type": "string",
+            "title": "Application Version"
+          },
+          "ollama_model": {
+            "type": "string",
+            "title": "Ollama Model"
+          },
+          "python_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Python Version"
+          },
+          "fastapi_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fastapi Version"
+          },
+          "pydantic_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pydantic Version"
+          },
+          "react_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "React Version"
+          },
+          "vite_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vite Version"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "application_name",
+          "application_version",
+          "ollama_model",
+          "python_version",
+          "fastapi_version",
+          "pydantic_version",
+          "react_version",
+          "vite_version"
+        ],
+        "title": "AboutMetadata"
+      },
+      "AddConditionCommand": {
+        "properties": {
+          "participant_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Participant Id"
+          },
+          "target_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Id"
+          },
+          "target_participant_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Participant Id"
+          },
+          "kind": {
+            "type": "string",
+            "const": "condition_add",
+            "title": "Kind",
+            "default": "condition_add"
+          },
+          "condition": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Condition"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "condition"
+        ],
+        "title": "AddConditionCommand"
+      },
+      "CampaignNoteCreateReq": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Title"
+          },
+          "content": {
+            "type": "string",
+            "maxLength": 16384,
+            "title": "Content",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "title"
+        ],
+        "title": "CampaignNoteCreateReq"
+      },
+      "CampaignNoteListResp": {
+        "properties": {
+          "notes": {
+            "items": {
+              "$ref": "#/components/schemas/CampaignNoteResp"
+            },
+            "type": "array",
+            "title": "Notes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "notes"
+        ],
+        "title": "CampaignNoteListResp"
+      },
+      "CampaignNotePatchReq": {
+        "properties": {
+          "title": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "content": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 16384
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Content"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "CampaignNotePatchReq"
+      },
+      "CampaignNoteResp": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "session_id": {
+            "type": "string",
+            "title": "Session Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "content": {
+            "type": "string",
+            "title": "Content"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "session_id",
+          "title",
+          "content",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "CampaignNoteResp"
+      },
+      "CampaignPromptSuggestionReq": {
+        "properties": {
+          "brief": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 4000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Brief"
+          },
+          "character": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CharacterIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "selected_entity_ids": {
+            "items": {
+              "type": "string",
+              "maxLength": 64,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+            },
+            "type": "array",
+            "maxItems": 12,
+            "title": "Selected Entity Ids"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "CampaignPromptSuggestionReq"
+      },
+      "CampaignPromptSuggestionResp": {
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "maxLength": 8000,
+            "minLength": 1,
+            "title": "Prompt"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "prompt"
+        ],
+        "title": "CampaignPromptSuggestionResp"
+      },
+      "CampaignSetupIn": {
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "maxLength": 8000,
+            "minLength": 1,
+            "title": "Prompt"
+          },
+          "selected_entity_ids": {
+            "items": {
+              "type": "string",
+              "maxLength": 64,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+            },
+            "type": "array",
+            "maxItems": 12,
+            "title": "Selected Entity Ids"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "prompt"
+        ],
+        "title": "CampaignSetupIn"
+      },
+      "CancelTurnAction": {
+        "properties": {
+          "action": {
+            "type": "string",
+            "const": "cancel_turn",
+            "title": "Action",
+            "default": "cancel_turn"
+          },
+          "draft_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Draft Id"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Revision"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "draft_id",
+          "revision"
+        ],
+        "title": "CancelTurnAction"
+      },
+      "CharacterIn": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 64,
+            "title": "Id",
+            "default": ""
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "lineage": {
+            "type": "string",
+            "maxLength": 60,
+            "title": "Lineage",
+            "default": ""
+          },
+          "species_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Species Id"
+          },
+          "char_class": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Char Class",
+            "default": ""
+          },
+          "level": {
+            "type": "integer",
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Level"
+          },
+          "hp_current": {
+            "type": "integer",
+            "maximum": 999.0,
+            "minimum": 0.0,
+            "title": "Hp Current"
+          },
+          "hp_max": {
+            "type": "integer",
+            "maximum": 999.0,
+            "minimum": 1.0,
+            "title": "Hp Max"
+          },
+          "ac": {
+            "type": "integer",
+            "maximum": 30.0,
+            "minimum": 0.0,
+            "title": "Ac"
+          },
+          "abilities": {
+            "$ref": "#/components/schemas/AbilitiesIn"
+          },
+          "conditions": {
+            "items": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "type": "array",
+            "maxItems": 8,
+            "title": "Conditions"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "level",
+          "hp_current",
+          "hp_max",
+          "ac",
+          "abilities"
+        ],
+        "title": "CharacterIn"
+      },
+      "CharacterMutationResult": {
+        "properties": {
+          "character": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Character"
+          },
+          "encounter": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Encounter"
+          },
+          "audit_id": {
+            "type": "string",
+            "title": "Audit Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "audit_id"
+        ],
+        "title": "CharacterMutationResult"
+      },
+      "CombatSide": {
+        "type": "string",
+        "enum": [
+          "player",
+          "ally",
+          "hostile"
+        ],
+        "title": "CombatSide"
+      },
+      "CommitTurnAction": {
+        "properties": {
+          "action": {
+            "type": "string",
+            "const": "commit_turn",
+            "title": "Action",
+            "default": "commit_turn"
+          },
+          "draft_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Draft Id"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Revision"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "draft_id",
+          "revision"
+        ],
+        "title": "CommitTurnAction"
+      },
+      "CommittedTurnResp": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "session_id": {
+            "type": "string",
+            "title": "Session Id"
+          },
+          "draft_id": {
+            "type": "string",
+            "title": "Draft Id"
+          },
+          "revision": {
+            "type": "integer",
+            "title": "Revision"
+          },
+          "identity": {
+            "type": "string",
+            "title": "Identity"
+          },
+          "turn": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Turn"
+          },
+          "committed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Committed At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "session_id",
+          "draft_id",
+          "revision",
+          "identity",
+          "turn",
+          "committed_at"
+        ],
+        "title": "CommittedTurnResp"
+      },
+      "Creature": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "edition": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "5e",
+                  "5.5e"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edition"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "publisher": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Publisher"
+          },
+          "third_party": {
+            "type": "boolean",
+            "title": "Third Party"
+          },
+          "source_key": {
+            "type": "string",
+            "title": "Source Key"
+          },
+          "size": {
+            "type": "string",
+            "title": "Size",
+            "default": ""
+          },
+          "type": {
+            "type": "string",
+            "title": "Type",
+            "default": ""
+          },
+          "alignment": {
+            "type": "string",
+            "title": "Alignment",
+            "default": ""
+          },
+          "armor_class": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Armor Class"
+          },
+          "armor_detail": {
+            "type": "string",
+            "title": "Armor Detail",
+            "default": ""
+          },
+          "hit_points": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hit Points"
+          },
+          "hit_dice": {
+            "type": "string",
+            "title": "Hit Dice",
+            "default": ""
+          },
+          "speed": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Speed"
+          },
+          "ability_scores": {
+            "$ref": "#/components/schemas/AbilityScores"
+          },
+          "saving_throws": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Saving Throws"
+          },
+          "skill_bonuses": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Skill Bonuses"
+          },
+          "damage_vulnerabilities": {
+            "type": "string",
+            "title": "Damage Vulnerabilities",
+            "default": ""
+          },
+          "damage_resistances": {
+            "type": "string",
+            "title": "Damage Resistances",
+            "default": ""
+          },
+          "damage_immunities": {
+            "type": "string",
+            "title": "Damage Immunities",
+            "default": ""
+          },
+          "condition_immunities": {
+            "type": "string",
+            "title": "Condition Immunities",
+            "default": ""
+          },
+          "passive_perception": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Passive Perception"
+          },
+          "senses": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Senses"
+          },
+          "languages": {
+            "type": "string",
+            "title": "Languages",
+            "default": ""
+          },
+          "cr": {
+            "type": "number",
+            "title": "Cr"
+          },
+          "experience_points": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Experience Points"
+          },
+          "traits": {
+            "items": {
+              "$ref": "#/components/schemas/StatEntry"
+            },
+            "type": "array",
+            "title": "Traits"
+          },
+          "actions": {
+            "items": {
+              "$ref": "#/components/schemas/StatEntry"
+            },
+            "type": "array",
+            "title": "Actions"
+          },
+          "bonus_actions": {
+            "items": {
+              "$ref": "#/components/schemas/StatEntry"
+            },
+            "type": "array",
+            "title": "Bonus Actions"
+          },
+          "reactions": {
+            "items": {
+              "$ref": "#/components/schemas/StatEntry"
+            },
+            "type": "array",
+            "title": "Reactions"
+          },
+          "legendary_actions": {
+            "items": {
+              "$ref": "#/components/schemas/StatEntry"
+            },
+            "type": "array",
+            "title": "Legendary Actions"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "edition",
+          "source",
+          "publisher",
+          "third_party",
+          "source_key",
+          "cr"
+        ],
+        "title": "Creature"
+      },
+      "CreatureListResp": {
+        "properties": {
+          "creatures": {
+            "items": {
+              "$ref": "#/components/schemas/Creature"
+            },
+            "type": "array",
+            "title": "Creatures"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "creatures"
+        ],
+        "title": "CreatureListResp",
+        "description": "Read-only creature catalog envelope."
+      },
+      "DamageCommand": {
+        "properties": {
+          "participant_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Participant Id"
+          },
+          "target_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Id"
+          },
+          "target_participant_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Participant Id"
+          },
+          "kind": {
+            "type": "string",
+            "const": "damage",
+            "title": "Kind",
+            "default": "damage"
+          },
+          "amount": {
+            "type": "integer",
+            "maximum": 999.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Amount"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "amount"
+        ],
+        "title": "DamageCommand"
+      },
+      "DraftActionStep": {
+        "properties": {
+          "ruleset": {
+            "type": "string",
+            "const": "5.5e",
+            "title": "Ruleset",
+            "default": "5.5e"
+          },
+          "tool": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tool"
+          },
+          "args": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Args"
+          },
+          "target_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Id"
+          },
+          "target_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Target Ids"
+          },
+          "kind": {
+            "type": "string",
+            "const": "action",
+            "title": "Kind",
+            "default": "action"
+          },
+          "action_id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "title": "Action Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "action_id"
+        ],
+        "title": "DraftActionStep"
+      },
+      "DraftBonusStep": {
+        "properties": {
+          "ruleset": {
+            "type": "string",
+            "const": "5.5e",
+            "title": "Ruleset",
+            "default": "5.5e"
+          },
+          "tool": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tool"
+          },
+          "args": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Args"
+          },
+          "target_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Id"
+          },
+          "target_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Target Ids"
+          },
+          "kind": {
+            "type": "string",
+            "const": "bonus",
+            "title": "Kind",
+            "default": "bonus"
+          },
+          "action_id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "title": "Action Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "action_id"
+        ],
+        "title": "DraftBonusStep"
+      },
+      "DraftCastStep": {
+        "properties": {
+          "ruleset": {
+            "type": "string",
+            "const": "5.5e",
+            "title": "Ruleset",
+            "default": "5.5e"
+          },
+          "tool": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tool"
+          },
+          "args": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Args"
+          },
+          "target_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Id"
+          },
+          "target_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Target Ids"
+          },
+          "kind": {
+            "type": "string",
+            "const": "cast",
+            "title": "Kind",
+            "default": "cast"
+          },
+          "spell_id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "title": "Spell Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "spell_id"
+        ],
+        "title": "DraftCastStep"
+      },
+      "DraftCheckStep": {
+        "properties": {
+          "ruleset": {
+            "type": "string",
+            "const": "5.5e",
+            "title": "Ruleset",
+            "default": "5.5e"
+          },
+          "tool": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tool"
+          },
+          "args": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Args"
+          },
+          "target_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Id"
+          },
+          "target_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Target Ids"
+          },
+          "kind": {
+            "type": "string",
+            "const": "check",
+            "title": "Kind",
+            "default": "check"
+          },
+          "ability": {
+            "type": "string",
+            "enum": [
+              "strength",
+              "dexterity",
+              "constitution",
+              "intelligence",
+              "wisdom",
+              "charisma"
+            ],
+            "title": "Ability"
+          },
+          "skill": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Skill"
+          },
+          "dc": {
+            "type": "integer",
+            "maximum": 30.0,
+            "minimum": 1.0,
+            "title": "Dc"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ability",
+          "dc"
+        ],
+        "title": "DraftCheckStep"
+      },
+      "DraftEndTurnStep": {
+        "properties": {
+          "ruleset": {
+            "type": "string",
+            "const": "5.5e",
+            "title": "Ruleset",
+            "default": "5.5e"
+          },
+          "tool": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tool"
+          },
+          "args": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Args"
+          },
+          "target_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Id"
+          },
+          "target_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Target Ids"
+          },
+          "kind": {
+            "type": "string",
+            "const": "end-turn",
+            "title": "Kind",
+            "default": "end-turn"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "DraftEndTurnStep"
+      },
+      "DraftMoveStep": {
+        "properties": {
+          "ruleset": {
+            "type": "string",
+            "const": "5.5e",
+            "title": "Ruleset",
+            "default": "5.5e"
+          },
+          "tool": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tool"
+          },
+          "args": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Args"
+          },
+          "target_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Id"
+          },
+          "target_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Target Ids"
+          },
+          "kind": {
+            "type": "string",
+            "const": "move",
+            "title": "Kind",
+            "default": "move"
+          },
+          "distance_feet": {
+            "type": "integer",
+            "maximum": 300.0,
+            "minimum": 0.0,
+            "title": "Distance Feet"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "distance_feet"
+        ],
+        "title": "DraftMoveStep"
+      },
+      "DraftReactionStep": {
+        "properties": {
+          "ruleset": {
+            "type": "string",
+            "const": "5.5e",
+            "title": "Ruleset",
+            "default": "5.5e"
+          },
+          "tool": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tool"
+          },
+          "args": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Args"
+          },
+          "target_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Id"
+          },
+          "target_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Target Ids"
+          },
+          "kind": {
+            "type": "string",
+            "const": "reaction",
+            "title": "Kind",
+            "default": "reaction"
+          },
+          "action_id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "title": "Action Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "action_id"
+        ],
+        "title": "DraftReactionStep"
+      },
+      "DraftResourceStep": {
+        "properties": {
+          "ruleset": {
+            "type": "string",
+            "const": "5.5e",
+            "title": "Ruleset",
+            "default": "5.5e"
+          },
+          "tool": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tool"
+          },
+          "args": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Args"
+          },
+          "target_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Id"
+          },
+          "target_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Target Ids"
+          },
+          "kind": {
+            "type": "string",
+            "const": "resource",
+            "title": "Kind",
+            "default": "resource"
+          },
+          "resource_id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "title": "Resource Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "resource_id"
+        ],
+        "title": "DraftResourceStep"
+      },
+      "DraftSaveStep": {
+        "properties": {
+          "ruleset": {
+            "type": "string",
+            "const": "5.5e",
+            "title": "Ruleset",
+            "default": "5.5e"
+          },
+          "tool": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tool"
+          },
+          "args": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Args"
+          },
+          "target_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Id"
+          },
+          "target_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Target Ids"
+          },
+          "kind": {
+            "type": "string",
+            "const": "save",
+            "title": "Kind",
+            "default": "save"
+          },
+          "ability": {
+            "type": "string",
+            "enum": [
+              "strength",
+              "dexterity",
+              "constitution",
+              "intelligence",
+              "wisdom",
+              "charisma"
+            ],
+            "title": "Ability"
+          },
+          "dc": {
+            "type": "integer",
+            "maximum": 30.0,
+            "minimum": 1.0,
+            "title": "Dc"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ability",
+          "dc"
+        ],
+        "title": "DraftSaveStep"
+      },
+      "EconomyCombatStats": {
+        "properties": {
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "speed_walk": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Speed Walk",
+            "default": 30
+          },
+          "speed_fly": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Speed Fly",
+            "default": 0
+          },
+          "speed_swim": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Speed Swim",
+            "default": 0
+          },
+          "speed_climb": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Speed Climb",
+            "default": 0
+          },
+          "speed_burrow": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Speed Burrow",
+            "default": 0
+          },
+          "armor_class": {
+            "type": "integer",
+            "maximum": 30.0,
+            "minimum": 0.0,
+            "title": "Armor Class",
+            "default": 10
+          },
+          "initiative_bonus": {
+            "type": "integer",
+            "title": "Initiative Bonus",
+            "default": 0
+          },
+          "passive_perception": {
+            "type": "integer",
+            "title": "Passive Perception",
+            "default": 10
+          },
+          "passive_investigation": {
+            "type": "integer",
+            "title": "Passive Investigation",
+            "default": 10
+          },
+          "passive_insight": {
+            "type": "integer",
+            "title": "Passive Insight",
+            "default": 10
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "EconomyCombatStats"
+      },
+      "EncounterCreateReq": {
+        "properties": {
+          "participants": {
+            "items": {
+              "$ref": "#/components/schemas/EncounterParticipantIn"
+            },
+            "type": "array",
+            "maxItems": 30,
+            "minItems": 1,
+            "title": "Participants"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "participants"
+        ],
+        "title": "EncounterCreateReq"
+      },
+      "EncounterParticipantIn": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "side": {
+            "$ref": "#/components/schemas/CombatSide"
+          },
+          "initiative": {
+            "type": "integer",
+            "maximum": 99.0,
+            "minimum": -10.0,
+            "title": "Initiative"
+          },
+          "hp_current": {
+            "type": "integer",
+            "maximum": 999.0,
+            "minimum": 0.0,
+            "title": "Hp Current"
+          },
+          "hp_max": {
+            "type": "integer",
+            "maximum": 999.0,
+            "minimum": 1.0,
+            "title": "Hp Max"
+          },
+          "conditions": {
+            "items": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "type": "array",
+            "maxItems": 8,
+            "title": "Conditions"
+          },
+          "character_link": {
+            "type": "boolean",
+            "title": "Character Link",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "side",
+          "initiative",
+          "hp_current",
+          "hp_max"
+        ],
+        "title": "EncounterParticipantIn"
+      },
+      "EncounterParticipantResp": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "side": {
+            "$ref": "#/components/schemas/CombatSide"
+          },
+          "initiative": {
+            "type": "integer",
+            "maximum": 99.0,
+            "minimum": -10.0,
+            "title": "Initiative"
+          },
+          "hp_current": {
+            "type": "integer",
+            "maximum": 999.0,
+            "minimum": 0.0,
+            "title": "Hp Current"
+          },
+          "hp_max": {
+            "type": "integer",
+            "maximum": 999.0,
+            "minimum": 1.0,
+            "title": "Hp Max"
+          },
+          "conditions": {
+            "items": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "type": "array",
+            "maxItems": 8,
+            "title": "Conditions"
+          },
+          "character_link": {
+            "type": "boolean",
+            "title": "Character Link",
+            "default": false
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "order": {
+            "type": "integer",
+            "title": "Order"
+          },
+          "npc_profile": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NPCProfile"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "side",
+          "initiative",
+          "hp_current",
+          "hp_max",
+          "id",
+          "order"
+        ],
+        "title": "EncounterParticipantResp"
+      },
+      "EncounterResp": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "active": {
+            "type": "boolean",
+            "title": "Active"
+          },
+          "round": {
+            "type": "integer",
+            "title": "Round"
+          },
+          "active_participant_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Active Participant Id"
+          },
+          "participants": {
+            "items": {
+              "$ref": "#/components/schemas/EncounterParticipantResp"
+            },
+            "type": "array",
+            "title": "Participants"
+          },
+          "ruleset": {
+            "type": "string",
+            "const": "5.5e",
+            "title": "Ruleset",
+            "default": "5.5e"
+          },
+          "actor_economies": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ParticipantEconomyState"
+            },
+            "type": "object",
+            "title": "Actor Economies"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "active",
+          "round",
+          "active_participant_id",
+          "participants"
+        ],
+        "title": "EncounterResp"
+      },
+      "EntityKind": {
+        "type": "string",
+        "enum": [
+          "npc",
+          "place",
+          "faction",
+          "quest",
+          "item",
+          "other"
+        ],
+        "title": "EntityKind"
+      },
+      "EntityStatus": {
+        "type": "string",
+        "enum": [
+          "canon",
+          "pending",
+          "rejected"
+        ],
+        "title": "EntityStatus"
+      },
+      "FiniteActionEconomy": {
+        "properties": {
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "action_remaining": {
+            "type": "integer",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Action Remaining",
+            "default": 1
+          },
+          "bonus_remaining": {
+            "type": "integer",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Bonus Remaining",
+            "default": 1
+          },
+          "reaction_remaining": {
+            "type": "integer",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Reaction Remaining",
+            "default": 1
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "FiniteActionEconomy"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HealCommand": {
+        "properties": {
+          "participant_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Participant Id"
+          },
+          "target_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Id"
+          },
+          "target_participant_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Participant Id"
+          },
+          "kind": {
+            "type": "string",
+            "const": "heal",
+            "title": "Kind",
+            "default": "heal"
+          },
+          "amount": {
+            "type": "integer",
+            "maximum": 999.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Amount"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "amount"
+        ],
+        "title": "HealCommand"
+      },
+      "IntelligenceStatusResp": {
+        "properties": {
+          "model_loaded": {
+            "type": "boolean",
+            "title": "Model Loaded",
+            "description": "Whether the model is loaded"
+          },
+          "queue_position": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Queue Position",
+            "description": "Current queue position"
+          },
+          "estimated_wait_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimated Wait Seconds",
+            "description": "Estimated wait time"
+          }
+        },
+        "type": "object",
+        "required": [
+          "model_loaded"
+        ],
+        "title": "IntelligenceStatusResp",
+        "description": "Status of inference/model layer."
+      },
+      "LevelUpCommand": {
+        "properties": {
+          "participant_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Participant Id"
+          },
+          "target_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Id"
+          },
+          "target_participant_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Participant Id"
+          },
+          "kind": {
+            "type": "string",
+            "const": "level_up",
+            "title": "Kind",
+            "default": "level_up"
+          },
+          "class_slug": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "title": "Class Slug"
+          },
+          "subclass_slug": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 1,
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subclass Slug"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "class_slug"
+        ],
+        "title": "LevelUpCommand"
+      },
+      "MessageCreateReq": {
+        "properties": {
+          "client_message_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Message Id",
+            "description": "Optional client-provided id for idempotency"
+          },
+          "role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role",
+            "description": "Role of the author (user/system/assistant)",
+            "default": "user"
+          },
+          "content": {
+            "type": "string",
+            "maxLength": 16384,
+            "minLength": 1,
+            "title": "Content",
+            "description": "Message text/prompt to be processed"
+          },
+          "meta": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meta",
+            "description": "Optional structured metadata"
+          },
+          "narrative_only": {
+            "type": "boolean",
+            "title": "Narrative Only",
+            "description": "Ask for a narrative-only reply; stored server-side as meta.narrative_only",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "content"
+        ],
+        "title": "MessageCreateReq"
+      },
+      "MessageResp": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "Server-generated message id"
+          },
+          "client_message_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Message Id",
+            "description": "Client id if provided"
+          },
+          "role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role",
+            "description": "Role of the author"
+          },
+          "content": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Content",
+            "description": "Final or partial content"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "description": "Message status: queued|running|completed|error|cancelled"
+          },
+          "meta": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meta",
+            "description": "Optional structured metadata"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At",
+            "description": "Creation timestamp (UTC)"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At",
+            "description": "Last update timestamp (UTC)"
+          },
+          "canon": {
+            "type": "boolean",
+            "title": "Canon",
+            "description": "False when the message is marked not canon",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "status"
+        ],
+        "title": "MessageResp"
+      },
+      "MessageUpdateReq": {
+        "properties": {
+          "content": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Content",
+            "description": "Replacement text (assistant replies only)"
+          },
+          "canon": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Canon",
+            "description": "Set false to mark a message not canon"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "MessageUpdateReq"
+      },
+      "MovementState": {
+        "properties": {
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "walk_remaining": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Walk Remaining",
+            "default": 0
+          },
+          "fly_remaining": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Fly Remaining",
+            "default": 0
+          },
+          "swim_remaining": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Swim Remaining",
+            "default": 0
+          },
+          "climb_remaining": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Climb Remaining",
+            "default": 0
+          },
+          "burrow_remaining": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Burrow Remaining",
+            "default": 0
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "MovementState"
+      },
+      "MutationAuditList": {
+        "properties": {
+          "audits": {
+            "items": {
+              "$ref": "#/components/schemas/MutationAuditRecord"
+            },
+            "type": "array",
+            "title": "Audits"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "audits"
+        ],
+        "title": "MutationAuditList"
+      },
+      "MutationAuditRecord": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Timestamp"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "command": {
+            "type": "string",
+            "title": "Command"
+          },
+          "session_id": {
+            "type": "string",
+            "title": "Session Id"
+          },
+          "target_type": {
+            "type": "string",
+            "title": "Target Type"
+          },
+          "target_id": {
+            "type": "string",
+            "title": "Target Id"
+          },
+          "outcome": {
+            "type": "string",
+            "title": "Outcome"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "timestamp",
+          "source",
+          "command",
+          "session_id",
+          "target_type",
+          "target_id",
+          "outcome",
+          "reason"
+        ],
+        "title": "MutationAuditRecord"
+      },
+      "NPCProfile": {
+        "properties": {
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "spellcasting": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Spellcasting"
+          },
+          "features": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Features"
+          },
+          "proficiencies": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Proficiencies"
+          },
+          "checks_and_saves": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Checks And Saves"
+          },
+          "combat_stats": {
+            "$ref": "#/components/schemas/EconomyCombatStats"
+          },
+          "inventory_charges": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Inventory Charges"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "NPCProfile"
+      },
+      "OpeningNarrationResp": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "role": {
+            "type": "string",
+            "title": "Role",
+            "default": "assistant"
+          },
+          "content": {
+            "type": "string",
+            "title": "Content"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "default": "completed"
+          },
+          "meta": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Meta"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "content"
+        ],
+        "title": "OpeningNarrationResp"
+      },
+      "ParticipantEconomyState": {
+        "properties": {
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "participant_id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Participant Id"
+          },
+          "ruleset": {
+            "type": "string",
+            "const": "5.5e",
+            "title": "Ruleset",
+            "default": "5.5e"
+          },
+          "movement": {
+            "$ref": "#/components/schemas/MovementState"
+          },
+          "finite": {
+            "$ref": "#/components/schemas/FiniteActionEconomy"
+          },
+          "plan": {
+            "$ref": "#/components/schemas/PlanProgress"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "participant_id"
+        ],
+        "title": "ParticipantEconomyState"
+      },
+      "PlanProgress": {
+        "properties": {
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "total_steps": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Total Steps",
+            "default": 0
+          },
+          "completed_steps": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Completed Steps",
+            "default": 0
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "PlanProgress"
+      },
+      "PreviewDraftAction": {
+        "properties": {
+          "action": {
+            "type": "string",
+            "const": "preview_draft",
+            "title": "Action",
+            "default": "preview_draft"
+          },
+          "draft_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Draft Id"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Revision"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "draft_id",
+          "revision"
+        ],
+        "title": "PreviewDraftAction"
+      },
+      "RemoveConditionCommand": {
+        "properties": {
+          "participant_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Participant Id"
+          },
+          "target_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Id"
+          },
+          "target_participant_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Participant Id"
+          },
+          "kind": {
+            "type": "string",
+            "const": "condition_remove",
+            "title": "Kind",
+            "default": "condition_remove"
+          },
+          "condition": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Condition"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "condition"
+        ],
+        "title": "RemoveConditionCommand"
+      },
+      "RestartTurnAction": {
+        "properties": {
+          "action": {
+            "type": "string",
+            "const": "restart_turn",
+            "title": "Action",
+            "default": "restart_turn"
+          },
+          "draft_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Draft Id"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Revision"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "draft_id",
+          "revision"
+        ],
+        "title": "RestartTurnAction"
+      },
+      "Rule": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "edition": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "5e",
+                  "5.5e"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edition"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "publisher": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Publisher"
+          },
+          "third_party": {
+            "type": "boolean",
+            "title": "Third Party"
+          },
+          "source_key": {
+            "type": "string",
+            "title": "Source Key"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "vector": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Vector"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "edition",
+          "source",
+          "publisher",
+          "third_party",
+          "source_key",
+          "description"
+        ],
+        "title": "Rule"
+      },
+      "RuleListResp": {
+        "properties": {
+          "rules": {
+            "items": {
+              "$ref": "#/components/schemas/Rule"
+            },
+            "type": "array",
+            "title": "Rules"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rules"
+        ],
+        "title": "RuleListResp",
+        "description": "Read-only rules catalog envelope."
+      },
+      "SessionCreateReq": {
+        "properties": {
+          "character": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CharacterIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "campaign_setup": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CampaignSetupIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "SessionCreateReq"
+      },
+      "SessionCreateResp": {
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "title": "Session Id",
+            "description": "Server-generated session identifier"
+          },
+          "capabilities": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Capabilities",
+            "description": "Capabilities supported by this session"
+          }
+        },
+        "type": "object",
+        "required": [
+          "session_id"
+        ],
+        "title": "SessionCreateResp"
+      },
+      "SessionSnapshotResp": {
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "title": "Session Id"
+          },
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/MessageResp"
+            },
+            "type": "array",
+            "title": "Entries"
+          },
+          "snapshot_at": {
+            "type": "number",
+            "title": "Snapshot At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "session_id",
+          "entries",
+          "snapshot_at"
+        ],
+        "title": "SessionSnapshotResp",
+        "description": "Snapshot of a session (same message shape as the REST list)."
+      },
+      "Species": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "edition": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "5e",
+                  "5.5e"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edition"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "publisher": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Publisher"
+          },
+          "third_party": {
+            "type": "boolean",
+            "title": "Third Party"
+          },
+          "creature_type": {
+            "type": "string",
+            "title": "Creature Type"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "character_creation_implications": {
+            "type": "string",
+            "title": "Character Creation Implications"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "edition",
+          "source",
+          "publisher",
+          "third_party",
+          "creature_type",
+          "description",
+          "character_creation_implications"
+        ],
+        "title": "Species"
+      },
+      "SpeciesListResp": {
+        "properties": {
+          "species": {
+            "items": {
+              "$ref": "#/components/schemas/Species"
+            },
+            "type": "array",
+            "title": "Species"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "species"
+        ],
+        "title": "SpeciesListResp",
+        "description": "Read-only species catalog envelope."
+      },
+      "StartTurnAction": {
+        "properties": {
+          "action": {
+            "type": "string",
+            "const": "start_turn",
+            "title": "Action",
+            "default": "start_turn"
+          },
+          "prompt": {
+            "type": "string",
+            "maxLength": 4096,
+            "title": "Prompt",
+            "default": ""
+          },
+          "plan": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TurnDraftPlan"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "StartTurnAction"
+      },
+      "StatEntry": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "desc": {
+            "type": "string",
+            "title": "Desc"
+          },
+          "usage": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Usage"
+          },
+          "cost": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "desc"
+        ],
+        "title": "StatEntry"
+      },
+      "TempHpCommand": {
+        "properties": {
+          "participant_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Participant Id"
+          },
+          "target_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Id"
+          },
+          "target_participant_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Participant Id"
+          },
+          "kind": {
+            "type": "string",
+            "const": "temp_hp",
+            "title": "Kind",
+            "default": "temp_hp"
+          },
+          "amount": {
+            "type": "integer",
+            "maximum": 999.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Amount"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "amount"
+        ],
+        "title": "TempHpCommand"
+      },
+      "ToolInfo": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "Tool name"
+          },
+          "module": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Module",
+            "description": "Module path where the tool is defined"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "description": "One-line, user-facing summary of the tool",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "ToolInfo",
+        "description": "Metadata for a discovered tool."
+      },
+      "ToolInvokeReq": {
+        "properties": {
+          "args": {
+            "type": "string",
+            "title": "Args",
+            "description": "Arguments passed to the tool"
+          },
+          "context": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Context",
+            "description": "Optional context for the tool"
+          }
+        },
+        "type": "object",
+        "required": [
+          "args"
+        ],
+        "title": "ToolInvokeReq",
+        "description": "Request to invoke a tool."
+      },
+      "ToolInvokeResp": {
+        "properties": {
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text",
+            "description": "Tool output text"
+          },
+          "meta": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meta",
+            "description": "Optional metadata"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error",
+            "description": "Error message if invocation failed"
+          }
+        },
+        "type": "object",
+        "title": "ToolInvokeResp",
+        "description": "Response from a tool invocation."
+      },
+      "ToolListResp": {
+        "properties": {
+          "tools": {
+            "items": {
+              "$ref": "#/components/schemas/ToolInfo"
+            },
+            "type": "array",
+            "title": "Tools"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tools"
+        ],
+        "title": "ToolListResp",
+        "description": "List of available tools.",
+        "example": {
+          "tools": [
+            {
+              "description": "Narrate the scene in the DM's voice.",
+              "module": "intelligence.tools.narrate",
+              "name": "narrate"
+            },
+            {
+              "description": "Summon a creature into the scene.",
+              "module": "intelligence.tools.summon",
+              "name": "summon"
+            }
+          ]
+        }
+      },
+      "TurnCommitResultResp": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "success",
+              "display_failed"
+            ],
+            "title": "Status"
+          },
+          "committed": {
+            "type": "boolean",
+            "const": true,
+            "title": "Committed",
+            "default": true
+          },
+          "committed_turn": {
+            "$ref": "#/components/schemas/CommittedTurnResp"
+          },
+          "action_result": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Action Result"
+          },
+          "action_evidence": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Action Evidence"
+          },
+          "outcomes": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Outcomes"
+          },
+          "narration": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Narration"
+          },
+          "advanced": {
+            "type": "boolean",
+            "title": "Advanced",
+            "default": false
+          },
+          "encounter": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Encounter"
+          },
+          "remaining_encounter": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Remaining Encounter"
+          },
+          "declaration_message_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Declaration Message Id"
+          },
+          "reply_message_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reply Message Id"
+          },
+          "display_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Error"
+          },
+          "retryable": {
+            "type": "boolean",
+            "title": "Retryable",
+            "default": false
+          },
+          "completed_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Completed Ids"
+          },
+          "rejected_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Rejected Ids"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status",
+          "committed_turn"
+        ],
+        "title": "TurnCommitResultResp"
+      },
+      "TurnDraft": {
+        "properties": {
+          "draft_id": {
+            "type": "string",
+            "title": "Draft Id"
+          },
+          "session_id": {
+            "type": "string",
+            "title": "Session Id"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Revision"
+          },
+          "lifecycle": {
+            "type": "string",
+            "enum": [
+              "active",
+              "canceled",
+              "committed"
+            ],
+            "title": "Lifecycle",
+            "default": "active"
+          },
+          "prompt": {
+            "type": "string",
+            "maxLength": 4096,
+            "title": "Prompt",
+            "default": ""
+          },
+          "plan": {
+            "$ref": "#/components/schemas/TurnDraftPlan"
+          },
+          "validation": {
+            "$ref": "#/components/schemas/TurnDraftValidation"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "draft_id",
+          "session_id",
+          "revision"
+        ],
+        "title": "TurnDraft"
+      },
+      "TurnDraftOperationResp": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "started",
+              "resumed",
+              "updated",
+              "canceled",
+              "restarted",
+              "authorized"
+            ],
+            "title": "Status"
+          },
+          "draft": {
+            "$ref": "#/components/schemas/TurnDraft"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status",
+          "draft"
+        ],
+        "title": "TurnDraftOperationResp"
+      },
+      "TurnDraftPlan": {
+        "properties": {
+          "actor_id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Actor Id",
+            "default": "player"
+          },
+          "ruleset": {
+            "type": "string",
+            "const": "5.5e",
+            "title": "Ruleset",
+            "default": "5.5e"
+          },
+          "steps": {
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/DraftMoveStep"
+                },
+                {
+                  "$ref": "#/components/schemas/DraftActionStep"
+                },
+                {
+                  "$ref": "#/components/schemas/DraftBonusStep"
+                },
+                {
+                  "$ref": "#/components/schemas/DraftReactionStep"
+                },
+                {
+                  "$ref": "#/components/schemas/DraftCheckStep"
+                },
+                {
+                  "$ref": "#/components/schemas/DraftSaveStep"
+                },
+                {
+                  "$ref": "#/components/schemas/DraftCastStep"
+                },
+                {
+                  "$ref": "#/components/schemas/DraftResourceStep"
+                },
+                {
+                  "$ref": "#/components/schemas/DraftEndTurnStep"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "kind",
+                "mapping": {
+                  "action": "#/components/schemas/DraftActionStep",
+                  "bonus": "#/components/schemas/DraftBonusStep",
+                  "cast": "#/components/schemas/DraftCastStep",
+                  "check": "#/components/schemas/DraftCheckStep",
+                  "end-turn": "#/components/schemas/DraftEndTurnStep",
+                  "move": "#/components/schemas/DraftMoveStep",
+                  "reaction": "#/components/schemas/DraftReactionStep",
+                  "resource": "#/components/schemas/DraftResourceStep",
+                  "save": "#/components/schemas/DraftSaveStep"
+                }
+              }
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Steps"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "TurnDraftPlan"
+      },
+      "TurnDraftPreviewResp": {
+        "properties": {
+          "draft": {
+            "$ref": "#/components/schemas/TurnDraft"
+          },
+          "validation": {
+            "$ref": "#/components/schemas/TurnDraftValidation"
+          },
+          "guidance": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Guidance"
+          },
+          "samples": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Samples"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "draft",
+          "validation"
+        ],
+        "title": "TurnDraftPreviewResp"
+      },
+      "TurnDraftValidation": {
+        "properties": {
+          "valid": {
+            "type": "boolean",
+            "title": "Valid"
+          },
+          "errors": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Errors"
+          },
+          "guidance": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Guidance"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "valid"
+        ],
+        "title": "TurnDraftValidation"
+      },
+      "UpdateDraftAction": {
+        "properties": {
+          "action": {
+            "type": "string",
+            "const": "update_draft",
+            "title": "Action",
+            "default": "update_draft"
+          },
+          "draft_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Draft Id"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Revision"
+          },
+          "prompt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 4096
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prompt"
+          },
+          "plan": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TurnDraftPlan"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "draft_id",
+          "revision"
+        ],
+        "title": "UpdateDraftAction"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "Weapon": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "edition": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "5e",
+                  "5.5e"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edition"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "publisher": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Publisher"
+          },
+          "third_party": {
+            "type": "boolean",
+            "title": "Third Party"
+          },
+          "source_key": {
+            "type": "string",
+            "title": "Source Key"
+          },
+          "damage_dice": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Damage Dice"
+          },
+          "damage_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Damage Type"
+          },
+          "properties": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Properties"
+          },
+          "range": {
+            "type": "integer",
+            "title": "Range"
+          },
+          "long_range": {
+            "type": "integer",
+            "title": "Long Range"
+          },
+          "distance_unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance Unit"
+          },
+          "is_simple": {
+            "type": "boolean",
+            "title": "Is Simple"
+          },
+          "is_improvised": {
+            "type": "boolean",
+            "title": "Is Improvised"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "edition",
+          "source",
+          "publisher",
+          "third_party",
+          "source_key",
+          "damage_dice",
+          "damage_type",
+          "properties",
+          "range",
+          "long_range",
+          "distance_unit",
+          "is_simple",
+          "is_improvised"
+        ],
+        "title": "Weapon"
+      },
+      "WeaponListResp": {
+        "properties": {
+          "weapons": {
+            "items": {
+              "$ref": "#/components/schemas/Weapon"
+            },
+            "type": "array",
+            "title": "Weapons"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "weapons"
+        ],
+        "title": "WeaponListResp",
+        "description": "Read-only weapons catalog envelope."
+      },
+      "WorldEntityCreateReq": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/EntityKind",
+            "default": "other"
+          },
+          "aliases": {
+            "items": {
+              "type": "string",
+              "maxLength": 60,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Aliases"
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 1000,
+            "title": "Notes",
+            "default": ""
+          },
+          "status": {
+            "$ref": "#/components/schemas/EntityStatus",
+            "default": "canon"
+          },
+          "session_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "WorldEntityCreateReq"
+      },
+      "WorldEntityListResp": {
+        "properties": {
+          "entities": {
+            "items": {
+              "$ref": "#/components/schemas/WorldEntityResp"
+            },
+            "type": "array",
+            "title": "Entities"
+          }
+        },
+        "type": "object",
+        "required": [
+          "entities"
+        ],
+        "title": "WorldEntityListResp"
+      },
+      "WorldEntityPatchReq": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityKind"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "aliases": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "maxLength": 60,
+                  "minLength": 1
+                },
+                "type": "array",
+                "maxItems": 20
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aliases"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "WorldEntityPatchReq"
+      },
+      "WorldEntityResp": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "session_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session Id"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/EntityKind"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "aliases": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Aliases"
+          },
+          "notes": {
+            "type": "string",
+            "title": "Notes"
+          },
+          "status": {
+            "$ref": "#/components/schemas/EntityStatus"
+          },
+          "evidence": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "session_id",
+          "kind",
+          "name",
+          "aliases",
+          "notes",
+          "status",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "WorldEntityResp"
+      }
+    }
+  }
+}

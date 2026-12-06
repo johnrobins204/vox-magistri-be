@@ -43,12 +43,12 @@ export const ReferenceBrowser: React.FC<ReferenceBrowserProps> = ({ catalog, onC
     <div className="reference-browser" aria-label={`${catalog === 'rules' ? 'Rules' : 'Creatures'} reference`}>
       <div>
         <strong>{catalog === 'rules' ? 'Rules' : 'Creatures'}</strong>
-        <button type="button" onClick={onClose}>Close</button>
+        <button type="button" className="button" onClick={onClose}>Close</button>
       </div>
       {loading ? <p role="status">Loading reference…</p> : null}
       {error ? (
         <p role="alert">
-          {error} <button type="button" onClick={reload}>Retry</button>
+          {error} <button type="button" className="button" onClick={reload}>Retry</button>
         </p>
       ) : null}
       {!loading && !error ? (

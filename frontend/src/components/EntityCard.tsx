@@ -37,7 +37,6 @@ export function EntityCard({
     position: 'fixed',
     top: position.top,
     left: position.left,
-    zIndex: 1000,
   }
 
   return (
@@ -50,7 +49,7 @@ export function EntityCard({
     >
       <header className="entity-card-header">
         <h3 id={labelId}>{entity.name}</h3>
-        <button type="button" aria-label="Close entity card" onClick={onClose}>
+        <button type="button" className="button" aria-label="Close entity card" onClick={onClose}>
           ×
         </button>
       </header>

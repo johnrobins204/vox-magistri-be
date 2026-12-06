@@ -1,0 +1,64 @@
+/* ---------- Roll cards ---------- */
+
+.roll-card {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.7rem 1rem;
+  margin: 0 clamp(0rem, 8vw, 12%);
+  border-radius: var(--radius-card);
+  border: 1px solid rgba(127, 107, 168, 0.45);
+  background:
+    radial-gradient(
+      circle at 50% 0%,
+      rgba(127, 107, 168, 0.18),
+      transparent 70%
+    ),
+    var(--surface-inset-strong);
+  text-align: left;
+  min-width: 0;
+}
+
+.roll-die-face {
+  font-size: 1.5rem;
+  color: var(--arcane);
+  text-shadow: 0 0 14px rgba(127, 107, 168, 0.7);
+  flex-shrink: 0;
+}
+
+.roll-body {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.roll-expression {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+  overflow-wrap: anywhere;
+}
+
+.roll-total {
+  font-family: var(--display);
+  font-size: 1.7rem;
+  font-weight: 700;
+  color: var(--brass-bright);
+  line-height: 1.1;
+  text-shadow: 0 0 18px rgba(230, 200, 138, 0.35);
+}
+
+.roll-detail {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--faint);
+  overflow-wrap: anywhere;
+}
+
+.roll-card time {
+  margin-left: auto;
+  color: var(--faint);
+  font-size: 0.7rem;
+  font-family: var(--mono);
+}

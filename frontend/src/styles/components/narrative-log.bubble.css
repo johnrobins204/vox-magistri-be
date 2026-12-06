@@ -1,0 +1,70 @@
+.bubble {
+  padding: 0.9rem 1.05rem;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border);
+}
+
+.bubble.dm {
+  background:
+    linear-gradient(180deg, rgba(230, 200, 138, 0.05), transparent 40%),
+    rgba(0, 0, 0, 0.28);
+  border-left: 3px solid var(--brass);
+}
+
+.bubble.dm p {
+  font-family: var(--narrative);
+  font-size: 1.06rem;
+  line-height: 1.6;
+}
+
+.bubble.dm p::first-letter {
+  font-family: var(--display);
+  font-size: 1.6em;
+  font-weight: 700;
+  color: var(--brass-bright);
+  padding-right: 0.06em;
+}
+
+.bubble.player {
+  background: rgba(42, 62, 58, 0.22);
+  border-color: rgba(110, 150, 130, 0.25);
+  margin-left: 8%;
+}
+
+.bubble.player p {
+  font-family: var(--narrative);
+  font-style: italic;
+  line-height: 1.5;
+}
+
+.bubble header {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin-bottom: 0.4rem;
+}
+
+.bubble strong {
+  font-family: var(--display);
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--brass);
+}
+
+.bubble.player strong {
+  color: var(--color-player);
+}
+
+.bubble time {
+  margin-left: auto;
+  color: var(--faint);
+  font-size: 0.7rem;
+  font-family: var(--mono);
+}
+
+.bubble p {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

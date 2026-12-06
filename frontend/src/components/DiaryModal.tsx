@@ -107,7 +107,7 @@ export function DiaryModal({ open, messages, sessionId, onClose }: DiaryModalPro
 
         <div className="diary-scroll">
           {entries.length === 0 ? (
-            <p className="empty">The diary is blank — the tale has not yet begun.</p>
+            <p className="empty-state">The diary is blank — the tale has not yet begun.</p>
           ) : (
             entries.map((entry) => (
               <section key={entry.id} className={`diary-entry ${entry.speaker === 'You' ? 'player' : 'dm'}`}>
