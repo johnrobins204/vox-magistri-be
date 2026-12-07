@@ -111,3 +111,10 @@ def test_editable_prompt_plan_fields_validate_bounds_and_closed_steps():
                 {"kind": "end-turn"},
             ]
         )
+
+
+def test_draft_request_models_preserve_prompt_whitespace():
+    prompt = "  /narrate the door opens  "
+
+    assert TurnDraftStartReq(session_id="s1", prompt=prompt).prompt == prompt
+    assert TurnDraftUpdateReq(draft_id="d1", revision=1, prompt=prompt).prompt == prompt

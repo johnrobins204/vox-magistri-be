@@ -1301,6 +1301,26 @@
         "Final audit gaps for SPEC-0041: enforce exactly one ```json fence and reject raw/no-language/multiple fences; complete strict proposal metadata and remove mutation-command proposals; restore direct /narrate one-stage behavior; remove committed-display pipeline bypass; set checked-in Ollama embedding fields to null; preserve absent hybrid vectors and add nomic-768 provenance coverage.",
         "[CLOSED] The remaining items identified by the cleanup interpretation conflict with the accepted external-audit contract: raw or fenced JSON tolerance, CharacterMutation metadata, direct /narrate two-stage execution, and configured nomic embeddings are intentional."
       ]
+    },
+    {
+      "id": "REQ-0054",
+      "title": "Restore chat and turn-planning mode boundaries",
+      "restatement": "Outside an active turn-planning sequence, the chat composer MUST send normal chat and slash-command dispatches normally. Selecting 'Start turn' MUST start an active turn-planning sequence for the same session. While that sequence is active, the composer MUST restrict entry and submission to turn-planning draft editing, preview, and planning actions; it MUST NOT dispatch ordinary chat or slash commands through the normal command path. Selecting 'Commit' MUST execute the planned turn, leave active turn-planning mode, and restore normal chat and slash-command mode. The repair MUST preserve existing uncommitted slash-autosave changes and MUST NOT broaden the separate slash-autosave scope unless the turn-mode boundary directly requires it.",
+      "status": "completed",
+      "created_at": "2026-12-06",
+      "updated_at": "2026-12-06",
+      "adr_id": "ADR-0036",
+      "spec_path": "docs/specs/SPEC-0042-explicit-composer-chat-and-turn-modes.md",
+      "tasks": [
+        "[COMPLETE] Restate requirement",
+        "[COMPLETE] Architecture review",
+        "[COMPLETE] Spec drafting",
+        "[COMPLETE] Implementation and T-1.1 through T-1.9 acceptance coverage complete; SPEC-0042 implemented"
+      ],
+      "follow_ups": [
+        "Extend SPEC-0042 WP-1 tests to explicitly cover stored-session load without draft auto-start; preserve a non-empty current plan on Start; post-commit Send; failed commit/cancel text retention; Composer disabled/error control states; and later normal submission after slash Space selection.",
+        "CLOSED: WP-1 coverage now includes T-1.1-T-1.9, including stored-session load, Start retention, commit/cancel/restart outcomes, slash dispatch isolation, trailing-space autosave, and mode controls."
+      ]
     }
   ]
 }

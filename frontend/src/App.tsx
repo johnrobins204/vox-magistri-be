@@ -80,6 +80,7 @@ function App() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [entities, setEntities] = useState<WorldEntity[]>([]);
   const [draft, setDraft] = useState<string>("");
+  const [composerMode, setComposerMode] = useState<"chat" | "turn">("chat");
   const [turnPlan, setTurnPlan] = useState<TurnDraftPlan>({ steps: [] });
   const [socketStatus, setSocketStatus] = useState<
     "connecting" | "open" | "closed"
@@ -183,6 +184,27 @@ function App() {
     () => draft.trim().length > 0 && !isSending,
     [draft, isSending],
   );
+
+  const submitNormalChat = useCallback(() => {
+    if (
+      composerMode !== "chat" ||
+      !sessionId ||
+      socketStatus !== "open" ||
+      !socketRef.current ||
+      isSending ||
+      draft.trim().length === 0
+    ) return;
+    const text = draft;
+    const clientMessageId = crypto.randomUUID();
+    try {
+      socketRef.current.sendUserMessage(text, clientMessageId, narrativeOnly);
+      setIsSending(true);
+      setDraft("");
+      setErrorText("");
+    } catch (error) {
+      setErrorText(error instanceof Error ? error.message : "Failed to send message");
+    }
+  }, [composerMode, draft, isSending, narrativeOnly, sessionId, socketStatus]);
 
   const adoptTurnDraft = useCallback((next: TurnDraft, replaceLocal = false) => {
     turnDraftRef.current = next;
@@ -425,24 +447,19 @@ function App() {
   }, [sessionId]);
 
   useEffect(() => {
-    if (!sessionId) return;
-    let mounted = true;
-    setTurnInFlight(true);
-    setCommitResult(null);
+    turnDraftRef.current = null;
+    turnSessionRef.current = sessionId;
+    desiredPromptRef.current = "";
+    desiredPlanRef.current = { steps: [] };
+    desiredVersionRef.current += 1;
+    setComposerMode("chat");
+    setDraft("");
+    setTurnPlan({ steps: [] });
     setTurnPreview(null);
-    startTurnDraft(sessionId, "")
-      .then((response) => {
-        if (!mounted) return;
-        adoptTurnDraft(response.draft, true);
-        setErrorText("");
-      })
-      .catch((error) => {
-        if (!mounted) return;
-        setErrorText(error instanceof Error ? error.message : "Turn draft could not be restored");
-      })
-      .finally(() => mounted && setTurnInFlight(false));
-    return () => { mounted = false };
-  }, [adoptTurnDraft, sessionId]);
+    setCommitResult(null);
+    setSaveError(false);
+    setErrorText("");
+  }, [sessionId]);
 
   const submitDraft = useCallback(async () => {
     if (!sessionId || !turnDraftRef.current || actionInFlightRef.current) return;
@@ -462,19 +479,16 @@ function App() {
       if (turnSessionRef.current !== sessionId) return;
       setCommitResult(response);
       setTurnPreview(null);
+      setErrorText("");
       turnDraftRef.current = null;
       desiredVersionRef.current += 1;
       desiredPromptRef.current = "";
       desiredPlanRef.current = { steps: [] };
       setDraft("");
       setTurnPlan({ steps: [] });
-      try {
-        const nextDraft = await startTurnDraft(sessionId, "");
-        adoptTurnDraft(nextDraft.draft, true);
-        setSaveError(false);
-      } catch {
-        setErrorText("Turn committed. Use Start turn to open the next draft.");
-      }
+      setSaveError(false);
+      setComposerMode("chat");
+      setTurnLocked(false);
       try {
         const messageList = await listMessages(sessionId);
         setMessages(byNewest(messageList.messages));
@@ -491,16 +505,22 @@ function App() {
     }
   }, [adoptTurnDraft, saveDraftNow, sessionId]);
 
-  const changeTurnDraft = useCallback((value: string) => {
-    desiredVersionRef.current += 1;
+  const changeComposerDraft = useCallback((value: string) => {
+    if (composerMode === "turn") {
+      desiredVersionRef.current += 1;
+      desiredPromptRef.current = value;
+      setDraft(value);
+      setErrorText("");
+      setSaveError(false);
+      if (sessionId && turnDraftRef.current?.lifecycle === "active" && !turnLocked) {
+        void saveDraftNow();
+      }
+      return;
+    }
     desiredPromptRef.current = value;
     setDraft(value);
     setErrorText("");
-    setSaveError(false);
-    if (sessionId && turnDraftRef.current?.lifecycle === "active" && !turnLocked) {
-      void saveDraftNow();
-    }
-  }, [saveDraftNow, sessionId, turnLocked]);
+  }, [composerMode, saveDraftNow, sessionId, turnLocked]);
 
   const changeTurnPlan = useCallback((next: TurnDraftPlan) => {
     desiredVersionRef.current += 1;
@@ -517,11 +537,8 @@ function App() {
     if (!sessionId) return;
     setErrorText("");
     try {
-      const resumed = await startTurnDraft(sessionId, "");
-      if (turnSessionRef.current !== sessionId) return;
-      adoptTurnDraft(resumed.draft);
-      setSaveError(false);
-      await saveDraftNow();
+      const saved = await saveDraftNow();
+      if (saved) setSaveError(false);
     } catch (error) {
       setErrorText(error instanceof Error ? error.message : "Draft retry failed");
     }
@@ -569,6 +586,18 @@ function App() {
       );
       if (turnSessionRef.current !== sessionId) return;
       adoptTurnDraft(response.draft);
+      turnDraftRef.current = null;
+      desiredVersionRef.current += 1;
+      desiredPromptRef.current = "";
+      desiredPlanRef.current = { steps: [] };
+      setDraft("");
+      setTurnPlan({ steps: [] });
+      setTurnPreview(null);
+      setCommitResult(null);
+      setSaveError(false);
+      setErrorText("");
+      setTurnLocked(false);
+      setComposerMode("chat");
     } catch (error) {
       if (isDraftConflict(error)) setSaveError(true);
       setErrorText(error instanceof Error ? error.message : "Cancel failed");
@@ -594,6 +623,9 @@ function App() {
       );
       if (turnSessionRef.current !== sessionId) return;
       adoptTurnDraft(response.draft, true);
+      setSaveError(false);
+      setErrorText("");
+      setComposerMode("turn");
       setTurnPreview(null);
       setCommitResult(null);
       setSaveError(false);
@@ -619,6 +651,9 @@ function App() {
       );
       if (turnSessionRef.current !== sessionId) return;
       adoptTurnDraft(response.draft, true);
+      setSaveError(false);
+      setErrorText("");
+      setComposerMode("turn");
     } catch (error) {
       setErrorText(error instanceof Error ? error.message : "Turn start failed");
     } finally {
@@ -876,13 +911,14 @@ function App() {
               onRetryCommittedDisplay={retryCommittedDisplay}
             />
             <Composer
+              mode={composerMode}
               draft={draft}
-              onDraftChange={changeTurnDraft}
+              onDraftChange={changeComposerDraft}
               plan={turnPlan}
               onPlanChange={changeTurnPlan}
-              onSubmit={submitDraft}
+              onSubmit={submitNormalChat}
               canSend={canSend}
-              inFlight={turnInFlight}
+              inFlight={composerMode === "turn" ? turnInFlight : isSending}
               commitLocked={turnLocked}
               errorText={errorText}
               preview={turnPreview?.samples}

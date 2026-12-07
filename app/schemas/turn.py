@@ -3,10 +3,12 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 from app.schemas.action_economy import ActionEconomyPlan
 from app.services.messages import MAX_INPUT_CHARS
+
+PreservedPrompt = Annotated[str, StringConstraints(strip_whitespace=False)]
 
 
 class _ClosedDraftStep(BaseModel):
@@ -133,7 +135,7 @@ class TurnDraftStartReq(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
     session_id: str = Field(..., min_length=1)
-    prompt: str = Field(default="", max_length=MAX_INPUT_CHARS)
+    prompt: PreservedPrompt = Field(default="", max_length=MAX_INPUT_CHARS)
     plan: TurnDraftPlan | None = None
 
 
@@ -149,7 +151,7 @@ class TurnDraftUpdateReq(BaseModel):
 
     draft_id: str = Field(..., min_length=1)
     revision: int = Field(..., ge=1)
-    prompt: str | None = Field(default=None, max_length=MAX_INPUT_CHARS)
+    prompt: PreservedPrompt | None = Field(default=None, max_length=MAX_INPUT_CHARS)
     plan: TurnDraftPlan | None = None
 
 
@@ -186,7 +188,7 @@ class StartTurnAction(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
     action: Literal["start_turn"] = "start_turn"
-    prompt: str = Field(default="", max_length=MAX_INPUT_CHARS)
+    prompt: PreservedPrompt = Field(default="", max_length=MAX_INPUT_CHARS)
     plan: TurnDraftPlan | None = None
 
 
@@ -196,7 +198,7 @@ class UpdateDraftAction(BaseModel):
     action: Literal["update_draft"] = "update_draft"
     draft_id: str = Field(..., min_length=1)
     revision: int = Field(..., ge=1)
-    prompt: str | None = Field(default=None, max_length=MAX_INPUT_CHARS)
+    prompt: PreservedPrompt | None = Field(default=None, max_length=MAX_INPUT_CHARS)
     plan: TurnDraftPlan | None = None
 
 

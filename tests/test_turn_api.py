@@ -261,6 +261,32 @@ def test_turn_workflow_stale_revision_is_409_and_extra_field_is_422(client):
     assert unknown.status_code == 422
 
 
+def test_turn_workflow_autosave_preserves_slash_command_separator(client):
+    created = client.post("/api/v1/sessions", json={}, headers=AUTH)
+    session_id = created.json()["session_id"]
+    base = f"/api/v1/sessions/{session_id}/turn-workflow"
+    started = client.post(
+        base,
+        json={"action": "start_turn", "prompt": "/narrate"},
+        headers=AUTH,
+    ).json()["draft"]
+
+    prompt = "/narrate "
+    updated = client.post(
+        base,
+        json={
+            "action": "update_draft",
+            "draft_id": started["draft_id"],
+            "revision": started["revision"],
+            "prompt": prompt,
+        },
+        headers=AUTH,
+    )
+
+    assert updated.status_code == 200
+    assert updated.json()["draft"]["prompt"] == prompt
+
+
 def test_immediate_turn_route_is_retired(client):
     created = client.post("/api/v1/sessions", json={}, headers=AUTH)
     session_id = created.json()["session_id"]

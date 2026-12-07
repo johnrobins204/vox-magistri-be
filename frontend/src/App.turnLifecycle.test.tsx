@@ -4,12 +4,17 @@ import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
 import {
+  cancelTurnDraft,
+  createSession,
   commitTurnDraft,
   listMessages,
   previewTurnDraft,
+  restartTurnDraft,
   retryCommittedDisplay,
+  startTurnDraft,
   updateTurnDraft,
 } from './lib/api'
+import { openSessionSocket } from './lib/ws'
 
 vi.mock('./lib/api', () => ({
   createSession: vi.fn(async () => ({ session_id: 's1', capabilities: {} })),
@@ -19,7 +24,7 @@ vi.mock('./lib/api', () => ({
   listMessages: vi.fn(async () => ({ messages: [] })),
   openSession: vi.fn(),
   updateMessage: vi.fn(),
-  startTurnDraft: vi.fn(async () => ({ status: 'started', draft: { draft_id: 'd1', session_id: 's1', revision: 1, lifecycle: 'active', prompt: 'Server draft', plan: { steps: [] }, validation: { valid: true, errors: [], guidance: [] } } })),
+  startTurnDraft: vi.fn(async (_session, prompt = '', plan = { steps: [] }) => ({ status: 'started', draft: { draft_id: 'd1', session_id: 's1', revision: 1, lifecycle: 'active', prompt, plan, validation: { valid: true, errors: [], guidance: [] } } })),
   updateTurnDraft: vi.fn(async (_s, _d, r, prompt) => ({ status: 'updated', draft: { draft_id: 'd1', session_id: 's1', revision: r + 1, lifecycle: 'active', prompt, plan: { steps: [] }, validation: { valid: true, errors: [], guidance: [] } } })),
   previewTurnDraft: vi.fn(async () => ({ draft: { draft_id: 'd1', session_id: 's1', revision: 1, lifecycle: 'active', prompt: 'Server draft', plan: { steps: [] }, validation: { valid: true, errors: [], guidance: [] } }, validation: { valid: true, errors: [], guidance: [] }, guidance: [], samples: [] })),
   cancelTurnDraft: vi.fn(async () => ({ status: 'canceled', draft: { draft_id: 'd1', session_id: 's1', revision: 2, lifecycle: 'canceled', prompt: '', plan: { steps: [] }, validation: { valid: true, errors: [], guidance: [] } } })),
@@ -27,7 +32,10 @@ vi.mock('./lib/api', () => ({
   commitTurnDraft: vi.fn(async () => ({ status: 'authorized', draft: { draft_id: 'd1', session_id: 's1', revision: 2, lifecycle: 'committed', prompt: '', plan: { steps: [] }, validation: { valid: true, errors: [], guidance: [] } } })),
   retryCommittedDisplay: vi.fn(async () => ({ status: 'success', committed: true, committed_turn: { id: 'c1', session_id: 's1', draft_id: 'd1', revision: 2, identity: 'turn-1', turn: {}, committed_at: '2026-01-01T00:00:00Z' }, action_result: null, action_evidence: [], outcomes: [], narration: { text: 'Recovered narration', meta: {} }, advanced: false, declaration_message_id: 'dm1', reply_message_id: 'rm1', display_error: null, retryable: false, completed_ids: [], rejected_ids: [] })),
 }))
-vi.mock('./lib/ws', () => ({ openSessionSocket: vi.fn(() => ({ close: vi.fn(), sendUserMessage: vi.fn(), sendRegenerate: vi.fn(), sendStatus: vi.fn(), sendCancel: vi.fn() })) }))
+vi.mock('./lib/ws', () => ({ openSessionSocket: vi.fn((_session, handlers) => {
+  queueMicrotask(() => handlers.onOpen())
+  return { handlers, close: vi.fn(), sendUserMessage: vi.fn(), sendRegenerate: vi.fn(), sendStatus: vi.fn(), sendCancel: vi.fn() }
+}) }))
 vi.mock('./components/NarrativeLog', () => ({
   NarrativeLog: ({ commitResult, onRetryCommittedDisplay }: { commitResult?: { status?: string; display_error?: string; narration?: { text?: string }; action_evidence?: unknown[] }; onRetryCommittedDisplay?: () => void }) => (
     <div role="log" aria-label="Narrative output">
@@ -59,13 +67,145 @@ describe('App turn lifecycle', () => {
     setter?.call(textarea, value)
     textarea.dispatchEvent(new Event('input', { bubbles: true }))
   }
-  it('shows one composer and one narrative zone with server draft', async () => {
+  const startTurnFromComposer = async (container: HTMLDivElement) => {
+    const button = Array.from(container.querySelectorAll('button')).find((entry) => entry.textContent === 'Start turn')!
+    await act(async () => button.click())
+    await act(async () => undefined)
+  }
+  it('starts in chat mode with no turn-only controls or draft load', async () => {
     await act(async () => { root.render(<App />) })
     await act(async () => undefined)
     expect(container.querySelectorAll('textarea')).toHaveLength(1)
     expect(container.querySelectorAll('[role="log"]')).toHaveLength(1)
-    expect(container.textContent).not.toContain('Free Chat')
-    expect(container.textContent).not.toContain('Turn kind')
+    expect(Array.from(container.querySelectorAll('button')).some((b) => b.textContent === 'Send')).toBe(true)
+    expect(Array.from(container.querySelectorAll('button')).some((b) => b.textContent === 'Start turn')).toBe(true)
+    expect(Array.from(container.querySelectorAll('button')).some((b) => b.textContent === 'Commit')).toBe(false)
+    expect(container.querySelector('.plan-editor')).toBeNull()
+    expect(startTurnDraft).not.toHaveBeenCalled()
+  })
+
+  it('restores a stored session in chat mode without creating a draft', async () => {
+    localStorage.setItem('vox.session_id', 'stored-session')
+    await act(async () => { root.render(<App />) })
+    await act(async () => undefined)
+
+    expect(createSession).not.toHaveBeenCalled()
+    expect(listMessages).toHaveBeenCalledWith('stored-session')
+    expect(startTurnDraft).not.toHaveBeenCalled()
+    expect(Array.from(container.querySelectorAll('button')).some((b) => b.textContent === 'Send')).toBe(true)
+  })
+
+  it('sends plain chat and slash text only through the existing socket', async () => {
+    await act(async () => { root.render(<App />) })
+    await act(async () => undefined)
+    const socket = vi.mocked(openSessionSocket).mock.results[0].value
+    const textarea = container.querySelector<HTMLTextAreaElement>('textarea[aria-label="Prompt"]')!
+    const send = Array.from(container.querySelectorAll('button')).find((b) => b.textContent === 'Send')!
+
+    act(() => enter(textarea, 'Hello party'))
+    await act(async () => send.click())
+    await act(async () => socket.handlers.onEvent({ type: 'done', message_id: 'm1' }))
+    act(() => enter(textarea, '/roll d20'))
+    await act(async () => send.click())
+
+    expect(socket.sendUserMessage).toHaveBeenCalledTimes(2)
+    expect(socket.sendUserMessage.mock.calls[0][0]).toBe('Hello party')
+    expect(socket.sendUserMessage.mock.calls[1][0]).toBe('/roll d20')
+    expect(socket.sendUserMessage.mock.calls[0][1]).toEqual(expect.any(String))
+    expect(socket.sendUserMessage.mock.calls[0][2]).toBe(false)
+  })
+
+  it('starts turn explicitly and isolates active Enter dispatch', async () => {
+    await act(async () => { root.render(<App />) })
+    await act(async () => undefined)
+    const socket = vi.mocked(openSessionSocket).mock.results[0].value
+    const textarea = container.querySelector<HTMLTextAreaElement>('textarea[aria-label="Prompt"]')!
+    act(() => enter(textarea, 'I draw my sword'))
+    await startTurnFromComposer(container)
+
+    expect(startTurnDraft).toHaveBeenCalledWith('s1', 'I draw my sword', { steps: [] })
+    expect(textarea.value).toBe('I draw my sword')
+    expect(Array.from(container.querySelectorAll('button')).some((b) => b.textContent === 'Send')).toBe(false)
+    expect(Array.from(container.querySelectorAll('button')).some((b) => b.textContent === 'Commit')).toBe(true)
+
+    act(() => textarea.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })))
+    await act(async () => undefined)
+    expect(socket.sendUserMessage).not.toHaveBeenCalled()
+    expect(commitTurnDraft).not.toHaveBeenCalled()
+
+    act(() => enter(textarea, '/roll '))
+    await act(async () => undefined)
+    expect(vi.mocked(updateTurnDraft).mock.calls.at(-1)?.[3]).toBe('/roll ')
+  })
+
+  it('commits and restores chat mode without starting another draft', async () => {
+    await act(async () => { root.render(<App />) })
+    await act(async () => undefined)
+    const textarea = container.querySelector<HTMLTextAreaElement>('textarea[aria-label="Prompt"]')!
+    act(() => enter(textarea, 'I attack'))
+    await startTurnFromComposer(container)
+
+    const commit = Array.from(container.querySelectorAll('button')).find((b) => b.textContent === 'Commit')!
+    await act(async () => commit.click())
+    await act(async () => undefined)
+
+    expect(commitTurnDraft).toHaveBeenCalledTimes(1)
+    expect(startTurnDraft).toHaveBeenCalledTimes(1)
+    expect(Array.from(container.querySelectorAll('button')).some((b) => b.textContent === 'Send')).toBe(true)
+    expect(Array.from(container.querySelectorAll('button')).some((b) => b.textContent === 'Commit')).toBe(false)
+    expect(textarea.value).toBe('')
+
+    const socket = vi.mocked(openSessionSocket).mock.results[0].value
+    act(() => enter(textarea, '/narrate the torch flares'))
+    const send = Array.from(container.querySelectorAll('button')).find((b) => b.textContent === 'Send')!
+    await act(async () => send.click())
+    expect(socket.sendUserMessage).toHaveBeenCalledWith(
+      '/narrate the torch flares',
+      expect.any(String),
+      false,
+    )
+    expect(startTurnDraft).toHaveBeenCalledTimes(1)
+  })
+
+  it('cancels to chat, restarts in turn, and retains text on failed commit', async () => {
+    await act(async () => { root.render(<App />) })
+    await act(async () => undefined)
+    let textarea = container.querySelector<HTMLTextAreaElement>('textarea[aria-label="Prompt"]')!
+    act(() => enter(textarea, 'Keep this plan'))
+    await startTurnFromComposer(container)
+
+    const restart = Array.from(container.querySelectorAll('button')).find((b) => b.textContent === 'Restart')!
+    await act(async () => restart.click())
+    expect(restartTurnDraft).toHaveBeenCalledTimes(1)
+    expect(Array.from(container.querySelectorAll('button')).some((b) => b.textContent === 'Commit')).toBe(true)
+
+    const cancel = Array.from(container.querySelectorAll('button')).find((b) => b.textContent === 'Cancel')!
+    await act(async () => cancel.click())
+    await act(async () => undefined)
+    expect(cancelTurnDraft).toHaveBeenCalledTimes(1)
+    expect(Array.from(container.querySelectorAll('button')).some((b) => b.textContent === 'Send')).toBe(true)
+  })
+
+  it('keeps turn mode and text when commit or cancel fails', async () => {
+    vi.mocked(commitTurnDraft).mockRejectedValueOnce(new Error('commit unavailable'))
+    vi.mocked(cancelTurnDraft).mockRejectedValueOnce(new Error('cancel unavailable'))
+    await act(async () => { root.render(<App />) })
+    await act(async () => undefined)
+    const textarea = container.querySelector<HTMLTextAreaElement>('textarea[aria-label="Prompt"]')!
+    act(() => enter(textarea, 'Keep my turn'))
+    await startTurnFromComposer(container)
+
+    const commit = Array.from(container.querySelectorAll('button')).find((b) => b.textContent === 'Commit')!
+    await act(async () => commit.click())
+    expect(Array.from(container.querySelectorAll('button')).some((b) => b.textContent === 'Commit')).toBe(true)
+    expect(textarea.value).toBe('Keep my turn')
+    expect(container.textContent).toContain('commit unavailable')
+
+    const cancel = Array.from(container.querySelectorAll('button')).find((b) => b.textContent === 'Cancel')!
+    await act(async () => cancel.click())
+    expect(Array.from(container.querySelectorAll('button')).some((b) => b.textContent === 'Commit')).toBe(true)
+    expect(textarea.value).toBe('Keep my turn')
+    expect(container.textContent).toContain('cancel unavailable')
   })
 
   it('serializes out-of-order saves and sends typing entered during an in-flight update', async () => {
@@ -78,6 +218,7 @@ describe('App turn lifecycle', () => {
     await act(async () => { root.render(<App />) })
     await act(async () => undefined)
     const textarea = container.querySelector<HTMLTextAreaElement>('textarea[aria-label="Prompt"]')!
+    await startTurnFromComposer(container)
 
     act(() => {
       enter(textarea, 'first local edit')
@@ -106,6 +247,7 @@ describe('App turn lifecycle', () => {
     await act(async () => { root.render(<App />) })
     await act(async () => undefined)
     const textarea = container.querySelector<HTMLTextAreaElement>('textarea[aria-label="Prompt"]')!
+    await startTurnFromComposer(container)
     act(() => {
       enter(textarea, 'keep this draft')
     })
@@ -116,6 +258,7 @@ describe('App turn lifecycle', () => {
     await act(async () => retry.click())
     await act(async () => undefined)
     expect(updateTurnDraft).toHaveBeenCalledTimes(2)
+    expect(startTurnDraft).toHaveBeenCalledTimes(1)
 
     const preview = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === 'Preview')!
     await act(async () => preview.click())
@@ -124,7 +267,7 @@ describe('App turn lifecycle', () => {
   })
 
   it('renders typed display failure and retries display without recommitting', async () => {
-    vi.mocked(commitTurnDraft).mockResolvedValueOnce({
+    vi.mocked(commitTurnDraft).mockReset().mockResolvedValueOnce({
       status: 'display_failed',
       committed: true,
       committed_turn: { id: 'c1', session_id: 's1', draft_id: 'd1', revision: 2, identity: 'turn-1', turn: {}, committed_at: '2026-01-01T00:00:00Z' },
@@ -140,6 +283,7 @@ describe('App turn lifecycle', () => {
     await act(async () => { root.render(<App />) })
     await act(async () => undefined)
     const textarea = container.querySelector<HTMLTextAreaElement>('textarea[aria-label="Prompt"]')!
+    await startTurnFromComposer(container)
     act(() => {
       enter(textarea, 'I attack')
     })
@@ -150,6 +294,7 @@ describe('App turn lifecycle', () => {
     expect(container.textContent).toContain('narrator unavailable')
     expect(container.textContent).toContain('Evidence')
     expect(commitTurnDraft).toHaveBeenCalledTimes(1)
+    expect(Array.from(container.querySelectorAll('button')).some((button) => button.textContent === 'Send')).toBe(true)
 
     const beforeRetry = vi.mocked(listMessages).mock.calls.length
     const retry = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === 'Retry display')!

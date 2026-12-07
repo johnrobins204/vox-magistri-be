@@ -11,6 +11,7 @@ import type { ToolInfo } from '../types'
 import { SlashPicker } from './SlashPicker'
 
 export interface ComposerProps {
+  mode: 'chat' | 'turn'
   draft: string
   onDraftChange: (value: string) => void
   onSubmit?: () => void
@@ -201,6 +202,7 @@ function PlanEditor({
 }
 
 export function Composer({
+  mode,
   draft,
   onDraftChange,
   onSubmit,
@@ -224,33 +226,51 @@ export function Composer({
   const [activeIndex, setActiveIndex] = useState(0)
   const [dismissedFor, setDismissedFor] = useState<string | null>(null)
   const toolsRequested = useRef(false)
+  const textareaRef = useRef<HTMLTextAreaElement>(null)
+  const caretDraft = useRef<string | null>(null)
 
   const query = slashQuery(draft)
   const matches = tools && query !== null ? filterTools(tools, query) : []
-  const open = query !== null && matches.length > 0 && dismissedFor !== draft
+  const open = mode === 'chat' && query !== null && matches.length > 0 && dismissedFor !== draft
 
   useEffect(() => {
+    if (mode !== 'chat') return
     if (query === null || tools !== null || toolsRequested.current) return
     toolsRequested.current = true
     getTools()
       .then(setTools)
       .catch(() => {})
       .finally(() => { toolsRequested.current = false })
-  }, [query, tools])
+  }, [mode, query, tools])
 
   useEffect(() => setActiveIndex(0), [query])
   useEffect(() => {
     if (dismissedFor !== null && draft !== dismissedFor) setDismissedFor(null)
   }, [draft, dismissedFor])
 
-  const select = (tool: ToolInfo) => onDraftChange(applyToolSelection(tool, draft))
+  useEffect(() => {
+    if (caretDraft.current !== draft) return
+    const textarea = textareaRef.current
+    if (!textarea) return
+    textarea.focus()
+    textarea.setSelectionRange(draft.length, draft.length)
+    caretDraft.current = null
+  }, [draft])
+
+  const select = (tool: ToolInfo) => {
+    const nextDraft = applyToolSelection(tool, draft)
+    caretDraft.current = nextDraft
+    onDraftChange(nextDraft)
+  }
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    if (mode !== 'chat') return
     onSubmit?.()
   }
 
   const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (mode !== 'chat') return
     if (open) {
       if (event.key === 'ArrowDown') {
         event.preventDefault()
@@ -267,6 +287,12 @@ export function Composer({
         select(matches[activeIndex])
         return
       }
+      if (event.key === ' ') {
+        event.preventDefault()
+        const activeMatch = matches[activeIndex]
+        if (activeMatch) select(activeMatch)
+        return
+      }
       if (event.key === 'Escape') {
         event.preventDefault()
         setDismissedFor(draft)
@@ -278,10 +304,11 @@ export function Composer({
   return (
     <form className="composer panel" onSubmit={handleSubmit}>
       <label htmlFor="prompt">What do you do?</label>
-      {open && (
+      {mode === 'chat' && open && (
         <SlashPicker tools={matches} activeIndex={activeIndex} onSelect={select} onHover={setActiveIndex} />
       )}
       <textarea
+        ref={textareaRef}
         id="prompt"
         aria-label="Prompt"
         value={draft}
@@ -293,18 +320,26 @@ export function Composer({
         aria-expanded={open}
         disabled={commitLocked}
       />
-      <PlanEditor plan={plan} onChange={onPlanChange} disabled={commitLocked} />
+      {mode === 'turn' ? <PlanEditor plan={plan} onChange={onPlanChange} disabled={commitLocked} /> : null}
       <div className="composer-row">
         <span>{draft.length}/4096</span>
-        {draftSaving ? <span role="status">Saving draft…</span> : null}
-        {saveError && onRetrySave ? <button type="button" className="ghost" onClick={onRetrySave}>Retry save</button> : null}
-        {onStart ? <button type="button" className="button" onClick={onStart} disabled={inFlight}>Start turn</button> : null}
-        {onPreview ? <button type="button" className="button" onClick={onPreview} disabled={!canSend || inFlight}>Preview</button> : null}
-        {onCommit ? <button type="button" className="button" onClick={onCommit} disabled={!canSend || inFlight || commitLocked}>Commit</button> : null}
-        {onCancel ? <button type="button" className="button" onClick={onCancel} disabled={inFlight && !commitLocked}>Cancel</button> : null}
-        {onRestart ? <button type="button" className="button" onClick={onRestart} disabled={inFlight}>Restart</button> : null}
+        {mode === 'chat' ? (
+          <>
+            {onSubmit ? <button type="submit" className="button" disabled={!canSend || inFlight}>Send</button> : null}
+            {onStart ? <button type="button" className="button" onClick={onStart} disabled={inFlight}>Start turn</button> : null}
+          </>
+        ) : (
+          <>
+            {draftSaving ? <span role="status">Saving draft…</span> : null}
+            {saveError && onRetrySave ? <button type="button" className="ghost" onClick={onRetrySave}>Retry save</button> : null}
+            {onPreview ? <button type="button" className="button" onClick={onPreview} disabled={!canSend || inFlight}>Preview</button> : null}
+            {onCommit ? <button type="button" className="button" onClick={onCommit} disabled={!canSend || inFlight || commitLocked}>Commit</button> : null}
+            {onCancel ? <button type="button" className="button" onClick={onCancel} disabled={inFlight || commitLocked}>Cancel</button> : null}
+            {onRestart ? <button type="button" className="button" onClick={onRestart} disabled={inFlight}>Restart</button> : null}
+          </>
+        )}
       </div>
-      {preview !== undefined ? (
+      {mode === 'turn' && preview !== undefined ? (
         <details className="turn-preview">
           <summary>Disposable preview samples</summary>
           <pre>{typeof preview === 'string' ? preview : JSON.stringify(preview, null, 2)}</pre>
