@@ -24,8 +24,8 @@ from app.type_defs import MessageKind
 logger = get_logger(__name__)
 
 TOOL_RE = re.compile(r"^/([^\s/]+)(?:\s+(.*))?$")
-# Tools whose output is story; every other tool's output is admin (SPEC-0021, ADR-0015).
-NARRATIVE_TOOLS: frozenset[str] = frozenset({"narrate", "attack", "roll"})
+# Only explicit story creation is narrative; every mechanical/tool command and plain chat is admin.
+NARRATIVE_TOOLS: frozenset[str] = frozenset({"narrate"})
 
 
 def detect_tool(payload: str | None) -> tuple[str | None, str | None]:
@@ -40,8 +40,7 @@ def detect_tool(payload: str | None) -> tuple[str | None, str | None]:
 
 
 def message_kind(tool_name: str | None) -> MessageKind:
-    """Narrative tools (narrate, attack, roll) are narrative. Plain chat (None) is DM side-chat
-    (admin), as is every other command; only the narrative tools feed the story log."""
+    """Explicit narration is narrative; plain chat and every mechanical/tool command are admin."""
     if tool_name is not None and tool_name in NARRATIVE_TOOLS:
         return MessageKind.NARRATIVE
     return MessageKind.ADMIN

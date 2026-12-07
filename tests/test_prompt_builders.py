@@ -15,6 +15,7 @@ from app.intelligence.prompt_builders import (
     DM_ROLE_PROMPT,
     VOICE_CONFIGS_PATH,
     _truncate,
+    build_bounded_canon_narrative_context,
     build_chat_messages,
     build_system_prompt,
     load_voice_configs,
@@ -199,12 +200,29 @@ def test_t15_truncates_prior_messages_only():
     messages = build_chat_messages(
         SYSTEM, history, "cur", long_current, max_turns=6, max_field_len=20
     )
-
     assert messages[1] == {"role": "user", "content": _truncate(long_prior, 20)}
     assert len(messages[1]["content"]) == 20
     assert messages[1]["content"].endswith("…")
     assert messages[2] == {"role": "assistant", "content": exact_prior}
     assert messages[-1] == {"role": "user", "content": long_current}
+
+
+def test_bounded_canon_context_excludes_admin_draft_receipt_and_commands():
+    history = [
+        _m("u", "user", "I enter"),
+        _m("a", "assistant", "A door opens"),
+        {**_m("bad", "assistant", "ADMIN"), "meta": {"kind": "admin"}},
+        {**_m("draft", "assistant", "DRAFT"), "meta": {"draft": True}},
+        {**_m("receipt", "assistant", "RECEIPT"), "meta": {"receipt": True}},
+        {**_m("command", "user", "/narrate last-turn"), "meta": {"kind": "narrative"}},
+    ]
+
+    context = build_bounded_canon_narrative_context(history, max_messages=6, max_field_len=500)
+
+    assert context == [
+        {"role": "user", "content": "I enter"},
+        {"role": "assistant", "content": "A door opens"},
+    ]
 
 
 def test_t16_unknown_current_id_uses_all_eligible_messages():

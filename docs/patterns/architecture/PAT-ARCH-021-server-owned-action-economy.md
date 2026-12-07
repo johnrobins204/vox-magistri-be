@@ -42,9 +42,11 @@ store for action-economy commands.
    in the same copied state as the action it enables.
 5. A standalone mechanical step commits economy, coupled effects and audit in
    one transaction. Inside PAT-ARCH-022's explicit `commit_turn`, all ordered
-   steps use copied/prepared state and join the immutable turn commit in one
-   transaction, so no draft step becomes partially committed. Narration is
-   post-commit; `EncounterService` advancement performs the next-turn reset.
+   steps use copied/prepared state and join the immutable turn commit and one
+   durable admin mechanical receipt in one transaction, so no draft step
+   becomes partially committed. Narration is a separate post-commit request and
+   is never triggered by this service; `EncounterService` advancement performs
+   the next-turn reset.
    Reactions may be spent off-turn and reset on the owning actor's next turn.
 6. Add pure transition tests first, then store atomicity/legacy-document tests,
    then workflow integration tests proving no tool runs before legality and no
@@ -64,7 +66,8 @@ store for action-economy commands.
 ## Examples
 
 Introduced by ADR-0031/REQ-0049 and refined by ADR-0034/PAT-ARCH-022 for the
-explicit draft commit boundary. Existing anchors are `EncounterState` in
+explicit draft commit boundary and ADR-0037/REQ-0055 for the atomic receipt and
+non-narrating commit boundary. Existing anchors are `EncounterState` in
 `app/models/encounter.py`, `TurnWorkflowService` in
 `app/services/turn_workflow_service.py`, and atomic character/encounter/audit
 storage in `app/services/repos.py::commit_mutation`.

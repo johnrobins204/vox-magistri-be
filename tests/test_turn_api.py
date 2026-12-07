@@ -229,6 +229,44 @@ def test_turn_workflow_dispatches_closed_lifecycle_actions(client):
     assert canceled.json()["draft"]["lifecycle"] == "canceled"
 
 
+def test_turn_workflow_records_admin_interview_and_reload_is_server_owned(client):
+    created = client.post("/api/v1/sessions", json={}, headers=AUTH)
+    session_id = created.json()["session_id"]
+    base = f"/api/v1/sessions/{session_id}/turn-workflow"
+
+    started = client.post(
+        base,
+        json={"action": "start_turn", "prompt": "I cross the bridge"},
+        headers=AUTH,
+    )
+    assert started.status_code == 200
+    draft = started.json()["draft"]
+
+    repeated = client.post(
+        base,
+        json={"action": "start_turn", "prompt": "I cross the bridge"},
+        headers=AUTH,
+    )
+    assert repeated.status_code == 200
+    assert repeated.json()["draft"]["draft_id"] == draft["draft_id"]
+
+    messages = client.get(f"/api/v1/sessions/{session_id}/messages", headers=AUTH).json()
+    interview = [
+        message for message in messages if message["meta"].get("draft_id") == draft["draft_id"]
+    ]
+    assert (
+        len(
+            [
+                message
+                for message in interview
+                if message["meta"].get("turn_interview") == "declaration"
+            ]
+        )
+        == 1
+    )
+    assert all(message["meta"]["kind"] == "admin" for message in interview)
+
+
 def test_turn_workflow_stale_revision_is_409_and_extra_field_is_422(client):
     created = client.post("/api/v1/sessions", json={}, headers=AUTH)
     session_id = created.json()["session_id"]
@@ -356,17 +394,19 @@ def test_turn_workflow_never_exposes_or_mutates_foreign_session_draft(client):
     assert loaded.json()["draft"]["prompt"] == "Owned"
 
 
-def test_commit_returns_evidence_and_survives_narration_failure(client, app):
+def test_commit_never_calls_narrator_and_returns_receipt(client, app, monkeypatch):
     from app.deps import get_services
-    from app.intelligence.tools import ToolError
 
     session_id = client.post("/api/v1/sessions", json={}, headers=AUTH).json()["session_id"]
     tool_service = get_services()["tool"]
+    original_invoke = tool_service.invoke
 
-    def fail_narration(_args, _context):
-        raise ToolError("narrator unavailable")
+    def guarded_invoke(name, args="", context=None):
+        assert name != "narrate"
+        assert name != "adjudicate"
+        return original_invoke(name, args, context=context)
 
-    tool_service.register_tool("narrate", fail_narration)
+    monkeypatch.setattr(tool_service, "invoke", guarded_invoke)
     base = f"/api/v1/sessions/{session_id}/turn-workflow"
     started = client.post(
         base,
@@ -386,44 +426,17 @@ def test_commit_returns_evidence_and_survives_narration_failure(client, app):
 
     assert response.status_code == 200
     body = response.json()
-    assert body["status"] == "display_failed"
+    assert body["status"] == "success"
+    assert body["narration"] is None
     assert body["committed"] is True
     assert body["committed_turn"]["draft_id"] == started["draft_id"]
     assert body["action_evidence"] == body["outcomes"]
-    assert body["retryable"] is True
-    assert body["display_error"] == "narrator unavailable"
-    display = get_services()["session"].get_committed_turn_display(
-        session_id, body["committed_turn"]["identity"]
-    )
-    assert display["status"] == "display_failed"
-    assert display["retryable"] is True
+    assert body["retryable"] is False
+    assert body["receipt_identity"].startswith("receipt:")
 
-    foreign = client.post("/api/v1/sessions", json={}, headers=AUTH).json()["session_id"]
-    rejected = client.post(
-        f"/api/v1/sessions/{foreign}/turn-workflow",
-        json={
-            "action": "retry_display_turn",
-            "turn_identity": body["committed_turn"]["identity"],
-        },
-        headers=AUTH,
-    )
-    assert rejected.status_code == 404
-
-    tool_service.register_tool(
-        "narrate",
-        lambda args, context: {"text": f"Recovered: {args}", "meta": {"tool": "narrate"}},
-    )
-    retried = client.post(
-        base,
-        json={
-            "action": "retry_display_turn",
-            "turn_identity": body["committed_turn"]["identity"],
-        },
-        headers=AUTH,
-    )
-    assert retried.status_code == 200
-    retry_body = retried.json()
-    assert retry_body["status"] == "success"
-    assert retry_body["retryable"] is False
-    assert retry_body["committed_turn"] == body["committed_turn"]
-    assert retry_body["declaration_message_id"] == body["declaration_message_id"]
+    messages = client.get(f"/api/v1/sessions/{session_id}/messages", headers=AUTH).json()
+    finals = [row for row in messages if row["meta"].get("final_intent")]
+    receipts = [row for row in messages if row["meta"].get("receipt")]
+    assert len(finals) == 1
+    assert len(receipts) == 1
+    assert finals[0]["content"] == "Listen"

@@ -68,13 +68,10 @@ def test_commit_uses_copied_post_commit_state_and_one_authoritative_commit():
     result = service.commit_draft("s-1", TurnDraftCommitReq(draft_id="d-1", revision=1))
 
     assert len(store.commits) == 1
-    assert len(pipeline.calls) == 1
-    snapshot = pipeline.calls[0]
-    assert snapshot["prompt"] == "I move toward the foe"
-    assert snapshot["committed_turn"]["identity"] == "d-1:1"
-    assert snapshot["action_evidence"] == result["outcomes"]
-    assert snapshot["encounter"]["id"] == "e-1"
-    assert snapshot["character"] == {"id": "hero", "hp": 12}
+    assert pipeline.calls == []
+    assert result["narration"] is None
+    assert result["committed_turn"]["identity"] == "d-1:1"
+    assert result["action_evidence"] == result["outcomes"]
     assert [call[0] for call in Tools().calls] == []
 
 
@@ -92,16 +89,9 @@ def test_pipeline_result_exposes_metadata_and_preserves_reply_linkage():
     result = service.commit_draft("s-1", TurnDraftCommitReq(draft_id="d-1", revision=1))
 
     assert result["status"] == "success"
-    assert result["narration"]["text"] == "The move succeeds."
-    meta = result["narration"]["meta"]
-    assert meta["kind"] == "narrative"
-    assert meta["reply_to"] == result["declaration_message_id"]
-    assert meta["turn_identity"] == result["committed_turn"]["identity"]
-    assert meta["fallbacks"] == ["narrator"]
-    assert meta["adjudication"]["outcome"] == "success"
-    assert meta["proposed_character_mutations"] == [
-        {"kind": "damage", "amount": 2, "participant_id": "foe"}
-    ]
+    assert result["narration"] is None
+    assert pipeline.calls == []
+    assert result["receipt_identity"].startswith("receipt:")
 
 
 def test_proposed_character_consequence_is_metadata_only():
@@ -122,7 +112,8 @@ def test_proposed_character_consequence_is_metadata_only():
     assert store.get_character("s-1") == original_character
     assert len(store.commits) == 1
     assert result["action_evidence"] == result["outcomes"]
-    assert result["narration"]["meta"]["proposed_character_mutations"]
+    assert result["narration"] is None
+    assert pipeline.calls == []
 
 
 def test_pipeline_exception_after_commit_is_retryable_display_only():
@@ -138,8 +129,10 @@ def test_pipeline_exception_after_commit_is_retryable_display_only():
 
     result = service.commit_draft("s-1", TurnDraftCommitReq(draft_id="d-1", revision=1))
 
-    assert result["status"] == "display_failed"
-    assert result["retryable"] is True
+    assert result["status"] == "success"
+    assert result["narration"] is None
+    assert result["retryable"] is False
+    assert pipeline.calls == []
     assert len(store.commits) == 1
     assert result["action_evidence"] == result["outcomes"]
 

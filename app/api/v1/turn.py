@@ -215,12 +215,6 @@ async def turn_workflow(
             draft_value = restart(session_id, action.draft_id, action.revision)
             return TurnDraftOperationResp(status="restarted", draft=draft_value)
 
-        if discriminator == "retry_display_turn":
-            retry_display = getattr(workflow, "retry_committed_display", None)
-            if not callable(retry_display):
-                raise HTTPException(status_code=503, detail="Turn workflow service unavailable")
-            return retry_display(session_id, action.turn_identity)
-
         commit = getattr(workflow, "commit_draft", None)
         if not callable(commit):
             raise HTTPException(status_code=503, detail="Turn draft service unavailable")

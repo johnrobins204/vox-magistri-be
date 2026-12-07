@@ -1,5 +1,6 @@
 # services/repos.py
 
+import hashlib
 import json
 import sqlite3
 import threading
@@ -672,6 +673,92 @@ class SqliteSessionStore:
                 "reply_message_id": row["reply_message_id"],
             }
 
+    def _insert_commit_messages(
+        self,
+        session_id: str,
+        identity_text: str,
+        final_intent: dict[str, Any] | None,
+        receipt: dict[str, Any] | None,
+        prepared: dict[str, Any],
+    ) -> dict[str, str]:
+        digest = hashlib.sha256(f"{session_id}:{identity_text}".encode()).hexdigest()[:24]
+        final_id = f"turn-final-{digest}"
+        receipt_id = f"turn-receipt-{digest}"
+
+        if final_intent is None:
+            content = str(prepared.get("prompt") or "")
+            if not content:
+                content = str(prepared.get("narration") or "")
+            if not content:
+                content = "Committed turn declaration"
+        else:
+            if not isinstance(final_intent, dict):
+                raise ValueError("final intent must be a dictionary")
+            content = final_intent.get("content")
+        if not isinstance(content, str) or not content or len(content) > 65536:
+            raise ValueError("invalid committed turn final intent")
+
+        if receipt is None:
+            evidence = {
+                "outcomes": prepared.get("outcomes"),
+                "tool_results": prepared.get("tool_results"),
+            }
+            receipt_identity = f"receipt:{identity_text}"
+        else:
+            if not isinstance(receipt, dict):
+                raise ValueError("receipt must be a dictionary")
+            receipt_identity = receipt.get("identity")
+            evidence = receipt.get("evidence")
+        if (
+            not isinstance(receipt_identity, str)
+            or not receipt_identity
+            or len(receipt_identity) > 128
+        ):
+            raise ValueError("invalid committed turn receipt identity")
+        if not isinstance(evidence, dict):
+            raise ValueError("committed turn receipt evidence must be a dictionary")
+        receipt_text = json.dumps(evidence)
+        json.loads(receipt_text)
+        if len(receipt_text) > 65536:
+            raise ValueError("committed turn receipt evidence is too large")
+
+        final_meta = {"kind": "narrative", "turn_identity": identity_text, "final_intent": True}
+        receipt_meta = {
+            "kind": "admin",
+            "turn_identity": identity_text,
+            "receipt": True,
+            "receipt_identity": receipt_identity,
+            "evidence": deepcopy_json(evidence),
+        }
+        timestamp = _now().isoformat()
+        self._conn.execute(
+            "INSERT OR IGNORE INTO messages "
+            "(session_id, id, client_message_id, role, content, status, meta, created_at, updated_at) "
+            "VALUES (?, ?, NULL, 'user', ?, 'completed', ?, ?, ?)",
+            (session_id, final_id, content, json.dumps(final_meta), timestamp, timestamp),
+        )
+        receipt_content = (
+            receipt.get("content")
+            if isinstance(receipt, dict) and isinstance(receipt.get("content"), str)
+            else f"Committed turn {identity_text}: mechanical receipt"
+        )
+        if len(receipt_content) > 65536:
+            raise ValueError("committed turn receipt content is too large")
+        self._conn.execute(
+            "INSERT OR IGNORE INTO messages "
+            "(session_id, id, client_message_id, role, content, status, meta, created_at, updated_at) "
+            "VALUES (?, ?, NULL, 'assistant', ?, 'completed', ?, ?, ?)",
+            (
+                session_id,
+                receipt_id,
+                receipt_content,
+                json.dumps(receipt_meta),
+                timestamp,
+                timestamp,
+            ),
+        )
+        return {"final_intent_id": final_id, "receipt_id": receipt_id}
+
     def commit_turn(
         self,
         session_id: str,
@@ -687,6 +774,8 @@ class SqliteSessionStore:
         encounter: dict[str, Any] | None | object = _MUTATION_UNSET,
         economy: dict[str, Any] | None | object = _MUTATION_UNSET,
         audit: dict[str, Any] | None = None,
+        final_intent: dict[str, Any] | None = None,
+        receipt: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         if not isinstance(session_id, str) or not session_id or len(session_id) > 64:
             raise ValueError("invalid turn session id")
@@ -789,6 +878,7 @@ class SqliteSessionStore:
             audit_id = str(uuid4())
 
         turn_id = str(uuid4())
+        message_ids: dict[str, str] | None = None
         with self._lock:
             with self._conn:
                 replay = self._conn.execute(
@@ -799,6 +889,29 @@ class SqliteSessionStore:
                     replayed = self._committed_turn_from_row(replay)
                     if replayed["draft_id"] != draft_id or replayed["revision"] != revision:
                         raise ValueError("commit identity belongs to a different draft")
+                    message_ids = self._insert_commit_messages(
+                        session_id,
+                        identity_text,
+                        final_intent,
+                        receipt,
+                        replayed["turn"],
+                    )
+                    receipt_row = self._conn.execute(
+                        "SELECT meta FROM messages WHERE session_id = ? AND id = ?",
+                        (session_id, message_ids["receipt_id"]),
+                    ).fetchone()
+                    replay_receipt_identity = f"receipt:{identity_text}"
+                    if receipt_row is not None:
+                        replay_meta = json.loads(receipt_row["meta"])
+                        replay_receipt_identity = replay_meta.get(
+                            "receipt_identity", replay_receipt_identity
+                        )
+                    replayed["receipt"] = {
+                        "identity": replay_receipt_identity,
+                        "turn_identity": identity_text,
+                        "message_id": message_ids["receipt_id"],
+                        "final_intent_message_id": message_ids["final_intent_id"],
+                    }
                     return replayed
 
                 row = self._conn.execute(
@@ -957,6 +1070,13 @@ class SqliteSessionStore:
                         ),
                     )
 
+                message_ids = self._insert_commit_messages(
+                    session_id,
+                    identity_text,
+                    final_intent,
+                    receipt,
+                    prepared,
+                )
         return {
             "id": turn_id,
             "session_id": session_id,
@@ -966,6 +1086,18 @@ class SqliteSessionStore:
             "turn": deepcopy_json(prepared),
             "economy": deepcopy_json(economy_data) if economy_supplied else None,
             "committed_at": timestamp,
+            "receipt": {
+                "identity": (
+                    receipt["identity"]
+                    if isinstance(receipt, dict) and isinstance(receipt.get("identity"), str)
+                    else f"receipt:{identity_text}"
+                ),
+                "turn_identity": identity_text,
+                "message_id": (message_ids["receipt_id"] if message_ids is not None else None),
+                "final_intent_message_id": (
+                    message_ids["final_intent_id"] if message_ids is not None else None
+                ),
+            },
         }
 
     def commit_mutation(

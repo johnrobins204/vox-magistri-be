@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import copy
 import random
 from datetime import date, datetime
 from typing import Any
@@ -536,6 +537,36 @@ class TurnWorkflowService:
             "identity": identity,
             "prepared_turn": prepared_turn,
         }
+        final_intent_content = str(live.get("prompt") or "")
+        if declaration is not None:
+            dialogue = (
+                declaration.get("dialogue_text")
+                if isinstance(declaration, dict)
+                else declaration.dialogue_text
+            )
+            if isinstance(dialogue, str) and dialogue:
+                final_intent_content = "\n".join(
+                    part for part in (final_intent_content, dialogue) if part
+                )
+        receipt_identity = f"receipt:{identity}"
+        commit_kwargs["final_intent"] = {
+            "content": final_intent_content,
+            "meta": {"turn_identity": identity},
+        }
+        commit_kwargs["receipt"] = {
+            "identity": receipt_identity,
+            "turn_identity": identity,
+            "content": f"Committed turn {identity}: mechanical receipt",
+            "evidence": {
+                "identity": identity,
+                "draft_id": request.draft_id,
+                "revision": request.revision,
+                "outcomes": copy.deepcopy(outcomes),
+                "completed_ids": [
+                    outcome["step_id"] for outcome in outcomes if isinstance(outcome, dict)
+                ],
+            },
+        }
         if character_value is not None:
             commit_kwargs["character"] = character_value
         if encounter_value is not None:
@@ -598,157 +629,15 @@ class TurnWorkflowService:
         if isinstance(committed, dict) and "identity" not in committed:
             committed["identity"] = identity
 
-        composed_text = str(live.get("prompt") or "")
-        if declaration is not None:
-            if isinstance(declaration, dict):
-                dialogue = declaration.get("dialogue_text")
-            else:
-                dialogue = declaration.dialogue_text
-            if isinstance(dialogue, str) and dialogue:
-                composed_text = "\n".join(part for part in (composed_text, dialogue) if part)
-        if tool_results:
-            tool_text = " ".join(
-                str(item.get("result", {}).get("text") or "")
-                for item in tool_results
-                if isinstance(item.get("result"), dict)
-            )
-            if tool_text:
-                composed_text = "\n".join(part for part in (composed_text, tool_text) if part)
-
-        declaration_message_id = str(uuid4())
-        reply_message_id = str(uuid4())
-        try:
-            self.store.create_message(
-                session_id,
-                declaration_message_id,
-                {
-                    "role": "user",
-                    "content": composed_text,
-                    "meta": {
-                        "kind": MessageKind.NARRATIVE.value,
-                        "turn_identity": committed["identity"],
-                    },
-                },
-                status="completed",
-            )
-            narration = self._display_narration(
-                session_id,
-                composed_text,
-                committed,
-                outcomes,
-                encounter=encounter_value,
-            )
-        except Exception as exc:
-            display_error = str(exc)
-            display_error = self._record_display_failure(
-                session_id,
-                committed["identity"],
-                display_error,
-                declaration_message_id=declaration_message_id,
-            )
-            return {
-                "action_result": {"text": " ".join(outcome["step_id"] for outcome in outcomes)},
-                "narration": None,
-                "advanced": False,
-                "encounter": encounter_value,
-                "remaining_encounter": encounter_value,
-                "declaration_message_id": declaration_message_id,
-                "reply_message_id": None,
-                "status": "display_failed",
-                "display_error": display_error,
-                "retryable": True,
-                "committed": True,
-                "committed_turn": committed,
-                "outcomes": outcomes,
-                "action_evidence": outcomes,
-                "completed_ids": [outcome["step_id"] for outcome in outcomes],
-                "rejected_ids": [],
-            }
-
-        narration_meta = dict(narration.get("meta") or {})
-        narration_meta.update(
-            {
-                "kind": MessageKind.NARRATIVE.value,
-                "reply_to": declaration_message_id,
-                "turn_identity": committed["identity"],
-            }
+        receipt_data = committed.get("receipt") if isinstance(committed, dict) else None
+        receipt_identity = (
+            receipt_data.get("identity")
+            if isinstance(receipt_data, dict)
+            else f"receipt:{committed['identity']}"
         )
-        narration = {**narration, "meta": narration_meta}
-        try:
-            self.store.create_message(
-                session_id,
-                reply_message_id,
-                {
-                    "role": "assistant",
-                    "content": narration["text"],
-                    "meta": narration_meta,
-                },
-                status="completed",
-            )
-        except Exception as exc:
-            display_error = str(exc)
-            display_error = self._record_display_failure(
-                session_id,
-                committed["identity"],
-                display_error,
-                declaration_message_id=declaration_message_id,
-            )
-            return {
-                "action_result": {"text": " ".join(outcome["step_id"] for outcome in outcomes)},
-                "narration": narration,
-                "advanced": False,
-                "encounter": encounter_value,
-                "remaining_encounter": encounter_value,
-                "declaration_message_id": declaration_message_id,
-                "reply_message_id": None,
-                "status": "display_failed",
-                "display_error": display_error,
-                "retryable": True,
-                "committed": True,
-                "committed_turn": committed,
-                "outcomes": outcomes,
-                "action_evidence": outcomes,
-                "completed_ids": [outcome["step_id"] for outcome in outcomes],
-                "rejected_ids": [],
-            }
-        try:
-            self._save_display_state(
-                session_id,
-                committed["identity"],
-                status="success",
-                narration=narration.get("text"),
-                declaration_message_id=declaration_message_id,
-                reply_message_id=reply_message_id,
-            )
-        except Exception as exc:
-            display_error = self._record_display_failure(
-                session_id,
-                committed["identity"],
-                f"display state persistence failed: {exc}",
-                declaration_message_id=declaration_message_id,
-            )
-            return {
-                "action_result": {"text": " ".join(outcome["step_id"] for outcome in outcomes)},
-                "narration": narration,
-                "advanced": False,
-                "encounter": encounter_value,
-                "remaining_encounter": encounter_value,
-                "declaration_message_id": declaration_message_id,
-                "reply_message_id": reply_message_id,
-                "status": "display_failed",
-                "display_error": display_error,
-                "retryable": True,
-                "committed": True,
-                "committed_turn": committed,
-                "outcomes": outcomes,
-                "action_evidence": outcomes,
-                "completed_ids": [outcome["step_id"] for outcome in outcomes],
-                "rejected_ids": [],
-            }
-
         return {
             "action_result": {"text": " ".join(outcome["step_id"] for outcome in outcomes)},
-            "narration": narration,
+            "narration": None,
             "advanced": bool(
                 any(
                     (step.get("kind") == "end-turn" if isinstance(step, dict) else False)
@@ -757,246 +646,26 @@ class TurnWorkflowService:
             ),
             "encounter": encounter_value,
             "remaining_encounter": encounter_value,
-            "declaration_message_id": declaration_message_id,
-            "reply_message_id": reply_message_id,
+            "declaration_message_id": (
+                receipt_data.get("final_intent_message_id")
+                if isinstance(receipt_data, dict)
+                else None
+            ),
+            "reply_message_id": (
+                receipt_data.get("message_id") if isinstance(receipt_data, dict) else None
+            ),
             "status": "success",
             "display_error": None,
             "retryable": False,
             "committed": True,
             "committed_turn": committed,
+            "receipt": receipt_data,
+            "receipt_identity": receipt_identity,
             "outcomes": outcomes,
             "action_evidence": outcomes,
             "completed_ids": [outcome["step_id"] for outcome in outcomes],
             "rejected_ids": [],
         }
-
-    def retry_committed_display(
-        self,
-        session_id: str,
-        turn_identity: str,
-    ) -> dict[str, Any]:
-        get_committed = getattr(self.store, "get_committed_turn", None)
-        if not callable(get_committed):
-            raise TurnWorkflowError("Committed turn store unavailable")
-        committed = get_committed(session_id, turn_identity)
-        if committed is None:
-            raise TurnWorkflowError(
-                f"committed_turn_not_found: session={session_id} turn={turn_identity}"
-            )
-
-        identity = str(committed["identity"])
-        turn = committed.get("turn")
-        if not isinstance(turn, dict):
-            raise TurnWorkflowError("Committed turn is invalid")
-
-        get_display = getattr(self.store, "get_committed_turn_display", None)
-        display = get_display(session_id, identity) if callable(get_display) else None
-        if display is not None and display.get("status") == "success":
-            return self._committed_display_result(
-                committed,
-                status="success",
-                narration={"text": display.get("narration") or "", "meta": {}},
-                declaration_message_id=display.get("declaration_message_id"),
-                reply_message_id=display.get("reply_message_id"),
-            )
-
-        messages = (
-            self.store.list_messages(session_id)
-            if callable(getattr(self.store, "list_messages", None))
-            else []
-        )
-        declaration_message = next(
-            (
-                message
-                for message in messages
-                if message.get("role") == "user"
-                and (message.get("meta") or {}).get("turn_identity") == identity
-            ),
-            None,
-        )
-        if declaration_message is None and display is not None:
-            declaration_id = display.get("declaration_message_id")
-            get_message = getattr(self.store, "get_message", None)
-            if declaration_id and callable(get_message):
-                declaration_message = get_message(session_id, declaration_id)
-
-        declaration_message_id = (
-            str(declaration_message["id"]) if declaration_message is not None else None
-        )
-        reply_message = next(
-            (
-                message
-                for message in messages
-                if message.get("role") == "assistant"
-                and (
-                    (message.get("meta") or {}).get("turn_identity") == identity
-                    or (
-                        declaration_message_id is not None
-                        and (message.get("meta") or {}).get("reply_to") == declaration_message_id
-                    )
-                )
-            ),
-            None,
-        )
-        if reply_message is not None:
-            narration = {
-                "text": str(reply_message.get("content") or ""),
-                "meta": dict(reply_message.get("meta") or {}),
-            }
-            reply_message_id = str(reply_message["id"])
-            try:
-                self._save_display_state(
-                    session_id,
-                    identity,
-                    status="success",
-                    narration=narration["text"],
-                    declaration_message_id=declaration_message_id,
-                    reply_message_id=reply_message_id,
-                )
-            except Exception as exc:
-                display_error = self._record_display_failure(
-                    session_id,
-                    identity,
-                    f"display state persistence failed: {exc}",
-                    declaration_message_id=declaration_message_id,
-                )
-                return self._committed_display_result(
-                    committed,
-                    status="display_failed",
-                    narration=narration,
-                    declaration_message_id=declaration_message_id,
-                    reply_message_id=reply_message_id,
-                    display_error=display_error,
-                )
-            return self._committed_display_result(
-                committed,
-                status="success",
-                narration=narration,
-                declaration_message_id=declaration_message_id,
-                reply_message_id=reply_message_id,
-            )
-
-        composed_text = self._committed_display_text(turn)
-        if declaration_message_id is None:
-            declaration_message_id = str(uuid4())
-            try:
-                self.store.create_message(
-                    session_id,
-                    declaration_message_id,
-                    {
-                        "role": "user",
-                        "content": composed_text,
-                        "meta": {
-                            "kind": MessageKind.NARRATIVE.value,
-                            "turn_identity": identity,
-                        },
-                    },
-                    status="completed",
-                )
-            except Exception as exc:
-                display_error = self._record_display_failure(
-                    session_id,
-                    identity,
-                    str(exc),
-                )
-                return self._committed_display_result(
-                    committed,
-                    status="display_failed",
-                    display_error=display_error,
-                )
-
-        try:
-            narration = self._display_narration(
-                session_id,
-                composed_text,
-                committed,
-                (turn.get("outcomes") if isinstance(turn.get("outcomes"), list) else []),
-            )
-            if not isinstance(narration, dict) or not isinstance(narration.get("text"), str):
-                raise ValueError("Narration returned invalid output")
-        except Exception as exc:
-            display_error = self._record_display_failure(
-                session_id,
-                identity,
-                str(exc),
-                declaration_message_id=declaration_message_id,
-            )
-            return self._committed_display_result(
-                committed,
-                status="display_failed",
-                declaration_message_id=declaration_message_id,
-                display_error=display_error,
-            )
-
-        reply_message_id = str(uuid4())
-        narration_meta = dict(narration.get("meta") or {})
-        narration_meta.update(
-            {
-                "kind": MessageKind.NARRATIVE.value,
-                "reply_to": declaration_message_id,
-                "turn_identity": identity,
-            }
-        )
-        narration = {**narration, "meta": narration_meta}
-        try:
-            self.store.create_message(
-                session_id,
-                reply_message_id,
-                {
-                    "role": "assistant",
-                    "content": narration["text"],
-                    "meta": narration_meta,
-                },
-                status="completed",
-            )
-        except Exception as exc:
-            display_error = self._record_display_failure(
-                session_id,
-                identity,
-                str(exc),
-                declaration_message_id=declaration_message_id,
-            )
-            return self._committed_display_result(
-                committed,
-                status="display_failed",
-                narration=narration,
-                declaration_message_id=declaration_message_id,
-                display_error=display_error,
-            )
-
-        stored_narration = {**narration, "meta": narration_meta}
-        try:
-            self._save_display_state(
-                session_id,
-                identity,
-                status="success",
-                narration=narration["text"],
-                declaration_message_id=declaration_message_id,
-                reply_message_id=reply_message_id,
-            )
-        except Exception as exc:
-            display_error = self._record_display_failure(
-                session_id,
-                identity,
-                f"display state persistence failed: {exc}",
-                declaration_message_id=declaration_message_id,
-            )
-            return self._committed_display_result(
-                committed,
-                status="display_failed",
-                narration=stored_narration,
-                declaration_message_id=declaration_message_id,
-                reply_message_id=reply_message_id,
-                display_error=display_error,
-            )
-
-        return self._committed_display_result(
-            committed,
-            status="success",
-            narration=stored_narration,
-            declaration_message_id=declaration_message_id,
-            reply_message_id=reply_message_id,
-        )
 
     commit_turn = commit_draft
 
@@ -1022,10 +691,30 @@ class TurnWorkflowService:
         )
 
     def preview_draft(self, session_id: str, draft_id: str, revision: int) -> TurnDraftPreviewResp:
+        preview = getattr(self.draft_service, "preview", None)
+        if callable(preview):
+            try:
+                return preview(session_id, draft_id, revision)
+            except Exception as exc:
+                recorder = getattr(self.draft_service, "record_interview_error", None)
+                if callable(recorder):
+                    code = getattr(exc, "code", "interview_error")
+                    recorder(session_id, draft_id, revision, str(exc), code)
+                raise
+
         from app.schemas.turn import TurnDraft, TurnDraftValidation
 
-        draft = self.draft_service.lock_commit(session_id, draft_id, revision)
+        try:
+            draft = self.draft_service.lock_commit(session_id, draft_id, revision)
+        except Exception as exc:
+            recorder = getattr(self.draft_service, "record_interview_error", None)
+            if callable(recorder):
+                code = getattr(exc, "code", "interview_error")
+                recorder(session_id, draft_id, revision, str(exc), code)
+            raise
         guidance = list(draft.validation.guidance)
+        if not guidance:
+            guidance = ["Review the draft; validation and samples are not authoritative."]
         try:
             if draft.plan.steps:
                 action_plan = adapt_draft_plan(draft.plan.model_dump(mode="json"))
@@ -1055,17 +744,9 @@ class TurnWorkflowService:
                                 "store": self.store,
                             },
                         )
-            validation = TurnDraftValidation(
-                valid=True,
-                errors=[],
-                guidance=guidance,
-            )
+            validation = TurnDraftValidation(valid=True, errors=[], guidance=guidance)
         except Exception as exc:
-            validation = TurnDraftValidation(
-                valid=False,
-                errors=[str(exc)],
-                guidance=guidance,
-            )
+            validation = TurnDraftValidation(valid=False, errors=[str(exc)], guidance=guidance)
         return TurnDraftPreviewResp(
             draft=TurnDraft.model_validate(draft.model_dump(mode="json")),
             validation=validation,

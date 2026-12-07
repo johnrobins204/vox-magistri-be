@@ -10,7 +10,6 @@ import {
   listMessages,
   previewTurnDraft,
   restartTurnDraft,
-  retryCommittedDisplay,
   startTurnDraft,
   updateTurnDraft,
 } from './lib/api'
@@ -30,23 +29,11 @@ vi.mock('./lib/api', () => ({
   cancelTurnDraft: vi.fn(async () => ({ status: 'canceled', draft: { draft_id: 'd1', session_id: 's1', revision: 2, lifecycle: 'canceled', prompt: '', plan: { steps: [] }, validation: { valid: true, errors: [], guidance: [] } } })),
   restartTurnDraft: vi.fn(async () => ({ status: 'restarted', draft: { draft_id: 'd2', session_id: 's1', revision: 1, lifecycle: 'active', prompt: '', plan: { steps: [] }, validation: { valid: true, errors: [], guidance: [] } } })),
   commitTurnDraft: vi.fn(async () => ({ status: 'authorized', draft: { draft_id: 'd1', session_id: 's1', revision: 2, lifecycle: 'committed', prompt: '', plan: { steps: [] }, validation: { valid: true, errors: [], guidance: [] } } })),
-  retryCommittedDisplay: vi.fn(async () => ({ status: 'success', committed: true, committed_turn: { id: 'c1', session_id: 's1', draft_id: 'd1', revision: 2, identity: 'turn-1', turn: {}, committed_at: '2026-01-01T00:00:00Z' }, action_result: null, action_evidence: [], outcomes: [], narration: { text: 'Recovered narration', meta: {} }, advanced: false, declaration_message_id: 'dm1', reply_message_id: 'rm1', display_error: null, retryable: false, completed_ids: [], rejected_ids: [] })),
 }))
 vi.mock('./lib/ws', () => ({ openSessionSocket: vi.fn((_session, handlers) => {
   queueMicrotask(() => handlers.onOpen())
   return { handlers, close: vi.fn(), sendUserMessage: vi.fn(), sendRegenerate: vi.fn(), sendStatus: vi.fn(), sendCancel: vi.fn() }
 }) }))
-vi.mock('./components/NarrativeLog', () => ({
-  NarrativeLog: ({ commitResult, onRetryCommittedDisplay }: { commitResult?: { status?: string; display_error?: string; narration?: { text?: string }; action_evidence?: unknown[] }; onRetryCommittedDisplay?: () => void }) => (
-    <div role="log" aria-label="Narrative output">
-      Narration
-      {commitResult?.narration?.text}
-      {commitResult?.display_error}
-      {commitResult?.status === 'display_failed' && onRetryCommittedDisplay ? <button onClick={onRetryCommittedDisplay}>Retry display</button> : null}
-      {commitResult?.action_evidence?.length ? 'Evidence' : ''}
-    </div>
-  ),
-}))
 vi.mock('./components/CharacterPanel', () => ({ CharacterPanel: () => null }))
 vi.mock('./components/CharacterCreator', () => ({ CharacterCreator: () => null }))
 vi.mock('./components/CombatTracker', () => ({ CombatTracker: () => null }))
@@ -76,7 +63,7 @@ describe('App turn lifecycle', () => {
     await act(async () => { root.render(<App />) })
     await act(async () => undefined)
     expect(container.querySelectorAll('textarea')).toHaveLength(1)
-    expect(container.querySelectorAll('[role="log"]')).toHaveLength(1)
+    expect(container.querySelectorAll('[role="tabpanel"]')).toHaveLength(1)
     expect(Array.from(container.querySelectorAll('button')).some((b) => b.textContent === 'Send')).toBe(true)
     expect(Array.from(container.querySelectorAll('button')).some((b) => b.textContent === 'Start turn')).toBe(true)
     expect(Array.from(container.querySelectorAll('button')).some((b) => b.textContent === 'Commit')).toBe(false)
@@ -113,6 +100,28 @@ describe('App turn lifecycle', () => {
     expect(socket.sendUserMessage.mock.calls[1][0]).toBe('/roll d20')
     expect(socket.sendUserMessage.mock.calls[0][1]).toEqual(expect.any(String))
     expect(socket.sendUserMessage.mock.calls[0][2]).toBe(false)
+  })
+
+  it('switches transcript projections without recreating or resetting the composer draft', async () => {
+    await act(async () => { root.render(<App />) })
+    await act(async () => undefined)
+    const textarea = container.querySelector<HTMLTextAreaElement>('textarea[aria-label="Prompt"]')!
+    act(() => enter(textarea, 'Keep my draft'))
+    await startTurnFromComposer(container)
+
+    const beforeMessages = vi.mocked(listMessages).mock.calls.length
+    const beforeSockets = vi.mocked(openSessionSocket).mock.calls.length
+    const adminTab = Array.from(container.querySelectorAll('[role="tab"]')).find((tab) => tab.textContent === 'Admin Chat')!
+    act(() => (adminTab as HTMLButtonElement).click())
+    const storyTab = Array.from(container.querySelectorAll('[role="tab"]')).find((tab) => tab.textContent === 'Story/Narrative Chat')!
+    act(() => (storyTab as HTMLButtonElement).click())
+
+    expect(container.querySelector<HTMLTextAreaElement>('textarea[aria-label="Prompt"]')).toBe(textarea)
+    expect(textarea.value).toBe('Keep my draft')
+    expect(container.querySelector('.plan-editor')).not.toBeNull()
+    expect(container.textContent).not.toContain('preview unavailable')
+    expect(vi.mocked(listMessages)).toHaveBeenCalledTimes(beforeMessages)
+    expect(vi.mocked(openSessionSocket)).toHaveBeenCalledTimes(beforeSockets)
   })
 
   it('starts turn explicitly and isolates active Enter dispatch', async () => {
@@ -266,7 +275,7 @@ describe('App turn lifecycle', () => {
     expect(container.textContent).toContain('preview unavailable')
   })
 
-  it('renders typed display failure and retries display without recommitting', async () => {
+  it('shows commit display failure on Admin without retry or recommit controls', async () => {
     vi.mocked(commitTurnDraft).mockReset().mockResolvedValueOnce({
       status: 'display_failed',
       committed: true,
@@ -291,16 +300,13 @@ describe('App turn lifecycle', () => {
     const commit = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === 'Commit')!
     await act(async () => commit.click())
     await act(async () => undefined)
+    const adminTab = Array.from(container.querySelectorAll('[role="tab"]')).find((tab) => tab.textContent === 'Admin Chat')!
+    expect(adminTab.getAttribute('aria-selected')).toBe('true')
     expect(container.textContent).toContain('narrator unavailable')
-    expect(container.textContent).toContain('Evidence')
+    expect(container.textContent).toContain('Action evidence')
     expect(commitTurnDraft).toHaveBeenCalledTimes(1)
     expect(Array.from(container.querySelectorAll('button')).some((button) => button.textContent === 'Send')).toBe(true)
-
-    const beforeRetry = vi.mocked(listMessages).mock.calls.length
-    const retry = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === 'Retry display')!
-    await act(async () => retry.click())
-    expect(retryCommittedDisplay).toHaveBeenCalledWith('s1', 'turn-1')
-    expect(listMessages).toHaveBeenCalledTimes(beforeRetry + 1)
+    expect(Array.from(container.querySelectorAll('button')).some((button) => button.textContent === 'Retry display')).toBe(false)
     expect(commitTurnDraft).toHaveBeenCalledTimes(1)
   })
 })

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import { NarrativeLog } from './NarrativeLog'
 import type { Message } from '../types'
 
@@ -10,82 +10,53 @@ describe('NarrativeLog action evidence', () => {
   let root: Root
   afterEach(() => { if (root) act(() => root.unmount()); container?.remove() })
 
-  it('renders narration once and optional evidence in a disclosure', () => {
+  it('renders Admin Chat and Story/Narrative Chat tabs from the same ordered history', () => {
     container = document.createElement('div')
     document.body.appendChild(container)
     root = createRoot(container)
-    const user: Message = {
-      id: 'm1', client_message_id: null, role: 'user', content: 'I open the gate',
+    const story: Message = {
+      id: 'm1', client_message_id: null, role: 'assistant', content: 'The gate opens',
       status: 'completed', canon: true, meta: null,
       created_at: '2026-01-01T00:00:00Z', updated_at: '2026-01-01T00:00:00Z',
     }
-    const message: Message = {
-      id: 'm2', client_message_id: null, role: 'assistant', content: 'The gate opens',
-      status: 'completed', canon: true, meta: { raw_result: { rolled: 18 } },
+    const admin: Message = {
+      id: 'm2', client_message_id: null, role: 'assistant', content: '/roll d20: 18',
+      status: 'completed', canon: true, meta: { kind: 'admin', tool: 'roll' },
       created_at: '2026-01-01T00:00:00Z', updated_at: '2026-01-01T00:00:00Z',
     }
-    act(() => root.render(<NarrativeLog messages={[user, message]} entities={[]} isSending={false} narrativeOnly={false} onToggleCanon={() => {}} onEdit={() => {}} onRegenerate={() => {}} />))
+    act(() => root.render(<NarrativeLog messages={[story, admin]} entities={[]} isSending={false} onToggleCanon={() => {}} onEdit={() => {}} onRegenerate={() => {}} />))
+    const tabs = container.querySelectorAll('[role="tab"]')
+    expect(tabs).toHaveLength(2)
+    expect(tabs[0].getAttribute('aria-selected')).toBe('true')
     expect(container.textContent).toContain('The gate opens')
-    expect(container.querySelector('details.action-evidence')).not.toBeNull()
+    expect(container.textContent).not.toContain('/roll d20')
+
+    act(() => (tabs[1] as HTMLButtonElement).click())
+    expect(tabs[1].getAttribute('aria-selected')).toBe('true')
+    expect(container.textContent).not.toContain('The gate opens')
+    expect(container.textContent).toContain('/roll d20')
   })
 
-  it('renders typed commit narration and evidence without duplicating a saved reply', () => {
+  it('keeps Story free of every admin row and renders correction controls only in valid projections', () => {
     container = document.createElement('div')
     document.body.appendChild(container)
     root = createRoot(container)
-    const result = {
-      status: 'success' as const,
-      committed: true as const,
-      committed_turn: { id: 'c1', session_id: 's1', draft_id: 'd1', revision: 2, identity: 'turn-1', turn: {}, committed_at: '2026-01-01T00:00:00Z' },
-      action_evidence: [{ step_id: 'step-1', result: { total: 18 } }],
-      outcomes: [],
-      narration: { text: 'The blade lands.' },
-      advanced: false,
-      reply_message_id: 'missing-reply',
-      retryable: false,
-      completed_ids: ['step-1'],
-      rejected_ids: [],
-    }
-    act(() => root.render(<NarrativeLog messages={[]} entities={[]} isSending={false} narrativeOnly={false} commitResult={result} onToggleCanon={() => {}} onEdit={() => {}} onRegenerate={() => {}} />))
-    expect(container.textContent).toContain('The blade lands.')
-    expect(container.querySelector('details.action-evidence')?.textContent).toContain('step-1')
-  })
-
-  it('shows a retryable display failure without offering another commit', () => {
-    container = document.createElement('div')
-    document.body.appendChild(container)
-    root = createRoot(container)
-    const retry = vi.fn()
-    act(() => root.render(
-      <NarrativeLog
-        messages={[]}
-        entities={[]}
-        isSending={false}
-        narrativeOnly={false}
-        commitResult={{
-          status: 'display_failed',
-          committed: true,
-          committed_turn: { id: 'c1', session_id: 's1', draft_id: 'd1', revision: 2, identity: 'turn-1', turn: {}, committed_at: '2026-01-01T00:00:00Z' },
-          action_evidence: [{ step_id: 'step-1' }],
-          outcomes: [],
-          narration: null,
-          advanced: false,
-          display_error: 'narrator unavailable',
-          retryable: true,
-          completed_ids: ['step-1'],
-          rejected_ids: [],
-        }}
-        onRetryCommittedDisplay={retry}
-        onToggleCanon={() => {}}
-        onEdit={() => {}}
-        onRegenerate={() => {}}
-      />,
-    ))
-    expect(container.textContent).toContain('The turn is committed')
-    const button = Array.from(container.querySelectorAll('button')).find((item) => item.textContent === 'Retry display')
-    expect(button).not.toBeUndefined()
-    act(() => button!.click())
-    expect(retry).toHaveBeenCalledOnce()
-    expect(container.textContent).not.toContain('Commit')
+    const rows: Message[] = [
+      { id: 'n', client_message_id: null, role: 'assistant', content: 'Narrative prose', status: 'completed', canon: true, meta: null, created_at: '2026-01-01T00:00:01Z', updated_at: '2026-01-01T00:00:01Z' },
+      { id: 'o', client_message_id: null, role: 'assistant', content: 'Out of character', status: 'completed', canon: true, meta: { kind: 'admin' }, created_at: '2026-01-01T00:00:02Z', updated_at: '2026-01-01T00:00:02Z' },
+      { id: 'i', client_message_id: null, role: 'user', content: 'Interview prompt', status: 'completed', canon: true, meta: { kind: 'admin' }, created_at: '2026-01-01T00:00:03Z', updated_at: '2026-01-01T00:00:03Z' },
+      { id: 'r', client_message_id: null, role: 'assistant', content: 'Recovery receipt', status: 'completed', canon: true, meta: { kind: 'admin', error: 'recoverable' }, created_at: '2026-01-01T00:00:04Z', updated_at: '2026-01-01T00:00:04Z' },
+    ]
+    act(() => root.render(<NarrativeLog messages={rows} entities={[]} isSending={false} onToggleCanon={() => {}} onEdit={() => {}} onRegenerate={() => {}} />))
+    expect(container.textContent).toContain('Narrative prose')
+    expect(container.textContent).not.toContain('Out of character')
+    expect(container.textContent).not.toContain('Interview prompt')
+    expect(container.textContent).not.toContain('Recovery receipt')
+    const adminTab = Array.from(container.querySelectorAll('[role="tab"]')).find((tab) => tab.textContent === 'Admin Chat')!
+    act(() => (adminTab as HTMLButtonElement).click())
+    expect(container.textContent).not.toContain('Narrative prose')
+    expect(container.textContent).toContain('Out of character')
+    expect(container.textContent).toContain('Interview prompt')
+    expect(container.textContent).toContain('Recovery receipt')
   })
 })

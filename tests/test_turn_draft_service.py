@@ -69,9 +69,9 @@ def test_preview_is_copied_disposable_and_never_mutates(monkeypatch):
 
     assert preview.draft.model_dump() == draft.model_dump()
     assert preview.draft is not draft
-    assert "Keep the plan within 20 steps" in preview.guidance
-    assert preview.samples == [{"die": "d20", "value": 17, "authoritative": False}]
-    assert calls == {"tool": 0, "rng": 1, "mutation": 0, "narration": 0}
+    assert preview.guidance
+    assert preview.samples == []
+    assert calls == {"tool": 0, "rng": 0, "mutation": 0, "narration": 0}
     assert service.resume_turn("s1").revision == 1
 
 

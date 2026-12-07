@@ -5505,6 +5505,29 @@
           "committed_turn": {
             "$ref": "#/components/schemas/CommittedTurnResp"
           },
+          "receipt": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Receipt"
+          },
+          "receipt_identity": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Receipt Identity"
+          },
           "action_result": {
             "anyOf": [
               {

@@ -367,6 +367,47 @@ class OllamaInferenceService:
                         text,
                         meta={**result["meta"], "tool": name, "kind": message_kind(name)},
                     )
+                    if name == "narrate" and str(args or "").strip().lower() == "last-turn":
+                        turn_identity = (result.get("meta") or {}).get("turn_identity")
+                        if isinstance(turn_identity, str) and turn_identity:
+                            try:
+                                job.store.update_message_status(
+                                    job.session_id,
+                                    job.message_id,
+                                    "completed",
+                                    {
+                                        "turn_identity": turn_identity,
+                                        "narrative_only": True,
+                                    },
+                                )
+                            except Exception:
+                                logger.warning(
+                                    "narrate.last_turn_declaration_link_failed",
+                                    extra={
+                                        "session_id": job.session_id,
+                                        "turn_identity": turn_identity,
+                                    },
+                                )
+                            save = getattr(job.store, "save_committed_turn_display", None)
+                            if callable(save):
+                                try:
+                                    save(
+                                        job.session_id,
+                                        turn_identity,
+                                        status="success",
+                                        narration=text,
+                                        declaration_message_id=job.message_id,
+                                        reply_message_id=reply_id,
+                                        retryable=False,
+                                    )
+                                except Exception:
+                                    logger.warning(
+                                        "narrate.last_turn_display_save_failed",
+                                        extra={
+                                            "session_id": job.session_id,
+                                            "turn_identity": turn_identity,
+                                        },
+                                    )
                 else:
                     history = job.store.list_messages(job.session_id)
                     current = job.store.get_message(job.session_id, job.message_id)
@@ -502,7 +543,7 @@ class OllamaInferenceService:
                     },
                 )
                 # Only /narrate is mined (PAT-ARCH-012); side-chat and other tools are not.
-                if name == "narrate":
+                if name == "narrate" and str(args or "").strip().lower() != "last-turn":
                     self._detect_mentions(job, reply_id, text)
             except InferenceCancelled:
                 logger.info(

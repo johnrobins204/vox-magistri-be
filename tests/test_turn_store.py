@@ -73,6 +73,12 @@ def test_commit_turn_is_atomic_idempotent_and_returns_copies():
             revision=active["revision"],
             identity="commit-1",
             turn={"narration": "The hero attacks", "outcomes": []},
+            final_intent={"content": "I attack", "meta": {"turn_identity": "commit-1"}},
+            receipt={
+                "identity": "receipt-commit-1",
+                "turn_identity": "commit-1",
+                "evidence": {"outcomes": []},
+            },
             audit={
                 "source": "turn",
                 "command": "commit",
@@ -90,6 +96,15 @@ def test_commit_turn_is_atomic_idempotent_and_returns_copies():
             revision=1,
             identity="commit-1",
             turn={"narration": "different"},
+            final_intent={
+                "content": "different declaration",
+                "meta": {"turn_identity": "commit-1"},
+            },
+            receipt={
+                "identity": "receipt-different",
+                "turn_identity": "commit-1",
+                "evidence": {"outcomes": ["different"]},
+            },
             audit={
                 "source": "turn",
                 "command": "commit",
@@ -103,6 +118,16 @@ def test_commit_turn_is_atomic_idempotent_and_returns_copies():
         assert store.get_committed_turn("s-1", "d-1")["turn"]["narration"] == "The hero attacks"
         assert len(store.list_committed_turns("s-1")) == 1
         assert store.get_turn_draft("s-1")["lifecycle"] == "committed"
+        messages = store.list_messages("s-1")
+        assert len([row for row in messages if row["meta"].get("kind") == "narrative"]) == 1
+        assert len([row for row in messages if row["meta"].get("kind") == "admin"]) == 1
+        final = next(row for row in messages if row["meta"].get("final_intent"))
+        receipt = next(row for row in messages if row["meta"].get("receipt"))
+        assert final["role"] == "user"
+        assert final["content"] == "I attack"
+        assert receipt["role"] == "assistant"
+        assert receipt["meta"]["receipt_identity"] == "receipt-commit-1"
+        assert receipt["meta"]["turn_identity"] == "commit-1"
     finally:
         store.close()
 
@@ -156,6 +181,88 @@ def test_commit_rejections_and_sqlite_failure_roll_back():
         assert store.list_committed_turns("s-1") == []
     finally:
         store.close()
+
+
+def test_commit_receipt_and_final_intent_survive_reopen_and_replay(tmp_path):
+    path = str(tmp_path / "replay.db")
+    store = SqliteSessionStore(path)
+    store.create_session("s-1")
+    store.start_turn_draft("s-1", draft())
+    store.commit_turn(
+        "s-1",
+        draft_id="d-1",
+        revision=1,
+        identity="commit-reopen",
+        turn={"prompt": "I attack", "outcomes": []},
+        final_intent={"content": "I attack", "meta": {}},
+        receipt={"identity": "receipt-reopen", "turn_identity": "commit-reopen", "evidence": {}},
+    )
+    store.close()
+
+    reopened = SqliteSessionStore(path)
+    try:
+        replay = reopened.commit_turn(
+            "s-1",
+            draft_id="d-1",
+            revision=1,
+            identity="commit-reopen",
+            turn={"prompt": "different", "outcomes": ["different"]},
+        )
+        assert replay["turn"]["prompt"] == "I attack"
+        messages = reopened.list_messages("s-1")
+        finals = [row for row in messages if row["meta"].get("final_intent")]
+        receipts = [row for row in messages if row["meta"].get("receipt")]
+        assert len(finals) == 1
+        assert len(receipts) == 1
+        assert receipts[0]["meta"]["receipt_identity"] == "receipt-reopen"
+    finally:
+        reopened.close()
+
+
+def test_receipt_insert_failure_rolls_back_turn_and_messages():
+    store = open_store()
+    store.start_turn_draft("s-1", draft())
+    real_conn = store._conn
+
+    class FailingReceiptConnection:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, exc_type, exc, traceback):
+            if exc_type is not None:
+                real_conn.rollback()
+                return False
+            real_conn.commit()
+            return False
+
+        def execute(self, sql, params=()):
+            if "INSERT OR IGNORE INTO messages" in sql and params[3].find('"kind": "admin"') >= 0:
+                raise sqlite3.OperationalError("receipt insert injected")
+            return real_conn.execute(sql, params)
+
+    store._conn = FailingReceiptConnection()
+    try:
+        with pytest.raises(sqlite3.OperationalError):
+            store.commit_turn(
+                "s-1",
+                draft_id="d-1",
+                revision=1,
+                identity="receipt-failure",
+                turn={"prompt": "I attack", "outcomes": []},
+                final_intent={"content": "I attack"},
+                receipt={
+                    "identity": "receipt-failure",
+                    "turn_identity": "receipt-failure",
+                    "evidence": {},
+                },
+            )
+    finally:
+        store._conn = real_conn
+
+    assert store.get_turn_draft("s-1")["lifecycle"] == "active"
+    assert store.list_committed_turns("s-1") == []
+    assert store.list_messages("s-1") == []
+    store.close()
 
 
 def test_committed_turn_has_no_update_api():

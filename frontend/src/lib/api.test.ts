@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cancelTurnDraft, commitTurnDraft, previewTurnDraft, restartTurnDraft, retryCommittedDisplay, startTurnDraft, updateTurnDraft, type TurnDraftPlan } from './api'
+import { cancelTurnDraft, commitTurnDraft, previewTurnDraft, restartTurnDraft, startTurnDraft, updateTurnDraft, type TurnDraftPlan } from './api'
 
 afterEach(() => vi.restoreAllMocks())
 
@@ -13,17 +13,11 @@ describe('turn lifecycle API', () => {
     await updateTurnDraft('s1', 'd1', 1, 'Edited')
     await previewTurnDraft('s1', 'd1', 2)
     await commitTurnDraft('s1', 'd1', 2)
-    await retryCommittedDisplay('s1', 'turn-1')
-
     const calls = vi.mocked(fetch).mock.calls
     expect(calls[0][1]?.body).toContain('start_turn')
     expect(calls[1][1]?.body).toContain('update_draft')
     expect(calls[2][1]?.body).toContain('preview_draft')
     expect(calls[3][1]?.body).toContain('commit_turn')
-    expect(JSON.parse(String(calls[4][1]?.body))).toEqual({
-      action: 'retry_display_turn',
-      turn_identity: 'turn-1',
-    })
   })
 
   it('round-trips the complete normalized plan through lifecycle requests', async () => {

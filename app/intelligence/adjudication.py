@@ -193,9 +193,38 @@ def assemble_adjudication_state(
     )
 
 
+def assemble_last_turn_adjudication_state(
+    committed_turn: dict[str, Any],
+    *,
+    action_evidence: list[dict[str, Any]] | None = None,
+    encounter: dict[str, Any] | None = None,
+    character: dict[str, Any] | None = None,
+) -> AdjudicationState:
+    """Copy committed evidence for read-only explicit last-turn narration."""
+    turn = copy.deepcopy(committed_turn) if isinstance(committed_turn, dict) else {}
+    if action_evidence is None:
+        turn_payload = turn.get("turn") if isinstance(turn.get("turn"), dict) else {}
+        raw = turn_payload.get("outcomes")
+        action_evidence = list(raw) if isinstance(raw, list) else []
+    prompt = "Narrate the latest committed turn."
+    return assemble_adjudication_state(
+        prompt,
+        committed_turn=turn,
+        action_evidence=action_evidence,
+        encounter=encounter,
+        character=character,
+        player_intent={"explicit": "narrate-last-turn"},
+    )
+
+
+assemble_explicit_last_turn_state = assemble_last_turn_adjudication_state
+
+
 __all__ = [
     "AdjudicationContractError",
     "assemble_adjudication_state",
+    "assemble_last_turn_adjudication_state",
+    "assemble_explicit_last_turn_state",
     "parse_adjudicator_json",
     "parse_adjudicator_output",
     "parse_adjudication_output",

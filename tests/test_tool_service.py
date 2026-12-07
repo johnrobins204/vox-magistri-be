@@ -80,6 +80,35 @@ def test_build_tool_guide_includes_all_tools():
         assert f"/{tool.NAME}" in guide
 
 
+def test_narrate_last_turn_no_turn_is_typed_tool_error():
+    class NoTurnStore:
+        def list_committed_turns(self, session_id):
+            return []
+
+    class NoModel:
+        def __init__(self):
+            self.calls = []
+
+        def generate(self, prompt):
+            self.calls.append(prompt)
+            return "should not run"
+
+    inference = NoModel()
+    service = ToolService(
+        discover_on_init=True,
+        default_context={
+            "store": NoTurnStore(),
+            "session_id": "s-1",
+            "inference": inference,
+        },
+    )
+
+    with pytest.raises(tools_pkg.ToolError, match="No committed turn is available"):
+        service.invoke("narrate", "last-turn")
+
+    assert inference.calls == []
+
+
 def test_invoke_unknown_tool_raises_unknown_tool_error():
     service = ToolService(discover_on_init=True, default_context={})
     with pytest.raises(UnknownToolError):

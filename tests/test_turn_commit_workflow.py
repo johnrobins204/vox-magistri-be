@@ -142,10 +142,14 @@ def test_commit_draft_prepares_then_submits_one_store_commit(monkeypatch):
     service = TurnWorkflowService(tools, store, object(), action_economy=economy)
 
     result = service.commit_draft("s-1", TurnDraftCommitReq(draft_id="d-1", revision=1))
-
     assert len(store.commits) == 1
     assert result["status"] == "success"
-    assert [call[0] for call in tools.calls] == ["narrate"]
+    assert result["narration"] is None
+    assert tools.calls == []
+    commit = store.commits[0][1]
+    assert commit["final_intent"]["content"] == "I move"
+    assert commit["receipt"]["turn_identity"] == "d-1:1"
+    assert commit["receipt"]["identity"].startswith("receipt:")
 
 
 def test_stale_draft_writes_nothing(monkeypatch):
@@ -174,10 +178,12 @@ def test_narration_failure_after_commit_is_display_only():
     result = service.commit_draft("s-1", TurnDraftCommitReq(draft_id="d-1", revision=1))
 
     assert len(store.commits) == 1
-    assert result["status"] == "display_failed"
+    assert result["status"] == "success"
+    assert result["narration"] is None
     assert store.draft["lifecycle"] == "committed"
-    assert result["retryable"] is True
+    assert result["retryable"] is False
     assert result["action_evidence"] == result["outcomes"]
+    assert tools.calls == []
 
 
 def test_display_state_failure_is_surfaced_as_retryable_display_failure():
@@ -190,83 +196,9 @@ def test_display_state_failure_is_surfaced_as_retryable_display_failure():
 
     result = service.commit_draft("s-1", TurnDraftCommitReq(draft_id="d-1", revision=1))
 
-    assert result["status"] == "display_failed"
-    assert result["retryable"] is True
-    assert "display database unavailable" in result["display_error"]
-    assert result["reply_message_id"] is not None
-    assert len(store.commits) == 1
-
-
-def test_retry_display_reconstructs_only_display_and_reuses_declaration():
-    class NoReplayEconomy(Economy):
-        def prepare_plan(self, *args, **kwargs):
-            raise AssertionError("retry must not prepare mechanics")
-
-    class NoRng:
-        def __getattribute__(self, name):
-            raise AssertionError(f"retry must not use RNG: {name}")
-
-    store = DraftStore()
-    tools = Tools(
-        narration_error=__import__("app.intelligence.tools", fromlist=["ToolError"]).ToolError(
-            "display failed"
-        )
-    )
-    service = TurnWorkflowService(
-        tools,
-        store,
-        object(),
-        action_economy=Economy(),
-        rng=NoRng(),
-    )
-    failed = service.commit_draft("s-1", TurnDraftCommitReq(draft_id="d-1", revision=1))
-    declaration_id = failed["declaration_message_id"]
-    commit_count = len(store.commits)
-
-    service.action_economy = NoReplayEconomy()
-    tools.narration_error = None
-    tools.calls.clear()
-    result = service.retry_committed_display("s-1", failed["committed_turn"]["identity"])
-
     assert result["status"] == "success"
     assert result["retryable"] is False
-    assert result["declaration_message_id"] == declaration_id
-    assert result["reply_message_id"] is not None
-    assert len(store.commits) == commit_count
-    assert [call[0] for call in tools.calls] == ["narrate"]
-    assert "I move" in tools.calls[0][1]
-    assert len([message for message in store.messages if message["role"] == "user"]) == 1
-    assert store.display["status"] == "success"
-
-
-def test_retry_display_is_idempotent_after_prior_success():
-    store = DraftStore()
-    tools = Tools()
-    service = TurnWorkflowService(tools, store, object(), action_economy=Economy())
-    committed = service.commit_draft("s-1", TurnDraftCommitReq(draft_id="d-1", revision=1))
-    tools.calls.clear()
-    commits = list(store.commits)
-    messages = list(store.messages)
-
-    replayed = service.retry_committed_display("s-1", committed["committed_turn"]["identity"])
-
-    assert replayed["status"] == "success"
-    assert replayed["reply_message_id"] == committed["reply_message_id"]
-    assert tools.calls == []
-    assert store.commits == commits
-    assert store.messages == messages
-
-
-def test_retry_display_rejects_turn_from_foreign_session():
-    store = DraftStore()
-    service = TurnWorkflowService(Tools(), store, object(), action_economy=Economy())
-    committed = service.commit_draft("s-1", TurnDraftCommitReq(draft_id="d-1", revision=1))
-    tools_calls = list(service.tool_service.calls)
-
-    with pytest.raises(TurnWorkflowError, match="committed_turn_not_found"):
-        service.retry_committed_display("s-foreign", committed["committed_turn"]["identity"])
-
-    assert service.tool_service.calls == tools_calls
+    assert result["narration"] is None
     assert len(store.commits) == 1
 
 

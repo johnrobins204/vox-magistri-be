@@ -32,8 +32,8 @@ primitive that already owns that mechanic:
   (PAT-ARCH-016), unchanged;
 - game-state mutation → existing typed mutation endpoint and mutator
   registry (PAT-ARCH-018), unchanged;
-- narration → existing narration primitives (ADR-0017 / PAT-ARCH-003),
-  unchanged;
+- explicit post-commit narration → a separate call to existing narration
+  primitives (ADR-0017 / PAT-ARCH-003), never part of the authoritative commit;
 - free chat (not a turn action) → the existing ADR-0017 side-chat pipeline,
   reused verbatim with no new pipeline. REQ-0052 permits this within the same
   composer/output as gameplay; this pattern does not require a separate tab.
@@ -43,6 +43,12 @@ dispatch logic: it is a thin router in front of primitives that already
 exist. Classification output is a typed result the client can render in the
 active composer/output. A draft owner such as PAT-ARCH-022 may hold editable
 state and invoke this service only at commit.
+
+Player turn start, guidance and interview entries are admin transcript work and
+MUST NOT mutate authoritative state. Commit returns the mechanical result and a
+durable admin receipt; display narration is a later explicit request. A guided
+interview may update only the server-owned draft until the player locks and
+commits the revision.
 
 ## Consequences
 - Positive: one place to extend turn-action classification; no duplicated
@@ -58,5 +64,7 @@ state and invoke this service only at commit.
 ## Examples
 None yet; this pattern is introduced by ADR-0030 (REQ-0047) ahead of
 implementation. Once implemented, reference the `TurnWorkflowService` module
-and its call sites in `app/services/build_services.py` and `app/deps.py`. Refined by PAT-ARCH-022 for
-REQ-0052's single-prompt draft/commit lifecycle.
+and its call sites in `app/services/build_services.py` and `app/deps.py`.
+Refined by PAT-ARCH-022 for REQ-0052's single-prompt draft/commit lifecycle and
+ADR-0037/REQ-0055's shared Admin/Story views, atomic receipt and explicit
+post-commit narration boundary.

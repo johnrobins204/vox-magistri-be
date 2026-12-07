@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Message, WorldEntity } from '../types'
 import type { TurnCommitResultResponse } from '../lib/api'
 import { canCorrect, isCanon, isEdited } from '../lib/corrections'
-import { isAdmin, replyIndex } from '../lib/kind'
+import { isAdmin, projectTranscript, replyIndex, type TranscriptView } from '../lib/kind'
 import { segmentText } from '../lib/mentions'
 import { placeEntityCard } from '../lib/entityCard'
 import { AdminCard, CanonToggle } from './AdminCard'
@@ -17,7 +17,7 @@ interface NarrativeLogProps {
   messages: Message[]
   entities: WorldEntity[]
   isSending: boolean
-  narrativeOnly: boolean
+  narrativeOnly?: boolean
   sessionId?: string
   onManualPin?: (draft: ManualWorldPinDraft) => Promise<void>
   onOpenEntityInWorldBuilder?: (entityId: string) => void
@@ -25,7 +25,6 @@ interface NarrativeLogProps {
   onEdit: (message: Message, text: string) => void
   onRegenerate: (message: Message) => void
   commitResult?: TurnCommitResultResponse | null
-  onRetryCommittedDisplay?: () => void
 }
 
 // Only the most recent turns render on screen; the full chronicle lives in
@@ -327,7 +326,6 @@ export function NarrativeLog({
   messages: all,
   entities,
   isSending,
-  narrativeOnly,
   sessionId,
   onManualPin,
   onOpenEntityInWorldBuilder,
@@ -335,12 +333,15 @@ export function NarrativeLog({
   onEdit,
   onRegenerate,
   commitResult = null,
-  onRetryCommittedDisplay,
 }: NarrativeLogProps) {
-  // Display-only: admin rows stay in the chronicle, they are just not drawn here.
+  const [activeView, setActiveView] = useState<TranscriptView>('story')
+  useEffect(() => {
+    if (commitResult) setActiveView('admin')
+  }, [commitResult])
+
   const messages = useMemo(
-    () => (narrativeOnly ? all.filter((m) => !isAdmin(m)) : all),
-    [all, narrativeOnly],
+    () => projectTranscript(all, activeView),
+    [all, activeView],
   )
   const logRef = useRef<HTMLDivElement | null>(null)
   const cardRef = useRef<HTMLDivElement | null>(null)
@@ -358,15 +359,11 @@ export function NarrativeLog({
   const [cardPosition, setCardPosition] = useState({ top: 8, left: 8 })
   const [expanded, setExpanded] = useState(false)
   const replies = useMemo(() => replyIndex(messages), [messages])
-  const committedReplyVisible = Boolean(
-    commitResult?.reply_message_id
-    && all.some((message) => message.id === commitResult.reply_message_id),
-  )
-  const committedNarration = typeof commitResult?.narration?.text === 'string'
-    ? commitResult.narration.text
-    : null
 
   const { visible, hiddenCount } = useMemo(() => {
+    if (activeView === 'admin') {
+      return { visible: messages, hiddenCount: 0 }
+    }
     if (expanded || messages.length === 0) {
       return { visible: messages, hiddenCount: 0 }
     }
@@ -387,8 +384,11 @@ export function NarrativeLog({
         cut = i
       }
     }
+    if (turns === 0) {
+      return { visible: messages, hiddenCount: 0 }
+    }
     return { visible: messages.slice(cut), hiddenCount: cut }
-  }, [messages, expanded, replies])
+  }, [messages, expanded, replies, activeView])
 
   // Admin replies whose command is rendered in the same log are shown inside its card.
   const adminCommandIds = useMemo(
@@ -525,15 +525,41 @@ export function NarrativeLog({
   }, [visible, isSending])
 
   return (
-    <div
-      className="thread-log"
-      ref={logRef}
-      onKeyDown={(event) => {
-        if (event.key === 'Escape' && activeMark) {
-          dismissEntityCard(true)
-        }
-      }}
-    >
+    <>
+      <div className="game-tabs" role="tablist" aria-label="Game Table views">
+        <button
+          type="button"
+          role="tab"
+          id="story-tab"
+          aria-controls="story-panel"
+          aria-selected={activeView === 'story'}
+          onClick={() => setActiveView('story')}
+        >
+          Story/Narrative Chat
+        </button>
+        <button
+          type="button"
+          role="tab"
+          id="admin-tab"
+          aria-controls="admin-panel"
+          aria-selected={activeView === 'admin'}
+          onClick={() => setActiveView('admin')}
+        >
+          Admin Chat
+        </button>
+      </div>
+      <div
+        className="thread-log"
+        id={activeView === 'story' ? 'story-panel' : 'admin-panel'}
+        role="tabpanel"
+        aria-label={activeView === 'story' ? 'Story/Narrative Chat' : 'Admin Chat'}
+        ref={logRef}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape' && activeMark) {
+            dismissEntityCard(true)
+          }
+        }}
+      >
       {hiddenCount > 0 ? (
         <button type="button" className="ghost earlier-note" onClick={() => setExpanded(true)}>
           ⬆ {hiddenCount} earlier {hiddenCount === 1 ? 'entry' : 'entries'} — reveal (full tale in the Game Diary)
@@ -596,20 +622,17 @@ export function NarrativeLog({
         })
       )}
       {isSending ? <p className="thinking">The DM is pondering…</p> : null}
-      {commitResult ? (
+      {activeView === 'admin' && commitResult ? (
         <section className="committed-turn-result" aria-label="Latest committed turn">
           {commitResult.status === 'display_failed' ? (
             <div className="display-failure" role="status">
               <strong>The turn is committed, but its display is unavailable.</strong>
               <span>{commitResult.display_error ?? 'The narration could not be displayed.'}</span>
-              {commitResult.retryable && onRetryCommittedDisplay ? (
-                <button type="button" className="button" onClick={onRetryCommittedDisplay}>Retry display</button>
-              ) : null}
             </div>
-          ) : !committedReplyVisible && committedNarration ? (
-            <p className="bubble dm">{committedNarration}</p>
-          ) : null}
-          {commitResult.action_evidence.length > 0 ? (
+          ) : (
+            <strong className="committed-turn-receipt">The turn is committed.</strong>
+          )}
+          {Array.isArray(commitResult.action_evidence) && commitResult.action_evidence.length > 0 ? (
             <details className="action-evidence">
               <summary>Action evidence</summary>
               <pre>{JSON.stringify(commitResult.action_evidence, null, 2)}</pre>
@@ -646,6 +669,7 @@ export function NarrativeLog({
           />
         </div>
       ) : null}
-    </div>
+      </div>
+    </>
   )
 }

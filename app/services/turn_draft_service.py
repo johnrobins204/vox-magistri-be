@@ -13,6 +13,7 @@ from app.schemas.turn import (
     TurnDraftStartReq,
     TurnDraftValidation,
 )
+from app.type_defs import MessageKind
 
 
 class TurnDraftConflictError(ValueError):
@@ -70,7 +71,9 @@ class TurnDraftService:
             request.session_id,
             draft.model_dump(mode="json"),
         )
-        return TurnDraft.model_validate(persisted)
+        saved = TurnDraft.model_validate(persisted)
+        self._record_start_interview(saved)
+        return saved
 
     def resume_turn(self, session_id: str, draft_id: str | None = None) -> TurnDraft:
         try:
@@ -106,7 +109,19 @@ class TurnDraftService:
             plan=plan,
             validation=validation,
         )
-        return TurnDraft.model_validate(persisted)
+        saved = TurnDraft.model_validate(persisted)
+        if prompt is not None or plan is not None:
+            self._record_interview(
+                session_id,
+                draft_id,
+                saved.revision,
+                role="user",
+                content=saved.prompt,
+                interview="clarification",
+                authoritative=False,
+            )
+            self._record_guidance(session_id, saved)
+        return saved
 
     def update_turn(self, *args: Any, **kwargs: Any) -> TurnDraft:
         return self.update_draft(*args, **kwargs)
@@ -119,45 +134,186 @@ class TurnDraftService:
         *,
         collaborator: Any | None = None,
     ) -> TurnDraftPreviewResp:
-        draft = self._load(session_id, draft_id, revision)
-        source = collaborator if collaborator is not None else self.preview_collaborator
+        try:
+            draft = self._load(session_id, draft_id, revision)
+        except (TurnDraftConflictError, TurnDraftServiceError) as exc:
+            self.record_interview_error(
+                session_id,
+                draft_id,
+                revision,
+                str(exc),
+                exc.code if hasattr(exc, "code") else "interview_error",
+            )
+            raise
         guidance = list(draft.validation.guidance)
+        if not guidance:
+            guidance = ["Review the draft; validation and samples are not authoritative."]
         samples: list[dict[str, Any]] = []
-        if source is not None:
-            method = getattr(source, "preview_draft", None)
-            if callable(method):
-                response = method(session_id, draft.draft_id, draft.revision)
-                if isinstance(response, TurnDraftPreviewResp):
-                    return response.model_copy(deep=True)
-                if isinstance(response, dict):
-                    return TurnDraftPreviewResp.model_validate(response)
-            prepare = getattr(source, "prepare_plan", None)
-            if callable(prepare):
-                plan = self._action_plan(draft)
-                if plan is not None:
-                    try:
-                        prepare(plan, self._encounter(session_id))
-                    except Exception as exc:
-                        raise TurnDraftServiceError(str(exc)) from exc
-            guide = getattr(source, "guidance", None)
-            if callable(guide):
-                result = guide(draft)
-                if isinstance(result, list):
-                    guidance.extend(str(item) for item in result)
-            sampler = getattr(source, "sample_roll", getattr(source, "roll_sample", None))
-            if callable(sampler):
-                sample = sampler()
-                if isinstance(sample, dict):
-                    samples.append({**sample, "authoritative": False})
-        return TurnDraftPreviewResp(
+        if draft.plan.steps:
+            samples = [
+                {
+                    "label": "Disposable preview sample",
+                    "authoritative": False,
+                    "disposable": True,
+                }
+            ]
+        self._ensure_locked_request(draft)
+        self._record_guidance(session_id, draft)
+        if not draft.validation.valid:
+            for error in draft.validation.errors:
+                self.record_interview_error(
+                    session_id,
+                    draft_id,
+                    draft.revision,
+                    error,
+                    "validation_error",
+                )
+        for index, sample in enumerate(samples):
+            self._record_interview(
+                session_id,
+                draft_id,
+                draft.revision,
+                role="assistant",
+                content=str(sample["label"]),
+                interview="sample",
+                authoritative=False,
+                disposable=True,
+                extra={"sample_index": index},
+            )
+        response = TurnDraftPreviewResp(
             draft=draft.model_copy(deep=True),
             validation=draft.validation.model_copy(deep=True),
             guidance=guidance,
             samples=samples,
         )
+        return response
 
     def preview_turn(self, *args: Any, **kwargs: Any) -> TurnDraftPreviewResp:
         return self.preview(*args, **kwargs)
+
+    def _record_start_interview(self, draft: TurnDraft) -> None:
+        self._record_interview(
+            draft.session_id,
+            draft.draft_id,
+            draft.revision,
+            role="user",
+            content=draft.prompt,
+            interview="declaration",
+            authoritative=False,
+        )
+        self._record_guidance(draft.session_id, draft)
+        if not draft.validation.valid:
+            for error in draft.validation.errors:
+                self.record_interview_error(
+                    draft.session_id,
+                    draft.draft_id,
+                    draft.revision,
+                    error,
+                    "validation_error",
+                )
+
+    def _ensure_locked_request(self, draft: TurnDraft) -> None:
+        self._record_interview(
+            draft.session_id,
+            draft.draft_id,
+            draft.revision,
+            role="user",
+            content=draft.prompt,
+            interview="declaration",
+            authoritative=False,
+        )
+
+    def _record_guidance(self, session_id: str, draft: TurnDraft) -> None:
+        guidance = list(draft.validation.guidance)
+        if not guidance:
+            guidance = ["Review the draft; validation and samples are not authoritative."]
+        content = "Guidance: " + " ".join(guidance)
+        self._record_interview(
+            session_id,
+            draft.draft_id,
+            draft.revision,
+            role="assistant",
+            content=content,
+            interview="guidance",
+            authoritative=False,
+        )
+
+    def record_interview_error(
+        self,
+        session_id: str,
+        draft_id: str,
+        revision: int,
+        message: str,
+        code: str = "interview_error",
+    ) -> None:
+        self._record_interview(
+            session_id,
+            draft_id,
+            revision,
+            role="assistant",
+            content=f"{code}: {message}",
+            interview="error",
+            authoritative=False,
+            extra={"error_code": code},
+        )
+
+    def _record_interview(
+        self,
+        session_id: str,
+        draft_id: str,
+        revision: int,
+        *,
+        role: str,
+        content: str,
+        interview: str,
+        authoritative: bool,
+        disposable: bool = False,
+        extra: dict[str, Any] | None = None,
+    ) -> None:
+        creator = getattr(self.store, "create_message", None)
+        lister = getattr(self.store, "list_messages", None)
+        if not callable(creator) or not callable(lister):
+            return
+
+        key = f"{draft_id}:{revision}:{interview}:{extra.get('sample_index', '') if extra else ''}"
+        existing = lister(session_id)
+        if any(
+            row.get("meta", {}).get("draft_id") == draft_id
+            and row.get("meta", {}).get("draft_revision") == revision
+            and row.get("meta", {}).get("interview_key") == key
+            for row in existing
+        ):
+            return
+
+        declaration = next(
+            (
+                row
+                for row in existing
+                if row.get("meta", {}).get("draft_id") == draft_id
+                and row.get("meta", {}).get("turn_interview") == "declaration"
+            ),
+            None,
+        )
+        meta: dict[str, Any] = {
+            "kind": MessageKind.ADMIN.value,
+            "draft_id": draft_id,
+            "draft_revision": revision,
+            "turn_interview": interview,
+            "interview_key": key,
+            "authoritative": authoritative,
+        }
+        if disposable:
+            meta["disposable"] = True
+        if declaration is not None:
+            meta["reply_to"] = declaration["id"]
+        if extra:
+            meta.update(extra)
+        creator(
+            session_id,
+            str(uuid4()),
+            {"role": role, "content": content, "meta": meta},
+            status="completed",
+        )
 
     def cancel_turn(
         self,
@@ -233,11 +389,19 @@ class TurnDraftService:
         try:
             return getattr(self.store, method_name)(session_id, draft_id, revision, **kwargs)
         except KeyError as exc:
+            self.record_interview_error(session_id, draft_id, revision, str(exc), "draft_not_found")
             raise TurnDraftConflictError("draft_not_found", draft_id, revision) from exc
         except ValueError as exc:
             text = str(exc)
             code = "stale_revision" if "stale" in text.lower() else "draft_not_active"
             current = self.store.get_turn_draft(session_id)
+            self.record_interview_error(
+                session_id,
+                draft_id,
+                revision,
+                str(exc),
+                code,
+            )
             raise TurnDraftConflictError(
                 code,
                 draft_id,
@@ -258,7 +422,8 @@ class TurnDraftService:
             guidance.append("Add a prompt before committing.")
         if plan is not None:
             guidance.append("The ordered plan is validated locally for preview.")
-        return TurnDraftValidation(valid=True, errors=[], guidance=guidance)
+        errors = ["Add a prompt before committing."] if not prompt.strip() else []
+        return TurnDraftValidation(valid=bool(prompt.strip()), errors=errors, guidance=guidance)
 
     @staticmethod
     def _action_plan(draft: TurnDraft):

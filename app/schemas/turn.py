@@ -234,21 +234,13 @@ class CommitTurnAction(BaseModel):
     revision: int = Field(..., ge=1)
 
 
-class RetryDisplayTurnAction(BaseModel):
-    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
-
-    action: Literal["retry_display_turn"] = "retry_display_turn"
-    turn_identity: str = Field(..., min_length=1, max_length=128)
-
-
 TurnWorkflowAction = Annotated[
     StartTurnAction
     | UpdateDraftAction
     | PreviewDraftAction
     | CancelTurnAction
     | RestartTurnAction
-    | CommitTurnAction
-    | RetryDisplayTurnAction,
+    | CommitTurnAction,
     Field(discriminator="action"),
 ]
 
@@ -296,6 +288,8 @@ class TurnCommitResultResp(BaseModel):
     status: Literal["success", "display_failed"]
     committed: Literal[True] = True
     committed_turn: CommittedTurnResp
+    receipt: dict[str, Any] | None = None
+    receipt_identity: str | None = None
     action_result: dict[str, Any] | None = None
     action_evidence: list[dict[str, Any]] = Field(default_factory=list)
     outcomes: list[dict[str, Any]] = Field(default_factory=list)
@@ -394,7 +388,6 @@ __all__ = [
     "CancelTurnAction",
     "RestartTurnAction",
     "CommitTurnAction",
-    "RetryDisplayTurnAction",
     "TurnWorkflowAction",
     "TurnActionReq",
     "TurnDeclarationReq",

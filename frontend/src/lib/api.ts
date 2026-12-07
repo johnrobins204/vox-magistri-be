@@ -353,9 +353,6 @@ export const restartTurnDraft = (sessionId: string, draftId: string, revision: n
 export const commitTurnDraft = (sessionId: string, draftId: string, revision: number) =>
   postTurnWorkflow(sessionId, { action: 'commit_turn', draft_id: draftId, revision }) as Promise<TurnCommitResultResponse>
 
-export const retryCommittedDisplay = (sessionId: string, turnIdentity: string) =>
-  postTurnWorkflow(sessionId, { action: 'retry_display_turn', turn_identity: turnIdentity }) as Promise<TurnCommitResultResponse>
-
 export const startTurnDraft = startTurn
 export const updateDraft = updateTurnDraft
 export const previewDraft = previewTurnDraft

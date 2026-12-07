@@ -17,6 +17,7 @@ and client to use.
 
 from __future__ import annotations
 
+import copy
 import json
 import math
 import re
@@ -247,6 +248,81 @@ def build_narrator_prompt(
         directives,
     ]
     return "\n\n".join(parts)
+
+
+def build_bounded_canon_narrative_context(
+    messages: Sequence[dict[str, Any]],
+    *,
+    max_messages: int = 6,
+    max_field_len: int = 500,
+) -> list[dict[str, str]]:
+    """Copy only bounded, completed canon narrative message rows."""
+    if max_messages <= 0 or max_field_len <= 0:
+        return []
+    eligible: list[dict[str, str]] = []
+    for message in reversed(list(messages)):
+        if len(eligible) >= max_messages:
+            break
+        if not isinstance(message, dict):
+            continue
+        if message.get("status") != "completed":
+            continue
+        if message.get("role") not in {"user", "assistant"}:
+            continue
+        if message.get("canon") is False:
+            continue
+        meta = message.get("meta")
+        meta = meta if isinstance(meta, dict) else {}
+        kind = meta.get("kind")
+        if kind in {"admin", "ooc"} or meta.get("ooc") is True:
+            continue
+        if meta.get("draft") is True or meta.get("receipt") is True:
+            continue
+        content = message.get("content")
+        if not isinstance(content, str):
+            continue
+        content = content.strip()
+        if not content or content.startswith("/"):
+            continue
+        eligible.append(
+            {
+                "role": message["role"],
+                "content": _truncate(content, max_field_len),
+            }
+        )
+    eligible.reverse()
+    return eligible
+
+
+def build_last_turn_narrator_prompt(
+    adjudicator_output: str,
+    params: NarratorVoiceParams,
+    *,
+    committed_turn: dict[str, Any],
+    canonical_context: Sequence[dict[str, str]],
+    player_intent: str = "",
+) -> str:
+    """Build a read-only explicit-last-turn narration prompt."""
+    voice_block = (
+        f"TONE:{params.tone}|PERSONA:{params.dm_persona}|VERBOSITY:{params.verbosity}|"
+        f"SENSE:{params.sensory_focus}|CONSEQ:{params.consequence_level}"
+    )
+    context = {
+        "committed_turn": copy.deepcopy(committed_turn),
+        "canonical_narrative": [dict(row) for row in canonical_context],
+    }
+    return "\n\n".join(
+        [
+            "SYS: You are an expert Dungeon Master narrating one already committed turn.",
+            f"VOICE:{voice_block}",
+            "COMMITTED_TURN_AND_CANON_CONTEXT:" + _safe_prompt_json(context),
+            f"VALIDATED_MECHANICAL_OUTCOME:{adjudicator_output.strip()}",
+            f"PLAYER_INTENT:{player_intent.strip() or 'Narrate the latest committed turn.'}",
+            "DIRECTIVES:\n- Output a single narrative paragraph in second person.\n"
+            "- Use only committed turn evidence and completed canon narrative context.\n"
+            "- Do not decide mechanics, alter state, mention dice, or repeat admin/draft text.",
+        ]
+    )
 
 
 # --- player side-chat (SPEC-0023 WP-2) -------------------------------------

@@ -13,7 +13,6 @@ import {
   cancelTurnDraft,
   restartTurnDraft,
   commitTurnDraft,
-  retryCommittedDisplay as retryCommittedDisplayRequest,
   type TurnDraft,
   type TurnDraftPlan,
   type TurnDraftPreviewResponse,
@@ -42,7 +41,6 @@ import {
   sendableHero,
   upsertCharacter,
 } from "./lib/roster";
-import { loadNarrativeOnly, saveNarrativeOnly } from "./lib/preferences";
 import type { Character } from "./lib/character";
 import type { MenuAction } from "./components/Menu";
 import type { Message, WsEvent, WorldEntity } from "./types";
@@ -99,9 +97,6 @@ function App() {
   const [roster, setRoster] = useState<Character[]>(() => loadRoster());
   const [activeCharacterId, setActiveCharacterId] = useState<string | null>(
     () => loadActiveId(),
-  );
-  const [narrativeOnly, setNarrativeOnly] = useState<boolean>(() =>
-    loadNarrativeOnly(),
   );
   const [turnPreview, setTurnPreview] = useState<TurnDraftPreviewResponse | null>(null);
   const [turnLocked, setTurnLocked] = useState(false);
@@ -197,14 +192,14 @@ function App() {
     const text = draft;
     const clientMessageId = crypto.randomUUID();
     try {
-      socketRef.current.sendUserMessage(text, clientMessageId, narrativeOnly);
+      socketRef.current.sendUserMessage(text, clientMessageId, false);
       setIsSending(true);
       setDraft("");
       setErrorText("");
     } catch (error) {
       setErrorText(error instanceof Error ? error.message : "Failed to send message");
     }
-  }, [composerMode, draft, isSending, narrativeOnly, sessionId, socketStatus]);
+  }, [composerMode, draft, isSending, sessionId, socketStatus]);
 
   const adoptTurnDraft = useCallback((next: TurnDraft, replaceLocal = false) => {
     turnDraftRef.current = next;
@@ -662,33 +657,6 @@ function App() {
     }
   }, [adoptTurnDraft, sessionId]);
 
-  const retryCommittedDisplay = useCallback(async () => {
-    if (
-      !sessionId ||
-      !commitResult?.retryable ||
-      actionInFlightRef.current
-    ) return;
-    actionInFlightRef.current = true;
-    setTurnInFlight(true);
-    try {
-      const response = await retryCommittedDisplayRequest(
-        sessionId,
-        commitResult.committed_turn.identity,
-      );
-      if (turnSessionRef.current !== sessionId) return;
-      setCommitResult(response);
-      const messageList = await listMessages(sessionId);
-      if (turnSessionRef.current !== sessionId) return;
-      setMessages(byNewest(messageList.messages));
-      setErrorText("");
-    } catch (error) {
-      setErrorText(error instanceof Error ? error.message : "Committed display retry failed");
-    } finally {
-      actionInFlightRef.current = false;
-      setTurnInFlight(false);
-    }
-  }, [commitResult, sessionId]);
-
   const changeMessage = async (
     message: Message,
     changes: { content?: string; canon?: boolean },
@@ -884,23 +852,10 @@ function App() {
             aria-label="Game Table"
           >
             <h2 className="zone-heading">Game Table</h2>
-            <label className="narrative-only-toggle">
-              <input
-                type="checkbox"
-                checked={narrativeOnly}
-                onChange={(event) => {
-                  const next = event.target.checked;
-                  setNarrativeOnly(next);
-                  saveNarrativeOnly(next);
-                }}
-              />
-              Narrative only
-            </label>
             <NarrativeLog
               messages={messages}
               entities={entities}
               isSending={isSending}
-              narrativeOnly={narrativeOnly}
               sessionId={sessionId}
               onManualPin={handleManualPin}
               onOpenEntityInWorldBuilder={handleOpenEntityInWorldBuilder}
@@ -908,7 +863,6 @@ function App() {
               onEdit={editMessage}
               onRegenerate={regenerate}
               commitResult={commitResult}
-              onRetryCommittedDisplay={retryCommittedDisplay}
             />
             <Composer
               mode={composerMode}

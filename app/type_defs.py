@@ -141,6 +141,8 @@ class SessionStore(Protocol):
         encounter: dict[str, Any] | None | object = ...,
         economy: dict[str, Any] | None | object = ...,
         audit: dict[str, Any] | None = None,
+        final_intent: dict[str, Any] | None = None,
+        receipt: dict[str, Any] | None = None,
     ) -> dict[str, Any]: ...
     def get_committed_turn(
         self,
