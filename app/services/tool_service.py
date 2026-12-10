@@ -329,13 +329,13 @@ class _SimpleLogger:
         try:
             logger.info(msg)
         except Exception:
-            pass
+            logger.exception("Tool context info log failed")
 
     def warning(self, msg: str) -> None:
         try:
             logger.warning(msg)
         except Exception:
-            pass
+            logger.exception("Tool context warning log failed")
 
     def warn(self, msg: str) -> None:
         self.warning(msg)
@@ -344,7 +344,7 @@ class _SimpleLogger:
         try:
             logger.error(msg)
         except Exception:
-            pass
+            logger.exception("Tool context error log failed")
 
 
 def _normalize_result(name: str, result: Any) -> dict[str, Any]:

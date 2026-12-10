@@ -2,15 +2,17 @@ from __future__ import annotations
 
 import json
 import re
-from collections.abc import Callable
 from typing import Any
 
 from app.intelligence.turn_plan import PlanningError, parse_turn_plan_output
 from app.schemas.turn_plan import TurnPlanLookup, TurnPlanProposal
+from app.services.logger import get_logger
+from app.type_defs import InferenceService, ToolServiceProtocol
 
 MAX_INTENT_CHARS = 4000
 MAX_LOOKUP_CHARS = 2000
 MAX_LOOKUP_QUERY_CHARS = 200
+logger = get_logger(__name__)
 
 
 class TurnPlanGuide:
@@ -18,8 +20,8 @@ class TurnPlanGuide:
 
     def __init__(
         self,
-        inference: Any,
-        rules_lookup: Callable[[str], Any] | Any | None = None,
+        inference: InferenceService | None,
+        rules_lookup: ToolServiceProtocol | None = None,
     ) -> None:
         self.inference = inference
         self.rules_lookup = rules_lookup
@@ -33,7 +35,7 @@ class TurnPlanGuide:
                 "Intent is too long. Retry with a shorter intent of at most "
                 f"{MAX_INTENT_CHARS} characters."
             )
-        if self.inference is None or not callable(getattr(self.inference, "generate", None)):
+        if self.inference is None:
             return self._fallback("Planner is unavailable. Retry with the model service restored.")
 
         lookup_markers: TurnPlanLookup | None = None
@@ -49,21 +51,34 @@ class TurnPlanGuide:
                     rule_ids=lookup["rule_ids"],
                 )
             except Exception:
-                lookup_markers = None
-                lookup_text = ""
+                logger.exception("turn plan rules lookup failed")
+                return self._fallback(
+                    "The rules lookup could not run. Retry the intent after the service is restored."
+                )
 
         prompt = self._build_prompt(intent, lookup_text)
         try:
             output = self.inference.generate(prompt)
         except Exception:
+            logger.exception("turn planner model failed")
             return self._fallback(
                 "The planner model could not run. Retry the intent.",
                 lookup=lookup_markers,
             )
         if not isinstance(output, str):
-            raise PlanningError("planner model output must be a string")
+            return self._fallback(
+                "The planner model returned an invalid response. Retry the intent.",
+                lookup=lookup_markers,
+            )
 
-        proposal = parse_turn_plan_output(output)
+        try:
+            proposal = parse_turn_plan_output(output)
+        except PlanningError:
+            logger.warning("turn planner model returned malformed output")
+            return self._fallback(
+                "The planner model returned an invalid plan. Retry the intent.",
+                lookup=lookup_markers,
+            )
         if lookup_markers is not None:
             return TurnPlanProposal(
                 explanation=proposal.explanation,
@@ -72,10 +87,6 @@ class TurnPlanGuide:
                 lookup=lookup_markers,
             )
         return proposal
-
-    guide = plan
-    resolve = plan
-    generate = plan
 
     def _approved_rules_query(self, intent: str) -> str | None:
         match = re.match(r"^/rules(?:\s+|$)(.+)$", intent, re.DOTALL)
@@ -88,12 +99,9 @@ class TurnPlanGuide:
         return query[:MAX_LOOKUP_QUERY_CHARS]
 
     def _invoke_rules_lookup(self, query: str) -> dict[str, Any]:
-        if callable(self.rules_lookup):
-            result = self.rules_lookup(query)
-        elif hasattr(self.rules_lookup, "invoke"):
-            result = self.rules_lookup.invoke("rules", query)
-        else:
-            raise TypeError("rules_lookup must be callable or expose invoke")
+        if self.rules_lookup is None:
+            raise TypeError("rules lookup is unavailable")
+        result = self.rules_lookup.invoke("rules", query)
 
         if isinstance(result, str):
             text = result
@@ -145,7 +153,3 @@ class TurnPlanGuide:
             retryable=True,
             lookup=lookup,
         )
-
-
-IntentToPlanGuide = TurnPlanGuide
-TurnPlanService = TurnPlanGuide

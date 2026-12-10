@@ -13,7 +13,7 @@ from app.schemas.turn import (
     TurnDraftStartReq,
     TurnDraftValidation,
 )
-from app.type_defs import MessageKind
+from app.type_defs import MessageKind, TurnPlanGuideProtocol
 
 
 class TurnDraftConflictError(ValueError):
@@ -44,12 +44,14 @@ class TurnDraftService:
         self,
         store: Any,
         preview_collaborator: Any = None,
-        plan_guide: Any = None,
+        plan_guide: TurnPlanGuideProtocol | None = None,
         tool_service: Any = None,
         **_: Any,
     ) -> None:
         if store is None:
             raise ValueError("turn draft store is required")
+        if plan_guide is not None and not isinstance(plan_guide, TurnPlanGuideProtocol):
+            raise TypeError("plan_guide must implement TurnPlanGuideProtocol")
         self.store = store
         self.preview_collaborator = preview_collaborator
         self.plan_guide = plan_guide
@@ -78,17 +80,11 @@ class TurnDraftService:
         proposed_plan = request.plan
         proposal_guidance: list[str] = []
         proposal_errors: list[str] = []
-        if proposed_plan is None and callable(getattr(self.plan_guide, "plan", None)):
-            try:
-                proposal = self.plan_guide.plan(request.prompt)
-                proposed_plan = proposal.plan
-                proposal_guidance = [str(proposal.explanation)]
-                if proposal.plan is None:
-                    proposal_errors = []
-                elif not proposal.retryable:
-                    proposal_guidance = [str(proposal.explanation)]
-            except Exception as exc:
-                proposal_guidance = [f"Planner unavailable: {exc}. Retry the intent."]
+        if proposed_plan is None and self.plan_guide is not None:
+            proposal = self.plan_guide.plan(request.prompt)
+            proposed_plan = proposal.plan
+            proposal_guidance = [str(proposal.explanation)]
+            if proposal.plan is None:
                 proposal_errors = []
         draft = TurnDraft(
             draft_id=str(uuid4()),

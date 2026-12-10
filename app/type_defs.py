@@ -1,7 +1,16 @@
 # app/type_defs.py
 from collections.abc import AsyncGenerator
 from enum import StrEnum
-from typing import Any, Protocol, TypedDict
+from typing import TYPE_CHECKING, Any, Protocol, TypedDict, runtime_checkable
+
+from app.schemas.action_economy import ActionEconomyPlan
+from app.schemas.adjudication import AdjudicationOutcome, AdjudicationState
+
+if TYPE_CHECKING:
+    from app.intelligence.prompt_builders import NarratorVoiceParams
+    from app.schemas.turn import TurnDraft, TurnDraftPlan, TurnDraftPreviewResp
+    from app.schemas.turn_plan import TurnPlanProposal
+    from app.services.action_economy_service import ActionEconomyPreview
 
 
 class InferenceEventKind(StrEnum):
@@ -192,6 +201,23 @@ class SessionStore(Protocol):
     ) -> dict[str, Any]: ...
 
 
+class TurnWorkflowDisplayStoreProtocol(Protocol):
+    def get_character(self, session_id: str) -> dict[str, Any] | None: ...
+    def get_encounter(self, session_id: str) -> dict[str, Any] | None: ...
+    def save_committed_turn_display(
+        self,
+        session_id: str,
+        turn_identity: str,
+        *,
+        status: str,
+        narration: str | None = None,
+        display_error: str | None = None,
+        retryable: bool = False,
+        declaration_message_id: str | None = None,
+        reply_message_id: str | None = None,
+    ) -> dict[str, Any]: ...
+
+
 class InferenceService(Protocol):
     def enqueue(
         self, *, session_id: str, message_id: str, prompt: str, store: SessionStore
@@ -235,12 +261,99 @@ class EncounterServiceProtocol(Protocol):
     def advance(self, session_id: str) -> dict[str, Any]: ...
 
 
+@runtime_checkable
+class TurnPlanGuideProtocol(Protocol):
+    def plan(self, intent: str) -> "TurnPlanProposal": ...
+
+
+@runtime_checkable
+class TurnDraftLifecycleProtocol(Protocol):
+    def start_turn(
+        self,
+        session_id: str,
+        prompt: str = "",
+        plan: "TurnDraftPlan | dict[str, Any] | None" = None,
+    ) -> "TurnDraft": ...
+    def update_draft(
+        self,
+        session_id: str,
+        draft_id: str,
+        revision: int,
+        *,
+        prompt: str | None = None,
+        plan: "TurnDraftPlan | dict[str, Any] | None" = None,
+    ) -> "TurnDraft": ...
+    def preview(
+        self,
+        session_id: str,
+        draft_id: str,
+        revision: int,
+    ) -> "TurnDraftPreviewResp": ...
+    def record_interview_error(
+        self,
+        session_id: str,
+        draft_id: str,
+        revision: int,
+        message: str,
+        code: str = "interview_error",
+    ) -> None: ...
+    def cancel_turn(
+        self,
+        session_id: str,
+        draft_id: str,
+        revision: int,
+    ) -> "TurnDraft": ...
+    def restart_turn(
+        self,
+        session_id: str,
+        draft_id: str,
+        revision: int,
+    ) -> "TurnDraft": ...
+    def lock_commit(
+        self,
+        session_id: str,
+        draft_id: str,
+        revision: int,
+    ) -> "TurnDraft": ...
+
+
+@runtime_checkable
+class ActionEconomyProtocol(Protocol):
+    def prepare_plan(
+        self,
+        session_id: str,
+        plan: ActionEconomyPlan,
+    ) -> "ActionEconomyPreview": ...
+    def preview(
+        self,
+        plan: ActionEconomyPlan,
+        encounter: object,
+    ) -> "ActionEconomyPreview": ...
+    def prepare_commit(
+        self,
+        plan: ActionEconomyPlan,
+        encounter: object,
+        *,
+        character: object | None = None,
+        npc_profile: object | None = None,
+        rng: object,
+        pending_effects: list[dict[str, object]] | None = None,
+    ) -> "ActionEconomyPreview": ...
+    def commit_step(
+        self,
+        session_id: str,
+        plan: ActionEconomyPlan,
+        *,
+        source: str = "rest",
+        rng: object | None = None,
+        pending_effect: dict[str, object] | None = None,
+    ) -> dict[str, Any]: ...
 class AdjudicationNarratorProtocol(Protocol):
     narration: str
 
 
 class AdjudicationPipelineResultProtocol(Protocol):
-    adjudication: Any
+    adjudication: AdjudicationOutcome
     narrator: AdjudicationNarratorProtocol
     fallbacks: list[str]
     metadata: dict[str, Any]
@@ -249,8 +362,8 @@ class AdjudicationPipelineResultProtocol(Protocol):
 class AdjudicationPipelineProtocol(Protocol):
     def run(
         self,
-        state: Any,
-        voice: Any | None = None,
+        state: AdjudicationState,
+        voice: "NarratorVoiceParams | None" = None,
     ) -> AdjudicationPipelineResultProtocol: ...
 
 

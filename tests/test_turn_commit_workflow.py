@@ -1,6 +1,7 @@
 import pytest
 
-from app.schemas.turn import TurnDraft, TurnDraftCommitReq
+from app.schemas.turn import TurnDraftCommitReq
+from app.services.turn_draft_service import TurnDraftService
 from app.services.turn_workflow_service import TurnWorkflowError, TurnWorkflowService
 
 
@@ -118,16 +119,26 @@ class DraftStore:
 
 
 class Economy:
-    def prepare_plan(self, plan, encounter=None, **kwargs):
+    def prepare_plan(self, session_id, plan, **kwargs):
         class Prepared:
             pass
 
         prepared = Prepared()
         prepared.encounter = {"id": "e-1"}
         prepared.character = None
+        prepared.npc_profile = None
         prepared.resolved_steps = ()
         prepared.plan = plan.model_dump(mode="json")
         return prepared
+
+    def preview(self, plan, encounter, **kwargs):
+        return self.prepare_plan("s-1", plan, **kwargs)
+
+    def prepare_commit(self, plan, encounter, **kwargs):
+        return self.prepare_plan("s-1", plan, **kwargs)
+
+    def commit_step(self, session_id, plan, **kwargs):
+        return {"encounter": {"id": "e-1"}, "audit": {"id": "audit-1"}}
 
 
 class Tools:
@@ -143,6 +154,11 @@ class Tools:
         if name == "narrate" and self.narration_error is not None:
             raise self.narration_error
         return {"text": "Committed narration", "meta": {"tool": name}}
+
+
+class PreviewDraftService(TurnDraftService):
+    def _record_interview(self, *args, **kwargs):
+        return None
 
 
 def test_commit_draft_prepares_then_submits_one_store_commit(monkeypatch):
@@ -164,6 +180,25 @@ def test_commit_draft_prepares_then_submits_one_store_commit(monkeypatch):
     assert evidence["identity"] == "d-1:1"
     assert evidence["draft_id"] == "d-1"
     assert evidence["revision"] == 1
+
+
+def test_commit_programmer_error_is_not_treated_as_missing_capability():
+    class BrokenEconomy(Economy):
+        def prepare_plan(self, *args, **kwargs):
+            raise AttributeError("broken economy preparation")
+
+        def preview(self, *args, **kwargs):
+            raise AssertionError("must not fall back to preview")
+
+    service = TurnWorkflowService(
+        Tools(),
+        DraftStore(),
+        object(),
+        action_economy=BrokenEconomy(),
+    )
+
+    with pytest.raises(TurnWorkflowError, match="broken economy preparation"):
+        service.commit_draft("s-1", TurnDraftCommitReq(draft_id="d-1", revision=1))
 
 
 def test_repeated_commit_replays_the_same_receipt_without_mutation():
@@ -255,9 +290,9 @@ def test_preview_runs_plan_and_tool_preflight_without_writes_or_rng():
         def __init__(self):
             self.calls = []
 
-        def prepare_plan(self, session_id_or_plan, plan_or_encounter=None, **kwargs):
-            self.calls.append((session_id_or_plan, plan_or_encounter))
-            return super().prepare_plan(plan_or_encounter, session_id_or_plan, **kwargs)
+        def prepare_plan(self, session_id, plan):
+            self.calls.append((session_id, plan))
+            return super().prepare_plan(session_id, plan)
 
     class PreviewTools(Tools):
         def preflight(self, name, args="", context=None):
@@ -267,16 +302,18 @@ def test_preview_runs_plan_and_tool_preflight_without_writes_or_rng():
     store = PreviewStore()
     tools = PreviewTools()
     economy = PreviewEconomy()
-    service = TurnWorkflowService(tools, store, object(), action_economy=economy)
-    service.draft_service = type(
-        "Drafts",
-        (),
-        {
-            "lock_commit": lambda self, session_id, draft_id, revision: TurnDraft.model_validate(
-                store.draft
-            )
-        },
-    )()
+    draft_service = PreviewDraftService(
+        store=store,
+        preview_collaborator=economy,
+        tool_service=tools,
+    )
+    service = TurnWorkflowService(
+        tools,
+        store,
+        object(),
+        action_economy=economy,
+        draft_service=draft_service,
+    )
 
     result = service.preview_draft("s-1", "d-1", 1)
 
@@ -308,17 +345,14 @@ def test_preview_invalid_tool_step_is_admin_error_and_non_authoritative():
             )
 
     store = InvalidStore()
-    draft_service = type(
-        "Drafts",
-        (),
-        {
-            "lock_commit": lambda self, session_id, draft_id, revision: TurnDraft.model_validate(
-                store.draft
-            )
-        },
-    )()
+    draft_service = PreviewDraftService(
+        store=store,
+        preview_collaborator=Economy(),
+        tool_service=InvalidTools(),
+    )
+    invalid_tools = draft_service.tool_service
     service = TurnWorkflowService(
-        InvalidTools(),
+        invalid_tools,
         store,
         object(),
         action_economy=Economy(),
@@ -330,6 +364,13 @@ def test_preview_invalid_tool_step_is_admin_error_and_non_authoritative():
     assert result.validation.valid is False
     assert "step 1" in result.validation.errors[0]
     assert result.samples == []
+
+
+def test_missing_draft_setup_fails_closed_without_capability_probe():
+    service = TurnWorkflowService(Tools(), DraftStore(), object(), action_economy=Economy())
+
+    with pytest.raises(TurnWorkflowError, match="Draft lifecycle service unavailable"):
+        service.preview_draft("s-1", "d-1", 1)
 
 
 def test_later_tool_failure_leaves_attack_and_economy_uncommitted():

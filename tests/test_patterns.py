@@ -384,7 +384,145 @@ def test_cleanup_collaborator_contract_is_explicit():
     assert annotations["tool_service"] == "ToolServiceProtocol"
     assert annotations["store"] == "SessionStore"
     assert annotations["encounter_service"] == "EncounterServiceProtocol"
+    assert annotations["action_economy"] == "ActionEconomyProtocol | None"
+    assert "Any" not in annotations["action_economy"]
     assert "object" not in " ".join(value for value in annotations.values() if value is not None)
+
+    type_defs = _parse(APP / "type_defs.py")
+    protocols = {
+        node.name: node
+        for node in type_defs.body
+        if isinstance(node, ast.ClassDef)
+        and "Protocol" in {ast.unparse(base) for base in node.bases}
+    }
+    economy_protocol = protocols["ActionEconomyProtocol"]
+    assert {node.name for node in economy_protocol.body if isinstance(node, ast.FunctionDef)} == {
+        "prepare_plan",
+        "preview",
+        "prepare_commit",
+        "commit_step",
+    }
+
+    economy = _parse(APP / "services" / "action_economy_service.py")
+    constructor = next(
+        node
+        for cls in economy.body
+        if isinstance(cls, ast.ClassDef) and cls.name == "ActionEconomyService"
+        for node in cls.body
+        if isinstance(node, ast.FunctionDef) and node.name == "__init__"
+    )
+    constructor_args = [*constructor.args.args, *constructor.args.kwonlyargs]
+    assert {arg.arg for arg in constructor_args} == {"self", "index", "store"}
+    assert ast.unparse(next(arg.annotation for arg in constructor_args if arg.arg == "store")) == (
+        "SessionStore | None"
+    )
+    callable_store_probes = [
+        node
+        for node in ast.walk(economy)
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id == "getattr"
+        and len(node.args) >= 2
+        and isinstance(node.args[0], ast.Attribute)
+        and ast.unparse(node.args[0]) == "self.store"
+    ]
+    assert len(callable_store_probes) == 0
+
+
+def test_cleanup_draft_lifecycle_contract_is_explicit():
+    workflow = _parse(TURN_WORKFLOW_SERVICE)
+    constructor = next(
+        node
+        for cls in workflow.body
+        if isinstance(cls, ast.ClassDef) and cls.name == "TurnWorkflowService"
+        for node in cls.body
+        if isinstance(node, ast.FunctionDef) and node.name == "__init__"
+    )
+    draft_arg = next(arg for arg in constructor.args.args if arg.arg == "draft_service")
+    assert ast.unparse(draft_arg.annotation) == "TurnDraftLifecycleProtocol | None"
+
+    type_defs = _parse(APP / "type_defs.py")
+    protocol = next(
+        node
+        for node in type_defs.body
+        if isinstance(node, ast.ClassDef) and node.name == "TurnDraftLifecycleProtocol"
+    )
+    assert {node.name for node in protocol.body if isinstance(node, ast.FunctionDef)} == {
+        "start_turn",
+        "update_draft",
+        "preview",
+        "record_interview_error",
+        "cancel_turn",
+        "restart_turn",
+        "lock_commit",
+    }
+
+    draft_probes = [
+        node
+        for node in ast.walk(workflow)
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id == "getattr"
+        and node.args
+        and ast.unparse(node.args[0]) == "self.draft_service"
+    ]
+    assert draft_probes == []
+
+    workflow_calls = {
+        node.attr
+        for node in ast.walk(workflow)
+        if isinstance(node, ast.Attribute)
+        and isinstance(node.value, ast.Attribute)
+        and isinstance(node.value.value, ast.Name)
+        and node.value.value.id == "self"
+        and node.value.attr == "action_economy"
+    }
+    assert {"prepare_plan", "preview", "prepare_commit", "commit_step"} <= workflow_calls
+    action_economy_probes = 0
+    for node in ast.walk(workflow):
+        if (
+            isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Name)
+            and node.func.id == "getattr"
+        ):
+            if len(node.args) > 1 and ast.literal_eval(node.args[1]) in {
+                "prepare_plan",
+                "prepare_commit",
+            }:
+                action_economy_probes += 1
+    assert action_economy_probes == 0
+
+
+def test_cleanup_plan_guide_contract_has_one_protocol_and_no_probes_or_aliases():
+    type_defs = _parse(APP / "type_defs.py")
+    protocol = next(
+        node
+        for node in type_defs.body
+        if isinstance(node, ast.ClassDef) and node.name == "TurnPlanGuideProtocol"
+    )
+    methods = [node for node in protocol.body if isinstance(node, ast.FunctionDef)]
+    assert [node.name for node in methods] == ["plan"]
+    assert ast.unparse(methods[0].returns) == "'TurnPlanProposal'"
+
+    draft = _parse(APP / "services" / "turn_draft_service.py")
+    constructor = next(
+        node
+        for cls in draft.body
+        if isinstance(cls, ast.ClassDef) and cls.name == "TurnDraftService"
+        for node in cls.body
+        if isinstance(node, ast.FunctionDef) and node.name == "__init__"
+    )
+    plan_guide = next(arg for arg in constructor.args.args if arg.arg == "plan_guide")
+    assert ast.unparse(plan_guide.annotation) == "TurnPlanGuideProtocol | None"
+
+    guide = _parse(APP / "services" / "turn_plan_guide.py")
+    for node in ast.walk(guide):
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
+            assert node.func.id != "getattr"
+        if isinstance(node, ast.Assign):
+            assert {
+                target.id for target in node.targets if isinstance(target, ast.Name)
+            }.isdisjoint({"guide", "resolve", "generate", "IntentToPlanGuide", "TurnPlanService"})
 
 
 def test_cleanup_dead_and_inert_candidate_inventory_is_explicit():
@@ -517,6 +655,63 @@ def test_cleanup_workflow_extracted_helpers_have_no_hidden_collaborators():
         assert offenders == []
 
 
+def test_cleanup_display_boundary_is_typed_and_uses_public_collaborators_only():
+    display = _parse(TURN_WORKFLOW_DISPLAY)
+    functions = {node.name: node for node in display.body if isinstance(node, ast.FunctionDef)}
+    expected = {
+        "display_narration": {
+            "tool_service": "ToolServiceProtocol",
+            "store": "TurnWorkflowDisplayStoreProtocol",
+            "pipeline": "AdjudicationPipelineProtocol | None",
+        },
+        "save_display_state": {"store": "TurnWorkflowDisplayStoreProtocol"},
+        "record_display_failure": {"store": "TurnWorkflowDisplayStoreProtocol"},
+    }
+    for function_name, collaborator_types in expected.items():
+        function = functions[function_name]
+        arguments = [*function.args.args, *function.args.kwonlyargs]
+        actual = {
+            arg.arg: ast.unparse(arg.annotation)
+            for arg in arguments
+            if arg.arg in collaborator_types
+        }
+        assert actual == collaborator_types
+
+    assert (
+        sum(
+            1
+            for node in ast.walk(display)
+            if isinstance(node, ast.arg)
+            and node.arg in {"tool_service", "store", "pipeline"}
+            and node.annotation is not None
+            and "Any" in ast.unparse(node.annotation)
+        )
+        == 0
+    )
+    assert (
+        sum(
+            1
+            for node in ast.walk(display)
+            if isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Name)
+            and node.func.id in {"getattr", "hasattr", "callable"}
+        )
+        == 0
+    )
+
+    type_defs = _parse(APP / "type_defs.py")
+    protocol = next(
+        node
+        for node in type_defs.body
+        if isinstance(node, ast.ClassDef) and node.name == "TurnWorkflowDisplayStoreProtocol"
+    )
+    assert {node.name for node in protocol.body if isinstance(node, ast.FunctionDef)} == {
+        "get_character",
+        "get_encounter",
+        "save_committed_turn_display",
+    }
+
+
 def test_repo_helpers_have_no_store_or_transaction_ownership():
     assert REPO_HELPERS.is_file(), "repo_helpers.py must exist"
     assert not _importers([REPO_HELPERS], ("sqlite3", "threading", "app.services.repos"))
@@ -534,17 +729,34 @@ def test_repo_helpers_have_no_store_or_transaction_ownership():
 
 
 def test_only_sqlite_session_store_owns_connection_lock_and_transactions():
-    tree = _parse(REPOS)
-    store = next(
+    store_classes = [
         node
-        for node in tree.body
+        for path in _py(APP)
+        for node in _parse(path).body
         if isinstance(node, ast.ClassDef) and node.name == "SqliteSessionStore"
-    )
+    ]
+    assert len(store_classes) == 1
+    store = store_classes[0]
     store_source = ast.get_source_segment(REPOS.read_text(encoding="utf-8"), store) or ""
     assert "sqlite3.connect" in store_source
     assert "threading.Lock" in store_source
     assert "with self._conn:" in store_source
     assert "self._lock" in store_source
+
+    transaction_owners = {
+        path.relative_to(ROOT).as_posix()
+        for path in _py(APP)
+        for node in ast.walk(_parse(path))
+        if isinstance(node, ast.ClassDef)
+        and any(
+            isinstance(call, ast.Attribute)
+            and isinstance(call.value, ast.Name)
+            and call.value.id == "sqlite3"
+            and call.attr == "connect"
+            for call in ast.walk(node)
+        )
+    }
+    assert transaction_owners == {"app/services/repos.py"}
 
 
 # Doc budgets: keep agent-read documents small. Older files are grandfathered.

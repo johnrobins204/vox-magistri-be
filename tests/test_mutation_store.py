@@ -87,6 +87,17 @@ def test_mutation_state_and_audit_commit_one_transaction_and_return_copies():
         store.close()
 
 
+def test_mutation_store_uses_canonical_commit_and_audit_read_surface():
+    store = open_store()
+    try:
+        assert callable(store.commit_mutation)
+        assert callable(store.save_mutation_result)
+        assert callable(store.list_mutation_audit)
+        assert not hasattr(store, "list_mutation_audits")
+    finally:
+        store.close()
+
+
 @pytest.mark.parametrize(
     "character_value, encounter_value",
     [

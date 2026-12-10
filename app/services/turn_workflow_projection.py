@@ -4,6 +4,8 @@ import copy
 from datetime import date, datetime
 from typing import Any
 
+from pydantic import BaseModel
+
 
 def json_snapshot(value: Any) -> Any:
     if isinstance(value, datetime | date):
@@ -14,7 +16,7 @@ def json_snapshot(value: Any) -> Any:
         return [json_snapshot(item) for item in value]
     if value is None or isinstance(value, str | int | float | bool):
         return value
-    if hasattr(value, "model_dump"):
+    if isinstance(value, BaseModel):
         return json_snapshot(value.model_dump(mode="json"))
     return str(value)
 
@@ -58,7 +60,9 @@ def committed_display_result(
         turn = {}
     raw_outcomes = turn.get("outcomes")
     outcomes = copy.deepcopy(raw_outcomes) if isinstance(raw_outcomes, list) else []
-    steps = (turn.get("plan") or {}).get("steps") or []
+    plan = turn.get("plan")
+    raw_steps = plan.get("steps") if isinstance(plan, dict) else None
+    steps = raw_steps if isinstance(raw_steps, list) else []
     completed_ids = [
         str(outcome["step_id"])
         for outcome in outcomes

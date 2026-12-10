@@ -50,8 +50,6 @@ class GameMutationWorkflow:
             raise ToolError("Damage must be a positive integer.")
         return self.execute_attack(session_id, amount, target_id)
 
-    execute_workflow = execute
-
     def execute_attack(
         self,
         session_id: str,

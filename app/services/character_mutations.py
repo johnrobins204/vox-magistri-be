@@ -113,15 +113,6 @@ MUTATOR_REGISTRY: dict[
     "level_up": apply_level_up,
 }
 
-
-# Lowercase aliases make the registry convenient to read at call sites.
-damage_mutator = apply_damage
-heal_mutator = apply_heal
-temp_hp_mutator = apply_temp_hp
-add_condition_mutator = apply_add_condition
-remove_condition_mutator = apply_remove_condition
-level_up_mutator = apply_level_up
-
 __all__ = [
     "MUTATOR_REGISTRY",
     "apply_add_condition",

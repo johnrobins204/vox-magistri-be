@@ -5,6 +5,7 @@ from app.intelligence.turn_plan import PlanningError, parse_turn_plan_output
 from app.schemas.turn import TurnDraftPlan
 from app.schemas.turn_plan import TurnPlanProposal
 from app.services.turn_plan_guide import TurnPlanGuide
+from app.type_defs import TurnPlanGuideProtocol
 
 
 class FakeInference:
@@ -39,6 +40,7 @@ def test_valid_fenced_output_returns_one_strict_normalized_proposal():
     assert [step.kind for step in proposal.plan.steps] == ["action", "end-turn"]
     assert proposal.plan.actor_id == "hero"
     assert len(inference.prompts) == 1
+    assert isinstance(guide, TurnPlanGuideProtocol)
 
 
 @pytest.mark.parametrize(
@@ -71,6 +73,17 @@ def test_missing_failed_model_and_oversized_intent_are_retryable_fallbacks():
     assert oversized.retryable is True
 
 
+def test_malformed_model_output_is_one_retryable_fallback():
+    inference = FakeInference(["```json\n{}\n```"])
+
+    proposal = TurnPlanGuide(inference=inference).plan("I attack")
+
+    assert isinstance(proposal, TurnPlanProposal)
+    assert proposal.plan is None
+    assert proposal.retryable is True
+    assert "retry" in proposal.explanation.lower()
+
+
 def test_approved_rules_lookup_is_bounded_and_is_input_to_one_planner_call():
     inference = FakeInference(
         [
@@ -82,22 +95,41 @@ def test_approved_rules_lookup_is_bounded_and_is_input_to_one_planner_call():
 
     calls = []
 
-    def lookup(args):
-        calls.append(args)
-        return {
-            "text": "Opportunity attacks happen after leaving reach.",
-            "meta": {"rule_ids": ["opportunity-attacks"]},
-        }
+    class Lookup:
+        def invoke(self, name, args, context=None, *, client_context=None):
+            calls.append((name, args))
+            return {
+                "text": "Opportunity attacks happen after leaving reach.",
+                "meta": {"rule_ids": ["opportunity-attacks"]},
+            }
 
-    guide = TurnPlanGuide(inference=inference, rules_lookup=lookup)
+    guide = TurnPlanGuide(inference=inference, rules_lookup=Lookup())
     proposal = guide.plan("/rules opportunity attack, then move 20 feet")
 
-    assert calls == ["opportunity attack"]
+    assert calls == [("rules", "opportunity attack")]
     assert len(inference.prompts) == 1
     assert proposal.lookup is not None
     assert proposal.lookup.tool == "rules"
     assert proposal.lookup.rule_ids == ["opportunity-attacks"]
     assert "rules" in inference.prompts[0].lower()
+
+
+def test_rules_lookup_failure_is_one_retryable_fallback_without_model_call():
+    inference = FakeInference(["not reached"])
+
+    class FailingLookup:
+        def invoke(self, name, args, context=None, *, client_context=None):
+            raise RuntimeError("lookup unavailable")
+
+    proposal = TurnPlanGuide(inference=inference, rules_lookup=FailingLookup()).plan(
+        "/rules opportunity attack"
+    )
+
+    assert isinstance(proposal, TurnPlanProposal)
+    assert proposal.plan is None
+    assert proposal.retryable is True
+    assert "retry" in proposal.explanation.lower()
+    assert inference.prompts == []
 
 
 def test_closed_models_reject_extra_fields():

@@ -6,6 +6,11 @@ from typing import Any
 from app.intelligence.adjudication import assemble_adjudication_state
 from app.services.logger import get_logger
 from app.services.turn_workflow_projection import json_snapshot
+from app.type_defs import (
+    AdjudicationPipelineProtocol,
+    ToolServiceProtocol,
+    TurnWorkflowDisplayStoreProtocol,
+)
 
 logger = get_logger(__name__)
 
@@ -201,9 +206,9 @@ def display_narration(
     committed: dict[str, Any],
     outcomes: list[dict[str, Any]],
     *,
-    tool_service: Any,
-    store: Any,
-    pipeline: Any | None,
+    tool_service: ToolServiceProtocol,
+    store: TurnWorkflowDisplayStoreProtocol,
+    pipeline: AdjudicationPipelineProtocol | None,
     encounter: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     if pipeline is None:
@@ -213,13 +218,8 @@ def display_narration(
 
     encounter_value = encounter
     if encounter_value is None:
-        get_encounter = getattr(store, "get_encounter", None)
-        if callable(get_encounter):
-            encounter_value = get_encounter(session_id)
-    character_value = None
-    get_character = getattr(store, "get_character", None)
-    if callable(get_character):
-        character_value = get_character(session_id)
+        encounter_value = store.get_encounter(session_id)
+    character_value = store.get_character(session_id)
 
     state = assemble_adjudication_state(
         prompt,
@@ -230,30 +230,22 @@ def display_narration(
     )
     result = pipeline.run(state)
 
-    if hasattr(result, "metadata"):
+    if not isinstance(result, dict):
         metadata = dict(result.metadata)
-    elif isinstance(result, dict):
-        metadata = dict(result)
+        text = result.narrator.narration
     else:
-        metadata = {}
-
-    narrator = getattr(result, "narrator", None)
-    if narrator is not None:
-        text = getattr(narrator, "narration", None)
-    elif isinstance(result, dict):
+        metadata = dict(result)
         narrator_value = result.get("narrator")
         text = (
             narrator_value.get("narration") if isinstance(narrator_value, dict) else narrator_value
         )
-    else:
-        text = None
     if not isinstance(text, str) or not text:
         raise ValueError("Pipeline returned invalid narration")
     return {"text": text, "meta": metadata}
 
 
 def save_display_state(
-    store: Any,
+    store: TurnWorkflowDisplayStoreProtocol,
     session_id: str,
     turn_identity: str,
     *,
@@ -264,10 +256,11 @@ def save_display_state(
     declaration_message_id: str | None = None,
     reply_message_id: str | None = None,
 ) -> None:
-    save = getattr(store, "save_committed_turn_display", None)
-    if not callable(save):
+    try:
+        save = store.save_committed_turn_display
+    except AttributeError as exc:
         logger.error("turn.display_state_unavailable", extra={"turn_identity": turn_identity})
-        raise RuntimeError("Committed turn display store unavailable")
+        raise RuntimeError("Committed turn display store unavailable") from exc
     try:
         save(
             session_id,
@@ -288,7 +281,7 @@ def save_display_state(
 
 
 def record_display_failure(
-    store: Any,
+    store: TurnWorkflowDisplayStoreProtocol,
     session_id: str,
     turn_identity: str,
     display_error: str,

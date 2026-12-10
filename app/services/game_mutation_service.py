@@ -117,13 +117,8 @@ class GameMutationService:
             if self.store.get_session(session_id) is None:
                 raise MutationError(404, "Session not found")
 
-            participant_id = next(
-                (
-                    getattr(command, field)
-                    for field in ("participant_id", "target_id", "target_participant_id")
-                    if getattr(command, field, None) is not None
-                ),
-                None,
+            participant_id = (
+                command.participant_id or command.target_id or command.target_participant_id
             )
             if participant_id is not None:
                 raw_encounter = self.store.get_encounter(session_id)

@@ -67,7 +67,15 @@ def _ruff_diagnostics(*arguments: str) -> list[dict[str, object]]:
 def test_t01_ruff_configuration_and_command_scope():
     config = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
     assert config["tool"]["ruff"]["target-version"] == "py313"
-    assert config["tool"]["ruff"]["lint"]["select"] == ["E", "F", "I", "UP", "B", "S112"]
+    assert config["tool"]["ruff"]["lint"]["select"] == [
+        "E",
+        "F",
+        "I",
+        "UP",
+        "B",
+        "S110",
+        "S112",
+    ]
     assert config["tool"]["ruff"]["lint"]["ignore"] == ["E501", "B008"]
 
     gate = (ROOT / "scripts" / "gate.sh").read_text(encoding="utf-8")
@@ -80,7 +88,15 @@ def test_t01_ruff_configuration_and_command_scope():
 
 def test_t11_current_ruff_policy_has_machine_readable_zero_baseline():
     config = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
-    assert config["tool"]["ruff"]["lint"]["select"] == ["E", "F", "I", "UP", "B", "S112"]
+    assert config["tool"]["ruff"]["lint"]["select"] == [
+        "E",
+        "F",
+        "I",
+        "UP",
+        "B",
+        "S110",
+        "S112",
+    ]
     assert config["tool"]["ruff"]["lint"]["ignore"] == ["E501", "B008"]
     assert _ruff_diagnostics() == []
 
@@ -88,10 +104,10 @@ def test_t11_current_ruff_policy_has_machine_readable_zero_baseline():
 @pytest.mark.parametrize(
     ("code", "count", "file_count", "fixable_count", "fix"),
     [
-        ("BLE001", 39, 18, 0, "Fix is not available."),
-        ("S110", 6, 3, 0, "Fix is not available."),
+        ("BLE001", 30, 15, 0, "Fix is not available."),
+        ("S110", 0, 0, 0, "Fix is not available."),
         ("S112", 0, 0, 0, "Fix is not available."),
-        ("ANN401", 164, 26, 0, "Fix is not available."),
+        ("ANN401", 150, 25, 0, "Fix is not available."),
         ("B009", 0, 0, 0, "Fix is always available."),
         ("B010", 0, 0, 0, "Fix is always available."),
     ],
@@ -121,7 +137,7 @@ def test_t13_candidate_rules_are_not_enabled_or_suppressed_without_approval():
         "lint"
     ]
     assert lint == {
-        "select": ["E", "F", "I", "UP", "B", "S112"],
+        "select": ["E", "F", "I", "UP", "B", "S110", "S112"],
         "ignore": ["E501", "B008"],
     }
     assert "check app tests scripts" in (ROOT / "scripts" / "gate.sh").read_text(encoding="utf-8")
@@ -132,13 +148,13 @@ def test_t13_candidate_rules_are_not_enabled_or_suppressed_without_approval():
 
 def test_t02_named_hotspots_and_extracted_surfaces():
     expected_lines = {
-        "app/services/repos.py": 1400,
-        "app/services/turn_workflow_service.py": 771,
-        "app/services/game_mutation_service.py": 312,
+        "app/services/repos.py": 1397,
+        "app/services/turn_workflow_service.py": 694,
+        "app/services/game_mutation_service.py": 307,
         "app/intelligence/adjudication.py": 163,
         "app/services/repo_helpers.py": 500,
-        "app/services/turn_workflow_display.py": 323,
-        "app/services/turn_workflow_projection.py": 156,
+        "app/services/turn_workflow_display.py": 316,
+        "app/services/turn_workflow_projection.py": 160,
     }
     assert {
         relative: len((ROOT / relative).read_text(encoding="utf-8").splitlines())
@@ -212,27 +228,16 @@ def test_t02_t04_consultant_candidate_counts():
                     ):
                         any_arguments.append((relative, node.name, argument.arg))
 
-    assert len(getattr_calls) == 118
+    assert len(getattr_calls) == 95
     assert set(callable_getattr_calls) == {
-        ("app/services/action_economy_service.py", 109),
         ("app/intelligence/tools/attack.py", 227),
-        ("app/services/turn_draft_service.py", 81),
-        ("app/services/turn_plan_guide.py", 36),
-        ("app/services/turn_workflow_service.py", 308),
-        ("app/services/turn_workflow_service.py", 386),
-        ("app/services/turn_workflow_service.py", 721),
-        ("app/services/turn_workflow_service.py", 733),
-        ("app/services/turn_workflow_service.py", 765),
+        ("app/services/turn_workflow_service.py", 323),
+        ("app/services/turn_workflow_service.py", 644),
+        ("app/services/turn_workflow_service.py", 656),
+        ("app/services/turn_workflow_service.py", 688),
     }
-    assert len(broad_handlers) == 47
-    assert silent_swallow_locations == [
-        ("app/services/encounter_transitions.py", 87),
-        ("app/services/encounter_transitions.py", 95),
-        ("app/services/tool_service.py", 331),
-        ("app/services/tool_service.py", 337),
-        ("app/services/tool_service.py", 346),
-        ("app/services/turn_workflow_service.py", 276),
-    ]
+    assert len(broad_handlers) == 46
+    assert silent_swallow_locations == []
     assert (
         sum(
             len(handler.body) == 1
@@ -241,32 +246,20 @@ def test_t02_t04_consultant_candidate_counts():
             and ast.unparse(handler.body[0].value.func).startswith("logger.")
             for _, _, handler in broad_handlers
         )
-        == 10
+        == 16
     )
-    assert len(any_arguments) == 287
+    assert len(any_arguments) == 275
     collaborator_arguments = {
-        ("app/services/action_economy_service.py", "__init__", "store"),
-        ("app/services/action_economy_service.py", "__init__", "session_store"),
         ("app/services/turn_draft_service.py", "__init__", "store"),
         ("app/services/turn_draft_service.py", "__init__", "preview_collaborator"),
-        ("app/services/turn_draft_service.py", "__init__", "plan_guide"),
         ("app/services/turn_draft_service.py", "__init__", "tool_service"),
         ("app/services/turn_draft_service.py", "preview", "collaborator"),
-        ("app/services/turn_plan_guide.py", "__init__", "inference"),
-        ("app/services/turn_plan_guide.py", "__init__", "rules_lookup"),
         ("app/services/turn_workflow_service.py", "__init__", "world_store"),
-        ("app/services/turn_workflow_service.py", "__init__", "action_economy"),
-        ("app/services/turn_workflow_service.py", "__init__", "draft_service"),
         ("app/services/turn_workflow_service.py", "__init__", "rng"),
         ("app/services/turn_workflow_service.py", "__init__", "plan_guide"),
-        ("app/services/turn_workflow_display.py", "display_narration", "tool_service"),
-        ("app/services/turn_workflow_display.py", "display_narration", "store"),
-        ("app/services/turn_workflow_display.py", "display_narration", "pipeline"),
-        ("app/services/turn_workflow_display.py", "save_display_state", "store"),
-        ("app/services/turn_workflow_display.py", "record_display_failure", "store"),
     }
     assert collaborator_arguments <= set(any_arguments)
-    assert len(collaborator_arguments) == 19
+    assert len(collaborator_arguments) == 7
 
 
 def test_t04_alias_candidates_are_not_registries_or_typing_assignments():
@@ -280,14 +273,7 @@ def test_t04_alias_candidates_are_not_registries_or_typing_assignments():
         for target in node.targets
         if isinstance(target, ast.Name)
     }
-    assert actual_aliases == {
-        "add_condition_mutator": "apply_add_condition",
-        "damage_mutator": "apply_damage",
-        "heal_mutator": "apply_heal",
-        "level_up_mutator": "apply_level_up",
-        "remove_condition_mutator": "apply_remove_condition",
-        "temp_hp_mutator": "apply_temp_hp",
-    }
+    assert actual_aliases == {}
 
     aliases = {
         (path.relative_to(ROOT).as_posix(), target.id, node.value.id)
@@ -310,36 +296,26 @@ def test_t04_alias_candidates_are_not_registries_or_typing_assignments():
             "temp_hp_mutator",
             "prepare_whole_plan",
             "execute_workflow",
-            "guide",
-            "resolve",
-            "generate",
             "commit_turn",
         }
-    } == {
-        ("app/services/character_mutations.py", "damage_mutator", "apply_damage"),
-        ("app/services/character_mutations.py", "heal_mutator", "apply_heal"),
-        ("app/services/character_mutations.py", "temp_hp_mutator", "apply_temp_hp"),
-        ("app/services/character_mutations.py", "add_condition_mutator", "apply_add_condition"),
-        (
-            "app/services/character_mutations.py",
-            "remove_condition_mutator",
-            "apply_remove_condition",
-        ),
-        ("app/services/character_mutations.py", "level_up_mutator", "apply_level_up"),
-        ("app/services/action_economy_service.py", "prepare_whole_plan", "prepare_plan"),
-        ("app/services/game_mutation_workflow.py", "execute_workflow", "execute"),
-        ("app/services/turn_plan_guide.py", "guide", "plan"),
-        ("app/services/turn_plan_guide.py", "resolve", "plan"),
-        ("app/services/turn_plan_guide.py", "generate", "plan"),
-        ("app/services/turn_workflow_service.py", "commit_turn", "commit_draft"),
-    }
+    } == set()
 
-    economy = (APP / "services" / "action_economy_service.py").read_text(encoding="utf-8")
-    assert "prepare_whole_plan = prepare_plan" in economy
+    economy = ast.parse(
+        (APP / "services" / "action_economy_service.py").read_text(encoding="utf-8")
+    )
+    assert not any(
+        isinstance(node, ast.Assign)
+        and any(
+            isinstance(target, ast.Name) and target.id == "prepare_whole_plan"
+            for target in node.targets
+        )
+        for node in ast.walk(economy)
+    )
     build_services = (APP / "services" / "build_services.py").read_text(encoding="utf-8")
-    assert "turn.draft_service = draft" in build_services
-    assert "turn.draft = draft" in build_services
-    assert "turn.turn_draft = draft" in build_services
+    assert "draft_service=draft" in build_services
+    assert "turn.draft_service =" not in build_services
+    assert "turn.draft =" not in build_services
+    assert "turn.turn_draft =" not in build_services
     game_mutation = (APP / "services" / "game_mutation_service.py").read_text(encoding="utf-8")
     assert "TypedMutator =" in game_mutation
     assert "TYPE_REGISTRY: " in game_mutation

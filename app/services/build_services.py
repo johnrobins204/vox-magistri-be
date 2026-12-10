@@ -69,7 +69,7 @@ def build_services(repos: dict[str, Any], enable_tool_discovery: bool = True) ->
 
     encounter_service = EncounterService(session_store)
     plan_guide = TurnPlanGuide(inference, rules_lookup=tool_service)
-    draft = TurnDraftService(
+    draft_service = TurnDraftService(
         store=session_store,
         preview_collaborator=action_economy,
         plan_guide=plan_guide,
@@ -82,13 +82,10 @@ def build_services(repos: dict[str, Any], enable_tool_discovery: bool = True) ->
         world_store,
         catalog_stoplist(reference),
         action_economy,
-        draft_service=draft,
+        draft_service=draft_service,
         pipeline=adjudication,
         plan_guide=plan_guide,
     )
-    turn.draft_service = draft
-    turn.draft = draft
-    turn.turn_draft = draft
 
     return {
         "session": session_store,

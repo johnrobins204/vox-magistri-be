@@ -35,6 +35,9 @@ class StubStore:
         self.messages.append(record)
         return record
 
+    def get_encounter(self, session_id):
+        return None
+
 
 class StubEncounterService:
     def __init__(self, result=None, error=None):
@@ -47,6 +50,51 @@ class StubEncounterService:
         if self.error is not None:
             raise self.error
         return self.result
+
+
+class StubDraftLifecycleService:
+    def start_turn(self, session_id, prompt="", plan=None):
+        raise AssertionError("not called")
+
+    def update_draft(self, session_id, draft_id, revision, *, prompt=None, plan=None):
+        raise AssertionError("not called")
+
+    def preview(self, session_id, draft_id, revision):
+        raise AssertionError("not called")
+
+    def record_interview_error(self, session_id, draft_id, revision, message, code):
+        raise AssertionError("not called")
+
+    def cancel_turn(self, session_id, draft_id, revision):
+        raise AssertionError("not called")
+
+    def restart_turn(self, session_id, draft_id, revision):
+        raise AssertionError("not called")
+
+    def lock_commit(self, session_id, draft_id, revision):
+        raise AssertionError("not called")
+
+
+def test_declared_draft_service_is_the_only_workflow_draft_attribute():
+    from app.services.turn_workflow_service import TurnWorkflowService
+
+    draft_service = StubDraftLifecycleService()
+    service = TurnWorkflowService(
+        StubToolService(),
+        StubStore(),
+        StubEncounterService(),
+        draft_service=draft_service,
+    )
+
+    assert service.draft_service is draft_service
+    assert not hasattr(service, "draft")
+    assert not hasattr(service, "turn_draft")
+
+
+def test_test_double_satisfies_draft_lifecycle_protocol():
+    from app.type_defs import TurnDraftLifecycleProtocol
+
+    assert isinstance(StubDraftLifecycleService(), TurnDraftLifecycleProtocol)
 
 
 def declaration(payload):
@@ -217,6 +265,29 @@ class StubEconomy:
 
             raise ActionEconomyError("step rejected")
         return {"encounter": {"active": True, "actor_economies": {}}, "audit": {"id": f"a-{index}"}}
+
+    def prepare_plan(self, session_id, plan, **kwargs):
+        return self.preview(plan, {"id": "e-1"})
+
+    def prepare_commit(self, plan, encounter, **kwargs):
+        return type(
+            "Prepared",
+            (),
+            {
+                "encounter": encounter,
+                "character": None,
+                "npc_profile": None,
+                "resolved_steps": (),
+            },
+        )()
+
+
+def test_concrete_and_test_economy_satisfy_workflow_protocol():
+    from app.services.action_economy_service import ActionEconomyService
+    from app.type_defs import ActionEconomyProtocol
+
+    assert isinstance(ActionEconomyService(), ActionEconomyProtocol)
+    assert isinstance(StubEconomy(), ActionEconomyProtocol)
 
 
 def test_structured_plan_requires_draft_commit_boundary():

@@ -4,12 +4,17 @@ from app.schemas.turn import TurnDraftPlan
 from app.schemas.turn_plan import TurnPlanProposal
 from app.services.repos import SqliteSessionStore
 from app.services.turn_draft_service import TurnDraftConflictError, TurnDraftService
+from app.type_defs import TurnDraftLifecycleProtocol, TurnPlanGuideProtocol
 
 
 def service_for_unit(preview_collaborator=None):
     store = SqliteSessionStore(":memory:")
     store.create_session("s1")
     return TurnDraftService(store=store, preview_collaborator=preview_collaborator)
+
+
+def test_concrete_draft_service_satisfies_lifecycle_protocol():
+    assert isinstance(service_for_unit(), TurnDraftLifecycleProtocol)
 
 
 def test_start_and_resume_return_one_active_draft():
@@ -72,6 +77,7 @@ def test_start_uses_one_planner_proposal_and_edited_plan_is_not_replanned():
             )
 
     guide = Guide()
+    assert isinstance(guide, TurnPlanGuideProtocol)
     service = TurnDraftService(store=store, plan_guide=guide)
     first = service.start_turn("s1", "I move to cover")
 
@@ -89,6 +95,17 @@ def test_start_uses_one_planner_proposal_and_edited_plan_is_not_replanned():
     )
     assert guide.calls == 1
     assert edited.plan.steps[0].kind == "action"
+
+
+def test_missing_optional_plan_guide_is_explicit_and_invalid_collaborator_is_rejected():
+    store = SqliteSessionStore(":memory:")
+    store.create_session("s1")
+
+    draft = TurnDraftService(store=store, plan_guide=None).start_turn("s1", "I listen")
+    assert draft.plan.steps == []
+
+    with pytest.raises(TypeError, match="plan_guide"):
+        TurnDraftService(store=store, plan_guide=object())
 
 
 def test_preview_is_copied_disposable_and_never_mutates(monkeypatch):

@@ -9,7 +9,9 @@ import threading
 from datetime import datetime
 
 import pytest
+from pydantic import BaseModel
 
+from app.schemas.turn import TurnDraft
 from app.services.repo_helpers import (
     audit_from_row,
     entity_from_row,
@@ -181,6 +183,26 @@ def test_reads_return_fresh_dicts(store):
     assert later[0]["content"] == "hi"
     assert later[0]["meta"] == {"k": 1}
     assert later is not store.list_messages("s")
+
+
+def test_turn_draft_json_and_model_inputs_round_trip_as_independent_values(store):
+    store.create_session("drafts")
+    draft = TurnDraft(
+        draft_id="draft-1",
+        session_id="drafts",
+        revision=1,
+        prompt="Move carefully",
+        plan={"actor_id": "hero", "steps": [{"kind": "move", "distance_feet": 5}]},
+    )
+
+    assert isinstance(draft, BaseModel)
+    created = store.start_turn_draft("drafts", draft)
+    created["plan"]["steps"][0]["distance_feet"] = 99
+
+    loaded = store.get_turn_draft("drafts", "draft-1")
+    assert loaded["plan"]["steps"][0]["distance_feet"] == 5
+    loaded["plan"]["steps"][0]["distance_feet"] = 10
+    assert store.get_turn_draft("drafts")["plan"]["steps"][0]["distance_feet"] == 5
 
 
 def test_get_by_client_id(store):

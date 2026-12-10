@@ -8,6 +8,9 @@ from app.schemas.mutations import (
     HealCommand,
     RemoveConditionCommand,
 )
+from app.services.logger import get_logger
+
+logger = get_logger(__name__)
 
 
 def order_participants(
@@ -85,7 +88,10 @@ def advance_turn(
 
                     recharge_resources(character, None, "turn")
                 except Exception:
-                    pass
+                    logger.exception(
+                        "Character turn recharge failed",
+                        extra={"participant_id": participant.id},
+                    )
             elif participant.npc_profile is not None:
                 try:
                     from app.services.action_economy_resolutions import recharge_resources
@@ -93,7 +99,10 @@ def advance_turn(
                     recharge = recharge_resources(None, participant.npc_profile, "turn")
                     participant.npc_profile = recharge["npc_profile"]
                 except Exception:
-                    pass
+                    logger.exception(
+                        "NPC turn recharge failed",
+                        extra={"participant_id": participant.id},
+                    )
 
     return copied.model_copy(
         deep=True,

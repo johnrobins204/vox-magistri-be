@@ -1062,9 +1062,6 @@ class SqliteSessionStore:
             ).fetchall()
             return [audit_from_row(row) for row in rows]
 
-    def list_mutation_audits(self, session_id: str, limit: int = 100) -> list[dict[str, Any]]:
-        return self.list_mutation_audit(session_id, limit)
-
     def create_message(
         self,
         session_id: str,

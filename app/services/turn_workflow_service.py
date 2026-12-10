@@ -4,12 +4,14 @@ import random
 from typing import Any
 from uuid import uuid4
 
-from pydantic import ValidationError
+from pydantic import BaseModel, ValidationError
 
 from app.intelligence.tools import ToolError
 from app.schemas.action_economy import ActionEconomyPlan, adapt_draft_plan
 from app.schemas.turn import (
+    DraftActionStep,
     TurnDeclarationReq,
+    TurnDraft,
     TurnDraftCommitReq,
     TurnDraftPreviewResp,
 )
@@ -28,14 +30,24 @@ from app.services.turn_workflow_display import (
 from app.services.turn_workflow_projection import replay_committed_result
 from app.services.world_mining import mine_reply
 from app.type_defs import (
+    ActionEconomyProtocol,
     AdjudicationPipelineProtocol,
     EncounterServiceProtocol,
     MessageKind,
     SessionStore,
     ToolServiceProtocol,
+    TurnDraftLifecycleProtocol,
 )
 
 logger = get_logger(__name__)
+
+
+def _json_object(value: object, label: str) -> dict[str, Any]:
+    if isinstance(value, BaseModel):
+        value = value.model_dump(mode="json")
+    if not isinstance(value, dict):
+        raise TurnWorkflowError(f"{label} must serialize to a JSON object")
+    return dict(value)
 
 
 class TurnWorkflowError(ValueError):
@@ -50,8 +62,8 @@ class TurnWorkflowService:
         encounter_service: EncounterServiceProtocol,
         world_store: Any | None = None,
         mention_stoplist: tuple[str, ...] | list[str] | None = None,
-        action_economy: Any | None = None,
-        draft_service: Any | None = None,
+        action_economy: ActionEconomyProtocol | None = None,
+        draft_service: TurnDraftLifecycleProtocol | None = None,
         rng: Any | None = None,
         pipeline: AdjudicationPipelineProtocol | None = None,
         plan_guide: Any | None = None,
@@ -274,7 +286,10 @@ class TurnWorkflowService:
                     stoplist=self.mention_stoplist,
                 )
             except Exception:
-                pass
+                logger.exception(
+                    "turn.world_mining_failed",
+                    extra={"session_id": session_id, "reply_id": reply_message_id},
+                )
 
         return success_turn_result(
             action_result=action_result,
@@ -307,7 +322,7 @@ class TurnWorkflowService:
 
         if callable(getattr(self.store, "get_turn_draft", None)):
             try:
-                live = self.store.get_turn_draft(session_id, request.draft_id)
+                raw_live = self.store.get_turn_draft(session_id, request.draft_id)
             except KeyError as exc:
                 raise TurnWorkflowError(f"draft_not_found: draft={request.draft_id}") from exc
             except ValueError as exc:
@@ -317,15 +332,19 @@ class TurnWorkflowService:
                     f"{code}: draft={request.draft_id} revision={request.revision}"
                 ) from exc
         else:
-            live = None
-        if live is None:
+            raw_live = None
+        if raw_live is None:
             raise TurnWorkflowError(f"draft_not_found: draft={request.draft_id}")
-        if live.get("draft_id") != request.draft_id:
+        try:
+            live = TurnDraft.model_validate(raw_live)
+        except ValidationError as exc:
+            raise TurnWorkflowError("Draft validation failed") from exc
+        if live.draft_id != request.draft_id:
             raise TurnWorkflowError(f"draft_not_found: draft={request.draft_id}")
-        if live.get("revision") != request.revision:
+        if live.revision != request.revision:
             raise TurnWorkflowError(
                 f"stale_revision: draft={request.draft_id} "
-                f"revision={request.revision} current_revision={live.get('revision')}"
+                f"revision={request.revision} current_revision={live.revision}"
             )
         identity = f"{request.draft_id}:{request.revision}"
         get_committed = getattr(self.store, "get_committed_turn", None)
@@ -346,31 +365,29 @@ class TurnWorkflowService:
                     draft_id=request.draft_id,
                     revision=request.revision,
                 )
-        if live.get("lifecycle") != "active":
+        if live.lifecycle != "active":
             raise TurnWorkflowError(
                 f"draft_not_active: draft={request.draft_id} "
-                f"revision={request.revision} current_revision={live.get('revision')}"
+                f"revision={request.revision} current_revision={live.revision}"
             )
-        validation = live.get("validation") or {}
-        if validation.get("valid") is False:
+        if not live.validation.valid:
             raise TurnWorkflowError("Draft validation failed")
 
         if self.draft_service is not None:
-            lock = getattr(self.draft_service, "lock_commit", None)
-            if callable(lock):
-                try:
-                    lock(session_id, request.draft_id, request.revision)
-                except (OSError, RuntimeError, TimeoutError) as exc:
-                    raise TurnWorkflowError(str(exc)) from exc
+            try:
+                self.draft_service.lock_commit(session_id, request.draft_id, request.revision)
+            except (OSError, RuntimeError, TimeoutError) as exc:
+                raise TurnWorkflowError(str(exc)) from exc
 
-        plan_data = live.get("plan") or {}
-        steps = plan_data.get("steps") or []
+        plan_data = live.plan.model_dump(mode="json")
+        draft_steps = live.plan.steps
+        steps = plan_data["steps"]
         outcomes: list[dict[str, Any]] = []
         tool_results: list[dict[str, Any]] = []
 
         prepared = None
         action_plan = None
-        if steps:
+        if draft_steps:
             try:
                 action_plan = adapt_draft_plan(plan_data)
             except ValidationError as exc:
@@ -381,49 +398,36 @@ class TurnWorkflowService:
             if self.action_economy is None:
                 raise TurnWorkflowError("Action economy service unavailable")
 
-            raw_encounter = (
-                self.store.get_encounter(session_id)
-                if callable(getattr(self.store, "get_encounter", None))
-                else None
-            )
             try:
-                prepare = getattr(self.action_economy, "prepare_plan", None)
-                if callable(prepare):
-                    try:
-                        prepared = prepare(session_id, action_plan)
-                    except (TypeError, AttributeError):
-                        prepared = prepare(action_plan, raw_encounter)
-                else:
-                    prepared = self.action_economy.preview(action_plan, raw_encounter)
+                prepared = self.action_economy.prepare_plan(session_id, action_plan)
             except (ActionEconomyError, Exception) as exc:
                 raise TurnWorkflowError(str(exc)) from exc
 
         # Tools and dynamic effects are commit-time only. Static preparation
         # above has already validated the whole plan and made no writes.
         tool_preflight = getattr(self.tool_service, "preflight", None)
-        for step in steps:
-            step_data = step if isinstance(step, dict) else step.model_dump(mode="json")
-            tool_name = step_data.get("tool")
+        for step in draft_steps:
+            tool_name = step.tool
             if (
                 tool_name is None
-                and step_data.get("kind") == "action"
-                and step_data.get("action_id") == "attack"
+                and isinstance(step, DraftActionStep)
+                and step.action_id == "attack"
             ):
                 tool_name = "attack"
             if tool_name is not None:
-                if tool_name == "attack" and not step_data.get("target_id"):
+                if tool_name == "attack" and not step.target_id:
                     raise TurnWorkflowError("Target not found")
                 if not callable(tool_preflight):
                     raise TurnWorkflowError("Tool preflight unavailable")
                 try:
                     tool_preflight(
                         tool_name,
-                        step_data.get("args") or "",
+                        step.args or "",
                         context={
                             "session_id": session_id,
-                            "target_id": step_data.get("target_id"),
-                            "target_ids": step_data.get("target_ids"),
-                            "actor_id": str(plan_data.get("actor_id") or "player"),
+                            "target_id": step.target_id,
+                            "target_ids": step.target_ids,
+                            "actor_id": live.plan.actor_id,
                             "action_economy": self.action_economy,
                             "store": self.store,
                         },
@@ -433,22 +437,15 @@ class TurnWorkflowService:
 
         pending_effects: list[dict[str, Any]] = []
         commit_rng = self.rng if self.rng is not None else random.Random()
-        for index, step in enumerate(steps, start=1):
+        for index, step in enumerate(draft_steps, start=1):
             step_id = f"step-{index}"
-            tool_name = step.get("tool") if isinstance(step, dict) else None
-            args = step.get("args", "") if isinstance(step, dict) else ""
-            target_id = step.get("target_id") if isinstance(step, dict) else None
-            if tool_name is None:
-                kind = step.get("kind") if isinstance(step, dict) else getattr(step, "kind", None)
-                action_id = (
-                    step.get("action_id")
-                    if isinstance(step, dict)
-                    else getattr(step, "action_id", None)
-                )
-                if kind == "action" and action_id == "attack":
+            tool_name = step.tool
+            args = step.args or ""
+            target_id = step.target_id
+            step_data = step.model_dump(mode="json")
+            if tool_name is None and isinstance(step, DraftActionStep):
+                if step.action_id == "attack":
                     tool_name = "attack"
-                elif kind == "check" or kind == "save":
-                    tool_name = None
 
             if tool_name in {"roll", "attack"}:
                 try:
@@ -458,7 +455,7 @@ class TurnWorkflowService:
                         context={
                             "session_id": session_id,
                             "target_id": target_id,
-                            "actor_id": str(plan_data.get("actor_id") or "player"),
+                            "actor_id": live.plan.actor_id,
                             "action_economy": self.action_economy,
                             "store": self.store,
                             "defer_effects": True,
@@ -472,7 +469,7 @@ class TurnWorkflowService:
                     {
                         "step_id": step_id,
                         "status": "completed",
-                        "step": step,
+                        "step": step_data,
                         "result": result,
                     }
                 )
@@ -481,25 +478,21 @@ class TurnWorkflowService:
                     if isinstance(candidate, dict):
                         pending_effects.append(candidate)
             else:
-                outcomes.append({"step_id": step_id, "status": "completed", "step": step})
+                outcomes.append({"step_id": step_id, "status": "completed", "step": step_data})
 
         if action_plan is not None and prepared is not None:
-            prepare_commit = getattr(self.action_economy, "prepare_commit", None)
-            if not callable(prepare_commit):
-                resolved_steps = []
-            else:
-                try:
-                    prepared = prepare_commit(
-                        action_plan,
-                        prepared.encounter,
-                        character=prepared.character,
-                        npc_profile=prepared.npc_profile,
-                        rng=commit_rng,
-                        pending_effects=pending_effects,
-                    )
-                except ActionEconomyError as exc:
-                    raise TurnWorkflowError(str(exc)) from exc
-                resolved_steps = list(prepared.resolved_steps)
+            try:
+                prepared = self.action_economy.prepare_commit(
+                    action_plan,
+                    prepared.encounter,
+                    character=prepared.character,
+                    npc_profile=prepared.npc_profile,
+                    rng=commit_rng,
+                    pending_effects=pending_effects,
+                )
+            except ActionEconomyError as exc:
+                raise TurnWorkflowError(str(exc)) from exc
+            resolved_steps = list(prepared.resolved_steps)
             for index, outcome in enumerate(outcomes):
                 if index < len(resolved_steps) and outcome.get("result") is None:
                     outcome["result"] = resolved_steps[index].model_dump(mode="json")
@@ -510,20 +503,12 @@ class TurnWorkflowService:
         economy_value = None
         audit = None
         if prepared is not None:
-            character = getattr(prepared, "character", None)
+            character = prepared.character
             if character is not None:
-                character_value = (
-                    character.model_dump(mode="json")
-                    if hasattr(character, "model_dump")
-                    else dict(character)
-                )
-            encounter = getattr(prepared, "encounter", None)
+                character_value = _json_object(character, "Prepared character")
+            encounter = prepared.encounter
             if encounter is not None:
-                encounter_value = (
-                    encounter.model_dump(mode="json")
-                    if hasattr(encounter, "model_dump")
-                    else dict(encounter)
-                )
+                encounter_value = _json_object(encounter, "Prepared encounter")
                 economy_value = dict(encounter_value)
                 target_id = encounter_value.get("id")
                 if isinstance(target_id, str) and target_id:
@@ -547,7 +532,7 @@ class TurnWorkflowService:
         commit_kwargs = build_commit_payload(
             draft_id=request.draft_id,
             revision=request.revision,
-            prompt=str(live.get("prompt") or ""),
+            prompt=live.prompt,
             dialogue=dialogue,
             plan=plan_data,
             outcomes=outcomes,
@@ -588,12 +573,10 @@ class TurnWorkflowService:
             identity=identity,
         )
 
-    commit_turn = commit_draft
-
     def start_draft(self, session_id: str, prompt: str = "", plan: Any = None):
         if self.store.get_session(session_id) is None:
             raise KeyError(session_id)
-        return self.draft_service.start_turn(session_id, prompt, plan)
+        return self._draft_lifecycle().start_turn(session_id, prompt, plan)
 
     def update_draft(
         self,
@@ -603,7 +586,7 @@ class TurnWorkflowService:
         prompt: str | None = None,
         plan: Any = None,
     ):
-        return self.draft_service.update_draft(
+        return self._draft_lifecycle().update_draft(
             session_id,
             draft_id,
             revision,
@@ -612,81 +595,16 @@ class TurnWorkflowService:
         )
 
     def preview_draft(self, session_id: str, draft_id: str, revision: int) -> TurnDraftPreviewResp:
-        preview = getattr(self.draft_service, "preview", None)
-        if callable(preview):
-            try:
-                return preview(session_id, draft_id, revision)
-            except (
-                KeyError,
-                OSError,
-                RuntimeError,
-                TimeoutError,
-                ValueError,
-                ValidationError,
-            ) as exc:
-                recorder = getattr(self.draft_service, "record_interview_error", None)
-                if callable(recorder):
-                    code = getattr(exc, "code", "interview_error")
-                    recorder(session_id, draft_id, revision, str(exc), code)
-                raise
-
-        from app.schemas.turn import TurnDraft, TurnDraftValidation
-
+        drafts = self._draft_lifecycle()
         try:
-            draft = self.draft_service.lock_commit(session_id, draft_id, revision)
+            return drafts.preview(session_id, draft_id, revision)
         except (KeyError, OSError, RuntimeError, TimeoutError, ValueError, ValidationError) as exc:
-            recorder = getattr(self.draft_service, "record_interview_error", None)
-            if callable(recorder):
-                code = getattr(exc, "code", "interview_error")
-                recorder(session_id, draft_id, revision, str(exc), code)
+            code = getattr(exc, "code", "interview_error")
+            drafts.record_interview_error(session_id, draft_id, revision, str(exc), code)
             raise
-        guidance = list(draft.validation.guidance)
-        if not guidance:
-            guidance = ["Review the draft; validation and samples are not authoritative."]
-        try:
-            if draft.plan.steps:
-                action_plan = adapt_draft_plan(draft.plan.model_dump(mode="json"))
-                if self.action_economy is None:
-                    raise TurnWorkflowError("Action economy service unavailable")
-                try:
-                    self.action_economy.prepare_plan(session_id, action_plan)
-                except (AttributeError, TypeError):
-                    self.action_economy.prepare_plan(action_plan, None)
-                preflight = getattr(self.tool_service, "preflight", None)
-                for step in draft.plan.steps:
-                    step_data = step.model_dump(mode="json")
-                    tool_name = step_data.get("tool")
-                    if tool_name is None and (step.kind == "action" and step.action_id == "attack"):
-                        tool_name = "attack"
-                    if tool_name is not None:
-                        if tool_name == "attack" and not step_data.get("target_id"):
-                            raise TurnWorkflowError("Target not found")
-                        if not callable(preflight):
-                            raise TurnWorkflowError("Tool preflight unavailable")
-                        preflight(
-                            tool_name,
-                            step_data.get("args") or "",
-                            context={
-                                "session_id": session_id,
-                                "target_id": step_data.get("target_id"),
-                                "target_ids": step_data.get("target_ids"),
-                                "actor_id": draft.plan.actor_id,
-                                "action_economy": self.action_economy,
-                                "store": self.store,
-                            },
-                        )
-            validation = TurnDraftValidation(valid=True, errors=[], guidance=guidance)
-        except (KeyError, OSError, RuntimeError, TimeoutError, ValueError, ValidationError) as exc:
-            validation = TurnDraftValidation(valid=False, errors=[str(exc)], guidance=guidance)
-        return TurnDraftPreviewResp(
-            draft=TurnDraft.model_validate(draft.model_dump(mode="json")),
-            validation=validation,
-            guidance=guidance,
-            samples=[],
-        )
 
     def cancel_draft(self, session_id: str, draft_id: str, revision: int):
-        return self.draft_service.cancel_turn(session_id, draft_id, revision)
+        return self._draft_lifecycle().cancel_turn(session_id, draft_id, revision)
 
     def restart_draft(
         self,
@@ -696,7 +614,12 @@ class TurnWorkflowService:
     ):
         if self.store.get_session(session_id) is None:
             raise KeyError(session_id)
-        return self.draft_service.restart_turn(session_id, draft_id, revision)
+        return self._draft_lifecycle().restart_turn(session_id, draft_id, revision)
+
+    def _draft_lifecycle(self) -> TurnDraftLifecycleProtocol:
+        if self.draft_service is None:
+            raise TurnWorkflowError("Draft lifecycle service unavailable")
+        return self.draft_service
 
     def _display_narration(
         self,

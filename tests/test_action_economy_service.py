@@ -4,6 +4,16 @@ from app.models.encounter import CombatParticipant, EncounterState
 from app.schemas.action_economy import ActionEconomyPlan
 from app.services.action_economy_service import ActionEconomyService
 from app.services.action_economy_transitions import ActionEconomyError
+from app.type_defs import ActionEconomyProtocol
+
+
+def test_action_economy_service_satisfies_workflow_protocol():
+    assert isinstance(ActionEconomyService(), ActionEconomyProtocol)
+
+
+def test_action_economy_service_has_one_store_constructor_shape():
+    with pytest.raises(TypeError, match="session_store"):
+        ActionEconomyService(session_store=object())
 
 
 def test_prepare_plan_is_copied_and_resolves_no_rng_or_writes():

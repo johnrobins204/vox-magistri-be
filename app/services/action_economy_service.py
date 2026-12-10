@@ -32,6 +32,7 @@ from app.services.action_economy_transitions import (
     require_off_turn_reaction,
     spend_finite,
 )
+from app.type_defs import SessionStore
 
 
 class ResolvedEconomyStep(BaseModel):
@@ -61,20 +62,16 @@ class ActionEconomyService:
     def __init__(
         self,
         index: ActionEconomyIndex | Iterable[ActionEconomyDefinition] | None = None,
-        definitions: ActionEconomyIndex | Iterable[ActionEconomyDefinition] | None = None,
         *,
-        store: Any = None,
-        session_store: Any = None,
+        store: SessionStore | None = None,
     ) -> None:
-        if index is None:
-            index = definitions
         if isinstance(index, ActionEconomyIndex):
             self.index = index
         elif index is None:
             self.index = ActionEconomyIndex(load_action_economy())
         else:
             self.index = ActionEconomyIndex(list(index))
-        self.store = store if store is not None else session_store
+        self.store = store
 
     def prepare_plan(
         self,
@@ -104,11 +101,7 @@ class ActionEconomyService:
             from app.models.encounter import EncounterState
 
             encounter = EncounterState.model_validate(raw_encounter)
-            raw_character = (
-                self.store.get_character(session_id)
-                if callable(getattr(self.store, "get_character", None))
-                else None
-            )
+            raw_character = self.store.get_character(session_id)
             from app.models.character.character import Character
 
             character = (
@@ -147,8 +140,6 @@ class ActionEconomyService:
             advantage=kwargs.get("advantage", False),
             disadvantage=kwargs.get("disadvantage", False),
         )
-
-    prepare_whole_plan = prepare_plan
 
     def prepare_commit(
         self,

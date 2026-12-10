@@ -235,3 +235,82 @@ JSON values are separately classified rather than relabelled as collaborators.
   repository-wide `Any` conversion.
 - Any dirty or newly overlapping production file is a **STOP** until ownership
   is assigned. This snapshot preserves all pre-existing dirty work.
+
+## WP-10 closure inventory
+
+Measured on **2026-12-10T11:26:40-05:00** after WP-1 through WP-10. The
+counts are executable in `tests/test_code_habits_inventory.py` and
+`tests/test_cleanup_surfaces.py`.
+
+| Surface | WP-0 | WP-10 final |
+|---|---:|---:|
+| `getattr(...)` calls in the named 86-file inventory | 118 | 95 |
+| `callable(getattr(...))` optional-collaboration probes | 9 | 5 |
+| broad exception handlers in that inventory | 47 | 46 |
+| pass-only silent broad handlers (`S110`) | 6 | 0 |
+| log-only broad handlers | 10 | 16 |
+| explicit handled/fallback/translation broad handlers | 31 | 30 |
+| argument annotations containing `Any` | 287 | 275 |
+| named collaborator `Any` boundaries | 19 | 7 |
+| Ruff `BLE001` diagnostics in the gate scope | 36 | 30 |
+| Ruff `ANN401` diagnostics in the gate scope | 150 | 150 |
+| remaining module-level public compatibility aliases | not ratcheted | 26 |
+
+Ruff now selects `S110` and `S112`; `S110`, `S112`, `B009`, and `B010` each
+have zero isolated diagnostics. `BLE001` (30 diagnostics in 15 files) and
+`ANN401` (150 diagnostics in 25 files) remain observation-only ratchets and
+were not enabled or suppressed.
+
+The six approved silent passes were closed as observable fail-soft boundaries:
+
+- `encounter_transitions.py`: character and NPC recharge failures are logged
+  with the participant id while turn advance remains fail-soft.
+- `tool_service.py`: the three fallback context-logger failures are logged
+  rather than hiding logging breakage.
+- `turn_workflow_service.py`: failed optional world mining is logged with
+  session and reply ids; committed turn success remains unchanged.
+
+No named package alias remains. Exhaustive in-repo, test, and frontend symbol
+searches permitted removal of `execute_workflow` and the
+`TurnWorkflowService.commit_turn` alias while preserving canonical store
+`commit_turn` calls. Registries, typing assignments, Pydantic/schema models,
+and the store `commit_turn` protocol/implementation remain.
+
+The 26 residual module-level aliases are exact-checked in
+`test_residual_module_aliases_are_exact_and_compatibility_owned`. They are
+legacy public exception/parser names, model/schema names, and service
+compatibility exports, grouped in `turn_plan.py`, `action_economy.py`,
+`mutations.py`, `turn_plan.py`, `action_economy_transitions.py`, and
+`turn_draft_service.py`. They are outside the proven-dead package alias set and
+remain to avoid an unsupported public compatibility break.
+
+The 95 dynamic reads divide into 90 validated JSON/model/module/registry
+accesses and five explicitly characterized optional collaboration probes:
+one `attack` tool store probe and four `TurnWorkflowService` draft/encounter
+probes. The latter preserve support for narrowed collaborators supplied through
+legacy/test contexts; the authoritative `SessionStore` protocol remains.
+
+The 46 broad handlers are retained only at characterized boundaries: 16 are
+logged fail-soft handlers and 30 translate, fall back, re-raise, or otherwise
+explicitly handle the boundary. The 7 remaining named collaborator `Any`
+boundaries are compatibility injectors (`TurnDraftService` collaborators and
+preview; workflow world store, RNG, and plan guide); the other 268 annotated
+uses are payload/model/container or variadic compatibility typing, not
+candidate collaborators.
+
+One failure protocol remains mechanically checked by
+`test_mutation_workflow_keeps_one_failure_protocol`: unexpected failures in
+`GameMutationWorkflow.execute_attack` are logged and raised as one typed
+`ToolError`; the handler has no alternate success return. Existing focused
+tests also retain stale-commit and programmer-error `TurnWorkflowError`
+evidence.
+
+### WP-10 ownership and overlap closure
+
+The WP-0 inputs `.github/BACKLOG.json`,
+`docs/patterns/spec/cleanup-regression-linters.md`,
+`docs/requirements/LOG.md`, ADR-0041, and SPEC-0049 were preserved. No
+staged files existed at the snapshot and none were overwritten by WP-10. The
+remaining dirty/untracked files are the accumulated WP-1 through WP-10 package
+diffs assigned to this implementation, plus this review's own closure update.
+WP-10 added no generated backlog data and changed no accepted pattern semantics.

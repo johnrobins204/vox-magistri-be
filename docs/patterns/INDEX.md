@@ -37,6 +37,7 @@ pattern file only when designing something new in that area.
 | Pattern | Enforced rule | Test |
 |---|---|---|
 | PAT-CODE-001 | no `getLogger()` call or `print()` in `app/` (except `logger.py`) | `test_pat_code_001_*` |
+| PAT-SPEC-001 | no silent broad-exception `pass` handler in the lint scope | Ruff `S110` via `scripts/gate.sh` |
 | PAT-ARCH-001 | routers in `app/api/` never import `sqlite3`, `repos`, `build_services` | `test_pat_arch_001_*` |
 | PAT-ARCH-002 | `sqlite3` imported only in `app/services/repos.py` | `test_pat_arch_002_*` |
 | PAT-ARCH-003 | `prompt_builders.py` imports no store, HTTP client, `app.deps` or `sqlite3` | `test_pat_arch_003_*` |
