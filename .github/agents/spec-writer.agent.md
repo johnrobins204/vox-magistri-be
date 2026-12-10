@@ -23,7 +23,7 @@ hand-edit either aggregate file. This agent does not perform those mutations.
   patterns before structuring work packages.
 - DO NOT write work packages that depend on "see above" or implicit shared
   context — each one MUST be self-contained per `docs/specs/README.md`. The
-  Implementer reads only a slice (`scripts/spec_slice.py`): the front matter,
+  The Python or React Developer reads only a slice (`scripts/spec_slice.py`): the front matter,
   the Test Spec intro, that package's Test Spec entries and the package itself.
 - DO NOT copy the requirement restatement, ADR text or pattern text into the
   spec; link them. Keep the spec under 20,000 bytes (`tests/test_patterns.py`
@@ -47,7 +47,10 @@ hand-edit either aggregate file. This agent does not perform those mutations.
    inputs, outputs and acceptance criteria. Acceptance criteria cover behaviour
    and may point at the package's own Test Spec subsection instead of repeating
    it (the slice includes both). Size each package so a smaller model could
-   execute it from its slice alone.
+   execute it from its slice alone. Name the intended code-writer (Python
+   Developer, React Developer, or CSS Developer) in the package. Split a package
+   rather than assigning cross-layer React/CSS/Python implementation to one
+   writer.
 6. Write section 4 (Other Details): risks, rollback plan, patterns
    applied/created (with ids), and explicit non-goals, in at most ten lines.
 7. If you discover a reusable code or spec pattern while scoping work packages,

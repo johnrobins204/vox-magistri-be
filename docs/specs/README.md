@@ -23,8 +23,9 @@ Per [TEMPLATE.md](./TEMPLATE.md), in this order:
 
 ## Size budget and slicing
 New specs (SPEC-0015 onwards) MUST stay under 20,000 bytes; split the requirement
-rather than growing the spec (`tests/test_patterns.py` enforces it). The Implementer
-never reads the whole spec: `python scripts/spec_slice.py SPEC-NNNN WP-n` prints the
+rather than growing the spec (`tests/test_patterns.py` enforces it). The assigned
+Python or React Developer never reads the whole spec:
+`python scripts/spec_slice.py SPEC-NNNN WP-n` prints the
 front matter, the Test Spec intro, that package's Test Spec subsection and the
 package itself. `--list` shows the package titles.
 
@@ -36,3 +37,6 @@ Each work package MUST be self-contained within its slice:
   package's own Test Spec subsection (it is in the slice) instead of repeating
   its test table, but MUST NOT point at another package or the Requirement,
 - no hidden dependency on conversational context from other packages.
+- exactly one intended code-writer: Python Developer, React Developer, or CSS
+  Developer; split cross-layer work into coordinated packages rather than
+  assigning it all to one writer.

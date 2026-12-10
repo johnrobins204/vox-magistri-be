@@ -573,7 +573,35 @@ class SqliteSessionStore:
             ).fetchone()
             if row is None:
                 return None
-            return self._committed_turn_from_row(row)
+            replayed = self._committed_turn_from_row(row)
+            digest = hashlib.sha256(f"{session_id}:{replayed['identity']}".encode()).hexdigest()[
+                :24
+            ]
+            receipt_id = f"turn-receipt-{digest}"
+            final_intent_id = f"turn-final-{digest}"
+            receipt_row = self._conn.execute(
+                "SELECT meta FROM messages WHERE session_id = ? AND id = ?",
+                (session_id, receipt_id),
+            ).fetchone()
+            replay_receipt_identity = f"receipt:{replayed['identity']}"
+            replay_evidence: dict[str, Any] | None = None
+            if receipt_row is not None:
+                receipt_meta = json.loads(receipt_row["meta"])
+                replay_receipt_identity = receipt_meta.get(
+                    "receipt_identity", replay_receipt_identity
+                )
+                evidence = receipt_meta.get("evidence")
+                if isinstance(evidence, dict):
+                    replay_evidence = deepcopy_json(evidence)
+            replayed["receipt"] = {
+                "identity": replay_receipt_identity,
+                "turn_identity": replayed["identity"],
+                "message_id": receipt_id,
+                "final_intent_message_id": final_intent_id,
+            }
+            if replay_evidence is not None:
+                replayed["receipt"]["evidence"] = replay_evidence
+            return replayed
 
     def list_committed_turns(self, session_id: str) -> list[dict[str, Any]]:
         with self._lock:
@@ -680,6 +708,16 @@ class SqliteSessionStore:
         final_intent: dict[str, Any] | None,
         receipt: dict[str, Any] | None,
         prepared: dict[str, Any],
+        *,
+        turn_id: str,
+        draft_id: str,
+        revision: int,
+        prompt: str,
+        plan: dict[str, Any],
+        character: dict[str, Any] | None,
+        encounter: dict[str, Any] | None,
+        economy: dict[str, Any] | None,
+        audit: dict[str, Any] | None,
     ) -> dict[str, str]:
         digest = hashlib.sha256(f"{session_id}:{identity_text}".encode()).hexdigest()[:24]
         final_id = f"turn-final-{digest}"
@@ -717,6 +755,60 @@ class SqliteSessionStore:
             raise ValueError("invalid committed turn receipt identity")
         if not isinstance(evidence, dict):
             raise ValueError("committed turn receipt evidence must be a dictionary")
+
+        committed_effects: list[dict[str, Any]] = []
+        for item in prepared.get("tool_results") or []:
+            if not isinstance(item, dict):
+                continue
+            result = item.get("result")
+            if not isinstance(result, dict):
+                continue
+            meta = result.get("meta")
+            if isinstance(meta, dict) and isinstance(meta.get("committed_effect"), dict):
+                committed_effects.append(deepcopy_json(meta["committed_effect"]))
+        for item in prepared.get("outcomes") or []:
+            if not isinstance(item, dict):
+                continue
+            result = item.get("result")
+            if not isinstance(result, dict):
+                continue
+            meta = result.get("meta")
+            if isinstance(meta, dict) and isinstance(meta.get("committed_effect"), dict):
+                effect = deepcopy_json(meta["committed_effect"])
+                if effect not in committed_effects:
+                    committed_effects.append(effect)
+        persisted_audit = None
+        if isinstance(audit, dict):
+            persisted_audit = deepcopy_json(
+                {
+                    **audit,
+                    "timestamp": (
+                        audit["timestamp"].isoformat()
+                        if isinstance(audit.get("timestamp"), datetime)
+                        else audit.get("timestamp")
+                    ),
+                }
+            )
+        resolution = {
+            "turn_id": turn_id,
+            "draft_id": draft_id,
+            "revision": revision,
+            "turn_identity": identity_text,
+            "receipt_id": receipt_id,
+            "receipt_identity": receipt_identity,
+            "prompt": prepared.get("prompt") or prompt,
+            "plan": deepcopy_json(prepared.get("plan") or plan),
+            "normalized_plan": deepcopy_json(prepared.get("plan") or plan),
+            "outcomes": deepcopy_json(prepared.get("outcomes") or []),
+            "tool_results": deepcopy_json(prepared.get("tool_results") or []),
+            "committed_effects": deepcopy_json(committed_effects),
+            "character": deepcopy_json(character),
+            "encounter": deepcopy_json(encounter),
+            "economy": deepcopy_json(economy),
+            "audit": persisted_audit,
+        }
+        evidence = deepcopy_json(evidence)
+        evidence["resolution"] = resolution
         receipt_text = json.dumps(evidence)
         json.loads(receipt_text)
         if len(receipt_text) > 65536:
@@ -757,7 +849,11 @@ class SqliteSessionStore:
                 timestamp,
             ),
         )
-        return {"final_intent_id": final_id, "receipt_id": receipt_id}
+        return {
+            "final_intent_id": final_id,
+            "receipt_id": receipt_id,
+            "evidence": evidence,
+        }
 
     def commit_turn(
         self,
@@ -889,29 +985,30 @@ class SqliteSessionStore:
                     replayed = self._committed_turn_from_row(replay)
                     if replayed["draft_id"] != draft_id or replayed["revision"] != revision:
                         raise ValueError("commit identity belongs to a different draft")
-                    message_ids = self._insert_commit_messages(
-                        session_id,
-                        identity_text,
-                        final_intent,
-                        receipt,
-                        replayed["turn"],
-                    )
+                    message_ids = {
+                        "final_intent_id": f"turn-final-{hashlib.sha256(f'{session_id}:{identity_text}'.encode()).hexdigest()[:24]}",
+                        "receipt_id": f"turn-receipt-{hashlib.sha256(f'{session_id}:{identity_text}'.encode()).hexdigest()[:24]}",
+                    }
                     receipt_row = self._conn.execute(
                         "SELECT meta FROM messages WHERE session_id = ? AND id = ?",
                         (session_id, message_ids["receipt_id"]),
                     ).fetchone()
                     replay_receipt_identity = f"receipt:{identity_text}"
+                    replay_evidence: dict[str, Any] | None = None
                     if receipt_row is not None:
                         replay_meta = json.loads(receipt_row["meta"])
                         replay_receipt_identity = replay_meta.get(
                             "receipt_identity", replay_receipt_identity
                         )
+                        replay_evidence = replay_meta.get("evidence")
                     replayed["receipt"] = {
                         "identity": replay_receipt_identity,
                         "turn_identity": identity_text,
                         "message_id": message_ids["receipt_id"],
                         "final_intent_message_id": message_ids["final_intent_id"],
                     }
+                    if isinstance(replay_evidence, dict):
+                        replayed["receipt"]["evidence"] = deepcopy_json(replay_evidence)
                     return replayed
 
                 row = self._conn.execute(
@@ -1070,12 +1167,37 @@ class SqliteSessionStore:
                         ),
                     )
 
+                persisted_audit = None
+                if audit is not None:
+                    audit_row = self._conn.execute(
+                        "SELECT * FROM mutation_audit WHERE id = ?", (audit_id,)
+                    ).fetchone()
+                    if audit_row is not None:
+                        persisted_audit = _audit_from_row(audit_row)
+
                 message_ids = self._insert_commit_messages(
                     session_id,
                     identity_text,
                     final_intent,
                     receipt,
                     prepared,
+                    turn_id=turn_id,
+                    draft_id=draft_id,
+                    revision=revision,
+                    prompt=draft.prompt,
+                    plan=draft.plan.model_dump(mode="json"),
+                    character=(
+                        character_data
+                        if character_supplied
+                        else (existing_character if isinstance(existing_character, dict) else None)
+                    ),
+                    encounter=(
+                        encounter_data
+                        if encounter_supplied
+                        else (existing_encounter if isinstance(existing_encounter, dict) else None)
+                    ),
+                    economy=economy_data if economy_supplied else None,
+                    audit=persisted_audit,
                 )
         return {
             "id": turn_id,
@@ -1096,6 +1218,9 @@ class SqliteSessionStore:
                 "message_id": (message_ids["receipt_id"] if message_ids is not None else None),
                 "final_intent_message_id": (
                     message_ids["final_intent_id"] if message_ids is not None else None
+                ),
+                "evidence": (
+                    deepcopy_json(message_ids["evidence"]) if message_ids is not None else None
                 ),
             },
         }

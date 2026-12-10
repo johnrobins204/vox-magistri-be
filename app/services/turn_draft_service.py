@@ -40,11 +40,20 @@ class TurnDraftServiceError(ValueError):
 
 
 class TurnDraftService:
-    def __init__(self, store: Any, preview_collaborator: Any = None, **_: Any) -> None:
+    def __init__(
+        self,
+        store: Any,
+        preview_collaborator: Any = None,
+        plan_guide: Any = None,
+        tool_service: Any = None,
+        **_: Any,
+    ) -> None:
         if store is None:
             raise ValueError("turn draft store is required")
         self.store = store
         self.preview_collaborator = preview_collaborator
+        self.plan_guide = plan_guide
+        self.tool_service = tool_service
 
     def start_turn(
         self,
@@ -57,14 +66,47 @@ class TurnDraftService:
             if isinstance(session_id, TurnDraftStartReq)
             else TurnDraftStartReq(session_id=session_id, prompt=prompt, plan=plan)
         )
+        try:
+            current = self.store.get_turn_draft(request.session_id)
+        except KeyError:
+            raise
+        if current is not None and current.get("lifecycle") == "active":
+            saved = TurnDraft.model_validate(current)
+            self._record_start_interview(saved)
+            return saved
+
+        proposed_plan = request.plan
+        proposal_guidance: list[str] = []
+        proposal_errors: list[str] = []
+        if proposed_plan is None and callable(getattr(self.plan_guide, "plan", None)):
+            try:
+                proposal = self.plan_guide.plan(request.prompt)
+                proposed_plan = proposal.plan
+                proposal_guidance = [str(proposal.explanation)]
+                if proposal.plan is None:
+                    proposal_errors = []
+                elif not proposal.retryable:
+                    proposal_guidance = [str(proposal.explanation)]
+            except Exception as exc:
+                proposal_guidance = [f"Planner unavailable: {exc}. Retry the intent."]
+                proposal_errors = []
         draft = TurnDraft(
             draft_id=str(uuid4()),
             session_id=request.session_id,
             revision=1,
             lifecycle="active",
             prompt=request.prompt,
-            plan=request.plan or {},
-            validation=self._validate(request.prompt, request.plan),
+            plan=proposed_plan or {},
+            validation=(
+                TurnDraftValidation(
+                    valid=not proposal_errors,
+                    errors=proposal_errors,
+                    guidance=proposal_guidance
+                    or self._validate(request.prompt, proposed_plan).guidance,
+                )
+                if proposed_plan is not None or proposal_errors or proposal_guidance
+                else self._validate(request.prompt, proposed_plan)
+            ),
         )
         persisted = self._call(
             "start_turn_draft",
@@ -148,6 +190,28 @@ class TurnDraftService:
         guidance = list(draft.validation.guidance)
         if not guidance:
             guidance = ["Review the draft; validation and samples are not authoritative."]
+        try:
+            self._preview_whole_plan(session_id, draft)
+        except Exception as exc:
+            message = str(exc)
+            validation = TurnDraftValidation(
+                valid=False,
+                errors=[message],
+                guidance=guidance,
+            )
+            self.record_interview_error(
+                session_id,
+                draft_id,
+                draft.revision,
+                message,
+                "validation_error",
+            )
+            return TurnDraftPreviewResp(
+                draft=draft.model_copy(deep=True),
+                validation=validation,
+                guidance=guidance,
+                samples=[],
+            )
         samples: list[dict[str, Any]] = []
         if draft.plan.steps:
             samples = [
@@ -432,6 +496,57 @@ class TurnDraftService:
         if not draft.plan.steps:
             return None
         return adapt_draft_plan(draft.plan.model_dump(mode="json"))
+
+    def _preview_whole_plan(self, session_id: str, draft: TurnDraft) -> None:
+        if not draft.plan.steps:
+            raise TurnDraftServiceError(
+                "Step 1: whole plan is empty; add at least one editable step and retry preview."
+            )
+        action_plan = self._action_plan(draft)
+        if action_plan is None:
+            return
+
+        economy = self.preview_collaborator
+        prepare = getattr(economy, "prepare_plan", None)
+        if callable(prepare):
+            try:
+                prepare(session_id, action_plan)
+            except Exception:
+                prepare(action_plan, None)
+
+        preflight = getattr(self.tool_service, "preflight", None)
+        for index, step in enumerate(draft.plan.steps, start=1):
+            step_data = step.model_dump(mode="json")
+            tool_name = step_data.get("tool")
+            if tool_name is None and step.kind == "action" and step.action_id == "attack":
+                tool_name = "attack"
+            if tool_name is None:
+                continue
+            if tool_name == "attack" and not step_data.get("target_id"):
+                raise TurnDraftServiceError(
+                    f"Step {index}: target not found; edit the step to add a target."
+                )
+            if not callable(preflight):
+                raise TurnDraftServiceError(
+                    f"Step {index}: tool preflight unavailable; retry after tools are restored."
+                )
+            try:
+                preflight(
+                    tool_name,
+                    step_data.get("args") or "",
+                    context={
+                        "session_id": session_id,
+                        "target_id": step_data.get("target_id"),
+                        "target_ids": step_data.get("target_ids"),
+                        "actor_id": draft.plan.actor_id,
+                        "action_economy": economy,
+                        "store": self.store,
+                    },
+                )
+            except Exception as exc:
+                raise TurnDraftServiceError(
+                    f"Step {index}: {exc}; edit or remove this step and retry."
+                ) from exc
 
     def _encounter(self, session_id: str):
         getter = getattr(self.store, "get_encounter", None)

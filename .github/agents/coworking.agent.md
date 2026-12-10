@@ -3,14 +3,18 @@ description: "Coworking workflow orchestrator for vox-magistri-be. Use when the 
 name: "Coworking Orchestrator"
 tools: [read, search, edit, execute, agent, todo]
 model: mai-code-2-flash
-agents: ["Senior Architect", "Spec Writer", "CSS Development Agent"]
+agents: ["Senior Architect", "Spec Writer", "Python Developer", "React Developer", "CSS Developer"]
 handoffs:
-  - label: "Implement next work package"
-    agent: "Implementer"
-    prompt: "Implement the next unimplemented work package of the spec just created, test-first. Confirm first that any proposed ADR/patterns were accepted."
+  - label: "Implement next Python work package"
+    agent: "Python Developer"
+    prompt: "Implement the next unimplemented Python/backend work package of the spec just created, test-first. Confirm first that any proposed ADR/patterns were accepted."
+    send: false
+  - label: "Implement next React work package"
+    agent: "React Developer"
+    prompt: "Implement the next unimplemented React/TypeScript work package of the spec just created, test-first. Confirm first that any proposed ADR/patterns were accepted."
     send: false
   - label: "Implement CSS task"
-    agent: "CSS Development Agent"
+    agent: "CSS Developer"
     prompt: "Implement the assigned CSS or frontend styling task end to end. Reuse the accepted repository CSS architecture and validate focused behavior, responsive layout, accessibility, and the frontend build."
     send: false
 ---

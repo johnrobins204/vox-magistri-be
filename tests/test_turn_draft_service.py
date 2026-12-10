@@ -1,5 +1,7 @@
 import pytest
 
+from app.schemas.turn import TurnDraftPlan
+from app.schemas.turn_plan import TurnPlanProposal
 from app.services.repos import SqliteSessionStore
 from app.services.turn_draft_service import TurnDraftConflictError, TurnDraftService
 
@@ -47,6 +49,46 @@ def test_update_changes_editable_data_and_stale_revision_is_deterministic():
         service.update_draft("s1", draft.draft_id, draft.revision, prompt="Stale")
     assert exc.value.code == "stale_revision"
     assert exc.value.current_revision == 2
+
+
+def test_start_uses_one_planner_proposal_and_edited_plan_is_not_replanned():
+    store = SqliteSessionStore(":memory:")
+    store.create_session("s1")
+
+    class Guide:
+        def __init__(self):
+            self.calls = 0
+
+        def plan(self, prompt):
+            self.calls += 1
+            return TurnPlanProposal(
+                explanation="Move to cover.",
+                plan=TurnDraftPlan.model_validate(
+                    {
+                        "actor_id": "hero",
+                        "steps": [{"kind": "move", "distance_feet": 15}],
+                    }
+                ),
+            )
+
+    guide = Guide()
+    service = TurnDraftService(store=store, plan_guide=guide)
+    first = service.start_turn("s1", "I move to cover")
+
+    assert guide.calls == 1
+    assert first.plan.steps[0].kind == "move"
+
+    edited = service.update_draft(
+        "s1",
+        first.draft_id,
+        first.revision,
+        plan={
+            "actor_id": "hero",
+            "steps": [{"kind": "action", "action_id": "dash"}],
+        },
+    )
+    assert guide.calls == 1
+    assert edited.plan.steps[0].kind == "action"
 
 
 def test_preview_is_copied_disposable_and_never_mutates(monkeypatch):

@@ -1,5 +1,6 @@
 import sqlite3
 from concurrent.futures import ThreadPoolExecutor
+from copy import deepcopy
 
 import pytest
 
@@ -88,6 +89,7 @@ def test_commit_turn_is_atomic_idempotent_and_returns_copies():
                 "reason": "turn committed",
             },
         )
+        first_receipt = deepcopy(result["receipt"])
         result["turn"]["narration"] = "changed"
 
         replay = store.commit_turn(
@@ -115,8 +117,13 @@ def test_commit_turn_is_atomic_idempotent_and_returns_copies():
             },
         )
         assert replay["turn"]["narration"] == "The hero attacks"
+        assert replay["receipt"] == first_receipt
         assert store.get_committed_turn("s-1", "d-1")["turn"]["narration"] == "The hero attacks"
         assert len(store.list_committed_turns("s-1")) == 1
+        audit_count = store._conn.execute(
+            "SELECT COUNT(*) FROM mutation_audit WHERE session_id = 's-1'"
+        ).fetchone()[0]
+        assert audit_count == 1
         assert store.get_turn_draft("s-1")["lifecycle"] == "committed"
         messages = store.list_messages("s-1")
         assert len([row for row in messages if row["meta"].get("kind") == "narrative"]) == 1
@@ -128,6 +135,16 @@ def test_commit_turn_is_atomic_idempotent_and_returns_copies():
         assert receipt["role"] == "assistant"
         assert receipt["meta"]["receipt_identity"] == "receipt-commit-1"
         assert receipt["meta"]["turn_identity"] == "commit-1"
+        resolution = receipt["meta"]["evidence"]["resolution"]
+        assert resolution["turn_identity"] == "commit-1"
+        assert resolution["receipt_identity"] == "receipt-commit-1"
+        assert resolution["turn_id"] == store.get_committed_turn("s-1", "commit-1")["id"]
+        assert resolution["prompt"] == "I attack"
+        assert resolution["plan"]["actor_id"] == "hero-1"
+        assert resolution["plan"]["steps"][0]["action_id"] == "attack"
+        assert resolution["outcomes"] == []
+        assert resolution["tool_results"] == []
+        assert resolution["audit"]["target_id"] == "char-1"
     finally:
         store.close()
 

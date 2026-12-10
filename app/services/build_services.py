@@ -16,6 +16,7 @@ from app.services.game_mutation_workflow import GameMutationWorkflow
 from app.services.inference_service import OllamaInferenceService
 from app.services.tool_service import ToolService
 from app.services.turn_draft_service import TurnDraftService
+from app.services.turn_plan_guide import TurnPlanGuide
 from app.services.turn_workflow_service import TurnWorkflowService
 from app.services.world_mining import catalog_stoplist
 
@@ -67,7 +68,13 @@ def build_services(repos: dict[str, Any], enable_tool_discovery: bool = True) ->
     tool_service.default_context["action_economy"] = action_economy
 
     encounter_service = EncounterService(session_store)
-    draft = TurnDraftService(store=session_store, preview_collaborator=action_economy)
+    plan_guide = TurnPlanGuide(inference, rules_lookup=tool_service)
+    draft = TurnDraftService(
+        store=session_store,
+        preview_collaborator=action_economy,
+        plan_guide=plan_guide,
+        tool_service=tool_service,
+    )
     turn = TurnWorkflowService(
         tool_service,
         session_store,
@@ -77,6 +84,7 @@ def build_services(repos: dict[str, Any], enable_tool_discovery: bool = True) ->
         action_economy,
         draft_service=draft,
         pipeline=adjudication,
+        plan_guide=plan_guide,
     )
     turn.draft_service = draft
     turn.draft = draft

@@ -31,3 +31,6 @@ def test_commit_receipt_and_final_intent_share_one_message_snapshot():
     assert len(receipts) == 1
     assert final[0]["meta"]["kind"] == "narrative"
     assert receipts[0]["meta"]["kind"] == "admin"
+    resolution = receipts[0]["meta"]["evidence"]["resolution"]
+    assert resolution["turn_identity"] == "commit-1"
+    assert resolution["receipt_identity"] == "receipt-1"

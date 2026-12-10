@@ -42,6 +42,13 @@ class DraftStore:
             "identity": kwargs["identity"],
             "turn": kwargs["prepared_turn"],
             "committed_at": "2026-01-01T00:00:00Z",
+            "receipt": {
+                "identity": kwargs["receipt"]["identity"],
+                "turn_identity": kwargs["identity"],
+                "message_id": "turn-receipt-1",
+                "final_intent_message_id": "turn-final-1",
+                "evidence": kwargs["receipt"]["evidence"],
+            },
         }
         return self.committed_turn
 
@@ -150,6 +157,27 @@ def test_commit_draft_prepares_then_submits_one_store_commit(monkeypatch):
     assert commit["final_intent"]["content"] == "I move"
     assert commit["receipt"]["turn_identity"] == "d-1:1"
     assert commit["receipt"]["identity"].startswith("receipt:")
+    evidence = commit["receipt"]["evidence"]
+    assert evidence["identity"] == "d-1:1"
+    assert evidence["draft_id"] == "d-1"
+    assert evidence["revision"] == 1
+
+
+def test_repeated_commit_replays_the_same_receipt_without_mutation():
+    store = DraftStore()
+    tools = Tools()
+    service = TurnWorkflowService(tools, store, object(), action_economy=Economy())
+    request = TurnDraftCommitReq(draft_id="d-1", revision=1)
+
+    first = service.commit_draft("s-1", request)
+    replay = service.commit_draft("s-1", request)
+
+    assert len(store.commits) == 1
+    assert tools.calls == []
+    assert replay["receipt"] == first["receipt"]
+    assert replay["committed_turn"] == first["committed_turn"]
+    assert replay["status"] == "success"
+    assert replay["committed"] is True
 
 
 def test_stale_draft_writes_nothing(monkeypatch):
@@ -254,6 +282,51 @@ def test_preview_runs_plan_and_tool_preflight_without_writes_or_rng():
     assert store.messages == []
     assert [call[0] for call in tools.calls] == ["preflight"]
     assert len(economy.calls) == 1
+
+
+def test_preview_invalid_tool_step_is_admin_error_and_non_authoritative():
+    class InvalidStore(DraftStore):
+        def __init__(self):
+            super().__init__()
+            self.draft["plan"]["steps"] = [
+                {
+                    "kind": "action",
+                    "action_id": "attack",
+                    "tool": "unknown",
+                    "args": "bad",
+                    "target_id": "foe",
+                }
+            ]
+
+    class InvalidTools(Tools):
+        def preflight(self, name, args="", context=None):
+            raise __import__("app.intelligence.tools", fromlist=["ToolError"]).ToolError(
+                "step 1: unknown tool; choose roll or attack"
+            )
+
+    store = InvalidStore()
+    draft_service = type(
+        "Drafts",
+        (),
+        {
+            "lock_commit": lambda self, session_id, draft_id, revision: TurnDraft.model_validate(
+                store.draft
+            )
+        },
+    )()
+    service = TurnWorkflowService(
+        InvalidTools(),
+        store,
+        object(),
+        action_economy=Economy(),
+        draft_service=draft_service,
+    )
+
+    result = service.preview_draft("s-1", "d-1", 1)
+
+    assert result.validation.valid is False
+    assert "step 1" in result.validation.errors[0]
+    assert result.samples == []
 
 
 def test_later_tool_failure_leaves_attack_and_economy_uncommitted():

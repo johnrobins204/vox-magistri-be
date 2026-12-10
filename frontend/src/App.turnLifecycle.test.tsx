@@ -124,6 +124,72 @@ describe('App turn lifecycle', () => {
     expect(vi.mocked(openSessionSocket)).toHaveBeenCalledTimes(beforeSockets)
   })
 
+  it('adopts one proposed plan and retains exact edits for preview', async () => {
+    vi.mocked(startTurnDraft).mockResolvedValueOnce({
+      status: 'started',
+      draft: {
+        draft_id: 'd-guided',
+        session_id: 's1',
+        revision: 1,
+        lifecycle: 'active',
+        prompt: 'I approach and attack',
+        plan: {
+          actor_id: 'hero',
+          ruleset: '5.5e',
+          steps: [
+            { kind: 'move', ruleset: '5.5e', distance_feet: 20 },
+            { kind: 'action', ruleset: '5.5e', action_id: 'attack' },
+            { kind: 'end-turn', ruleset: '5.5e' },
+          ],
+        },
+        validation: { valid: true, errors: [], guidance: ['Approach, attack, then end the turn.'] },
+      },
+    })
+    vi.mocked(previewTurnDraft).mockResolvedValueOnce({
+      draft: {
+        draft_id: 'd-guided',
+        session_id: 's1',
+        revision: 3,
+        lifecycle: 'active',
+        prompt: 'I approach and attack',
+        plan: {
+          actor_id: 'hero',
+          ruleset: '5.5e',
+          steps: [
+            { kind: 'move', ruleset: '5.5e', distance_feet: 20 },
+            { kind: 'action', ruleset: '5.5e', action_id: 'attack' },
+            { kind: 'end-turn', ruleset: '5.5e' },
+          ],
+        },
+        validation: { valid: false, errors: ['Step 2: choose an attack target'], guidance: ['Add a target before preview.'] },
+      },
+      validation: { valid: false, errors: ['Step 2: choose an attack target'], guidance: ['Add a target before preview.'] },
+      guidance: ['Add a target before preview.'],
+      samples: [{ disposable: true }],
+    })
+    await act(async () => { root.render(<App />) })
+    await act(async () => undefined)
+    let textarea = container.querySelector<HTMLTextAreaElement>('textarea[aria-label="Prompt"]')!
+    act(() => enter(textarea, 'I approach and attack'))
+    await startTurnFromComposer(container)
+
+    expect(container.querySelectorAll('textarea')).toHaveLength(1)
+    expect(container.querySelectorAll('.plan-editor')).toHaveLength(1)
+    expect(container.textContent).toContain('Movement — 20 feet')
+    expect(container.textContent).toContain('Action — attack')
+    expect(container.textContent).toContain('Approach, attack, then end the turn.')
+
+    act(() => enter(textarea, 'I approach and strike exactly'))
+    await act(async () => undefined)
+    textarea = container.querySelector<HTMLTextAreaElement>('textarea[aria-label="Prompt"]')!
+    const preview = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === 'Preview')!
+    await act(async () => preview.click())
+    await act(async () => undefined)
+    expect(textarea.value).toBe('I approach and strike exactly')
+    expect(container.textContent).toContain('Step 2: choose an attack target')
+    expect(container.textContent).toContain('Disposable preview samples')
+  })
+
   it('starts turn explicitly and isolates active Enter dispatch', async () => {
     await act(async () => { root.render(<App />) })
     await act(async () => undefined)
@@ -132,7 +198,7 @@ describe('App turn lifecycle', () => {
     act(() => enter(textarea, 'I draw my sword'))
     await startTurnFromComposer(container)
 
-    expect(startTurnDraft).toHaveBeenCalledWith('s1', 'I draw my sword', { steps: [] })
+    expect(startTurnDraft).toHaveBeenCalledWith('s1', 'I draw my sword')
     expect(textarea.value).toBe('I draw my sword')
     expect(Array.from(container.querySelectorAll('button')).some((b) => b.textContent === 'Send')).toBe(false)
     expect(Array.from(container.querySelectorAll('button')).some((b) => b.textContent === 'Commit')).toBe(true)
@@ -308,5 +374,102 @@ describe('App turn lifecycle', () => {
     expect(Array.from(container.querySelectorAll('button')).some((button) => button.textContent === 'Send')).toBe(true)
     expect(Array.from(container.querySelectorAll('button')).some((button) => button.textContent === 'Retry display')).toBe(false)
     expect(commitTurnDraft).toHaveBeenCalledTimes(1)
+  })
+
+  it('commits once and requests exactly one explicit narration for the committed identity', async () => {
+    vi.mocked(commitTurnDraft).mockReset().mockResolvedValueOnce({
+      status: 'success',
+      committed: true,
+      committed_turn: { id: 'c-post', session_id: 's1', draft_id: 'd1', revision: 2, identity: 'turn-post', turn: {}, committed_at: '2026-01-01T00:00:00Z' },
+      action_evidence: [],
+      outcomes: [],
+      narration: null,
+      advanced: false,
+      retryable: false,
+      completed_ids: [],
+      rejected_ids: [],
+    })
+    await act(async () => { root.render(<App />) })
+    await act(async () => undefined)
+    const socket = vi.mocked(openSessionSocket).mock.results[0].value
+    const textarea = container.querySelector<HTMLTextAreaElement>('textarea[aria-label="Prompt"]')!
+    act(() => enter(textarea, 'I advance'))
+    await startTurnFromComposer(container)
+    const commit = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === 'Commit')!
+    await act(async () => commit.click())
+    await act(async () => commit.click())
+    await act(async () => undefined)
+
+    expect(commitTurnDraft).toHaveBeenCalledTimes(1)
+    expect(socket.sendUserMessage).toHaveBeenCalledTimes(1)
+    expect(socket.sendUserMessage).toHaveBeenCalledWith('/narrate last-turn', expect.any(String), false)
+    expect(Array.from(container.querySelectorAll('button')).some((button) => button.textContent === 'Send')).toBe(true)
+  })
+
+  it('does not replay commit or narration across repeated socket events or remount', async () => {
+    vi.mocked(commitTurnDraft).mockReset().mockResolvedValueOnce({
+      status: 'success',
+      committed: true,
+      committed_turn: { id: 'c-replay', session_id: 's1', draft_id: 'd1', revision: 2, identity: 'turn-replay', turn: {}, committed_at: '2026-01-01T00:00:00Z' },
+      action_evidence: [],
+      outcomes: [],
+      narration: null,
+      advanced: false,
+      retryable: false,
+      completed_ids: [],
+      rejected_ids: [],
+    })
+    await act(async () => { root.render(<App />) })
+    await act(async () => undefined)
+    const socket = vi.mocked(openSessionSocket).mock.results[0].value
+    const textarea = container.querySelector<HTMLTextAreaElement>('textarea[aria-label="Prompt"]')!
+    act(() => enter(textarea, 'I hold'))
+    await startTurnFromComposer(container)
+    const commit = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === 'Commit')!
+    await act(async () => commit.click())
+    await act(async () => socket.handlers.onEvent({ type: 'done', message_id: 'n1' }))
+    await act(async () => socket.handlers.onEvent({ type: 'done', message_id: 'n1' }))
+    await act(async () => socket.handlers.onEvent({ type: 'error', message_id: 'n1', message: 'repeat replay' }))
+
+    act(() => root.unmount())
+    root = createRoot(container)
+    await act(async () => { root.render(<App />) })
+    await act(async () => undefined)
+    await act(async () => undefined)
+
+    expect(commitTurnDraft).toHaveBeenCalledTimes(1)
+    expect(socket.sendUserMessage).toHaveBeenCalledTimes(1)
+    expect(socket.sendUserMessage).toHaveBeenCalledWith('/narrate last-turn', expect.any(String), false)
+  })
+
+  it('offers Retry narration and sends only the slash command', async () => {
+    vi.mocked(commitTurnDraft).mockReset().mockResolvedValueOnce({
+      status: 'display_failed',
+      committed: true,
+      committed_turn: { id: 'c-retry', session_id: 's1', draft_id: 'd1', revision: 2, identity: 'turn-retry', turn: {}, committed_at: '2026-01-01T00:00:00Z' },
+      action_evidence: [],
+      outcomes: [],
+      narration: null,
+      advanced: false,
+      display_error: 'narration unavailable',
+      retryable: true,
+      completed_ids: [],
+      rejected_ids: [],
+    })
+    await act(async () => { root.render(<App />) })
+    await act(async () => undefined)
+    const socket = vi.mocked(openSessionSocket).mock.results[0].value
+    const textarea = container.querySelector<HTMLTextAreaElement>('textarea[aria-label="Prompt"]')!
+    act(() => enter(textarea, 'I wait'))
+    await startTurnFromComposer(container)
+    const commit = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === 'Commit')!
+    await act(async () => commit.click())
+    await act(async () => undefined)
+    const retry = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === 'Retry narration')!
+    await act(async () => retry.click())
+
+    expect(socket.sendUserMessage).toHaveBeenCalledWith('/narrate last-turn', expect.any(String), false)
+    expect(commitTurnDraft).toHaveBeenCalledTimes(1)
+    expect(startTurnDraft).toHaveBeenCalledTimes(1)
   })
 })

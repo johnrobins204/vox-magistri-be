@@ -30,6 +30,7 @@ export interface ComposerProps {
   draftSaving?: boolean
   saveError?: boolean
   onRetrySave?: () => void
+  validation?: unknown
 }
 
 const STEP_KINDS: TurnDraftPlanStep['kind'][] = [
@@ -89,10 +90,12 @@ function PlanEditor({
   plan,
   onChange,
   disabled,
+  validation,
 }: {
   plan: TurnDraftPlan
   onChange: (plan: TurnDraftPlan) => void
   disabled: boolean
+  validation?: unknown
 }) {
   const ruleset = plan.ruleset ?? '5.5e'
   const steps = plan.steps ?? []
@@ -112,11 +115,36 @@ function PlanEditor({
     next.splice(destination, 0, step)
     changeSteps(next)
   }
+  const stepLabel = (step: TurnDraftPlanStep) => {
+    switch (step.kind) {
+      case 'action': return `Action — ${step.action_id || 'unspecified'}`
+      case 'bonus': return `Bonus action — ${step.action_id || 'unspecified'}`
+      case 'reaction': return `Reaction — ${step.action_id || 'unspecified'}`
+      case 'move': return `Movement — ${step.distance_feet ?? 0} feet`
+      case 'check': return `Check — ${step.ability || 'ability'} (DC ${step.dc ?? 10})`
+      case 'save': return `Saving throw — ${step.ability || 'ability'} (DC ${step.dc ?? 10})`
+      case 'cast': return `Cast — ${step.spell_id || 'spell'}`
+      case 'resource': return `Resource — ${step.resource_id || 'unspecified'}`
+      case 'end-turn': return 'End turn'
+    }
+  }
+  const validationRecord = validation && typeof validation === 'object'
+    ? validation as { valid?: boolean; errors?: unknown[]; guidance?: unknown[] }
+    : null
+  const validationErrors = Array.isArray(validationRecord?.errors)
+    ? validationRecord.errors.filter((entry): entry is string => typeof entry === 'string')
+    : []
+  const errorsForStep = (index: number) => validationErrors.filter((error) =>
+    new RegExp(`(^|\\s)(step\\s*${index + 1}|${index + 1}(?:st|nd|rd|th)?\\s*(?:step)?)(\\b|:)`, 'i').test(error)
+  )
 
   return (
     <details className="plan-editor">
       <summary>Ordered plan ({steps.length} {steps.length === 1 ? 'step' : 'steps'})</summary>
       <div className="plan-editor-body">
+        {validationErrors.map((error) => (
+          <p className="composer-error" role="alert" key={`validation-${error}`}>{error}</p>
+        ))}
         <p className="plan-editor-help">
           Optional structured steps are saved with the prompt. Use Move up and Move down to reorder.
         </p>
@@ -125,10 +153,14 @@ function PlanEditor({
             <li key={`${step.kind}-${index}`} className="plan-step">
               <div className="plan-step-heading">
                 <strong>Step {index + 1}</strong>
+                <span>{stepLabel(step)}</span>
                 <button type="button" className="ghost" aria-label={`Move step ${index + 1} up`} disabled={disabled || index === 0} onClick={() => move(index, -1)}>↑ Move up</button>
                 <button type="button" className="ghost" aria-label={`Move step ${index + 1} down`} disabled={disabled || index === steps.length - 1} onClick={() => move(index, 1)}>↓ Move down</button>
                 <button type="button" className="ghost" aria-label={`Remove step ${index + 1}`} disabled={disabled} onClick={() => changeSteps(steps.filter((_, i) => i !== index))}>Remove</button>
               </div>
+              {errorsForStep(index).map((error) => (
+                <p className="composer-error" role="alert" key={error}>{error}</p>
+              ))}
               <div className="plan-fields">
                 <label>
                   Replace kind
@@ -221,6 +253,7 @@ export function Composer({
   draftSaving = false,
   saveError = false,
   onRetrySave,
+  validation,
 }: ComposerProps) {
   const [tools, setTools] = useState<ToolInfo[] | null>(null)
   const [activeIndex, setActiveIndex] = useState(0)
@@ -301,6 +334,29 @@ export function Composer({
     }
   }
 
+  const previewRecord = preview && typeof preview === 'object'
+    ? preview as {
+        validation?: unknown
+        guidance?: unknown[]
+        samples?: unknown[]
+      }
+    : null
+  const previewValidation = previewRecord?.validation
+  const mergedValidation = previewValidation ?? validation
+  const previewGuidance = Array.isArray(previewRecord?.guidance)
+    ? previewRecord.guidance.filter((entry): entry is string => typeof entry === 'string')
+    : []
+  const validationGuidance = mergedValidation && typeof mergedValidation === 'object'
+    ? (mergedValidation as { guidance?: unknown }).guidance
+    : undefined
+  const guidance = previewGuidance.length > 0
+    ? previewGuidance
+    : Array.isArray(validationGuidance)
+      ? validationGuidance.filter((entry): entry is string => typeof entry === 'string')
+      : []
+  const sampleItems = previewRecord?.samples
+    ?? (previewRecord ? undefined : Array.isArray(preview) ? preview : undefined)
+
   return (
     <form className="composer panel" onSubmit={handleSubmit}>
       <label htmlFor="prompt">What do you do?</label>
@@ -320,7 +376,7 @@ export function Composer({
         aria-expanded={open}
         disabled={commitLocked}
       />
-      {mode === 'turn' ? <PlanEditor plan={plan} onChange={onPlanChange} disabled={commitLocked} /> : null}
+      {mode === 'turn' ? <PlanEditor plan={plan} onChange={onPlanChange} disabled={commitLocked} validation={mergedValidation} /> : null}
       <div className="composer-row">
         <span>{draft.length}/4096</span>
         {mode === 'chat' ? (
@@ -331,7 +387,7 @@ export function Composer({
         ) : (
           <>
             {draftSaving ? <span role="status">Saving draft…</span> : null}
-            {saveError && onRetrySave ? <button type="button" className="ghost" onClick={onRetrySave}>Retry save</button> : null}
+            {saveError && onRetrySave ? <button type="button" className="ghost" onClick={onRetrySave} disabled={draftSaving || inFlight}>Retry save</button> : null}
             {onPreview ? <button type="button" className="button" onClick={onPreview} disabled={!canSend || inFlight}>Preview</button> : null}
             {onCommit ? <button type="button" className="button" onClick={onCommit} disabled={!canSend || inFlight || commitLocked}>Commit</button> : null}
             {onCancel ? <button type="button" className="button" onClick={onCancel} disabled={inFlight || commitLocked}>Cancel</button> : null}
@@ -342,7 +398,14 @@ export function Composer({
       {mode === 'turn' && preview !== undefined ? (
         <details className="turn-preview">
           <summary>Disposable preview samples</summary>
-          <pre>{typeof preview === 'string' ? preview : JSON.stringify(preview, null, 2)}</pre>
+          {guidance.length > 0 ? (
+            <div className="turn-preview-guidance">
+              {guidance.map((entry) => <p key={entry}>{entry}</p>)}
+            </div>
+          ) : null}
+          {Array.isArray(sampleItems) && sampleItems.length > 0 ? (
+            <pre>{JSON.stringify(sampleItems, null, 2)}</pre>
+          ) : null}
         </details>
       ) : null}
       {errorText ? <p className="composer-error" role="alert">{errorText}</p> : null}

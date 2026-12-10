@@ -53,11 +53,18 @@ plus explicit human sign-off. `docs/constraints.md` is the standing charter:
 this is a solo, part-time hobby project — prefer the smallest edit, avoid
 speculative abstraction, and don't scope-creep toward production hardening.
 
-After the spec: the **Implementer** agent executes one work package at a time,
-test-first, then the **Session Cleanup Agent** runs the gate (`scripts/gate.sh`),
-verifies against the spec, updates the backlog and stages changes with a drafted
-commit message — you review and commit. Orchestrators offer these as handoff
-buttons; `/new-req` and `/wrap-up` prompts start the first and last stage.
+After the spec: one of three code-writers executes a work package at a time,
+test-first: the **Python Developer** owns backend/tooling code, the **React
+Developer** owns component behavior and TypeScript integration, and the **CSS
+Developer** owns visual styling and responsive behavior. The **Session Cleanup
+Agent** then runs the applicable checks, verifies against the spec, updates the
+backlog and stages changes with a drafted commit message — you review and
+commit. Orchestrators offer these as handoff buttons; `/new-req` and `/wrap-up`
+skills start the first and last stage.
+
+Route a work package to exactly one code-writer. Split cross-layer requirements
+into coordinated Python, React, and CSS packages; do not ask one code-writer to
+absorb another layer.
 
 ## Token-lean workflow rules
 Context size per model call is the main cost, so keep it small:

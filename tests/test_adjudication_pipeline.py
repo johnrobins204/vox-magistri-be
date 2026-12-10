@@ -90,6 +90,9 @@ def test_narrator_failure_returns_deterministic_text(reply):
     assert result.fallbacks == ["narrator"]
     assert "Partial" in result.narrator.narration
     assert len(inference.prompts) == 2
+    assert result.metadata["fallbacks"] == ["narrator"]
+    assert result.metadata["proposed_character_mutations"] == []
+    assert result.metadata["adjudication"]["outcome"] == "partial"
 
 
 def test_disabled_adjudication_skips_adjudicator_but_calls_narrator():

@@ -282,13 +282,44 @@ class CommittedTurnResp(BaseModel):
     committed_at: datetime
 
 
+class TurnResolution(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    turn_id: str
+    receipt_id: str
+    draft_id: str
+    revision: int
+    turn_identity: str
+    receipt_identity: str
+    prompt: str
+    plan: dict[str, Any] = Field(default_factory=dict)
+    normalized_plan: dict[str, Any] = Field(default_factory=dict)
+    outcomes: list[dict[str, Any]] = Field(default_factory=list)
+    tool_results: list[dict[str, Any]] = Field(default_factory=list)
+    committed_effects: list[dict[str, Any]] = Field(default_factory=list)
+    character: dict[str, Any] | None = None
+    encounter: dict[str, Any] | None = None
+    economy: dict[str, Any] | None = None
+    audit: dict[str, Any] | None = None
+
+
+class TurnReceipt(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    identity: str
+    turn_identity: str
+    message_id: str | None = None
+    final_intent_message_id: str | None = None
+    evidence: dict[str, Any] | None = None
+
+
 class TurnCommitResultResp(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     status: Literal["success", "display_failed"]
     committed: Literal[True] = True
     committed_turn: CommittedTurnResp
-    receipt: dict[str, Any] | None = None
+    receipt: TurnReceipt | None = None
     receipt_identity: str | None = None
     action_result: dict[str, Any] | None = None
     action_evidence: list[dict[str, Any]] = Field(default_factory=list)
@@ -418,5 +449,7 @@ __all__ = [
     "TurnDraftUpdateReq",
     "TurnDraftValidation",
     "CommittedTurnResp",
+    "TurnResolution",
+    "TurnReceipt",
     "TurnCommitResultResp",
 ]

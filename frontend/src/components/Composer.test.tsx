@@ -80,6 +80,42 @@ describe('Composer lifecycle controls', () => {
     expect(container.querySelector('.plan-editor')).toBeNull()
   })
 
+  it('shows understandable ordered-step labels and step-specific preview errors', () => {
+    const plan: TurnDraftPlan = {
+      actor_id: 'hero',
+      ruleset: '5.5e',
+      steps: [
+        { kind: 'action', ruleset: '5.5e', action_id: 'attack' },
+        { kind: 'bonus', ruleset: '5.5e', action_id: 'hide' },
+        { kind: 'move', ruleset: '5.5e', distance_feet: 20 },
+        { kind: 'end-turn', ruleset: '5.5e' },
+      ],
+    }
+    act(() => root.render(
+      <Composer
+        mode="turn"
+        draft="I approach and attack"
+        onDraftChange={() => {}}
+        plan={plan}
+        preview={{
+          validation: { valid: false, errors: ['Step 2: Choose a valid bonus action'], guidance: ['Attack and then end the turn.'] },
+          guidance: ['Attack and then end the turn.'],
+          samples: [{ sample: 'disposable' }],
+        }}
+        onPreview={() => {}}
+        onCommit={() => {}}
+      />
+    ))
+
+    expect(container.textContent).toContain('Action — attack')
+    expect(container.textContent).toContain('Bonus action — hide')
+    expect(container.textContent).toContain('Movement — 20 feet')
+    expect(container.textContent).toContain('End turn')
+    expect(container.textContent).toContain('Step 2: Choose a valid bonus action')
+    expect(container.textContent).toContain('Attack and then end the turn.')
+    expect(container.textContent).toContain('Disposable preview samples')
+  })
+
   it('keeps turn controls disabled during an in-flight locked action', () => {
     act(() => root.render(
       <Composer

@@ -235,6 +235,232 @@ def test_pat_arch_008_migration_ladder_is_contiguous_and_additive():
     assert ladder[1][:3] == (3, "world_entities", None)
 
 
+# SPEC-0047 cleanup inventories (PAT-SPEC-001).
+ADJUDICATION = APP / "intelligence" / "adjudication.py"
+ADJUDICATION_PIPELINE = APP / "services" / "adjudication_pipeline.py"
+NARRATE = APP / "intelligence" / "tools" / "narrate.py"
+GAME_MUTATION_SERVICE = APP / "services" / "game_mutation_service.py"
+TURN_WORKFLOW_SERVICE = APP / "services" / "turn_workflow_service.py"
+TOOL_INTENT_RESOLVER = APP / "services" / "tool_intent_resolver.py"
+CONFIG = APP / "config.py"
+TST_SCRIPT = APP / "tst.py"
+
+
+def _assigned_names(path: Path) -> set[str]:
+    names: set[str] = set()
+    for node in ast.walk(_parse(path)):
+        if isinstance(node, ast.Assign):
+            names.update(target.id for target in node.targets if isinstance(target, ast.Name))
+        elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+            names.add(node.target.id)
+    return names
+
+
+def _export_names(path: Path) -> set[str]:
+    tree = _parse(path)
+    for node in tree.body:
+        if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+            if node.target.id == "__all__":
+                return set(ast.literal_eval(node.value))
+        if isinstance(node, ast.Assign) and any(
+            isinstance(target, ast.Name) and target.id == "__all__" for target in node.targets
+        ):
+            return set(ast.literal_eval(node.value))
+    return set()
+
+
+def test_cleanup_parser_alias_and_state_alias_inventory():
+    parser_aliases = {
+        "parse_adjudicator_json",
+        "parse_narrator_json",
+        "parse_adjudication_output",
+        "parse_contract_json",
+        "parse_fenced_json",
+    }
+    state_aliases = {"assemble_explicit_last_turn_state"}
+
+    names = _assigned_names(ADJUDICATION)
+    assert parser_aliases <= names
+    assert state_aliases <= names
+    assert {name for name in names if "parse_" in name or "fenced" in name} == parser_aliases
+    top_level = _top_level_names(ADJUDICATION)
+    assert "parse_adjudicator_output" in top_level
+    assert "parse_narrator_output" in top_level
+    assert "assemble_adjudication_state" in top_level
+    assert "assemble_last_turn_adjudication_state" in top_level
+
+    exports = _export_names(ADJUDICATION)
+    assert parser_aliases | state_aliases <= exports
+    assert exports.isdisjoint(
+        {"parse_contract_alias", "parse_output_alias", "assemble_last_turn_alias"}
+    )
+
+
+def test_cleanup_mutation_registry_alias_inventory():
+    names = _assigned_names(GAME_MUTATION_SERVICE)
+    registry_names = {
+        "MUTATOR_REGISTRY",
+        "TYPE_REGISTRY",
+        "TYPED_MUTATOR_REGISTRY",
+        "CHARACTER_MUTATOR_REGISTRY",
+        "REGISTRY",
+    }
+    assert {name for name in names if name.endswith("REGISTRY")} == registry_names
+
+    method_aliases = {
+        "apply",
+        "execute",
+        "apply_mutation",
+        "execute_mutation",
+        "mutate_character",
+    }
+    tree = _parse(GAME_MUTATION_SERVICE)
+    assigned_aliases = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Assign):
+            if isinstance(node.value, ast.Name) and node.value.id == "mutate":
+                assigned_aliases.update(
+                    target.id for target in node.targets if isinstance(target, ast.Name)
+                )
+    method_names = {
+        node.name
+        for node in ast.walk(tree)
+        if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef)
+    }
+    assert assigned_aliases == method_aliases - {"apply"}
+    assert "apply" in method_names
+
+    exports = _export_names(GAME_MUTATION_SERVICE)
+    assert {name for name in exports if name.endswith("REGISTRY")} == registry_names
+
+
+def test_cleanup_flexible_annotations_are_named_only():
+    pipeline = _parse(ADJUDICATION_PIPELINE)
+    constructor = next(
+        (
+            node
+            for cls in pipeline.body
+            if isinstance(cls, ast.ClassDef)
+            if cls.name == "AdjudicationPipeline"
+            for node in cls.body
+            if isinstance(node, ast.FunctionDef) and node.name == "__init__"
+        ),
+        None,
+    )
+    assert constructor is not None
+    positional = {arg.arg: arg for arg in constructor.args.args}
+    keyword_only = {arg.arg: arg for arg in constructor.args.kwonlyargs}
+    annotations = {
+        name: ast.unparse(arg.annotation) if arg.annotation is not None else None
+        for name, arg in (positional | keyword_only).items()
+    }
+    assert annotations == {
+        "self": None,
+        "inference": None,
+        "enable_adjudication": "bool | object",
+        "voice": "NarratorVoiceParams | dict[str, str] | None",
+        "prompts": None,
+        "settings": None,
+        "narrator_voice": None,
+    }
+
+    narrate = _parse(NARRATE)
+    run = next(
+        (node for node in narrate.body if isinstance(node, ast.FunctionDef) and node.name == "run"),
+        None,
+    )
+    assert run is not None
+    assert [arg.arg for arg in run.args.args] == ["args", "context"]
+    assert [ast.unparse(arg.annotation) for arg in run.args.args] == ["str", "dict"]
+    assert ast.unparse(run.returns) == "dict[str, Any]"
+
+
+def test_cleanup_dead_and_inert_candidate_inventory_is_explicit():
+    resolver = _parse(TOOL_INTENT_RESOLVER)
+    assert {node.name for node in resolver.body if isinstance(node, ast.ClassDef)} == {
+        "ToolIntentResolver"
+    }
+
+    config = _parse(CONFIG)
+    config_fields = {
+        target.id
+        for node in ast.walk(config)
+        if isinstance(node, ast.AnnAssign)
+        for target in [node.target]
+        if isinstance(target, ast.Name)
+    }
+    assert "enable_auth" in config_fields
+    assert TST_SCRIPT.is_file()
+
+    proposal_refs = {
+        path.relative_to(ROOT).as_posix()
+        for path in _py(APP)
+        if "proposed_character_mutations" in path.read_text(encoding="utf-8")
+    }
+    assert proposal_refs == {
+        "app/intelligence/adjudication.py",
+        "app/intelligence/tools/narrate.py",
+        "app/services/adjudication_pipeline.py",
+    }
+
+
+def test_cleanup_private_access_is_limited_to_named_display_boundary():
+    tree = _parse(TURN_WORKFLOW_SERVICE)
+    display_method = None
+    for node in ast.walk(tree):
+        if isinstance(node, ast.FunctionDef) and node.name == "_display_narration":
+            display_method = node
+            break
+    assert display_method is not None
+
+    in_display = {
+        node.attr
+        for node in ast.walk(display_method)
+        if isinstance(node, ast.Attribute) and node.attr.startswith("_")
+    }
+    in_display.update(
+        arg.value
+        for node in ast.walk(display_method)
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id == "getattr"
+        and len(node.args) >= 2
+        for arg in (node.args[1],)
+        if isinstance(arg, ast.Constant)
+        and isinstance(arg.value, str)
+        and arg.value.startswith("_")
+    )
+    assert in_display.isdisjoint({"_internal_state", "_private_store", "_provider"})
+    assert {"_modules", "_registry"} <= in_display
+
+    display_lines = {node.lineno for node in ast.walk(display_method) if hasattr(node, "lineno")}
+    other_private: list[str] = []
+    for node in ast.walk(tree):
+        if (
+            isinstance(node, ast.Attribute)
+            and node.attr in {"_modules", "_registry"}
+            and node.lineno not in display_lines
+        ):
+            other_private.append(f"{node.lineno}:{node.attr}")
+        if (
+            isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Name)
+            and node.func.id == "getattr"
+            and len(node.args) >= 2
+            and isinstance(node.args[1], ast.Constant)
+            and node.args[1].value in {"_modules", "_registry"}
+            and node.lineno not in display_lines
+        ):
+            other_private.append(f"{node.lineno}:{node.args[1].value}")
+    assert other_private == []
+
+
+def test_cleanup_hotspot_line_ceiling_is_ratchet_only():
+    assert REPOS.stat().st_size > 0
+    assert len(REPOS.read_text(encoding="utf-8").splitlines()) <= 1850
+    assert len(TURN_WORKFLOW_SERVICE.read_text(encoding="utf-8").splitlines()) <= 1150
+
+
 # Doc budgets: keep agent-read documents small. Older files are grandfathered.
 SPEC_BUDGET_BYTES = 20_000
 ADR_BUDGET_BYTES = 10_000

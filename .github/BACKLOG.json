@@ -1338,6 +1338,95 @@
         "[COMPLETE] Implementation"
       ],
       "follow_ups": []
+    },
+    {
+      "id": "REQ-0056",
+      "title": "Clean end-to-end shared-session player turn",
+      "restatement": "REQ-0056: The system MUST accept a child's stated turn intent in the shared-session UI and MUST guide it through one editable, validated plan that follows the standard D&D action economy and turn sequence. The system MUST use the LLM and slash tools where needed to derive and present the plan, and MUST resolve it only through an authoritative commit that returns a durable result and audit receipt. The system MUST display the resulting narrative in the narrative window and the complete authoritative 'show your work' resolution data in the admin pane. The system MUST make validation and execution failures understandable and retryable without duplicate resolution or unintended state mutation; it SHOULD preserve the existing server-owned session, draft, action-economy, and adjudicator-to-narrator patterns; and it MAY expose only the minimum additional state or UI needed to complete this end-to-end flow.",
+      "status": "completed",
+      "created_at": "2026-12-09",
+      "updated_at": "2026-12-09",
+      "adr_id": null,
+      "spec_path": "docs/specs/SPEC-0044-child-turn-end-to-end-resolution.md",
+      "tasks": [
+        "[COMPLETE] Restate requirement",
+        "[COMPLETE] Architecture review",
+        "[COMPLETE] Spec drafting",
+        "[COMPLETE] Implementation"
+      ],
+      "follow_ups": [
+        "SPEC-0044 follow-up: frontend Start sends an empty plan, preventing server TurnPlanGuide derivation on natural-language intent (App.tsx startTurnDraft wiring).",
+        "SPEC-0044 follow-up: add direct repeated socket/remount and commit/narration replay coverage for T-5.2 in App.turnLifecycle.test.tsx.",
+        "SPEC-0044 follow-up: repeated HTTP commit with a committed draft is rejected at turn_workflow_service.draft_not_active before store replay, so workflow-boundary replay is not yet verified; add repeated commit coverage and replay through the existing store path."
+      ]
+    },
+    {
+      "id": "REQ-0057",
+      "title": "Create LeanIX-familiar enterprise architecture overview",
+      "restatement": "The documentation deliverable MUST provide a concise, repository-grounded architecture overview tailored to heads of AI Architecture and AI Delivery at a major financial services firm who use LeanIX. The overview SHOULD use conventional enterprise-architecture structure\u2014such as business/capability, application/component, technology/platform, integration/API, data, deployment/runtime, security/governance, and roadmap/change views\u2014rather than claiming or inventing a LeanIX-specific proprietary template. It MUST explicitly distinguish documented facts from assumptions and MAY map the repository into LeanIX-style concepts as a conceptual crosswalk without implying LeanIX prescription. The deliverable MUST be backed by a concrete plan and named artifact files, MUST NOT modify implementation code, and SHOULD identify relevant repository sources and validation strategy. Any ADR or pattern SHALL be created or changed only if the Senior Architect determines it is actually warranted, and no ADR or pattern SHALL be marked accepted without human confirmation.",
+      "status": "in_progress",
+      "created_at": "2026-12-09",
+      "updated_at": "2026-12-09",
+      "adr_id": null,
+      "spec_path": "docs/specs/SPEC-0045-enterprise-architecture-overview.md",
+      "tasks": [
+        "[COMPLETE] Restate requirement",
+        "[COMPLETE] Architecture review",
+        "[COMPLETE] Spec drafting",
+        "[PENDING] Implementation"
+      ],
+      "follow_ups": []
+    },
+    {
+      "id": "REQ-0058",
+      "title": "Revise enterprise architecture overview",
+      "restatement": "REQ SHALL revise only docs/vox-magistri-enterprise-architecture-overview.md into a simpler, focused executive architecture briefing. The revised artifact MUST remove every reference to LeanIX, including conceptual crosswalk or positioning language, while preserving evidence discipline and MUST NOT overclaim production readiness. The artifact SHOULD orient busy leaders to the solution architectural essentials. No implementation code or unrelated files SHALL be changed.",
+      "status": "in_progress",
+      "created_at": "2026-12-09",
+      "updated_at": "2026-12-09",
+      "adr_id": null,
+      "spec_path": "docs/specs/SPEC-0046-executive-architecture-briefing.md",
+      "tasks": [
+        "[COMPLETE] Restate requirement",
+        "[COMPLETE] Architecture review",
+        "[COMPLETE] Spec drafting",
+        "[PENDING] Implementation"
+      ],
+      "follow_ups": []
+    },
+    {
+      "id": "REQ-0059",
+      "title": "Cleanup sprint: reduce adjudication and service complexity",
+      "restatement": "REQ-PLACEHOLDER: The repository MUST implement a cleanup sprint for vox-magistri-be that removes alias clutter in adjudication.py and game_mutation_service.py, resolves duplicated adjudication stacks between the pipeline and /narrate tool, reduces pervasive duck typing and unsafe exception handling, removes dead or stray code, and decomposes oversized repos.py and turn_workflow_service.py. The cleanup SHOULD preserve behavior, be delivered as independently verifiable work packages, and MUST avoid unrelated feature changes. All architecture decisions and patterns MAY require explicit human acceptance before implementation begins.",
+      "status": "in_progress",
+      "created_at": "2026-12-09",
+      "updated_at": "2026-12-09",
+      "adr_id": "ADR-0038",
+      "spec_path": "docs/specs/SPEC-0047-cleanup-sprint.md",
+      "tasks": [
+        "[COMPLETE] Restate requirement",
+        "[COMPLETE] Architecture review",
+        "[COMPLETE] Spec drafting",
+        "[PENDING] Implementation"
+      ],
+      "follow_ups": []
+    },
+    {
+      "id": "REQ-0060",
+      "title": "Add pattern lint enforcement to cleanup sprint",
+      "restatement": "REQ-0059 and any successor cleanup work package MUST implement mechanically checkable pattern linters before cleanup, and SHOULD preserve characterization tests for behavior not safely enforceable by AST/text rules. The linters MUST prevent regressions including removal without recreation of canonical alias exports and duplicate registries, typed/no-flexible-dict-or-object collaborator contracts at targeted surfaces, unauthorized internal access in display/adjudication, reintroduction of identified dead files/symbols, and meaningful file decomposition ownership/size guardrails. They MUST NOT use overbroad brittle rules where a narrower AST/text check or characterization test is appropriate.",
+      "status": "completed",
+      "created_at": "2026-12-09",
+      "updated_at": "2026-12-09",
+      "adr_id": "ADR-0039",
+      "spec_path": "docs/specs/SPEC-0047-cleanup-sprint.md",
+      "tasks": [
+        "[COMPLETE] Restate requirement",
+        "[COMPLETE] Architecture review",
+        "[COMPLETE] Spec drafting",
+        "[COMPLETE] Implementation"
+      ],
+      "follow_ups": []
     }
   ]
 }

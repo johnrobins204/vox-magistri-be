@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { NarrativeLog } from './NarrativeLog'
 import type { Message } from '../types'
 
@@ -58,5 +58,73 @@ describe('NarrativeLog action evidence', () => {
     expect(container.textContent).toContain('Out of character')
     expect(container.textContent).toContain('Interview prompt')
     expect(container.textContent).toContain('Recovery receipt')
+  })
+
+  it('links successful committed narration to Story and renders a single retry action for failure', () => {
+    container = document.createElement('div')
+    document.body.appendChild(container)
+    root = createRoot(container)
+    const retry = vi.fn()
+    const commitResult = {
+      status: 'display_failed',
+      committed: true,
+      committed_turn: { id: 'c1', session_id: 's1', draft_id: 'd1', revision: 2, identity: 'turn-1', turn: {}, committed_at: '2026-01-01T00:00:00Z' },
+      action_evidence: [],
+      outcomes: [],
+      narration: null,
+      advanced: false,
+      display_error: 'narration unavailable',
+      retryable: true,
+      completed_ids: [],
+      rejected_ids: [],
+    } as any
+    const narrative: Message = {
+      id: 'n1', client_message_id: null, role: 'assistant', content: 'The sword lands',
+      status: 'completed', canon: true, meta: { kind: 'narrative', turn_identity: 'turn-1' },
+      created_at: '2026-01-01T00:00:01Z', updated_at: '2026-01-01T00:00:01Z',
+    }
+    act(() => root.render(<NarrativeLog messages={[narrative]} entities={[]} isSending={false} onToggleCanon={() => {}} onEdit={() => {}} onRegenerate={() => {}} commitResult={commitResult} narrationUnavailable={true} onRetryNarration={retry} />))
+
+    const retryButton = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === 'Retry narration')
+    expect(retryButton).toBeDefined()
+    act(() => retryButton?.click())
+    expect(retry).toHaveBeenCalledTimes(1)
+  })
+
+  it('shows durable receipts only in Admin and never leaks resolution rows into Story', () => {
+    container = document.createElement('div')
+    document.body.appendChild(container)
+    root = createRoot(container)
+    const finalIntent: Message = {
+      id: 'f1', client_message_id: null, role: 'user', content: 'I attack the guard',
+      status: 'completed', canon: true, meta: { kind: 'narrative', final_intent: true, turn_identity: 'turn-2' },
+      created_at: '2026-01-01T00:00:00Z', updated_at: '2026-01-01T00:00:00Z',
+    }
+    const narration: Message = {
+      id: 'n2', client_message_id: null, role: 'assistant', content: 'The guard staggers',
+      status: 'completed', canon: true, meta: { kind: 'narrative', turn_identity: 'turn-2' },
+      created_at: '2026-01-01T00:00:01Z', updated_at: '2026-01-01T00:00:01Z',
+    }
+    const receipt: Message = {
+      id: 'r2', client_message_id: null, role: 'assistant', content: 'Turn resolved',
+      status: 'completed', canon: true, meta: {
+        kind: 'admin', receipt: true, turn_identity: 'turn-2',
+        evidence: { resolution: {
+          prompt: 'I attack the guard', plan: { steps: [{ action_id: 'attack' }] },
+          outcomes: [{ success: true }], tool_results: [], state_result: { hp: 8 }, audit: { target_id: 'guard' },
+        } },
+      },
+      created_at: '2026-01-01T00:00:02Z', updated_at: '2026-01-01T00:00:02Z',
+    }
+    act(() => root.render(<NarrativeLog messages={[finalIntent, narration, receipt]} entities={[]} isSending={false} onToggleCanon={() => {}} onEdit={() => {}} onRegenerate={() => {}} />))
+
+    expect(container.textContent).toContain('I attack the guard')
+    expect(container.textContent).toContain('The guard staggers')
+    expect(container.textContent).not.toContain('Turn resolved')
+    expect(container.textContent).not.toContain('target_id')
+    act(() => (Array.from(container.querySelectorAll('[role="tab"]')).find((tab) => tab.textContent === 'Admin Chat') as HTMLButtonElement).click())
+    expect(container.textContent).not.toContain('The guard staggers')
+    expect(container.textContent).toContain('I attack the guard')
+    expect(container.textContent).toContain('guard')
   })
 })

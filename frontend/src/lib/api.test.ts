@@ -14,6 +14,8 @@ describe('turn lifecycle API', () => {
     await previewTurnDraft('s1', 'd1', 2)
     await commitTurnDraft('s1', 'd1', 2)
     const calls = vi.mocked(fetch).mock.calls
+    const firstBody = JSON.parse(String(calls[0][1]?.body))
+    expect(firstBody).toEqual({ action: 'start_turn', prompt: 'Hello' })
     expect(calls[0][1]?.body).toContain('start_turn')
     expect(calls[1][1]?.body).toContain('update_draft')
     expect(calls[2][1]?.body).toContain('preview_draft')

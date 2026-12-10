@@ -17,6 +17,7 @@ import {
   type TurnDraftPlan,
   type TurnDraftPreviewResponse,
   type TurnCommitResultResponse,
+  type TurnDraftValidation,
 } from "./lib/api";
 import { openSessionSocket, type SessionSocket } from "./lib/ws";
 import { appendToken } from "./lib/streaming";
@@ -99,11 +100,16 @@ function App() {
     () => loadActiveId(),
   );
   const [turnPreview, setTurnPreview] = useState<TurnDraftPreviewResponse | null>(null);
+  const [turnValidation, setTurnValidation] = useState<TurnDraftValidation | null>(null);
   const [turnLocked, setTurnLocked] = useState(false);
   const [turnInFlight, setTurnInFlight] = useState(false);
   const [draftSaving, setDraftSaving] = useState(false);
   const [saveError, setSaveError] = useState(false);
   const [commitResult, setCommitResult] = useState<TurnCommitResultResponse | null>(null);
+  const [narrationUnavailable, setNarrationUnavailable] = useState(false);
+  const narrationRequestedRef = useRef<Set<string>>(new Set());
+  const narrationIdentityRef = useRef<string | null>(null);
+  const narrationClientIdRef = useRef<string | null>(null);
   const [activeMessageId, setActiveMessageId] = useState<string | null>(null);
   const [combatRequested, setCombatRequested] = useState(false);
   const [combatActive, setCombatActive] = useState(false);
@@ -113,6 +119,7 @@ function App() {
   const turnDraftRef = useRef<TurnDraft | null>(null);
   const desiredPromptRef = useRef("");
   const desiredPlanRef = useRef<TurnDraftPlan>({ steps: [] });
+  const clientPlanEditedRef = useRef(false);
   const desiredVersionRef = useRef(0);
   const saveRunRef = useRef<Promise<boolean> | null>(null);
   const saveSessionRef = useRef("");
@@ -203,6 +210,7 @@ function App() {
 
   const adoptTurnDraft = useCallback((next: TurnDraft, replaceLocal = false) => {
     turnDraftRef.current = next;
+    setTurnValidation(next.validation);
     if (replaceLocal) {
       desiredVersionRef.current += 1;
       desiredPromptRef.current = next.prompt;
@@ -362,11 +370,13 @@ function App() {
         if (!mounted) return;
         setSocketStatus("closed");
         setIsSending(false);
+        if (narrationIdentityRef.current) setNarrationUnavailable(true);
       },
       onError: (message) => {
         if (!mounted) return;
         setErrorText(message);
         setIsSending(false);
+        if (narrationIdentityRef.current) setNarrationUnavailable(true);
       },
       onEvent: (event: WsEvent) => {
         if (!mounted) return;
@@ -412,6 +422,10 @@ function App() {
           );
           setIsSending(false);
           void loadEntities();
+          if (narrationClientIdRef.current === event.message_id) {
+            narrationClientIdRef.current = null;
+            setNarrationUnavailable(false);
+          }
         } else if (event.type === "error") {
           setErrorText(event.message);
           if (event.message_id) {
@@ -422,6 +436,13 @@ function App() {
             );
           }
           setIsSending(false);
+          if (
+            narrationIdentityRef.current &&
+            (!event.message_id || narrationClientIdRef.current === event.message_id)
+          ) {
+            setNarrationUnavailable(true);
+            narrationClientIdRef.current = null;
+          }
         } else if (event.type === "cancelled") {
           setMessages((existing) =>
             existing.filter(
@@ -446,15 +467,54 @@ function App() {
     turnSessionRef.current = sessionId;
     desiredPromptRef.current = "";
     desiredPlanRef.current = { steps: [] };
+    clientPlanEditedRef.current = false;
     desiredVersionRef.current += 1;
     setComposerMode("chat");
     setDraft("");
     setTurnPlan({ steps: [] });
     setTurnPreview(null);
+    setTurnValidation(null);
     setCommitResult(null);
+    setNarrationUnavailable(false);
+    narrationRequestedRef.current = new Set();
+    narrationIdentityRef.current = null;
+    narrationClientIdRef.current = null;
     setSaveError(false);
     setErrorText("");
   }, [sessionId]);
+
+  const enqueueNarration = useCallback((identity: string, allowRetry = false) => {
+    narrationIdentityRef.current = identity;
+    if (!allowRetry && narrationRequestedRef.current.has(identity)) return;
+    if (
+      socketStatus !== "open" ||
+      !socketRef.current
+    ) {
+      setNarrationUnavailable(true);
+      return;
+    }
+    const clientMessageId = crypto.randomUUID();
+    try {
+      socketRef.current.sendUserMessage(
+        "/narrate last-turn",
+        clientMessageId,
+        false,
+      );
+      narrationClientIdRef.current = clientMessageId;
+      narrationRequestedRef.current.add(identity);
+      setNarrationUnavailable(false);
+      setIsSending(true);
+    } catch (error) {
+      setNarrationUnavailable(true);
+      setErrorText(error instanceof Error ? error.message : "Failed to request narration");
+    }
+  }, [socketStatus]);
+
+  const retryNarration = useCallback(() => {
+    const identity = narrationIdentityRef.current;
+    if (!identity) return;
+    enqueueNarration(identity, true);
+  }, [enqueueNarration]);
 
   const submitDraft = useCallback(async () => {
     if (!sessionId || !turnDraftRef.current || actionInFlightRef.current) return;
@@ -473,12 +533,18 @@ function App() {
       );
       if (turnSessionRef.current !== sessionId) return;
       setCommitResult(response);
+      const turnIdentity = response.committed_turn?.identity;
+      if (response.committed && typeof turnIdentity === "string" && turnIdentity) {
+        enqueueNarration(turnIdentity);
+      }
       setTurnPreview(null);
+      setTurnValidation(null);
       setErrorText("");
       turnDraftRef.current = null;
       desiredVersionRef.current += 1;
       desiredPromptRef.current = "";
       desiredPlanRef.current = { steps: [] };
+      clientPlanEditedRef.current = false;
       setDraft("");
       setTurnPlan({ steps: [] });
       setSaveError(false);
@@ -498,7 +564,7 @@ function App() {
       setTurnLocked(false);
       setTurnInFlight(false);
     }
-  }, [adoptTurnDraft, saveDraftNow, sessionId]);
+  }, [adoptTurnDraft, saveDraftNow, sessionId, enqueueNarration]);
 
   const changeComposerDraft = useCallback((value: string) => {
     if (composerMode === "turn") {
@@ -518,6 +584,7 @@ function App() {
   }, [composerMode, saveDraftNow, sessionId, turnLocked]);
 
   const changeTurnPlan = useCallback((next: TurnDraftPlan) => {
+    clientPlanEditedRef.current = true;
     desiredVersionRef.current += 1;
     desiredPlanRef.current = next;
     setTurnPlan(next);
@@ -555,6 +622,8 @@ function App() {
       );
       if (turnSessionRef.current !== sessionId) return;
       adoptTurnDraft(response.draft);
+      desiredPlanRef.current = response.draft.plan;
+      setTurnPlan(response.draft.plan);
       setTurnPreview(response);
     } catch (error) {
       if (isDraftConflict(error)) setSaveError(true);
@@ -585,9 +654,11 @@ function App() {
       desiredVersionRef.current += 1;
       desiredPromptRef.current = "";
       desiredPlanRef.current = { steps: [] };
+      clientPlanEditedRef.current = false;
       setDraft("");
       setTurnPlan({ steps: [] });
       setTurnPreview(null);
+      setTurnValidation(null);
       setCommitResult(null);
       setSaveError(false);
       setErrorText("");
@@ -618,10 +689,12 @@ function App() {
       );
       if (turnSessionRef.current !== sessionId) return;
       adoptTurnDraft(response.draft, true);
+      clientPlanEditedRef.current = false;
       setSaveError(false);
       setErrorText("");
       setComposerMode("turn");
       setTurnPreview(null);
+      setTurnValidation(null);
       setCommitResult(null);
       setSaveError(false);
     } catch (error) {
@@ -639,13 +712,16 @@ function App() {
     setTurnInFlight(true);
     setErrorText("");
     try {
-      const response = await startTurnDraft(
-        sessionId,
-        desiredPromptRef.current,
-        desiredPlanRef.current,
-      );
+      const response = clientPlanEditedRef.current
+        ? await startTurnDraft(
+            sessionId,
+            desiredPromptRef.current,
+            desiredPlanRef.current,
+          )
+        : await startTurnDraft(sessionId, desiredPromptRef.current);
       if (turnSessionRef.current !== sessionId) return;
       adoptTurnDraft(response.draft, true);
+      clientPlanEditedRef.current = false;
       setSaveError(false);
       setErrorText("");
       setComposerMode("turn");
@@ -863,6 +939,8 @@ function App() {
               onEdit={editMessage}
               onRegenerate={regenerate}
               commitResult={commitResult}
+              narrationUnavailable={narrationUnavailable}
+              onRetryNarration={retryNarration}
             />
             <Composer
               mode={composerMode}
@@ -875,7 +953,8 @@ function App() {
               inFlight={composerMode === "turn" ? turnInFlight : isSending}
               commitLocked={turnLocked}
               errorText={errorText}
-              preview={turnPreview?.samples}
+              preview={turnPreview}
+              validation={turnValidation}
               onPreview={previewTurn}
               onCommit={submitDraft}
               onCancel={cancelTurn}

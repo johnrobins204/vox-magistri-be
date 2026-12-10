@@ -25,6 +25,8 @@ interface NarrativeLogProps {
   onEdit: (message: Message, text: string) => void
   onRegenerate: (message: Message) => void
   commitResult?: TurnCommitResultResponse | null
+  narrationUnavailable?: boolean
+  onRetryNarration?: () => void
 }
 
 // Only the most recent turns render on screen; the full chronicle lives in
@@ -193,6 +195,11 @@ function Bubble({
     <article className={`bubble ${isDm ? 'dm' : 'player'}${isCanon(message) ? '' : ' non-canon'}`}>
       <header>
         <strong>{isDm ? 'The Dungeon Master' : 'You'}</strong>
+        {typeof message.meta?.turn_identity === 'string' ? (
+          <span className="turn-link" data-turn-identity={message.meta.turn_identity}>
+            Turn {message.meta.turn_identity}
+          </span>
+        ) : null}
         <span className={`status-tag ${message.status}`}>{message.status}</span>
         {isEdited(message) ? <span className="edited-badge">edited</span> : null}
         <time>{toClock(message.created_at)}</time>
@@ -333,11 +340,15 @@ export function NarrativeLog({
   onEdit,
   onRegenerate,
   commitResult = null,
+  narrationUnavailable = false,
+  onRetryNarration,
 }: NarrativeLogProps) {
   const [activeView, setActiveView] = useState<TranscriptView>('story')
   useEffect(() => {
-    if (commitResult) setActiveView('admin')
-  }, [commitResult])
+    if (commitResult?.status === 'display_failed') setActiveView('admin')
+    else if (narrationUnavailable) setActiveView('admin')
+    else if (commitResult?.status === 'success') setActiveView('story')
+  }, [commitResult, narrationUnavailable])
 
   const messages = useMemo(
     () => projectTranscript(all, activeView),
@@ -582,6 +593,7 @@ export function NarrativeLog({
                   command={message}
                   reply={replies.get(message.id) ?? null}
                   onToggleCanon={onToggleCanon}
+                  commitResult={commitResult}
                 />
               )
             }
@@ -589,7 +601,7 @@ export function NarrativeLog({
             if (typeof commandId === 'string' && adminCommandIds.has(commandId)) {
               return null
             }
-            return <AdminCard key={message.id} command={null} reply={message} onToggleCanon={onToggleCanon} />
+            return <AdminCard key={message.id} command={null} reply={message} onToggleCanon={onToggleCanon} commitResult={commitResult} />
           }
           if (message.role === 'assistant' && rollMeta(message)) {
             return <RollCard key={message.id} message={message} onToggleCanon={onToggleCanon} />
@@ -632,6 +644,11 @@ export function NarrativeLog({
           ) : (
             <strong className="committed-turn-receipt">The turn is committed.</strong>
           )}
+          {(commitResult.status === 'display_failed' || narrationUnavailable) && onRetryNarration ? (
+            <button type="button" className="button retry-narration" onClick={onRetryNarration}>
+              Retry narration
+            </button>
+          ) : null}
           {Array.isArray(commitResult.action_evidence) && commitResult.action_evidence.length > 0 ? (
             <details className="action-evidence">
               <summary>Action evidence</summary>

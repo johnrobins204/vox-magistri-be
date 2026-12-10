@@ -27,6 +27,7 @@ Each package states its behavioural acceptance criteria in full and may point at
 own Test Spec subsection. Keep the whole spec under 20,000 bytes.
 
 ### WP-1: <title>
+- **Code-writer:** Python Developer | React Developer | CSS Developer
 - **Files:** explicit list
 - **Inputs:** what this package can assume exists
 - **Outputs:** what this package must produce

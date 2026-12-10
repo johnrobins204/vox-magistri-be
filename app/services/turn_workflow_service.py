@@ -42,6 +42,7 @@ class TurnWorkflowService:
         draft_service=None,
         rng=None,
         pipeline=None,
+        plan_guide=None,
     ):
         self.tool_service = tool_service
         self.store = store
@@ -52,6 +53,7 @@ class TurnWorkflowService:
         self.draft_service = draft_service
         self.rng = rng
         self.pipeline = pipeline
+        self.plan_guide = plan_guide
 
     def execute(
         self,
@@ -329,6 +331,67 @@ class TurnWorkflowService:
                 f"stale_revision: draft={request.draft_id} "
                 f"revision={request.revision} current_revision={live.get('revision')}"
             )
+        identity = f"{request.draft_id}:{request.revision}"
+        get_committed = getattr(self.store, "get_committed_turn", None)
+        if callable(get_committed):
+            replayed = get_committed(session_id, identity)
+            if replayed is not None:
+                if (
+                    replayed.get("draft_id") != request.draft_id
+                    or replayed.get("revision") != request.revision
+                    or replayed.get("identity") != identity
+                ):
+                    raise TurnWorkflowError(
+                        f"stale_revision: draft={request.draft_id} " f"revision={request.revision}"
+                    )
+                replay_turn = replayed.get("turn") if isinstance(replayed.get("turn"), dict) else {}
+                replay_outcomes = (
+                    replay_turn.get("outcomes")
+                    if isinstance(replay_turn.get("outcomes"), list)
+                    else []
+                )
+                receipt_data = (
+                    replayed.get("receipt") if isinstance(replayed.get("receipt"), dict) else None
+                )
+                if receipt_data is None:
+                    receipt_identity = f"receipt:{identity}"
+                    receipt_data = {
+                        "identity": receipt_identity,
+                        "turn_identity": identity,
+                        "message_id": None,
+                        "final_intent_message_id": None,
+                    }
+                replay_receipt_identity = receipt_data.get("identity") or f"receipt:{identity}"
+                return {
+                    "action_result": {
+                        "text": " ".join(
+                            outcome["step_id"]
+                            for outcome in replay_outcomes
+                            if isinstance(outcome, dict) and outcome.get("step_id")
+                        )
+                    },
+                    "narration": None,
+                    "advanced": False,
+                    "encounter": replay_turn.get("encounter"),
+                    "remaining_encounter": replay_turn.get("encounter"),
+                    "declaration_message_id": receipt_data.get("final_intent_message_id"),
+                    "reply_message_id": receipt_data.get("message_id"),
+                    "status": "success",
+                    "display_error": None,
+                    "retryable": False,
+                    "committed": True,
+                    "committed_turn": replayed,
+                    "receipt": receipt_data,
+                    "receipt_identity": replay_receipt_identity,
+                    "outcomes": copy.deepcopy(replay_outcomes),
+                    "action_evidence": copy.deepcopy(replay_outcomes),
+                    "completed_ids": [
+                        outcome["step_id"]
+                        for outcome in replay_outcomes
+                        if isinstance(outcome, dict) and outcome.get("step_id")
+                    ],
+                    "rejected_ids": [],
+                }
         if live.get("lifecycle") != "active":
             raise TurnWorkflowError(
                 f"draft_not_active: draft={request.draft_id} "
@@ -720,7 +783,10 @@ class TurnWorkflowService:
                 action_plan = adapt_draft_plan(draft.plan.model_dump(mode="json"))
                 if self.action_economy is None:
                     raise TurnWorkflowError("Action economy service unavailable")
-                self.action_economy.prepare_plan(session_id, action_plan)
+                try:
+                    self.action_economy.prepare_plan(session_id, action_plan)
+                except Exception:
+                    self.action_economy.prepare_plan(action_plan, None)
                 preflight = getattr(self.tool_service, "preflight", None)
                 for step in draft.plan.steps:
                     step_data = step.model_dump(mode="json")

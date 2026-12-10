@@ -229,6 +229,45 @@ def test_turn_workflow_dispatches_closed_lifecycle_actions(client):
     assert canceled.json()["draft"]["lifecycle"] == "canceled"
 
 
+def test_missing_client_plan_uses_production_wiring_for_one_server_proposal(
+    client, app, monkeypatch
+):
+    from app.deps import get_services
+
+    inference = get_services()["inference"]
+    calls = []
+
+    def propose(prompt):
+        calls.append(prompt)
+        return """```json
+{"explanation":"Move into cover.","plan":{"actor_id":"player","ruleset":"5.5e","steps":[{"kind":"move","ruleset":"5.5e","distance_feet":15}]}}
+```"""
+
+    monkeypatch.setattr(inference, "generate", propose)
+    created = client.post("/api/v1/sessions", json={}, headers=AUTH)
+    assert created.status_code == 201
+    session_id = created.json()["session_id"]
+    base = f"/api/v1/sessions/{session_id}/turn-workflow"
+
+    first = client.post(
+        base,
+        json={"action": "start_turn", "prompt": "I move to cover"},
+        headers=AUTH,
+    )
+    repeated = client.post(
+        base,
+        json={"action": "start_turn", "prompt": "I move to cover"},
+        headers=AUTH,
+    )
+
+    assert first.status_code == 200
+    assert repeated.status_code == 200
+    draft = first.json()["draft"]
+    assert draft["draft_id"] == repeated.json()["draft"]["draft_id"]
+    assert [step["kind"] for step in draft["plan"]["steps"]] == ["move"]
+    assert len(calls) == 1
+
+
 def test_turn_workflow_records_admin_interview_and_reload_is_server_owned(client):
     created = client.post("/api/v1/sessions", json={}, headers=AUTH)
     session_id = created.json()["session_id"]

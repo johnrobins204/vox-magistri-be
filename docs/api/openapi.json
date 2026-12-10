@@ -5508,14 +5508,12 @@
           "receipt": {
             "anyOf": [
               {
-                "additionalProperties": true,
-                "type": "object"
+                "$ref": "#/components/schemas/TurnReceipt"
               },
               {
                 "type": "null"
               }
-            ],
-            "title": "Receipt"
+            ]
           },
           "receipt_identity": {
             "anyOf": [
@@ -5860,6 +5858,59 @@
           "valid"
         ],
         "title": "TurnDraftValidation"
+      },
+      "TurnReceipt": {
+        "properties": {
+          "identity": {
+            "type": "string",
+            "title": "Identity"
+          },
+          "turn_identity": {
+            "type": "string",
+            "title": "Turn Identity"
+          },
+          "message_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message Id"
+          },
+          "final_intent_message_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Final Intent Message Id"
+          },
+          "evidence": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "identity",
+          "turn_identity"
+        ],
+        "title": "TurnReceipt"
       },
       "UpdateDraftAction": {
         "properties": {
