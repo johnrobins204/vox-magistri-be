@@ -10,22 +10,25 @@ settings, then produces the reply through the injected `inference` service
 from __future__ import annotations
 
 import copy
-import json
 import uuid
 from typing import Any
 
 from app.config import get_settings
-from app.intelligence.adjudication import proposed_character_mutations
+from app.intelligence.adjudication import (
+    assemble_adjudication_state,
+    assemble_last_turn_adjudication_state,
+)
 from app.intelligence.prompt_builders import (
     NarratorVoiceParams,
-    build_adjudicator_prompt,
     build_bounded_canon_narrative_context,
-    build_last_turn_narrator_prompt,
-    build_narrator_prompt,
 )
 from app.intelligence.tools import ToolError
-from app.schemas.adjudication import parse_adjudication_json
+from app.services.adjudication_pipeline import AdjudicationPipeline
 from app.services.logger import get_logger
+from app.type_defs import (
+    NarrateToolContext,
+    NarrateToolResult,
+)
 
 logger = get_logger(__name__)
 
@@ -42,7 +45,7 @@ HELP = f"{USAGE} — narrate what happens next in the scene."
 _INFERENCE_MISSING = "Narration service is unavailable."
 
 
-def run(args: str, context: dict) -> dict[str, Any]:
+def run(args: str, context: NarrateToolContext) -> NarrateToolResult:
     text = (args or "").strip()
     if not text:
         raise ToolError(f"{USAGE}")
@@ -57,40 +60,55 @@ def run(args: str, context: dict) -> dict[str, Any]:
 
     params = _voice_params()
     state = _build_adjudication_state(text, context)
-    outcome = None
-    ruling_text = "No mechanical adjudication required."
-    settings = get_settings()
     state_present = bool(
         state.get("character")
         or state.get("encounter")
         or state.get("recent_turns")
         or state.get("world_entities")
     )
-
-    if settings.prompts.enable_adjudication and state_present:
-        try:
-            outcome = parse_adjudication_json(inference.generate(build_adjudicator_prompt(state)))
-            ruling_text = json.dumps(
-                outcome.model_dump(mode="json"),
-                separators=(",", ":"),
-                sort_keys=True,
+    typed_state = assemble_adjudication_state(
+        text,
+        action_evidence=[],
+        encounter=state.get("encounter") if isinstance(state.get("encounter"), dict) else {},
+        character=state.get("character") if isinstance(state.get("character"), dict) else {},
+        player_intent={
+            "narration_contract": "legacy",
+            "recent_turns": state.get("recent_turns", []),
+            "world_entities": state.get("world_entities", []),
+        },
+    )
+    pipeline = context.get("adjudication_pipeline")
+    if pipeline is None:
+        if state_present:
+            pipeline = AdjudicationPipeline(
+                inference,
+                enable_adjudication=bool(get_settings().prompts.enable_adjudication),
+                voice=params,
+                prompts=get_settings().prompts,
             )
-        except Exception as exc:
-            logger.warning(
-                "narrate.adjudication_fallback",
-                extra={"error_type": type(exc).__name__},
+        else:
+            pipeline = AdjudicationPipeline(
+                inference,
+                enable_adjudication=False,
+                voice=params,
             )
+    elif not state_present:
+        pipeline = AdjudicationPipeline(inference, enable_adjudication=False, voice=params)
 
-    prompt = build_narrator_prompt(ruling_text, params, player_intent=text)
-    reply = inference.generate(prompt)
+    try:
+        result = pipeline.run(typed_state, params)
+    except (AttributeError, TypeError) as exc:
+        raise ToolError(_INFERENCE_MISSING) from exc
+    reply = result.narrator.narration.rstrip()
     meta: dict[str, Any] = {"tool": NAME}
-    if outcome is not None:
-        meta["adjudication"] = outcome.model_dump(mode="json")
-        meta["proposed_character_mutations"] = proposed_character_mutations(outcome)
+    if "adjudicator" not in result.fallbacks:
+        meta["adjudication"] = result.adjudication.model_dump(mode="json")
+    elif result.fallbacks and state_present:
+        meta["fallbacks"] = list(result.fallbacks)
     return {"text": str(reply).rstrip(), "meta": meta}
 
 
-def _run_last_turn(context: dict) -> dict[str, Any]:
+def _run_last_turn(context: NarrateToolContext) -> NarrateToolResult:
     store = context.get("store")
     session_id = context.get("session_id")
     inference = context.get("inference")
@@ -98,12 +116,9 @@ def _run_last_turn(context: dict) -> dict[str, Any]:
         raise ToolError(_INFERENCE_MISSING)
     if store is None or not isinstance(session_id, str) or not session_id:
         raise ToolError("No committed turn is available.")
-    list_committed = getattr(store, "list_committed_turns", None)
-    if not callable(list_committed):
-        raise ToolError("No committed turn is available.")
     try:
-        turns = list_committed(session_id)
-    except Exception:
+        turns = store.list_committed_turns(session_id)
+    except (AttributeError, KeyError, OSError, RuntimeError):
         raise ToolError("No committed turn is available.") from None
     if not isinstance(turns, list) or not turns:
         raise ToolError("No committed turn is available.")
@@ -126,103 +141,96 @@ def _run_last_turn(context: dict) -> dict[str, Any]:
     committed_copy = copy.deepcopy(latest)
     turn_payload = committed_copy.get("turn")
     turn_payload = turn_payload if isinstance(turn_payload, dict) else {}
-    character = (
-        store.get_character(session_id) if callable(getattr(store, "get_character", None)) else None
-    )
-    encounter = (
-        store.get_encounter(session_id) if callable(getattr(store, "get_encounter", None)) else None
-    )
+    try:
+        character = store.get_character(session_id)
+    except (AttributeError, KeyError, OSError, RuntimeError):
+        character = None
+    try:
+        encounter = store.get_encounter(session_id)
+    except (AttributeError, KeyError, OSError, RuntimeError):
+        encounter = None
     try:
         rows = store.list_messages(session_id)
-    except Exception:
+    except (AttributeError, KeyError, OSError, RuntimeError):
         rows = []
     canonical = build_bounded_canon_narrative_context(rows)
 
-    state = {
-        "last_action": _truncate(
-            turn_payload.get("prompt")
-            or turn_payload.get("final_intent")
-            or "Narrate the committed turn.",
-            800,
-        ),
-        "character": _compact_character(character),
-        "encounter": _compact_encounter(encounter),
-        "committed_turn": committed_copy,
-        "action_evidence": (
-            copy.deepcopy(turn_payload.get("outcomes"))
-            if isinstance(turn_payload.get("outcomes"), list)
-            else []
-        )[:20],
-        "recent_turns": canonical,
-    }
-
     params = _voice_params()
-    ruling_text = "No mechanical adjudication required."
-    settings = get_settings()
-    if settings.prompts.enable_adjudication:
-        try:
-            outcome = parse_adjudication_json(inference.generate(build_adjudicator_prompt(state)))
-            ruling_text = json.dumps(
-                outcome.model_dump(mode="json"),
-                separators=(",", ":"),
-                sort_keys=True,
-            )
-        except Exception as exc:
-            logger.warning(
-                "narrate.last_turn_adjudication_fallback",
-                extra={"error_type": type(exc).__name__, "turn_identity": identity},
-            )
-
-    prompt = build_last_turn_narrator_prompt(
-        ruling_text,
-        params,
-        committed_turn=committed_copy,
-        canonical_context=canonical,
-        player_intent="Narrate the latest committed turn.",
+    evidence = (
+        copy.deepcopy(turn_payload.get("outcomes"))
+        if isinstance(turn_payload.get("outcomes"), list)
+        else []
+    )[:20]
+    state = assemble_last_turn_adjudication_state(
+        committed_copy,
+        action_evidence=evidence,
+        encounter=_compact_encounter(encounter),
+        character=_compact_character(character),
     )
+    intent = dict(state.player_intent)
+    intent["canonical_narrative"] = canonical
+    intent["narration_contract"] = "last-turn"
+    # Replace the copied intent value without mutating the committed turn or store.
+    state = state.model_copy(update={"player_intent": intent})
+    pipeline = context.get("adjudication_pipeline")
+    if pipeline is None:
+        pipeline = AdjudicationPipeline(
+            inference,
+            enable_adjudication=bool(get_settings().prompts.enable_adjudication),
+            voice=params,
+            prompts=get_settings().prompts,
+        )
     try:
-        reply = inference.generate(prompt)
+        result = pipeline.run(state, params)
+        if "narrator" in result.fallbacks:
+            raise ValueError("Narration returned invalid output")
+        reply = result.narrator.narration
         if not isinstance(reply, str) or not reply.strip():
             raise ValueError("Narration returned invalid output")
         reply = reply.strip()
-    except Exception as exc:
+    except (
+        AttributeError,
+        KeyError,
+        OSError,
+        RuntimeError,
+        TimeoutError,
+        ConnectionError,
+        TypeError,
+        ValueError,
+    ) as exc:
         error = f"explicit narration failed: {type(exc).__name__}: {exc}"
         try:
-            save = getattr(store, "save_committed_turn_display", None)
-            if callable(save):
-                save(
-                    session_id,
-                    identity,
-                    status="display_failed",
-                    display_error=error[:2000],
-                    retryable=True,
-                    declaration_message_id=context.get("message_id"),
-                )
-        except Exception as save_exc:
+            store.save_committed_turn_display(
+                session_id,
+                identity,
+                status="display_failed",
+                display_error=error[:2000],
+                retryable=True,
+                declaration_message_id=context.get("message_id"),
+            )
+        except (AttributeError, KeyError, OSError, RuntimeError) as save_exc:
             logger.warning(
                 "narrate.last_turn_display_failure",
                 extra={"error_type": type(save_exc).__name__, "turn_identity": identity},
             )
         try:
-            create = getattr(store, "create_message", None)
-            if callable(create):
-                create(
-                    session_id,
-                    str(uuid.uuid4()),
-                    {
-                        "role": "assistant",
-                        "content": "Explicit narration failed. Retry /narrate last-turn.",
-                        "meta": {
-                            "kind": "admin",
-                            "tool": "narrate",
-                            "event": "narration_retry",
-                            "retryable": True,
-                            "turn_identity": identity,
-                        },
+            store.create_message(
+                session_id,
+                str(uuid.uuid4()),
+                {
+                    "role": "assistant",
+                    "content": "Explicit narration failed. Retry /narrate last-turn.",
+                    "meta": {
+                        "kind": "admin",
+                        "tool": "narrate",
+                        "event": "narration_retry",
+                        "retryable": True,
+                        "turn_identity": identity,
                     },
-                    status="completed",
-                )
-        except Exception as create_exc:
+                },
+                status="completed",
+            )
+        except (AttributeError, KeyError, OSError, RuntimeError) as create_exc:
             logger.warning(
                 "narrate.last_turn_admin_error_failed",
                 extra={"error_type": type(create_exc).__name__, "turn_identity": identity},
@@ -353,16 +361,13 @@ def _build_adjudication_state(text: str, context: dict) -> dict[str, object]:
     recent_turns = _compact_recent_turns(context.get("recent_turns") or context.get("messages"))
     if store is not None and isinstance(session_id, str) and session_id:
         try:
-            if callable(getattr(store, "get_character", None)):
-                character = store.get_character(session_id)
-            if callable(getattr(store, "get_encounter", None)):
-                encounter = store.get_encounter(session_id)
-            if callable(getattr(store, "list_messages", None)):
-                rows = store.list_messages(session_id)
-                store_turns = _compact_recent_turns(rows)
-                if not recent_turns:
-                    recent_turns = store_turns
-        except Exception as exc:
+            character = store.get_character(session_id)
+            encounter = store.get_encounter(session_id)
+            rows = store.list_messages(session_id)
+            store_turns = _compact_recent_turns(rows)
+            if not recent_turns:
+                recent_turns = store_turns
+        except (AttributeError, KeyError, OSError, RuntimeError) as exc:
             logger.warning(
                 "narrate.state_unavailable",
                 extra={"error_type": type(exc).__name__},
@@ -372,12 +377,12 @@ def _build_adjudication_state(text: str, context: dict) -> dict[str, object]:
     world_store = context.get("world_store")
     if world_store is None and isinstance(repos, dict):
         world_store = repos.get("world")
-    if world_store is not None and callable(getattr(world_store, "list_entities", None)):
+    if world_store is not None:
         try:
             world_entities = _compact_world_entities(
                 world_store.list_entities(session_id=session_id, status="canon")
             )
-        except Exception as exc:
+        except (AttributeError, KeyError, OSError, RuntimeError) as exc:
             logger.warning(
                 "narrate.world_state_unavailable",
                 extra={"error_type": type(exc).__name__},
@@ -390,11 +395,3 @@ def _build_adjudication_state(text: str, context: dict) -> dict[str, object]:
         "recent_turns": recent_turns,
         "world_entities": world_entities,
     }
-
-
-def _build_prompt(text: str) -> str:
-    return build_narrator_prompt(
-        "No mechanical adjudication required.",
-        _voice_params(),
-        player_intent=text,
-    )

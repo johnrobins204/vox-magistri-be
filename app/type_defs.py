@@ -1,7 +1,7 @@
 # app/type_defs.py
 from collections.abc import AsyncGenerator
 from enum import StrEnum
-from typing import Any, Protocol
+from typing import Any, Protocol, TypedDict
 
 
 class InferenceEventKind(StrEnum):
@@ -211,3 +211,61 @@ class InferenceService(Protocol):
     @property
     def model_loaded(self) -> bool: ...
     async def shutdown(self) -> None: ...
+
+
+class ToolServiceProtocol(Protocol):
+    def invoke(
+        self,
+        name: str,
+        args: str = "",
+        context: dict[str, Any] | None = None,
+        *,
+        client_context: dict[str, Any] | None = None,
+    ) -> dict[str, Any]: ...
+    def preflight(
+        self,
+        name: str,
+        args: str = "",
+        context: dict[str, Any] | None = None,
+    ) -> dict[str, Any]: ...
+    def list_tools(self) -> dict[str, str]: ...
+
+
+class EncounterServiceProtocol(Protocol):
+    def advance(self, session_id: str) -> dict[str, Any]: ...
+
+
+class AdjudicationNarratorProtocol(Protocol):
+    narration: str
+
+
+class AdjudicationPipelineResultProtocol(Protocol):
+    adjudication: Any
+    narrator: AdjudicationNarratorProtocol
+    fallbacks: list[str]
+    metadata: dict[str, Any]
+
+
+class AdjudicationPipelineProtocol(Protocol):
+    def run(
+        self,
+        state: Any,
+        voice: Any | None = None,
+    ) -> AdjudicationPipelineResultProtocol: ...
+
+
+class NarrateToolContext(TypedDict, total=False):
+    inference: InferenceService
+    store: SessionStore
+    world_store: WorldStore
+    repos: dict[str, Any]
+    session_id: str
+    message_id: str
+    recent_turns: list[dict[str, Any]]
+    messages: list[dict[str, Any]]
+    adjudication_pipeline: AdjudicationPipelineProtocol
+
+
+class NarrateToolResult(TypedDict):
+    text: str
+    meta: dict[str, Any]

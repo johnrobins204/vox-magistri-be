@@ -12,10 +12,17 @@ import pytest
 REPO_ROOT = Path(__file__).resolve().parents[1]
 APP_DIR = REPO_ROOT / "app"
 VOICE_CONFIGS_DIR = APP_DIR / "intelligence" / "voice_configs"
-DEAD_BUILDERS = ("build_game_chat_prompt", "build_game_state_payload", "build_turn_summary")
+DEAD_BUILDERS = (
+    "build_game_chat_prompt",
+    "build_game_state_payload",
+    "build_turn_summary",
+    "build_adjudicator_prompt",
+    "build_last_turn_narrator_prompt",
+)
 KEPT_BUILDERS = (
     "build_narrator_prompt",
-    "build_adjudicator_prompt",
+    "build_adjudication_prompt",
+    "build_adjudication_narrator_prompt",
     "NarratorVoiceParams",
     "_truncate",
     "_compact_json",

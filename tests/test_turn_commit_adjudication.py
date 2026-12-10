@@ -39,15 +39,10 @@ class FakePipeline:
             ),
             notes=None,
         )
-        mutations = (
-            [{"kind": "damage", "amount": 2, "participant_id": "foe"}] if self.proposal else []
-        )
         return PipelineResult(
             adjudication=outcome,
             narrator=NarratorOutcome(narration="The move succeeds."),
             fallbacks=["narrator"],
-            proposed_character_consequences=[],
-            proposed_character_mutations=mutations,
         )
 
 

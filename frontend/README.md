@@ -1,14 +1,19 @@
-# Vox Magistri Frontend Foundation
+# Vox Magistri Frontend
 
-This folder contains a React + TypeScript + Vite foundation that is already wired
-to the FastAPI backend in this repository.
+The Vox Magistri frontend is a React 18, TypeScript, and Vite application for
+managing campaigns and playing through the FastAPI backend.
 
-## What is wired
+## Features
 
-- Session bootstrapping via `POST /api/v1/sessions`
-- Message list bootstrapping via `GET /api/v1/sessions/{id}/messages`
-- Real-time events via `WS /api/v1/ws/sessions/{id}`
-- Queue status via `GET /api/v1/intel/status` and WS `status` events
+- Campaign creation, restoration, and switching
+- Character creation, rosters, and character details
+- Narrative chat and server-owned turn drafting, preview, and commit
+- Session persistence and real-time WebSocket events
+- World entities, campaign notes, manual pins, and contextual entity cards
+- Encounter and combat tracking
+- Species, weapon, creature, and rules-reference browsing
+- Slash-tool selection and roll/attack result cards
+- Narrative corrections and reply regeneration
 
 ## Environment
 
@@ -23,7 +28,10 @@ Defaults:
 - `VITE_API_BASE_URL=http://127.0.0.1:5000`
 - `VITE_API_TOKEN=dev`
 
-## Run locally
+The client derives its WebSocket URL from `VITE_API_BASE_URL` and sends the
+configured token in the `Authorization: Bearer ...` header.
+
+## Run the full application
 
 From the repo root:
 
@@ -38,13 +46,24 @@ If frontend dependencies have not been installed yet, run
 `npm --prefix frontend ci` first. Additional arguments are passed to the backend,
 for example `./restart.sh --seed`.
 
-## Foundation structure
+See the repository [README](../README.md) for Python, Ollama, model, database,
+and backend setup.
 
-- `src/lib/config.ts`: API URL/token and WS URL derivation
+## Frontend commands
+
+```bash
+npm run dev      # Vite development server
+npm test         # Vitest suite
+npm run build    # TypeScript check and production build
+npm run preview  # Preview the production build
+```
+
+## Structure
+
+- `src/App.tsx`: campaign, session, playboard, and turn lifecycle
+- `src/components/`: game UI, dialogs, world tools, and reference views
+- `src/lib/config.ts`: API URL/token and WebSocket URL derivation
 - `src/lib/api.ts`: typed REST calls
 - `src/lib/ws.ts`: typed WS connector + event forwarding
 - `src/types.ts`: shared client-side contract types
-- `src/App.tsx`: first chat shell and state wiring
-
-This is intentionally a foundation, not a final UX. Next iterations can split
-state into hooks/stores, add retries, and layer richer game-specific UI flows.
+- `src/styles/`: design tokens, component styles, motion, and responsive rules

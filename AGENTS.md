@@ -8,7 +8,7 @@ conventions, dev workflow, coworking workflow). Scoped rules are in
 
 Quick reference:
 - Python 3.13 venv: `./venv-dnd-server/bin/python`
-- Gate: `scripts/gate.sh` (= `pytest -q`, `ruff check app tests`, `black --check app tests`; CI runs the same)
+- Gate: `scripts/gate.sh` (= Python `pytest -q`, `ruff check app tests scripts`, `black --check app tests scripts`, then frontend `npm ci`, `npm run test`, `npm run build` in `frontend/`; CI runs the same product scopes)
 - Never read `.github/BACKLOG.json` / `docs/requirements/LOG.md` / whole specs; use `scripts/backlog.py` and
   `scripts/spec_slice.py` (see "Token-lean workflow rules" in copilot-instructions.md)
 - Charter: solo hobby project — smallest edit, no speculative abstraction

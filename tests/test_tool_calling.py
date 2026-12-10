@@ -12,7 +12,6 @@ from app.config import PromptSettings, Settings, get_settings
 from app.factory import create_app
 from app.intelligence import tools as tools_pkg
 from app.intelligence.client import IntelligenceError
-from app.intelligence.prompt_builders import NarratorVoiceParams, build_narrator_prompt
 from app.intelligence.tool_handler import get_registry
 from app.intelligence.tools import ToolError
 from app.intelligence.tools import narrate as narrate_tool
@@ -399,7 +398,7 @@ def test_invoke_endpoint_ignores_client_supplied_service_objects():
 class FakeInference:
     """Stand-in for the injected inference service: records prompts, never touches Ollama."""
 
-    def __init__(self, reply="The tavern hums."):
+    def __init__(self, reply='```json\n{"narration":"The tavern hums."}\n```'):
         self.prompts = []
         self._reply = reply
 
@@ -420,24 +419,13 @@ def test_narrate_empty_args_raises_tool_error():
 
 
 def test_narrate_builds_current_prompt_and_uses_inference():
-    p = get_settings().prompts
-    expected_params = NarratorVoiceParams(
-        tone=p.dm_voice.tone,
-        dm_persona=p.dm_voice.persona,
-        verbosity=p.verbosity_default,
-        sensory_focus=p.dm_voice.sensory_focus,
-        consequence_level=p.dm_voice.consequence_level,
-    )
-    expected_prompt = build_narrator_prompt(
-        "No mechanical adjudication required.",
-        expected_params,
-        "describe the tavern",
-    )
     fake = FakeInference()
 
     result = narrate_tool.run("  describe the tavern  ", {"inference": fake})
 
-    assert fake.prompts == [expected_prompt]
+    assert len(fake.prompts) == 1
+    assert "BOUNDED_STATE" in fake.prompts[0]
+    assert "describe the tavern" in fake.prompts[0]
     assert result == {"text": "The tavern hums.", "meta": {"tool": "narrate"}}
     assert "prompt" not in result["meta"]
 
@@ -499,7 +487,7 @@ def test_narrate_adjudicates_with_compact_session_state(monkeypatch):
                         "notes": None,
                     }
                 )
-            return "The goblin reels."
+            return '```json\n{"narration":"The goblin reels."}\n```'
 
     prompts = get_settings().prompts.model_copy(update={"enable_adjudication": True})
     monkeypatch.setattr(
@@ -515,12 +503,9 @@ def test_narrate_adjudicates_with_compact_session_state(monkeypatch):
     )
 
     assert len(fake.prompts) == 2
-    assert "GAME_STATE" in fake.prompts[0]
+    assert "ADJUDICATION_STATE" in fake.prompts[0]
     assert "I strike the goblin" in fake.prompts[1]
     assert result["meta"]["adjudication"]["outcome"] == "success"
-    assert result["meta"]["proposed_character_mutations"] == [
-        {"kind": "damage", "amount": 4, "participant_id": "goblin"}
-    ]
 
 
 def test_narrate_invalid_adjudication_falls_back_without_state_mutation(monkeypatch):
@@ -558,7 +543,7 @@ def test_narrate_invalid_adjudication_falls_back_without_state_mutation(monkeypa
     )
 
     assert len(fake.prompts) == 2
-    assert "No mechanical adjudication required." in fake.prompts[1]
+    assert "BOUNDED_STATE" in fake.prompts[1]
     assert "adjudication" not in result["meta"]
 
 

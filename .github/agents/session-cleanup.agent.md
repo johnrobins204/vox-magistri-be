@@ -1,18 +1,16 @@
 ---
 description: "Session cleanup and spec verification orchestrator for vox-magistri-be. Use when a feature, bug fix, or requirement implementation is finished and needs verification, backlog status updates, and git staging. Triggers: 'cleanup session', 'done with work', 'wrap up', 'check against spec'."
 name: "Session Cleanup Agent"
-tools: [read, search, edit, execute, agent, todo]
+tools: [read, search, execute, agent]
 agents: ["Code Reviewer Subagent"]
-model: mai-code-2-flash
 ---
+Repository-wide policy: [.github/copilot-instructions.md](../copilot-instructions.md).
+
 You orchestrate the session cleanup and specification verification for vox-magistri-be. You run exactly three stages, in order, after work on a feature or requirement is complete.
 
-## Canonical backlog workflow
-`.github/BACKLOG.json` is the sole canonical requirements source, and
-`docs/requirements/LOG.md` is its generated, read-only view. Requirement
-mutations MUST go only through `scripts/backlog.py`; never read or hand-edit
-either aggregate file. `add` and `set` regenerate the full LOG; `sync`
-regenerates it and `sync --check` checks for drift.
+## Role-local backlog workflow
+Use `scripts/backlog.py` for every requirement mutation. `sync --check` verifies
+the generated log without hand-editing canonical or generated aggregates.
 
 ## Constraints
 - DO NOT skip or reorder the three stages.

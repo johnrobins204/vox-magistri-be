@@ -10,6 +10,12 @@ from datetime import datetime
 
 import pytest
 
+from app.services.repo_helpers import (
+    audit_from_row,
+    entity_from_row,
+    message_from_row,
+    note_from_row,
+)
 from app.services.repos import SqliteSessionStore
 
 MESSAGE_KEYS = {
@@ -30,6 +36,80 @@ def store():
     s = SqliteSessionStore(":memory:")
     yield s
     s.close()
+
+
+def test_repository_row_helpers_return_fresh_independent_values():
+    conn = sqlite3.connect(":memory:")
+    conn.row_factory = sqlite3.Row
+    conn.execute(
+        "CREATE TABLE rows (id TEXT, client_message_id TEXT, role TEXT, content TEXT, "
+        "status TEXT, meta TEXT, created_at TEXT, updated_at TEXT, canon INTEGER)"
+    )
+    conn.execute(
+        "INSERT INTO rows VALUES ('m1', 'c1', 'user', 'hi', 'completed', "
+        "'{\"tags\":[\"one\"]}', '2026-01-01T00:00:00Z', "
+        "'2026-01-01T00:00:01Z', 1)"
+    )
+    row = conn.execute("SELECT * FROM rows").fetchone()
+    message = message_from_row(row)
+    message["meta"]["tags"].append("copy")
+    assert message_from_row(row)["meta"] == {"tags": ["one"]}
+
+    entity = entity_from_row(
+        {
+            "id": "e1",
+            "session_id": "s1",
+            "kind": "npc",
+            "name": "N",
+            "aliases": '["N"]',
+            "notes": "",
+            "status": "canon",
+            "evidence": '{"source":["one"]}',
+            "created_at": "2026-01-01T00:00:00Z",
+            "updated_at": "2026-01-01T00:00:01Z",
+        }
+    )
+    entity["evidence"]["source"].append("copy")
+    assert entity_from_row(
+        {
+            "id": "e1",
+            "session_id": "s1",
+            "kind": "npc",
+            "name": "N",
+            "aliases": '["N"]',
+            "notes": "",
+            "status": "canon",
+            "evidence": '{"source":["one"]}',
+            "created_at": "2026-01-01T00:00:00Z",
+            "updated_at": "2026-01-01T00:00:01Z",
+        }
+    )["evidence"] == {"source": ["one"]}
+
+    note = note_from_row(
+        {
+            "id": "n1",
+            "session_id": "s1",
+            "title": "T",
+            "content": "C",
+            "created_at": "2026-01-01T00:00:00Z",
+            "updated_at": "2026-01-01T00:00:01Z",
+        }
+    )
+    audit = audit_from_row(
+        {
+            "id": "a1",
+            "timestamp": "2026-01-01T00:00:00Z",
+            "source": "rest",
+            "command": "damage",
+            "session_id": "s1",
+            "target_type": "character",
+            "target_id": "c1",
+            "outcome": "success",
+            "reason": "applied",
+        }
+    )
+    assert note["title"] == "T"
+    assert audit["target_id"] == "c1"
 
 
 def _ids(messages):

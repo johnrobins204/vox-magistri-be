@@ -5,7 +5,7 @@ import math
 import re
 from typing import Any, TypeVar
 
-from pydantic import BaseModel, TypeAdapter, ValidationError
+from pydantic import BaseModel, ValidationError
 
 from app.schemas.adjudication import (
     AdjudicationContractError,
@@ -14,7 +14,6 @@ from app.schemas.adjudication import (
     NarratorOutcome,
     parse_adjudication_json,
 )
-from app.schemas.mutations import CharacterMutation
 
 _ContractModel = TypeVar("_ContractModel", bound=BaseModel)
 
@@ -42,68 +41,6 @@ def parse_adjudicator_output(text: str) -> AdjudicationOutcome:
 
 def parse_narrator_output(text: str) -> NarratorOutcome:
     return _parse_fenced_json(text, NarratorOutcome)
-
-
-parse_adjudicator_json = parse_adjudicator_output
-parse_narrator_json = parse_narrator_output
-parse_adjudication_output = parse_adjudicator_output
-parse_contract_json = parse_adjudicator_output
-parse_fenced_json = _parse_fenced_json
-
-_MUTATION_ADAPTER = TypeAdapter(CharacterMutation)
-
-
-def proposed_character_mutations(outcome: AdjudicationOutcome) -> list[dict[str, object]]:
-    proposals: list[dict[str, object]] = []
-    for consequence in outcome.consequences:
-        consequence_type = consequence.type.strip().lower()
-        amount = consequence.value
-        if isinstance(amount, float) and amount.is_integer():
-            amount = int(amount)
-
-        payload: dict[str, object] = {}
-        target = consequence.target
-        if consequence_type in {"damage", "hp_damage", "hp_loss"}:
-            payload = {
-                "kind": "damage",
-                "amount": amount,
-                **({"participant_id": target} if target else {}),
-            }
-        elif consequence_type in {"heal", "healing", "hp_gain"}:
-            payload = {
-                "kind": "heal",
-                "amount": amount,
-                **({"participant_id": target} if target else {}),
-            }
-        elif consequence_type == "temp_hp":
-            payload = {
-                "kind": "temp_hp",
-                "amount": amount,
-                **({"participant_id": target} if target else {}),
-            }
-        elif consequence_type in {"condition", "condition_add", "condition_gain"}:
-            payload = {
-                "kind": "condition_add",
-                "condition": consequence.detail,
-                **({"participant_id": target} if target else {}),
-            }
-        elif consequence_type in {"condition_remove", "condition_loss"}:
-            payload = {
-                "kind": "condition_remove",
-                "condition": consequence.detail,
-                **({"participant_id": target} if target else {}),
-            }
-
-        if payload:
-            try:
-                proposals.append(
-                    _MUTATION_ADAPTER.validate_python(payload).model_dump(
-                        mode="json", exclude_none=True
-                    )
-                )
-            except ValidationError:
-                continue
-    return proposals
 
 
 def _reject_non_json(value: Any, location: str = "state") -> None:
@@ -217,20 +154,10 @@ def assemble_last_turn_adjudication_state(
     )
 
 
-assemble_explicit_last_turn_state = assemble_last_turn_adjudication_state
-
-
 __all__ = [
     "AdjudicationContractError",
     "assemble_adjudication_state",
     "assemble_last_turn_adjudication_state",
-    "assemble_explicit_last_turn_state",
-    "parse_adjudicator_json",
     "parse_adjudicator_output",
-    "parse_adjudication_output",
-    "parse_contract_json",
-    "parse_fenced_json",
-    "parse_narrator_json",
     "parse_narrator_output",
-    "proposed_character_mutations",
 ]

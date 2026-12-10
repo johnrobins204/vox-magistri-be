@@ -3,7 +3,7 @@
 Prompt builders for narration, adjudication, and the chat pipeline.
 
 This module centralizes prompt construction so the rest of the app can call:
-    from intelligence.prompt_builders import build_narrator_prompt, build_adjudicator_prompt
+    from intelligence.prompt_builders import build_adjudication_prompt
 
 Chat pipeline (SPEC-0006): build_system_prompt builds the DM system message from the DM role
 sentence, the dm_voice config text (loaded by load_voice_configs) and the prompt settings;
@@ -17,7 +17,6 @@ and client to use.
 
 from __future__ import annotations
 
-import copy
 import json
 import math
 import re
@@ -128,6 +127,14 @@ def build_adjudication_prompt(state: Any) -> str:
         payload = {}
 
     json_payload = _safe_prompt_json(payload)
+    game_state = dict(payload)
+    intent = game_state.pop("player_intent", {})
+    if isinstance(intent, dict):
+        game_state.update(
+            {key: value for key, value in intent.items() if key != "narration_contract"}
+        )
+    if "prompt" in game_state:
+        game_state["last_action"] = game_state.pop("prompt")
     schema = (
         '{"outcome":"success"|"fail"|"partial","reason":string,"targets":[string],"'
         'consequences":[{"type":string,"target":string|null,"value":number|null,'
@@ -136,6 +143,7 @@ def build_adjudication_prompt(state: Any) -> str:
     return "\n\n".join(
         [
             "SYSTEM: You are the mechanical adjudicator. Judge only bounded state and action evidence.",
+            f"GAME_STATE:{_compact_json(game_state)}",
             f"ADJUDICATION_STATE:{json_payload}",
             "OUTPUT: Return exactly one fenced JSON object. No prose before or after.",
             "FENCE: ```json",
@@ -162,59 +170,48 @@ def build_adjudication_narrator_prompt(
         "sensory_focus": getattr(voice, "sensory_focus", "balanced"),
         "consequence_level": getattr(voice, "consequence_level", "moderate"),
     }
+    intent = state_payload.get("player_intent")
+    intent = intent if isinstance(intent, dict) else {}
+    player_intent = str(state_payload.get("prompt") or "").strip()
+    mechanical_output = (
+        "No mechanical adjudication required."
+        if intent.get("adjudicator_fallback")
+        else _compact_json(outcome_payload)
+    )
+    compatibility_lines = [
+        f"MECHANICAL_OUTCOME:{mechanical_output}",
+        f"PLAYER_INTENT:{player_intent or 'None'}",
+    ]
+    if intent.get("narration_contract") == "last-turn":
+        canonical_context = intent.get("canonical_narrative")
+        last_turn_context = {
+            "committed_turn": (
+                state_payload.get("committed_turn")
+                if isinstance(state_payload.get("committed_turn"), dict)
+                else {}
+            ),
+            "canonical_narrative": (
+                canonical_context if isinstance(canonical_context, list) else []
+            ),
+        }
+        compatibility_lines = [
+            "COMMITTED_TURN_AND_CANON_CONTEXT:" + _safe_prompt_json(last_turn_context),
+            f"VALIDATED_MECHANICAL_OUTCOME:{_compact_json(outcome_payload)}",
+            f"PLAYER_INTENT:{player_intent or 'Narrate the latest committed turn.'}",
+        ]
     return "\n\n".join(
         [
             "SYSTEM: You are the Dungeon Master narrator.",
             "VALIDATED_ADJUDICATION:" + _safe_prompt_json(outcome_payload),
             "BOUNDED_STATE:" + _safe_prompt_json(state_payload),
             "VOICE:" + _safe_prompt_json(voice_payload),
+            *compatibility_lines,
             "OUTPUT: Return exactly one fenced JSON object containing only narration.",
             "FENCE: ```json",
             'SCHEMA: {"narration":string}',
             "CLOSED RULE: Use only the validated outcome and bounded state; do not decide mechanics.",
         ]
     )
-
-
-def build_adjudicator_prompt(game_state: dict[str, Any]) -> str:
-    """
-    Build a compact adjudicator prompt that expects a strict JSON outcome.
-    Caller must ensure game_state is already truncated/compact.
-    """
-    json_payload = _compact_json(game_state)
-
-    example_in = {
-        "last_action": "I want to look around",
-        "recent_turns": [{"kind": "player", "content": "I want to look around"}],
-        "included_characters": [{"id": "pc1", "name": "Aria", "perception_mod": 5}],
-    }
-    example_out = {
-        "outcome": "success",
-        "reason": "perception success detected hidden door",
-        "targets": [],
-        "consequences": [
-            {"type": "reveal", "target": "north wall", "detail": "hidden door revealed"}
-        ],
-        "notes": None,
-    }
-
-    instructions = (
-        "ROLE: You are the mechanical adjudicator. Analyze the compact GAME_STATE JSON and return "
-        "ONLY a single JSON object matching the schema below.\n\n"
-        "OUTPUT SCHEMA (exact):\n"
-        '{ "outcome": "success"|"fail"|"partial", "reason": string|null, "targets": [string...], '
-        '"consequences":[{"type":string,"target":string|null,"value":number|null,"detail":string|null}], "notes":string|null }\n\n'
-        "RULES:\n- Output ONLY the JSON object and nothing else.\n- Be literal and conservative; do not invent new entities.\n- Include numeric values where applicable."
-    )
-
-    parts = [
-        "SYSTEM: Mechanical adjudicator. Return only the JSON outcome object.",
-        f"GAME_STATE:{json_payload}",
-        "EXAMPLE_IN:" + _compact_json(example_in),
-        "EXAMPLE_OUT:" + _compact_json(example_out),
-        instructions,
-    ]
-    return "\n\n".join(parts)
 
 
 def build_narrator_prompt(
@@ -292,37 +289,6 @@ def build_bounded_canon_narrative_context(
         )
     eligible.reverse()
     return eligible
-
-
-def build_last_turn_narrator_prompt(
-    adjudicator_output: str,
-    params: NarratorVoiceParams,
-    *,
-    committed_turn: dict[str, Any],
-    canonical_context: Sequence[dict[str, str]],
-    player_intent: str = "",
-) -> str:
-    """Build a read-only explicit-last-turn narration prompt."""
-    voice_block = (
-        f"TONE:{params.tone}|PERSONA:{params.dm_persona}|VERBOSITY:{params.verbosity}|"
-        f"SENSE:{params.sensory_focus}|CONSEQ:{params.consequence_level}"
-    )
-    context = {
-        "committed_turn": copy.deepcopy(committed_turn),
-        "canonical_narrative": [dict(row) for row in canonical_context],
-    }
-    return "\n\n".join(
-        [
-            "SYS: You are an expert Dungeon Master narrating one already committed turn.",
-            f"VOICE:{voice_block}",
-            "COMMITTED_TURN_AND_CANON_CONTEXT:" + _safe_prompt_json(context),
-            f"VALIDATED_MECHANICAL_OUTCOME:{adjudicator_output.strip()}",
-            f"PLAYER_INTENT:{player_intent.strip() or 'Narrate the latest committed turn.'}",
-            "DIRECTIVES:\n- Output a single narrative paragraph in second person.\n"
-            "- Use only committed turn evidence and completed canon narrative context.\n"
-            "- Do not decide mechanics, alter state, mention dice, or repeat admin/draft text.",
-        ]
-    )
 
 
 # --- player side-chat (SPEC-0023 WP-2) -------------------------------------

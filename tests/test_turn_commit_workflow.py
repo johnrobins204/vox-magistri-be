@@ -135,6 +135,9 @@ class Tools:
         self.calls = []
         self.narration_error = narration_error
 
+    def list_tools(self):
+        return {"narrate": "app.intelligence.tools.narrate"}
+
     def invoke(self, name, args="", context=None):
         self.calls.append((name, args, context))
         if name == "narrate" and self.narration_error is not None:

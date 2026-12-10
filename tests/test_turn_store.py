@@ -5,6 +5,7 @@ from copy import deepcopy
 import pytest
 
 from app.schemas.turn import TurnDraft
+from app.services.repo_helpers import deepcopy_json, validated_turn_draft
 from app.services.repos import SqliteSessionStore
 
 
@@ -33,6 +34,19 @@ def draft(draft_id="d-1", revision=1, lifecycle="active"):
         prompt="I attack",
         plan={"actor_id": "hero-1", "steps": [{"kind": "action", "action_id": "attack"}]},
     )
+
+
+def test_turn_draft_and_deepcopy_helpers_do_not_share_mutable_state():
+    original = draft()
+    validated = validated_turn_draft(original)
+    validated_dump = validated.model_dump(mode="json")
+    validated_dump["plan"]["steps"][0]["action_id"] = "changed"
+    assert original.model_dump(mode="json")["plan"]["steps"][0]["action_id"] == "attack"
+
+    value = {"nested": ["one"]}
+    copied = deepcopy_json(value)
+    copied["nested"].append("two")
+    assert value == {"nested": ["one"]}
 
 
 def test_draft_save_update_cancel_survive_reopen_and_return_copies(tmp_path):

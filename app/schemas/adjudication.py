@@ -18,11 +18,6 @@ class AdjudicationConsequence(_FrozenContract):
     detail: str | None = Field(default=None, max_length=500)
 
 
-class ProposedCharacterConsequence(_FrozenContract):
-    character_id: str = Field(..., min_length=1, max_length=64)
-    detail: str = Field(..., min_length=1, max_length=500)
-
-
 class AdjudicationOutcome(_FrozenContract):
     outcome: Literal["success", "fail", "partial"]
     reason: str | None = Field(default=None, max_length=1000)
@@ -82,6 +77,5 @@ __all__ = [
     "AdjudicationState",
     "NarratorOutcome",
     "PipelineResult",
-    "ProposedCharacterConsequence",
     "parse_adjudication_json",
 ]

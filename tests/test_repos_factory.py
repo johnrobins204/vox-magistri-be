@@ -59,7 +59,7 @@ def test_make_default_repos_memory_url_creates_no_file(tmp_path, monkeypatch):
 @pytest.mark.parametrize(
     "url",
     [
-        "postgresql://user:" "secret" "@h/db",
+        "postgresql://user:secret@h/db",
         "mysql://h/db",
         "sqlite://",
         "sqlite:///",

@@ -25,6 +25,7 @@
 | PAT-ARCH-021 | architecture | Server-owned action-economy aggregate | proposed | `ActionEconomyService` validates ordered plans and owns transient/persistent resources; standalone steps and PAT-ARCH-022 whole-turn commits persist economy, coupled effects, audit and the admin receipt atomically, without triggering narration (ADR-0031 / REQ-0049, refined by REQ-0052 and REQ-0055). |
 | PAT-ARCH-022 | architecture | Server-owned single-prompt draft turn lifecycle | accepted | One composer/output hosts a server-owned revision-bearing draft; editable prompt/plan preview precedes one atomic `commit_turn`, with disposable samples and PAT-ARCH-020/PAT-ARCH-021 ownership at commit time (ADR-0034 / REQ-0052). |
 | PAT-ARCH-023 | architecture | Typed, bounded and non-mutating adjudicator-to-narrator handoff | proposed | Closed Pydantic adjudication contracts and pure bounded assembly run only on explicit post-commit narration; `/narrate last-turn` consumes one committed result plus bounded canon context, with validated fallback and metadata-only consequences (ADR-0035 / REQ-0053, refined by REQ-0055). |
+| PAT-ARCH-024 | architecture | Canonical agent configuration with scoped guidance and executable evidence | accepted | One canonical repo-wide instruction file, narrow scoped guidance, distinct role/tool contracts and aligned executable verification; defer costly permission/evaluation infrastructure until a concrete trial (ADR-0040 / REQ-0061). |
 | PAT-SPEC-001 | spec | Cleanup regression linters precede refactoring | proposed | Inventory cleanup surfaces first, enforce structural invariants with named-scope AST/text checks, and use characterization tests where behavior is not safely lintable (ADR-0039 / REQ-0060). |
 | PAT-CODE-001 | code | Centralized logging via app.services.logger | accepted | Use `get_logger(__name__)` from `app/services/logger.py` everywhere; no stdlib `logging.getLogger` or `print()` for app logging. |
 
@@ -35,7 +36,7 @@ pattern file only when designing something new in that area.
 
 | Pattern | Enforced rule | Test |
 |---|---|---|
-| PAT-CODE-001 | no `getLogger()` call or `print()` in `app/` (except `logger.py`, `tst.py`) | `test_pat_code_001_*` |
+| PAT-CODE-001 | no `getLogger()` call or `print()` in `app/` (except `logger.py`) | `test_pat_code_001_*` |
 | PAT-ARCH-001 | routers in `app/api/` never import `sqlite3`, `repos`, `build_services` | `test_pat_arch_001_*` |
 | PAT-ARCH-002 | `sqlite3` imported only in `app/services/repos.py` | `test_pat_arch_002_*` |
 | PAT-ARCH-003 | `prompt_builders.py` imports no store, HTTP client, `app.deps` or `sqlite3` | `test_pat_arch_003_*` |

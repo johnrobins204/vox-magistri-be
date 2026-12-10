@@ -2,6 +2,10 @@
 description: "Test conventions for tests/."
 applyTo: "tests/**"
 ---
+Repository-wide workflow policy is owned by
+[.github/copilot-instructions.md](../../.github/copilot-instructions.md); this
+scope retains test-only directions below.
+
 - Use the `app` / `client` fixtures from `tests/conftest.py` (real app, in-memory
   repos, `enable_tool_discovery=False`); no network or Ollama.
 - Each test should map to a Test Spec entry in `docs/specs/` when one exists.
@@ -15,4 +19,6 @@ applyTo: "tests/**"
   a checkable rule, and list it in `docs/patterns/INDEX.md`.
 - For backlog workflow changes, first run `./venv-dnd-server/bin/python -m pytest -q tests/test_backlog_cli.py tests/test_backlog_schema.py`.
 - Gate before declaring done with `scripts/gate.sh`, which runs `pytest -q`,
-  `ruff check app tests`, then `black --check app tests`.
+  `ruff check app tests scripts`, `black --check app tests scripts`, then
+  `npm ci`, `npm run test` and `npm run build` in `frontend/`. CI runs the same
+  Python and frontend product scopes.

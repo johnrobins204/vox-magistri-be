@@ -14,6 +14,13 @@ AGENT_GUIDANCE = (
     ROOT / ".github" / "agents" / "session-cleanup.agent.md",
     ROOT / ".github" / "instructions" / "tests.instructions.md",
 )
+CANONICAL_INSTRUCTIONS = ROOT / ".github" / "copilot-instructions.md"
+LINKED_AGENT_GUIDANCE = (
+    ROOT / ".github" / "agents" / "coworking.agent.md",
+    ROOT / ".github" / "agents" / "spec-writer.agent.md",
+    ROOT / ".github" / "agents" / "session-cleanup.agent.md",
+    ROOT / ".github" / "instructions" / "tests.instructions.md",
+)
 
 STATUSES = {"backlog", "in_progress", "completed", "blocked"}
 TASK_PREFIX = re.compile(r"^\[(PENDING|IN_PROGRESS|COMPLETE)\] ")
@@ -73,7 +80,7 @@ BACKFILLED_RESTATEMENTS = {
         "layout, and development loop, including typed API and WebSocket clients."
     ),
 }
-HISTORICAL_RESTATEMENTS_SHA256 = "6cc03970b01fafcc4b7356a04561cdfe5164fdd2d31a3741f63108f1e21c3635"
+HISTORICAL_RESTATEMENTS_SHA256 = "d3e4db3172d56ab68a9e4ec4f34264d5d292f174c18e1e62aacc8a96705b5e85"
 
 
 def _items():
@@ -85,7 +92,7 @@ def _items():
 def test_backlog_items_match_schema():
     items = _items()
     ids = [item["id"] for item in items]
-    assert len(items) == 55
+    assert len(items) == 61
     assert len(ids) == len(set(ids))
     assert ids == sorted(ids, key=lambda req_id: int(req_id[4:]))
     for item in items:
@@ -164,8 +171,9 @@ def test_human_guidance_documents_canonical_generated_log_workflow():
 
 
 def test_agent_guidance_documents_canonical_workflow_and_retains_commands():
-    for path in AGENT_GUIDANCE:
-        _assert_canonical_workflow_guidance(path.read_text())
+    _assert_canonical_workflow_guidance(CANONICAL_INSTRUCTIONS.read_text())
+    for path in LINKED_AGENT_GUIDANCE:
+        assert ".github/copilot-instructions.md" in path.read_text(), path
 
     command_responsibilities = {
         AGENT_GUIDANCE[0]: (

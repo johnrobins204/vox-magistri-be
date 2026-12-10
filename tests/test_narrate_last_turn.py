@@ -41,7 +41,7 @@ class LastTurnStore:
 
 
 class Inference:
-    def __init__(self, reply="The hero advances.", error=None):
+    def __init__(self, reply='```json\n{"narration":"The hero advances."}\n```', error=None):
         self.reply = reply
         self.error = error
         self.calls = []
@@ -137,7 +137,7 @@ def test_last_turn_selects_latest_and_excludes_admin_draft_and_commands():
 def test_last_turn_success_preserves_authoritative_state_without_mutation():
     turn = _turn("turn-1")
     store = LastTurnStore(turns=[turn])
-    inference = Inference(reply="The hero moves.")
+    inference = Inference(reply='```json\n{"narration":"The hero moves."}\n```')
     before = {
         "turn": copy.deepcopy(store.turns),
         "character": copy.deepcopy(store.character),
@@ -186,6 +186,59 @@ def test_last_turn_failure_records_retryable_admin_error_without_recommit():
     assert store.created[0]["meta"]["kind"] == "admin"
     assert store.created[0]["meta"]["retryable"] is True
     assert store.created[0]["meta"]["turn_identity"] == "turn-1"
+
+
+def test_last_turn_adjudicator_fallback_still_narrates():
+    turn = _turn("turn-1")
+    store = LastTurnStore(turns=[turn])
+
+    class MixedInference:
+        def __init__(self):
+            self.calls = []
+
+        def generate(self, prompt):
+            self.calls.append(prompt)
+            if len(self.calls) == 1:
+                return "not json"
+            return '```json\n{"narration":"The committed turn resolves."}\n```'
+
+    inference = MixedInference()
+    result = run(
+        "last-turn",
+        {"store": store, "session_id": "s-1", "inference": inference},
+    )
+
+    assert result["text"] == "The committed turn resolves."
+    assert store.saved == []
+    assert store.created == []
+
+
+def test_last_turn_narrator_fallback_is_retryable():
+    turn = _turn("turn-1")
+    store = LastTurnStore(turns=[turn])
+
+    class NarratorFailure:
+        def __init__(self):
+            self.calls = []
+
+        def generate(self, prompt):
+            self.calls.append(prompt)
+            if len(self.calls) == 1:
+                return '{"outcome":"partial","reason":"The move remains uncertain.","targets":[],"consequences":[],"notes":null}'
+            return "not fenced"
+
+    inference = NarratorFailure()
+    with pytest.raises(ToolError, match="explicit narration failed"):
+        run(
+            "last-turn",
+            {"store": store, "session_id": "s-1", "inference": inference},
+        )
+
+    assert len(store.saved) == 1
+    args, kwargs = store.saved[0]
+    assert args[1] == "turn-1"
+    assert kwargs["status"] == "display_failed"
+    assert kwargs["retryable"] is True
 
 
 def test_last_turn_no_committed_turn_has_no_model_or_message():

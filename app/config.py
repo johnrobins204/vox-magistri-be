@@ -98,7 +98,6 @@ class DatabaseSettings(BaseModel):
 
 class AuthSettings(BaseModel):
     local_dev_token: str = Field(default="dev")
-    enable_auth: bool = Field(default=True)
 
 
 class LoggingSettings(BaseModel):

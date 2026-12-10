@@ -21,7 +21,8 @@ INFERENCE_SERVICE = APP / "services" / "inference_service.py"
 
 LOGGER = APP / "services" / "logger.py"
 REPOS = APP / "services" / "repos.py"
-PRINT_ALLOWED = {APP / "tst.py"}  # manual smoke script, not application code
+REPO_HELPERS = APP / "services" / "repo_helpers.py"
+PRINT_ALLOWED: set[Path] = set()
 
 
 def _parse(path: Path) -> ast.Module:
@@ -241,6 +242,8 @@ ADJUDICATION_PIPELINE = APP / "services" / "adjudication_pipeline.py"
 NARRATE = APP / "intelligence" / "tools" / "narrate.py"
 GAME_MUTATION_SERVICE = APP / "services" / "game_mutation_service.py"
 TURN_WORKFLOW_SERVICE = APP / "services" / "turn_workflow_service.py"
+TURN_WORKFLOW_DISPLAY = APP / "services" / "turn_workflow_display.py"
+TURN_WORKFLOW_PROJECTION = APP / "services" / "turn_workflow_projection.py"
 TOOL_INTENT_RESOLVER = APP / "services" / "tool_intent_resolver.py"
 CONFIG = APP / "config.py"
 TST_SCRIPT = APP / "tst.py"
@@ -270,68 +273,57 @@ def _export_names(path: Path) -> set[str]:
 
 
 def test_cleanup_parser_alias_and_state_alias_inventory():
-    parser_aliases = {
+    removed_names = {
         "parse_adjudicator_json",
         "parse_narrator_json",
         "parse_adjudication_output",
         "parse_contract_json",
         "parse_fenced_json",
+        "assemble_explicit_last_turn_state",
     }
-    state_aliases = {"assemble_explicit_last_turn_state"}
 
     names = _assigned_names(ADJUDICATION)
-    assert parser_aliases <= names
-    assert state_aliases <= names
-    assert {name for name in names if "parse_" in name or "fenced" in name} == parser_aliases
+    assert names.isdisjoint(removed_names)
     top_level = _top_level_names(ADJUDICATION)
     assert "parse_adjudicator_output" in top_level
     assert "parse_narrator_output" in top_level
     assert "assemble_adjudication_state" in top_level
     assert "assemble_last_turn_adjudication_state" in top_level
+    assert "_parse_fenced_json" in top_level
 
     exports = _export_names(ADJUDICATION)
-    assert parser_aliases | state_aliases <= exports
+    assert exports.isdisjoint(removed_names)
     assert exports.isdisjoint(
         {"parse_contract_alias", "parse_output_alias", "assemble_last_turn_alias"}
     )
 
+    text = ADJUDICATION.read_text(encoding="utf-8")
+    assert not any(name + " =" in text for name in removed_names)
+
 
 def test_cleanup_mutation_registry_alias_inventory():
     names = _assigned_names(GAME_MUTATION_SERVICE)
-    registry_names = {
-        "MUTATOR_REGISTRY",
-        "TYPE_REGISTRY",
-        "TYPED_MUTATOR_REGISTRY",
-        "CHARACTER_MUTATOR_REGISTRY",
-        "REGISTRY",
-    }
-    assert {name for name in names if name.endswith("REGISTRY")} == registry_names
+    assert {name for name in names if name.endswith("REGISTRY")} == {"TYPE_REGISTRY"}
 
-    method_aliases = {
+    removed_method_aliases = {
         "apply",
         "execute",
         "apply_mutation",
         "execute_mutation",
         "mutate_character",
+        "list_mutation_audit",
     }
     tree = _parse(GAME_MUTATION_SERVICE)
-    assigned_aliases = set()
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Assign):
-            if isinstance(node.value, ast.Name) and node.value.id == "mutate":
-                assigned_aliases.update(
-                    target.id for target in node.targets if isinstance(target, ast.Name)
-                )
     method_names = {
         node.name
         for node in ast.walk(tree)
         if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef)
     }
-    assert assigned_aliases == method_aliases - {"apply"}
-    assert "apply" in method_names
+    assert method_names.isdisjoint(removed_method_aliases)
+    assert {"mutate", "prepare", "list_audit"} <= method_names
 
     exports = _export_names(GAME_MUTATION_SERVICE)
-    assert {name for name in exports if name.endswith("REGISTRY")} == registry_names
+    assert {name for name in exports if name.endswith("REGISTRY")} == {"TYPE_REGISTRY"}
 
 
 def test_cleanup_flexible_annotations_are_named_only():
@@ -356,12 +348,11 @@ def test_cleanup_flexible_annotations_are_named_only():
     }
     assert annotations == {
         "self": None,
-        "inference": None,
-        "enable_adjudication": "bool | object",
-        "voice": "NarratorVoiceParams | dict[str, str] | None",
-        "prompts": None,
-        "settings": None,
-        "narrator_voice": None,
+        "inference": "InferenceService",
+        "enable_adjudication": "bool",
+        "voice": "NarratorVoiceParams | None",
+        "prompts": "PromptSettings | None",
+        "narrator_voice": "NarratorVoiceParams | None",
     }
 
     narrate = _parse(NARRATE)
@@ -371,16 +362,33 @@ def test_cleanup_flexible_annotations_are_named_only():
     )
     assert run is not None
     assert [arg.arg for arg in run.args.args] == ["args", "context"]
-    assert [ast.unparse(arg.annotation) for arg in run.args.args] == ["str", "dict"]
-    assert ast.unparse(run.returns) == "dict[str, Any]"
+    assert [ast.unparse(arg.annotation) for arg in run.args.args] == ["str", "NarrateToolContext"]
+    assert ast.unparse(run.returns) == "NarrateToolResult"
+
+
+def test_cleanup_collaborator_contract_is_explicit():
+    workflow = _parse(TURN_WORKFLOW_SERVICE)
+    constructor = next(
+        node
+        for cls in workflow.body
+        if isinstance(cls, ast.ClassDef) and cls.name == "TurnWorkflowService"
+        for node in cls.body
+        if isinstance(node, ast.FunctionDef) and node.name == "__init__"
+    )
+    positional = {arg.arg: arg for arg in constructor.args.args}
+    keyword_only = {arg.arg: arg for arg in constructor.args.kwonlyargs}
+    annotations = {
+        name: ast.unparse(arg.annotation) if arg.annotation is not None else None
+        for name, arg in (positional | keyword_only).items()
+    }
+    assert annotations["tool_service"] == "ToolServiceProtocol"
+    assert annotations["store"] == "SessionStore"
+    assert annotations["encounter_service"] == "EncounterServiceProtocol"
+    assert "object" not in " ".join(value for value in annotations.values() if value is not None)
 
 
 def test_cleanup_dead_and_inert_candidate_inventory_is_explicit():
-    resolver = _parse(TOOL_INTENT_RESOLVER)
-    assert {node.name for node in resolver.body if isinstance(node, ast.ClassDef)} == {
-        "ToolIntentResolver"
-    }
-
+    assert not TOOL_INTENT_RESOLVER.exists()
     config = _parse(CONFIG)
     config_fields = {
         target.id
@@ -389,19 +397,44 @@ def test_cleanup_dead_and_inert_candidate_inventory_is_explicit():
         for target in [node.target]
         if isinstance(target, ast.Name)
     }
-    assert "enable_auth" in config_fields
-    assert TST_SCRIPT.is_file()
+    assert "enable_auth" not in config_fields
+    assert not TST_SCRIPT.exists()
 
-    proposal_refs = {
+    proposal_refs = set()
+    for path in _py(APP):
+        tree = _parse(path)
+        if any(
+            (
+                isinstance(node, ast.Name)
+                and node.id == "proposed_character_mutations"
+                or isinstance(node, ast.FunctionDef)
+                and node.name == "proposed_character_mutations"
+            )
+            for node in ast.walk(tree)
+        ):
+            proposal_refs.add(path.relative_to(ROOT).as_posix())
+    assert proposal_refs == set()
+
+
+def test_cleanup_requires_one_adjudication_pipeline_path():
+    duplicate_prompt_refs = {
         path.relative_to(ROOT).as_posix()
         for path in _py(APP)
-        if "proposed_character_mutations" in path.read_text(encoding="utf-8")
+        if "build_adjudicator_prompt" in path.read_text(encoding="utf-8")
+        or "parse_adjudication_json" in path.read_text(encoding="utf-8")
+        or "parse_adjudicator_output" in path.read_text(encoding="utf-8")
     }
-    assert proposal_refs == {
+    assert duplicate_prompt_refs <= {
+        "app/intelligence/prompt_builders.py",
         "app/intelligence/adjudication.py",
-        "app/intelligence/tools/narrate.py",
         "app/services/adjudication_pipeline.py",
+        "app/schemas/adjudication.py",
     }
+
+    narrate_text = NARRATE.read_text(encoding="utf-8")
+    assert "AdjudicationPipeline" in narrate_text
+    assert "build_adjudicator_prompt" not in narrate_text
+    assert "parse_adjudication_json" not in narrate_text
 
 
 def test_cleanup_private_access_is_limited_to_named_display_boundary():
@@ -431,7 +464,8 @@ def test_cleanup_private_access_is_limited_to_named_display_boundary():
         and arg.value.startswith("_")
     )
     assert in_display.isdisjoint({"_internal_state", "_private_store", "_provider"})
-    assert {"_modules", "_registry"} <= in_display
+    assert "_modules" not in in_display
+    assert "_registry" not in in_display
 
     display_lines = {node.lineno for node in ast.walk(display_method) if hasattr(node, "lineno")}
     other_private: list[str] = []
@@ -457,8 +491,60 @@ def test_cleanup_private_access_is_limited_to_named_display_boundary():
 
 def test_cleanup_hotspot_line_ceiling_is_ratchet_only():
     assert REPOS.stat().st_size > 0
-    assert len(REPOS.read_text(encoding="utf-8").splitlines()) <= 1850
-    assert len(TURN_WORKFLOW_SERVICE.read_text(encoding="utf-8").splitlines()) <= 1150
+    assert len(REPOS.read_text(encoding="utf-8").splitlines()) <= 1400
+    if REPO_HELPERS.exists():
+        assert len(REPO_HELPERS.read_text(encoding="utf-8").splitlines()) <= 500
+    assert len(TURN_WORKFLOW_SERVICE.read_text(encoding="utf-8").splitlines()) <= 800
+    if TURN_WORKFLOW_DISPLAY.exists():
+        assert len(TURN_WORKFLOW_DISPLAY.read_text(encoding="utf-8").splitlines()) <= 350
+    if TURN_WORKFLOW_PROJECTION.exists():
+        assert len(TURN_WORKFLOW_PROJECTION.read_text(encoding="utf-8").splitlines()) <= 250
+
+
+def test_cleanup_workflow_extracted_helpers_have_no_hidden_collaborators():
+    forbidden = {"_registry", "_modules", "_internal_state", "_private_store", "_provider"}
+    for path in (TURN_WORKFLOW_DISPLAY, TURN_WORKFLOW_PROJECTION):
+        if not path.exists():
+            continue
+        tree = _parse(path)
+        offenders = [
+            f"{path.relative_to(ROOT)}:{node.lineno}:{node.attr}"
+            for node in ast.walk(tree)
+            if isinstance(node, ast.Attribute)
+            and node.attr.startswith("_")
+            and node.attr in forbidden
+        ]
+        assert offenders == []
+
+
+def test_repo_helpers_have_no_store_or_transaction_ownership():
+    assert REPO_HELPERS.is_file(), "repo_helpers.py must exist"
+    assert not _importers([REPO_HELPERS], ("sqlite3", "threading", "app.services.repos"))
+    tree = _parse(REPO_HELPERS)
+    forbidden_calls = {"execute", "commit", "rollback", "close", "connect"}
+    offenders = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call):
+            if isinstance(node.func, ast.Attribute) and node.func.attr in forbidden_calls:
+                offenders.append(f"{node.lineno}:{node.func.attr}")
+            if isinstance(node.func, ast.Name) and node.func.id == "SqliteSessionStore":
+                offenders.append(f"{node.lineno}:SqliteSessionStore")
+    assert not offenders, offenders
+    assert not any(isinstance(node, ast.ClassDef) for node in ast.walk(tree))
+
+
+def test_only_sqlite_session_store_owns_connection_lock_and_transactions():
+    tree = _parse(REPOS)
+    store = next(
+        node
+        for node in tree.body
+        if isinstance(node, ast.ClassDef) and node.name == "SqliteSessionStore"
+    )
+    store_source = ast.get_source_segment(REPOS.read_text(encoding="utf-8"), store) or ""
+    assert "sqlite3.connect" in store_source
+    assert "threading.Lock" in store_source
+    assert "with self._conn:" in store_source
+    assert "self._lock" in store_source
 
 
 # Doc budgets: keep agent-read documents small. Older files are grandfathered.

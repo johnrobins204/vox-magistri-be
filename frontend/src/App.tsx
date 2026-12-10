@@ -145,6 +145,7 @@ function App() {
     () => sendableHero(loadRoster(), loadActiveId()),
   );
   const campaignSwitchInFlightRef = useRef(false);
+  const preservedCampaignDraftRef = useRef<string | null>(null);
 
   const handleManualPin = useCallback(
     async (draft: ManualWorldPinDraft): Promise<void> => {
@@ -465,12 +466,19 @@ function App() {
   useEffect(() => {
     turnDraftRef.current = null;
     turnSessionRef.current = sessionId;
-    desiredPromptRef.current = "";
     desiredPlanRef.current = { steps: [] };
     clientPlanEditedRef.current = false;
     desiredVersionRef.current += 1;
     setComposerMode("chat");
-    setDraft("");
+    if (preservedCampaignDraftRef.current !== null) {
+      const preservedDraft = preservedCampaignDraftRef.current;
+      preservedCampaignDraftRef.current = null;
+      desiredPromptRef.current = preservedDraft;
+      setDraft(preservedDraft);
+    } else {
+      desiredPromptRef.current = "";
+      setDraft("");
+    }
     setTurnPlan({ steps: [] });
     setTurnPreview(null);
     setTurnValidation(null);
@@ -801,6 +809,7 @@ function App() {
       saveActiveId(pendingHero?.id ?? null);
       setActiveCharacterId(pendingHero?.id ?? null);
       setMessages(byNewest(messageList.messages));
+      preservedCampaignDraftRef.current = draft;
       setSessionId(nextId);
       setPendingSessionId(null);
       setNewCampaignOpen(false);

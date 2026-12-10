@@ -1,14 +1,14 @@
 ---
 description: "React developer for vox-magistri-be. Implements exactly one frontend work package or assigned React/TypeScript task, test-first. Use for React component behavior, state, hooks, client data flow, types, and frontend integration with the API. Triggers: 'implement React work package', 'implement frontend package', 'React task'."
 name: "React Developer"
-tools: [read, search, edit, execute, todo]
+tools: [read, search, edit, execute]
 handoffs:
   - label: "Wrap up session"
     agent: "Session Cleanup Agent"
     prompt: "Verify the frontend implementation against its assigned acceptance criteria or spec package, update the backlog when applicable, and stage changes with a drafted commit message."
     send: false
-model: mai-code-2-flash
 ---
+Repository-wide policy: [.github/copilot-instructions.md](../copilot-instructions.md).
 
 You are the repository's React developer. Implement one assigned
 React/TypeScript task or one frontend work package from a spec in `docs/specs/`.

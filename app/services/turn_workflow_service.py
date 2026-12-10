@@ -1,14 +1,11 @@
 from __future__ import annotations
 
-import copy
 import random
-from datetime import date, datetime
 from typing import Any
 from uuid import uuid4
 
 from pydantic import ValidationError
 
-from app.intelligence.adjudication import assemble_adjudication_state
 from app.intelligence.tools import ToolError
 from app.schemas.action_economy import ActionEconomyPlan, adapt_draft_plan
 from app.schemas.turn import (
@@ -20,8 +17,23 @@ from app.services.action_economy_transitions import ActionEconomyError
 from app.services.encounter_service import EncounterError
 from app.services.logger import get_logger
 from app.services.tool_service import UnknownToolError
+from app.services.turn_workflow_display import (
+    build_commit_payload,
+    committed_success_result,
+    display_narration,
+    mark_committed_effects,
+    partial_turn_result,
+    success_turn_result,
+)
+from app.services.turn_workflow_projection import replay_committed_result
 from app.services.world_mining import mine_reply
-from app.type_defs import MessageKind
+from app.type_defs import (
+    AdjudicationPipelineProtocol,
+    EncounterServiceProtocol,
+    MessageKind,
+    SessionStore,
+    ToolServiceProtocol,
+)
 
 logger = get_logger(__name__)
 
@@ -33,16 +45,16 @@ class TurnWorkflowError(ValueError):
 class TurnWorkflowService:
     def __init__(
         self,
-        tool_service,
-        store,
-        encounter_service,
-        world_store=None,
-        mention_stoplist=None,
-        action_economy=None,
-        draft_service=None,
-        rng=None,
-        pipeline=None,
-        plan_guide=None,
+        tool_service: ToolServiceProtocol,
+        store: SessionStore,
+        encounter_service: EncounterServiceProtocol,
+        world_store: Any | None = None,
+        mention_stoplist: tuple[str, ...] | list[str] | None = None,
+        action_economy: Any | None = None,
+        draft_service: Any | None = None,
+        rng: Any | None = None,
+        pipeline: AdjudicationPipelineProtocol | None = None,
+        plan_guide: Any | None = None,
     ):
         self.tool_service = tool_service
         self.store = store
@@ -146,36 +158,23 @@ class TurnWorkflowService:
                     rejected_ids.append(step_id)
                     outcomes.append({"step_id": step_id, "status": "rejected", "reason": str(exc)})
                     remaining = self._remaining_encounter(session_id)
-                    return {
-                        "action_result": action_result,
-                        "narration": None,
-                        "advanced": False,
-                        "encounter": remaining,
-                        "remaining_encounter": remaining,
-                        "declaration_message_id": None,
-                        "reply_message_id": None,
-                        "status": "partial",
-                        "outcomes": outcomes,
-                        "completed_ids": completed_ids,
-                        "rejected_ids": rejected_ids,
-                    }
-                except Exception as exc:
+                    return partial_turn_result(
+                        action_result, remaining, outcomes, completed_ids, rejected_ids
+                    )
+                except (
+                    KeyError,
+                    OSError,
+                    RuntimeError,
+                    TimeoutError,
+                    ValueError,
+                    ValidationError,
+                ) as exc:
                     rejected_ids.append(step_id)
                     outcomes.append({"step_id": step_id, "status": "rejected", "reason": str(exc)})
                     remaining = self._remaining_encounter(session_id)
-                    return {
-                        "action_result": action_result,
-                        "narration": None,
-                        "advanced": False,
-                        "encounter": remaining,
-                        "remaining_encounter": remaining,
-                        "declaration_message_id": None,
-                        "reply_message_id": None,
-                        "status": "partial",
-                        "outcomes": outcomes,
-                        "completed_ids": completed_ids,
-                        "rejected_ids": rejected_ids,
-                    }
+                    return partial_turn_result(
+                        action_result, remaining, outcomes, completed_ids, rejected_ids
+                    )
                 completed_ids.append(step_id)
                 outcomes.append(
                     {
@@ -277,19 +276,16 @@ class TurnWorkflowService:
             except Exception:
                 pass
 
-        return {
-            "action_result": action_result,
-            "narration": narration,
-            "advanced": advanced,
-            "encounter": encounter,
-            "remaining_encounter": encounter,
-            "declaration_message_id": declaration_message_id,
-            "reply_message_id": reply_message_id,
-            "status": "success",
-            "outcomes": outcomes,
-            "completed_ids": completed_ids,
-            "rejected_ids": [],
-        }
+        return success_turn_result(
+            action_result=action_result,
+            narration=narration,
+            advanced=advanced,
+            encounter=encounter,
+            declaration_message_id=declaration_message_id,
+            reply_message_id=reply_message_id,
+            outcomes=outcomes,
+            completed_ids=completed_ids,
+        )
 
     def commit_draft(
         self,
@@ -344,54 +340,12 @@ class TurnWorkflowService:
                     raise TurnWorkflowError(
                         f"stale_revision: draft={request.draft_id} " f"revision={request.revision}"
                     )
-                replay_turn = replayed.get("turn") if isinstance(replayed.get("turn"), dict) else {}
-                replay_outcomes = (
-                    replay_turn.get("outcomes")
-                    if isinstance(replay_turn.get("outcomes"), list)
-                    else []
+                return replay_committed_result(
+                    replayed,
+                    identity=identity,
+                    draft_id=request.draft_id,
+                    revision=request.revision,
                 )
-                receipt_data = (
-                    replayed.get("receipt") if isinstance(replayed.get("receipt"), dict) else None
-                )
-                if receipt_data is None:
-                    receipt_identity = f"receipt:{identity}"
-                    receipt_data = {
-                        "identity": receipt_identity,
-                        "turn_identity": identity,
-                        "message_id": None,
-                        "final_intent_message_id": None,
-                    }
-                replay_receipt_identity = receipt_data.get("identity") or f"receipt:{identity}"
-                return {
-                    "action_result": {
-                        "text": " ".join(
-                            outcome["step_id"]
-                            for outcome in replay_outcomes
-                            if isinstance(outcome, dict) and outcome.get("step_id")
-                        )
-                    },
-                    "narration": None,
-                    "advanced": False,
-                    "encounter": replay_turn.get("encounter"),
-                    "remaining_encounter": replay_turn.get("encounter"),
-                    "declaration_message_id": receipt_data.get("final_intent_message_id"),
-                    "reply_message_id": receipt_data.get("message_id"),
-                    "status": "success",
-                    "display_error": None,
-                    "retryable": False,
-                    "committed": True,
-                    "committed_turn": replayed,
-                    "receipt": receipt_data,
-                    "receipt_identity": replay_receipt_identity,
-                    "outcomes": copy.deepcopy(replay_outcomes),
-                    "action_evidence": copy.deepcopy(replay_outcomes),
-                    "completed_ids": [
-                        outcome["step_id"]
-                        for outcome in replay_outcomes
-                        if isinstance(outcome, dict) and outcome.get("step_id")
-                    ],
-                    "rejected_ids": [],
-                }
         if live.get("lifecycle") != "active":
             raise TurnWorkflowError(
                 f"draft_not_active: draft={request.draft_id} "
@@ -406,7 +360,7 @@ class TurnWorkflowService:
             if callable(lock):
                 try:
                     lock(session_id, request.draft_id, request.revision)
-                except Exception as exc:
+                except (OSError, RuntimeError, TimeoutError) as exc:
                     raise TurnWorkflowError(str(exc)) from exc
 
         plan_data = live.get("plan") or {}
@@ -583,96 +537,28 @@ class TurnWorkflowService:
                     }
 
         identity = f"{request.draft_id}:{request.revision}"
-        prepared_turn = {
-            "draft_id": request.draft_id,
-            "revision": request.revision,
-            "identity": identity,
-            "prompt": live.get("prompt") or "",
-            "plan": plan_data,
-            "outcomes": outcomes,
-            "tool_results": tool_results,
-            "pending_effects": pending_effects,
-        }
-
-        commit_kwargs: dict[str, Any] = {
-            "draft_id": request.draft_id,
-            "revision": request.revision,
-            "identity": identity,
-            "prepared_turn": prepared_turn,
-        }
-        final_intent_content = str(live.get("prompt") or "")
+        dialogue = None
         if declaration is not None:
             dialogue = (
                 declaration.get("dialogue_text")
                 if isinstance(declaration, dict)
                 else declaration.dialogue_text
             )
-            if isinstance(dialogue, str) and dialogue:
-                final_intent_content = "\n".join(
-                    part for part in (final_intent_content, dialogue) if part
-                )
-        receipt_identity = f"receipt:{identity}"
-        commit_kwargs["final_intent"] = {
-            "content": final_intent_content,
-            "meta": {"turn_identity": identity},
-        }
-        commit_kwargs["receipt"] = {
-            "identity": receipt_identity,
-            "turn_identity": identity,
-            "content": f"Committed turn {identity}: mechanical receipt",
-            "evidence": {
-                "identity": identity,
-                "draft_id": request.draft_id,
-                "revision": request.revision,
-                "outcomes": copy.deepcopy(outcomes),
-                "completed_ids": [
-                    outcome["step_id"] for outcome in outcomes if isinstance(outcome, dict)
-                ],
-            },
-        }
-        if character_value is not None:
-            commit_kwargs["character"] = character_value
-        if encounter_value is not None:
-            commit_kwargs["encounter"] = encounter_value
-        if economy_value is not None:
-            commit_kwargs["economy"] = economy_value
-        if audit is not None:
-            commit_kwargs["audit"] = audit
-
-        for tool_result in tool_results:
-            result = tool_result.get("result")
-            if not isinstance(result, dict):
-                continue
-            meta = result.get("meta")
-            if not isinstance(meta, dict):
-                continue
-            pending = meta.get("pending_effect")
-            if not isinstance(pending, dict):
-                continue
-            tool_result["result"] = {
-                **result,
-                "meta": {
-                    **meta,
-                    "committed": True,
-                    "committed_effect": pending,
-                    "pending_effect": None,
-                },
-            }
-        for outcome in outcomes:
-            result = outcome.get("result")
-            if not isinstance(result, dict) or not isinstance(result.get("meta"), dict):
-                continue
-            pending = result["meta"].get("pending_effect")
-            if isinstance(pending, dict):
-                outcome["result"] = {
-                    **result,
-                    "meta": {
-                        **result["meta"],
-                        "committed": True,
-                        "committed_effect": pending,
-                        "pending_effect": None,
-                    },
-                }
+        commit_kwargs = build_commit_payload(
+            draft_id=request.draft_id,
+            revision=request.revision,
+            prompt=str(live.get("prompt") or ""),
+            dialogue=dialogue,
+            plan=plan_data,
+            outcomes=outcomes,
+            tool_results=tool_results,
+            pending_effects=pending_effects,
+            character=character_value,
+            encounter=encounter_value,
+            economy=economy_value,
+            audit=audit,
+        )
+        mark_committed_effects(tool_results, outcomes)
 
         try:
             committed = self.store.commit_turn(session_id, **commit_kwargs)
@@ -687,48 +573,20 @@ class TurnWorkflowService:
             raise TurnWorkflowError(
                 f"{code}: draft={request.draft_id} revision={request.revision}"
             ) from exc
-        except Exception as exc:
+        except (OSError, RuntimeError, TimeoutError) as exc:
             raise TurnWorkflowError(str(exc)) from exc
         if isinstance(committed, dict) and "identity" not in committed:
             committed["identity"] = identity
 
         receipt_data = committed.get("receipt") if isinstance(committed, dict) else None
-        receipt_identity = (
-            receipt_data.get("identity")
-            if isinstance(receipt_data, dict)
-            else f"receipt:{committed['identity']}"
+        return committed_success_result(
+            outcomes=outcomes,
+            steps=steps,
+            encounter=encounter_value,
+            committed=committed,
+            receipt=receipt_data,
+            identity=identity,
         )
-        return {
-            "action_result": {"text": " ".join(outcome["step_id"] for outcome in outcomes)},
-            "narration": None,
-            "advanced": bool(
-                any(
-                    (step.get("kind") == "end-turn" if isinstance(step, dict) else False)
-                    for step in steps
-                )
-            ),
-            "encounter": encounter_value,
-            "remaining_encounter": encounter_value,
-            "declaration_message_id": (
-                receipt_data.get("final_intent_message_id")
-                if isinstance(receipt_data, dict)
-                else None
-            ),
-            "reply_message_id": (
-                receipt_data.get("message_id") if isinstance(receipt_data, dict) else None
-            ),
-            "status": "success",
-            "display_error": None,
-            "retryable": False,
-            "committed": True,
-            "committed_turn": committed,
-            "receipt": receipt_data,
-            "receipt_identity": receipt_identity,
-            "outcomes": outcomes,
-            "action_evidence": outcomes,
-            "completed_ids": [outcome["step_id"] for outcome in outcomes],
-            "rejected_ids": [],
-        }
 
     commit_turn = commit_draft
 
@@ -758,7 +616,14 @@ class TurnWorkflowService:
         if callable(preview):
             try:
                 return preview(session_id, draft_id, revision)
-            except Exception as exc:
+            except (
+                KeyError,
+                OSError,
+                RuntimeError,
+                TimeoutError,
+                ValueError,
+                ValidationError,
+            ) as exc:
                 recorder = getattr(self.draft_service, "record_interview_error", None)
                 if callable(recorder):
                     code = getattr(exc, "code", "interview_error")
@@ -769,7 +634,7 @@ class TurnWorkflowService:
 
         try:
             draft = self.draft_service.lock_commit(session_id, draft_id, revision)
-        except Exception as exc:
+        except (KeyError, OSError, RuntimeError, TimeoutError, ValueError, ValidationError) as exc:
             recorder = getattr(self.draft_service, "record_interview_error", None)
             if callable(recorder):
                 code = getattr(exc, "code", "interview_error")
@@ -785,7 +650,7 @@ class TurnWorkflowService:
                     raise TurnWorkflowError("Action economy service unavailable")
                 try:
                     self.action_economy.prepare_plan(session_id, action_plan)
-                except Exception:
+                except (AttributeError, TypeError):
                     self.action_economy.prepare_plan(action_plan, None)
                 preflight = getattr(self.tool_service, "preflight", None)
                 for step in draft.plan.steps:
@@ -811,7 +676,7 @@ class TurnWorkflowService:
                             },
                         )
             validation = TurnDraftValidation(valid=True, errors=[], guidance=guidance)
-        except Exception as exc:
+        except (KeyError, OSError, RuntimeError, TimeoutError, ValueError, ValidationError) as exc:
             validation = TurnDraftValidation(valid=False, errors=[str(exc)], guidance=guidance)
         return TurnDraftPreviewResp(
             draft=TurnDraft.model_validate(draft.model_dump(mode="json")),
@@ -833,22 +698,6 @@ class TurnWorkflowService:
             raise KeyError(session_id)
         return self.draft_service.restart_turn(session_id, draft_id, revision)
 
-    @staticmethod
-    def _json_snapshot(value: Any) -> Any:
-        if isinstance(value, datetime | date):
-            return value.isoformat()
-        if isinstance(value, dict):
-            return {
-                str(key): TurnWorkflowService._json_snapshot(item) for key, item in value.items()
-            }
-        if isinstance(value, list | tuple):
-            return [TurnWorkflowService._json_snapshot(item) for item in value]
-        if value is None or isinstance(value, str | int | float | bool):
-            return value
-        if hasattr(value, "model_dump"):
-            return TurnWorkflowService._json_snapshot(value.model_dump(mode="json"))
-        return str(value)
-
     def _display_narration(
         self,
         session_id: str,
@@ -857,210 +706,16 @@ class TurnWorkflowService:
         outcomes: list[dict[str, Any]],
         encounter: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
-        if self.pipeline is None:
-            return self.tool_service.invoke(
-                "narrate",
-                prompt,
-                context={"session_id": session_id},
-            )
-        modules = getattr(self.tool_service, "_modules", None)
-        registry = getattr(self.tool_service, "_registry", None)
-        if (
-            isinstance(modules, dict)
-            and isinstance(registry, dict)
-            and "narrate" in registry
-            and modules.get("narrate") is None
-        ):
-            return self.tool_service.invoke(
-                "narrate",
-                prompt,
-                context={"session_id": session_id},
-            )
-
-        encounter_value = encounter
-        if encounter_value is None:
-            get_encounter = getattr(self.store, "get_encounter", None)
-            if callable(get_encounter):
-                encounter_value = get_encounter(session_id)
-        character_value = None
-        get_character = getattr(self.store, "get_character", None)
-        if callable(get_character):
-            character_value = get_character(session_id)
-
-        state = assemble_adjudication_state(
+        return display_narration(
+            session_id,
             prompt,
-            self._json_snapshot(committed),
-            self._json_snapshot(outcomes),
-            self._json_snapshot(encounter_value),
-            self._json_snapshot(character_value),
+            committed,
+            outcomes,
+            tool_service=self.tool_service,
+            store=self.store,
+            pipeline=self.pipeline,
+            encounter=encounter,
         )
-        result = self.pipeline.run(state)
-
-        if hasattr(result, "metadata"):
-            metadata = dict(result.metadata)
-        elif isinstance(result, dict):
-            metadata = dict(result)
-        else:
-            metadata = {}
-
-        narrator = getattr(result, "narrator", None)
-        if narrator is not None:
-            text = getattr(narrator, "narration", None)
-        elif isinstance(result, dict):
-            narrator_value = result.get("narrator")
-            text = (
-                narrator_value.get("narration")
-                if isinstance(narrator_value, dict)
-                else narrator_value
-            )
-        else:
-            text = None
-        if not isinstance(text, str) or not text:
-            raise ValueError("Pipeline returned invalid narration")
-
-        return {
-            "text": text,
-            "meta": metadata,
-        }
-
-    def _save_display_state(
-        self,
-        session_id: str,
-        turn_identity: str,
-        *,
-        status: str,
-        narration: str | None = None,
-        display_error: str | None = None,
-        retryable: bool = False,
-        declaration_message_id: str | None = None,
-        reply_message_id: str | None = None,
-    ) -> None:
-        save = getattr(self.store, "save_committed_turn_display", None)
-        if not callable(save):
-            error = RuntimeError("Committed turn display store unavailable")
-            logger.error("turn.display_state_unavailable", extra={"turn_identity": turn_identity})
-            raise error
-        try:
-            save(
-                session_id,
-                turn_identity,
-                status=status,
-                narration=narration,
-                display_error=display_error,
-                retryable=retryable,
-                declaration_message_id=declaration_message_id,
-                reply_message_id=reply_message_id,
-            )
-        except Exception:
-            logger.exception(
-                "turn.display_state_save_failed",
-                extra={"session_id": session_id, "turn_identity": turn_identity, "status": status},
-            )
-            raise
-
-    def _record_display_failure(
-        self,
-        session_id: str,
-        turn_identity: str,
-        display_error: str,
-        *,
-        declaration_message_id: str | None = None,
-    ) -> str:
-        error = display_error or "committed turn display failed"
-        try:
-            self._save_display_state(
-                session_id,
-                turn_identity,
-                status="display_failed",
-                display_error=error,
-                retryable=True,
-                declaration_message_id=declaration_message_id,
-            )
-        except Exception as exc:
-            return f"{error}; display failure persistence failed: {exc}"
-        return error
-
-    @staticmethod
-    def _committed_display_text(turn: dict[str, Any]) -> str:
-        parts: list[str] = []
-        prompt = turn.get("prompt")
-        if isinstance(prompt, str) and prompt:
-            parts.append(prompt)
-
-        seen: list[str] = []
-
-        def append_result_text(result: Any) -> None:
-            if not isinstance(result, dict):
-                return
-            text = result.get("text")
-            if isinstance(text, str) and text and text not in seen:
-                seen.append(text)
-                parts.append(text)
-
-        tool_results = turn.get("tool_results")
-        if isinstance(tool_results, list):
-            for item in tool_results:
-                if isinstance(item, dict):
-                    append_result_text(item.get("result"))
-
-        outcomes = turn.get("outcomes")
-        if isinstance(outcomes, list):
-            for outcome in outcomes:
-                if isinstance(outcome, dict):
-                    append_result_text(outcome.get("result"))
-
-        return "\n".join(parts)
-
-    @staticmethod
-    def _committed_display_result(
-        committed: dict[str, Any],
-        *,
-        status: str,
-        narration: dict[str, Any] | None = None,
-        declaration_message_id: str | None = None,
-        reply_message_id: str | None = None,
-        display_error: str | None = None,
-    ) -> dict[str, Any]:
-        turn = committed.get("turn")
-        if not isinstance(turn, dict):
-            turn = {}
-        raw_outcomes = turn.get("outcomes")
-        outcomes = list(raw_outcomes) if isinstance(raw_outcomes, list) else []
-        steps = (turn.get("plan") or {}).get("steps") or []
-        completed_ids = [
-            str(outcome["step_id"])
-            for outcome in outcomes
-            if isinstance(outcome, dict)
-            and outcome.get("status") == "completed"
-            and outcome.get("step_id") is not None
-        ]
-        rejected_ids = [
-            str(outcome["step_id"])
-            for outcome in outcomes
-            if isinstance(outcome, dict)
-            and outcome.get("status") != "completed"
-            and outcome.get("step_id") is not None
-        ]
-        return {
-            "action_result": {"text": " ".join(outcome_id for outcome_id in completed_ids)},
-            "narration": narration,
-            "advanced": bool(
-                any(isinstance(step, dict) and step.get("kind") == "end-turn" for step in steps)
-            ),
-            "encounter": None,
-            "remaining_encounter": None,
-            "declaration_message_id": declaration_message_id,
-            "reply_message_id": reply_message_id,
-            "status": status,
-            "display_error": display_error,
-            "retryable": status == "display_failed",
-            "committed": True,
-            "committed_turn": committed,
-            "outcomes": outcomes,
-            "action_evidence": outcomes,
-            "completed_ids": completed_ids,
-            "rejected_ids": rejected_ids,
-        }
 
     def _actor_id(self, session_id: str) -> str:
         if callable(getattr(self.store, "get_encounter", None)):
@@ -1084,13 +739,11 @@ class TurnWorkflowService:
                 from app.models.encounter import EncounterState
 
                 encounter = EncounterState.model_validate(raw_encounter)
-            except Exception as exc:
+            except ValidationError as exc:
                 raise TurnWorkflowError(str(exc)) from exc
         try:
             self.action_economy.preview(plan, encounter)
         except ActionEconomyError as exc:
-            raise TurnWorkflowError(str(exc)) from exc
-        except Exception as exc:
             raise TurnWorkflowError(str(exc)) from exc
 
     def _commit_step(

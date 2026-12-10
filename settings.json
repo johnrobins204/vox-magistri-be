@@ -57,8 +57,7 @@
   },
 
   "auth": {
-    "local_dev_token": "dev",         
-    "enable_auth": true                
+    "local_dev_token": "dev"
   },
 
   "logging": {

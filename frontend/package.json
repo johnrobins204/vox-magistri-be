@@ -7,7 +7,6 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "test": "vitest run",
-    "lint": "echo 'No linter configured yet'",
     "preview": "vite preview"
   },
   "dependencies": {

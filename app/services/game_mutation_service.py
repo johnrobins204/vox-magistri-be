@@ -51,15 +51,6 @@ TypedMutator = (
     ]
 )
 
-MUTATOR_REGISTRY: dict[str, TypedMutator] = {
-    "damage": apply_damage,
-    "heal": apply_heal,
-    "temp_hp": apply_temp_hp,
-    "condition_add": apply_add_condition,
-    "condition_remove": apply_remove_condition,
-    "level_up": apply_level_up,
-}
-
 TYPE_REGISTRY: dict[type[CharacterMutation], TypedMutator] = {
     DamageCommand: apply_damage,
     HealCommand: apply_heal,
@@ -68,10 +59,6 @@ TYPE_REGISTRY: dict[type[CharacterMutation], TypedMutator] = {
     RemoveConditionCommand: apply_remove_condition,
     LevelUpCommand: apply_level_up,
 }
-
-TYPED_MUTATOR_REGISTRY = TYPE_REGISTRY
-CHARACTER_MUTATOR_REGISTRY = TYPE_REGISTRY
-REGISTRY = MUTATOR_REGISTRY
 
 
 class GameMutationService:
@@ -112,7 +99,7 @@ class GameMutationService:
             raise MutationError(404, "Session not found") from exc
         except (DomainInvariantError, ValidationError, ValueError) as exc:
             raise MutationError(409, "Mutation could not be applied") from exc
-        except Exception as exc:
+        except OSError as exc:
             logger.exception("mutation.commit.failed")
             raise MutationError(500, "Mutation could not be committed") from exc
 
@@ -252,9 +239,8 @@ class GameMutationService:
             if not target_id:
                 raise MutationError(409, "Character target is invalid")
 
-            typed_handler = TYPE_REGISTRY.get(type(command))
-            handler = MUTATOR_REGISTRY.get(command.kind)
-            if typed_handler is None or handler is None:
+            handler = TYPE_REGISTRY.get(type(command))
+            if handler is None:
                 raise MutationError(409, "Mutation target is unregistered")
 
             if isinstance(command, LevelUpCommand):
@@ -299,17 +285,9 @@ class GameMutationService:
             raise MutationError(404, "Session not found") from exc
         except (DomainInvariantError, ValidationError, ValueError) as exc:
             raise MutationError(409, "Mutation could not be applied") from exc
-        except Exception as exc:
+        except OSError as exc:
             logger.exception("mutation.commit.failed")
             raise MutationError(500, "Mutation could not be committed") from exc
-
-    def apply(self, session_id: str, command: CharacterMutation) -> dict[str, Any]:
-        return self.mutate(session_id, command)
-
-    execute = mutate
-    apply_mutation = mutate
-    execute_mutation = mutate
-    mutate_character = mutate
 
     def list_audit(self, session_id: str, limit: int = 100) -> list[dict[str, Any]]:
         try:
@@ -322,19 +300,13 @@ class GameMutationService:
             raise MutationError(404, "Session not found") from exc
         except ValueError as exc:
             raise MutationError(409, "Invalid mutation audit request") from exc
-        except Exception as exc:
+        except OSError as exc:
             logger.exception("mutation.audit.failed")
             raise MutationError(500, "Mutation audit could not be read") from exc
-
-    list_mutation_audit = list_audit
 
 
 __all__ = [
     "GameMutationService",
     "MutationError",
-    "MUTATOR_REGISTRY",
     "TYPE_REGISTRY",
-    "TYPED_MUTATOR_REGISTRY",
-    "CHARACTER_MUTATOR_REGISTRY",
-    "REGISTRY",
 ]

@@ -8,8 +8,9 @@ from app.schemas.mutations import (
     RemoveConditionCommand,
     TempHpCommand,
 )
+from app.services import game_mutation_service
 from app.services.game_mutation_service import (
-    MUTATOR_REGISTRY,
+    TYPE_REGISTRY,
     GameMutationService,
     MutationError,
 )
@@ -38,13 +39,13 @@ def store():
 
 
 def test_mutation_registry_is_exact_closed_union():
-    assert set(MUTATOR_REGISTRY) == {
-        "damage",
-        "heal",
-        "temp_hp",
-        "condition_add",
-        "condition_remove",
-        "level_up",
+    assert set(TYPE_REGISTRY) == {
+        DamageCommand,
+        HealCommand,
+        TempHpCommand,
+        AddConditionCommand,
+        RemoveConditionCommand,
+        LevelUpCommand,
     }
 
 
@@ -113,3 +114,39 @@ def test_prepare_is_copy_only_and_mutate_commits_prepared_outcome_once(store):
     result = service.mutate("s-1", DamageCommand(amount=3))
     assert result["character"]["hp_current"] == 9
     assert len(store.list_mutation_audit("s-1")) == 1
+
+
+def test_mutate_does_not_reclassify_unexpected_programmer_errors(store, monkeypatch):
+    service = GameMutationService(store)
+
+    def broken_commit(*args, **kwargs):
+        raise RuntimeError("programmer bug")
+
+    monkeypatch.setattr(store, "commit_mutation", broken_commit)
+    with pytest.raises(RuntimeError, match="programmer bug"):
+        service.mutate("s-1", DamageCommand(amount=1))
+
+
+def test_canonical_mutation_surface_only(store):
+    service = GameMutationService(store)
+    assert hasattr(service, "mutate")
+    assert hasattr(service, "prepare")
+    assert hasattr(service, "list_audit")
+
+    for name in (
+        "apply",
+        "execute",
+        "apply_mutation",
+        "execute_mutation",
+        "mutate_character",
+        "list_mutation_audit",
+    ):
+        assert not hasattr(service, name)
+
+    for name in (
+        "MUTATOR_REGISTRY",
+        "TYPED_MUTATOR_REGISTRY",
+        "CHARACTER_MUTATOR_REGISTRY",
+        "REGISTRY",
+    ):
+        assert not hasattr(game_mutation_service, name)

@@ -31,10 +31,11 @@ narration/adjudication. The React client is in `frontend/` within this repositor
 - Run the server: `./restart.sh` or `python -m app.main --debug` (add `--seed` to seed sample data, `--no-tools` to skip tool discovery). The first real run creates a gitignored `dnd.db` in the working directory; sessions survive a restart. Delete `dnd.db` to start empty.
 - Runtime deps: `requirements.txt`. Dev deps (pytest, ruff, black): `requirements-dev.txt` — install with `pip install -r requirements-dev.txt`.
 - Tests: `pytest` (config in `pyproject.toml`, tests live in `tests/`). Use the `app`/`client` fixtures in `tests/conftest.py` (builds a real app with `:memory:` SQLite repos, no network/Ollama required).
-- Lint/format: `ruff check app tests` and `black app tests`.
-- CI (`.github/workflows/ci.yml`) runs `ruff check`, `black --check` and `pytest`; run the same locally before declaring work done with `scripts/gate.sh` (same three steps, quiet on success).
+- Lint/format: `ruff check app tests scripts` and `black --check app tests scripts`.
+- Frontend: `npm ci`, `npm run test` (`vitest run`) and `npm run build` in `frontend/`.
+  Frontend-local React/TypeScript scope: [.github/instructions/frontend.instructions.md](.github/instructions/frontend.instructions.md).
+- CI (`.github/workflows/ci.yml`) runs the same Python and frontend scopes; run `scripts/gate.sh` locally before declaring work done. It runs pytest, ruff, black, then frontend install/test/build, and prints one line per passing step.
 - Do not call a feature complete because its isolated helpers have tests. Verify that production wiring has a real caller, exercise the end-to-end or integration path where practical, and record any manual-only gap as incomplete rather than implying runtime coverage.
-- `dupe-scan.sh` was retired; after large refactors, eyeball `git ls-files` for accidentally duplicated basenames under different folders (a recurring issue in this repo's history).
 
 ## Coworking workflow (requirements → architecture → spec → implement → wrap-up)
 For any non-trivial requirement, need, or desired outcome, use the **Coworking
@@ -67,6 +68,17 @@ into coordinated Python, React, and CSS packages; do not ask one code-writer to
 absorb another layer.
 
 ## Token-lean workflow rules
+Repository-wide policy for agent configuration follows
+[PAT-ARCH-024](docs/patterns/architecture/PAT-ARCH-024-agent-configuration-layers.md).
+Keep one canonical instruction source, use narrow scoped guidance, preserve
+distinct role/tool contracts, and verify changes with executable evidence.
+Consult `docs/patterns/INDEX.md` before new architecture, specs, or code;
+accepted patterns and ADRs require explicit human sign-off before semantic
+changes. Prefer the smallest complete edit.
+
+Custom-agent tool allowlists are advisory configuration only; actual security
+and irreversible-action boundaries come from host tool enforcement.
+
 Context size per model call is the main cost, so keep it small:
 - `.github/BACKLOG.json` is the sole canonical requirements source;
   `docs/requirements/LOG.md` is a generated, read-only view. Mutate requirements
@@ -79,6 +91,10 @@ Context size per model call is the main cost, so keep it small:
 - Never read a whole spec to implement or verify one work package: use
   `python scripts/spec_slice.py SPEC-NNNN [WP-n | --list]`. New specs stay under
   20,000 bytes and new ADRs under 10,000 bytes (enforced in `tests/test_patterns.py`).
+- Configuration experiments may use the lightweight paired trial in
+  `docs/evaluations/agent-configuration/README.md`; record results with
+  `RESULT.template.md`, use fresh worktrees/copies, change one variable, and
+  require no service, dependency, secret or external benchmark.
 - Pattern rules that can be checked live in `tests/test_patterns.py` and are listed
   in the INDEX "Mechanically enforced" table; do not open those pattern docs just to
   re-check a rule. Prefer adding a check to the linter over adding prose.

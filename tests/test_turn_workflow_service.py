@@ -258,6 +258,46 @@ def test_structured_plan_requires_draft_commit_boundary():
     assert store.messages == []
 
 
+def test_committed_result_projection_returns_copies():
+    from app.services.turn_workflow_projection import (
+        committed_display_result,
+        committed_display_text,
+        json_snapshot,
+    )
+
+    turn = {
+        "prompt": "Move",
+        "plan": {"steps": [{"kind": "end-turn"}]},
+        "tool_results": [{"result": {"text": "Hit"}}],
+        "outcomes": [
+            {
+                "step_id": "step-1",
+                "status": "completed",
+                "result": {"text": "Hit"},
+            }
+        ],
+    }
+    committed = {"identity": "d-1:1", "turn": turn}
+
+    text = committed_display_text(turn)
+    projection = committed_display_result(
+        committed,
+        status="success",
+        declaration_message_id="declaration",
+        reply_message_id="reply",
+    )
+    snapshot = json_snapshot({"nested": turn})
+
+    assert text == "Move\nHit"
+    assert projection["advanced"] is True
+    assert projection["completed_ids"] == ["step-1"]
+    assert projection["committed_turn"] == committed
+    assert projection["committed_turn"] is not committed
+    assert projection["committed_turn"]["turn"] is not turn
+    assert projection["outcomes"] is not turn["outcomes"]
+    assert snapshot["nested"]["prompt"] == "Move"
+
+
 def test_dynamic_structured_plan_cannot_bypass_draft_boundary():
     from app.services.turn_workflow_service import TurnWorkflowError, TurnWorkflowService
 

@@ -2,7 +2,13 @@ from copy import deepcopy
 
 import pytest
 
-from app.intelligence.adjudication import assemble_adjudication_state
+from app.intelligence import adjudication
+from app.intelligence.adjudication import (
+    assemble_adjudication_state,
+    assemble_last_turn_adjudication_state,
+    parse_adjudicator_output,
+    parse_narrator_output,
+)
 from app.intelligence.prompt_builders import (
     NarratorVoiceParams,
     build_adjudication_narrator_prompt,
@@ -55,7 +61,6 @@ def test_successful_two_stage_pipeline():
     assert result.adjudication.outcome == "success"
     assert result.narrator.narration.startswith("You hold")
     assert result.fallbacks == []
-    assert result.proposed_character_consequences == []
 
 
 @pytest.mark.parametrize("reply", [RuntimeError("transport"), "not fenced"])
@@ -91,7 +96,6 @@ def test_narrator_failure_returns_deterministic_text(reply):
     assert "Partial" in result.narrator.narration
     assert len(inference.prompts) == 2
     assert result.metadata["fallbacks"] == ["narrator"]
-    assert result.metadata["proposed_character_mutations"] == []
     assert result.metadata["adjudication"]["outcome"] == "partial"
 
 
@@ -134,3 +138,21 @@ def test_prompts_metadata_and_proposal_copy():
     assert state.model_dump(mode="json") == state_before
     assert "object at" not in adjudicator_prompt
     assert "object at" not in narrator_prompt
+
+
+def test_canonical_adjudication_names_only():
+    assert parse_adjudicator_output(
+        '{"outcome":"success","reason":"ok","targets":[],"consequences":[],"notes":null}'
+    )
+    assert parse_narrator_output('```json\n{"narration":"ok"}\n```')
+    assert assemble_last_turn_adjudication_state({"turn": {"outcomes": []}}).committed_turn
+
+    for name in (
+        "parse_adjudicator_json",
+        "parse_narrator_json",
+        "parse_adjudication_output",
+        "parse_contract_json",
+        "parse_fenced_json",
+        "assemble_explicit_last_turn_state",
+    ):
+        assert not hasattr(adjudication, name)
