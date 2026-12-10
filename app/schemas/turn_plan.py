@@ -45,11 +45,7 @@ class TurnPlanProposal(BaseModel):
         return [self.lookup] if self.lookup is not None else []
 
 
-TurnPlanLookupMarker = TurnPlanLookup
-
-
 __all__ = [
     "TurnPlanLookup",
-    "TurnPlanLookupMarker",
     "TurnPlanProposal",
 ]

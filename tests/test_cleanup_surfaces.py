@@ -230,13 +230,7 @@ def test_wp5_getattr_inventory_separates_model_access_from_capability_probes():
         }
 
     assert getattr_names("app/services/game_mutation_service.py") == set()
-    assert getattr_names("app/services/turn_workflow_service.py") == {
-        "get_turn_draft",
-        "get_committed_turn",
-        "get_encounter",
-        "preflight",
-        "code",
-    }
+    assert getattr_names("app/services/turn_workflow_service.py") == {"code"}
 
     projection = ast.parse(_source("app/services/turn_workflow_projection.py"))
     assert not any(
@@ -288,39 +282,4 @@ def test_residual_module_aliases_are_exact_and_compatibility_owned():
         for target in node.targets
         if isinstance(target, ast.Name)
     }
-    assert residual == {
-        ("app/intelligence/turn_plan.py", "TurnPlanError", "PlanningError"),
-        ("app/intelligence/turn_plan.py", "TurnPlanContractError", "PlanningError"),
-        ("app/intelligence/turn_plan.py", "parse_turn_plan_json", "parse_turn_plan_output"),
-        ("app/models/action_economy.py", "FiniteActionState", "FiniteActionEconomy"),
-        ("app/models/action_economy.py", "ActorEconomyState", "ParticipantEconomyState"),
-        ("app/models/action_economy.py", "CharacterEconomyProfile", "PersistentEconomyProfile"),
-        ("app/models/action_economy.py", "NPCResourceProfile", "NPCProfile"),
-        ("app/models/action_economy.py", "CombatStats", "EconomyCombatStats"),
-        ("app/schemas/mutations.py", "DamageMutation", "DamageCommand"),
-        ("app/schemas/mutations.py", "HealMutation", "HealCommand"),
-        ("app/schemas/mutations.py", "TempHpMutation", "TempHpCommand"),
-        ("app/schemas/mutations.py", "AddConditionMutation", "AddConditionCommand"),
-        ("app/schemas/mutations.py", "RemoveConditionMutation", "RemoveConditionCommand"),
-        ("app/schemas/mutations.py", "LevelUpMutation", "LevelUpCommand"),
-        ("app/schemas/mutations.py", "DamageMutationCommand", "DamageCommand"),
-        ("app/schemas/mutations.py", "HealMutationCommand", "HealCommand"),
-        ("app/schemas/mutations.py", "TempHpMutationCommand", "TempHpCommand"),
-        ("app/schemas/mutations.py", "AddConditionMutationCommand", "AddConditionCommand"),
-        ("app/schemas/mutations.py", "RemoveConditionMutationCommand", "RemoveConditionCommand"),
-        ("app/schemas/mutations.py", "LevelUpMutationCommand", "LevelUpCommand"),
-        ("app/schemas/mutations.py", "CharacterMutationUnion", "CharacterMutation"),
-        ("app/schemas/mutations.py", "CharacterMutationCommand", "CharacterMutation"),
-        ("app/schemas/turn_plan.py", "TurnPlanLookupMarker", "TurnPlanLookup"),
-        (
-            "app/services/action_economy_transitions.py",
-            "ActionEconomyTransitionError",
-            "ActionEconomyError",
-        ),
-        (
-            "app/services/turn_draft_service.py",
-            "TurnDraftLifecycleService",
-            "TurnDraftService",
-        ),
-        ("app/services/turn_draft_service.py", "TurnDraftError", "TurnDraftServiceError"),
-    }
+    assert residual == set()

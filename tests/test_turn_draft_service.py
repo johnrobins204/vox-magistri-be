@@ -3,7 +3,11 @@ import pytest
 from app.schemas.turn import TurnDraftPlan
 from app.schemas.turn_plan import TurnPlanProposal
 from app.services.repos import SqliteSessionStore
-from app.services.turn_draft_service import TurnDraftConflictError, TurnDraftService
+from app.services.turn_draft_service import (
+    TurnDraftConflictError,
+    TurnDraftService,
+    TurnDraftServiceError,
+)
 from app.type_defs import TurnDraftLifecycleProtocol, TurnPlanGuideProtocol
 
 
@@ -97,21 +101,70 @@ def test_start_uses_one_planner_proposal_and_edited_plan_is_not_replanned():
     assert edited.plan.steps[0].kind == "action"
 
 
-def test_missing_optional_plan_guide_is_explicit_and_invalid_collaborator_is_rejected():
+def test_missing_optional_plan_guide_is_explicit():
     store = SqliteSessionStore(":memory:")
     store.create_session("s1")
 
     draft = TurnDraftService(store=store, plan_guide=None).start_turn("s1", "I listen")
     assert draft.plan.steps == []
 
-    with pytest.raises(TypeError, match="plan_guide"):
-        TurnDraftService(store=store, plan_guide=object())
+
+def test_model_plan_that_overspends_is_saved_invalid_and_commit_rejects():
+    from app.services.action_economy_transitions import ActionEconomyError
+
+    store = SqliteSessionStore(":memory:")
+    store.create_session("s1")
+
+    class RejectingPreview:
+        def prepare_plan(self, session_id, plan):
+            assert session_id == "s1"
+            assert plan.steps[0].distance_feet == 40
+            raise ActionEconomyError("movement budget exceeded")
+
+    draft = TurnDraftService(store=store, preview_collaborator=RejectingPreview()).start_turn(
+        "s1",
+        "Move to cover",
+        plan={
+            "actor_id": "hero",
+            "steps": [{"kind": "move", "distance_feet": 40}],
+        },
+    )
+
+    assert draft.validation.valid is False
+    assert "movement budget exceeded" in draft.validation.errors
+    with pytest.raises(TurnDraftServiceError, match="Draft validation failed"):
+        TurnDraftService(store=store).lock_commit("s1", draft.draft_id, draft.revision)
+
+
+def test_planner_without_a_plan_saves_invalid_fallback_with_guidance():
+    store = SqliteSessionStore(":memory:")
+    store.create_session("s1")
+
+    class NoPlanGuide:
+        def plan(self, prompt):
+            return TurnPlanProposal(
+                explanation="The requested target is not in the current scene.",
+                plan=None,
+                retryable=True,
+            )
+
+    service = TurnDraftService(store=store, plan_guide=NoPlanGuide())
+    draft = service.start_turn("s1", "Attack the ogre")
+
+    assert draft.validation.valid is False
+    assert draft.validation.errors == ["Planner did not provide a valid plan."]
+    assert draft.validation.guidance == ["The requested target is not in the current scene."]
+    with pytest.raises(TurnDraftServiceError, match="Draft validation failed"):
+        service.lock_commit("s1", draft.draft_id, draft.revision)
 
 
 def test_preview_is_copied_disposable_and_never_mutates(monkeypatch):
     calls = {"tool": 0, "rng": 0, "mutation": 0, "narration": 0}
 
     class ReadOnlyPreview:
+        def prepare_plan(self, session_id, plan):
+            return None
+
         def guidance(self, draft):
             return ["Keep the plan within 20 steps"]
 

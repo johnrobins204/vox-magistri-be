@@ -224,7 +224,7 @@ def _preflight_combat(context: dict) -> str | None:
         raise ToolError("Session not found.")
     if not isinstance(target_id, str) or not target_id:
         raise ToolError("Target not found.")
-    if store is None or not callable(getattr(store, "get_encounter", None)):
+    if store is None:
         return target_id
     encounter = store.get_encounter(session_id)
     if encounter is None:

@@ -1,5 +1,4 @@
 from app.models.action_economy import (
-    CharacterEconomyProfile,
     EconomyCombatStats,
     NPCProfile,
     PersistentEconomyProfile,
@@ -33,7 +32,6 @@ __all__ = [
     "AbilitySaveState",
     "AbilityScores",
     "Character",
-    "CharacterEconomyProfile",
     "CharacterClasses",
     "CharacterFeature",
     "CharacterIdentity",

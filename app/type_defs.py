@@ -261,6 +261,18 @@ class EncounterServiceProtocol(Protocol):
     def advance(self, session_id: str) -> dict[str, Any]: ...
 
 
+class DiceRngProtocol(Protocol):
+    def randint(self, a: int, b: int) -> int: ...
+
+
+class TurnPreviewCollaboratorProtocol(Protocol):
+    def prepare_plan(
+        self,
+        session_id: str,
+        plan: ActionEconomyPlan,
+    ) -> "ActionEconomyPreview": ...
+
+
 @runtime_checkable
 class TurnPlanGuideProtocol(Protocol):
     def plan(self, intent: str) -> "TurnPlanProposal": ...

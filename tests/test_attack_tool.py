@@ -31,7 +31,7 @@ class ScriptedRng:
 
 
 class StubStore:
-    """Only get_character exists, so any write fails with AttributeError."""
+    """Read-only store that makes writes fail with AttributeError."""
 
     def __init__(self, character):
         self._character = character
@@ -42,6 +42,13 @@ class StubStore:
         if self._character is None:
             return None
         return copy.deepcopy(self._character)
+
+    def get_encounter(self, session_id):
+        return {
+            "active": True,
+            "active_participant_id": "hero",
+            "participants": [{"id": "hero"}, {"id": "goblin"}],
+        }
 
 
 def weapon(name, **overrides):

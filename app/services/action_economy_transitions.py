@@ -56,6 +56,3 @@ def apply_step(state: ParticipantEconomyState, kind: str, distance: int = 0) -> 
         spend_movement(state, distance)
     elif kind in ("action", "bonus", "reaction"):
         spend_finite(state, kind)
-
-
-ActionEconomyTransitionError = ActionEconomyError

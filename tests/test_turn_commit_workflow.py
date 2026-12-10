@@ -84,6 +84,9 @@ class DraftStore:
             return None
         return self.committed_turn
 
+    def get_encounter(self, session_id):
+        return None
+
     def save_committed_turn_display(
         self,
         session_id,
@@ -148,6 +151,9 @@ class Tools:
 
     def list_tools(self):
         return {"narrate": "app.intelligence.tools.narrate"}
+
+    def preflight(self, name, args="", context=None):
+        return {"text": "valid", "meta": {"tool": name, "preflight": True}}
 
     def invoke(self, name, args="", context=None):
         self.calls.append((name, args, context))

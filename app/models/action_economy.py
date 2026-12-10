@@ -188,23 +188,11 @@ class NPCProfile(MutableDomainModel):
     inventory_charges: dict[str, int] = Field(default_factory=dict)
 
 
-# Backward-readable names for callers that use the shorter model vocabulary.
-FiniteActionState = FiniteActionEconomy
-ActorEconomyState = ParticipantEconomyState
-CharacterEconomyProfile = PersistentEconomyProfile
-NPCResourceProfile = NPCProfile
-CombatStats = EconomyCombatStats
-
 __all__ = [
-    "ActorEconomyState",
-    "CharacterEconomyProfile",
-    "CombatStats",
     "EconomyCombatStats",
     "FiniteActionEconomy",
-    "FiniteActionState",
     "MovementState",
     "NPCProfile",
-    "NPCResourceProfile",
     "ParticipantEconomyState",
     "PersistentEconomyProfile",
     "PlanProgress",

@@ -19,6 +19,7 @@ from app.services.action_economy_transitions import ActionEconomyError
 from app.services.encounter_service import EncounterError
 from app.services.logger import get_logger
 from app.services.tool_service import UnknownToolError
+from app.services.turn_plan_guide import TurnPlanGuide
 from app.services.turn_workflow_display import (
     build_commit_payload,
     committed_success_result,
@@ -32,11 +33,13 @@ from app.services.world_mining import mine_reply
 from app.type_defs import (
     ActionEconomyProtocol,
     AdjudicationPipelineProtocol,
+    DiceRngProtocol,
     EncounterServiceProtocol,
     MessageKind,
     SessionStore,
     ToolServiceProtocol,
     TurnDraftLifecycleProtocol,
+    WorldStore,
 )
 
 logger = get_logger(__name__)
@@ -60,13 +63,13 @@ class TurnWorkflowService:
         tool_service: ToolServiceProtocol,
         store: SessionStore,
         encounter_service: EncounterServiceProtocol,
-        world_store: Any | None = None,
+        world_store: WorldStore | None = None,
         mention_stoplist: tuple[str, ...] | list[str] | None = None,
         action_economy: ActionEconomyProtocol | None = None,
         draft_service: TurnDraftLifecycleProtocol | None = None,
-        rng: Any | None = None,
+        rng: DiceRngProtocol | None = None,
         pipeline: AdjudicationPipelineProtocol | None = None,
-        plan_guide: Any | None = None,
+        plan_guide: TurnPlanGuide | None = None,
     ):
         self.tool_service = tool_service
         self.store = store
@@ -320,19 +323,16 @@ class TurnWorkflowService:
             except ValidationError as exc:
                 raise TurnWorkflowError(str(exc)) from exc
 
-        if callable(getattr(self.store, "get_turn_draft", None)):
-            try:
-                raw_live = self.store.get_turn_draft(session_id, request.draft_id)
-            except KeyError as exc:
-                raise TurnWorkflowError(f"draft_not_found: draft={request.draft_id}") from exc
-            except ValueError as exc:
-                text = str(exc)
-                code = "stale_revision" if "stale" in text.lower() else "draft_not_active"
-                raise TurnWorkflowError(
-                    f"{code}: draft={request.draft_id} revision={request.revision}"
-                ) from exc
-        else:
-            raw_live = None
+        try:
+            raw_live = self.store.get_turn_draft(session_id, request.draft_id)
+        except KeyError as exc:
+            raise TurnWorkflowError(f"draft_not_found: draft={request.draft_id}") from exc
+        except ValueError as exc:
+            text = str(exc)
+            code = "stale_revision" if "stale" in text.lower() else "draft_not_active"
+            raise TurnWorkflowError(
+                f"{code}: draft={request.draft_id} revision={request.revision}"
+            ) from exc
         if raw_live is None:
             raise TurnWorkflowError(f"draft_not_found: draft={request.draft_id}")
         try:
@@ -347,24 +347,22 @@ class TurnWorkflowService:
                 f"revision={request.revision} current_revision={live.revision}"
             )
         identity = f"{request.draft_id}:{request.revision}"
-        get_committed = getattr(self.store, "get_committed_turn", None)
-        if callable(get_committed):
-            replayed = get_committed(session_id, identity)
-            if replayed is not None:
-                if (
-                    replayed.get("draft_id") != request.draft_id
-                    or replayed.get("revision") != request.revision
-                    or replayed.get("identity") != identity
-                ):
-                    raise TurnWorkflowError(
-                        f"stale_revision: draft={request.draft_id} " f"revision={request.revision}"
-                    )
-                return replay_committed_result(
-                    replayed,
-                    identity=identity,
-                    draft_id=request.draft_id,
-                    revision=request.revision,
+        replayed = self.store.get_committed_turn(session_id, identity)
+        if replayed is not None:
+            if (
+                replayed.get("draft_id") != request.draft_id
+                or replayed.get("revision") != request.revision
+                or replayed.get("identity") != identity
+            ):
+                raise TurnWorkflowError(
+                    f"stale_revision: draft={request.draft_id} " f"revision={request.revision}"
                 )
+            return replay_committed_result(
+                replayed,
+                identity=identity,
+                draft_id=request.draft_id,
+                revision=request.revision,
+            )
         if live.lifecycle != "active":
             raise TurnWorkflowError(
                 f"draft_not_active: draft={request.draft_id} "
@@ -405,7 +403,6 @@ class TurnWorkflowService:
 
         # Tools and dynamic effects are commit-time only. Static preparation
         # above has already validated the whole plan and made no writes.
-        tool_preflight = getattr(self.tool_service, "preflight", None)
         for step in draft_steps:
             tool_name = step.tool
             if (
@@ -417,10 +414,8 @@ class TurnWorkflowService:
             if tool_name is not None:
                 if tool_name == "attack" and not step.target_id:
                     raise TurnWorkflowError("Target not found")
-                if not callable(tool_preflight):
-                    raise TurnWorkflowError("Tool preflight unavailable")
                 try:
-                    tool_preflight(
+                    self.tool_service.preflight(
                         tool_name,
                         step.args or "",
                         context={
@@ -641,20 +636,17 @@ class TurnWorkflowService:
         )
 
     def _actor_id(self, session_id: str) -> str:
-        if callable(getattr(self.store, "get_encounter", None)):
-            encounter = self.store.get_encounter(session_id)
-            if isinstance(encounter, dict):
-                actor_id = encounter.get("active_participant_id")
-                if isinstance(actor_id, str) and actor_id:
-                    return actor_id
+        encounter = self.store.get_encounter(session_id)
+        if isinstance(encounter, dict):
+            actor_id = encounter.get("active_participant_id")
+            if isinstance(actor_id, str) and actor_id:
+                return actor_id
         raise TurnWorkflowError("Actor not found")
 
     def _preflight(self, session_id: str, plan: ActionEconomyPlan) -> None:
         if self.action_economy is None:
             raise TurnWorkflowError("Action economy service unavailable")
-        raw_encounter = None
-        if callable(getattr(self.store, "get_encounter", None)):
-            raw_encounter = self.store.get_encounter(session_id)
+        raw_encounter = self.store.get_encounter(session_id)
         if raw_encounter is None:
             encounter = None
         else:
@@ -685,8 +677,6 @@ class TurnWorkflowService:
         )
 
     def _remaining_encounter(self, session_id: str) -> dict[str, Any] | None:
-        if not callable(getattr(self.store, "get_encounter", None)):
-            return None
         encounter = self.store.get_encounter(session_id)
         return dict(encounter) if isinstance(encounter, dict) else None
 

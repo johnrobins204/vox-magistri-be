@@ -83,22 +83,6 @@ CharacterMutation = Annotated[
     Field(discriminator="kind"),
 ]
 
-# Readable aliases for callers that describe these as mutation/command models.
-DamageMutation = DamageCommand
-HealMutation = HealCommand
-TempHpMutation = TempHpCommand
-AddConditionMutation = AddConditionCommand
-RemoveConditionMutation = RemoveConditionCommand
-LevelUpMutation = LevelUpCommand
-DamageMutationCommand = DamageCommand
-HealMutationCommand = HealCommand
-TempHpMutationCommand = TempHpCommand
-AddConditionMutationCommand = AddConditionCommand
-RemoveConditionMutationCommand = RemoveConditionCommand
-LevelUpMutationCommand = LevelUpCommand
-CharacterMutationUnion = CharacterMutation
-CharacterMutationCommand = CharacterMutation
-
 
 class MutationAuditRecord(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -130,26 +114,12 @@ class MutationAuditList(BaseModel):
 
 __all__ = [
     "AddConditionCommand",
-    "AddConditionMutation",
     "CharacterMutation",
-    "CharacterMutationCommand",
-    "CharacterMutationUnion",
     "DamageCommand",
-    "DamageMutation",
     "HealCommand",
-    "HealMutation",
     "LevelUpCommand",
-    "LevelUpMutation",
-    "DamageMutationCommand",
-    "HealMutationCommand",
-    "TempHpMutationCommand",
-    "AddConditionMutationCommand",
-    "RemoveConditionMutationCommand",
-    "LevelUpMutationCommand",
     "RemoveConditionCommand",
-    "RemoveConditionMutation",
     "TempHpCommand",
-    "TempHpMutation",
     "CharacterMutationResult",
     "MutationAuditRecord",
     "MutationAuditList",

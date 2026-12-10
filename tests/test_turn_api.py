@@ -433,7 +433,7 @@ def test_turn_workflow_never_exposes_or_mutates_foreign_session_draft(client):
     assert loaded.json()["draft"]["prompt"] == "Owned"
 
 
-def test_commit_never_calls_narrator_and_returns_receipt(client, app, monkeypatch):
+def test_commit_rejects_invalid_planner_fallback_without_calling_narrator(client, app, monkeypatch):
     from app.deps import get_services
 
     session_id = client.post("/api/v1/sessions", json={}, headers=AUTH).json()["session_id"]
@@ -463,19 +463,11 @@ def test_commit_never_calls_narrator_and_returns_receipt(client, app, monkeypatc
         headers=AUTH,
     )
 
-    assert response.status_code == 200
-    body = response.json()
-    assert body["status"] == "success"
-    assert body["narration"] is None
-    assert body["committed"] is True
-    assert body["committed_turn"]["draft_id"] == started["draft_id"]
-    assert body["action_evidence"] == body["outcomes"]
-    assert body["retryable"] is False
-    assert body["receipt_identity"].startswith("receipt:")
+    assert response.status_code == 400
+    assert response.json()["detail"] == "Draft validation failed"
 
     messages = client.get(f"/api/v1/sessions/{session_id}/messages", headers=AUTH).json()
     finals = [row for row in messages if row["meta"].get("final_intent")]
     receipts = [row for row in messages if row["meta"].get("receipt")]
-    assert len(finals) == 1
-    assert len(receipts) == 1
-    assert finals[0]["content"] == "Listen"
+    assert finals == []
+    assert receipts == []

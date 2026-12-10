@@ -24,10 +24,6 @@ class PlanningError(ValueError):
     """Raised when model output cannot be accepted as one strict turn plan."""
 
 
-TurnPlanError = PlanningError
-TurnPlanContractError = PlanningError
-
-
 _FENCE = re.compile(
     r"[ \t\r\n]*```(?:json)?[ \t]*\r?\n(.*?)\r?\n```[ \t\r\n]*",
     re.DOTALL,
@@ -65,9 +61,6 @@ def parse_turn_plan_output(text: str) -> TurnPlanProposal:
     if proposal.plan is None:
         raise PlanningError("planner output did not include a proposal plan")
     return _normalize_proposal(proposal)
-
-
-parse_turn_plan_json = parse_turn_plan_output
 
 
 def normalize_turn_plan(plan: TurnDraftPlan | dict[str, Any]) -> TurnDraftPlan:
@@ -117,9 +110,6 @@ def _normalize_proposal(proposal: TurnPlanProposal) -> TurnPlanProposal:
 
 __all__ = [
     "PlanningError",
-    "TurnPlanError",
-    "TurnPlanContractError",
     "normalize_turn_plan",
-    "parse_turn_plan_json",
     "parse_turn_plan_output",
 ]

@@ -9,11 +9,19 @@ from pydantic import ValidationError
 
 from app.schemas.turn import (
     TurnDraft,
+    TurnDraftPlan,
     TurnDraftPreviewResp,
     TurnDraftStartReq,
     TurnDraftValidation,
 )
-from app.type_defs import MessageKind, TurnPlanGuideProtocol
+from app.services.action_economy_transitions import ActionEconomyError
+from app.type_defs import (
+    MessageKind,
+    SessionStore,
+    ToolServiceProtocol,
+    TurnPlanGuideProtocol,
+    TurnPreviewCollaboratorProtocol,
+)
 
 
 class TurnDraftConflictError(ValueError):
@@ -42,16 +50,14 @@ class TurnDraftServiceError(ValueError):
 class TurnDraftService:
     def __init__(
         self,
-        store: Any,
-        preview_collaborator: Any = None,
+        store: SessionStore,
+        preview_collaborator: TurnPreviewCollaboratorProtocol | None = None,
         plan_guide: TurnPlanGuideProtocol | None = None,
-        tool_service: Any = None,
+        tool_service: ToolServiceProtocol | None = None,
         **_: Any,
     ) -> None:
         if store is None:
             raise ValueError("turn draft store is required")
-        if plan_guide is not None and not isinstance(plan_guide, TurnPlanGuideProtocol):
-            raise TypeError("plan_guide must implement TurnPlanGuideProtocol")
         self.store = store
         self.preview_collaborator = preview_collaborator
         self.plan_guide = plan_guide
@@ -79,30 +85,50 @@ class TurnDraftService:
 
         proposed_plan = request.plan
         proposal_guidance: list[str] = []
-        proposal_errors: list[str] = []
+        planner_without_plan = False
         if proposed_plan is None and self.plan_guide is not None:
             proposal = self.plan_guide.plan(request.prompt)
             proposed_plan = proposal.plan
             proposal_guidance = [str(proposal.explanation)]
-            if proposal.plan is None:
-                proposal_errors = []
+            planner_without_plan = proposal.plan is None
+
+        validation = self._validate(request.prompt, proposed_plan)
+        normalized_plan = proposed_plan
+        if proposed_plan is not None:
+            try:
+                normalized = TurnDraftPlan.model_validate(proposed_plan)
+                normalized_plan = normalized
+                if normalized.steps and validation.valid and self.preview_collaborator is not None:
+                    from app.schemas.action_economy import adapt_draft_plan
+
+                    action_plan = adapt_draft_plan(normalized.model_dump(mode="json"))
+                    self.preview_collaborator.prepare_plan(request.session_id, action_plan)
+            except (ActionEconomyError, ValidationError, ValueError) as exc:
+                validation = TurnDraftValidation(
+                    valid=False,
+                    errors=[str(exc)],
+                    guidance=proposal_guidance or validation.guidance,
+                )
+                if isinstance(exc, ValidationError):
+                    normalized_plan = {}
+        if planner_without_plan:
+            validation = TurnDraftValidation(
+                valid=False,
+                errors=["Planner did not provide a valid plan."],
+                guidance=proposal_guidance or validation.guidance,
+            )
+        elif proposal_guidance:
+            validation = validation.model_copy(
+                update={"guidance": proposal_guidance or validation.guidance},
+            )
         draft = TurnDraft(
             draft_id=str(uuid4()),
             session_id=request.session_id,
             revision=1,
             lifecycle="active",
             prompt=request.prompt,
-            plan=proposed_plan or {},
-            validation=(
-                TurnDraftValidation(
-                    valid=not proposal_errors,
-                    errors=proposal_errors,
-                    guidance=proposal_guidance
-                    or self._validate(request.prompt, proposed_plan).guidance,
-                )
-                if proposed_plan is not None or proposal_errors or proposal_guidance
-                else self._validate(request.prompt, proposed_plan)
-            ),
+            plan=normalized_plan or {},
+            validation=validation,
         )
         persisted = self._call(
             "start_turn_draft",
@@ -170,7 +196,7 @@ class TurnDraftService:
         draft_id: str,
         revision: int,
         *,
-        collaborator: Any | None = None,
+        collaborator: TurnPreviewCollaboratorProtocol | None = None,
     ) -> TurnDraftPreviewResp:
         try:
             draft = self._load(session_id, draft_id, revision)
@@ -330,13 +356,8 @@ class TurnDraftService:
         disposable: bool = False,
         extra: dict[str, Any] | None = None,
     ) -> None:
-        creator = getattr(self.store, "create_message", None)
-        lister = getattr(self.store, "list_messages", None)
-        if not callable(creator) or not callable(lister):
-            return
-
         key = f"{draft_id}:{revision}:{interview}:{extra.get('sample_index', '') if extra else ''}"
-        existing = lister(session_id)
+        existing = self.store.list_messages(session_id)
         if any(
             row.get("meta", {}).get("draft_id") == draft_id
             and row.get("meta", {}).get("draft_revision") == revision
@@ -368,7 +389,7 @@ class TurnDraftService:
             meta["reply_to"] = declaration["id"]
         if extra:
             meta.update(extra)
-        creator(
+        self.store.create_message(
             session_id,
             str(uuid4()),
             {"role": role, "content": content, "meta": meta},
@@ -503,14 +524,12 @@ class TurnDraftService:
             return
 
         economy = self.preview_collaborator
-        prepare = getattr(economy, "prepare_plan", None)
-        if callable(prepare):
-            try:
-                prepare(session_id, action_plan)
-            except Exception:
-                prepare(action_plan, None)
+        if economy is not None:
+            economy.prepare_plan(session_id, action_plan)
 
-        preflight = getattr(self.tool_service, "preflight", None)
+        if self.tool_service is None:
+            raise TurnDraftServiceError("Tool preflight unavailable")
+        preflight = self.tool_service.preflight
         for index, step in enumerate(draft.plan.steps, start=1):
             step_data = step.model_dump(mode="json")
             tool_name = step_data.get("tool")
@@ -521,10 +540,6 @@ class TurnDraftService:
             if tool_name == "attack" and not step_data.get("target_id"):
                 raise TurnDraftServiceError(
                     f"Step {index}: target not found; edit the step to add a target."
-                )
-            if not callable(preflight):
-                raise TurnDraftServiceError(
-                    f"Step {index}: tool preflight unavailable; retry after tools are restored."
                 )
             try:
                 preflight(
@@ -545,10 +560,7 @@ class TurnDraftService:
                 ) from exc
 
     def _encounter(self, session_id: str):
-        getter = getattr(self.store, "get_encounter", None)
-        if not callable(getter):
-            return None
-        raw = getter(session_id)
+        raw = self.store.get_encounter(session_id)
         if raw is None:
             raise TurnDraftServiceError("Encounter not found")
         from app.models.encounter import EncounterState
@@ -556,13 +568,8 @@ class TurnDraftService:
         return EncounterState.model_validate(raw)
 
 
-TurnDraftLifecycleService = TurnDraftService
-TurnDraftError = TurnDraftServiceError
-
 __all__ = [
     "TurnDraftConflictError",
-    "TurnDraftError",
-    "TurnDraftLifecycleService",
     "TurnDraftService",
     "TurnDraftServiceError",
 ]

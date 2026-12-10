@@ -7,6 +7,7 @@ import json
 import shutil
 import subprocess
 import tomllib
+import warnings
 from pathlib import Path
 
 import pytest
@@ -15,12 +16,31 @@ ROOT = Path(__file__).resolve().parents[1]
 APP = ROOT / "app"
 REVIEW = ROOT / "docs" / "reviews" / "REQ-0062-code-habits-baseline.md"
 RUFF = ROOT / "venv-dnd-server" / "bin" / "ruff"
-INVENTORY_ROOTS = (
-    APP / "services",
-    APP / "intelligence",
-    APP / "schemas",
-    APP / "models",
-)
+INVENTORY_ROOTS = (APP,)
+INVENTORY_BUDGETS = {
+    "getattr calls": 114,
+    "broad handlers": 64,
+    "Any arguments": 314,
+    "callable(getattr(...)) probes": 0,
+    "BLE001 per-file ignores": 15,
+}
+APPROVED_BLE001_IGNORES = {
+    "app/api/v1/session.py",
+    "app/api/v1/turn.py",
+    "app/config.py",
+    "app/factory.py",
+    "app/intelligence/client.py",
+    "app/intelligence/query_expansion.py",
+    "app/intelligence/tools/attack.py",
+    "app/intelligence/tools/rules.py",
+    "app/metadata.py",
+    "app/services/inference_service.py",
+    "app/services/tool_service.py",
+    "app/services/turn_draft_service.py",
+    "app/services/turn_workflow_display.py",
+    "tests/test_slash_dispatch.py",
+    "tests/test_sqlite_store.py",
+}
 
 
 def _python_files() -> list[Path]:
@@ -73,6 +93,9 @@ def test_t01_ruff_configuration_and_command_scope():
         "I",
         "UP",
         "B",
+        "B009",
+        "B010",
+        "BLE001",
         "S110",
         "S112",
     ]
@@ -94,6 +117,9 @@ def test_t11_current_ruff_policy_has_machine_readable_zero_baseline():
         "I",
         "UP",
         "B",
+        "B009",
+        "B010",
+        "BLE001",
         "S110",
         "S112",
     ]
@@ -104,10 +130,10 @@ def test_t11_current_ruff_policy_has_machine_readable_zero_baseline():
 @pytest.mark.parametrize(
     ("code", "count", "file_count", "fixable_count", "fix"),
     [
-        ("BLE001", 30, 15, 0, "Fix is not available."),
+        ("BLE001", 29, 15, 0, "Fix is not available."),
         ("S110", 0, 0, 0, "Fix is not available."),
         ("S112", 0, 0, 0, "Fix is not available."),
-        ("ANN401", 150, 25, 0, "Fix is not available."),
+        ("ANN401", 143, 25, 0, "Fix is not available."),
         ("B009", 0, 0, 0, "Fix is always available."),
         ("B010", 0, 0, 0, "Fix is always available."),
     ],
@@ -136,10 +162,34 @@ def test_t13_candidate_rules_are_not_enabled_or_suppressed_without_approval():
     lint = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["tool"]["ruff"][
         "lint"
     ]
-    assert lint == {
-        "select": ["E", "F", "I", "UP", "B", "S110", "S112"],
-        "ignore": ["E501", "B008"],
-    }
+    assert lint["select"] == [
+        "E",
+        "F",
+        "I",
+        "UP",
+        "B",
+        "B009",
+        "B010",
+        "BLE001",
+        "S110",
+        "S112",
+    ]
+    assert lint["ignore"] == ["E501", "B008"]
+    per_file_ignores = lint["per-file-ignores"]
+    assert all(codes == ["BLE001"] for codes in per_file_ignores.values())
+    assert set(per_file_ignores) <= APPROVED_BLE001_IGNORES
+    assert (
+        len(per_file_ignores) <= INVENTORY_BUDGETS["BLE001 per-file ignores"]
+    ), "BLE001 per-file ignores exceeded their ratchet budget."
+    instructions = (ROOT / ".github" / "copilot-instructions.md").read_text(encoding="utf-8")
+    for rule in (
+        "Do not add compatibility aliases",
+        "Type collaborators with a small Protocol",
+        "Give collaborators one constructor shape",
+        "Do not silently swallow exceptions",
+        "Keep one failure contract per operation",
+    ):
+        assert rule in instructions
     assert "check app tests scripts" in (ROOT / "scripts" / "gate.sh").read_text(encoding="utf-8")
     assert "run: ruff check app tests scripts" in (
         ROOT / ".github" / "workflows" / "ci.yml"
@@ -147,20 +197,6 @@ def test_t13_candidate_rules_are_not_enabled_or_suppressed_without_approval():
 
 
 def test_t02_named_hotspots_and_extracted_surfaces():
-    expected_lines = {
-        "app/services/repos.py": 1397,
-        "app/services/turn_workflow_service.py": 694,
-        "app/services/game_mutation_service.py": 307,
-        "app/intelligence/adjudication.py": 163,
-        "app/services/repo_helpers.py": 500,
-        "app/services/turn_workflow_display.py": 316,
-        "app/services/turn_workflow_projection.py": 160,
-    }
-    assert {
-        relative: len((ROOT / relative).read_text(encoding="utf-8").splitlines())
-        for relative in expected_lines
-    } == expected_lines
-
     mutations = ast.parse((APP / "services" / "character_mutations.py").read_text())
     game_mutation = ast.parse((APP / "services" / "game_mutation_service.py").read_text())
     assignments = {
@@ -228,27 +264,24 @@ def test_t02_t04_consultant_candidate_counts():
                     ):
                         any_arguments.append((relative, node.name, argument.arg))
 
-    assert len(getattr_calls) == 95
-    assert set(callable_getattr_calls) == {
-        ("app/intelligence/tools/attack.py", 227),
-        ("app/services/turn_workflow_service.py", 323),
-        ("app/services/turn_workflow_service.py", 644),
-        ("app/services/turn_workflow_service.py", 656),
-        ("app/services/turn_workflow_service.py", 688),
+    measurements = {
+        "getattr calls": len(getattr_calls),
+        "broad handlers": len(broad_handlers),
+        "Any arguments": len(any_arguments),
+        "callable(getattr(...)) probes": len(callable_getattr_calls),
     }
-    assert len(broad_handlers) == 46
-    assert silent_swallow_locations == []
-    assert (
-        sum(
-            len(handler.body) == 1
-            and isinstance(handler.body[0], ast.Expr)
-            and isinstance(handler.body[0].value, ast.Call)
-            and ast.unparse(handler.body[0].value.func).startswith("logger.")
-            for _, _, handler in broad_handlers
+    for label, actual in measurements.items():
+        budget = INVENTORY_BUDGETS[label]
+        assert actual <= budget, (
+            f"{label} rose to {actual} (budget {budget}); "
+            "fix the regression rather than raising the budget."
         )
-        == 16
-    )
-    assert len(any_arguments) == 275
+        if actual < budget:
+            warnings.warn(
+                f"{label} fell to {actual} (budget {budget}); lower INVENTORY_BUDGETS.",
+                stacklevel=2,
+            )
+    assert silent_swallow_locations == []
     collaborator_arguments = {
         ("app/services/turn_draft_service.py", "__init__", "store"),
         ("app/services/turn_draft_service.py", "__init__", "preview_collaborator"),
@@ -258,7 +291,7 @@ def test_t02_t04_consultant_candidate_counts():
         ("app/services/turn_workflow_service.py", "__init__", "rng"),
         ("app/services/turn_workflow_service.py", "__init__", "plan_guide"),
     }
-    assert collaborator_arguments <= set(any_arguments)
+    assert collaborator_arguments.isdisjoint(any_arguments)
     assert len(collaborator_arguments) == 7
 
 

@@ -3,8 +3,25 @@ line-length = 100
 target-version = "py313"
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP", "B", "S110", "S112"]
+select = ["E", "F", "I", "UP", "B", "B009", "B010", "BLE001", "S110", "S112"]
 ignore = ["E501", "B008"]
+
+[tool.ruff.lint.per-file-ignores]
+"app/api/v1/session.py" = ["BLE001"]
+"app/api/v1/turn.py" = ["BLE001"]
+"app/config.py" = ["BLE001"]
+"app/factory.py" = ["BLE001"]
+"app/intelligence/client.py" = ["BLE001"]
+"app/intelligence/query_expansion.py" = ["BLE001"]
+"app/intelligence/tools/attack.py" = ["BLE001"]
+"app/intelligence/tools/rules.py" = ["BLE001"]
+"app/metadata.py" = ["BLE001"]
+"app/services/inference_service.py" = ["BLE001"]
+"app/services/tool_service.py" = ["BLE001"]
+"app/services/turn_draft_service.py" = ["BLE001"]
+"app/services/turn_workflow_display.py" = ["BLE001"]
+"tests/test_slash_dispatch.py" = ["BLE001"]
+"tests/test_sqlite_store.py" = ["BLE001"]
 
 
 [tool.black]
