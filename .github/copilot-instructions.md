@@ -26,6 +26,13 @@ narration/adjudication. The React client is in `frontend/` within this repositor
 - Services/repos are passed around as plain `dict`s (`services.get("inference")` or dict/attr dual access) — not a DI framework.
 - Settings: add new config under the right namespace in both `app/config.py` (Pydantic model) and `settings.json` (actual values).
 
+### Code-habit rules (REQ-0062)
+- Do not add compatibility aliases; use one canonical name per concept.
+- Type collaborators with a small Protocol; do not probe with `callable(getattr(...))`.
+- Give collaborators one constructor shape; do not accept `store` and `session_store` aliases.
+- Do not silently swallow exceptions. Catch specific exceptions, or mark and log a true boundary.
+- Keep one failure contract per operation: return a typed failure or raise, not both for the same failure.
+
 ## Dev workflow
 - Python 3.13 venv at `venv-dnd-server/` (gitignored). Activate or call binaries directly: `./venv-dnd-server/bin/python`.
 - Run the server: `./restart.sh` or `python -m app.main --debug` (add `--seed` to seed sample data, `--no-tools` to skip tool discovery). The first real run creates a gitignored `dnd.db` in the working directory; sessions survive a restart. Delete `dnd.db` to start empty.

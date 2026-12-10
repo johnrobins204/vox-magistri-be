@@ -1444,6 +1444,23 @@
         "[COMPLETE] Implementation"
       ],
       "follow_ups": []
+    },
+    {
+      "id": "REQ-0062",
+      "title": "Vox Magistri: Code Habits Remediation Plan",
+      "restatement": "The repository MUST review the user-provided \u201cVox Magistri: Code Habits Remediation Plan\u201d without implementing production code, MUST reconcile every baseline, count, and technical claim against the current tree, MUST identify stale or unsafe statements, and MUST produce a proposed architecture decision plus a test-spec-first, PR-sized implementation spec that preserves consultant intent while adapting to current repository constraints. The review MUST specifically assess Ruff configuration against pyproject.toml, true aliases versus typing/runtime assignments, dynamic JSON getattr versus collaborator probing, Protocol conversion PR granularity, and dirty-worktree overlap. Implementation MUST NOT begin until the human explicitly accepts any proposed ADR or pattern.",
+      "status": "in_progress",
+      "created_at": "2026-12-09",
+      "updated_at": "2026-12-09",
+      "adr_id": "ADR-0041",
+      "spec_path": "docs/specs/SPEC-0049-reconciled-code-habits-remediation.md",
+      "tasks": [
+        "[COMPLETE] Restate requirement",
+        "[COMPLETE] Architecture review",
+        "[COMPLETE] Spec drafting",
+        "[PENDING] Implementation"
+      ],
+      "follow_ups": []
     }
   ]
 }

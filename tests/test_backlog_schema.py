@@ -80,7 +80,7 @@ BACKFILLED_RESTATEMENTS = {
         "layout, and development loop, including typed API and WebSocket clients."
     ),
 }
-HISTORICAL_RESTATEMENTS_SHA256 = "d3e4db3172d56ab68a9e4ec4f34264d5d292f174c18e1e62aacc8a96705b5e85"
+HISTORICAL_RESTATEMENTS_SHA256 = "2a046a27a4ba76b25948c6f2fc0dd5a5c478fee6cd5638b13b258a4963b07781"
 
 
 def _items():
@@ -92,7 +92,7 @@ def _items():
 def test_backlog_items_match_schema():
     items = _items()
     ids = [item["id"] for item in items]
-    assert len(items) == 61
+    assert len(items) == 62
     assert len(ids) == len(set(ids))
     assert ids == sorted(ids, key=lambda req_id: int(req_id[4:]))
     for item in items:

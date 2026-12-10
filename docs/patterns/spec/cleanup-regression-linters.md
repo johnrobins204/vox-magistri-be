@@ -1,7 +1,7 @@
 ---
 id: PAT-SPEC-001
 category: spec
-status: proposed
+status: accepted
 supersedes: null
 superseded_by: null
 ---
