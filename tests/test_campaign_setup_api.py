@@ -16,7 +16,7 @@ def _client():
 def test_legacy_create_without_setup_remains_compatible():
     store, client = _client()
 
-    response = client.post("/api/v1/sessions")
+    response = client.post("/api/v1/sessions", headers=AUTH)
 
     assert response.status_code == 201, response.text
     body = response.json()

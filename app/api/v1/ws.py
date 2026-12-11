@@ -13,11 +13,11 @@ import copy
 import time
 from typing import Any
 
-from fastapi import APIRouter, Depends, WebSocket, WebSocketDisconnect
+from fastapi import APIRouter, Depends, Query, WebSocket, WebSocketDisconnect
 from fastapi.encoders import jsonable_encoder
 
 from app.config import get_settings
-from app.deps import get_inference_service, get_session_store
+from app.deps import get_inference_service, get_session_store, is_valid_local_token
 from app.services.logger import get_logger
 from app.services.messages import (
     MAX_INPUT_CHARS,
@@ -231,9 +231,14 @@ async def _await_reply(
 async def ws_session(
     ws: WebSocket,
     session_id: str,
+    token: str | None = Query(None),
     session_store=Depends(get_session_store),
     inference=Depends(get_inference_service),
 ):
+    if not is_valid_local_token(token):
+        await ws.close(code=1008)
+        return
+
     # Unknown sessions are rejected before accept(); nothing is auto-created.
     if session_store.get_session(session_id) is None:
         await ws.close(code=1008)

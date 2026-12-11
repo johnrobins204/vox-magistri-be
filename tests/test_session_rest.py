@@ -11,7 +11,7 @@ from tests.session_helpers import AUTH, FakeInference, wait_idle
 
 
 def _new_session(client: TestClient) -> str:
-    resp = client.post("/api/v1/sessions")
+    resp = client.post("/api/v1/sessions", headers=AUTH)
     assert resp.status_code == 201
     return resp.json()["session_id"]
 

@@ -1,8 +1,38 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cancelTurnDraft, commitTurnDraft, previewTurnDraft, restartTurnDraft, startTurnDraft, updateTurnDraft, type TurnDraftPlan } from './api'
+import {
+  cancelTurnDraft,
+  commitTurnDraft,
+  createSession,
+  getIntelStatus,
+  getTools,
+  previewTurnDraft,
+  restartTurnDraft,
+  startTurnDraft,
+  updateTurnDraft,
+  type TurnDraftPlan,
+} from './api'
 
 afterEach(() => vi.restoreAllMocks())
+
+describe('authenticated API calls', () => {
+  it('sends the configured token to every newly protected endpoint', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(JSON.stringify({}), { status: 200 })),
+    )
+
+    await createSession()
+    await getIntelStatus()
+    await getTools()
+
+    const calls = vi.mocked(fetch).mock.calls
+    expect(calls).toHaveLength(3)
+    for (const [, init] of calls) {
+      expect(new Headers(init?.headers).get('Authorization')).toBe('Bearer dev')
+    }
+  })
+})
 
 describe('turn lifecycle API', () => {
   it('posts structural lifecycle actions', async () => {

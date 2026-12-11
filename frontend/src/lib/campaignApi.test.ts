@@ -46,7 +46,13 @@ describe('campaign API helpers', () => {
     await createSession()
     expect(fetchMock).toHaveBeenCalledWith(
       'http://127.0.0.1:5000/api/v1/sessions',
-      { method: 'POST' },
+      {
+        method: 'POST',
+        headers: {
+          Authorization: 'Bearer dev',
+          'Content-Type': 'application/json',
+        },
+      },
     )
   })
 

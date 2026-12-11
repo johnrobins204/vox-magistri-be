@@ -10,6 +10,7 @@ from app.deps import (
     get_inference_service,
     get_session_store,
     get_tool_service,
+    require_local_token,
 )
 from app.intelligence.client import IntelligenceError
 from app.intelligence.tools import ToolError
@@ -26,7 +27,11 @@ from app.services.tool_service import UnknownToolError
 
 logger = get_logger(__name__)
 
-router = APIRouter(prefix="/api/v1/intel", tags=["intelligence"])
+router = APIRouter(
+    prefix="/api/v1/intel",
+    tags=["intelligence"],
+    dependencies=[Depends(require_local_token)],
+)
 
 
 def _tool_error(status_code: int, message: str, *, detail: str | None = None) -> JSONResponse:
@@ -60,16 +65,16 @@ def invoke_tool(
     tool_service=Depends(get_tool_service),
 ):
     try:
-        result = tool_service.invoke(tool_name, req.args, client_context=req.context or {})
+        result = tool_service.invoke(tool_name, req.args, client_context={})
     except UnknownToolError as exc:
         return _tool_error(404, str(exc), detail=str(exc))
     except ToolError as exc:
         return _tool_error(400, str(exc))
     except IntelligenceError as exc:
         return _tool_error(502, str(exc))
-    except Exception as exc:
+    except Exception:
         logger.exception("Tool %s failed", tool_name)
-        return _tool_error(500, str(exc))
+        return _tool_error(500, "Internal server error")
 
     return ToolInvokeResp(text=result["text"], meta=result["meta"], error=None)
 

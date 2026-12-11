@@ -1,4 +1,4 @@
-AUTH = {"Authorization": "Bearer test-token"}
+AUTH = {"Authorization": "Bearer dev"}
 
 
 def test_opening_is_grounded_persisted_and_idempotent(client, app, monkeypatch):

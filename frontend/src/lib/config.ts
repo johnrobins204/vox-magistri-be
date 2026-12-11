@@ -13,8 +13,10 @@ export function getApiToken(): string {
 
 export function toWebSocketUrl(sessionId: string): string {
   const base = new URL(getApiBaseUrl())
-  base.protocol = base.protocol === 'https:' ? 'wss:' : 'ws:'
+  base.protocol =
+    base.protocol === 'https:' || base.protocol === 'wss:' ? 'wss:' : 'ws:'
   base.pathname = `/api/v1/ws/sessions/${sessionId}`
   base.search = ''
+  base.searchParams.set('token', getApiToken())
   return base.toString()
 }

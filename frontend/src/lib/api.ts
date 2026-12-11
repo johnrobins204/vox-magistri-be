@@ -74,10 +74,10 @@ export async function createSession(
     character || campaignSetup
       ? {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: authHeaders(),
           body: JSON.stringify(body),
         }
-      : { method: 'POST' }
+      : { method: 'POST', headers: authHeaders() }
   const response = await fetch(url, init)
   return parseJson<SessionCreateResp>(response)
 }
@@ -209,7 +209,7 @@ export async function getIntelStatus(): Promise<{
   estimated_wait_seconds: number | null
 }> {
   const url = `${getApiBaseUrl()}/api/v1/intel/status`
-  const response = await fetch(url)
+  const response = await fetch(url, { headers: authHeaders() })
   return parseJson(response)
 }
 
@@ -448,7 +448,7 @@ export async function getCreatures(): Promise<Creature[]> {
 
 export async function getTools(): Promise<ToolInfo[]> {
   const url = `${getApiBaseUrl()}/api/v1/intel/tools`
-  const response = await fetch(url)
+  const response = await fetch(url, { headers: authHeaders() })
   const body = await parseJson<ToolListResp>(response)
   return body.tools
 }

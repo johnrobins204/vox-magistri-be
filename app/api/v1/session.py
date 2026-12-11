@@ -42,7 +42,12 @@ MAX_QUEUE_RETRY_AFTER = 5  # seconds
 router = APIRouter(prefix="/api/v1", tags=["sessions"])
 
 
-@router.post("/sessions", response_model=SessionCreateResp, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/sessions",
+    response_model=SessionCreateResp,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_local_token)],
+)
 async def create_session(
     response: Response,
     store: Annotated[Any, Depends(get_session_store)],

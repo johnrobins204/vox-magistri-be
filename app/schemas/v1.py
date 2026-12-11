@@ -328,8 +328,9 @@ class ToolListResp(BaseModel):
 class ToolInvokeReq(BaseModel):
     """Request to invoke a tool."""
 
+    model_config = ConfigDict(extra="forbid")
+
     args: str = Field(..., description="Arguments passed to the tool")
-    context: dict[str, Any] | None = Field(None, description="Optional context for the tool")
 
 
 class ToolInvokeResp(BaseModel):

@@ -18,7 +18,7 @@ ENTITIES = "/api/v1/world/entities"
 
 
 def _new_session(client) -> str:
-    resp = client.post("/api/v1/sessions", json={})
+    resp = client.post("/api/v1/sessions", json={}, headers=AUTH)
     assert resp.status_code == 201
     return resp.json()["session_id"]
 

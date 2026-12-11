@@ -1,6 +1,6 @@
 ---
 id: ADR-0042
-status: proposed
+status: accepted
 date: 2026-12-11
 requirement: REQ-0063
 supersedes: null

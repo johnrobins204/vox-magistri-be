@@ -2,7 +2,7 @@
 id: SPEC-0050
 requirement: REQ-0063
 adr: ADR-0042
-status: draft
+status: implemented
 date: 2026-12-11
 ---
 
@@ -10,7 +10,7 @@ date: 2026-12-11
 
 ## 1. Requirement
 
-[REQ-0063](../requirements/LOG.md#req-0063). Proposed ADR:
+[REQ-0063](../requirements/LOG.md#req-0063). Accepted ADR:
 [ADR-0042](../adr/0042-local-auth-and-tool-boundaries.md).
 
 - A local token is a development gate only: HTTP uses Bearer auth and browser
@@ -25,9 +25,8 @@ date: 2026-12-11
 - REQ-0063 completes only the authentication subset of backlog REQ-0009; CORS
   and broader browser-auth work stay with REQ-0009 and must be merged/re-scoped
   there rather than duplicated into a second backlog implementation.
-- ADR-0042 and PAT-ARCH-027 are proposed. No production package begins until a
-  human explicitly accepts that decision and the PAT-ARCH-004 clarification;
-  implementation does not mutate accepted PAT-ARCH-004.
+- ADR-0042 and PAT-ARCH-027 are accepted; implementation preserves the
+  worker-owned dispatch flow in accepted PAT-ARCH-004.
 
 ## 2. Test Spec
 

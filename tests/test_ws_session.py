@@ -15,13 +15,13 @@ from tests.session_helpers import AUTH, FakeInference, wait_idle
 
 
 def _new_session(client) -> str:
-    resp = client.post("/api/v1/sessions")
+    resp = client.post("/api/v1/sessions", headers=AUTH)
     assert resp.status_code == 201
     return resp.json()["session_id"]
 
 
 def _ws_url(sid: str) -> str:
-    return f"/api/v1/ws/sessions/{sid}"
+    return f"/api/v1/ws/sessions/{sid}?token=dev"
 
 
 # 17
@@ -73,7 +73,7 @@ def test_ws_user_message_is_stored_with_reply_semantics(stub_client, stub_svc):
     assert listed[1]["meta"]["reply_to"] == listed[0]["id"]
     assert [m["id"] for m in listed] == [user["id"], reply["id"]]
 
-    snap = stub_client.get(f"/api/v1/intel/sessions/{sid}/snapshot").json()
+    snap = stub_client.get(f"/api/v1/intel/sessions/{sid}/snapshot", headers=AUTH).json()
     assert [e["id"] for e in snap["entries"]] == [user["id"], reply["id"]]
 
 

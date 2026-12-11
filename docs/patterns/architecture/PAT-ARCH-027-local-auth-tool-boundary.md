@@ -1,7 +1,7 @@
 ---
 id: PAT-ARCH-027
 category: architecture
-status: proposed
+status: accepted
 supersedes: null
 superseded_by: null
 ---
@@ -41,8 +41,8 @@ in PAT-ARCH-004 remain intact.
   authentication follows one local token rule.
 - Negative: browser WebSocket URLs expose the local token to local URL/access
   logs.
-- Human approval is required before this proposed clarification changes the
-  accepted PAT-ARCH-004 wording or governs implementation.
+- This accepted clarification governs direct HTTP invocation without changing
+  the accepted worker-owned dispatch flow in PAT-ARCH-004.
 - This is not production authentication, authorization, user identity, token
   issuance, CORS policy, rotation, multi-tenancy or a production-hardening claim.
 

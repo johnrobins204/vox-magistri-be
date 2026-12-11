@@ -8,8 +8,8 @@ import pytest
 from app.config import OllamaSettings, Settings
 from app.services.inference_service import OllamaInferenceService
 
-# require_local_token only accepts a "Bearer " prefix; the value is a test placeholder.
-AUTH = {"Authorization": "Bearer test-token"}
+# Configured local-development token used by authenticated test requests.
+AUTH = {"Authorization": "Bearer dev"}
 
 
 def make_stub_service(

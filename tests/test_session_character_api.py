@@ -5,6 +5,7 @@ import copy
 import pytest
 
 from app.deps import get_session_store
+from tests.session_helpers import AUTH
 
 ARIA = {
     "id": "hero-1",
@@ -36,7 +37,7 @@ def _stored_character(client, session_id):
 
 
 def _post_body(client, body):
-    return client.post("/api/v1/sessions", json=body)
+    return client.post("/api/v1/sessions", json=body, headers=AUTH)
 
 
 def _char(**changes):
@@ -45,7 +46,7 @@ def _char(**changes):
 
 
 def test_no_body_returns_201_and_no_character(client):
-    resp = client.post("/api/v1/sessions")
+    resp = client.post("/api/v1/sessions", headers=AUTH)
     assert resp.status_code == 201
     assert resp.headers["Location"] == f"/api/v1/sessions/{resp.json()['session_id']}"
     assert set(resp.json()) == {"session_id", "capabilities"}
@@ -139,7 +140,7 @@ def test_boundary_values_accepted(client, override):
 def test_session_created_log_has_flag_and_no_content(client, caplog):
     sentinel = "SENTINEL-c0de"
     with caplog.at_level("INFO"):
-        bare = client.post("/api/v1/sessions")
+        bare = client.post("/api/v1/sessions", headers=AUTH)
         with_char = _post_body(client, {"character": {**ARIA, "name": sentinel}})
     assert bare.status_code == 201 and with_char.status_code == 201
 

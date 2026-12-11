@@ -1,15 +1,14 @@
 from app.deps import get_services
+from tests.session_helpers import AUTH
 
 
 def test_plain_websocket_message_does_not_commit_a_turn(client, app):
-    created = client.post(
-        "/api/v1/sessions", json={}, headers={"Authorization": "Bearer test-token"}
-    )
+    created = client.post("/api/v1/sessions", json={}, headers=AUTH)
     assert created.status_code == 201
     session_id = created.json()["session_id"]
     store = get_services()["session"]
 
-    with client.websocket_connect(f"/api/v1/ws/sessions/{session_id}") as websocket:
+    with client.websocket_connect(f"/api/v1/ws/sessions/{session_id}?token=dev") as websocket:
         websocket.receive_json()
         websocket.send_json({"action": "user_message", "text": "Ordinary free chat"})
         event = websocket.receive_json()
@@ -19,20 +18,18 @@ def test_plain_websocket_message_does_not_commit_a_turn(client, app):
 
 
 def test_websocket_ignores_client_kind_and_matches_rest_kind(client, app):
-    created = client.post(
-        "/api/v1/sessions", json={}, headers={"Authorization": "Bearer test-token"}
-    )
+    created = client.post("/api/v1/sessions", json={}, headers=AUTH)
     session_id = created.json()["session_id"]
     store = get_services()["session"]
 
     rest = client.post(
         f"/api/v1/sessions/{session_id}/messages",
         json={"content": "/narrate same kind", "meta": {"kind": "admin"}},
-        headers={"Authorization": "Bearer test-token"},
+        headers=AUTH,
     )
     rest_id = rest.json()["message_id"]
 
-    with client.websocket_connect(f"/api/v1/ws/sessions/{session_id}") as websocket:
+    with client.websocket_connect(f"/api/v1/ws/sessions/{session_id}?token=dev") as websocket:
         websocket.receive_json()
         websocket.send_json(
             {"action": "user_message", "text": "/narrate same kind", "meta": {"kind": "admin"}}

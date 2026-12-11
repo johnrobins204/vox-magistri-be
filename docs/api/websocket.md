@@ -2,6 +2,16 @@
 
 Endpoint: `ws://host/api/v1/ws/sessions/{session_id}`
 
+## Local connection authentication
+
+Browser clients append `token`, exactly once, as a URL-encoded query parameter:
+`ws://host/api/v1/ws/sessions/{session_id}?token={local_token}`. The frontend
+uses `VITE_API_TOKEN` for this value. A missing or invalid token is rejected
+with WebSocket policy close code `1008` before the client sends an action.
+
+This token query authentication is intended for the configured local
+development boundary; this contract does not claim production authentication.
+
 ## Client actions
 
 - `{"action":"user_message","text":"...","client_message_id":"optional","narrative_only":false}`

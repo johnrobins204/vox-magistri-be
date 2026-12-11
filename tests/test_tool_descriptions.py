@@ -13,6 +13,7 @@ from app.intelligence.tools import discover_tool_modules
 from app.services.build_services import build_services
 from app.services.repos import make_default_repos
 from app.services.tool_service import ToolService
+from tests.session_helpers import AUTH
 
 KNOWN_TOOLS = {"narrate", "rules", "monster", "attack", "roll"}
 ID_MARKERS = ("REQ-", "SPEC-", "ADR-")
@@ -84,7 +85,7 @@ def test_list_tools_unchanged():
 def test_api_tools_include_description():
     services = build_services(make_default_repos(), enable_tool_discovery=True)
     client = TestClient(create_app(services=services))
-    resp = client.get("/api/v1/intel/tools")
+    resp = client.get("/api/v1/intel/tools", headers=AUTH)
     assert resp.status_code == 200
     items = {t["name"]: t for t in resp.json()["tools"]}
     for name in KNOWN_TOOLS:
@@ -96,7 +97,7 @@ def test_api_tool_without_description_is_empty_string():
     services = build_services(make_default_repos(), enable_tool_discovery=True)
     services["tool"].register_tool("echo", lambda a, c: "")
     client = TestClient(create_app(services=services))
-    resp = client.get("/api/v1/intel/tools")
+    resp = client.get("/api/v1/intel/tools", headers=AUTH)
     assert resp.status_code == 200
     echo = next(t for t in resp.json()["tools"] if t["name"] == "echo")
     assert echo["description"] == ""

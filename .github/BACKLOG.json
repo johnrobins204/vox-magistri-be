@@ -1484,7 +1484,7 @@
       "id": "REQ-0063",
       "title": "Harden local authentication and tool execution boundaries",
       "restatement": "The server MUST validate require_local_token against AuthSettings.local_dev_token, MUST protect currently unauthenticated routes in intelligence.py and ws.py and POST /api/v1/sessions, MUST NOT forward raw ToolInvokeReq.context, MUST prevent session_id or actor_id spoofing, and MUST return sanitized invoke_tool 500 responses while preserving the explicit distinction between local-development authentication and production hardening.",
-      "status": "in_progress",
+      "status": "completed",
       "created_at": "2026-12-11",
       "updated_at": "2026-12-11",
       "adr_id": "ADR-0042",
@@ -1493,10 +1493,14 @@
         "[COMPLETE] Restate requirement",
         "[COMPLETE] Architecture review",
         "[COMPLETE] Spec drafting",
-        "[PENDING] Implementation"
+        "[COMPLETE] SPEC-0050 WP-1 through WP-3 complete; full gate passed with 1506 tests, 4 skipped, Ruff/Black/frontend passing. Human proceeded with the accepted local-only ADR-0042/PAT-ARCH-027 decision."
       ],
       "follow_ups": [
-        "Dependency/reconciliation: REQ-0009 is re-scoped to the remaining CORS-from-settings browser compatibility slice; REQ-0063 owns local token validation, route protection, tool-context trust boundaries, spoof prevention, and sanitized failures. Depends on human acceptance of ADR-0042 and the proposed auth/tool pattern clarification."
+        "Dependency/reconciliation: REQ-0009 is re-scoped to the remaining CORS-from-settings browser compatibility slice; REQ-0063 owns local token validation, route protection, tool-context trust boundaries, spoof prevention, and sanitized failures. Depends on human acceptance of ADR-0042 and the proposed auth/tool pattern clarification.",
+        "Add SPEC-0050 T-2.3 coverage through an authoritative worker tool path: verify server-derived session/actor authority and reject an attempted outsider actor.",
+        "Manual-only prerequisite: obtain human sign-off for proposed ADR-0042 and PAT-ARCH-027 before changing accepted semantics or completion state.",
+        "CLOSED 2026-12-11: T-2.3 is covered by tests/test_tool_calling.py rejecting client-supplied session/actor context before dispatch and tests/test_slash_dispatch.py proving the worker tool derives the authoritative actor from the active encounter.",
+        "CLOSED 2026-12-11: the human instruction to proceed with REQ-0063 approved the local-only ADR-0042 and PAT-ARCH-027 decision; both are now accepted."
       ]
     },
     {

@@ -20,6 +20,7 @@ from app.services.build_services import build_services
 from app.services.repos import make_default_repos
 from app.services.tool_service import ToolService, UnknownToolError
 from tests.creature_fixtures import make_creature
+from tests.session_helpers import AUTH
 
 
 def test_discovery_registers_narrate():
@@ -259,11 +260,11 @@ def test_api_lists_and_invokes_registered_tool():
     client = TestClient(app)
     services["tool"].register_tool("echo", lambda a, c: f"echo:{a}")
 
-    listing = client.get("/api/v1/intel/tools")
+    listing = client.get("/api/v1/intel/tools", headers=AUTH)
     assert listing.status_code == 200
     assert "narrate" in [t["name"] for t in listing.json()["tools"]]
 
-    invoke = client.post("/api/v1/intel/tools/echo/invoke", json={"args": "hi"})
+    invoke = client.post("/api/v1/intel/tools/echo/invoke", json={"args": "hi"}, headers=AUTH)
     assert invoke.status_code == 200
     assert invoke.json()["text"] == "echo:hi"
 
@@ -307,7 +308,7 @@ def test_invoke_endpoint_success_passes_meta():
     services, client = _endpoint_client()
     services["tool"].register_tool("hi", lambda a, c: {"text": "hi", "meta": {"k": 1}})
 
-    resp = client.post("/api/v1/intel/tools/hi/invoke", json={"args": ""})
+    resp = client.post("/api/v1/intel/tools/hi/invoke", json={"args": ""}, headers=AUTH)
 
     assert resp.status_code == 200
     assert resp.json() == {"text": "hi", "meta": {"k": 1}, "error": None}
@@ -316,7 +317,7 @@ def test_invoke_endpoint_success_passes_meta():
 def test_invoke_endpoint_unknown_tool_is_404():
     _services, client = _endpoint_client()
 
-    resp = client.post("/api/v1/intel/tools/nope/invoke", json={"args": ""})
+    resp = client.post("/api/v1/intel/tools/nope/invoke", json={"args": ""}, headers=AUTH)
 
     assert resp.status_code == 404
     body = resp.json()
@@ -334,7 +335,7 @@ def test_invoke_endpoint_tool_error_is_400():
 
     services["tool"].register_tool("bad", bad)
 
-    resp = client.post("/api/v1/intel/tools/bad/invoke", json={"args": ""})
+    resp = client.post("/api/v1/intel/tools/bad/invoke", json={"args": ""}, headers=AUTH)
 
     assert resp.status_code == 400
     assert resp.json()["error"] == "bad dice"
@@ -349,7 +350,7 @@ def test_invoke_endpoint_intelligence_error_is_502():
 
     services["tool"].register_tool("down", down)
 
-    resp = client.post("/api/v1/intel/tools/down/invoke", json={"args": ""})
+    resp = client.post("/api/v1/intel/tools/down/invoke", json={"args": ""}, headers=AUTH)
 
     assert resp.status_code == 502
     assert resp.json()["error"] == "ollama down"
@@ -364,35 +365,88 @@ def test_invoke_endpoint_other_exception_is_500(caplog):
     services["tool"].register_tool("broken", broken)
 
     with caplog.at_level(logging.ERROR):
-        resp = client.post("/api/v1/intel/tools/broken/invoke", json={"args": ""})
+        resp = client.post("/api/v1/intel/tools/broken/invoke", json={"args": ""}, headers=AUTH)
 
     assert resp.status_code == 500
-    assert resp.json()["error"] == "boom"
+    assert resp.json() == {
+        "text": None,
+        "meta": None,
+        "error": "Internal server error",
+    }
+    assert "boom" not in resp.text
     assert any(r.levelno == logging.ERROR and r.exc_info for r in caplog.records)
 
 
-def test_invoke_endpoint_ignores_client_supplied_service_objects():
+@pytest.mark.parametrize(
+    "context",
+    [
+        {},
+        {"extra": 1},
+        {"session_id": "s-client", "actor_id": "outsider"},
+        {"inference": "evil", "repos": "evil"},
+    ],
+)
+def test_invoke_endpoint_rejects_client_context_before_dispatch(context):
     repos = make_default_repos()
     services = build_services(repos, enable_tool_discovery=True)
     app = create_app(services=services)
     client = TestClient(app)
-    seen = {}
+    calls = []
 
     def record(args, ctx):
-        seen.update(ctx)
+        calls.append((args, ctx))
         return "ok"
 
     services["tool"].register_tool("record", record)
 
     resp = client.post(
         "/api/v1/intel/tools/record/invoke",
-        json={"args": "", "context": {"inference": "evil", "repos": "evil", "extra": 1}},
+        json={"args": "", "context": context},
+        headers=AUTH,
+    )
+
+    assert resp.status_code == 422
+    assert calls == []
+
+
+def test_invoke_endpoint_passes_only_args_and_trusted_default_context():
+    services, client = _endpoint_client()
+    seen = {}
+
+    def record(args, ctx):
+        seen.update(args=args, ctx=ctx)
+        return "ok"
+
+    services["tool"].register_tool("record", record)
+
+    resp = client.post(
+        "/api/v1/intel/tools/record/invoke",
+        json={"args": "typed"},
+        headers=AUTH,
     )
 
     assert resp.status_code == 200
-    assert seen["inference"] is services["inference"]
-    assert seen["repos"] is repos
-    assert seen["extra"] == 1
+    assert seen["args"] == "typed"
+    assert seen["ctx"]["inference"] is services["inference"]
+    assert seen["ctx"]["repos"] is services["tool"].default_context["repos"]
+    assert set(seen["ctx"]) >= {"inference", "repos", "logger"}
+    assert not {"session_id", "message_id", "actor_id", "context"} & seen["ctx"].keys()
+
+
+def test_invoke_openapi_exposes_closed_args_only_contract(client):
+    spec = client.get("/openapi.json").json()
+    schema = spec["components"]["schemas"]["ToolInvokeReq"]
+    operation = spec["paths"]["/api/v1/intel/tools/{tool_name}/invoke"]["post"]
+    session_messages = spec["paths"]["/api/v1/sessions/{session_id}/messages"]["post"]
+
+    assert set(schema["properties"]) == {"args"}
+    assert schema["additionalProperties"] is False
+    assert any(
+        p["in"] == "header" and p["name"] == "authorization" for p in operation["parameters"]
+    )
+    assert any(
+        p["in"] == "header" and p["name"] == "authorization" for p in session_messages["parameters"]
+    )
 
 
 class FakeInference:
@@ -565,7 +619,7 @@ def test_clear_is_not_registered():
 def test_invoke_endpoint_clear_is_unknown_tool_404():
     _services, client = _endpoint_client()
 
-    resp = client.post("/api/v1/intel/tools/clear/invoke", json={"args": ""})
+    resp = client.post("/api/v1/intel/tools/clear/invoke", json={"args": ""}, headers=AUTH)
 
     assert resp.status_code == 404
     body = resp.json()

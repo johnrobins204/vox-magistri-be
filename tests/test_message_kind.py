@@ -157,7 +157,7 @@ def test_ws_narrative_only_flag_is_stored_on_user_row(
     stub_client, stub_svc, session_store, extra, stored_flag
 ):
     session_store.create_session("s1")
-    with stub_client.websocket_connect("/api/v1/ws/sessions/s1") as ws:
+    with stub_client.websocket_connect("/api/v1/ws/sessions/s1?token=dev") as ws:
         ws.receive_json()  # snapshot
         ws.send_json({"action": "user_message", "text": "hi", **extra})
         ws.receive_json()  # user entry
@@ -172,7 +172,7 @@ def test_ws_non_bool_narrative_only_is_rejected_before_storing(
     stub_client, stub_svc, session_store
 ):
     session_store.create_session("s1")
-    with stub_client.websocket_connect("/api/v1/ws/sessions/s1") as ws:
+    with stub_client.websocket_connect("/api/v1/ws/sessions/s1?token=dev") as ws:
         ws.receive_json()  # snapshot
         ws.send_json({"action": "user_message", "text": "hi", "narrative_only": "yes"})
         evt = ws.receive_json()

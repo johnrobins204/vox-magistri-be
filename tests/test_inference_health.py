@@ -1,7 +1,7 @@
 from fastapi.testclient import TestClient
 
 from app.factory import create_app
-from tests.session_helpers import make_stub_service
+from tests.session_helpers import AUTH, make_stub_service
 
 
 def test_status_uses_real_probe_and_updates_model_loaded(monkeypatch):
@@ -10,7 +10,7 @@ def test_status_uses_real_probe_and_updates_model_loaded(monkeypatch):
     app = create_app(services={"inference": service, "session": None})
 
     with TestClient(app) as client:
-        response = client.get("/api/v1/intel/status")
+        response = client.get("/api/v1/intel/status", headers=AUTH)
 
     assert response.status_code == 200
     assert response.json()["model_loaded"] is False
@@ -24,7 +24,7 @@ def test_status_probe_failure_stays_200_with_queue_metadata(monkeypatch):
     app = create_app(services={"inference": service, "session": None})
 
     with TestClient(app) as client:
-        response = client.get("/api/v1/intel/status")
+        response = client.get("/api/v1/intel/status", headers=AUTH)
 
     assert response.status_code == 200
     assert response.json() == {
@@ -41,7 +41,7 @@ def test_status_probe_does_not_enter_ollama_lock(monkeypatch):
         monkeypatch.setattr(service, "probe_health", lambda: True)
         app = create_app(services={"inference": service, "session": None})
         with TestClient(app) as client:
-            response = client.get("/api/v1/intel/status")
+            response = client.get("/api/v1/intel/status", headers=AUTH)
         assert response.status_code == 200
         assert response.json()["model_loaded"] is True
     finally:

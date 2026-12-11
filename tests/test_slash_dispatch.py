@@ -77,7 +77,7 @@ def _by_id(messages, message_id):
     return next(m for m in messages if m["id"] == message_id)
 
 
-WS_URL = "/api/v1/ws/sessions/s1"
+WS_URL = "/api/v1/ws/sessions/s1?token=dev"
 
 
 @pytest.fixture
@@ -429,9 +429,48 @@ def test_worker_passes_server_context_to_tool(slash_env):
     seen: dict = {}
 
     def echo(args, ctx):
-        seen.update(ctx)
+        encounter = ctx["store"].get_encounter(ctx["session_id"])
+        participant_ids = {participant["id"] for participant in encounter["participants"]}
+        actor_id = ctx.get("actor_id") or encounter["active_participant_id"]
+        assert actor_id in participant_ids
+        seen.update(ctx, encounter_actor=actor_id)
         return f"echoed {args}"
 
+    slash_env.store.save_encounter(
+        "s1",
+        {
+            "id": "encounter-1",
+            "active": True,
+            "round": 1,
+            "active_participant_id": "hero-1",
+            "participants": [
+                {
+                    "id": "hero-1",
+                    "name": "Hero",
+                    "side": "player",
+                    "initiative": 15,
+                    "hp_current": 10,
+                    "hp_max": 10,
+                    "conditions": [],
+                    "character_link": True,
+                    "order": 0,
+                },
+                {
+                    "id": "foe-1",
+                    "name": "Foe",
+                    "side": "hostile",
+                    "initiative": 10,
+                    "hp_current": 5,
+                    "hp_max": 5,
+                    "conditions": [],
+                    "character_link": False,
+                    "order": 1,
+                },
+            ],
+            "actor_economies": {},
+            "ruleset": "5.5e",
+        },
+    )
     slash_env.ts.register_tool("echo", echo)
     slash_env.store.create_message("s1", "u1", {"role": "user", "content": "/echo x"})
     slash_env.svc.enqueue(session_id="s1", message_id="u1", prompt="/echo x", store=slash_env.store)
@@ -440,6 +479,8 @@ def test_worker_passes_server_context_to_tool(slash_env):
     assert seen["store"] is slash_env.store
     assert seen["session_id"] == "s1"
     assert seen["message_id"] == "u1"
+    assert "actor_id" not in seen
+    assert seen["encounter_actor"] == "hero-1"
     assert seen["rng"] is slash_env.ts.default_context["rng"]
     assert seen["inference"] is slash_env.svc
     replies = [m for m in slash_env.store.list_messages("s1") if m["role"] == "assistant"]

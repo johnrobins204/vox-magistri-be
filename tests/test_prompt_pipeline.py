@@ -329,7 +329,7 @@ def test_narrative_only_drops_earlier_sidechat_turns(svc, session_store, monkeyp
 # T-24
 def test_rest_back_to_back_second_request_sees_first_reply(stub_client, stub_svc, monkeypatch):
     calls = _recording_chat(stub_svc, monkeypatch)
-    sid = stub_client.post("/api/v1/sessions").json()["session_id"]
+    sid = stub_client.post("/api/v1/sessions", headers=AUTH).json()["session_id"]
 
     for text in ("first", "second"):
         resp = stub_client.post(
@@ -351,9 +351,9 @@ def test_rest_back_to_back_second_request_sees_first_reply(stub_client, stub_svc
 # T-25
 def test_ws_back_to_back_second_request_sees_first_reply(stub_client, stub_svc, monkeypatch):
     calls = _recording_chat(stub_svc, monkeypatch)
-    sid = stub_client.post("/api/v1/sessions").json()["session_id"]
+    sid = stub_client.post("/api/v1/sessions", headers=AUTH).json()["session_id"]
 
-    with stub_client.websocket_connect(f"/api/v1/ws/sessions/{sid}") as ws:
+    with stub_client.websocket_connect(f"/api/v1/ws/sessions/{sid}?token=dev") as ws:
         ws.receive_json()  # snapshot
         for text in ("first", "second"):
             ws.send_json({"action": "user_message", "text": text})

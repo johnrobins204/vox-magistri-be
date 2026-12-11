@@ -1,7 +1,10 @@
 # app/deps.py
+import secrets
 from typing import Any
 
 from fastapi import Header, HTTPException
+
+from app.config import get_settings
 
 # Module-level container for services. create_app() will call set_services().
 _services: Any | None = None
@@ -84,13 +87,17 @@ def get_turn_draft_service():
     return None
 
 
-# existing set_services/get_* functions...
+def is_valid_local_token(token: str | None) -> bool:
+    if not token:
+        return False
+    configured = get_settings().auth.local_dev_token
+    return secrets.compare_digest(token.encode(), configured.encode())
 
 
 def require_local_token(authorization: str | None = Header(None)):
-    # simple example: expect "Bearer <token>"
     if not authorization or not authorization.startswith("Bearer "):
         raise HTTPException(status_code=401, detail="Missing or invalid token")
     token = authorization.split(" ", 1)[1]
-    # optionally validate token here or via inference.validate_token in handlers
+    if not is_valid_local_token(token):
+        raise HTTPException(status_code=401, detail="Missing or invalid token")
     return token
