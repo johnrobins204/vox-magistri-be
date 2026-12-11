@@ -231,7 +231,7 @@
       "title": "Make the existing dev token real and browser-compatible (auth, WebSocket auth, CORS from settings)",
       "status": "backlog",
       "created_at": "2026-10-11",
-      "updated_at": "2026-11-07",
+      "updated_at": "2026-12-11",
       "adr_id": null,
       "spec_path": null,
       "tasks": [
@@ -244,16 +244,17 @@
         "Tier: P1, frontend blocker. Evidence (probed): any Bearer value is accepted (wrong token returned 202); auth.local_dev_token and auth.enable_auth are unused; POST /sessions and all /intel/* are unauthenticated; ws.py has no auth; /api/v1/stream requires an Authorization header, which browsers cannot send on a WebSocket; CORS origins are hard-coded and ignore settings.server.allowed_origins (Origin :3000 gets 400).",
         "Charter guard: dev-level only. No hardening beyond making the existing token and settings honest and usable from a browser.",
         "Depends on: REQ-0004. ADR likely: yes (WS auth approach is a cross-cutting convention).",
-        "2026-11-07 priorities assessment (owner-approved): DEFERRED. Local hobby use; the Charter says no auth hardening beyond sane defaults. Revisit only for remote or shared play."
+        "2026-11-07 priorities assessment (owner-approved): DEFERRED. Local hobby use; the Charter says no auth hardening beyond sane defaults. Revisit only for remote or shared play.",
+        "RE-SCOPED 2026-12-11: REQ-0063 owns sane local token validation, protected HTTP/WS/session routes and tool trust boundaries. REQ-0009 retains only settings-driven CORS/browser compatibility; owner deferral remains, and work should depend on REQ-0063 acceptance."
       ],
       "restatement": "When development authentication is enabled, the server MUST validate the configured local token for HTTP and WebSocket requests and MUST apply browser CORS settings without adding production hardening."
     },
     {
       "id": "REQ-0010",
       "title": "Frontend-ready API contract (pydantic v2 schemas, one status vocabulary, session CRUD, error shape)",
-      "status": "blocked",
+      "status": "completed",
       "created_at": "2026-10-11",
-      "updated_at": "2026-11-01",
+      "updated_at": "2026-12-11",
       "adr_id": "ADR-0005",
       "spec_path": "docs/specs/SPEC-0010-frontend-ready-api-contract.md",
       "tasks": [
@@ -268,16 +269,17 @@
         "Depends on: REQ-0004. ADR likely: no.",
         "CLOSED 2026-11-01: superseded by REQ-0023, which carries only item (1), the pydantic v2 idioms. Status is blocked because the status enum has no superseded or cancelled value; this note records the closure.",
         "Not carried over: items (2)-(9) (status enum, session CRUD, list-messages shape, single error body and 429 path, UTC datetimes, shared message length limit, WS contract doc, OpenAPI snapshot). The error-shape item needs an amendment to accepted ADR-0004 and PAT-ARCH-004 (gates G-3 and G-4 in SPEC-0010). No replacement entry exists for items (2)-(9); human to confirm.",
-        "HUMAN: accept, supersede or withdraw ADR-0005 (proposed), PAT-ARCH-005 (proposed) and SPEC-0010 (draft). Not edited by this run."
+        "HUMAN: accept, supersede or withdraw ADR-0005 (proposed), PAT-ARCH-005 (proposed) and SPEC-0010 (draft). Not edited by this run.",
+        "CLOSED 2026-12-11 as a duplicate/superseded container: REQ-0023 carried forward the Pydantic-v2 residue, while delivered PAT-ARCH-005 and later requirements supersede or intentionally omit the other API-contract slices. REQ-0067 now owns the remaining deprecation cleanup."
       ],
       "restatement": "The API contract MUST be frontend-ready: (1) pydantic v2 idioms only (ConfigDict(from_attributes=True), json_schema_extra, model_dump; no class Config, orm_mode, schema_extra or .dict()) and no deprecation warnings from touched files; (2) message status MUST be one enum shared by schemas and service, using the REQ-0003 vocabulary queued/running/completed/error/cancelled unchanged; (3) session list, get and delete endpoints MUST exist under /api/v1/sessions with uuid ids and 404 on unknown ids, any SessionStore widening MUST be justified per PAT-ARCH-001; (4) the list-messages response shape MUST be explicit and in OpenAPI (envelope or bare list decided by architect), and MessageListResp MUST be used or removed; (5) all REST and intel error bodies MUST share one shape, and the unreachable 429 queue-full path MUST be removed or made reachable; (6) API datetimes MUST serialize as timezone-aware UTC while storage stays naive UTC per ADR-0003; (7) REST and WS MUST enforce one shared user-message length limit via app/services/messages.py, reconciling MessageCreateReq 16384 with MAX_INPUT_TOKENS*4 4096; (8) the WS event contract MUST be documented without token streaming; (9) a committed openapi.json MUST exist with a test that fails on drift, a documented one-command regenerate step, and no new dependency. Streaming (REQ-0007), auth/CORS (REQ-0009), persistence (REQ-0005), prompt pipeline (REQ-0006), tools (REQ-0008), campaign domain (REQ-0015) and repo hygiene (REQ-0012) MUST NOT change; accepted ADRs and patterns MUST NOT change without human sign-off."
     },
     {
       "id": "REQ-0011",
       "title": "Startup and config correctness (main.py honors settings, lifespan, loud config errors)",
-      "status": "backlog",
+      "status": "completed",
       "created_at": "2026-10-11",
-      "updated_at": "2026-11-07",
+      "updated_at": "2026-12-11",
       "adr_id": null,
       "spec_path": null,
       "tasks": [
@@ -289,16 +291,17 @@
       "follow_ups": [
         "Tier: P2. Evidence: main.py hard-codes host/port/log_dir and ignores settings.server/logging/app.seed_sample_data; reload=True is passed with an app object (uvicorn needs an import string, so reload does not work); inference shutdown runs twice (uvicorn lifespan plus manual); @app.on_event is deprecated; get_settings swallows invalid JSON and returns defaults, reads settings.json relative to CWD, and treats every env var as a possible override; get_namespace uses deprecated .dict(); restart.sh uses a bare 'python' and pkill -f uvicorn.",
         "Depends on: none. ADR likely: no.",
-        "2026-11-07 priorities assessment (owner-approved): DEFERRED. Startup and config correctness; revisit if setup friction appears or someone else must run the app."
+        "2026-11-07 priorities assessment (owner-approved): DEFERRED. Startup and config correctness; revisit if setup friction appears or someone else must run the app.",
+        "MERGED 2026-12-11 into REQ-0067; lifespan/config naming and startup wiring are now reconciled in ADR-0046/SPEC-0054. This record no longer represents independent open work."
       ],
       "restatement": "Application startup MUST honor server, logging, seeding, and reload settings, use lifespan handling, and fail loudly on invalid configuration."
     },
     {
       "id": "REQ-0012",
       "title": "Repository hygiene and dead-code cleanup",
-      "status": "backlog",
+      "status": "completed",
       "created_at": "2026-10-11",
-      "updated_at": "2026-11-07",
+      "updated_at": "2026-12-11",
       "adr_id": null,
       "spec_path": null,
       "tasks": [
@@ -310,16 +313,17 @@
       "follow_ups": [
         "Tier: P2. Evidence: app/tst.py is an import-time smoke script inside the package (convert to a test or move to scripts/); corpus.txt (152K) is tracked despite being in .gitignore; untracked keys.txt/all_files.txt/dupes.txt; duplicate pack_py.sh; app/intelligence/prompts.py has a broken import; stub modules quest_guide.py/world_guide.py/writer.py; duplicate 'router =' and unused imports in session.py; four separate in-memory repo implementations.",
         "Depends on: REQ-0004, REQ-0005 (decides which in-memory repos survive). ADR likely: no.",
-        "2026-11-07 priorities assessment (owner-approved): DEFERRED, low value. Repository hygiene; do opportunistically."
+        "2026-11-07 priorities assessment (owner-approved): DEFERRED, low value. Repository hygiene; do opportunistically.",
+        "MERGED 2026-12-11 into REQ-0067; named dead surfaces and the remaining audit are reconciled against current code in ADR-0046/SPEC-0054. This record no longer represents independent open work."
       ],
       "restatement": "The repository MUST remove or relocate dead runtime code and unintended tracked artifacts while preserving code selected by the persistence architecture."
     },
     {
       "id": "REQ-0013",
       "title": "MVP test coverage with a fake-Ollama fixture (message flow, worker, WS, auth, prompts)",
-      "status": "backlog",
+      "status": "completed",
       "created_at": "2026-10-11",
-      "updated_at": "2026-11-07",
+      "updated_at": "2026-12-11",
       "adr_id": null,
       "spec_path": null,
       "tasks": [
@@ -332,16 +336,17 @@
         "Tier: P1, runs alongside the P0/P1 items. Evidence: 15 tests; none cover the message to worker to completion flow, the WebSocket, inference_service, prompt_builders or auth.",
         "Scope: a shared FakeOllama fixture (no network, per tests.instructions.md), an end-to-end create-session, post-message, poll, read test, and WS tests. Each REQ above still owns its own tests.",
         "Depends on: REQ-0003. ADR likely: no.",
-        "2026-11-07 priorities assessment (owner-approved): DEFERRED and largely overtaken: tests/ has 440+ tests with a real-app fixture. Re-scope to a fake-Ollama worker and WebSocket end-to-end check if gaps are found."
+        "2026-11-07 priorities assessment (owner-approved): DEFERRED and largely overtaken: tests/ has 440+ tests with a real-app fixture. Re-scope to a fake-Ollama worker and WebSocket end-to-end check if gaps are found.",
+        "CLOSED 2026-12-11 as delivered/overtaken: the current suite has broad real-app, fake dependency, worker, WebSocket, auth and prompt coverage across later completed requirements. Any remaining focused regression belongs to REQ-0063-0067 test packages."
       ],
       "restatement": "The test suite MUST provide a network-free fake-Ollama fixture and cover end-to-end message completion, WebSocket behavior, authentication, and prompt construction where gaps remain."
     },
     {
       "id": "REQ-0014",
       "title": "Backfill the pattern library and refresh agent instructions",
-      "status": "backlog",
+      "status": "completed",
       "created_at": "2026-10-11",
-      "updated_at": "2026-11-07",
+      "updated_at": "2026-12-11",
       "adr_id": null,
       "spec_path": null,
       "tasks": [
@@ -354,16 +359,17 @@
         "Tier: P2. Evidence: docs/patterns/INDEX.md holds one code pattern and no architecture or spec patterns, though constraint 4 requires reusable patterns to be recorded. Undocumented but in use: service-locator DI (deps.py), settings namespaces, tool module contract, dict-or-attr service access, store Protocols.",
         "Scope: author patterns at status proposed only; update .github/copilot-instructions.md 'Known gaps' as items close. Do not change accepted patterns without sign-off.",
         "Depends on: none (best done after REQ-0004/0005). ADR likely: no.",
-        "2026-11-07 priorities assessment (owner-approved): PARTLY DONE by REQ-0025 (token-lean workflow, tests/test_patterns.py, INDEX enforcement table). Remaining: backfill spec-category patterns. Low priority."
+        "2026-11-07 priorities assessment (owner-approved): PARTLY DONE by REQ-0025 (token-lean workflow, tests/test_patterns.py, INDEX enforcement table). Remaining: backfill spec-category patterns. Low priority.",
+        "CLOSED 2026-12-11 as delivered by REQ-0025, the populated docs/patterns/INDEX.md, enforced pattern tests, and REQ-0061/0062 instruction alignment."
       ],
       "restatement": "The project MUST backfill reusable architecture and specification patterns as proposed and MUST refresh agent instructions without changing accepted patterns absent explicit sign-off."
     },
     {
       "id": "REQ-0015",
       "title": "Minimal campaign domain for the DM (campaign, party characters, active quest, scene) feeding the prompt context",
-      "status": "backlog",
+      "status": "completed",
       "created_at": "2026-10-11",
-      "updated_at": "2026-11-07",
+      "updated_at": "2026-12-11",
       "adr_id": null,
       "spec_path": null,
       "tasks": [
@@ -377,7 +383,8 @@
         "Scope: the smallest slice of campaign/character/quest/scene needed to ground the DM prompt, plus CRUD endpoints. Not the 30-table schema.",
         "Depends on: REQ-0005, REQ-0006. ADR likely: yes (domain boundary and storage shape).",
         "Dependency note 2026-11-01: REQ-0020 is the first carve-out of this item (character on the session feeding the prompt); REQ-0021 and REQ-0022 build on it.",
-        "2026-11-07 priorities assessment (owner-approved): RE-SCOPED. The 'campaign, quest, scene feeding the prompt' goal is now delivered through world memory: REQ-0026 (entity store, slice A), REQ-0028 (detection and approval queue), REQ-0029 (frontend panel), REQ-0030 (LLM extraction, recap). REQ-0026 uses a nullable session_id (NULL = the single implicit campaign) so a real campaign model can be added later. Do not start REQ-0015 as written; revisit only for a campaign or scene model that world memory does not cover."
+        "2026-11-07 priorities assessment (owner-approved): RE-SCOPED. The 'campaign, quest, scene feeding the prompt' goal is now delivered through world memory: REQ-0026 (entity store, slice A), REQ-0028 (detection and approval queue), REQ-0029 (frontend panel), REQ-0030 (LLM extraction, recap). REQ-0026 uses a nullable session_id (NULL = the single implicit campaign) so a real campaign model can be added later. Do not start REQ-0015 as written; revisit only for a campaign or scene model that world memory does not cover.",
+        "CLOSED 2026-12-11 as delivered/reconciled: character context came from REQ-0020/0022; world/campaign state from REQ-0026/0028/0029; active quest/scene/encounter concerns were absorbed by world memory, campaign setup and REQ-0032. REQ-0064 only consolidates model shape, not the delivered domain outcome."
       ],
       "restatement": "The DM MUST receive the smallest persisted campaign, party-character, active-quest, and scene context needed for grounded prompts, with matching CRUD and without adopting a broad campaign schema."
     },
@@ -531,9 +538,9 @@
     {
       "id": "REQ-0021",
       "title": "The tale remembers: persistent rolling summary of turns that leave the recent-turn window (slice 3)",
-      "status": "backlog",
+      "status": "completed",
       "created_at": "2026-11-01",
-      "updated_at": "2026-11-07",
+      "updated_at": "2026-12-11",
       "adr_id": null,
       "spec_path": null,
       "tasks": [
@@ -549,7 +556,8 @@
         "Known risk: summary quality on an 8B model is unknown. The spec needs a playtest checkpoint before the trigger is fixed.",
         "ADR optional; the architect decides at its turn. The Game Diary frontend is not changed in this slice.",
         "Size sketch: summary column and repos S; summary prompt builder S; worker summarization trigger M; builder integration S; e2e test M. Rough LOC: backend 130-180, frontend 0, tests 80-100.",
-        "2026-11-07 priorities assessment (owner-approved): REQ-0030 (world memory slice C) absorbs the rolling summary and the game-night recap; keep this item as the home of its latency and playtest follow-ups and do not execute it separately."
+        "2026-11-07 priorities assessment (owner-approved): REQ-0030 (world memory slice C) absorbs the rolling summary and the game-night recap; keep this item as the home of its latency and playtest follow-ups and do not execute it separately.",
+        "CLOSED 2026-12-11 as absorbed by completed REQ-0030 deterministic recap and continuity behavior; the duplicate summary implementation is not to be reopened."
       ],
       "restatement": "Turns that leave the recent-turn window (`app.max_turns`) MUST be rolled into a per-session summary that MUST survive restart and MUST be prepended to the prompt by the prompt builder; summary generation MUST NOT delay the player's next reply beyond a bounded, documented delay; sessions without a summary MUST behave as today; the Game Diary frontend MUST NOT change under this requirement."
     },
@@ -592,9 +600,9 @@
     {
       "id": "REQ-0023",
       "title": "Pydantic v2 idiom cleanup in schemas, session route and config (carry-over from REQ-0010)",
-      "status": "backlog",
+      "status": "completed",
       "created_at": "2026-11-01",
-      "updated_at": "2026-11-07",
+      "updated_at": "2026-12-11",
       "adr_id": null,
       "spec_path": null,
       "tasks": [
@@ -609,7 +617,8 @@
         "Acceptance: the startup UserWarning 'Valid config keys have changed in V2' no longer appears; no API behaviour change.",
         "DROPPED from REQ-0010: the single error-shape part (including /intel tool-invoke errors) requires amending accepted ADR-0004 and PAT-ARCH-004 (human sign-off gates G-3 and G-4 in SPEC-0010).",
         "Sequencing: app/api/v1/session.py is also touched by REQ-0020; land REQ-0023 after REQ-0020 or rebase carefully.",
-        "2026-11-07 priorities assessment (owner-approved): Low priority carry-over; do opportunistically when touching schemas for REQ-0026."
+        "2026-11-07 priorities assessment (owner-approved): Low priority carry-over; do opportunistically when touching schemas for REQ-0026.",
+        "MERGED 2026-12-11 into REQ-0067: remaining class Config, .dict(), and lifecycle deprecations are in the current cleanup audit/spec. REQ-0010's separate error-shape scope was not restored."
       ],
       "restatement": "Pydantic v1 idioms MUST be removed from `app/schemas/v1.py`, `app/api/v1/session.py` and `app/config.py` (`class Config`, `orm_mode` and `schema_extra` become `ConfigDict`; `.dict()` becomes `model_dump()`); the startup 'Valid config keys have changed in V2' warning MUST NOT be emitted; API behaviour MUST NOT change. The error-shape part of REQ-0010 is NOT carried over (it requires amending accepted ADR-0004 and PAT-ARCH-004)."
     },
@@ -760,9 +769,9 @@
     {
       "id": "REQ-0029",
       "title": "World panel in the frontend: browse and edit entities, review the pending approval queue",
-      "status": "backlog",
+      "status": "completed",
       "created_at": "2026-11-07",
-      "updated_at": "2026-11-07",
+      "updated_at": "2026-12-11",
       "adr_id": null,
       "spec_path": null,
       "tasks": [
@@ -773,7 +782,8 @@
       ],
       "follow_ups": [
         "Depends on REQ-0026 (API) and REQ-0028 for the queue half; the entity browse and edit half can ship right after REQ-0026. Frontend lives in frontend/ (React); follow the existing CharacterPanel and SpeciesBrowser components.",
-        "REQ-0026 deliberately ships API only (Swagger /docs is the interim operator UI)."
+        "REQ-0026 deliberately ships API only (Swagger /docs is the interim operator UI).",
+        "CLOSED 2026-12-11 against current code: frontend/src/components/WorldBuilderModal.tsx implements canon browsing/editing and pending discovery review; Campaign Explorer and current world API consumers provide the delivered operator flow."
       ],
       "restatement": "The frontend MUST let the operator list, create, edit and delete world entities and, once the approval queue exists, approve or reject pending entities, using the /api/v1/world/entities contract; the panel MUST show entity kind, status and aliases."
     },
@@ -1005,7 +1015,7 @@
       "title": "Fix repo instructions and frontend resilience",
       "status": "blocked",
       "created_at": "2026-12-02",
-      "updated_at": "2026-12-02",
+      "updated_at": "2026-12-11",
       "adr_id": "ADR-0022",
       "spec_path": "docs/specs/SPEC-0027-optional-active-hero-and-encounter-load-state.md",
       "tasks": [
@@ -1016,7 +1026,8 @@
       ],
       "follow_ups": [
         "Manual browser/network validation remains: verify 404 versus 401/403/5xx/offline encounter loads, pending/setup/error presentation, Retry success and failure, session changes, and exact/stale/missing active hero rail/session behavior.",
-        "Existing npm audit findings: 1 moderate esbuild advisory GHSA-67mh-4wv8-2f99 and 1 high Vite advisory GHSA-587h-7wmj-h5pm; npm audit fix requires major Vite 8.4.1 upgrade."
+        "Existing npm audit findings: 1 moderate esbuild advisory GHSA-67mh-4wv8-2f99 and 1 high Vite advisory GHSA-587h-7wmj-h5pm; npm audit fix requires major Vite 8.4.1 upgrade.",
+        "RE-SCOPED 2026-12-11: repo-instruction work is delivered by REQ-0061/0062 and is no longer open here. Residual blocker is only manual frontend/network resilience validation plus explicit owner disposition of the npm audit upgrade risk; it is independent of REQ-0067 production cleanup."
       ],
       "restatement": "REQ: For the repository work approved at this session, the implementation MUST: (1) correct the Copilot instructions to state that the React client is in frontend/ within this repository and preserve unrelated instruction content while replacing the deleted old instructions file with the new instructions file; (2) add frontend CI validation that runs npm ci and npm run build; (3) change frontend/src/components/CombatTracker.tsx so a confirmed HTTP 404 means no encounter exists, while network, server, and authentication failures display a distinct error/retry state; (4) resolve active-hero behavior consistently across UI and startup logic as either mandatory or optional using the smallest coherent prototype-appropriate behavior, with the selected behavior recorded explicitly; and (5) preserve all existing WIP changes and unrelated work. Existing WIP MUST be inspected before edits and MUST NOT be overwritten."
     },
@@ -1103,9 +1114,9 @@
       "id": "REQ-0044",
       "title": "Fix campaign side rail entity categorization",
       "restatement": "REQ: The campaign side rail MUST place each world entity into its recognized explorer section based on the canonical entity type mapping between frontend and backend; it MUST NOT classify an entity as Other when that entity's type has a recognized mapping. The implementation SHOULD preserve unknown entity types as Other and SHOULD cover frontend enum serialization and backend enum parsing with regression tests.",
-      "status": "in_progress",
+      "status": "completed",
       "created_at": "2026-12-05",
-      "updated_at": "2026-12-05",
+      "updated_at": "2026-12-11",
       "adr_id": "ADR-0028",
       "spec_path": "docs/specs/SPEC-0033-canonical-entity-kind-explorer-mapping.md",
       "tasks": [
@@ -1117,16 +1128,17 @@
       "follow_ups": [
         "Clarification/restated scope: When a world entity is FIRST captured from a /narrate reply, the system MUST populate that newly captured entity lore notes with one bounded contiguous context excerpt consisting of the sentence before the mention, the sentence containing the mention, and the sentence after the mention where available. Existing evidence JSON and snippet behavior SHOULD be reused rather than introducing a second extraction model. Manual categorization MUST remain supported, candidate entities MUST continue to default to Other, and this clarification MUST NOT change canonical entity-kind mapping. Existing lore/evidence and previously captured entities SHALL NOT be overwritten or backfilled by this behavior. This supersedes/redirects SPEC-0033 scope from canonical mapping only to preserve mapping and add first-capture lore context.",
         "SPEC-0033 WP-3 test gaps: add exact notes==detector.context persistence assertions, first/last sentence mining coverage, complete existing notes/evidence non-rewrite snapshots, mined-row manual PATCH coverage, and create/patch/query round trips for all six canonical kinds.",
-        "SPEC-0033 WP-3 verification completed: exact context persistence, missing-neighbor behavior, existing-note/evidence preservation, and all canonical kind PATCH paths are covered."
+        "SPEC-0033 WP-3 verification completed: exact context persistence, missing-neighbor behavior, existing-note/evidence preservation, and all canonical kind PATCH paths are covered.",
+        "CLOSED 2026-12-11: implementation task and focused verification are complete; status was stale relative to the canonical record."
       ]
     },
     {
       "id": "REQ-0045",
       "title": "Pin narration text to world assets",
       "restatement": "REQ: The frontend MUST allow users to select narration text, including by double-clicking a word, and trigger a manual 'Pin to world assets' action. The action MUST use the existing world entity persistence and approval pipeline and MUST NOT create a separate persistence or approval mechanism. It SHOULD support a missed automatic detector mention or an explicitly chosen phrase, SHOULD populate a pending entity with the selected text as the proposed name and available surrounding narration as notes/evidence when the existing world entity API supports those fields, and SHOULD otherwise use the most specific existing world endpoint or behavior rather than inventing a parallel flow. Material UX decisions, such as confirmation behavior and context snippet length, MUST be recorded as unresolved human-confirmation questions when not established by repository patterns.",
-      "status": "in_progress",
+      "status": "completed",
       "created_at": "2026-12-05",
-      "updated_at": "2026-12-05",
+      "updated_at": "2026-12-11",
       "adr_id": null,
       "spec_path": "docs/specs/SPEC-0034-manual-narration-world-pinning.md",
       "tasks": [
@@ -1137,7 +1149,8 @@
       ],
       "follow_ups": [
         "Gate follow-up: black check found tests/test_mutation_workflow.py would be reformatted (unrelated existing file); after formatting tests/test_manual_world_pin_frontend.py, rerun gate and frontend Vitest/npm build before marking Implementation complete.",
-        "Targeted frontend verification completed after cleanup: Vitest 5/5 passed, production build passed, Python contracts 7/7 passed, and the full Python suite plus Ruff passed."
+        "Targeted frontend verification completed after cleanup: Vitest 5/5 passed, production build passed, Python contracts 7/7 passed, and the full Python suite plus Ruff passed.",
+        "CLOSED 2026-12-11: native narration pinning, frontend/Python verification, and follow-up cleanup are complete; status was stale relative to the implementation evidence."
       ]
     },
     {
@@ -1146,7 +1159,7 @@
       "restatement": "The frontend MUST render an entity card overlay when an available named entity is hovered or keyboard-focused while it is rendered/highlighted in narration. The system MUST NOT introduce a separate entity fetch/store and SHOULD reuse the existing world entity persistence/read model and display entities already loaded in App. The card SHOULD identify the entity name, kind, status, aliases, and lore notes; the interaction MUST be dismissible and accessible, and pending/rejected visibility SHALL follow the existing entity-visibility and selection/pinning conventions. The implementation SHOULD use the smallest default for material UX choices where existing patterns do not resolve them.",
       "status": "blocked",
       "created_at": "2026-12-05",
-      "updated_at": "2026-12-05",
+      "updated_at": "2026-12-11",
       "adr_id": "ADR-0029",
       "spec_path": "docs/specs/SPEC-0035-narration-entity-cards.md",
       "tasks": [
@@ -1158,7 +1171,8 @@
       "follow_ups": [
         "Fix NarrativeLog card geometry measurement to measure the fixed EntityCard element rather than the empty wrapper; correct independent pointer/focus persistence and prevent Space default scrolling.",
         "Unblock frontend/production gate by resolving the unrelated SceneBar onCancel TS6133 or restoring the prop consistently; diagnose and resolve remaining unrelated gate failures (backlog historical snapshot drift and inference cancellation race).",
-        "Implementation verification completed: 24 focused frontend tests pass, 4 focused Python contracts pass, and ruff passes. Browser-manual desktop/narrow viewport verification remains pending; production build is blocked by unrelated SceneBar onCancel TS6133."
+        "Implementation verification completed: 24 focused frontend tests pass, 4 focused Python contracts pass, and ruff passes. Browser-manual desktop/narrow viewport verification remains pending; production build is blocked by unrelated SceneBar onCancel TS6133.",
+        "Implementation remains complete; this blocked record is retained only for the outstanding human browser-manual desktop/narrow viewport accessibility validation. The production TypeScript blocker noted earlier was resolved in the follow-up evidence."
       ]
     },
     {
@@ -1364,9 +1378,9 @@
       "id": "REQ-0057",
       "title": "Create LeanIX-familiar enterprise architecture overview",
       "restatement": "The documentation deliverable MUST provide a concise, repository-grounded architecture overview tailored to heads of AI Architecture and AI Delivery at a major financial services firm who use LeanIX. The overview SHOULD use conventional enterprise-architecture structure\u2014such as business/capability, application/component, technology/platform, integration/API, data, deployment/runtime, security/governance, and roadmap/change views\u2014rather than claiming or inventing a LeanIX-specific proprietary template. It MUST explicitly distinguish documented facts from assumptions and MAY map the repository into LeanIX-style concepts as a conceptual crosswalk without implying LeanIX prescription. The deliverable MUST be backed by a concrete plan and named artifact files, MUST NOT modify implementation code, and SHOULD identify relevant repository sources and validation strategy. Any ADR or pattern SHALL be created or changed only if the Senior Architect determines it is actually warranted, and no ADR or pattern SHALL be marked accepted without human confirmation.",
-      "status": "in_progress",
+      "status": "completed",
       "created_at": "2026-12-09",
-      "updated_at": "2026-12-09",
+      "updated_at": "2026-12-11",
       "adr_id": null,
       "spec_path": "docs/specs/SPEC-0045-enterprise-architecture-overview.md",
       "tasks": [
@@ -1375,15 +1389,17 @@
         "[COMPLETE] Spec drafting",
         "[PENDING] Implementation"
       ],
-      "follow_ups": []
+      "follow_ups": [
+        "CLOSED 2026-12-11: docs/vox-magistri-enterprise-architecture-overview.md exists as the delivered canonical overview. REQ-0058 revises the same artifact and does not represent a second independent implementation."
+      ]
     },
     {
       "id": "REQ-0058",
       "title": "Revise enterprise architecture overview",
       "restatement": "REQ SHALL revise only docs/vox-magistri-enterprise-architecture-overview.md into a simpler, focused executive architecture briefing. The revised artifact MUST remove every reference to LeanIX, including conceptual crosswalk or positioning language, while preserving evidence discipline and MUST NOT overclaim production readiness. The artifact SHOULD orient busy leaders to the solution architectural essentials. No implementation code or unrelated files SHALL be changed.",
-      "status": "in_progress",
+      "status": "completed",
       "created_at": "2026-12-09",
-      "updated_at": "2026-12-09",
+      "updated_at": "2026-12-11",
       "adr_id": null,
       "spec_path": "docs/specs/SPEC-0046-executive-architecture-briefing.md",
       "tasks": [
@@ -1392,7 +1408,9 @@
         "[COMPLETE] Spec drafting",
         "[PENDING] Implementation"
       ],
-      "follow_ups": []
+      "follow_ups": [
+        "MERGED 2026-12-11 into REQ-0057's single canonical enterprise-architecture overview artifact; no separate implementation or document family remains. The duplicate documentation outcome is closed."
+      ]
     },
     {
       "id": "REQ-0059",
@@ -1461,6 +1479,101 @@
         "[COMPLETE] Implementation"
       ],
       "follow_ups": []
+    },
+    {
+      "id": "REQ-0063",
+      "title": "Harden local authentication and tool execution boundaries",
+      "restatement": "The server MUST validate require_local_token against AuthSettings.local_dev_token, MUST protect currently unauthenticated routes in intelligence.py and ws.py and POST /api/v1/sessions, MUST NOT forward raw ToolInvokeReq.context, MUST prevent session_id or actor_id spoofing, and MUST return sanitized invoke_tool 500 responses while preserving the explicit distinction between local-development authentication and production hardening.",
+      "status": "in_progress",
+      "created_at": "2026-12-11",
+      "updated_at": "2026-12-11",
+      "adr_id": "ADR-0042",
+      "spec_path": "docs/specs/SPEC-0050-local-auth-and-tool-boundaries.md",
+      "tasks": [
+        "[COMPLETE] Restate requirement",
+        "[COMPLETE] Architecture review",
+        "[COMPLETE] Spec drafting",
+        "[PENDING] Implementation"
+      ],
+      "follow_ups": [
+        "Dependency/reconciliation: REQ-0009 is re-scoped to the remaining CORS-from-settings browser compatibility slice; REQ-0063 owns local token validation, route protection, tool-context trust boundaries, spoof prevention, and sanitized failures. Depends on human acceptance of ADR-0042 and the proposed auth/tool pattern clarification."
+      ]
+    },
+    {
+      "id": "REQ-0064",
+      "title": "Consolidate overlapping gameplay domain models",
+      "restatement": "The codebase MUST define one canonical shape for overlapping ability-score and character models across app/models/character/, app/reference/creatures.py, and app/intelligence/character_mods.py; Character concrete submodels MUST be typed instead of Any; action-economy and turn-step schemas MUST be unified with adapt_draft_plan removed; and encounter specifications MUST be reconciled across encounter_schema.py, encounter_mapper.py, and tools/encounter.py without changing delivered behavior.",
+      "status": "in_progress",
+      "created_at": "2026-12-11",
+      "updated_at": "2026-12-11",
+      "adr_id": "ADR-0043",
+      "spec_path": "docs/specs/SPEC-0051-canonical-overlapping-domain-shapes.md",
+      "tasks": [
+        "[COMPLETE] Restate requirement",
+        "[COMPLETE] Architecture review",
+        "[COMPLETE] Spec drafting",
+        "[PENDING] Implementation"
+      ],
+      "follow_ups": [
+        "Dependency/reconciliation: refactors the character, turn-step, action-economy and encounter shapes already delivered by REQ-0020/0022/0032/0049/0052/0056; no completed behavior is reopened. Depends on human acceptance of ADR-0043 and PAT-ARCH-026."
+      ]
+    },
+    {
+      "id": "REQ-0065",
+      "title": "Replace polling and blocking I/O with async primitives",
+      "restatement": "OllamaClient MUST use a pooled httpx.AsyncClient; session.stream_message and ws._await_reply MUST NOT use sleep polling and MUST coordinate completion through Queue or Event primitives; _opening_locks MUST be bounded; and reply-task callbacks MUST clean up completed tasks.",
+      "status": "in_progress",
+      "created_at": "2026-12-11",
+      "updated_at": "2026-12-11",
+      "adr_id": "ADR-0044",
+      "spec_path": "docs/specs/SPEC-0052-pooled-ollama-wakeable-completions.md",
+      "tasks": [
+        "[COMPLETE] Restate requirement",
+        "[COMPLETE] Architecture review",
+        "[COMPLETE] Spec drafting",
+        "[PENDING] Implementation"
+      ],
+      "follow_ups": [
+        "Dependency/reconciliation: follows completed REQ-0007/PAT-ARCH-015 and targets the remaining concrete polling/client-lifecycle gaps rather than duplicating the streaming feature. Depends on human acceptance of ADR-0044."
+      ]
+    },
+    {
+      "id": "REQ-0066",
+      "title": "Untangle dependency injection and circular imports",
+      "restatement": "Module-global deps._services MUST be replaced by app.state or lifespan-owned services; turn_workflow MUST be wired through Depends; turn schemas MUST NOT import the messages service; action_economy_service.py and tools/attack.py MUST NOT perform local model imports to resolve cycles; and prompt construction SHOULD be consolidated across prompt_builders.py, prompting.py, and world_guide.py without changing prompt semantics.",
+      "status": "in_progress",
+      "created_at": "2026-12-11",
+      "updated_at": "2026-12-11",
+      "adr_id": "ADR-0045",
+      "spec_path": "docs/specs/SPEC-0053-app-owned-dependency-wiring.md",
+      "tasks": [
+        "[COMPLETE] Restate requirement",
+        "[COMPLETE] Architecture review",
+        "[COMPLETE] Spec drafting",
+        "[PENDING] Implementation"
+      ],
+      "follow_ups": [
+        "Dependency/reconciliation: refactors DI and import ownership around the services delivered by REQ-0049/0052/0053/0055; prompt consolidation must preserve PAT-ARCH-003 semantics. Depends on human acceptance of ADR-0045 and PAT-ARCH-025."
+      ]
+    },
+    {
+      "id": "REQ-0067",
+      "title": "Prune dead surfaces and modernize deprecated configuration hooks",
+      "restatement": "The project MUST remove named orphaned and dead-code surfaces, namespace configuration environment variables, migrate remaining Pydantic v1 Config and .dict() usage plus on_event lifespan hooks, and MUST audit repos.py, messages.py, game_mutation_service.py, turn_workflow_service.py and the test suite for missing core before feature delivery; work already tracked by an existing requirement MUST be reconciled rather than duplicated.",
+      "status": "in_progress",
+      "created_at": "2026-12-11",
+      "updated_at": "2026-12-11",
+      "adr_id": "ADR-0046",
+      "spec_path": "docs/specs/SPEC-0054-reconciled-hygiene-modernization.md",
+      "tasks": [
+        "[COMPLETE] Restate requirement",
+        "[COMPLETE] Architecture review",
+        "[COMPLETE] Spec drafting",
+        "[PENDING] Implementation"
+      ],
+      "follow_ups": [
+        "Dependency/reconciliation: absorbs the outstanding Pydantic/lifespan/config/dead-code delta from REQ-0011/0012/0023 and the hygiene audit from REQ-0062; REQ-0039 remains only for unrelated frontend resilience and manual browser/npm-audit validation. Depends on human acceptance of ADR-0046."
+      ]
     }
   ]
 }
