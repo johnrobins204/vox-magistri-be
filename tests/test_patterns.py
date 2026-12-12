@@ -198,13 +198,15 @@ def test_pat_arch_028_prompt_assembly_ratchet_covers_all_production_python():
         tree = _parse(path)
         for node in ast.walk(tree):
             where = f"{relative}:{getattr(node, 'lineno', 0)}"
-            if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef):
-                if "prompt" in node.name.casefold():
-                    surface = (relative, node.name)
-                    if surface in exceptions_by_surface:
-                        actual_exceptions[surface] = exceptions_by_surface[surface]
-                    else:
-                        offenders.append(f"{where}: prompt owner outside canonical package")
+            if (
+                isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef)
+                and "prompt" in node.name.casefold()
+            ):
+                surface = (relative, node.name)
+                if surface in exceptions_by_surface:
+                    actual_exceptions[surface] = exceptions_by_surface[surface]
+                else:
+                    offenders.append(f"{where}: prompt owner outside canonical package")
             if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
                 names = {
                     getattr(child, "id", getattr(child, "attr", "")).casefold()
@@ -222,12 +224,15 @@ def test_pat_arch_028_prompt_assembly_ratchet_covers_all_production_python():
                     offenders.append(f"{where}: prompt concatenation")
             if isinstance(node, ast.AnnAssign | ast.Assign | ast.AugAssign):
                 targets = node.targets if isinstance(node, ast.Assign) else [node.target]
-                if isinstance(node, ast.AugAssign) and any(
-                    isinstance(target, ast.Name) and target.id.casefold() in {"prompt", "messages"}
-                    for target in targets
+                if (
+                    isinstance(node, ast.AugAssign)
+                    and any(
+                        isinstance(target, ast.Name)
+                        and target.id.casefold() in {"prompt", "messages"}
+                        for target in targets
+                    )
+                    or any(_is_prompt_message_target(target) for target in targets)
                 ):
-                    offenders.append(f"{where}: prompt/message mutation")
-                elif any(_is_prompt_message_target(target) for target in targets):
                     offenders.append(f"{where}: prompt/message mutation")
             if isinstance(node, ast.Call) and _is_inference_call(node):
                 argument = node.args[0] if node.args else None
@@ -291,27 +296,32 @@ def test_pat_arch_028_prompt_facade_owns_final_chat_assembly():
                 and node.module.startswith("app.intelligence.prompts.")
             ):
                 offenders.append(f"{relative}:{node.lineno}: implementation import")
-            if relative == "app/services/inference_service.py":
-                if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
-                    if any(
-                        isinstance(child, ast.Name | ast.Attribute)
-                        and getattr(child, "id", getattr(child, "attr", ""))
-                        in {
-                            "system",
-                            "content",
-                        }
-                        for child in ast.walk(node)
-                    ):
-                        offenders.append(f"{relative}:{node.lineno}: local prompt concatenation")
-                if isinstance(node, ast.Assign | ast.AnnAssign):
-                    targets = node.targets if isinstance(node, ast.Assign) else [node.target]
-                    if any(
-                        isinstance(target, ast.Subscript)
-                        and isinstance(target.value, ast.Name)
-                        and target.value.id in {"messages", "message"}
-                        for target in targets
-                    ):
-                        offenders.append(f"{relative}:{node.lineno}: message content mutation")
+            if (
+                relative == "app/services/inference_service.py"
+                and isinstance(node, ast.BinOp)
+                and isinstance(node.op, ast.Add)
+                and any(
+                    isinstance(child, ast.Name | ast.Attribute)
+                    and getattr(child, "id", getattr(child, "attr", ""))
+                    in {
+                        "system",
+                        "content",
+                    }
+                    for child in ast.walk(node)
+                )
+            ):
+                offenders.append(f"{relative}:{node.lineno}: local prompt concatenation")
+            if relative == "app/services/inference_service.py" and isinstance(
+                node, ast.Assign | ast.AnnAssign
+            ):
+                targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+                if any(
+                    isinstance(target, ast.Subscript)
+                    and isinstance(target.value, ast.Name)
+                    and target.value.id in {"messages", "message"}
+                    for target in targets
+                ):
+                    offenders.append(f"{relative}:{node.lineno}: message content mutation")
     assert private_exports == set()
     assert offenders == []
 
@@ -349,13 +359,13 @@ def test_pat_arch_023_adjudication_assembly_is_pure():
 
 
 def test_spec_0055_action_economy_executor_is_pure_typed_domain_code():
-    executor = APP / "services" / "action_economy_executor.py"
+    executor = APP / "services" / "action_economy" / "action_economy_executor.py"
     assert executor.exists()
     banned = (
         "app.type_defs",
         "app.deps",
         "app.services.repos",
-        "app.services.action_economy_service",
+        "app.services.action_economy.action_economy_service",
         "app.api",
     )
     assert not _importers([executor], banned)
@@ -612,9 +622,12 @@ def _assigned_names(path: Path) -> set[str]:
 def _export_names(path: Path) -> set[str]:
     tree = _parse(path)
     for node in tree.body:
-        if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
-            if node.target.id == "__all__":
-                return set(ast.literal_eval(node.value))
+        if (
+            isinstance(node, ast.AnnAssign)
+            and isinstance(node.target, ast.Name)
+            and node.target.id == "__all__"
+        ):
+            return set(ast.literal_eval(node.value))
         if isinstance(node, ast.Assign) and any(
             isinstance(target, ast.Name) and target.id == "__all__" for target in node.targets
         ):
@@ -760,7 +773,7 @@ def test_cleanup_collaborator_contract_is_explicit():
         "commit_step",
     }
 
-    economy = _parse(APP / "services" / "action_economy_service.py")
+    economy = _parse(APP / "services" / "action_economy" / "action_economy_service.py")
     constructor = next(
         node
         for cls in economy.body
@@ -827,15 +840,19 @@ def test_cleanup_draft_service_is_not_a_workflow_dependency():
     action_economy_probes = 0
     for node in ast.walk(workflow):
         if (
-            isinstance(node, ast.Call)
-            and isinstance(node.func, ast.Name)
-            and node.func.id == "getattr"
-        ):
-            if len(node.args) > 1 and ast.literal_eval(node.args[1]) in {
+            (
+                isinstance(node, ast.Call)
+                and isinstance(node.func, ast.Name)
+                and node.func.id == "getattr"
+            )
+            and len(node.args) > 1
+            and ast.literal_eval(node.args[1])
+            in {
                 "prepare_plan",
                 "prepare_commit",
-            }:
-                action_economy_probes += 1
+            }
+        ):
+            action_economy_probes += 1
     assert action_economy_probes == 0
 
 
@@ -1146,7 +1163,7 @@ def test_pat_spec_001_action_economy_cutover_uses_exact_named_surfaces():
                 )
         assert not expected_symbols & actual_symbols, relative
 
-    service_tree = _parse(APP / "services" / "action_economy_service.py")
+    service_tree = _parse(APP / "services" / "action_economy" / "action_economy_service.py")
     service = next(
         node
         for node in service_tree.body
@@ -1158,7 +1175,7 @@ def test_pat_spec_001_action_economy_cutover_uses_exact_named_surfaces():
         if isinstance(node, ast.FunctionDef) and node.name == "preview"
     )
     preview_source = ast.get_source_segment(
-        (APP / "services" / "action_economy_service.py").read_text(),
+        (APP / "services" / "action_economy" / "action_economy_service.py").read_text(),
         preview,
     )
     assert preview_source is not None
@@ -1168,9 +1185,15 @@ def test_pat_spec_001_action_economy_cutover_uses_exact_named_surfaces():
     production_scope = "\n".join(
         [(ROOT / relative).read_text(encoding="utf-8") for relative in exact_surfaces]
         + [
-            (APP / "services" / "action_economy_service.py").read_text(encoding="utf-8"),
-            (APP / "services" / "action_economy_executor.py").read_text(encoding="utf-8"),
-            (APP / "services" / "action_economy_transitions.py").read_text(encoding="utf-8"),
+            (APP / "services" / "action_economy" / "action_economy_service.py").read_text(
+                encoding="utf-8"
+            ),
+            (APP / "services" / "action_economy" / "action_economy_executor.py").read_text(
+                encoding="utf-8"
+            ),
+            (APP / "services" / "action_economy" / "action_economy_transitions.py").read_text(
+                encoding="utf-8"
+            ),
             (APP / "services" / "encounter_transitions.py").read_text(encoding="utf-8"),
         ]
     )

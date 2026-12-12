@@ -1,3 +1,5 @@
+from contextlib import suppress
+
 import pytest
 from pydantic import ValidationError
 
@@ -54,10 +56,8 @@ def test_participant_economy_covers_modes_and_never_goes_negative():
             and "reaction" not in field
             else finite
         )
-        try:
+        with suppress(ValidationError, ValueError):
             setattr(model, field, -1)
-        except (ValidationError, ValueError):
-            pass
 
     participant = CombatParticipant(
         name="Scout",

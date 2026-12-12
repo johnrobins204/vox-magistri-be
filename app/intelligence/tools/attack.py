@@ -206,7 +206,7 @@ def _check_damage(weapon) -> None:
     if dice is not None:
         count = int(dice.group(1) or 1)
         sides = int(dice.group(2))
-        if not (1 <= count and 2 * count <= MAX_DICE_PER_TERM and MIN_SIDES <= sides <= MAX_SIDES):
+        if count < 1 or 2 * count > MAX_DICE_PER_TERM or sides < MIN_SIDES or sides > MAX_SIDES:
             raise ToolError(message)
     elif _FLAT_RE.fullmatch(damage_dice) is None:
         raise ToolError(message)

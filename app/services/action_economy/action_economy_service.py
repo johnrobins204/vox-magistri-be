@@ -287,11 +287,13 @@ class ActionEconomyService:
         original_character = prepared.character
         changed_character = changed.character
         character_to_commit = changed_character
-        if original_character is not None and changed_character is not None:
-            if original_character.model_dump(mode="json") == changed_character.model_dump(
-                mode="json"
-            ):
-                character_to_commit = None
+        if (
+            original_character is not None
+            and changed_character is not None
+            and original_character.model_dump(mode="json")
+            == changed_character.model_dump(mode="json")
+        ):
+            character_to_commit = None
         return self._persist_commit(
             session_id,
             changed.encounter,

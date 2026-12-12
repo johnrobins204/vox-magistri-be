@@ -146,9 +146,12 @@ class EquipmentLoadout(MutableDomainModel):
         if target is None:
             raise DomainInvariantError(f"Armor item not found: {item_id}")
         for other in self.armor:
-            if target.armor_category == "shield" and other.armor_category == "shield":
-                other.equipped = False
-            elif target.armor_category != "shield" and other.armor_category != "shield":
+            if (
+                target.armor_category == "shield"
+                and other.armor_category == "shield"
+                or target.armor_category != "shield"
+                and other.armor_category != "shield"
+            ):
                 other.equipped = False
         target.equipped = True
 
@@ -159,9 +162,10 @@ class EquipmentLoadout(MutableDomainModel):
         if shield is not None:
             total += shield.compute_ac(dex_mod)
         for gear in self.wondrous_items:
-            if gear.equipped_slot != EquipSlot.NONE:
-                if not gear.requires_attunement or gear.attuned:
-                    total += gear.ac_bonus
+            if gear.equipped_slot != EquipSlot.NONE and (
+                not gear.requires_attunement or gear.attuned
+            ):
+                total += gear.ac_bonus
         return total
 
     @property

@@ -42,7 +42,7 @@ def test_descriptions_are_user_text():
 
 
 def test_five_known_tools_discovered():
-    assert KNOWN_TOOLS <= set(_modules()), "expected narrate, rules, monster, attack, roll"
+    assert set(_modules()) >= KNOWN_TOOLS, "expected narrate, rules, monster, attack, roll"
 
 
 # WP-2: ToolService.list_tool_descriptions() (T-4..T-7)

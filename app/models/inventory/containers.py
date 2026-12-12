@@ -58,11 +58,13 @@ class InventoryLedger(MutableDomainModel):
             if container is None:
                 raise DomainInvariantError(f"Container not found: {container_id}")
             current_load = self.container_contents_weight_lb(container_id)
-            if target_item.container_id != container_id:
-                if current_load + target_item.total_weight_lb > container.capacity_lb:
-                    raise DomainInvariantError(
-                        f"{container.name} capacity exceeded ({container.capacity_lb} lb)"
-                    )
+            if (
+                target_item.container_id != container_id
+                and current_load + target_item.total_weight_lb > container.capacity_lb
+            ):
+                raise DomainInvariantError(
+                    f"{container.name} capacity exceeded ({container.capacity_lb} lb)"
+                )
 
         target_item.container_id = container_id
 

@@ -158,9 +158,8 @@ def test_ws_inference_error_sends_error_event(stub_client, stub_svc, session_sto
 # 22
 @pytest.mark.parametrize("bad_id", ["does-not-exist", "1"])
 def test_ws_unknown_session_closes_1008(stub_client, session_store, bad_id):
-    with pytest.raises(WebSocketDisconnect) as exc:
-        with stub_client.websocket_connect(_ws_url(bad_id)):
-            pass
+    with pytest.raises(WebSocketDisconnect) as exc, stub_client.websocket_connect(_ws_url(bad_id)):
+        pass
 
     assert exc.value.code == 1008
     assert session_store.get_session(bad_id) is None

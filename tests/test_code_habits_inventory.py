@@ -20,7 +20,7 @@ INVENTORY_ROOTS = (APP,)
 INVENTORY_BUDGETS = {
     "getattr calls": 114,
     "broad handlers": 64,
-    "Any arguments": 314,
+    "Any arguments": 307,
     "callable(getattr(...)) probes": 0,
     "BLE001 per-file ignores": 15,
 }
@@ -92,8 +92,7 @@ def test_t01_ruff_configuration_and_command_scope():
         "I",
         "UP",
         "B",
-        "B009",
-        "B010",
+        "SIM",
         "BLE001",
         "S110",
         "S112",
@@ -116,8 +115,7 @@ def test_t11_current_ruff_policy_has_machine_readable_zero_baseline():
         "I",
         "UP",
         "B",
-        "B009",
-        "B010",
+        "SIM",
         "BLE001",
         "S110",
         "S112",
@@ -129,10 +127,10 @@ def test_t11_current_ruff_policy_has_machine_readable_zero_baseline():
 @pytest.mark.parametrize(
     ("code", "count", "file_count", "fixable_count", "fix"),
     [
-        ("BLE001", 29, 15, 0, "Fix is not available."),
+        ("BLE001", 27, 13, 0, "Fix is not available."),
         ("S110", 0, 0, 0, "Fix is not available."),
         ("S112", 0, 0, 0, "Fix is not available."),
-        ("ANN401", 136, 26, 0, "Fix is not available."),
+        ("ANN401", 99, 23, 0, "Fix is not available."),
         ("B009", 0, 0, 0, "Fix is always available."),
         ("B010", 0, 0, 0, "Fix is always available."),
     ],
@@ -167,18 +165,24 @@ def test_t13_candidate_rules_are_not_enabled_or_suppressed_without_approval():
         "I",
         "UP",
         "B",
-        "B009",
-        "B010",
+        "SIM",
         "BLE001",
         "S110",
         "S112",
     ]
     assert lint["ignore"] == ["E501", "B008"]
     per_file_ignores = lint["per-file-ignores"]
-    assert all(codes == ["BLE001"] for codes in per_file_ignores.values())
-    assert set(per_file_ignores) <= APPROVED_BLE001_IGNORES
+    ble001_ignores = {
+        path: codes for path, codes in per_file_ignores.items() if codes == ["BLE001"]
+    }
+    assert set(ble001_ignores) == APPROVED_BLE001_IGNORES
+    assert {
+        path: codes for path, codes in per_file_ignores.items() if path not in ble001_ignores
+    } == {
+        "app/intelligence/tools/_template.py": ["F401", "E501"],
+    }
     assert (
-        len(per_file_ignores) <= INVENTORY_BUDGETS["BLE001 per-file ignores"]
+        len(ble001_ignores) <= INVENTORY_BUDGETS["BLE001 per-file ignores"]
     ), "BLE001 per-file ignores exceeded their ratchet budget."
     instructions = (ROOT / ".github" / "copilot-instructions.md").read_text(encoding="utf-8")
     for rule in (
@@ -331,7 +335,9 @@ def test_t04_alias_candidates_are_not_registries_or_typing_assignments():
     } == set()
 
     economy = ast.parse(
-        (APP / "services" / "action_economy_service.py").read_text(encoding="utf-8")
+        (APP / "services" / "action_economy" / "action_economy_service.py").read_text(
+            encoding="utf-8"
+        )
     )
     assert not any(
         isinstance(node, ast.Assign)

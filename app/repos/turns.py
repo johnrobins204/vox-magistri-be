@@ -174,9 +174,7 @@ def _prepare_turn_commit(
     raw_prepared = (
         immutable_turn
         if immutable_turn is not None
-        else prepared_turn
-        if prepared_turn is not None
-        else turn
+        else prepared_turn if prepared_turn is not None else turn
     )
     resolved_draft_id, resolved_revision, resolved_identity, prepared = (
         prepare_turn_commit_identity(raw_prepared, draft_id, revision, identity, commit_identity)
@@ -235,12 +233,18 @@ def _validate_commit_targets(
             raise ValueError("linked session character is required")
         if req.character_data["id"] != existing_character["id"]:
             raise ValueError("character target does not belong to this session")
-    if req.encounter_supplied and None not in (req.encounter_data, existing_encounter):
-        if req.encounter_data["id"] != existing_encounter["id"]:
-            raise ValueError("encounter target does not belong to this session")
-    if req.economy_supplied and req.economy_data is not None:
-        if not isinstance(req.economy_data, dict):
-            raise ValueError("economy result must be a dictionary")
+    if (
+        req.encounter_supplied
+        and None not in (req.encounter_data, existing_encounter)
+        and req.encounter_data["id"] != existing_encounter["id"]
+    ):
+        raise ValueError("encounter target does not belong to this session")
+    if (
+        req.economy_supplied
+        and req.economy_data is not None
+        and not isinstance(req.economy_data, dict)
+    ):
+        raise ValueError("economy result must be a dictionary")
 
 
 def _attach_turn_receipt(

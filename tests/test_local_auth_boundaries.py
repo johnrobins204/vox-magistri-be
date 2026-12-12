@@ -166,10 +166,12 @@ def test_ws_rejects_invalid_query_token_before_snapshot_or_store_read(query, mon
 
     monkeypatch.setattr("app.api.v1.ws.build_snapshot", fail_if_snapshotted)
 
-    with TestClient(app) as client:
-        with pytest.raises(WebSocketDisconnect) as exc:
-            with client.websocket_connect(f"/api/v1/ws/sessions/known{query}"):
-                pass
+    with (
+        TestClient(app) as client,
+        pytest.raises(WebSocketDisconnect) as exc,
+        client.websocket_connect(f"/api/v1/ws/sessions/known{query}"),
+    ):
+        pass
 
     assert exc.value.code == 1008
     assert store.reads == 0
@@ -182,9 +184,11 @@ def test_ws_valid_query_token_receives_normal_snapshot():
     store.create_session("known")
     app = create_app(services={"session": store, "inference": CountingInference()})
 
-    with TestClient(app) as client:
-        with client.websocket_connect("/api/v1/ws/sessions/known?token=dev") as ws:
-            snapshot = ws.receive_json()
+    with (
+        TestClient(app) as client,
+        client.websocket_connect("/api/v1/ws/sessions/known?token=dev") as ws,
+    ):
+        snapshot = ws.receive_json()
 
     assert snapshot["type"] == "snapshot"
     assert snapshot["session_id"] == "known"

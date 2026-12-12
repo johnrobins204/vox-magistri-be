@@ -97,23 +97,27 @@ class AdjudicationPipeline:
         for evidence in roll_values:
             value = evidence.get("value", evidence.get("roll"))
             dc = evidence.get("dc")
-            if isinstance(value, int) and not isinstance(value, bool):
-                if isinstance(dc, int) and not isinstance(dc, bool):
-                    if value >= dc:
-                        return AdjudicationOutcome(
-                            outcome="success",
-                            reason="Bounded evidence meets the action threshold.",
-                            targets=targets,
-                            consequences=[],
-                            notes="Bounded action evidence resolved the roll.",
-                        )
+            if (
+                isinstance(value, int)
+                and not isinstance(value, bool)
+                and isinstance(dc, int)
+                and not isinstance(dc, bool)
+            ):
+                if value >= dc:
                     return AdjudicationOutcome(
-                        outcome="fail",
-                        reason="Bounded evidence does not meet the action threshold.",
+                        outcome="success",
+                        reason="Bounded evidence meets the action threshold.",
                         targets=targets,
                         consequences=[],
                         notes="Bounded action evidence resolved the roll.",
                     )
+                return AdjudicationOutcome(
+                    outcome="fail",
+                    reason="Bounded evidence does not meet the action threshold.",
+                    targets=targets,
+                    consequences=[],
+                    notes="Bounded action evidence resolved the roll.",
+                )
 
         if roll_values:
             return AdjudicationOutcome(

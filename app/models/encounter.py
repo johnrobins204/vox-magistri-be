@@ -26,9 +26,8 @@ class CombatParticipant(BaseModel):
 
     @model_validator(mode="after")
     def _validate_resource_owner(self) -> Self:
-        if self.character_link:
-            if self.npc_profile is not None:
-                raise ValueError("linked participants cannot own an NPC resource profile")
+        if self.character_link and self.npc_profile is not None:
+            raise ValueError("linked participants cannot own an NPC resource profile")
         return self
 
     @field_validator("conditions", mode="before")

@@ -212,14 +212,11 @@ class ToolService:
                 if not isinstance(session_id, str) or not session_id:
                     raise ToolError("Session not found.")
                 actor_id = ctx.get("actor_id")
-                if not isinstance(actor_id, str) or not actor_id:
-                    if store is not None:
-                        encounter = store.get_encounter(session_id)
-                        actor_id = (
-                            encounter.get("active_participant_id")
-                            if encounter is not None
-                            else None
-                        )
+                if (not isinstance(actor_id, str) or not actor_id) and store is not None:
+                    encounter = store.get_encounter(session_id)
+                    actor_id = (
+                        encounter.get("active_participant_id") if encounter is not None else None
+                    )
                 if not isinstance(actor_id, str) or not actor_id:
                     raise ToolError("Actor not found.")
                 plan = ActionEconomyPlan(

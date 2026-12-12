@@ -3,7 +3,7 @@ from app.type_defs import MessageKind
 
 
 def test_plain_chat_and_mechanical_commands_are_admin():
-    assert NARRATIVE_TOOLS == frozenset({"narrate"})
+    assert frozenset({"narrate"}) == NARRATIVE_TOOLS
     for content in ("hello", "/roll 1d20", "/attack goblin", "/rules grapple", "/monster goblin"):
         name, _args = detect_tool(content)
         assert message_kind(name) == MessageKind.ADMIN

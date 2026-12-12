@@ -118,10 +118,11 @@ def test_stream_endpoint_removed(stub_client):
     # app.routes only lists the wrapper for included routers, so walk into them.
     assert "/api/v1/stream" not in set(_route_paths(stub_client.app.routes))
 
-    with pytest.raises(WebSocketDisconnect):
-        with stub_client.websocket_connect("/api/v1/stream"):
-            pass
+    with pytest.raises(WebSocketDisconnect), stub_client.websocket_connect("/api/v1/stream"):
+        pass
     # With a valid Bearer header the removed route would accept; it must not.
-    with pytest.raises(WebSocketDisconnect):
-        with stub_client.websocket_connect("/api/v1/stream", headers=AUTH):
-            pass
+    with (
+        pytest.raises(WebSocketDisconnect),
+        stub_client.websocket_connect("/api/v1/stream", headers=AUTH),
+    ):
+        pass

@@ -105,7 +105,7 @@ def test_removed_aliases_are_not_reexported_and_canonical_names_remain():
         "apply_temp_hp",
     } <= exported_names
 
-    economy = ast.parse(_source("app/services/action_economy_service.py"))
+    economy = ast.parse(_source("app/services/action_economy/action_economy_service.py"))
     service = next(
         node
         for node in economy.body

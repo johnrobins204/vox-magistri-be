@@ -53,7 +53,7 @@ def test_message_kind_classifies_none_and_tool_names():
 
 # T-2
 def test_narrative_tools_set_contains_only_explicit_narration():
-    assert NARRATIVE_TOOLS == frozenset({"narrate"})
+    assert frozenset({"narrate"}) == NARRATIVE_TOOLS
     assert message_kind("attack") == ADMIN
     assert message_kind("roll") == ADMIN
 
