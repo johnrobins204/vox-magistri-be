@@ -83,6 +83,16 @@ def test_mutation_state_and_audit_commit_one_transaction_and_return_copies():
         assert result["encounter"]["id"] == "enc-1"
         assert store.get_character("s-1")["hit_points"]["current"] == 7
         assert store.get_encounter("s-1")["id"] == "enc-1"
+        with store._db.read() as conn:
+            session_character = conn.execute(
+                "SELECT character FROM sessions WHERE id = 's-1'"
+            ).fetchone()["character"]
+            canonical = conn.execute(
+                "SELECT data, updated_at FROM characters WHERE id = 'char-1'"
+            ).fetchone()
+        assert session_character is None
+        assert canonical["data"]
+        assert canonical["updated_at"]
 
         result["character"]["hit_points"]["current"] = 99
         listed = store.list_mutation_audit("s-1")
@@ -173,6 +183,35 @@ def test_foreign_session_and_target_and_sqlite_error_roll_back():
 
         assert store.get_character("s-1")["hit_points"]["current"] == 10
         assert store.list_mutation_audit("s-1") == []
+    finally:
+        store.close()
+
+
+def test_character_mutation_requires_existing_link_and_updates_canonical_timestamp():
+    store = SqliteSessionStore(":memory:")
+    store.create_session("bare")
+    store.create_session("linked", character())
+    with store._db.read() as conn:
+        before = conn.execute("SELECT updated_at FROM characters WHERE id = 'char-1'").fetchone()[
+            "updated_at"
+        ]
+    try:
+        with pytest.raises(ValueError, match="linked session character"):
+            store.commit_mutation("bare", character=character_with_hp(3), audit=audit())
+        with pytest.raises(ValueError, match="does not belong"):
+            store.commit_mutation(
+                "linked",
+                character=dict(character_with_hp(3), id="other"),
+                audit=audit(),
+            )
+        store.commit_mutation("linked", character=character_with_hp(3), audit=audit())
+        with store._db.read() as conn:
+            after = conn.execute(
+                "SELECT updated_at FROM characters WHERE id = 'char-1'"
+            ).fetchone()["updated_at"]
+        assert after >= before
+        assert store.get_character("linked")["hit_points"]["current"] == 3
+        assert store.list_mutation_audit("linked") != []
     finally:
         store.close()
 

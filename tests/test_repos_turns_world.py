@@ -248,10 +248,10 @@ def test_direct_commit_turn_rolls_back_every_material_phase(repositories, failur
             "BEGIN SELECT RAISE(ABORT, 'injected draft failure'); END",
         ),
         "state": (
-            "sessions",
+            "characters",
             "UPDATE",
             "BEFORE",
-            "WHEN NEW.character IS NOT OLD.character "
+            "WHEN NEW.data IS NOT OLD.data "
             "BEGIN SELECT RAISE(ABORT, 'injected state failure'); END",
         ),
         "turn": (

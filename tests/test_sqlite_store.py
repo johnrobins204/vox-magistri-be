@@ -367,7 +367,7 @@ def test_schema_created_on_open(tmp_path):
     finally:
         raw.close()
     assert {"sessions", "messages"} <= tables
-    assert version == 13
+    assert version == 15
 
     reopened = SqliteSessionStore(path)
     try:

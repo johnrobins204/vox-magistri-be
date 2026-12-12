@@ -1,11 +1,13 @@
 """SQLite connection management, schema migrations, and startup recovery."""
 
+import json
 import sqlite3
 import threading
 from collections.abc import Iterator
 from contextlib import contextmanager
 from datetime import UTC, datetime
 
+from app.models.character.character import Character
 from app.repos.repo_helpers import merge_message_meta
 from app.services.logger import get_logger
 
@@ -78,6 +80,22 @@ _MIGRATIONS: list[tuple[int, str, str | None, str]] = [
         "retryable INTEGER NOT NULL DEFAULT 0, declaration_message_id TEXT, "
         "reply_message_id TEXT, updated_at TEXT NOT NULL, "
         "PRIMARY KEY (session_id, turn_identity))",
+    ),
+    (
+        14,
+        "characters",
+        None,
+        "CREATE TABLE IF NOT EXISTS characters ("
+        "id TEXT PRIMARY KEY, data TEXT NOT NULL, "
+        "created_at TEXT NOT NULL, updated_at TEXT NOT NULL)",
+    ),
+    (
+        15,
+        "session_characters",
+        None,
+        "CREATE TABLE IF NOT EXISTS session_characters ("
+        "session_id TEXT PRIMARY KEY REFERENCES sessions(id), "
+        "character_id TEXT NOT NULL REFERENCES characters(id))",
     ),
 ]
 
@@ -180,6 +198,8 @@ class SqliteDatabase:
                     columns = {row[1] for row in self._conn.execute(f"PRAGMA table_info({table})")}
                     if column not in columns:
                         self._conn.execute(ddl)
+                if version == 15:
+                    self._backfill_session_characters()
                 self._conn.execute(f"PRAGMA user_version = {int(version)}")
                 self._conn.commit()
             except Exception:
@@ -191,6 +211,45 @@ class SqliteDatabase:
         final = self._conn.execute("PRAGMA user_version").fetchone()[0]
         if final != start:
             logger.info("store.migrated", extra={"from": start, "to": final})
+
+    def _backfill_session_characters(self) -> None:
+        """Copy validated legacy session characters into canonical tables."""
+        rows = self._conn.execute(
+            "SELECT id, character FROM sessions WHERE character IS NOT NULL ORDER BY id"
+        ).fetchall()
+        migrated: dict[str, dict[str, object]] = {}
+        now = datetime.now(UTC).isoformat()
+        for row in rows:
+            raw = json.loads(row["character"])
+            character = Character.model_validate(raw)
+            character_id = character.id
+            previous = migrated.get(character_id)
+            if previous is not None and previous != raw:
+                raise ValueError(f"conflicting legacy character id: {character_id}")
+            migrated[character_id] = raw
+
+            exists = self._conn.execute(
+                "SELECT 1 FROM characters WHERE id = ?", (character_id,)
+            ).fetchone()
+            if exists is None:
+                self._conn.execute(
+                    "INSERT INTO characters (id, data, created_at, updated_at) "
+                    "VALUES (?, ?, ?, ?)",
+                    (
+                        character_id,
+                        json.dumps(
+                            character.model_dump(mode="json"),
+                            sort_keys=True,
+                            separators=(",", ":"),
+                        ),
+                        now,
+                        now,
+                    ),
+                )
+            self._conn.execute(
+                "INSERT INTO session_characters (session_id, character_id) VALUES (?, ?)",
+                (row["id"], character_id),
+            )
 
     def _recover_interrupted(self) -> None:
         with self._conn:

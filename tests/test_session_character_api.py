@@ -1,6 +1,7 @@
 """Strict canonical character contract on POST /api/v1/sessions (SPEC-0060 WP-4)."""
 
 import copy
+import json
 
 import pytest
 
@@ -76,6 +77,9 @@ def test_no_body_or_null_character_creates_bare_session(client):
         )
         assert response.status_code == 201
         assert get_session_store().get_character(response.json()["session_id"]) is None
+        with get_session_store()._db.read() as conn:
+            assert conn.execute("SELECT COUNT(*) FROM session_characters").fetchone()[0] == 0
+            assert conn.execute("SELECT COUNT(*) FROM characters").fetchone()[0] == 0
 
 
 def test_canonical_character_is_validated_defaulted_and_stored_without_echo(client):
@@ -87,6 +91,19 @@ def test_canonical_character_is_validated_defaulted_and_stored_without_echo(clie
     stored = get_session_store().get_character(response.json()["session_id"])
     assert stored["identity"]["name"] == expected["identity"]["name"]
     assert _without_updated_at(stored) == _without_updated_at(expected)
+    with get_session_store()._db.read() as conn:
+        session = conn.execute(
+            "SELECT character FROM sessions WHERE id = ?",
+            (response.json()["session_id"],),
+        ).fetchone()
+        canonical = conn.execute("SELECT data FROM characters WHERE id = 'hero-1'").fetchone()
+        link = conn.execute(
+            "SELECT character_id FROM session_characters WHERE session_id = ?",
+            (response.json()["session_id"],),
+        ).fetchone()
+    assert session["character"] is None
+    assert json.loads(canonical["data"]) == stored
+    assert link["character_id"] == "hero-1"
 
 
 @pytest.mark.parametrize(
@@ -108,6 +125,9 @@ def test_old_character_fields_are_rejected_without_creating_session(client, old_
     response = _post(client, {"character": {**_character(), **old_field}})
     assert response.status_code == 422
     assert _session_count() == before
+    with get_session_store()._db.read() as conn:
+        assert conn.execute("SELECT COUNT(*) FROM characters").fetchone()[0] == 0
+        assert conn.execute("SELECT COUNT(*) FROM session_characters").fetchone()[0] == 0
 
 
 @pytest.mark.parametrize(

@@ -8,6 +8,7 @@ from datetime import UTC, datetime
 from typing import Any
 from uuid import uuid4
 
+from app.repos.characters import SqliteCharacterRepo
 from app.repos.db import SqliteDatabase
 from app.repos.repo_helpers import (
     audit_from_row,
@@ -317,6 +318,7 @@ class SqliteTurnRepo:
 
     def __init__(self, db: SqliteDatabase) -> None:
         self._db = db
+        self._characters = SqliteCharacterRepo(db)
 
     def get_turn_draft(
         self,
@@ -642,14 +644,20 @@ class SqliteTurnRepo:
         state_query, state_params = build_session_state_update(
             session_id,
             turn_draft_text,
-            character_supplied=req.character_supplied,
-            character_text=req.character_text,
             encounter_supplied=req.encounter_supplied,
             encounter_text=req.encounter_text,
         )
         cursor = conn.execute(state_query, state_params)
         if cursor.rowcount == 0:
             raise KeyError(session_id)
+        if req.character_supplied:
+            self._characters.update_session_character(
+                conn,
+                session_id,
+                req.character_data,
+                req.character_text,
+                req.timestamp.isoformat(),
+            )
 
         conn.execute(
             "INSERT INTO committed_turns "
@@ -717,13 +725,13 @@ class SqliteTurnRepo:
             if replayed is not None:
                 return replayed
             row = conn.execute(
-                "SELECT character, encounter, turn_draft FROM sessions WHERE id = ?",
+                "SELECT encounter, turn_draft FROM sessions WHERE id = ?",
                 (session_id,),
             ).fetchone()
             if row is None:
                 raise KeyError(session_id)
             draft = _validate_commit_draft(row["turn_draft"], req.draft_id, req.revision)
-            existing_character = None if row["character"] is None else json.loads(row["character"])
+            existing_character = self._characters.get_session_character(conn, session_id)
             existing_encounter = None if row["encounter"] is None else json.loads(row["encounter"])
             _validate_commit_targets(req, existing_character, existing_encounter)
             message_ids = self._persist_turn_commit(

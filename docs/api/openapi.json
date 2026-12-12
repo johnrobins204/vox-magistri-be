@@ -85,6 +85,113 @@
         }
       }
     },
+    "/api/v1/characters": {
+      "get": {
+        "tags": [
+          "characters"
+        ],
+        "summary": "List Characters",
+        "operationId": "list_characters_api_v1_characters_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CharacterListResp"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/characters/{character_id}": {
+      "get": {
+        "tags": [
+          "characters"
+        ],
+        "summary": "Get Character",
+        "operationId": "get_character_api_v1_characters__character_id__get",
+        "parameters": [
+          {
+            "name": "character_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Character Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CharacterResp"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/sessions": {
       "post": {
         "tags": [
@@ -2864,6 +2971,22 @@
         ],
         "title": "CharacterIn"
       },
+      "CharacterListResp": {
+        "properties": {
+          "characters": {
+            "items": {
+              "$ref": "#/components/schemas/CharacterResp"
+            },
+            "type": "array",
+            "title": "Characters"
+          }
+        },
+        "type": "object",
+        "required": [
+          "characters"
+        ],
+        "title": "CharacterListResp"
+      },
       "CharacterMutationResult": {
         "properties": {
           "character": {
@@ -2901,6 +3024,96 @@
           "audit_id"
         ],
         "title": "CharacterMutationResult"
+      },
+      "CharacterResp": {
+        "properties": {
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Id"
+          },
+          "identity": {
+            "$ref": "#/components/schemas/CharacterIdentity"
+          },
+          "proficiencies": {
+            "$ref": "#/components/schemas/CharacterProficiencies"
+          },
+          "hit_points": {
+            "$ref": "#/components/schemas/HitPoints"
+          },
+          "ac": {
+            "type": "integer",
+            "maximum": 30.0,
+            "minimum": 0.0,
+            "title": "Ac",
+            "default": 10
+          },
+          "abilities": {
+            "$ref": "#/components/schemas/app__models__character__ability__AbilityScores"
+          },
+          "conditions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 8,
+            "title": "Conditions"
+          },
+          "treasure": {
+            "$ref": "#/components/schemas/Treasure-Output"
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 4000,
+            "title": "Notes",
+            "default": ""
+          },
+          "inventory": {
+            "$ref": "#/components/schemas/InventoryLedger"
+          },
+          "mounts_and_vehicles": {
+            "items": {
+              "$ref": "#/components/schemas/MountOrVehicle"
+            },
+            "type": "array",
+            "title": "Mounts And Vehicles"
+          },
+          "strongholds": {
+            "items": {
+              "$ref": "#/components/schemas/StrongholdAsset-Output"
+            },
+            "type": "array",
+            "title": "Strongholds"
+          },
+          "ruleset": {
+            "type": "string",
+            "const": "5.5e",
+            "title": "Ruleset",
+            "default": "5.5e"
+          },
+          "economy_profile": {
+            "$ref": "#/components/schemas/PersistentEconomyProfile"
+          },
+          "spellcasting": {
+            "$ref": "#/components/schemas/SpellcastingProfile"
+          },
+          "progression": {
+            "$ref": "#/components/schemas/CharacterProgression"
+          },
+          "skills": {
+            "$ref": "#/components/schemas/CharacterSkills"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "CharacterResp",
+        "description": "Canonical backend character read representation."
       },
       "CombatSide": {
         "type": "string",

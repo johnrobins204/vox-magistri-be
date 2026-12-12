@@ -127,4 +127,4 @@ def test_database_close_does_not_reopen_connection(tmp_path):
     with pytest.raises(sqlite3.ProgrammingError):
         conn.execute("SELECT 1")
     with closing(sqlite3.connect(path)) as raw:
-        assert raw.execute("PRAGMA user_version").fetchone()[0] == 13
+        assert raw.execute("PRAGMA user_version").fetchone()[0] == 15

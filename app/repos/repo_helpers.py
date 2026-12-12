@@ -255,21 +255,9 @@ def build_session_state_update(
     session_id: str,
     turn_draft_text: str,
     *,
-    character_supplied: bool,
-    character_text: str | None,
     encounter_supplied: bool,
     encounter_text: str | None,
 ) -> tuple[str, tuple[Any, ...]]:
-    if character_supplied and encounter_supplied:
-        return (
-            "UPDATE sessions SET character = ?, encounter = ?, turn_draft = ? WHERE id = ?",
-            (character_text, encounter_text, turn_draft_text, session_id),
-        )
-    if character_supplied:
-        return (
-            "UPDATE sessions SET character = ?, turn_draft = ? WHERE id = ?",
-            (character_text, turn_draft_text, session_id),
-        )
     if encounter_supplied:
         return (
             "UPDATE sessions SET encounter = ?, turn_draft = ? WHERE id = ?",

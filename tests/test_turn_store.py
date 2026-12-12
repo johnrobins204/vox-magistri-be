@@ -157,6 +157,68 @@ def test_commit_turn_is_atomic_idempotent_and_returns_copies():
         assert resolution["outcomes"] == []
         assert resolution["tool_results"] == []
         assert resolution["audit"]["target_id"] == "char-1"
+        with store._db.read() as conn:
+            legacy = conn.execute("SELECT character FROM sessions WHERE id = 's-1'").fetchone()[
+                "character"
+            ]
+            canonical = conn.execute(
+                "SELECT data, updated_at FROM characters WHERE id = 'char-1'"
+            ).fetchone()
+        assert legacy is None
+        assert canonical["data"]
+        assert canonical["updated_at"]
+    finally:
+        store.close()
+
+
+def test_commit_turn_updates_linked_canonical_character_atomically():
+    store = open_store()
+    store.start_turn_draft("s-1", draft())
+    try:
+        changed = {
+            "id": "char-1",
+            "identity": {"name": "Aria"},
+            "hit_points": {"current": 4, "maximum": 20, "temporary": 0},
+            "conditions": [],
+        }
+        store.commit_turn(
+            "s-1",
+            draft_id="d-1",
+            revision=1,
+            identity="character-update",
+            turn={"narration": "hit"},
+            character=changed,
+            audit={
+                "source": "turn",
+                "command": "commit",
+                "target_type": "character",
+                "target_id": "char-1",
+                "outcome": "success",
+                "reason": "damage",
+            },
+        )
+        assert store.get_character("s-1")["hit_points"]["current"] == 4
+        with store._db.read() as conn:
+            assert (
+                conn.execute("SELECT character FROM sessions WHERE id = 's-1'").fetchone()[
+                    "character"
+                ]
+                is None
+            )
+            assert (
+                len(
+                    conn.execute("SELECT * FROM mutation_audit WHERE session_id = 's-1'").fetchall()
+                )
+                == 1
+            )
+            assert (
+                len(
+                    conn.execute(
+                        "SELECT * FROM committed_turns WHERE session_id = 's-1'"
+                    ).fetchall()
+                )
+                == 1
+            )
     finally:
         store.close()
 
@@ -202,12 +264,78 @@ def test_commit_rejections_and_sqlite_failure_roll_back():
                     revision=1,
                     identity="failed",
                     turn={"narration": "rollback"},
+                    character={
+                        "id": "char-1",
+                        "identity": {"name": "Aria"},
+                        "hit_points": {
+                            "current": 1,
+                            "maximum": 20,
+                            "temporary": 0,
+                        },
+                        "conditions": [],
+                    },
                 )
         finally:
             store._db._conn = real_conn
 
+        assert store.get_character("s-1")["hit_points"]["current"] == 10
         assert store.get_turn_draft("s-1") == before
         assert store.list_committed_turns("s-1") == []
+    finally:
+        store.close()
+
+
+def test_commit_turn_character_update_requires_the_linked_target():
+    store = SqliteSessionStore(":memory:")
+    store.create_session("bare")
+    store.start_turn_draft(
+        "bare",
+        TurnDraft(
+            draft_id="bare-draft",
+            session_id="bare",
+            revision=1,
+            lifecycle="active",
+            prompt="commit",
+            plan={"actor_id": "char-1", "steps": []},
+        ),
+    )
+    try:
+        with pytest.raises(ValueError, match="linked session character"):
+            store.commit_turn(
+                "bare",
+                draft_id="bare-draft",
+                revision=1,
+                identity="missing-link",
+                turn={},
+                character={
+                    "id": "char-1",
+                    "identity": {"name": "Aria"},
+                    "hit_points": {"current": 10, "maximum": 20},
+                },
+            )
+        assert store.list_committed_turns("bare") == []
+        assert store.get_turn_draft("bare")["lifecycle"] == "active"
+
+        linked = open_store()
+        linked.start_turn_draft("s-1", draft())
+        try:
+            with pytest.raises(ValueError, match="does not belong"):
+                linked.commit_turn(
+                    "s-1",
+                    draft_id="d-1",
+                    revision=1,
+                    identity="wrong-target",
+                    turn={},
+                    character={
+                        "id": "other",
+                        "identity": {"name": "Other"},
+                        "hit_points": {"current": 10, "maximum": 20},
+                    },
+                )
+            assert linked.get_character("s-1")["id"] == "char-1"
+            assert linked.list_committed_turns("s-1") == []
+        finally:
+            linked.close()
     finally:
         store.close()
 

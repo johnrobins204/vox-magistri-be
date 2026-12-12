@@ -80,8 +80,8 @@ def test_authorization_and_target_errors_are_stable(store):
         service.mutate("missing", DamageCommand(amount=1))
     assert missing_session.value.status_code == 404
 
-    store._db.conn.execute("UPDATE sessions SET character = NULL WHERE id = 's-1'")
-    store._db.conn.commit()
+    with store._db.transaction() as conn:
+        conn.execute("DELETE FROM session_characters WHERE session_id = 's-1'")
     with pytest.raises(MutationError) as missing_character:
         service.mutate("s-1", DamageCommand(amount=1))
     assert missing_character.value.status_code == 404

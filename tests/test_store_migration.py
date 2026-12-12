@@ -3,11 +3,14 @@
 Old-version DBs are built with raw sqlite3 in tmp_path. Every store is closed.
 """
 
+import json
 import logging
 import sqlite3
 from contextlib import closing
+from json import JSONDecodeError
 
 import pytest
+from pydantic import ValidationError
 
 import app.repos.db as db_module
 from app.repos import SqliteSessionStore
@@ -68,6 +71,23 @@ WORLD_ENTITIES_DDL = (
     "notes TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'canon', created_at TEXT NOT "
     "NULL, updated_at TEXT NOT NULL)"
 )
+
+LEGACY_CHARACTER = {
+    "id": "hero-legacy",
+    "identity": {"name": "Aria", "species_slug": "elf"},
+    "progression": {"classes": [{"class_slug": "ranger", "level": 3}]},
+    "hit_points": {"current": 24, "maximum": 28, "temporary": 0},
+    "ac": 14,
+    "abilities": {
+        "strength": 12,
+        "dexterity": 16,
+        "constitution": 13,
+        "intelligence": 11,
+        "wisdom": 15,
+        "charisma": 10,
+    },
+    "conditions": ["Blessed"],
+}
 
 
 def _raw_version(path):
@@ -142,6 +162,25 @@ def _make_v8_db(path, extra_statements=()):
         conn.execute("PRAGMA user_version = 8")
 
 
+def _make_v13_character_db(path, characters=()):
+    _make_v8_db(path)
+    with closing(sqlite3.connect(path)) as conn, conn:
+        for version, _table, _column, ddl in db_module._MIGRATIONS:
+            if 9 <= version <= 13:
+                conn.execute(ddl)
+        for sequence, (session_id, raw_character) in enumerate(characters, start=1):
+            if sequence > 1:
+                conn.execute(
+                    "INSERT INTO sessions (id, created_at) VALUES (?, ?)",
+                    (session_id, f"2026-01-0{sequence}T00:00:00+00:00"),
+                )
+            conn.execute(
+                "UPDATE sessions SET character = ? WHERE id = ?",
+                (raw_character, session_id),
+            )
+        conn.execute("PRAGMA user_version = 13")
+
+
 def _raw_version(path):
     with closing(sqlite3.connect(path)) as conn:
         return conn.execute("PRAGMA user_version").fetchone()[0]
@@ -171,13 +210,13 @@ def test_t01_v1_file_db_keeps_rows_and_gains_character_column(tmp_path, caplog):
     assert "character" in _raw_columns(path, "sessions")
     with closing(sqlite3.connect(path)) as conn:
         assert conn.execute("SELECT character FROM sessions WHERE id='s-old'").fetchone() == (None,)
-    assert _raw_version(path) == 13
+    assert _raw_version(path) == 15
 
     records = _migrated_records(caplog)
     assert len(records) == 1
     assert records[0].levelno == logging.INFO
     assert records[0].__dict__["from"] == 1
-    assert records[0].to == 13
+    assert records[0].to == 15
 
 
 def test_t02_reopen_migrated_file_is_a_noop(tmp_path, caplog):
@@ -193,8 +232,153 @@ def test_t02_reopen_migrated_file_is_a_noop(tmp_path, caplog):
     finally:
         database.close()
 
-    assert _raw_version(path) == 13
+    assert _raw_version(path) == 15
     assert _migrated_records(caplog) == []
+
+
+def test_t1_1_fresh_schema_is_foreign_key_enforced_and_reopen_is_noop(tmp_path):
+    path = str(tmp_path / "characters.db")
+    database = SqliteDatabase(path)
+    try:
+        with database.read() as conn:
+            character_columns = [
+                row[1] for row in conn.execute("PRAGMA table_info(characters)").fetchall()
+            ]
+            link_columns = [
+                row[1] for row in conn.execute("PRAGMA table_info(session_characters)").fetchall()
+            ]
+            assert conn.execute("PRAGMA foreign_keys").fetchone()[0] == 1
+        with pytest.raises(sqlite3.IntegrityError), database.transaction() as conn:
+            conn.execute(
+                "INSERT INTO session_characters (session_id, character_id) VALUES (?, ?)",
+                ("missing-session", "missing-character"),
+            )
+    finally:
+        database.close()
+
+    assert character_columns == ["id", "data", "created_at", "updated_at"]
+    assert link_columns == ["session_id", "character_id"]
+    assert _raw_version(path) == 15
+
+    reopened = SqliteDatabase(path)
+    reopened.close()
+    with closing(sqlite3.connect(path)) as conn:
+        assert conn.execute("SELECT COUNT(*) FROM characters").fetchone() == (0,)
+        assert conn.execute("SELECT COUNT(*) FROM session_characters").fetchone() == (0,)
+
+
+def test_t1_2_v13_backfills_validated_character_and_preserves_legacy_data(tmp_path):
+    path = str(tmp_path / "v13.db")
+    legacy_json = json.dumps(LEGACY_CHARACTER)
+    _make_v13_character_db(path, [("s-old", legacy_json)])
+
+    store = SqliteSessionStore(path)
+    try:
+        assert [message["id"] for message in store.list_messages("s-old")] == ["m-old"]
+        character = store.get_character_by_id("hero-legacy")
+        with store._db.read() as conn:
+            links = conn.execute(
+                "SELECT session_id, character_id FROM session_characters"
+            ).fetchall()
+            preserved = conn.execute(
+                "SELECT character FROM sessions WHERE id = 's-old'"
+            ).fetchone()[0]
+    finally:
+        store.close()
+
+    assert character["id"] == "hero-legacy"
+    assert character["identity"]["name"] == "Aria"
+    assert [tuple(row) for row in links] == [("s-old", "hero-legacy")]
+    assert preserved == legacy_json
+    assert "character" in _raw_columns(path, "sessions")
+    assert _raw_version(path) == 15
+
+
+def test_t1_2_reopen_does_not_repeat_backfill(tmp_path):
+    path = str(tmp_path / "v13.db")
+    _make_v13_character_db(path, [("s-old", json.dumps(LEGACY_CHARACTER))])
+    SqliteSessionStore(path).close()
+
+    with closing(sqlite3.connect(path)) as conn, conn:
+        conn.execute("UPDATE sessions SET character = ? WHERE id = 's-old'", ("{bad",))
+
+    reopened = SqliteSessionStore(path)
+    try:
+        assert reopened.get_character_by_id("hero-legacy")["id"] == "hero-legacy"
+    finally:
+        reopened.close()
+    assert _raw_version(path) == 15
+
+
+def test_t1_3_equal_duplicate_character_id_reuses_one_canonical_row(tmp_path):
+    path = str(tmp_path / "duplicates.db")
+    _make_v13_character_db(
+        path,
+        [
+            ("s-old", json.dumps(LEGACY_CHARACTER)),
+            ("s-duplicate", json.dumps(LEGACY_CHARACTER, indent=2)),
+        ],
+    )
+
+    store = SqliteSessionStore(path)
+    try:
+        with store._db.read() as conn:
+            character_count = conn.execute("SELECT COUNT(*) FROM characters").fetchone()[0]
+            links = conn.execute(
+                "SELECT session_id, character_id FROM session_characters ORDER BY session_id"
+            ).fetchall()
+    finally:
+        store.close()
+
+    assert character_count == 1
+    assert [tuple(row) for row in links] == [
+        ("s-duplicate", "hero-legacy"),
+        ("s-old", "hero-legacy"),
+    ]
+
+
+@pytest.mark.parametrize(
+    ("second_payload", "error"),
+    [
+        (
+            json.dumps(
+                {
+                    **LEGACY_CHARACTER,
+                    "identity": {**LEGACY_CHARACTER["identity"], "name": "Not Aria"},
+                }
+            ),
+            ValueError,
+        ),
+        ("{not-json", JSONDecodeError),
+        (json.dumps({"id": "hero-legacy", "ac": 31}), ValidationError),
+    ],
+    ids=["unequal-id", "malformed-json", "invalid-character"],
+)
+def test_t1_3_invalid_backfill_rolls_back_without_advancing_version(
+    tmp_path, second_payload, error
+):
+    path = str(tmp_path / "invalid.db")
+    _make_v13_character_db(
+        path,
+        [
+            ("s-old", json.dumps(LEGACY_CHARACTER)),
+            ("s-invalid", second_payload),
+        ],
+    )
+
+    with pytest.raises(error):
+        SqliteSessionStore(path)
+
+    assert _raw_version(path) == 14
+    with closing(sqlite3.connect(path)) as conn:
+        assert conn.execute("SELECT COUNT(*) FROM characters").fetchone() == (0,)
+        assert (
+            conn.execute(
+                "SELECT 1 FROM sqlite_master WHERE type = 'table' "
+                "AND name = 'session_characters'"
+            ).fetchone()
+            is None
+        )
 
 
 def test_fresh_store_has_turn_draft_and_committed_turn_storage():
@@ -211,7 +395,7 @@ def test_fresh_store_has_turn_draft_and_committed_turn_storage():
     assert "turn_draft" in session_columns
     assert "id" in turn_columns
     assert "identity" in turn_columns
-    assert version == 13
+    assert version == 15
 
 
 def test_t03_fresh_file_db_reaches_version_2(tmp_path, caplog):
@@ -221,11 +405,11 @@ def test_t03_fresh_file_db_reaches_version_2(tmp_path, caplog):
         SqliteDatabase(path).close()
 
     assert "character" in _raw_columns(path, "sessions")
-    assert _raw_version(path) == 13
+    assert _raw_version(path) == 15
     records = _migrated_records(caplog)
     assert len(records) == 1
     assert records[0].__dict__["from"] == 0
-    assert records[0].to == 13
+    assert records[0].to == 15
 
 
 def test_t04_half_applied_step_is_skipped_without_error(tmp_path):
@@ -234,7 +418,7 @@ def test_t04_half_applied_step_is_skipped_without_error(tmp_path):
 
     SqliteDatabase(path).close()
 
-    assert _raw_version(path) == 13
+    assert _raw_version(path) == 15
     assert _raw_columns(path, "sessions").count("character") == 1
 
 
@@ -246,12 +430,12 @@ def test_t05_failing_step_rolls_back_and_raises(tmp_path, monkeypatch):
     with pytest.raises(sqlite3.OperationalError):
         SqliteDatabase(path)
 
-    assert _raw_version(path) == 13
+    assert _raw_version(path) == 15
     assert "bogus" not in _raw_columns(path, "sessions")
 
     monkeypatch.undo()
     SqliteSessionStore(path).close()
-    assert _raw_version(path) == 13
+    assert _raw_version(path) == 15
 
 
 def test_t06_newer_schema_is_never_lowered(tmp_path, caplog):
@@ -285,7 +469,7 @@ def test_fresh_store_has_world_table():
         store.close()
 
     assert len(columns) == 10
-    assert version == 13
+    assert version == 15
 
 
 def test_fresh_store_has_evidence_column():
@@ -300,7 +484,7 @@ def test_fresh_store_has_evidence_column():
 
     assert len(columns) == 10
     assert "evidence" in columns
-    assert version == 13
+    assert version == 15
     assert read_back["evidence"] is None
 
 
@@ -316,7 +500,7 @@ def test_fresh_store_has_canon_column():
         store.close()
 
     assert "canon" in columns
-    assert version == 13
+    assert version == 15
     assert created["canon"] is True
     assert [m["canon"] for m in listed] == [True]
 
@@ -330,7 +514,7 @@ def test_fresh_store_has_encounter_column():
         store.close()
 
     assert "encounter" in columns
-    assert version == 13
+    assert version == 15
 
 
 def test_v5_file_preserves_rows_and_gains_encounter_column(tmp_path):
@@ -345,7 +529,7 @@ def test_v5_file_preserves_rows_and_gains_encounter_column(tmp_path):
         store.close()
 
     assert "encounter" in _raw_columns(path, "sessions")
-    assert _raw_version(path) == 13
+    assert _raw_version(path) == 15
 
 
 def test_null_and_zero_canon_read_back():
@@ -388,12 +572,12 @@ def test_v1_to_v4_files_upgrade(tmp_path, caplog, make_db):
     assert len(_raw_columns(path, "world_entities")) == 10
     with closing(sqlite3.connect(path)) as conn:
         assert conn.execute("SELECT COUNT(*) FROM world_entities").fetchone() == (0,)
-    assert _raw_version(path) == 13
+    assert _raw_version(path) == 15
     assert len(_migrated_records(caplog)) == 1
 
     caplog.clear()
     SqliteSessionStore(path).close()
-    assert _raw_version(path) == 13
+    assert _raw_version(path) == 15
     assert _migrated_records(caplog) == []
 
 
@@ -415,7 +599,7 @@ def test_v4_file_keeps_entity_row_with_null_evidence(tmp_path):
     finally:
         store.close()
 
-    assert _raw_version(path) == 13
+    assert _raw_version(path) == 15
     with closing(sqlite3.connect(path)) as conn:
         assert conn.execute("SELECT evidence FROM world_entities").fetchall() == [(None,)]
 
@@ -434,7 +618,7 @@ def test_table_step_is_idempotent(tmp_path):
 
     SqliteSessionStore(path).close()
 
-    assert _raw_version(path) == 13
+    assert _raw_version(path) == 15
     with closing(sqlite3.connect(path)) as conn:
         assert conn.execute("SELECT id, name FROM world_entities").fetchall() == [("e-1", "Mira")]
 
@@ -448,7 +632,7 @@ def test_fresh_store_has_campaign_notes_table():
         store.close()
 
     assert columns == ["id", "session_id", "title", "content", "created_at", "updated_at"]
-    assert version == 13
+    assert version == 15
 
 
 def test_v6_file_preserves_rows_and_gains_campaign_notes_table(tmp_path):
@@ -467,8 +651,8 @@ def test_v6_file_preserves_rows_and_gains_campaign_notes_table(tmp_path):
 
     assert columns == ["id", "session_id", "title", "content", "created_at", "updated_at"]
     assert count == 1
-    assert version == 13
-    assert _raw_version(path) == 13
+    assert version == 15
+    assert _raw_version(path) == 15
 
 
 def test_fresh_store_has_mutation_audit_table():
@@ -490,7 +674,7 @@ def test_fresh_store_has_mutation_audit_table():
         "outcome",
         "reason",
     ]
-    assert version == 13
+    assert version == 15
 
 
 def test_v7_file_preserves_rows_and_gains_mutation_audit_table(tmp_path):
@@ -523,7 +707,7 @@ def test_v7_file_preserves_rows_and_gains_mutation_audit_table(tmp_path):
     assert note_columns == ["id", "session_id", "title", "content", "created_at", "updated_at"]
     assert note["title"] == "Legacy note"
     assert note["content"] == "preserved"
-    assert _raw_version(path) == 13
+    assert _raw_version(path) == 15
 
 
 def test_v8_file_reaches_v10_and_reopens_as_noop(tmp_path, caplog):
@@ -559,7 +743,7 @@ def test_v8_file_reaches_v10_and_reopens_as_noop(tmp_path, caplog):
             ).fetchone()
             is not None
         )
-        assert _raw_version(path) == 13
+        assert _raw_version(path) == 15
     finally:
         store.close()
 
@@ -567,5 +751,5 @@ def test_v8_file_reaches_v10_and_reopens_as_noop(tmp_path, caplog):
     with caplog.at_level(logging.INFO, logger=LOGGER_NAME):
         reopened = SqliteSessionStore(path)
     reopened.close()
-    assert _raw_version(path) == 13
+    assert _raw_version(path) == 15
     assert _migrated_records(caplog) == []

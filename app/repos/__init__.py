@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from app.repos.characters import SqliteCharacterRepo
 from app.repos.db import SqliteDatabase
 from app.repos.messages import SqliteMessageRepo
 from app.repos.repo_helpers import sqlite_path
@@ -20,6 +21,7 @@ class SqliteSessionStore:
         self._db = SqliteDatabase(path)
         self._sessions = SqliteSessionRepo(self._db)
         self._messages = SqliteMessageRepo(self._db)
+        self._characters = SqliteCharacterRepo(self._db)
         self._turns = SqliteTurnRepo(self._db)
         self._world = SqliteWorldRepo(self._db)
         self._closed = False
@@ -50,6 +52,12 @@ class SqliteSessionStore:
 
     def get_character(self, session_id: str) -> dict[str, Any] | None:
         return self._sessions.get_character(session_id)
+
+    def get_character_by_id(self, character_id: str) -> dict[str, Any]:
+        return self._characters.get_character_by_id(character_id)
+
+    def list_characters(self) -> list[dict[str, Any]]:
+        return self._characters.list_characters()
 
     def get_turn_draft(
         self,

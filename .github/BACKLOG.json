@@ -1772,7 +1772,7 @@
       "id": "REQ-0077",
       "title": "First-class SQLite character persistence and listing/read API",
       "restatement": "The backend MUST store every created character as a first-class SQLite record in a dedicated characters table, MUST NOT rely on JSON embedded in sessions.character as canonical character persistence, and MUST provide backend read/list workflows that expose all stored characters. The implementation SHOULD preserve existing portable character document import/export semantics without treating the frontend document as backend persistence. This requirement is limited to backend SQLite persistence and character listing/read visibility; it MUST NOT implement unrelated frontend UI work or code at this workflow stage.",
-      "status": "in_progress",
+      "status": "completed",
       "created_at": "2026-12-12",
       "updated_at": "2026-12-12",
       "adr_id": "ADR-0053",
@@ -1781,7 +1781,7 @@
         "[COMPLETE] Restate requirement",
         "[COMPLETE] Architecture review",
         "[COMPLETE] Spec drafting",
-        "[PENDING] Implementation"
+        "[COMPLETE] Implementation"
       ],
       "follow_ups": []
     }

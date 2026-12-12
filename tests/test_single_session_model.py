@@ -116,6 +116,8 @@ def test_session_store_protocol_includes_message_and_encounter_contract():
         "get_session",
         "create_session",
         "get_character",
+        "get_character_by_id",
+        "list_characters",
         "get_campaign_setup",
         "get_encounter",
         "save_encounter",

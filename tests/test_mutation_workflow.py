@@ -1,5 +1,4 @@
 import copy
-import json
 
 import pytest
 
@@ -175,19 +174,27 @@ def test_miss_does_not_commit(store):
 def test_zero_damage_does_not_commit(store):
     character_data = copy.deepcopy(store.get_character("s-1"))
     character_data["abilities"]["strength"] = 1
-    store._db.conn.execute(
-        "UPDATE sessions SET character = ? WHERE id = ?",
-        (json.dumps(character_data), "s-1"),
+    store.commit_mutation(
+        "s-1",
+        character=character_data,
+        audit={
+            "source": "rest",
+            "command": "zero-damage-setup",
+            "target_type": "character",
+            "target_id": "char-1",
+            "outcome": "success",
+            "reason": "test setup",
+        },
     )
-    store._db.conn.commit()
     before = copy.deepcopy(store.get_character("s-1"))
+    audit_before = store.list_mutation_audit("s-1")
     context = attack_context(store, ScriptedRng([20, 1, 1]))
     context["reference"]["weapons"][0].properties = []
 
     result = run("Longsword vs 12", context)
     assert result["meta"]["damage"] == 0
     assert store.get_character("s-1") == before
-    assert store.list_mutation_audit("s-1") == []
+    assert store.list_mutation_audit("s-1") == audit_before
 
 
 def test_storage_and_invariant_failures_are_tool_safe(store):

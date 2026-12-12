@@ -7,6 +7,7 @@ from datetime import UTC, datetime
 from typing import Any
 from uuid import uuid4
 
+from app.repos.characters import SqliteCharacterRepo
 from app.repos.db import SqliteDatabase
 from app.repos.repo_helpers import (
     audit_from_row,
@@ -107,9 +108,6 @@ def _apply_session_target_updates(
 ) -> None:
     assignments: list[str] = []
     params: list[Any] = []
-    if req.character_supplied:
-        assignments.append("character = ?")
-        params.append(req.character_text)
     if req.encounter_supplied:
         assignments.append("encounter = ?")
         params.append(req.encounter_text)
@@ -151,6 +149,7 @@ class SqliteSessionRepo:
 
     def __init__(self, db: SqliteDatabase) -> None:
         self._db = db
+        self._characters = SqliteCharacterRepo(db)
 
     def get_session(self, session_id: str) -> list[dict[str, Any]] | None:
         with self._db.read() as conn:
@@ -169,15 +168,25 @@ class SqliteSessionRepo:
         character: dict[str, Any] | None = None,
         campaign_setup: dict[str, Any] | None = None,
     ) -> None:
-        character_text = None if character is None else prepare_character(character)[1]
+        character_data, character_text = (
+            (None, None) if character is None else prepare_character(character)
+        )
         prompt = None if campaign_setup is None else campaign_setup["prompt"]
         selected_ids = None if campaign_setup is None else campaign_setup["selected_entity_ids"]
         with self._db.transaction() as conn:
+            timestamp = datetime.now(UTC).isoformat()
             conn.execute(
-                "INSERT INTO sessions (id, created_at, character, campaign_prompt) "
-                "VALUES (?, ?, ?, ?)",
-                (session_id, datetime.now(UTC).isoformat(), character_text, prompt),
+                "INSERT INTO sessions (id, created_at, campaign_prompt) VALUES (?, ?, ?)",
+                (session_id, timestamp, prompt),
             )
+            if character_data is not None and character_text is not None:
+                self._characters.create_session_character(
+                    conn,
+                    session_id,
+                    character_data,
+                    character_text,
+                    timestamp,
+                )
             if selected_ids is not None:
                 _insert_campaign_entities(conn, session_id, selected_ids)
 
@@ -227,12 +236,7 @@ class SqliteSessionRepo:
 
     def get_character(self, session_id: str) -> dict[str, Any] | None:
         with self._db.read() as conn:
-            row = conn.execute(
-                "SELECT character FROM sessions WHERE id = ?", (session_id,)
-            ).fetchone()
-            if row is None:
-                raise KeyError(session_id)
-            return None if row[0] is None else prepare_character(json.loads(row[0]))[0]
+            return self._characters.get_session_character(conn, session_id)
 
     def commit_mutation(
         self,
@@ -250,15 +254,23 @@ class SqliteSessionRepo:
         )
         with self._db.transaction() as conn:
             row = conn.execute(
-                "SELECT character, encounter FROM sessions WHERE id = ?",
+                "SELECT encounter FROM sessions WHERE id = ?",
                 (session_id,),
             ).fetchone()
             if row is None:
                 raise KeyError(session_id)
-            existing_character = None if row["character"] is None else json.loads(row["character"])
+            existing_character = self._characters.get_session_character(conn, session_id)
             existing_encounter = None if row["encounter"] is None else json.loads(row["encounter"])
             _validate_mutation_targets(req, existing_character, existing_encounter)
             _apply_session_target_updates(conn, session_id, req)
+            if req.character_supplied:
+                self._characters.update_session_character(
+                    conn,
+                    session_id,
+                    req.character_data,
+                    req.character_text,
+                    req.timestamp.isoformat(),
+                )
             conn.execute(
                 "INSERT INTO mutation_audit "
                 "(id, timestamp, source, command, session_id, target_type, target_id, "
