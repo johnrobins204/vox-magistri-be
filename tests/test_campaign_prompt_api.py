@@ -4,7 +4,7 @@ from fastapi.testclient import TestClient
 
 from app.factory import create_app
 from app.models.character import Character
-from app.services.repos import SqliteSessionStore
+from app.repos import SqliteSessionStore
 from tests.session_helpers import AUTH
 
 
@@ -74,8 +74,8 @@ def test_prompt_suggestion_returns_output_and_performs_no_writes():
     assert json.loads(hero)["identity"]["name"] == character["identity"]["name"]
     assert json.loads(hero)["hit_points"]["current"] == character["hit_points"]["current"]
     assert store.get_session("never-created") is None
-    assert store._conn.execute("SELECT COUNT(*) FROM messages").fetchone()[0] == 0
-    assert store._conn.execute("SELECT COUNT(*) FROM sessions").fetchone()[0] == 0
+    assert store._db.conn.execute("SELECT COUNT(*) FROM messages").fetchone()[0] == 0
+    assert store._db.conn.execute("SELECT COUNT(*) FROM sessions").fetchone()[0] == 0
 
 
 def test_closed_request_rejects_bad_input_before_inference():

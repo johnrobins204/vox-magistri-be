@@ -121,5 +121,13 @@ def create_app(*, services, title: str = "DnD DM Server") -> FastAPI:
                     await shutdown_coro()
                 except Exception:
                     logger.exception("Error shutting down inference service")
+        session_store = services.get("session") or getattr(services, "session", None)
+        if session_store is not None:
+            close = getattr(session_store, "close", None)
+            if close is not None:
+                try:
+                    close()
+                except Exception:
+                    logger.exception("Error closing session repository")
 
     return app

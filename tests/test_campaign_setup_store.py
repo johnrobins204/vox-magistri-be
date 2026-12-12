@@ -2,7 +2,7 @@
 
 import pytest
 
-from app.services.repos import SqliteSessionStore
+from app.repos import SqliteSessionStore
 
 
 @pytest.fixture
@@ -44,7 +44,9 @@ def test_unknown_entity_rolls_back_session_and_links(store):
         )
 
     assert store.get_session("rolled-back") is None
-    assert store._conn.execute("SELECT COUNT(*) FROM session_campaign_entities").fetchone()[0] == 0
+    assert (
+        store._db.conn.execute("SELECT COUNT(*) FROM session_campaign_entities").fetchone()[0] == 0
+    )
 
 
 def test_linked_old_session_entity_is_visible_without_cloning(store):

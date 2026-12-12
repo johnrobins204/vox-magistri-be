@@ -9,8 +9,8 @@ from fastapi.testclient import TestClient
 
 from app.factory import create_app
 from app.models.character import Character
+from app.repos import make_default_repos
 from app.services.build_services import build_services
-from app.services.repos import make_default_repos
 from tests.session_helpers import AUTH, wait_idle
 
 ARIA = Character.model_validate(

@@ -1,7 +1,7 @@
 from app.models.encounter import CombatParticipant, EncounterState
+from app.repos import SqliteSessionStore
 from app.schemas.mutations import DamageCommand
 from app.services.game_mutation_service import GameMutationService, MutationError
-from app.services.repos import SqliteSessionStore
 
 CHARACTER = {
     "id": "char-1",

@@ -4,10 +4,10 @@ import pytest
 
 from app.models.character.character import Character
 from app.models.encounter import CombatParticipant, EncounterState
+from app.repos import SqliteSessionStore
 from app.schemas.action_economy import ActionEconomyPlan
 from app.services.action_economy.action_economy_service import ActionEconomyService
 from app.services.action_economy.action_economy_transitions import ActionEconomyError
-from app.services.repos import SqliteSessionStore
 
 
 def open_store():

@@ -1,9 +1,124 @@
+[project]
+name = "vox-magistri"
+version = "0.1.0"
+description = "Vox Magistri D&D 5e/5.5e Dungeon Master backend"
+requires-python = ">=3.13"
+
+# ---------------------------------------------------------------------------
+# Mutation Testing (mutmut 3.10+)
+# ---------------------------------------------------------------------------
+[tool.mutmut]
+source_paths = [
+    "app/repos/sessions.py",
+    "app/repos/turns.py",
+    "app/repos/messages.py",
+    "app/repos/repo_helpers.py",
+    "app/models/character/",
+    "app/models/inventory/",
+    "app/models/action_economy/",
+    "app/models/encounter.py",
+    "app/rules/",
+    "app/services/action_economy/",
+    "app/intelligence/adjudication.py",
+    "app/intelligence/character_mods.py",
+    "app/intelligence/monster_blocks.py",
+    "app/intelligence/world_mentions.py",
+    "app/intelligence/tools/roll.py",
+    "app/intelligence/tools/attack.py",
+    "app/intelligence/tools/encounter.py",
+    "app/intelligence/tools/rules.py",
+]
+also_copy = [
+    "app/",
+    "scripts/",
+    "tests/",
+    "pyproject.toml",
+    "requirements.txt",
+    "settings.json",
+]
+pytest_add_cli_args = [
+    "--ignore=tests/test_about_api.py",
+    "--ignore=tests/test_action_economy_compat_cutover.py",
+    "--ignore=tests/test_agent_configuration.py",
+    "--ignore=tests/test_backlog_cli.py",
+    "--ignore=tests/test_backlog_schema.py",
+    "--ignore=tests/test_campaign_explorer.py",
+    "--ignore=tests/test_cleanup_surfaces.py",
+    "--ignore=tests/test_code_habits_inventory.py",
+    "--ignore=tests/test_frontend_streaming.py",
+    "--ignore=tests/test_manual_world_pin_frontend.py",
+    "--ignore=tests/test_narration_entity_cards_frontend.py",
+    "--ignore=tests/test_patterns.py",
+    "--ignore=tests/test_playboard_zones.py",
+    "--ignore=tests/test_recap_playtest.py",
+    "--ignore=tests/test_reference_species_ingest.py",
+    "--ignore=tests/test_rules_playtest.py",
+    "--ignore=tests/test_spec_0027.py",
+    "--ignore=tests/test_ws_session.py",
+    "-k",
+    "not (test_build_services_loads_reference_before_inference or test_build_services_has_no_game_key or test_build_services_wires_tool_service_into_inference or test_services_shape or test_foreign_session_and_target_and_sqlite_error_roll_back)",
+]
+pytest_add_cli_args_test_selection = ["tests/"]
+do_not_mutate = [
+    "app/intelligence/tools/_template.py",
+]
+
+# ---------------------------------------------------------------------------
+# Dependency Hygiene (deptry)
+# ---------------------------------------------------------------------------
+[tool.deptry]
+known_first_party = ["app"]
+requirements_files = ["requirements.in"]
+requirements_files_dev = ["requirements-dev.in"]
+extend_exclude = [
+    "mutants",
+    "frontend",
+    "logs",
+    "venv-dnd-server",
+]
+
+[tool.deptry.per_rule_ignores]
+# Loaded dynamically by Uvicorn at runtime for /api/v1/ws/sessions/{session_id}
+DEP002 = ["websockets"]
+
+# ---------------------------------------------------------------------------
+# Test Runner & Coverage (pytest / pytest-asyncio / coverage.py)
+# ---------------------------------------------------------------------------
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "-ra --strict-markers"
+
+[tool.coverage.run]
+source = ["app"]
+branch = true
+omit = [
+    "app/intelligence/tools/_template.py",
+    "tests/*",
+]
+
+[tool.coverage.report]
+show_missing = true
+skip_empty = true
+
+# ---------------------------------------------------------------------------
+# Linting & Formatting (ruff / black)
+# ---------------------------------------------------------------------------
 [tool.ruff]
 line-length = 100
 target-version = "py313"
+extend-exclude = [
+    "mutants",
+    "frontend",
+    "logs",
+    "venv-dnd-server",
+]
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP", "B", "B009", "B010", "BLE001", "S110", "S112"]
+# Note: "B" already includes B009 and B010
+select = ["E", "F", "I", "UP", "B", "SIM", "BLE001", "S110", "S112"]
 ignore = ["E501", "B008"]
 
 [tool.ruff.lint.per-file-ignores]
@@ -18,17 +133,11 @@ ignore = ["E501", "B008"]
 "app/metadata.py" = ["BLE001"]
 "app/services/inference_service.py" = ["BLE001"]
 "app/services/tool_service.py" = ["BLE001"]
-"app/services/turn_draft_service.py" = ["BLE001"]
-"app/services/turn_workflow_display.py" = ["BLE001"]
+"app/services/turn/turn_draft_service.py" = ["BLE001"]
 "tests/test_slash_dispatch.py" = ["BLE001"]
 "tests/test_sqlite_store.py" = ["BLE001"]
-
+"app/intelligence/tools/_template.py" = ["F401", "E501"]
 
 [tool.black]
 line-length = 100
 target-version = ["py313"]
-
-[tool.pytest.ini_options]
-testpaths = ["tests"]
-asyncio_mode = "auto"
-asyncio_default_fixture_loop_scope = "function"

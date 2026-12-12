@@ -1,9 +1,9 @@
 import pytest
 
+from app.repos import SqliteSessionStore
 from app.schemas.turn import TurnDraftPlan
 from app.schemas.turn_plan import TurnPlanProposal
-from app.services.repos import SqliteSessionStore
-from app.services.turn_draft_service import (
+from app.services.turn.turn_draft_service import (
     TurnDraftConflictError,
     TurnDraftService,
     TurnDraftServiceError,

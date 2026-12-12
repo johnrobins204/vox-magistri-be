@@ -1,8 +1,8 @@
 from fastapi.testclient import TestClient
 
 from app.factory import create_app
+from app.repos import SqliteSessionStore
 from app.services.build_services import build_services
-from app.services.repos import SqliteSessionStore
 from tests.session_helpers import AUTH
 
 CHARACTER = {

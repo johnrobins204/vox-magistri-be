@@ -1,0 +1,470 @@
+{
+    "exit_code_by_key": {
+        "app.services.action_economy.action_economy_transitions.x_get_actor_economy__mutmut_1": null,
+        "app.services.action_economy.action_economy_transitions.x_get_actor_economy__mutmut_2": null,
+        "app.services.action_economy.action_economy_transitions.x_get_actor_economy__mutmut_3": null,
+        "app.services.action_economy.action_economy_transitions.x_get_actor_economy__mutmut_4": null,
+        "app.services.action_economy.action_economy_transitions.x_spend_movement__mutmut_1": null,
+        "app.services.action_economy.action_economy_transitions.x_spend_movement__mutmut_2": null,
+        "app.services.action_economy.action_economy_transitions.x_spend_movement__mutmut_3": null,
+        "app.services.action_economy.action_economy_transitions.x_spend_movement__mutmut_4": null,
+        "app.services.action_economy.action_economy_transitions.x_spend_movement__mutmut_5": null,
+        "app.services.action_economy.action_economy_transitions.x_spend_movement__mutmut_6": null,
+        "app.services.action_economy.action_economy_transitions.x_spend_movement__mutmut_7": null,
+        "app.services.action_economy.action_economy_transitions.x_spend_finite__mutmut_1": null,
+        "app.services.action_economy.action_economy_transitions.x_spend_finite__mutmut_2": null,
+        "app.services.action_economy.action_economy_transitions.x_spend_finite__mutmut_3": null,
+        "app.services.action_economy.action_economy_transitions.x_spend_finite__mutmut_4": null,
+        "app.services.action_economy.action_economy_transitions.x_spend_finite__mutmut_5": null,
+        "app.services.action_economy.action_economy_transitions.x_spend_finite__mutmut_6": null,
+        "app.services.action_economy.action_economy_transitions.x_spend_finite__mutmut_7": null,
+        "app.services.action_economy.action_economy_transitions.x_spend_finite__mutmut_8": null,
+        "app.services.action_economy.action_economy_transitions.x_spend_finite__mutmut_9": null,
+        "app.services.action_economy.action_economy_transitions.x_spend_finite__mutmut_10": null,
+        "app.services.action_economy.action_economy_transitions.x_spend_finite__mutmut_11": null,
+        "app.services.action_economy.action_economy_transitions.x_spend_finite__mutmut_12": null,
+        "app.services.action_economy.action_economy_transitions.x_spend_finite__mutmut_13": null,
+        "app.services.action_economy.action_economy_transitions.x_spend_finite__mutmut_14": null,
+        "app.services.action_economy.action_economy_transitions.x_spend_finite__mutmut_15": null,
+        "app.services.action_economy.action_economy_transitions.x_spend_finite__mutmut_16": null,
+        "app.services.action_economy.action_economy_transitions.x_spend_finite__mutmut_17": null,
+        "app.services.action_economy.action_economy_transitions.x_require_active_actor__mutmut_1": null,
+        "app.services.action_economy.action_economy_transitions.x_require_active_actor__mutmut_2": null,
+        "app.services.action_economy.action_economy_transitions.x_require_active_actor__mutmut_3": null,
+        "app.services.action_economy.action_economy_transitions.x_require_active_actor__mutmut_4": null,
+        "app.services.action_economy.action_economy_transitions.x_require_off_turn_reaction__mutmut_1": null,
+        "app.services.action_economy.action_economy_transitions.x_require_off_turn_reaction__mutmut_2": null,
+        "app.services.action_economy.action_economy_transitions.x_require_off_turn_reaction__mutmut_3": null,
+        "app.services.action_economy.action_economy_transitions.x_require_off_turn_reaction__mutmut_4": null,
+        "app.services.action_economy.action_economy_transitions.x_apply_step__mutmut_1": null,
+        "app.services.action_economy.action_economy_transitions.x_apply_step__mutmut_2": null,
+        "app.services.action_economy.action_economy_transitions.x_apply_step__mutmut_3": null,
+        "app.services.action_economy.action_economy_transitions.x_apply_step__mutmut_4": null,
+        "app.services.action_economy.action_economy_transitions.x_apply_step__mutmut_5": null,
+        "app.services.action_economy.action_economy_transitions.x_apply_step__mutmut_6": null,
+        "app.services.action_economy.action_economy_transitions.x_apply_step__mutmut_7": null,
+        "app.services.action_economy.action_economy_transitions.x_apply_step__mutmut_8": null,
+        "app.services.action_economy.action_economy_transitions.x_apply_step__mutmut_9": null,
+        "app.services.action_economy.action_economy_transitions.x_apply_step__mutmut_10": null,
+        "app.services.action_economy.action_economy_transitions.x_apply_step__mutmut_11": null,
+        "app.services.action_economy.action_economy_transitions.x_apply_step__mutmut_12": null,
+        "app.services.action_economy.action_economy_transitions.x_apply_step__mutmut_13": null,
+        "app.services.action_economy.action_economy_transitions.x_apply_step__mutmut_14": null,
+        "app.services.action_economy.action_economy_transitions.x_apply_step__mutmut_15": null,
+        "app.services.action_economy.action_economy_transitions.x_apply_step__mutmut_16": null,
+        "app.services.action_economy.action_economy_transitions.x_apply_step__mutmut_17": null,
+        "app.services.action_economy.action_economy_transitions.x_apply_step__mutmut_18": null,
+        "app.services.action_economy.action_economy_transitions.x_apply_step__mutmut_19": null
+    },
+    "hash_by_function_name": {
+        "x_get_actor_economy": "7ec63e98a97e",
+        "x_spend_movement": "1558765b8210",
+        "x_spend_finite": "e8bf78b4d434",
+        "x_require_active_actor": "234050405291",
+        "x_require_off_turn_reaction": "53a1e2802c0a",
+        "x_apply_step": "0c63c259693b"
+    },
+    "type_check_error_by_key": {},
+    "durations_by_key": {},
+    "estimated_durations_by_key": {},
+    "source_span_by_key": {
+        "app.services.action_economy.action_economy_transitions.x_get_actor_economy__mutmut_1": [
+            18,
+            16,
+            18,
+            22
+        ],
+        "app.services.action_economy.action_economy_transitions.x_get_actor_economy__mutmut_2": [
+            19,
+            14,
+            19,
+            63
+        ],
+        "app.services.action_economy.action_economy_transitions.x_get_actor_economy__mutmut_3": [
+            19,
+            33,
+            19,
+            62
+        ],
+        "app.services.action_economy.action_economy_transitions.x_get_actor_economy__mutmut_4": [
+            19,
+            33,
+            19,
+            62
+        ],
+        "app.services.action_economy.action_economy_transitions.x_spend_movement__mutmut_1": [
+            24,
+            4,
+            24,
+            45
+        ],
+        "app.services.action_economy.action_economy_transitions.x_spend_movement__mutmut_2": [
+            25,
+            16,
+            25,
+            27
+        ],
+        "app.services.action_economy.action_economy_transitions.x_spend_movement__mutmut_3": [
+            26,
+            14,
+            26,
+            60
+        ],
+        "app.services.action_economy.action_economy_transitions.x_spend_movement__mutmut_4": [
+            26,
+            33,
+            26,
+            59
+        ],
+        "app.services.action_economy.action_economy_transitions.x_spend_movement__mutmut_5": [
+            26,
+            33,
+            26,
+            59
+        ],
+        "app.services.action_economy.action_economy_transitions.x_spend_movement__mutmut_6": [
+            27,
+            4,
+            27,
+            56
+        ],
+        "app.services.action_economy.action_economy_transitions.x_spend_movement__mutmut_7": [
+            27,
+            36,
+            27,
+            56
+        ],
+        "app.services.action_economy.action_economy_transitions.x_spend_finite__mutmut_1": [
+            31,
+            4,
+            31,
+            31
+        ],
+        "app.services.action_economy.action_economy_transitions.x_spend_finite__mutmut_2": [
+            32,
+            4,
+            32,
+            44
+        ],
+        "app.services.action_economy.action_economy_transitions.x_spend_finite__mutmut_3": [
+            32,
+            16,
+            32,
+            44
+        ],
+        "app.services.action_economy.action_economy_transitions.x_spend_finite__mutmut_4": [
+            32,
+            16,
+            32,
+            44
+        ],
+        "app.services.action_economy.action_economy_transitions.x_spend_finite__mutmut_5": [
+            32,
+            16,
+            32,
+            44
+        ],
+        "app.services.action_economy.action_economy_transitions.x_spend_finite__mutmut_6": [
+            32,
+            16,
+            32,
+            44
+        ],
+        "app.services.action_economy.action_economy_transitions.x_spend_finite__mutmut_7": [
+            33,
+            16,
+            33,
+            20
+        ],
+        "app.services.action_economy.action_economy_transitions.x_spend_finite__mutmut_8": [
+            33,
+            19,
+            33,
+            20
+        ],
+        "app.services.action_economy.action_economy_transitions.x_spend_finite__mutmut_9": [
+            34,
+            14,
+            34,
+            60
+        ],
+        "app.services.action_economy.action_economy_transitions.x_spend_finite__mutmut_10": [
+            35,
+            4,
+            35,
+            47
+        ],
+        "app.services.action_economy.action_economy_transitions.x_spend_finite__mutmut_11": [
+            35,
+            4,
+            35,
+            47
+        ],
+        "app.services.action_economy.action_economy_transitions.x_spend_finite__mutmut_12": [
+            35,
+            4,
+            35,
+            47
+        ],
+        "app.services.action_economy.action_economy_transitions.x_spend_finite__mutmut_13": [
+            35,
+            4,
+            35,
+            47
+        ],
+        "app.services.action_economy.action_economy_transitions.x_spend_finite__mutmut_14": [
+            35,
+            4,
+            35,
+            47
+        ],
+        "app.services.action_economy.action_economy_transitions.x_spend_finite__mutmut_15": [
+            35,
+            4,
+            35,
+            47
+        ],
+        "app.services.action_economy.action_economy_transitions.x_spend_finite__mutmut_16": [
+            35,
+            33,
+            35,
+            46
+        ],
+        "app.services.action_economy.action_economy_transitions.x_spend_finite__mutmut_17": [
+            35,
+            45,
+            35,
+            46
+        ],
+        "app.services.action_economy.action_economy_transitions.x_require_active_actor__mutmut_1": [
+            39,
+            38,
+            39,
+            50
+        ],
+        "app.services.action_economy.action_economy_transitions.x_require_active_actor__mutmut_2": [
+            40,
+            14,
+            40,
+            71
+        ],
+        "app.services.action_economy.action_economy_transitions.x_require_active_actor__mutmut_3": [
+            40,
+            33,
+            40,
+            70
+        ],
+        "app.services.action_economy.action_economy_transitions.x_require_active_actor__mutmut_4": [
+            40,
+            33,
+            40,
+            70
+        ],
+        "app.services.action_economy.action_economy_transitions.x_require_off_turn_reaction__mutmut_1": [
+            44,
+            38,
+            44,
+            50
+        ],
+        "app.services.action_economy.action_economy_transitions.x_require_off_turn_reaction__mutmut_2": [
+            45,
+            14,
+            45,
+            85
+        ],
+        "app.services.action_economy.action_economy_transitions.x_require_off_turn_reaction__mutmut_3": [
+            45,
+            33,
+            45,
+            84
+        ],
+        "app.services.action_economy.action_economy_transitions.x_require_off_turn_reaction__mutmut_4": [
+            45,
+            33,
+            45,
+            84
+        ],
+        "app.services.action_economy.action_economy_transitions.x_apply_step__mutmut_1": [
+            48,
+            74,
+            48,
+            75
+        ],
+        "app.services.action_economy.action_economy_transitions.x_apply_step__mutmut_2": [
+            49,
+            11,
+            49,
+            21
+        ],
+        "app.services.action_economy.action_economy_transitions.x_apply_step__mutmut_3": [
+            49,
+            15,
+            49,
+            21
+        ],
+        "app.services.action_economy.action_economy_transitions.x_apply_step__mutmut_4": [
+            49,
+            15,
+            49,
+            21
+        ],
+        "app.services.action_economy.action_economy_transitions.x_apply_step__mutmut_5": [
+            50,
+            8,
+            50,
+            39
+        ],
+        "app.services.action_economy.action_economy_transitions.x_apply_step__mutmut_6": [
+            50,
+            8,
+            50,
+            39
+        ],
+        "app.services.action_economy.action_economy_transitions.x_apply_step__mutmut_7": [
+            50,
+            8,
+            50,
+            39
+        ],
+        "app.services.action_economy.action_economy_transitions.x_apply_step__mutmut_8": [
+            50,
+            8,
+            50,
+            39
+        ],
+        "app.services.action_economy.action_economy_transitions.x_apply_step__mutmut_9": [
+            51,
+            14,
+            51,
+            16
+        ],
+        "app.services.action_economy.action_economy_transitions.x_apply_step__mutmut_10": [
+            51,
+            18,
+            51,
+            26
+        ],
+        "app.services.action_economy.action_economy_transitions.x_apply_step__mutmut_11": [
+            51,
+            18,
+            51,
+            26
+        ],
+        "app.services.action_economy.action_economy_transitions.x_apply_step__mutmut_12": [
+            51,
+            28,
+            51,
+            35
+        ],
+        "app.services.action_economy.action_economy_transitions.x_apply_step__mutmut_13": [
+            51,
+            28,
+            51,
+            35
+        ],
+        "app.services.action_economy.action_economy_transitions.x_apply_step__mutmut_14": [
+            51,
+            37,
+            51,
+            47
+        ],
+        "app.services.action_economy.action_economy_transitions.x_apply_step__mutmut_15": [
+            51,
+            37,
+            51,
+            47
+        ],
+        "app.services.action_economy.action_economy_transitions.x_apply_step__mutmut_16": [
+            52,
+            8,
+            52,
+            33
+        ],
+        "app.services.action_economy.action_economy_transitions.x_apply_step__mutmut_17": [
+            52,
+            8,
+            52,
+            33
+        ],
+        "app.services.action_economy.action_economy_transitions.x_apply_step__mutmut_18": [
+            52,
+            8,
+            52,
+            33
+        ],
+        "app.services.action_economy.action_economy_transitions.x_apply_step__mutmut_19": [
+            52,
+            8,
+            52,
+            33
+        ]
+    },
+    "removed_span_by_key": {
+        "app.services.action_economy.action_economy_transitions.x_spend_movement__mutmut_1": [
+            24,
+            16,
+            24,
+            45
+        ],
+        "app.services.action_economy.action_economy_transitions.x_spend_movement__mutmut_6": [
+            27,
+            36,
+            27,
+            56
+        ],
+        "app.services.action_economy.action_economy_transitions.x_spend_finite__mutmut_1": [
+            31,
+            12,
+            31,
+            31
+        ],
+        "app.services.action_economy.action_economy_transitions.x_spend_finite__mutmut_2": [
+            32,
+            16,
+            32,
+            44
+        ],
+        "app.services.action_economy.action_economy_transitions.x_spend_finite__mutmut_3": [
+            32,
+            24,
+            32,
+            36
+        ],
+        "app.services.action_economy.action_economy_transitions.x_spend_finite__mutmut_5": [
+            32,
+            24,
+            32,
+            36
+        ],
+        "app.services.action_economy.action_economy_transitions.x_spend_finite__mutmut_9": [
+            34,
+            33,
+            34,
+            59
+        ],
+        "app.services.action_economy.action_economy_transitions.x_spend_finite__mutmut_10": [
+            35,
+            12,
+            35,
+            24
+        ],
+        "app.services.action_economy.action_economy_transitions.x_spend_finite__mutmut_12": [
+            35,
+            33,
+            35,
+            46
+        ],
+        "app.services.action_economy.action_economy_transitions.x_spend_finite__mutmut_13": [
+            35,
+            12,
+            35,
+            24
+        ],
+        "app.services.action_economy.action_economy_transitions.x_spend_finite__mutmut_15": [
+            35,
+            33,
+            35,
+            46
+        ]
+    }
+}

@@ -1,8 +1,7 @@
 import pytest
 
 from app.schemas.turn import TurnDraftCommitReq
-from app.services.turn_draft_service import TurnDraftService
-from app.services.turn_workflow_service import TurnWorkflowError, TurnWorkflowService
+from app.services.turn.turn_workflow_service import TurnWorkflowError, TurnWorkflowService
 
 
 class DraftStore:
@@ -208,16 +207,11 @@ class Tools:
         return {"text": "Committed narration", "meta": {"tool": name}}
 
 
-class PreviewDraftService(TurnDraftService):
-    def _record_interview(self, *args, **kwargs):
-        return None
-
-
 def test_commit_draft_prepares_then_submits_one_store_commit(monkeypatch):
     store = DraftStore()
     tools = Tools()
     economy = Economy()
-    service = TurnWorkflowService(tools, store, object(), action_economy=economy)
+    service = TurnWorkflowService(tools, store, action_economy=economy)
 
     result = service.commit_draft("s-1", TurnDraftCommitReq(draft_id="d-1", revision=1))
     assert len(store.commits) == 1
@@ -245,7 +239,6 @@ def test_commit_programmer_error_is_not_treated_as_missing_capability():
     service = TurnWorkflowService(
         Tools(),
         DraftStore(),
-        object(),
         action_economy=BrokenEconomy(),
     )
 
@@ -256,7 +249,7 @@ def test_commit_programmer_error_is_not_treated_as_missing_capability():
 def test_repeated_commit_replays_the_same_receipt_without_mutation():
     store = DraftStore()
     tools = Tools()
-    service = TurnWorkflowService(tools, store, object(), action_economy=Economy())
+    service = TurnWorkflowService(tools, store, action_economy=Economy())
     request = TurnDraftCommitReq(draft_id="d-1", revision=1)
 
     first = service.commit_draft("s-1", request)
@@ -274,7 +267,7 @@ def test_stale_draft_writes_nothing(monkeypatch):
     store = DraftStore()
     tools = Tools()
     economy = Economy()
-    service = TurnWorkflowService(tools, store, object(), action_economy=economy)
+    service = TurnWorkflowService(tools, store, action_economy=economy)
 
     with pytest.raises(TurnWorkflowError, match="stale_revision"):
         service.commit_draft("s-1", TurnDraftCommitReq(draft_id="d-1", revision=99))
@@ -291,7 +284,7 @@ def test_narration_failure_after_commit_is_display_only():
             "display failed"
         )
     )
-    service = TurnWorkflowService(tools, store, object(), action_economy=Economy())
+    service = TurnWorkflowService(tools, store, action_economy=Economy())
 
     result = service.commit_draft("s-1", TurnDraftCommitReq(draft_id="d-1", revision=1))
 
@@ -310,7 +303,7 @@ def test_display_state_failure_is_surfaced_as_retryable_display_failure():
             raise RuntimeError("display database unavailable")
 
     store = FailingDisplayStore()
-    service = TurnWorkflowService(Tools(), store, object(), action_economy=Economy())
+    service = TurnWorkflowService(Tools(), store, action_economy=Economy())
 
     result = service.commit_draft("s-1", TurnDraftCommitReq(draft_id="d-1", revision=1))
 
@@ -318,111 +311,6 @@ def test_display_state_failure_is_surfaced_as_retryable_display_failure():
     assert result["retryable"] is False
     assert result["narration"] is None
     assert len(store.commits) == 1
-
-
-def test_preview_runs_plan_and_tool_preflight_without_writes_or_rng():
-    class PreviewStore(DraftStore):
-        def __init__(self):
-            super().__init__()
-            self.draft["plan"] = {
-                "actor_id": "hero",
-                "ruleset": "5.5e",
-                "steps": [
-                    {
-                        "kind": "action",
-                        "action_id": "attack",
-                        "tool": "attack",
-                        "args": "sword vs 12",
-                        "target_id": "foe",
-                    }
-                ],
-            }
-
-    class PreviewEconomy(Economy):
-        def __init__(self):
-            self.calls = []
-
-        def prepare_plan(self, session_id, plan):
-            self.calls.append((session_id, plan))
-            return super().prepare_plan(session_id, plan)
-
-    class PreviewTools(Tools):
-        def preflight(self, name, args="", context=None):
-            self.calls.append(("preflight", name, args, context))
-            return {"text": "valid", "meta": {"preflight": True}}
-
-    store = PreviewStore()
-    tools = PreviewTools()
-    economy = PreviewEconomy()
-    draft_service = PreviewDraftService(
-        store=store,
-        preview_collaborator=economy,
-        tool_service=tools,
-    )
-    service = TurnWorkflowService(
-        tools,
-        store,
-        object(),
-        action_economy=economy,
-        draft_service=draft_service,
-    )
-
-    result = service.preview_draft("s-1", "d-1", 1)
-
-    assert result.validation.valid is True
-    assert store.commits == []
-    assert store.messages == []
-    assert [call[0] for call in tools.calls] == ["preflight"]
-    assert len(economy.calls) == 1
-
-
-def test_preview_invalid_tool_step_is_admin_error_and_non_authoritative():
-    class InvalidStore(DraftStore):
-        def __init__(self):
-            super().__init__()
-            self.draft["plan"]["steps"] = [
-                {
-                    "kind": "action",
-                    "action_id": "attack",
-                    "tool": "unknown",
-                    "args": "bad",
-                    "target_id": "foe",
-                }
-            ]
-
-    class InvalidTools(Tools):
-        def preflight(self, name, args="", context=None):
-            raise __import__("app.intelligence.tools", fromlist=["ToolError"]).ToolError(
-                "step 1: unknown tool; choose roll or attack"
-            )
-
-    store = InvalidStore()
-    draft_service = PreviewDraftService(
-        store=store,
-        preview_collaborator=Economy(),
-        tool_service=InvalidTools(),
-    )
-    invalid_tools = draft_service.tool_service
-    service = TurnWorkflowService(
-        invalid_tools,
-        store,
-        object(),
-        action_economy=Economy(),
-        draft_service=draft_service,
-    )
-
-    result = service.preview_draft("s-1", "d-1", 1)
-
-    assert result.validation.valid is False
-    assert "step 1" in result.validation.errors[0]
-    assert result.samples == []
-
-
-def test_missing_draft_setup_fails_closed_without_capability_probe():
-    service = TurnWorkflowService(Tools(), DraftStore(), object(), action_economy=Economy())
-
-    with pytest.raises(TurnWorkflowError, match="Draft lifecycle service unavailable"):
-        service.preview_draft("s-1", "d-1", 1)
 
 
 def test_later_tool_failure_leaves_attack_and_economy_uncommitted():
@@ -469,7 +357,6 @@ def test_later_tool_failure_leaves_attack_and_economy_uncommitted():
     service = TurnWorkflowService(
         FailingTools(),
         store,
-        object(),
         action_economy=Economy(),
     )
 
@@ -479,3 +366,68 @@ def test_later_tool_failure_leaves_attack_and_economy_uncommitted():
     assert store.commits == []
     assert store.messages == []
     assert store.draft["lifecycle"] == "active"
+
+
+def test_commit_marks_copied_pending_effects_before_persisting_payload():
+    class AttackStore(DraftStore):
+        def __init__(self):
+            super().__init__()
+            self.draft["plan"] = {
+                "actor_id": "hero",
+                "ruleset": "5.5e",
+                "steps": [
+                    {
+                        "kind": "action",
+                        "action_id": "attack",
+                        "tool": "attack",
+                        "args": "sword vs foe",
+                        "target_id": "foe",
+                    }
+                ],
+            }
+
+    original_effect = {
+        "kind": "combat.damage",
+        "amount": 4,
+        "target_id": "foe",
+    }
+
+    class AttackTools(Tools):
+        def invoke(self, name, args="", context=None):
+            self.calls.append((name, args, context))
+            return {"text": "hit", "meta": {"pending_effect": original_effect}}
+
+    store = AttackStore()
+    service = TurnWorkflowService(
+        AttackTools(),
+        store,
+        action_economy=Economy(),
+    )
+    request = TurnDraftCommitReq(draft_id="d-1", revision=1)
+
+    result = service.commit_draft("s-1", request)
+    persisted = store.commits[0][1]
+    prepared = persisted["prepared_turn"]
+    prepared_tool_meta = prepared["tool_results"][0]["result"]["meta"]
+    prepared_outcome_meta = prepared["outcomes"][0]["result"]["meta"]
+    evidence_meta = persisted["receipt"]["evidence"]["outcomes"][0]["result"]["meta"]
+    returned_meta = result["outcomes"][0]["result"]["meta"]
+    action_meta = result["action_evidence"][0]["result"]["meta"]
+    replay_meta = service.commit_draft("s-1", request)["outcomes"][0]["result"]["meta"]
+
+    for meta in (
+        prepared_tool_meta,
+        prepared_outcome_meta,
+        evidence_meta,
+        returned_meta,
+        action_meta,
+        replay_meta,
+    ):
+        assert meta["committed"] is True
+        assert meta["committed_effect"] == original_effect
+        assert meta["pending_effect"] is None
+
+    assert prepared_tool_meta is not prepared_outcome_meta
+    assert prepared_tool_meta["committed_effect"] is not original_effect
+    assert prepared_tool_meta["committed_effect"] is not prepared_outcome_meta["committed_effect"]
+    assert returned_meta["committed_effect"] is not action_meta["committed_effect"]

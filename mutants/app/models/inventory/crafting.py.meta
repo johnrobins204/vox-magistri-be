@@ -1,0 +1,160 @@
+{
+    "exit_code_by_key": {
+        "app.models.inventory.crafting.x\u01c1CraftingProject\u01c1log_progress__mutmut_1": null,
+        "app.models.inventory.crafting.x\u01c1CraftingProject\u01c1log_progress__mutmut_2": null,
+        "app.models.inventory.crafting.x\u01c1CraftingProject\u01c1log_progress__mutmut_3": null,
+        "app.models.inventory.crafting.x\u01c1CraftingProject\u01c1log_progress__mutmut_4": null,
+        "app.models.inventory.crafting.x\u01c1CraftingProject\u01c1log_progress__mutmut_5": null,
+        "app.models.inventory.crafting.x\u01c1CraftingProject\u01c1log_progress__mutmut_6": null,
+        "app.models.inventory.crafting.x\u01c1CraftingProject\u01c1log_progress__mutmut_7": null,
+        "app.models.inventory.crafting.x\u01c1CraftingProject\u01c1log_progress__mutmut_8": null,
+        "app.models.inventory.crafting.x\u01c1CraftingProject\u01c1log_progress__mutmut_9": null,
+        "app.models.inventory.crafting.x\u01c1CraftingProject\u01c1log_progress__mutmut_10": null,
+        "app.models.inventory.crafting.x\u01c1CraftingProject\u01c1log_progress__mutmut_11": null,
+        "app.models.inventory.crafting.x\u01c1CraftingProject\u01c1log_progress__mutmut_12": null,
+        "app.models.inventory.crafting.x\u01c1CraftingProject\u01c1log_progress__mutmut_13": null,
+        "app.models.inventory.crafting.x\u01c1CraftingProject\u01c1log_progress__mutmut_14": null,
+        "app.models.inventory.crafting.x\u01c1CraftingProject\u01c1log_progress__mutmut_15": null,
+        "app.models.inventory.crafting.x\u01c1CraftingProject\u01c1log_progress__mutmut_16": null,
+        "app.models.inventory.crafting.x\u01c1CraftingProject\u01c1log_progress__mutmut_17": null,
+        "app.models.inventory.crafting.x\u01c1CraftingProject\u01c1log_progress__mutmut_18": null,
+        "app.models.inventory.crafting.x\u01c1CraftingProject\u01c1log_progress__mutmut_19": null,
+        "app.models.inventory.crafting.x\u01c1CraftingProject\u01c1log_progress__mutmut_20": null
+    },
+    "hash_by_function_name": {
+        "x\u01c1CraftingProject\u01c1log_progress": "4e8b41e18cb6"
+    },
+    "type_check_error_by_key": {},
+    "durations_by_key": {},
+    "estimated_durations_by_key": {},
+    "source_span_by_key": {
+        "app.models.inventory.crafting.x\u01c1CraftingProject\u01c1log_progress__mutmut_1": [
+            33,
+            65,
+            33,
+            68
+        ],
+        "app.models.inventory.crafting.x\u01c1CraftingProject\u01c1log_progress__mutmut_2": [
+            35,
+            18,
+            35,
+            100
+        ],
+        "app.models.inventory.crafting.x\u01c1CraftingProject\u01c1log_progress__mutmut_3": [
+            36,
+            11,
+            36,
+            39
+        ],
+        "app.models.inventory.crafting.x\u01c1CraftingProject\u01c1log_progress__mutmut_4": [
+            36,
+            16,
+            36,
+            20
+        ],
+        "app.models.inventory.crafting.x\u01c1CraftingProject\u01c1log_progress__mutmut_5": [
+            36,
+            19,
+            36,
+            20
+        ],
+        "app.models.inventory.crafting.x\u01c1CraftingProject\u01c1log_progress__mutmut_6": [
+            36,
+            35,
+            36,
+            39
+        ],
+        "app.models.inventory.crafting.x\u01c1CraftingProject\u01c1log_progress__mutmut_7": [
+            36,
+            38,
+            36,
+            39
+        ],
+        "app.models.inventory.crafting.x\u01c1CraftingProject\u01c1log_progress__mutmut_8": [
+            37,
+            18,
+            37,
+            86
+        ],
+        "app.models.inventory.crafting.x\u01c1CraftingProject\u01c1log_progress__mutmut_9": [
+            37,
+            39,
+            37,
+            85
+        ],
+        "app.models.inventory.crafting.x\u01c1CraftingProject\u01c1log_progress__mutmut_10": [
+            37,
+            39,
+            37,
+            85
+        ],
+        "app.models.inventory.crafting.x\u01c1CraftingProject\u01c1log_progress__mutmut_11": [
+            37,
+            39,
+            37,
+            85
+        ],
+        "app.models.inventory.crafting.x\u01c1CraftingProject\u01c1log_progress__mutmut_12": [
+            38,
+            8,
+            38,
+            34
+        ],
+        "app.models.inventory.crafting.x\u01c1CraftingProject\u01c1log_progress__mutmut_13": [
+            38,
+            8,
+            38,
+            34
+        ],
+        "app.models.inventory.crafting.x\u01c1CraftingProject\u01c1log_progress__mutmut_14": [
+            39,
+            8,
+            39,
+            36
+        ],
+        "app.models.inventory.crafting.x\u01c1CraftingProject\u01c1log_progress__mutmut_15": [
+            39,
+            8,
+            39,
+            36
+        ],
+        "app.models.inventory.crafting.x\u01c1CraftingProject\u01c1log_progress__mutmut_16": [
+            40,
+            11,
+            40,
+            91
+        ],
+        "app.models.inventory.crafting.x\u01c1CraftingProject\u01c1log_progress__mutmut_17": [
+            40,
+            28,
+            40,
+            51
+        ],
+        "app.models.inventory.crafting.x\u01c1CraftingProject\u01c1log_progress__mutmut_18": [
+            40,
+            69,
+            40,
+            91
+        ],
+        "app.models.inventory.crafting.x\u01c1CraftingProject\u01c1log_progress__mutmut_19": [
+            41,
+            12,
+            41,
+            33
+        ],
+        "app.models.inventory.crafting.x\u01c1CraftingProject\u01c1log_progress__mutmut_20": [
+            41,
+            29,
+            41,
+            33
+        ]
+    },
+    "removed_span_by_key": {
+        "app.models.inventory.crafting.x\u01c1CraftingProject\u01c1log_progress__mutmut_2": [
+            35,
+            39,
+            35,
+            99
+        ]
+    }
+}

@@ -162,7 +162,7 @@ def test_workflow_facade_exports_pure_canonical_builders():
     for relative in (
         "app/services/opening_narration.py",
         "app/intelligence/query_expansion.py",
-        "app/services/turn_plan_guide.py",
+        "app/services/turn/turn_plan_guide.py",
     ):
         source = (root / relative).read_text(encoding="utf-8")
         assert "from app.intelligence.prompts import" in source

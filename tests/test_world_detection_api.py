@@ -14,7 +14,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.factory import create_app
-from app.services.repos import SqliteSessionStore
+from app.repos import SqliteSessionStore
 from app.services.tool_service import ToolService
 from tests.session_helpers import AUTH, make_stub_service, wait_idle
 

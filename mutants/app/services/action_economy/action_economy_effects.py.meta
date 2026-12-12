@@ -1,0 +1,2046 @@
+{
+    "exit_code_by_key": {
+        "app.services.action_economy.action_economy_effects.x_has_action_id__mutmut_1": null,
+        "app.services.action_economy.action_economy_effects.x_has_action_id__mutmut_2": null,
+        "app.services.action_economy.action_economy_effects.x_has_action_id__mutmut_3": null,
+        "app.services.action_economy.action_economy_effects.x_has_action_id__mutmut_4": null,
+        "app.services.action_economy.action_economy_effects.x_has_action_id__mutmut_5": null,
+        "app.services.action_economy.action_economy_effects.x_has_action_id__mutmut_6": null,
+        "app.services.action_economy.action_economy_effects.x_has_action_id__mutmut_7": null,
+        "app.services.action_economy.action_economy_effects.x_has_action_id__mutmut_8": null,
+        "app.services.action_economy.action_economy_effects.x_has_action_id__mutmut_9": null,
+        "app.services.action_economy.action_economy_effects.x_has_action_id__mutmut_10": null,
+        "app.services.action_economy.action_economy_effects.x_has_action_id__mutmut_11": null,
+        "app.services.action_economy.action_economy_effects.x_has_action_id__mutmut_12": null,
+        "app.services.action_economy.action_economy_effects.x_has_action_id__mutmut_13": null,
+        "app.services.action_economy.action_economy_effects.x_has_action_id__mutmut_14": null,
+        "app.services.action_economy.action_economy_effects.x_has_action_id__mutmut_15": null,
+        "app.services.action_economy.action_economy_effects.x_is_cast_step__mutmut_1": null,
+        "app.services.action_economy.action_economy_effects.x_is_cast_step__mutmut_2": null,
+        "app.services.action_economy.action_economy_effects.x_is_cast_step__mutmut_3": null,
+        "app.services.action_economy.action_economy_effects.x_is_cast_step__mutmut_4": null,
+        "app.services.action_economy.action_economy_effects.x_is_cast_step__mutmut_5": null,
+        "app.services.action_economy.action_economy_effects.x_is_cast_step__mutmut_6": null,
+        "app.services.action_economy.action_economy_effects.x_is_cast_step__mutmut_7": null,
+        "app.services.action_economy.action_economy_effects.x_is_cast_step__mutmut_8": null,
+        "app.services.action_economy.action_economy_effects.x_is_cast_step__mutmut_9": null,
+        "app.services.action_economy.action_economy_effects.x_is_cast_step__mutmut_10": null,
+        "app.services.action_economy.action_economy_effects.x_is_cast_step__mutmut_11": null,
+        "app.services.action_economy.action_economy_effects.x_is_cast_step__mutmut_12": null,
+        "app.services.action_economy.action_economy_effects.x_is_resource_step__mutmut_1": null,
+        "app.services.action_economy.action_economy_effects.x_is_resource_step__mutmut_2": null,
+        "app.services.action_economy.action_economy_effects.x_is_resource_step__mutmut_3": null,
+        "app.services.action_economy.action_economy_effects.x_is_resource_step__mutmut_4": null,
+        "app.services.action_economy.action_economy_effects.x_is_resource_step__mutmut_5": null,
+        "app.services.action_economy.action_economy_effects.x_is_resource_step__mutmut_6": null,
+        "app.services.action_economy.action_economy_effects.x_is_resource_step__mutmut_7": null,
+        "app.services.action_economy.action_economy_effects.x_is_resource_step__mutmut_8": null,
+        "app.services.action_economy.action_economy_effects.x_is_resource_step__mutmut_9": null,
+        "app.services.action_economy.action_economy_effects.x_is_resource_step__mutmut_10": null,
+        "app.services.action_economy.action_economy_effects.x_is_resource_step__mutmut_11": null,
+        "app.services.action_economy.action_economy_effects.x_is_move_step__mutmut_1": null,
+        "app.services.action_economy.action_economy_effects.x_is_move_step__mutmut_2": null,
+        "app.services.action_economy.action_economy_effects.x_is_move_step__mutmut_3": null,
+        "app.services.action_economy.action_economy_effects.x_is_move_step__mutmut_4": null,
+        "app.services.action_economy.action_economy_effects.x_is_move_step__mutmut_5": null,
+        "app.services.action_economy.action_economy_effects.x_is_move_step__mutmut_6": null,
+        "app.services.action_economy.action_economy_effects.x_is_move_step__mutmut_7": null,
+        "app.services.action_economy.action_economy_effects.x_is_move_step__mutmut_8": null,
+        "app.services.action_economy.action_economy_effects.x_is_move_step__mutmut_9": null,
+        "app.services.action_economy.action_economy_effects.x_is_move_step__mutmut_10": null,
+        "app.services.action_economy.action_economy_effects.x_is_move_step__mutmut_11": null,
+        "app.services.action_economy.action_economy_effects.x_resolve_actor_walk_speed__mutmut_1": null,
+        "app.services.action_economy.action_economy_effects.x_resolve_actor_walk_speed__mutmut_2": null,
+        "app.services.action_economy.action_economy_effects.x_resolve_actor_walk_speed__mutmut_3": null,
+        "app.services.action_economy.action_economy_effects.x_resolve_actor_walk_speed__mutmut_4": null,
+        "app.services.action_economy.action_economy_effects.x_resolve_actor_walk_speed__mutmut_5": null,
+        "app.services.action_economy.action_economy_effects.x_resolve_actor_walk_speed__mutmut_6": null,
+        "app.services.action_economy.action_economy_effects.x_resolve_actor_walk_speed__mutmut_7": null,
+        "app.services.action_economy.action_economy_effects.x_resolve_actor_walk_speed__mutmut_8": null,
+        "app.services.action_economy.action_economy_effects.x_resolve_actor_walk_speed__mutmut_9": null,
+        "app.services.action_economy.action_economy_effects.x_resolve_actor_walk_speed__mutmut_10": null,
+        "app.services.action_economy.action_economy_effects.x_resolve_actor_walk_speed__mutmut_11": null,
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_1": null,
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_2": null,
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_3": null,
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_4": null,
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_5": null,
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_6": null,
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_7": null,
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_8": null,
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_9": null,
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_10": null,
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_11": null,
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_12": null,
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_13": null,
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_14": null,
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_15": null,
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_16": null,
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_17": null,
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_18": null,
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_19": null,
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_20": null,
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_21": null,
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_22": null,
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_23": null,
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_24": null,
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_25": null,
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_26": null,
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_27": null,
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_28": null,
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_29": null,
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_30": null,
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_31": null,
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_32": null,
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_33": null,
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_34": null,
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_35": null,
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_36": null,
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_37": null,
+        "app.services.action_economy.action_economy_effects.x_replace_participant_profile__mutmut_1": null,
+        "app.services.action_economy.action_economy_effects.x_replace_participant_profile__mutmut_2": null,
+        "app.services.action_economy.action_economy_effects.x_replace_participant_profile__mutmut_3": null,
+        "app.services.action_economy.action_economy_effects.x_replace_participant_profile__mutmut_4": null,
+        "app.services.action_economy.action_economy_effects.x_replace_participant_profile__mutmut_5": null,
+        "app.services.action_economy.action_economy_effects.x_replace_participant_profile__mutmut_6": null,
+        "app.services.action_economy.action_economy_effects.x_replace_participant_profile__mutmut_7": null,
+        "app.services.action_economy.action_economy_effects.x_replace_participant_profile__mutmut_8": null,
+        "app.services.action_economy.action_economy_effects.x_replace_participant_profile__mutmut_9": null,
+        "app.services.action_economy.action_economy_effects.x_replace_participant_profile__mutmut_10": null,
+        "app.services.action_economy.action_economy_effects.x_replace_participant_profile__mutmut_11": null,
+        "app.services.action_economy.action_economy_effects.x_replace_participant_profile__mutmut_12": null,
+        "app.services.action_economy.action_economy_effects.x_replace_participant_profile__mutmut_13": null,
+        "app.services.action_economy.action_economy_effects.x_replace_participant_profile__mutmut_14": null,
+        "app.services.action_economy.action_economy_effects.x_replace_participant_profile__mutmut_15": null,
+        "app.services.action_economy.action_economy_effects.x_replace_participant_profile__mutmut_16": null,
+        "app.services.action_economy.action_economy_effects.x_replace_participant_profile__mutmut_17": null,
+        "app.services.action_economy.action_economy_effects.x_replace_participant_profile__mutmut_18": null,
+        "app.services.action_economy.action_economy_effects.x_replace_participant_profile__mutmut_19": null,
+        "app.services.action_economy.action_economy_effects.x_replace_participant_profile__mutmut_20": null,
+        "app.services.action_economy.action_economy_effects.x_replace_participant_profile__mutmut_21": null,
+        "app.services.action_economy.action_economy_effects.x_replace_participant_profile__mutmut_22": null,
+        "app.services.action_economy.action_economy_effects.x_replace_participant_profile__mutmut_23": null,
+        "app.services.action_economy.action_economy_effects.x_replace_participant_profile__mutmut_24": null,
+        "app.services.action_economy.action_economy_effects.x_replace_participant_profile__mutmut_25": null,
+        "app.services.action_economy.action_economy_effects.x_replace_participant_profile__mutmut_26": null,
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_1": null,
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_2": null,
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_3": null,
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_4": null,
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_5": null,
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_6": null,
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_7": null,
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_8": null,
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_9": null,
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_10": null,
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_11": null,
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_12": null,
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_13": null,
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_14": null,
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_15": null,
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_16": null,
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_17": null,
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_18": null,
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_19": null,
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_20": null,
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_21": null,
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_22": null,
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_23": null,
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_24": null,
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_25": null,
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_26": null,
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_27": null,
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_28": null,
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_29": null,
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_30": null,
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_31": null,
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_32": null,
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_33": null,
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_34": null,
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_35": null,
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_36": null,
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_37": null,
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_38": null,
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_39": null,
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_40": null,
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_41": null,
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_42": null,
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_43": null,
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_44": null,
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_45": null,
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_46": null,
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_47": null,
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_48": null,
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_49": null,
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_50": null,
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_51": null,
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_52": null,
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_53": null,
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_54": null,
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_55": null,
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_56": null,
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_57": null,
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_58": null,
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_59": null,
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_60": null,
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_61": null,
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_1": null,
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_2": null,
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_3": null,
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_4": null,
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_5": null,
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_6": null,
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_7": null,
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_8": null,
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_9": null,
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_10": null,
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_11": null,
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_12": null,
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_13": null,
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_14": null,
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_15": null,
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_16": null,
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_17": null,
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_18": null,
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_19": null,
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_20": null,
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_21": null,
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_22": null,
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_23": null,
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_24": null,
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_25": null,
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_26": null,
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_27": null,
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_28": null,
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_29": null,
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_30": null,
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_31": null,
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_32": null,
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_33": null,
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_34": null,
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_35": null,
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_36": null,
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_37": null,
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_38": null,
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_39": null,
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_40": null,
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_41": null,
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_42": null,
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_43": null,
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_44": null,
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_45": null,
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_46": null,
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_47": null,
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_48": null,
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_49": null,
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_50": null,
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_51": null,
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_52": null,
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_53": null,
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_54": null,
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_55": null,
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_56": null,
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_57": null,
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_58": null,
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_59": null,
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_60": null,
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_61": null,
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_62": null,
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_63": null,
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_64": null,
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_65": null,
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_66": null,
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_67": null,
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_68": null,
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_69": null,
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_70": null
+    },
+    "hash_by_function_name": {
+        "x_has_action_id": "5ee79fb54200",
+        "x_is_cast_step": "4b0126552007",
+        "x_is_resource_step": "e98ad908f7a5",
+        "x_is_move_step": "ee3943c0b412",
+        "x_resolve_actor_walk_speed": "43cf01065f24",
+        "x_finalize_end_of_turn": "8e9e27844ddd",
+        "x_replace_participant_profile": "e43835306d19",
+        "x_validate_pending_damage": "645f2d5f253c",
+        "x_apply_pending_effects": "e16c4ce80486"
+    },
+    "type_check_error_by_key": {},
+    "durations_by_key": {},
+    "estimated_durations_by_key": {},
+    "source_span_by_key": {
+        "app.services.action_economy.action_economy_effects.x_has_action_id__mutmut_1": [
+            46,
+            11,
+            48,
+            5
+        ],
+        "app.services.action_economy.action_economy_effects.x_has_action_id__mutmut_2": [
+            46,
+            11,
+            46,
+            38
+        ],
+        "app.services.action_economy.action_economy_effects.x_has_action_id__mutmut_3": [
+            46,
+            11,
+            46,
+            38
+        ],
+        "app.services.action_economy.action_economy_effects.x_has_action_id__mutmut_4": [
+            46,
+            11,
+            46,
+            38
+        ],
+        "app.services.action_economy.action_economy_effects.x_has_action_id__mutmut_5": [
+            46,
+            11,
+            46,
+            38
+        ],
+        "app.services.action_economy.action_economy_effects.x_has_action_id__mutmut_6": [
+            46,
+            11,
+            46,
+            38
+        ],
+        "app.services.action_economy.action_economy_effects.x_has_action_id__mutmut_7": [
+            46,
+            25,
+            46,
+            31
+        ],
+        "app.services.action_economy.action_economy_effects.x_has_action_id__mutmut_8": [
+            46,
+            25,
+            46,
+            31
+        ],
+        "app.services.action_economy.action_economy_effects.x_has_action_id__mutmut_9": [
+            46,
+            39,
+            46,
+            41
+        ],
+        "app.services.action_economy.action_economy_effects.x_has_action_id__mutmut_10": [
+            46,
+            43,
+            46,
+            51
+        ],
+        "app.services.action_economy.action_economy_effects.x_has_action_id__mutmut_11": [
+            46,
+            43,
+            46,
+            51
+        ],
+        "app.services.action_economy.action_economy_effects.x_has_action_id__mutmut_12": [
+            46,
+            53,
+            46,
+            60
+        ],
+        "app.services.action_economy.action_economy_effects.x_has_action_id__mutmut_13": [
+            46,
+            53,
+            46,
+            60
+        ],
+        "app.services.action_economy.action_economy_effects.x_has_action_id__mutmut_14": [
+            46,
+            62,
+            46,
+            72
+        ],
+        "app.services.action_economy.action_economy_effects.x_has_action_id__mutmut_15": [
+            46,
+            62,
+            46,
+            72
+        ],
+        "app.services.action_economy.action_economy_effects.x_is_cast_step__mutmut_1": [
+            52,
+            11,
+            54,
+            5
+        ],
+        "app.services.action_economy.action_economy_effects.x_is_cast_step__mutmut_2": [
+            53,
+            8,
+            53,
+            98
+        ],
+        "app.services.action_economy.action_economy_effects.x_is_cast_step__mutmut_3": [
+            53,
+            8,
+            53,
+            35
+        ],
+        "app.services.action_economy.action_economy_effects.x_is_cast_step__mutmut_4": [
+            53,
+            8,
+            53,
+            35
+        ],
+        "app.services.action_economy.action_economy_effects.x_is_cast_step__mutmut_5": [
+            53,
+            8,
+            53,
+            35
+        ],
+        "app.services.action_economy.action_economy_effects.x_is_cast_step__mutmut_6": [
+            53,
+            8,
+            53,
+            35
+        ],
+        "app.services.action_economy.action_economy_effects.x_is_cast_step__mutmut_7": [
+            53,
+            8,
+            53,
+            35
+        ],
+        "app.services.action_economy.action_economy_effects.x_is_cast_step__mutmut_8": [
+            53,
+            22,
+            53,
+            28
+        ],
+        "app.services.action_economy.action_economy_effects.x_is_cast_step__mutmut_9": [
+            53,
+            22,
+            53,
+            28
+        ],
+        "app.services.action_economy.action_economy_effects.x_is_cast_step__mutmut_10": [
+            53,
+            35,
+            53,
+            45
+        ],
+        "app.services.action_economy.action_economy_effects.x_is_cast_step__mutmut_11": [
+            53,
+            39,
+            53,
+            45
+        ],
+        "app.services.action_economy.action_economy_effects.x_is_cast_step__mutmut_12": [
+            53,
+            39,
+            53,
+            45
+        ],
+        "app.services.action_economy.action_economy_effects.x_is_resource_step__mutmut_1": [
+            58,
+            11,
+            60,
+            5
+        ],
+        "app.services.action_economy.action_economy_effects.x_is_resource_step__mutmut_2": [
+            58,
+            11,
+            58,
+            38
+        ],
+        "app.services.action_economy.action_economy_effects.x_is_resource_step__mutmut_3": [
+            58,
+            11,
+            58,
+            38
+        ],
+        "app.services.action_economy.action_economy_effects.x_is_resource_step__mutmut_4": [
+            58,
+            11,
+            58,
+            38
+        ],
+        "app.services.action_economy.action_economy_effects.x_is_resource_step__mutmut_5": [
+            58,
+            11,
+            58,
+            38
+        ],
+        "app.services.action_economy.action_economy_effects.x_is_resource_step__mutmut_6": [
+            58,
+            11,
+            58,
+            38
+        ],
+        "app.services.action_economy.action_economy_effects.x_is_resource_step__mutmut_7": [
+            58,
+            25,
+            58,
+            31
+        ],
+        "app.services.action_economy.action_economy_effects.x_is_resource_step__mutmut_8": [
+            58,
+            25,
+            58,
+            31
+        ],
+        "app.services.action_economy.action_economy_effects.x_is_resource_step__mutmut_9": [
+            58,
+            38,
+            58,
+            52
+        ],
+        "app.services.action_economy.action_economy_effects.x_is_resource_step__mutmut_10": [
+            58,
+            42,
+            58,
+            52
+        ],
+        "app.services.action_economy.action_economy_effects.x_is_resource_step__mutmut_11": [
+            58,
+            42,
+            58,
+            52
+        ],
+        "app.services.action_economy.action_economy_effects.x_is_move_step__mutmut_1": [
+            64,
+            11,
+            66,
+            5
+        ],
+        "app.services.action_economy.action_economy_effects.x_is_move_step__mutmut_2": [
+            64,
+            11,
+            64,
+            38
+        ],
+        "app.services.action_economy.action_economy_effects.x_is_move_step__mutmut_3": [
+            64,
+            11,
+            64,
+            38
+        ],
+        "app.services.action_economy.action_economy_effects.x_is_move_step__mutmut_4": [
+            64,
+            11,
+            64,
+            38
+        ],
+        "app.services.action_economy.action_economy_effects.x_is_move_step__mutmut_5": [
+            64,
+            11,
+            64,
+            38
+        ],
+        "app.services.action_economy.action_economy_effects.x_is_move_step__mutmut_6": [
+            64,
+            11,
+            64,
+            38
+        ],
+        "app.services.action_economy.action_economy_effects.x_is_move_step__mutmut_7": [
+            64,
+            25,
+            64,
+            31
+        ],
+        "app.services.action_economy.action_economy_effects.x_is_move_step__mutmut_8": [
+            64,
+            25,
+            64,
+            31
+        ],
+        "app.services.action_economy.action_economy_effects.x_is_move_step__mutmut_9": [
+            64,
+            38,
+            64,
+            48
+        ],
+        "app.services.action_economy.action_economy_effects.x_is_move_step__mutmut_10": [
+            64,
+            42,
+            64,
+            48
+        ],
+        "app.services.action_economy.action_economy_effects.x_is_move_step__mutmut_11": [
+            64,
+            42,
+            64,
+            48
+        ],
+        "app.services.action_economy.action_economy_effects.x_resolve_actor_walk_speed__mutmut_1": [
+            73,
+            18,
+            73,
+            20
+        ],
+        "app.services.action_economy.action_economy_effects.x_resolve_actor_walk_speed__mutmut_2": [
+            73,
+            26,
+            73,
+            51
+        ],
+        "app.services.action_economy.action_economy_effects.x_resolve_actor_walk_speed__mutmut_3": [
+            73,
+            43,
+            73,
+            45
+        ],
+        "app.services.action_economy.action_economy_effects.x_resolve_actor_walk_speed__mutmut_4": [
+            74,
+            14,
+            74,
+            83
+        ],
+        "app.services.action_economy.action_economy_effects.x_resolve_actor_walk_speed__mutmut_5": [
+            74,
+            33,
+            74,
+            82
+        ],
+        "app.services.action_economy.action_economy_effects.x_resolve_actor_walk_speed__mutmut_6": [
+            74,
+            33,
+            74,
+            82
+        ],
+        "app.services.action_economy.action_economy_effects.x_resolve_actor_walk_speed__mutmut_7": [
+            75,
+            17,
+            75,
+            23
+        ],
+        "app.services.action_economy.action_economy_effects.x_resolve_actor_walk_speed__mutmut_8": [
+            77,
+            19,
+            77,
+            25
+        ],
+        "app.services.action_economy.action_economy_effects.x_resolve_actor_walk_speed__mutmut_9": [
+            79,
+            10,
+            79,
+            39
+        ],
+        "app.services.action_economy.action_economy_effects.x_resolve_actor_walk_speed__mutmut_10": [
+            79,
+            25,
+            79,
+            38
+        ],
+        "app.services.action_economy.action_economy_effects.x_resolve_actor_walk_speed__mutmut_11": [
+            79,
+            25,
+            79,
+            38
+        ],
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_1": [
+            87,
+            4,
+            90,
+            5
+        ],
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_2": [
+            87,
+            21,
+            90,
+            5
+        ],
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_3": [
+            87,
+            21,
+            90,
+            5
+        ],
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_4": [
+            87,
+            21,
+            90,
+            5
+        ],
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_5": [
+            87,
+            21,
+            90,
+            5
+        ],
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_6": [
+            91,
+            4,
+            98,
+            5
+        ],
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_7": [
+            91,
+            17,
+            98,
+            5
+        ],
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_8": [
+            91,
+            17,
+            98,
+            5
+        ],
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_9": [
+            91,
+            17,
+            98,
+            5
+        ],
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_10": [
+            95,
+            29,
+            95,
+            69
+        ],
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_11": [
+            99,
+            4,
+            99,
+            33
+        ],
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_12": [
+            100,
+            7,
+            100,
+            93
+        ],
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_13": [
+            100,
+            7,
+            100,
+            63
+        ],
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_14": [
+            100,
+            25,
+            100,
+            31
+        ],
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_15": [
+            100,
+            52,
+            100,
+            58
+        ],
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_16": [
+            101,
+            8,
+            101,
+            94
+        ],
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_17": [
+            101,
+            19,
+            101,
+            94
+        ],
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_18": [
+            101,
+            19,
+            101,
+            94
+        ],
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_19": [
+            101,
+            19,
+            101,
+            94
+        ],
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_20": [
+            101,
+            19,
+            101,
+            94
+        ],
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_21": [
+            101,
+            19,
+            101,
+            94
+        ],
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_22": [
+            101,
+            19,
+            101,
+            94
+        ],
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_23": [
+            102,
+            8,
+            102,
+            72
+        ],
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_24": [
+            102,
+            20,
+            102,
+            72
+        ],
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_25": [
+            102,
+            20,
+            102,
+            72
+        ],
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_26": [
+            102,
+            20,
+            102,
+            72
+        ],
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_27": [
+            102,
+            20,
+            102,
+            72
+        ],
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_28": [
+            102,
+            20,
+            102,
+            72
+        ],
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_29": [
+            102,
+            65,
+            102,
+            71
+        ],
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_30": [
+            102,
+            65,
+            102,
+            71
+        ],
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_31": [
+            103,
+            21,
+            103,
+            32
+        ],
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_32": [
+            103,
+            21,
+            103,
+            32
+        ],
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_33": [
+            103,
+            34,
+            103,
+            40
+        ],
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_34": [
+            104,
+            12,
+            104,
+            80
+        ],
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_35": [
+            104,
+            32,
+            104,
+            80
+        ],
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_36": [
+            104,
+            67,
+            104,
+            78
+        ],
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_37": [
+            104,
+            67,
+            104,
+            78
+        ],
+        "app.services.action_economy.action_economy_effects.x_replace_participant_profile__mutmut_1": [
+            113,
+            4,
+            113,
+            94
+        ],
+        "app.services.action_economy.action_economy_effects.x_replace_participant_profile__mutmut_2": [
+            113,
+            18,
+            113,
+            94
+        ],
+        "app.services.action_economy.action_economy_effects.x_replace_participant_profile__mutmut_3": [
+            113,
+            18,
+            113,
+            94
+        ],
+        "app.services.action_economy.action_economy_effects.x_replace_participant_profile__mutmut_4": [
+            113,
+            18,
+            113,
+            94
+        ],
+        "app.services.action_economy.action_economy_effects.x_replace_participant_profile__mutmut_5": [
+            113,
+            74,
+            113,
+            86
+        ],
+        "app.services.action_economy.action_economy_effects.x_replace_participant_profile__mutmut_6": [
+            114,
+            19,
+            114,
+            21
+        ],
+        "app.services.action_economy.action_economy_effects.x_replace_participant_profile__mutmut_7": [
+            116,
+            4,
+            116,
+            80
+        ],
+        "app.services.action_economy.action_economy_effects.x_replace_participant_profile__mutmut_8": [
+            116,
+            14,
+            116,
+            80
+        ],
+        "app.services.action_economy.action_economy_effects.x_replace_participant_profile__mutmut_9": [
+            116,
+            14,
+            116,
+            80
+        ],
+        "app.services.action_economy.action_economy_effects.x_replace_participant_profile__mutmut_10": [
+            116,
+            14,
+            116,
+            80
+        ],
+        "app.services.action_economy.action_economy_effects.x_replace_participant_profile__mutmut_11": [
+            116,
+            14,
+            116,
+            80
+        ],
+        "app.services.action_economy.action_economy_effects.x_replace_participant_profile__mutmut_12": [
+            116,
+            45,
+            116,
+            58
+        ],
+        "app.services.action_economy.action_economy_effects.x_replace_participant_profile__mutmut_13": [
+            116,
+            45,
+            116,
+            58
+        ],
+        "app.services.action_economy.action_economy_effects.x_replace_participant_profile__mutmut_14": [
+            116,
+            75,
+            116,
+            79
+        ],
+        "app.services.action_economy.action_economy_effects.x_replace_participant_profile__mutmut_15": [
+            117,
+            11,
+            125,
+            5
+        ],
+        "app.services.action_economy.action_economy_effects.x_replace_participant_profile__mutmut_16": [
+            117,
+            11,
+            125,
+            5
+        ],
+        "app.services.action_economy.action_economy_effects.x_replace_participant_profile__mutmut_17": [
+            117,
+            11,
+            125,
+            5
+        ],
+        "app.services.action_economy.action_economy_effects.x_replace_participant_profile__mutmut_18": [
+            117,
+            11,
+            125,
+            5
+        ],
+        "app.services.action_economy.action_economy_effects.x_replace_participant_profile__mutmut_19": [
+            119,
+            12,
+            119,
+            26
+        ],
+        "app.services.action_economy.action_economy_effects.x_replace_participant_profile__mutmut_20": [
+            119,
+            12,
+            119,
+            26
+        ],
+        "app.services.action_economy.action_economy_effects.x_replace_participant_profile__mutmut_21": [
+            120,
+            16,
+            120,
+            78
+        ],
+        "app.services.action_economy.action_economy_effects.x_replace_participant_profile__mutmut_22": [
+            120,
+            16,
+            120,
+            78
+        ],
+        "app.services.action_economy.action_economy_effects.x_replace_participant_profile__mutmut_23": [
+            120,
+            34,
+            120,
+            46
+        ],
+        "app.services.action_economy.action_economy_effects.x_replace_participant_profile__mutmut_24": [
+            120,
+            52,
+            120,
+            78
+        ],
+        "app.services.action_economy.action_economy_effects.x_replace_participant_profile__mutmut_25": [
+            120,
+            73,
+            120,
+            77
+        ],
+        "app.services.action_economy.action_economy_effects.x_replace_participant_profile__mutmut_26": [
+            124,
+            13,
+            124,
+            17
+        ],
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_1": [
+            132,
+            7,
+            132,
+            18
+        ],
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_2": [
+            132,
+            18,
+            132,
+            53
+        ],
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_3": [
+            132,
+            23,
+            132,
+            29
+        ],
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_4": [
+            132,
+            23,
+            132,
+            29
+        ],
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_5": [
+            132,
+            31,
+            132,
+            39
+        ],
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_6": [
+            132,
+            31,
+            132,
+            39
+        ],
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_7": [
+            132,
+            41,
+            132,
+            52
+        ],
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_8": [
+            132,
+            41,
+            132,
+            52
+        ],
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_9": [
+            133,
+            14,
+            133,
+            65
+        ],
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_10": [
+            133,
+            33,
+            133,
+            64
+        ],
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_11": [
+            133,
+            33,
+            133,
+            64
+        ],
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_12": [
+            134,
+            7,
+            134,
+            25
+        ],
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_13": [
+            134,
+            18,
+            134,
+            24
+        ],
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_14": [
+            134,
+            18,
+            134,
+            24
+        ],
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_15": [
+            134,
+            25,
+            134,
+            44
+        ],
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_16": [
+            134,
+            29,
+            134,
+            44
+        ],
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_17": [
+            134,
+            29,
+            134,
+            44
+        ],
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_18": [
+            135,
+            14,
+            135,
+            62
+        ],
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_19": [
+            135,
+            33,
+            135,
+            61
+        ],
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_20": [
+            135,
+            33,
+            135,
+            61
+        ],
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_21": [
+            137,
+            4,
+            137,
+            33
+        ],
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_22": [
+            137,
+            13,
+            137,
+            33
+        ],
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_23": [
+            137,
+            24,
+            137,
+            32
+        ],
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_24": [
+            137,
+            24,
+            137,
+            32
+        ],
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_25": [
+            138,
+            4,
+            138,
+            39
+        ],
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_26": [
+            138,
+            16,
+            138,
+            39
+        ],
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_27": [
+            138,
+            27,
+            138,
+            38
+        ],
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_28": [
+            138,
+            27,
+            138,
+            38
+        ],
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_29": [
+            139,
+            7,
+            139,
+            88
+        ],
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_30": [
+            139,
+            7,
+            139,
+            62
+        ],
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_31": [
+            139,
+            35,
+            139,
+            62
+        ],
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_32": [
+            139,
+            66,
+            139,
+            88
+        ],
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_33": [
+            139,
+            70,
+            139,
+            71
+        ],
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_34": [
+            139,
+            71,
+            139,
+            81
+        ],
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_35": [
+            139,
+            81,
+            139,
+            88
+        ],
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_36": [
+            139,
+            85,
+            139,
+            88
+        ],
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_37": [
+            140,
+            14,
+            140,
+            70
+        ],
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_38": [
+            140,
+            33,
+            140,
+            69
+        ],
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_39": [
+            140,
+            33,
+            140,
+            69
+        ],
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_40": [
+            140,
+            33,
+            140,
+            69
+        ],
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_41": [
+            141,
+            7,
+            141,
+            54
+        ],
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_42": [
+            141,
+            7,
+            141,
+            37
+        ],
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_43": [
+            141,
+            41,
+            141,
+            54
+        ],
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_44": [
+            142,
+            14,
+            142,
+            52
+        ],
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_45": [
+            142,
+            33,
+            142,
+            51
+        ],
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_46": [
+            142,
+            33,
+            142,
+            51
+        ],
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_47": [
+            142,
+            33,
+            142,
+            51
+        ],
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_48": [
+            144,
+            4,
+            147,
+            5
+        ],
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_49": [
+            144,
+            13,
+            147,
+            5
+        ],
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_50": [
+            144,
+            13,
+            147,
+            5
+        ],
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_51": [
+            144,
+            13,
+            147,
+            5
+        ],
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_52": [
+            145,
+            80,
+            145,
+            93
+        ],
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_53": [
+            148,
+            14,
+            148,
+            16
+        ],
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_54": [
+            149,
+            14,
+            149,
+            52
+        ],
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_55": [
+            149,
+            33,
+            149,
+            51
+        ],
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_56": [
+            149,
+            33,
+            149,
+            51
+        ],
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_57": [
+            149,
+            33,
+            149,
+            51
+        ],
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_58": [
+            151,
+            11,
+            151,
+            65
+        ],
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_59": [
+            151,
+            11,
+            151,
+            65
+        ],
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_60": [
+            151,
+            11,
+            151,
+            65
+        ],
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_61": [
+            151,
+            11,
+            151,
+            65
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_1": [
+            159,
+            4,
+            159,
+            44
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_2": [
+            159,
+            13,
+            159,
+            44
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_3": [
+            159,
+            39,
+            159,
+            43
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_4": [
+            160,
+            4,
+            160,
+            90
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_5": [
+            160,
+            24,
+            160,
+            90
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_6": [
+            160,
+            24,
+            160,
+            90
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_7": [
+            160,
+            24,
+            160,
+            55
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_8": [
+            160,
+            50,
+            160,
+            54
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_9": [
+            160,
+            69,
+            160,
+            75
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_10": [
+            163,
+            8,
+            163,
+            57
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_11": [
+            163,
+            18,
+            163,
+            57
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_12": [
+            163,
+            18,
+            163,
+            57
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_13": [
+            163,
+            18,
+            163,
+            57
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_14": [
+            163,
+            18,
+            163,
+            57
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_15": [
+            164,
+            8,
+            166,
+            9
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_16": [
+            164,
+            22,
+            166,
+            9
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_17": [
+            165,
+            59,
+            165,
+            85
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_18": [
+            168,
+            33,
+            168,
+            35
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_19": [
+            169,
+            22,
+            169,
+            83
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_20": [
+            169,
+            41,
+            169,
+            82
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_21": [
+            169,
+            41,
+            169,
+            82
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_22": [
+            169,
+            41,
+            169,
+            82
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_23": [
+            170,
+            12,
+            172,
+            13
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_24": [
+            170,
+            32,
+            172,
+            13
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_25": [
+            171,
+            16,
+            171,
+            80
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_26": [
+            171,
+            16,
+            171,
+            56
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_27": [
+            171,
+            16,
+            171,
+            56
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_28": [
+            171,
+            16,
+            171,
+            56
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_29": [
+            171,
+            16,
+            171,
+            56
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_30": [
+            171,
+            73,
+            171,
+            79
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_31": [
+            171,
+            73,
+            171,
+            79
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_32": [
+            173,
+            12,
+            177,
+            13
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_33": [
+            174,
+            16,
+            174,
+            28
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_34": [
+            174,
+            16,
+            174,
+            28
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_35": [
+            175,
+            16,
+            175,
+            24
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_36": [
+            175,
+            16,
+            175,
+            24
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_37": [
+            176,
+            16,
+            176,
+            28
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_38": [
+            176,
+            16,
+            176,
+            28
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_39": [
+            179,
+            12,
+            181,
+            13
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_40": [
+            180,
+            16,
+            180,
+            28
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_41": [
+            180,
+            16,
+            180,
+            28
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_42": [
+            180,
+            30,
+            180,
+            77
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_43": [
+            180,
+            30,
+            180,
+            77
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_44": [
+            180,
+            30,
+            180,
+            77
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_45": [
+            180,
+            30,
+            180,
+            77
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_46": [
+            180,
+            34,
+            180,
+            35
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_47": [
+            180,
+            37,
+            180,
+            76
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_48": [
+            183,
+            8,
+            183,
+            79
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_49": [
+            183,
+            18,
+            183,
+            79
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_50": [
+            183,
+            18,
+            183,
+            79
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_51": [
+            183,
+            18,
+            183,
+            79
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_52": [
+            183,
+            18,
+            183,
+            79
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_53": [
+            183,
+            74,
+            183,
+            78
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_54": [
+            184,
+            8,
+            194,
+            9
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_55": [
+            184,
+            17,
+            194,
+            9
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_56": [
+            185,
+            12,
+            193,
+            37
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_57": [
+            185,
+            12,
+            193,
+            13
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_58": [
+            185,
+            12,
+            193,
+            13
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_59": [
+            185,
+            12,
+            193,
+            13
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_60": [
+            185,
+            12,
+            193,
+            13
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_61": [
+            187,
+            20,
+            187,
+            34
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_62": [
+            187,
+            20,
+            187,
+            34
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_63": [
+            188,
+            24,
+            188,
+            100
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_64": [
+            188,
+            24,
+            188,
+            100
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_65": [
+            188,
+            42,
+            188,
+            68
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_66": [
+            188,
+            74,
+            188,
+            100
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_67": [
+            188,
+            95,
+            188,
+            99
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_68": [
+            192,
+            21,
+            192,
+            25
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_69": [
+            193,
+            30,
+            193,
+            36
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_70": [
+            193,
+            30,
+            193,
+            36
+        ]
+    },
+    "removed_span_by_key": {
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_1": [
+            87,
+            21,
+            90,
+            5
+        ],
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_6": [
+            91,
+            17,
+            98,
+            5
+        ],
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_7": [
+            92,
+            8,
+            96,
+            9
+        ],
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_8": [
+            92,
+            8,
+            96,
+            9
+        ],
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_16": [
+            101,
+            19,
+            101,
+            94
+        ],
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_18": [
+            101,
+            61,
+            101,
+            74
+        ],
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_21": [
+            101,
+            61,
+            101,
+            74
+        ],
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_23": [
+            102,
+            20,
+            102,
+            72
+        ],
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_24": [
+            102,
+            39,
+            102,
+            57
+        ],
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_26": [
+            102,
+            39,
+            102,
+            57
+        ],
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_34": [
+            104,
+            32,
+            104,
+            80
+        ],
+        "app.services.action_economy.action_economy_effects.x_finalize_end_of_turn__mutmut_35": [
+            104,
+            57,
+            104,
+            79
+        ],
+        "app.services.action_economy.action_economy_effects.x_replace_participant_profile__mutmut_1": [
+            113,
+            18,
+            113,
+            94
+        ],
+        "app.services.action_economy.action_economy_effects.x_replace_participant_profile__mutmut_2": [
+            113,
+            23,
+            113,
+            87
+        ],
+        "app.services.action_economy.action_economy_effects.x_replace_participant_profile__mutmut_3": [
+            113,
+            23,
+            113,
+            87
+        ],
+        "app.services.action_economy.action_economy_effects.x_replace_participant_profile__mutmut_7": [
+            116,
+            14,
+            116,
+            80
+        ],
+        "app.services.action_economy.action_economy_effects.x_replace_participant_profile__mutmut_8": [
+            116,
+            37,
+            116,
+            68
+        ],
+        "app.services.action_economy.action_economy_effects.x_replace_participant_profile__mutmut_10": [
+            116,
+            37,
+            116,
+            68
+        ],
+        "app.services.action_economy.action_economy_effects.x_replace_participant_profile__mutmut_15": [
+            118,
+            8,
+            123,
+            9
+        ],
+        "app.services.action_economy.action_economy_effects.x_replace_participant_profile__mutmut_17": [
+            118,
+            8,
+            123,
+            9
+        ],
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_21": [
+            137,
+            13,
+            137,
+            33
+        ],
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_25": [
+            138,
+            16,
+            138,
+            39
+        ],
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_48": [
+            144,
+            13,
+            147,
+            5
+        ],
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_49": [
+            145,
+            8,
+            145,
+            94
+        ],
+        "app.services.action_economy.action_economy_effects.x_validate_pending_damage__mutmut_50": [
+            145,
+            8,
+            145,
+            94
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_1": [
+            159,
+            13,
+            159,
+            44
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_4": [
+            160,
+            24,
+            160,
+            90
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_10": [
+            163,
+            18,
+            163,
+            57
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_15": [
+            164,
+            22,
+            166,
+            9
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_16": [
+            165,
+            12,
+            165,
+            85
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_23": [
+            170,
+            32,
+            172,
+            13
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_24": [
+            171,
+            16,
+            171,
+            80
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_32": [
+            173,
+            50,
+            177,
+            13
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_39": [
+            179,
+            34,
+            181,
+            13
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_43": [
+            180,
+            37,
+            180,
+            76
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_45": [
+            180,
+            37,
+            180,
+            76
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_48": [
+            183,
+            18,
+            183,
+            79
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_54": [
+            184,
+            17,
+            194,
+            9
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_55": [
+            185,
+            12,
+            193,
+            37
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_57": [
+            186,
+            16,
+            191,
+            17
+        ],
+        "app.services.action_economy.action_economy_effects.x_apply_pending_effects__mutmut_59": [
+            186,
+            16,
+            191,
+            17
+        ]
+    }
+}

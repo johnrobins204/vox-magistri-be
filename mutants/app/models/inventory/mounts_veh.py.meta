@@ -1,0 +1,228 @@
+{
+    "exit_code_by_key": {
+        "app.models.inventory.mounts_veh.x\u01c1MountOrVehicle\u01c1apply_damage__mutmut_1": null,
+        "app.models.inventory.mounts_veh.x\u01c1MountOrVehicle\u01c1apply_damage__mutmut_2": null,
+        "app.models.inventory.mounts_veh.x\u01c1MountOrVehicle\u01c1apply_damage__mutmut_3": null,
+        "app.models.inventory.mounts_veh.x\u01c1MountOrVehicle\u01c1apply_damage__mutmut_4": null,
+        "app.models.inventory.mounts_veh.x\u01c1MountOrVehicle\u01c1apply_damage__mutmut_5": null,
+        "app.models.inventory.mounts_veh.x\u01c1MountOrVehicle\u01c1apply_damage__mutmut_6": null,
+        "app.models.inventory.mounts_veh.x\u01c1MountOrVehicle\u01c1apply_damage__mutmut_7": null,
+        "app.models.inventory.mounts_veh.x\u01c1MountOrVehicle\u01c1apply_damage__mutmut_8": null,
+        "app.models.inventory.mounts_veh.x\u01c1MountOrVehicle\u01c1apply_damage__mutmut_9": null,
+        "app.models.inventory.mounts_veh.x\u01c1MountOrVehicle\u01c1apply_damage__mutmut_10": null,
+        "app.models.inventory.mounts_veh.x\u01c1MountOrVehicle\u01c1heal__mutmut_1": null,
+        "app.models.inventory.mounts_veh.x\u01c1MountOrVehicle\u01c1heal__mutmut_2": null,
+        "app.models.inventory.mounts_veh.x\u01c1MountOrVehicle\u01c1heal__mutmut_3": null,
+        "app.models.inventory.mounts_veh.x\u01c1MountOrVehicle\u01c1heal__mutmut_4": null,
+        "app.models.inventory.mounts_veh.x\u01c1MountOrVehicle\u01c1heal__mutmut_5": null,
+        "app.models.inventory.mounts_veh.x\u01c1MountOrVehicle\u01c1heal__mutmut_6": null,
+        "app.models.inventory.mounts_veh.x\u01c1MountOrVehicle\u01c1heal__mutmut_7": null,
+        "app.models.inventory.mounts_veh.x\u01c1MountOrVehicle\u01c1heal__mutmut_8": null,
+        "app.models.inventory.mounts_veh.x\u01c1MountOrVehicle\u01c1heal__mutmut_9": null,
+        "app.models.inventory.mounts_veh.x\u01c1MountOrVehicle\u01c1heal__mutmut_10": null,
+        "app.models.inventory.mounts_veh.x\u01c1MountOrVehicle\u01c1heal__mutmut_11": null
+    },
+    "hash_by_function_name": {
+        "x\u01c1MountOrVehicle\u01c1apply_damage": "354ad149d2a3",
+        "x\u01c1MountOrVehicle\u01c1heal": "90ae8d25c19e"
+    },
+    "type_check_error_by_key": {},
+    "durations_by_key": {},
+    "estimated_durations_by_key": {},
+    "source_span_by_key": {
+        "app.models.inventory.mounts_veh.x\u01c1MountOrVehicle\u01c1apply_damage__mutmut_1": [
+            30,
+            17,
+            30,
+            21
+        ],
+        "app.models.inventory.mounts_veh.x\u01c1MountOrVehicle\u01c1apply_damage__mutmut_2": [
+            30,
+            20,
+            30,
+            21
+        ],
+        "app.models.inventory.mounts_veh.x\u01c1MountOrVehicle\u01c1apply_damage__mutmut_3": [
+            31,
+            18,
+            31,
+            78
+        ],
+        "app.models.inventory.mounts_veh.x\u01c1MountOrVehicle\u01c1apply_damage__mutmut_4": [
+            32,
+            8,
+            32,
+            58
+        ],
+        "app.models.inventory.mounts_veh.x\u01c1MountOrVehicle\u01c1apply_damage__mutmut_5": [
+            32,
+            26,
+            32,
+            58
+        ],
+        "app.models.inventory.mounts_veh.x\u01c1MountOrVehicle\u01c1apply_damage__mutmut_6": [
+            32,
+            26,
+            32,
+            58
+        ],
+        "app.models.inventory.mounts_veh.x\u01c1MountOrVehicle\u01c1apply_damage__mutmut_7": [
+            32,
+            26,
+            32,
+            58
+        ],
+        "app.models.inventory.mounts_veh.x\u01c1MountOrVehicle\u01c1apply_damage__mutmut_8": [
+            32,
+            26,
+            32,
+            58
+        ],
+        "app.models.inventory.mounts_veh.x\u01c1MountOrVehicle\u01c1apply_damage__mutmut_9": [
+            32,
+            30,
+            32,
+            31
+        ],
+        "app.models.inventory.mounts_veh.x\u01c1MountOrVehicle\u01c1apply_damage__mutmut_10": [
+            32,
+            33,
+            32,
+            57
+        ],
+        "app.models.inventory.mounts_veh.x\u01c1MountOrVehicle\u01c1heal__mutmut_1": [
+            36,
+            17,
+            36,
+            21
+        ],
+        "app.models.inventory.mounts_veh.x\u01c1MountOrVehicle\u01c1heal__mutmut_2": [
+            36,
+            20,
+            36,
+            21
+        ],
+        "app.models.inventory.mounts_veh.x\u01c1MountOrVehicle\u01c1heal__mutmut_3": [
+            37,
+            18,
+            37,
+            79
+        ],
+        "app.models.inventory.mounts_veh.x\u01c1MountOrVehicle\u01c1heal__mutmut_4": [
+            38,
+            8,
+            38,
+            32
+        ],
+        "app.models.inventory.mounts_veh.x\u01c1MountOrVehicle\u01c1heal__mutmut_5": [
+            39,
+            8,
+            39,
+            68
+        ],
+        "app.models.inventory.mounts_veh.x\u01c1MountOrVehicle\u01c1heal__mutmut_6": [
+            39,
+            26,
+            39,
+            68
+        ],
+        "app.models.inventory.mounts_veh.x\u01c1MountOrVehicle\u01c1heal__mutmut_7": [
+            39,
+            26,
+            39,
+            68
+        ],
+        "app.models.inventory.mounts_veh.x\u01c1MountOrVehicle\u01c1heal__mutmut_8": [
+            39,
+            26,
+            39,
+            68
+        ],
+        "app.models.inventory.mounts_veh.x\u01c1MountOrVehicle\u01c1heal__mutmut_9": [
+            39,
+            26,
+            39,
+            68
+        ],
+        "app.models.inventory.mounts_veh.x\u01c1MountOrVehicle\u01c1heal__mutmut_10": [
+            39,
+            43,
+            39,
+            67
+        ],
+        "app.models.inventory.mounts_veh.x\u01c1MountOrVehicle\u01c1heal__mutmut_11": [
+            40,
+            15,
+            40,
+            39
+        ]
+    },
+    "removed_span_by_key": {
+        "app.models.inventory.mounts_veh.x\u01c1MountOrVehicle\u01c1apply_damage__mutmut_3": [
+            31,
+            39,
+            31,
+            77
+        ],
+        "app.models.inventory.mounts_veh.x\u01c1MountOrVehicle\u01c1apply_damage__mutmut_4": [
+            32,
+            26,
+            32,
+            58
+        ],
+        "app.models.inventory.mounts_veh.x\u01c1MountOrVehicle\u01c1apply_damage__mutmut_6": [
+            32,
+            33,
+            32,
+            57
+        ],
+        "app.models.inventory.mounts_veh.x\u01c1MountOrVehicle\u01c1apply_damage__mutmut_8": [
+            32,
+            33,
+            32,
+            57
+        ],
+        "app.models.inventory.mounts_veh.x\u01c1MountOrVehicle\u01c1heal__mutmut_3": [
+            37,
+            39,
+            37,
+            78
+        ],
+        "app.models.inventory.mounts_veh.x\u01c1MountOrVehicle\u01c1heal__mutmut_4": [
+            38,
+            17,
+            38,
+            32
+        ],
+        "app.models.inventory.mounts_veh.x\u01c1MountOrVehicle\u01c1heal__mutmut_5": [
+            39,
+            26,
+            39,
+            68
+        ],
+        "app.models.inventory.mounts_veh.x\u01c1MountOrVehicle\u01c1heal__mutmut_6": [
+            39,
+            30,
+            39,
+            41
+        ],
+        "app.models.inventory.mounts_veh.x\u01c1MountOrVehicle\u01c1heal__mutmut_7": [
+            39,
+            43,
+            39,
+            67
+        ],
+        "app.models.inventory.mounts_veh.x\u01c1MountOrVehicle\u01c1heal__mutmut_8": [
+            39,
+            30,
+            39,
+            41
+        ],
+        "app.models.inventory.mounts_veh.x\u01c1MountOrVehicle\u01c1heal__mutmut_9": [
+            39,
+            43,
+            39,
+            67
+        ]
+    }
+}

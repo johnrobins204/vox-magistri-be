@@ -1,0 +1,71 @@
+{
+    "exit_code_by_key": {
+        "app.models.character.ability.x\u01c1AbilityScores\u01c1score__mutmut_1": null,
+        "app.models.character.ability.x\u01c1AbilityScores\u01c1score__mutmut_2": null,
+        "app.models.character.ability.x\u01c1AbilityScores\u01c1score__mutmut_3": null,
+        "app.models.character.ability.x\u01c1AbilityScores\u01c1score__mutmut_4": null,
+        "app.models.character.ability.x\u01c1AbilityScores\u01c1modifier__mutmut_1": null,
+        "app.models.character.ability.x\u01c1AbilityScores\u01c1modifier__mutmut_2": null,
+        "app.models.character.ability.x\u01c1AbilityScores\u01c1all_modifiers__mutmut_1": null
+    },
+    "hash_by_function_name": {
+        "x\u01c1AbilityScores\u01c1score": "35eb2eca73ee",
+        "x\u01c1AbilityScores\u01c1modifier": "16d3477a003b",
+        "x\u01c1AbilityScores\u01c1all_modifiers": "1e9faa6efde5"
+    },
+    "type_check_error_by_key": {},
+    "durations_by_key": {},
+    "estimated_durations_by_key": {},
+    "source_span_by_key": {
+        "app.models.character.ability.x\u01c1AbilityScores\u01c1score__mutmut_1": [
+            38,
+            15,
+            38,
+            37
+        ],
+        "app.models.character.ability.x\u01c1AbilityScores\u01c1score__mutmut_2": [
+            38,
+            15,
+            38,
+            37
+        ],
+        "app.models.character.ability.x\u01c1AbilityScores\u01c1score__mutmut_3": [
+            38,
+            15,
+            38,
+            37
+        ],
+        "app.models.character.ability.x\u01c1AbilityScores\u01c1score__mutmut_4": [
+            38,
+            15,
+            38,
+            37
+        ],
+        "app.models.character.ability.x\u01c1AbilityScores\u01c1modifier__mutmut_1": [
+            41,
+            15,
+            41,
+            52
+        ],
+        "app.models.character.ability.x\u01c1AbilityScores\u01c1modifier__mutmut_2": [
+            41,
+            32,
+            41,
+            51
+        ],
+        "app.models.character.ability.x\u01c1AbilityScores\u01c1all_modifiers__mutmut_1": [
+            44,
+            25,
+            44,
+            47
+        ]
+    },
+    "removed_span_by_key": {
+        "app.models.character.ability.x\u01c1AbilityScores\u01c1modifier__mutmut_1": [
+            41,
+            32,
+            41,
+            51
+        ]
+    }
+}

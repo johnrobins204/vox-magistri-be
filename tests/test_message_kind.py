@@ -8,8 +8,8 @@ from fastapi.testclient import TestClient
 
 from app.factory import create_app
 from app.intelligence.tool_handler import NARRATIVE_TOOLS, message_kind
+from app.repos import SqliteSessionStore
 from app.services.messages import regenerate_reply, submit_user_message
-from app.services.repos import SqliteSessionStore
 from app.services.tool_service import ToolService
 from app.type_defs import MessageKind
 from tests.session_helpers import AUTH, FakeInference, make_stub_service, wait_idle

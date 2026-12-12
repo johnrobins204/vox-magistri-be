@@ -6,7 +6,7 @@ supersedes: null
 superseded_by: null
 ---
 
-# Schema migrations: an ordered `user_version` ladder in the store constructor
+# Schema migrations: an ordered `user_version` ladder in the database owner
 
 ## Problem
 PAT-ARCH-002 rule 5 says "bump N and add a small ALTER branch", but there was no ALTER path
@@ -34,7 +34,7 @@ module-level list and one loop. Introduced by ADR-0008; table steps added by ADR
    `CREATE TABLE IF NOT EXISTS <table> (`; it only creates a new table (no copy, rename or
    drop). Each entry appends, versions strictly increase, and existing entries are never
    edited.
-3. **Apply on open, under the store lock, before restart recovery:**
+3. **Apply on open in `app/repos/db.py`, under the database lock, before restart recovery:**
    - Read `PRAGMA user_version`.
    - Make sure the version is at least 1 after the base `CREATE`s.
    - For each entry with `version > current`, open an explicit transaction (`BEGIN`). Skip
@@ -60,5 +60,5 @@ module-level list and one loop. Introduced by ADR-0008; table steps added by ADR
   of DDL.
 
 ## Examples
-- `SqliteSessionStore` v2 `sessions.character` (ADR-0008, REQ-0020) and v3 `world_entities`
-  table (ADR-0010, REQ-0026). Later steps (for example the REQ-0021 summary column) append.
+- `SqliteDatabase` in `app/repos/db.py` owns v2 `sessions.character` (ADR-0008,
+  REQ-0020), v3 `world_entities` (ADR-0010, REQ-0026) and later appended steps.

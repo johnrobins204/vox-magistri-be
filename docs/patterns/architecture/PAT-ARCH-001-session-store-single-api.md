@@ -50,10 +50,10 @@ and [PAT-ARCH-002](./PAT-ARCH-002-stdlib-sqlite-store.md).
 - Store reads return fresh dicts; callers MUST NOT mutate returned dicts to change
   state. Every write goes through a Protocol method; status and meta changes go through
   `update_message_status(..., meta=None)` in one transaction.
-- The store serializes all access with one lock (PAT-ARCH-002).
+- `SqliteDatabase` serializes all store access with one lock (PAT-ARCH-002).
 
 ## Examples
-- `app/api/v1/session.py` (REST, the reference adapter) and `app/services/repos.py`
-  (`SqliteSessionStore`).
+- `app/api/v1/session.py` (REST, the reference adapter) and `app/repos`
+  (`SqliteSessionStore`, with lifecycle ownership in `app/repos/db.py`).
 - Applied by REQ-0004 to `app/api/v1/ws.py` and `app/api/v1/intelligence.py`
   (see [ADR-0002](../../adr/0002-single-session-model.md)).

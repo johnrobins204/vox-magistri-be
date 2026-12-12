@@ -7,7 +7,7 @@ import logging
 import pytest
 
 from app.intelligence.prompts import build_campaign_system_section
-from app.services.repos import SqliteSessionStore
+from app.repos import SqliteSessionStore
 from app.services.tool_service import ToolService
 from tests.session_helpers import make_stub_service, wait_idle
 

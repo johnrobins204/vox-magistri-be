@@ -9,7 +9,7 @@ import importlib.util
 import sqlite3
 from pathlib import Path
 
-from app.services.repos import SqliteSessionStore
+from app.repos import SqliteSessionStore
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts" / "detect_replay.py"

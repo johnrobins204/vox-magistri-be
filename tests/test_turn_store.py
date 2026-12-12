@@ -4,9 +4,9 @@ from copy import deepcopy
 
 import pytest
 
+from app.repos import SqliteSessionStore
+from app.repos.repo_helpers import deepcopy_json, validated_turn_draft
 from app.schemas.turn import TurnDraft
-from app.services.repo_helpers import deepcopy_json, validated_turn_draft
-from app.services.repos import SqliteSessionStore
 
 
 def open_store():
@@ -132,7 +132,7 @@ def test_commit_turn_is_atomic_idempotent_and_returns_copies():
         assert replay["receipt"] == first_receipt
         assert store.get_committed_turn("s-1", "d-1")["turn"]["narration"] == "The hero attacks"
         assert len(store.list_committed_turns("s-1")) == 1
-        audit_count = store._conn.execute(
+        audit_count = store._db.conn.execute(
             "SELECT COUNT(*) FROM mutation_audit WHERE session_id = 's-1'"
         ).fetchone()[0]
         assert audit_count == 1
@@ -175,7 +175,7 @@ def test_commit_rejections_and_sqlite_failure_roll_back():
         assert store.get_turn_draft("s-1") == before
         assert store.list_committed_turns("s-1") == []
 
-        real_conn = store._conn
+        real_conn = store._db.conn
 
         class FailingConnection:
             def __enter__(self):
@@ -193,7 +193,7 @@ def test_commit_rejections_and_sqlite_failure_roll_back():
                     raise sqlite3.OperationalError("injected")
                 return real_conn.execute(sql, params)
 
-        store._conn = FailingConnection()
+        store._db._conn = FailingConnection()
         try:
             with pytest.raises(sqlite3.OperationalError):
                 store.commit_turn(
@@ -204,7 +204,7 @@ def test_commit_rejections_and_sqlite_failure_roll_back():
                     turn={"narration": "rollback"},
                 )
         finally:
-            store._conn = real_conn
+            store._db._conn = real_conn
 
         assert store.get_turn_draft("s-1") == before
         assert store.list_committed_turns("s-1") == []
@@ -251,7 +251,7 @@ def test_commit_receipt_and_final_intent_survive_reopen_and_replay(tmp_path):
 def test_receipt_insert_failure_rolls_back_turn_and_messages():
     store = open_store()
     store.start_turn_draft("s-1", draft())
-    real_conn = store._conn
+    real_conn = store._db.conn
 
     class FailingReceiptConnection:
         def __enter__(self):
@@ -269,7 +269,7 @@ def test_receipt_insert_failure_rolls_back_turn_and_messages():
                 raise sqlite3.OperationalError("receipt insert injected")
             return real_conn.execute(sql, params)
 
-    store._conn = FailingReceiptConnection()
+    store._db._conn = FailingReceiptConnection()
     try:
         with pytest.raises(sqlite3.OperationalError):
             store.commit_turn(
@@ -286,7 +286,7 @@ def test_receipt_insert_failure_rolls_back_turn_and_messages():
                 },
             )
     finally:
-        store._conn = real_conn
+        store._db._conn = real_conn
 
     assert store.get_turn_draft("s-1")["lifecycle"] == "active"
     assert store.list_committed_turns("s-1") == []

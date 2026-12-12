@@ -1,0 +1,322 @@
+{
+    "exit_code_by_key": {
+        "app.models.character.spellcasting.x\u01c1SpellSlotPool\u01c1expend__mutmut_1": null,
+        "app.models.character.spellcasting.x\u01c1SpellSlotPool\u01c1expend__mutmut_2": null,
+        "app.models.character.spellcasting.x\u01c1SpellSlotPool\u01c1expend__mutmut_3": null,
+        "app.models.character.spellcasting.x\u01c1SpellSlotPool\u01c1expend__mutmut_4": null,
+        "app.models.character.spellcasting.x\u01c1SpellSlotPool\u01c1expend__mutmut_5": null,
+        "app.models.character.spellcasting.x\u01c1SpellSlotPool\u01c1expend__mutmut_6": null,
+        "app.models.character.spellcasting.x\u01c1SpellSlotPool\u01c1restore_all__mutmut_1": null,
+        "app.models.character.spellcasting.x\u01c1SpellSlotPool\u01c1restore_all__mutmut_2": null,
+        "app.models.character.spellcasting.x\u01c1SpellcastingProfile\u01c1set_slot_max__mutmut_1": null,
+        "app.models.character.spellcasting.x\u01c1SpellcastingProfile\u01c1set_slot_max__mutmut_2": null,
+        "app.models.character.spellcasting.x\u01c1SpellcastingProfile\u01c1set_slot_max__mutmut_3": null,
+        "app.models.character.spellcasting.x\u01c1SpellcastingProfile\u01c1set_slot_max__mutmut_4": null,
+        "app.models.character.spellcasting.x\u01c1SpellcastingProfile\u01c1set_slot_max__mutmut_5": null,
+        "app.models.character.spellcasting.x\u01c1SpellcastingProfile\u01c1set_slot_max__mutmut_6": null,
+        "app.models.character.spellcasting.x\u01c1SpellcastingProfile\u01c1set_slot_max__mutmut_7": null,
+        "app.models.character.spellcasting.x\u01c1SpellcastingProfile\u01c1set_slot_max__mutmut_8": null,
+        "app.models.character.spellcasting.x\u01c1SpellcastingProfile\u01c1set_slot_max__mutmut_9": null,
+        "app.models.character.spellcasting.x\u01c1SpellcastingProfile\u01c1set_slot_max__mutmut_10": null,
+        "app.models.character.spellcasting.x\u01c1SpellcastingProfile\u01c1set_slot_max__mutmut_11": null,
+        "app.models.character.spellcasting.x\u01c1SpellcastingProfile\u01c1set_slot_max__mutmut_12": null,
+        "app.models.character.spellcasting.x\u01c1SpellcastingProfile\u01c1set_slot_max__mutmut_13": null,
+        "app.models.character.spellcasting.x\u01c1SpellcastingProfile\u01c1set_slot_max__mutmut_14": null,
+        "app.models.character.spellcasting.x\u01c1SpellcastingProfile\u01c1set_slot_max__mutmut_15": null,
+        "app.models.character.spellcasting.x\u01c1SpellcastingProfile\u01c1set_slot_max__mutmut_16": null,
+        "app.models.character.spellcasting.x\u01c1SpellcastingProfile\u01c1set_slot_max__mutmut_17": null,
+        "app.models.character.spellcasting.x\u01c1SpellcastingProfile\u01c1cast_with_slot__mutmut_1": null,
+        "app.models.character.spellcasting.x\u01c1SpellcastingProfile\u01c1cast_with_slot__mutmut_2": null,
+        "app.models.character.spellcasting.x\u01c1SpellcastingProfile\u01c1cast_with_slot__mutmut_3": null,
+        "app.models.character.spellcasting.x\u01c1SpellcastingProfile\u01c1cast_with_slot__mutmut_4": null,
+        "app.models.character.spellcasting.x\u01c1SpellcastingProfile\u01c1cast_with_slot__mutmut_5": null,
+        "app.models.character.spellcasting.x\u01c1SpellcastingProfile\u01c1cast_with_slot__mutmut_6": null,
+        "app.models.character.spellcasting.x\u01c1SpellcastingProfile\u01c1cast_with_slot__mutmut_7": null,
+        "app.models.character.spellcasting.x\u01c1SpellcastingProfile\u01c1cast_with_slot__mutmut_8": null,
+        "app.models.character.spellcasting.x\u01c1SpellcastingProfile\u01c1cast_with_slot__mutmut_9": null,
+        "app.models.character.spellcasting.x\u01c1SpellcastingProfile\u01c1cast_with_slot__mutmut_10": null,
+        "app.models.character.spellcasting.x\u01c1SpellcastingProfile\u01c1cast_with_slot__mutmut_11": null,
+        "app.models.character.spellcasting.x\u01c1SpellcastingProfile\u01c1cast_with_slot__mutmut_12": null,
+        "app.models.character.spellcasting.x\u01c1SpellcastingProfile\u01c1restore_short_rest__mutmut_1": null,
+        "app.models.character.spellcasting.x\u01c1SpellcastingProfile\u01c1restore_long_rest__mutmut_1": null
+    },
+    "hash_by_function_name": {
+        "x\u01c1SpellSlotPool\u01c1expend": "4fc334f62d23",
+        "x\u01c1SpellSlotPool\u01c1restore_all": "43bba5bfcd6f",
+        "x\u01c1SpellcastingProfile\u01c1set_slot_max": "9769ab5b3b05",
+        "x\u01c1SpellcastingProfile\u01c1cast_with_slot": "cc41376bcc5a",
+        "x\u01c1SpellcastingProfile\u01c1restore_short_rest": "3b111c3354bb",
+        "x\u01c1SpellcastingProfile\u01c1restore_long_rest": "263b9cf26b00"
+    },
+    "type_check_error_by_key": {},
+    "durations_by_key": {},
+    "estimated_durations_by_key": {},
+    "source_span_by_key": {
+        "app.models.character.spellcasting.x\u01c1SpellSlotPool\u01c1expend__mutmut_1": [
+            27,
+            25,
+            27,
+            29
+        ],
+        "app.models.character.spellcasting.x\u01c1SpellSlotPool\u01c1expend__mutmut_2": [
+            27,
+            28,
+            27,
+            29
+        ],
+        "app.models.character.spellcasting.x\u01c1SpellSlotPool\u01c1expend__mutmut_3": [
+            28,
+            18,
+            28,
+            91
+        ],
+        "app.models.character.spellcasting.x\u01c1SpellSlotPool\u01c1expend__mutmut_4": [
+            29,
+            8,
+            29,
+            28
+        ],
+        "app.models.character.spellcasting.x\u01c1SpellSlotPool\u01c1expend__mutmut_5": [
+            29,
+            8,
+            29,
+            28
+        ],
+        "app.models.character.spellcasting.x\u01c1SpellSlotPool\u01c1expend__mutmut_6": [
+            29,
+            27,
+            29,
+            28
+        ],
+        "app.models.character.spellcasting.x\u01c1SpellSlotPool\u01c1restore_all__mutmut_1": [
+            32,
+            8,
+            32,
+            27
+        ],
+        "app.models.character.spellcasting.x\u01c1SpellSlotPool\u01c1restore_all__mutmut_2": [
+            32,
+            26,
+            32,
+            27
+        ],
+        "app.models.character.spellcasting.x\u01c1SpellcastingProfile\u01c1set_slot_max__mutmut_1": [
+            69,
+            8,
+            69,
+            41
+        ],
+        "app.models.character.spellcasting.x\u01c1SpellcastingProfile\u01c1set_slot_max__mutmut_2": [
+            69,
+            15,
+            69,
+            41
+        ],
+        "app.models.character.spellcasting.x\u01c1SpellcastingProfile\u01c1set_slot_max__mutmut_3": [
+            70,
+            16,
+            70,
+            18
+        ],
+        "app.models.character.spellcasting.x\u01c1SpellcastingProfile\u01c1set_slot_max__mutmut_4": [
+            71,
+            12,
+            73,
+            13
+        ],
+        "app.models.character.spellcasting.x\u01c1SpellcastingProfile\u01c1set_slot_max__mutmut_5": [
+            71,
+            37,
+            73,
+            13
+        ],
+        "app.models.character.spellcasting.x\u01c1SpellcastingProfile\u01c1set_slot_max__mutmut_6": [
+            71,
+            37,
+            73,
+            13
+        ],
+        "app.models.character.spellcasting.x\u01c1SpellcastingProfile\u01c1set_slot_max__mutmut_7": [
+            71,
+            37,
+            73,
+            13
+        ],
+        "app.models.character.spellcasting.x\u01c1SpellcastingProfile\u01c1set_slot_max__mutmut_8": [
+            71,
+            37,
+            73,
+            13
+        ],
+        "app.models.character.spellcasting.x\u01c1SpellcastingProfile\u01c1set_slot_max__mutmut_9": [
+            71,
+            37,
+            73,
+            13
+        ],
+        "app.models.character.spellcasting.x\u01c1SpellcastingProfile\u01c1set_slot_max__mutmut_10": [
+            71,
+            37,
+            73,
+            13
+        ],
+        "app.models.character.spellcasting.x\u01c1SpellcastingProfile\u01c1set_slot_max__mutmut_11": [
+            72,
+            71,
+            72,
+            72
+        ],
+        "app.models.character.spellcasting.x\u01c1SpellcastingProfile\u01c1set_slot_max__mutmut_12": [
+            75,
+            24,
+            75,
+            42
+        ],
+        "app.models.character.spellcasting.x\u01c1SpellcastingProfile\u01c1set_slot_max__mutmut_13": [
+            76,
+            22,
+            76,
+            100
+        ],
+        "app.models.character.spellcasting.x\u01c1SpellcastingProfile\u01c1set_slot_max__mutmut_14": [
+            76,
+            43,
+            76,
+            99
+        ],
+        "app.models.character.spellcasting.x\u01c1SpellcastingProfile\u01c1set_slot_max__mutmut_15": [
+            76,
+            43,
+            76,
+            99
+        ],
+        "app.models.character.spellcasting.x\u01c1SpellcastingProfile\u01c1set_slot_max__mutmut_16": [
+            76,
+            43,
+            76,
+            99
+        ],
+        "app.models.character.spellcasting.x\u01c1SpellcastingProfile\u01c1set_slot_max__mutmut_17": [
+            77,
+            12,
+            77,
+            38
+        ],
+        "app.models.character.spellcasting.x\u01c1SpellcastingProfile\u01c1cast_with_slot__mutmut_1": [
+            79,
+            66,
+            79,
+            71
+        ],
+        "app.models.character.spellcasting.x\u01c1SpellcastingProfile\u01c1cast_with_slot__mutmut_2": [
+            80,
+            21,
+            80,
+            26
+        ],
+        "app.models.character.spellcasting.x\u01c1SpellcastingProfile\u01c1cast_with_slot__mutmut_3": [
+            80,
+            25,
+            80,
+            26
+        ],
+        "app.models.character.spellcasting.x\u01c1SpellcastingProfile\u01c1cast_with_slot__mutmut_4": [
+            83,
+            31,
+            83,
+            33
+        ],
+        "app.models.character.spellcasting.x\u01c1SpellcastingProfile\u01c1cast_with_slot__mutmut_5": [
+            84,
+            22,
+            84,
+            79
+        ],
+        "app.models.character.spellcasting.x\u01c1SpellcastingProfile\u01c1cast_with_slot__mutmut_6": [
+            84,
+            43,
+            84,
+            78
+        ],
+        "app.models.character.spellcasting.x\u01c1SpellcastingProfile\u01c1cast_with_slot__mutmut_7": [
+            84,
+            43,
+            84,
+            78
+        ],
+        "app.models.character.spellcasting.x\u01c1SpellcastingProfile\u01c1cast_with_slot__mutmut_8": [
+            84,
+            43,
+            84,
+            78
+        ],
+        "app.models.character.spellcasting.x\u01c1SpellcastingProfile\u01c1cast_with_slot__mutmut_9": [
+            87,
+            8,
+            87,
+            41
+        ],
+        "app.models.character.spellcasting.x\u01c1SpellcastingProfile\u01c1cast_with_slot__mutmut_10": [
+            87,
+            15,
+            87,
+            41
+        ],
+        "app.models.character.spellcasting.x\u01c1SpellcastingProfile\u01c1cast_with_slot__mutmut_11": [
+            88,
+            16,
+            88,
+            18
+        ],
+        "app.models.character.spellcasting.x\u01c1SpellcastingProfile\u01c1cast_with_slot__mutmut_12": [
+            89,
+            18,
+            89,
+            90
+        ],
+        "app.models.character.spellcasting.x\u01c1SpellcastingProfile\u01c1restore_short_rest__mutmut_1": [
+            93,
+            27,
+            93,
+            33
+        ],
+        "app.models.character.spellcasting.x\u01c1SpellcastingProfile\u01c1restore_long_rest__mutmut_1": [
+            99,
+            27,
+            99,
+            33
+        ]
+    },
+    "removed_span_by_key": {
+        "app.models.character.spellcasting.x\u01c1SpellSlotPool\u01c1expend__mutmut_3": [
+            28,
+            39,
+            28,
+            90
+        ],
+        "app.models.character.spellcasting.x\u01c1SpellcastingProfile\u01c1set_slot_max__mutmut_1": [
+            69,
+            15,
+            69,
+            41
+        ],
+        "app.models.character.spellcasting.x\u01c1SpellcastingProfile\u01c1set_slot_max__mutmut_4": [
+            71,
+            37,
+            73,
+            13
+        ],
+        "app.models.character.spellcasting.x\u01c1SpellcastingProfile\u01c1cast_with_slot__mutmut_9": [
+            87,
+            15,
+            87,
+            41
+        ],
+        "app.models.character.spellcasting.x\u01c1SpellcastingProfile\u01c1cast_with_slot__mutmut_12": [
+            89,
+            39,
+            89,
+            89
+        ]
+    }
+}

@@ -2,7 +2,7 @@
 
 import pytest
 
-from app.services.repos import SqliteSessionStore, make_default_repos, seed_sample_data
+from app.repos import SqliteSessionStore, make_default_repos, seed_sample_data
 
 
 def test_make_default_repos_defaults_to_independent_memory_stores(tmp_path, monkeypatch):
@@ -12,8 +12,13 @@ def test_make_default_repos_defaults_to_independent_memory_stores(tmp_path, monk
     try:
         assert isinstance(first["session"], SqliteSessionStore)
         assert isinstance(second["session"], SqliteSessionStore)
+        assert first["session"] is first["world"]
+        assert second["session"] is second["world"]
+        assert first["session"]._db is not second["session"]._db
 
         first["session"].create_session("s")
+        first["world"].create_entity(name="Shared", session_id="s")
+        assert [entity["name"] for entity in first["session"].list_entities("s")] == ["Shared"]
         assert second["session"].get_session("s") is None
     finally:
         first["session"].close()

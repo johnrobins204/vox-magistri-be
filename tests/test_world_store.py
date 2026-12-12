@@ -9,7 +9,7 @@ from datetime import timedelta
 
 import pytest
 
-from app.services.repos import SqliteSessionStore, make_default_repos
+from app.repos import SqliteSessionStore, make_default_repos
 
 ENTITY_KEYS = {
     "id",

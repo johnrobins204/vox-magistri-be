@@ -1,0 +1,1443 @@
+{
+    "exit_code_by_key": {
+        "app.intelligence.adjudication.x__parse_fenced_json__mutmut_1": null,
+        "app.intelligence.adjudication.x__parse_fenced_json__mutmut_2": null,
+        "app.intelligence.adjudication.x__parse_fenced_json__mutmut_3": null,
+        "app.intelligence.adjudication.x__parse_fenced_json__mutmut_4": null,
+        "app.intelligence.adjudication.x__parse_fenced_json__mutmut_5": null,
+        "app.intelligence.adjudication.x__parse_fenced_json__mutmut_6": null,
+        "app.intelligence.adjudication.x__parse_fenced_json__mutmut_7": null,
+        "app.intelligence.adjudication.x__parse_fenced_json__mutmut_8": null,
+        "app.intelligence.adjudication.x__parse_fenced_json__mutmut_9": null,
+        "app.intelligence.adjudication.x__parse_fenced_json__mutmut_10": null,
+        "app.intelligence.adjudication.x__parse_fenced_json__mutmut_11": null,
+        "app.intelligence.adjudication.x__parse_fenced_json__mutmut_12": null,
+        "app.intelligence.adjudication.x__parse_fenced_json__mutmut_13": null,
+        "app.intelligence.adjudication.x__parse_fenced_json__mutmut_14": null,
+        "app.intelligence.adjudication.x__parse_fenced_json__mutmut_15": null,
+        "app.intelligence.adjudication.x__parse_fenced_json__mutmut_16": null,
+        "app.intelligence.adjudication.x__parse_fenced_json__mutmut_17": null,
+        "app.intelligence.adjudication.x__parse_fenced_json__mutmut_18": null,
+        "app.intelligence.adjudication.x__parse_fenced_json__mutmut_19": null,
+        "app.intelligence.adjudication.x__parse_fenced_json__mutmut_20": null,
+        "app.intelligence.adjudication.x__parse_fenced_json__mutmut_21": null,
+        "app.intelligence.adjudication.x__parse_fenced_json__mutmut_22": null,
+        "app.intelligence.adjudication.x__parse_fenced_json__mutmut_23": null,
+        "app.intelligence.adjudication.x__parse_fenced_json__mutmut_24": null,
+        "app.intelligence.adjudication.x_parse_adjudicator_output__mutmut_1": null,
+        "app.intelligence.adjudication.x_parse_adjudicator_output__mutmut_2": null,
+        "app.intelligence.adjudication.x_parse_adjudicator_output__mutmut_3": null,
+        "app.intelligence.adjudication.x_parse_adjudicator_output__mutmut_4": null,
+        "app.intelligence.adjudication.x_parse_narrator_output__mutmut_1": null,
+        "app.intelligence.adjudication.x_parse_narrator_output__mutmut_2": null,
+        "app.intelligence.adjudication.x_parse_narrator_output__mutmut_3": null,
+        "app.intelligence.adjudication.x_parse_narrator_output__mutmut_4": null,
+        "app.intelligence.adjudication.x__reject_non_json__mutmut_1": null,
+        "app.intelligence.adjudication.x__reject_non_json__mutmut_2": null,
+        "app.intelligence.adjudication.x__reject_non_json__mutmut_3": null,
+        "app.intelligence.adjudication.x__reject_non_json__mutmut_4": null,
+        "app.intelligence.adjudication.x__reject_non_json__mutmut_5": null,
+        "app.intelligence.adjudication.x__reject_non_json__mutmut_6": null,
+        "app.intelligence.adjudication.x__reject_non_json__mutmut_7": null,
+        "app.intelligence.adjudication.x__reject_non_json__mutmut_8": null,
+        "app.intelligence.adjudication.x__reject_non_json__mutmut_9": null,
+        "app.intelligence.adjudication.x__reject_non_json__mutmut_10": null,
+        "app.intelligence.adjudication.x__reject_non_json__mutmut_11": null,
+        "app.intelligence.adjudication.x__reject_non_json__mutmut_12": null,
+        "app.intelligence.adjudication.x__reject_non_json__mutmut_13": null,
+        "app.intelligence.adjudication.x__reject_non_json__mutmut_14": null,
+        "app.intelligence.adjudication.x__reject_non_json__mutmut_15": null,
+        "app.intelligence.adjudication.x__reject_non_json__mutmut_16": null,
+        "app.intelligence.adjudication.x__reject_non_json__mutmut_17": null,
+        "app.intelligence.adjudication.x__reject_non_json__mutmut_18": null,
+        "app.intelligence.adjudication.x__reject_non_json__mutmut_19": null,
+        "app.intelligence.adjudication.x__reject_non_json__mutmut_20": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_1": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_2": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_3": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_4": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_5": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_6": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_7": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_8": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_9": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_10": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_11": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_12": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_13": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_14": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_15": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_16": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_17": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_18": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_19": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_20": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_21": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_22": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_23": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_24": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_25": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_26": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_27": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_28": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_29": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_30": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_31": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_32": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_33": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_34": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_35": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_36": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_37": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_38": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_39": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_40": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_41": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_42": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_43": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_44": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_45": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_46": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_47": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_48": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_49": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_50": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_51": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_52": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_53": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_54": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_55": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_56": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_57": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_58": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_59": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_60": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_61": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_62": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_63": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_64": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_65": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_66": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_67": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_68": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_69": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_70": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_71": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_72": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_73": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_74": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_75": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_76": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_77": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_78": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_79": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_80": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_81": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_82": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_83": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_84": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_85": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_86": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_87": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_88": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_89": null,
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_90": null,
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_1": null,
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_2": null,
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_3": null,
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_4": null,
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_5": null,
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_6": null,
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_7": null,
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_8": null,
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_9": null,
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_10": null,
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_11": null,
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_12": null,
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_13": null,
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_14": null,
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_15": null,
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_16": null,
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_17": null,
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_18": null,
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_19": null,
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_20": null,
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_21": null,
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_22": null,
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_23": null,
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_24": null,
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_25": null,
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_26": null,
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_27": null,
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_28": null,
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_29": null,
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_30": null,
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_31": null,
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_32": null,
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_33": null,
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_34": null,
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_35": null,
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_36": null,
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_37": null,
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_38": null,
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_39": null,
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_40": null
+    },
+    "hash_by_function_name": {
+        "x__parse_fenced_json": "c1e3410054f9",
+        "x_parse_adjudicator_output": "2df2a4e1269f",
+        "x_parse_narrator_output": "9036ce688374",
+        "x__reject_non_json": "53685bfa2a9d",
+        "x_assemble_adjudication_state": "a3a5240ce82d",
+        "x_assemble_last_turn_adjudication_state": "03115d87444d"
+    },
+    "type_check_error_by_key": {},
+    "durations_by_key": {},
+    "estimated_durations_by_key": {},
+    "source_span_by_key": {
+        "app.intelligence.adjudication.x__parse_fenced_json__mutmut_1": [
+            22,
+            7,
+            22,
+            32
+        ],
+        "app.intelligence.adjudication.x__parse_fenced_json__mutmut_2": [
+            23,
+            14,
+            23,
+            73
+        ],
+        "app.intelligence.adjudication.x__parse_fenced_json__mutmut_3": [
+            23,
+            40,
+            23,
+            72
+        ],
+        "app.intelligence.adjudication.x__parse_fenced_json__mutmut_4": [
+            23,
+            40,
+            23,
+            72
+        ],
+        "app.intelligence.adjudication.x__parse_fenced_json__mutmut_5": [
+            24,
+            13,
+            24,
+            15
+        ],
+        "app.intelligence.adjudication.x__parse_fenced_json__mutmut_6": [
+            25,
+            15,
+            25,
+            44
+        ],
+        "app.intelligence.adjudication.x__parse_fenced_json__mutmut_7": [
+            26,
+            4,
+            30,
+            5
+        ],
+        "app.intelligence.adjudication.x__parse_fenced_json__mutmut_8": [
+            26,
+            12,
+            30,
+            5
+        ],
+        "app.intelligence.adjudication.x__parse_fenced_json__mutmut_9": [
+            26,
+            12,
+            30,
+            5
+        ],
+        "app.intelligence.adjudication.x__parse_fenced_json__mutmut_10": [
+            26,
+            12,
+            30,
+            5
+        ],
+        "app.intelligence.adjudication.x__parse_fenced_json__mutmut_11": [
+            26,
+            12,
+            30,
+            5
+        ],
+        "app.intelligence.adjudication.x__parse_fenced_json__mutmut_12": [
+            26,
+            12,
+            30,
+            5
+        ],
+        "app.intelligence.adjudication.x__parse_fenced_json__mutmut_13": [
+            26,
+            12,
+            30,
+            5
+        ],
+        "app.intelligence.adjudication.x__parse_fenced_json__mutmut_14": [
+            27,
+            8,
+            27,
+            67
+        ],
+        "app.intelligence.adjudication.x__parse_fenced_json__mutmut_15": [
+            27,
+            8,
+            27,
+            67
+        ],
+        "app.intelligence.adjudication.x__parse_fenced_json__mutmut_16": [
+            31,
+            4,
+            31,
+            55
+        ],
+        "app.intelligence.adjudication.x__parse_fenced_json__mutmut_17": [
+            31,
+            14,
+            31,
+            55
+        ],
+        "app.intelligence.adjudication.x__parse_fenced_json__mutmut_18": [
+            31,
+            14,
+            31,
+            55
+        ],
+        "app.intelligence.adjudication.x__parse_fenced_json__mutmut_19": [
+            31,
+            14,
+            31,
+            28
+        ],
+        "app.intelligence.adjudication.x__parse_fenced_json__mutmut_20": [
+            31,
+            26,
+            31,
+            27
+        ],
+        "app.intelligence.adjudication.x__parse_fenced_json__mutmut_21": [
+            33,
+            15,
+            33,
+            49
+        ],
+        "app.intelligence.adjudication.x__parse_fenced_json__mutmut_22": [
+            35,
+            14,
+            35,
+            69
+        ],
+        "app.intelligence.adjudication.x__parse_fenced_json__mutmut_23": [
+            35,
+            40,
+            35,
+            68
+        ],
+        "app.intelligence.adjudication.x__parse_fenced_json__mutmut_24": [
+            35,
+            40,
+            35,
+            68
+        ],
+        "app.intelligence.adjudication.x_parse_adjudicator_output__mutmut_1": [
+            39,
+            11,
+            39,
+            56
+        ],
+        "app.intelligence.adjudication.x_parse_adjudicator_output__mutmut_2": [
+            39,
+            11,
+            39,
+            56
+        ],
+        "app.intelligence.adjudication.x_parse_adjudicator_output__mutmut_3": [
+            39,
+            11,
+            39,
+            56
+        ],
+        "app.intelligence.adjudication.x_parse_adjudicator_output__mutmut_4": [
+            39,
+            11,
+            39,
+            56
+        ],
+        "app.intelligence.adjudication.x_parse_narrator_output__mutmut_1": [
+            43,
+            11,
+            43,
+            52
+        ],
+        "app.intelligence.adjudication.x_parse_narrator_output__mutmut_2": [
+            43,
+            11,
+            43,
+            52
+        ],
+        "app.intelligence.adjudication.x_parse_narrator_output__mutmut_3": [
+            43,
+            11,
+            43,
+            52
+        ],
+        "app.intelligence.adjudication.x_parse_narrator_output__mutmut_4": [
+            43,
+            11,
+            43,
+            52
+        ],
+        "app.intelligence.adjudication.x__reject_non_json__mutmut_1": [
+            46,
+            49,
+            46,
+            56
+        ],
+        "app.intelligence.adjudication.x__reject_non_json__mutmut_2": [
+            46,
+            49,
+            46,
+            56
+        ],
+        "app.intelligence.adjudication.x__reject_non_json__mutmut_3": [
+            47,
+            7,
+            47,
+            53
+        ],
+        "app.intelligence.adjudication.x__reject_non_json__mutmut_4": [
+            47,
+            13,
+            47,
+            15
+        ],
+        "app.intelligence.adjudication.x__reject_non_json__mutmut_5": [
+            49,
+            7,
+            49,
+            61
+        ],
+        "app.intelligence.adjudication.x__reject_non_json__mutmut_6": [
+            49,
+            34,
+            49,
+            61
+        ],
+        "app.intelligence.adjudication.x__reject_non_json__mutmut_7": [
+            52,
+            11,
+            52,
+            31
+        ],
+        "app.intelligence.adjudication.x__reject_non_json__mutmut_8": [
+            54,
+            14,
+            54,
+            66
+        ],
+        "app.intelligence.adjudication.x__reject_non_json__mutmut_9": [
+            56,
+            27,
+            56,
+            43
+        ],
+        "app.intelligence.adjudication.x__reject_non_json__mutmut_10": [
+            57,
+            12,
+            57,
+            58
+        ],
+        "app.intelligence.adjudication.x__reject_non_json__mutmut_11": [
+            57,
+            12,
+            57,
+            58
+        ],
+        "app.intelligence.adjudication.x__reject_non_json__mutmut_12": [
+            57,
+            12,
+            57,
+            58
+        ],
+        "app.intelligence.adjudication.x__reject_non_json__mutmut_13": [
+            57,
+            12,
+            57,
+            58
+        ],
+        "app.intelligence.adjudication.x__reject_non_json__mutmut_14": [
+            61,
+            15,
+            61,
+            39
+        ],
+        "app.intelligence.adjudication.x__reject_non_json__mutmut_15": [
+            62,
+            22,
+            62,
+            73
+        ],
+        "app.intelligence.adjudication.x__reject_non_json__mutmut_16": [
+            63,
+            12,
+            63,
+            55
+        ],
+        "app.intelligence.adjudication.x__reject_non_json__mutmut_17": [
+            63,
+            12,
+            63,
+            55
+        ],
+        "app.intelligence.adjudication.x__reject_non_json__mutmut_18": [
+            63,
+            12,
+            63,
+            55
+        ],
+        "app.intelligence.adjudication.x__reject_non_json__mutmut_19": [
+            63,
+            12,
+            63,
+            55
+        ],
+        "app.intelligence.adjudication.x__reject_non_json__mutmut_20": [
+            65,
+            10,
+            65,
+            61
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_1": [
+            78,
+            25,
+            78,
+            27
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_2": [
+            79,
+            12,
+            79,
+            34
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_3": [
+            80,
+            8,
+            80,
+            24
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_4": [
+            80,
+            22,
+            80,
+            24
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_5": [
+            82,
+            8,
+            82,
+            28
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_6": [
+            84,
+            14,
+            84,
+            51
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_7": [
+            84,
+            25,
+            84,
+            50
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_8": [
+            84,
+            25,
+            84,
+            50
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_9": [
+            86,
+            22,
+            86,
+            24
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_10": [
+            87,
+            8,
+            87,
+            43
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_11": [
+            89,
+            8,
+            89,
+            54
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_12": [
+            89,
+            25,
+            89,
+            54
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_13": [
+            89,
+            30,
+            89,
+            38
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_14": [
+            91,
+            14,
+            91,
+            63
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_15": [
+            91,
+            25,
+            91,
+            62
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_16": [
+            91,
+            25,
+            91,
+            62
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_17": [
+            93,
+            23,
+            93,
+            25
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_18": [
+            94,
+            8,
+            94,
+            48
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_19": [
+            96,
+            8,
+            96,
+            54
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_20": [
+            96,
+            24,
+            96,
+            54
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_21": [
+            96,
+            29,
+            96,
+            37
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_22": [
+            98,
+            14,
+            98,
+            58
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_23": [
+            98,
+            25,
+            98,
+            57
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_24": [
+            98,
+            25,
+            98,
+            57
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_25": [
+            100,
+            4,
+            100,
+            74
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_26": [
+            100,
+            21,
+            100,
+            74
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_27": [
+            100,
+            21,
+            100,
+            74
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_28": [
+            100,
+            37,
+            100,
+            39
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_29": [
+            100,
+            50,
+            100,
+            74
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_30": [
+            100,
+            55,
+            100,
+            63
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_31": [
+            101,
+            4,
+            101,
+            74
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_32": [
+            101,
+            21,
+            101,
+            74
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_33": [
+            101,
+            21,
+            101,
+            74
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_34": [
+            101,
+            37,
+            101,
+            39
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_35": [
+            101,
+            50,
+            101,
+            74
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_36": [
+            101,
+            55,
+            101,
+            63
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_37": [
+            102,
+            4,
+            102,
+            79
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_38": [
+            102,
+            18,
+            102,
+            79
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_39": [
+            102,
+            18,
+            102,
+            79
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_40": [
+            102,
+            38,
+            102,
+            40
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_41": [
+            102,
+            51,
+            102,
+            79
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_42": [
+            102,
+            56,
+            102,
+            64
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_43": [
+            105,
+            9,
+            105,
+            17
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_44": [
+            105,
+            9,
+            105,
+            17
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_45": [
+            106,
+            9,
+            106,
+            24
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_46": [
+            106,
+            9,
+            106,
+            24
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_47": [
+            107,
+            9,
+            107,
+            25
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_48": [
+            107,
+            9,
+            107,
+            25
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_49": [
+            108,
+            9,
+            108,
+            26
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_50": [
+            108,
+            9,
+            108,
+            26
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_51": [
+            109,
+            9,
+            109,
+            20
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_52": [
+            109,
+            9,
+            109,
+            20
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_53": [
+            110,
+            9,
+            110,
+            20
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_54": [
+            110,
+            9,
+            110,
+            20
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_55": [
+            112,
+            8,
+            112,
+            37
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_56": [
+            112,
+            8,
+            112,
+            37
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_57": [
+            112,
+            8,
+            112,
+            37
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_58": [
+            112,
+            8,
+            112,
+            37
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_59": [
+            114,
+            7,
+            114,
+            43
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_60": [
+            115,
+            14,
+            115,
+            66
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_61": [
+            115,
+            25,
+            115,
+            65
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_62": [
+            115,
+            25,
+            115,
+            65
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_63": [
+            115,
+            25,
+            115,
+            65
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_64": [
+            116,
+            7,
+            116,
+            43
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_65": [
+            117,
+            14,
+            117,
+            66
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_66": [
+            117,
+            25,
+            117,
+            65
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_67": [
+            117,
+            25,
+            117,
+            65
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_68": [
+            117,
+            25,
+            117,
+            65
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_69": [
+            118,
+            25,
+            118,
+            30
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_70": [
+            118,
+            28,
+            118,
+            30
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_71": [
+            119,
+            14,
+            119,
+            62
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_72": [
+            119,
+            25,
+            119,
+            61
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_73": [
+            119,
+            25,
+            119,
+            61
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_74": [
+            120,
+            7,
+            120,
+            64
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_75": [
+            120,
+            11,
+            120,
+            37
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_76": [
+            121,
+            14,
+            121,
+            72
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_77": [
+            121,
+            25,
+            121,
+            71
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_78": [
+            121,
+            25,
+            121,
+            71
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_79": [
+            123,
+            11,
+            130,
+            5
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_80": [
+            123,
+            11,
+            130,
+            5
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_81": [
+            123,
+            11,
+            130,
+            5
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_82": [
+            123,
+            11,
+            130,
+            5
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_83": [
+            123,
+            11,
+            130,
+            5
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_84": [
+            123,
+            11,
+            130,
+            5
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_85": [
+            123,
+            11,
+            130,
+            5
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_86": [
+            123,
+            11,
+            130,
+            5
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_87": [
+            123,
+            11,
+            130,
+            5
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_88": [
+            123,
+            11,
+            130,
+            5
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_89": [
+            123,
+            11,
+            130,
+            5
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_90": [
+            123,
+            11,
+            130,
+            5
+        ],
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_1": [
+            141,
+            4,
+            141,
+            84
+        ],
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_2": [
+            141,
+            11,
+            141,
+            84
+        ],
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_3": [
+            141,
+            11,
+            141,
+            84
+        ],
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_4": [
+            141,
+            11,
+            141,
+            40
+        ],
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_5": [
+            141,
+            16,
+            141,
+            24
+        ],
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_6": [
+            142,
+            23,
+            142,
+            25
+        ],
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_7": [
+            143,
+            8,
+            143,
+            85
+        ],
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_8": [
+            143,
+            23,
+            143,
+            85
+        ],
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_9": [
+            143,
+            23,
+            143,
+            85
+        ],
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_10": [
+            143,
+            23,
+            143,
+            39
+        ],
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_11": [
+            143,
+            32,
+            143,
+            38
+        ],
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_12": [
+            143,
+            32,
+            143,
+            38
+        ],
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_13": [
+            144,
+            8,
+            144,
+            42
+        ],
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_14": [
+            144,
+            14,
+            144,
+            42
+        ],
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_15": [
+            144,
+            31,
+            144,
+            41
+        ],
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_16": [
+            144,
+            31,
+            144,
+            41
+        ],
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_17": [
+            145,
+            8,
+            145,
+            68
+        ],
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_18": [
+            145,
+            26,
+            145,
+            68
+        ],
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_19": [
+            145,
+            26,
+            145,
+            68
+        ],
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_20": [
+            145,
+            26,
+            145,
+            35
+        ],
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_21": [
+            146,
+            4,
+            146,
+            49
+        ],
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_22": [
+            146,
+            13,
+            146,
+            49
+        ],
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_23": [
+            146,
+            13,
+            146,
+            49
+        ],
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_24": [
+            146,
+            13,
+            146,
+            49
+        ],
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_25": [
+            147,
+            11,
+            154,
+            5
+        ],
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_26": [
+            147,
+            11,
+            154,
+            5
+        ],
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_27": [
+            147,
+            11,
+            154,
+            5
+        ],
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_28": [
+            147,
+            11,
+            154,
+            5
+        ],
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_29": [
+            147,
+            11,
+            154,
+            5
+        ],
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_30": [
+            147,
+            11,
+            154,
+            5
+        ],
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_31": [
+            147,
+            11,
+            154,
+            5
+        ],
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_32": [
+            147,
+            11,
+            154,
+            5
+        ],
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_33": [
+            147,
+            11,
+            154,
+            5
+        ],
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_34": [
+            147,
+            11,
+            154,
+            5
+        ],
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_35": [
+            147,
+            11,
+            154,
+            5
+        ],
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_36": [
+            147,
+            11,
+            154,
+            5
+        ],
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_37": [
+            153,
+            23,
+            153,
+            33
+        ],
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_38": [
+            153,
+            23,
+            153,
+            33
+        ],
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_39": [
+            153,
+            35,
+            153,
+            54
+        ],
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_40": [
+            153,
+            35,
+            153,
+            54
+        ]
+    },
+    "removed_span_by_key": {
+        "app.intelligence.adjudication.x__parse_fenced_json__mutmut_7": [
+            26,
+            12,
+            30,
+            5
+        ],
+        "app.intelligence.adjudication.x__parse_fenced_json__mutmut_10": [
+            29,
+            8,
+            29,
+            17
+        ],
+        "app.intelligence.adjudication.x__parse_fenced_json__mutmut_13": [
+            29,
+            8,
+            29,
+            17
+        ],
+        "app.intelligence.adjudication.x__parse_fenced_json__mutmut_16": [
+            31,
+            14,
+            31,
+            55
+        ],
+        "app.intelligence.adjudication.x__reject_non_json__mutmut_8": [
+            54,
+            25,
+            54,
+            65
+        ],
+        "app.intelligence.adjudication.x__reject_non_json__mutmut_11": [
+            57,
+            35,
+            57,
+            57
+        ],
+        "app.intelligence.adjudication.x__reject_non_json__mutmut_13": [
+            57,
+            35,
+            57,
+            57
+        ],
+        "app.intelligence.adjudication.x__reject_non_json__mutmut_15": [
+            62,
+            33,
+            62,
+            72
+        ],
+        "app.intelligence.adjudication.x__reject_non_json__mutmut_17": [
+            63,
+            35,
+            63,
+            54
+        ],
+        "app.intelligence.adjudication.x__reject_non_json__mutmut_19": [
+            63,
+            35,
+            63,
+            54
+        ],
+        "app.intelligence.adjudication.x__reject_non_json__mutmut_20": [
+            65,
+            21,
+            65,
+            60
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_10": [
+            87,
+            41,
+            87,
+            43
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_11": [
+            89,
+            25,
+            89,
+            54
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_18": [
+            94,
+            46,
+            94,
+            48
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_19": [
+            96,
+            24,
+            96,
+            54
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_25": [
+            100,
+            21,
+            100,
+            74
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_31": [
+            101,
+            21,
+            101,
+            74
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_37": [
+            102,
+            18,
+            102,
+            79
+        ],
+        "app.intelligence.adjudication.x_assemble_adjudication_state__mutmut_74": [
+            120,
+            11,
+            120,
+            63
+        ],
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_1": [
+            141,
+            11,
+            141,
+            84
+        ],
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_7": [
+            143,
+            23,
+            143,
+            85
+        ],
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_13": [
+            144,
+            14,
+            144,
+            42
+        ],
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_17": [
+            145,
+            26,
+            145,
+            68
+        ],
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_30": [
+            153,
+            8,
+            153,
+            55
+        ],
+        "app.intelligence.adjudication.x_assemble_last_turn_adjudication_state__mutmut_36": [
+            153,
+            8,
+            153,
+            55
+        ]
+    }
+}

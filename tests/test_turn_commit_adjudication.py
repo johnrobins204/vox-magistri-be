@@ -1,5 +1,4 @@
 from copy import deepcopy
-from types import SimpleNamespace
 
 from app.schemas.adjudication import (
     AdjudicationOutcome,
@@ -7,7 +6,7 @@ from app.schemas.adjudication import (
 )
 from app.schemas.turn import TurnDraftCommitReq
 from app.services.adjudication_pipeline import PipelineResult
-from app.services.turn_workflow_service import TurnWorkflowService
+from app.services.turn.turn_workflow_service import TurnWorkflowService
 from tests.test_turn_commit_workflow import DraftStore, Economy, Tools
 
 
@@ -55,9 +54,7 @@ def test_commit_uses_copied_post_commit_state_and_one_authoritative_commit():
     service = TurnWorkflowService(
         Tools(),
         store,
-        object(),
         action_economy=Economy(),
-        pipeline=pipeline,
     )
 
     result = service.commit_draft("s-1", TurnDraftCommitReq(draft_id="d-1", revision=1))
@@ -76,9 +73,7 @@ def test_pipeline_result_exposes_metadata_and_preserves_reply_linkage():
     service = TurnWorkflowService(
         Tools(),
         store,
-        object(),
         action_economy=Economy(),
-        pipeline=pipeline,
     )
 
     result = service.commit_draft("s-1", TurnDraftCommitReq(draft_id="d-1", revision=1))
@@ -97,9 +92,7 @@ def test_proposed_character_consequence_is_metadata_only():
     service = TurnWorkflowService(
         Tools(),
         store,
-        object(),
         action_economy=Economy(),
-        pipeline=pipeline,
     )
 
     result = service.commit_draft("s-1", TurnDraftCommitReq(draft_id="d-1", revision=1))
@@ -117,9 +110,7 @@ def test_pipeline_exception_after_commit_is_retryable_display_only():
     service = TurnWorkflowService(
         Tools(),
         store,
-        object(),
         action_economy=Economy(),
-        pipeline=pipeline,
     )
 
     result = service.commit_draft("s-1", TurnDraftCommitReq(draft_id="d-1", revision=1))
@@ -132,55 +123,7 @@ def test_pipeline_exception_after_commit_is_retryable_display_only():
     assert result["action_evidence"] == result["outcomes"]
 
 
-def test_build_services_builds_one_pipeline_and_injects_turn(monkeypatch):
-    from app.services import build_services as build_module
+def test_commit_service_has_no_adjudication_or_narration_dependency():
+    service = TurnWorkflowService(Tools(), DraftStore(), action_economy=Economy())
 
-    built = {}
-    prompts = object()
-    settings = SimpleNamespace(prompts=prompts)
-
-    class FakeInference:
-        def __init__(self, *args, **kwargs):
-            built["inference"] = self
-
-    class FakePipeline:
-        def __init__(self, public_inference, *args, prompts=None, **kwargs):
-            assert public_inference is built["inference"]
-            assert prompts is settings.prompts
-            built["pipeline"] = self
-
-    monkeypatch.setattr(build_module, "get_settings", lambda: settings)
-    monkeypatch.setattr(build_module, "OllamaInferenceService", FakeInference)
-    monkeypatch.setattr(build_module, "AdjudicationPipeline", FakePipeline)
-    monkeypatch.setattr(build_module, "load_entries", lambda *args, **kwargs: [])
-    monkeypatch.setattr(build_module, "load_species", lambda: [])
-    monkeypatch.setattr(build_module, "catalog_stoplist", lambda reference: ())
-
-    repos = {"session": object(), "world": object()}
-    services = build_module.build_services(repos, enable_tool_discovery=False)
-
-    assert built["pipeline"] is services["turn"].pipeline
-    assert services["inference"] is built["inference"]
-    assert not hasattr(services["turn"].tool_service, "ollama")
-
-
-def test_direct_execute_narrate_remains_the_existing_tool_path():
-    store = DraftStore()
-    tools = Tools()
-    pipeline = FakePipeline()
-    service = TurnWorkflowService(
-        tools,
-        store,
-        object(),
-        action_economy=Economy(),
-        pipeline=pipeline,
-    )
-
-    result = service.execute(
-        "s-1",
-        {"kind": "dialogue", "dialogue_text": "Hello"},
-    )
-
-    assert result["status"] == "success"
-    assert [call[0] for call in tools.calls] == ["narrate"]
-    assert pipeline.calls == []
+    assert not hasattr(service, "pipeline")

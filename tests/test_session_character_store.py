@@ -5,7 +5,7 @@ import sqlite3
 
 import pytest
 
-from app.services.repos import SqliteSessionStore
+from app.repos import SqliteSessionStore
 from app.type_defs import SessionStore
 
 ARIA = {

@@ -1,0 +1,120 @@
+{
+    "exit_code_by_key": {
+        "app.models.character.skills.x\u01c1CharacterSkills\u01c1miscellaneous_bonus__mutmut_1": null,
+        "app.models.character.skills.x\u01c1CharacterSkills\u01c1miscellaneous_bonus__mutmut_2": null,
+        "app.models.character.skills.x\u01c1CharacterSkills\u01c1miscellaneous_bonus__mutmut_3": null,
+        "app.models.character.skills.x\u01c1CharacterSkills\u01c1miscellaneous_bonus__mutmut_4": null,
+        "app.models.character.skills.x\u01c1CharacterSkills\u01c1miscellaneous_bonus__mutmut_5": null,
+        "app.models.character.skills.x\u01c1CharacterSkills\u01c1passive_bonus__mutmut_1": null,
+        "app.models.character.skills.x\u01c1CharacterSkills\u01c1passive_bonus__mutmut_2": null,
+        "app.models.character.skills.x\u01c1CharacterSkills\u01c1passive_bonus__mutmut_3": null,
+        "app.models.character.skills.x\u01c1CharacterSkills\u01c1passive_bonus__mutmut_4": null,
+        "app.models.character.skills.x\u01c1CharacterSkills\u01c1passive_bonus__mutmut_5": null,
+        "app.models.character.skills.x\u01c1CharacterSkills\u01c1miscellaneous_save_bonus__mutmut_1": null,
+        "app.models.character.skills.x\u01c1CharacterSkills\u01c1miscellaneous_save_bonus__mutmut_2": null,
+        "app.models.character.skills.x\u01c1CharacterSkills\u01c1miscellaneous_save_bonus__mutmut_3": null,
+        "app.models.character.skills.x\u01c1CharacterSkills\u01c1miscellaneous_save_bonus__mutmut_4": null,
+        "app.models.character.skills.x\u01c1CharacterSkills\u01c1miscellaneous_save_bonus__mutmut_5": null
+    },
+    "hash_by_function_name": {
+        "x\u01c1CharacterSkills\u01c1miscellaneous_bonus": "a634e43e2555",
+        "x\u01c1CharacterSkills\u01c1passive_bonus": "aabff81dc9ab",
+        "x\u01c1CharacterSkills\u01c1miscellaneous_save_bonus": "5a40bc05e16f"
+    },
+    "type_check_error_by_key": {},
+    "durations_by_key": {},
+    "estimated_durations_by_key": {},
+    "source_span_by_key": {
+        "app.models.character.skills.x\u01c1CharacterSkills\u01c1miscellaneous_bonus__mutmut_1": [
+            18,
+            15,
+            18,
+            52
+        ],
+        "app.models.character.skills.x\u01c1CharacterSkills\u01c1miscellaneous_bonus__mutmut_2": [
+            18,
+            15,
+            18,
+            52
+        ],
+        "app.models.character.skills.x\u01c1CharacterSkills\u01c1miscellaneous_bonus__mutmut_3": [
+            18,
+            15,
+            18,
+            52
+        ],
+        "app.models.character.skills.x\u01c1CharacterSkills\u01c1miscellaneous_bonus__mutmut_4": [
+            18,
+            15,
+            18,
+            52
+        ],
+        "app.models.character.skills.x\u01c1CharacterSkills\u01c1miscellaneous_bonus__mutmut_5": [
+            18,
+            50,
+            18,
+            51
+        ],
+        "app.models.character.skills.x\u01c1CharacterSkills\u01c1passive_bonus__mutmut_1": [
+            21,
+            15,
+            21,
+            49
+        ],
+        "app.models.character.skills.x\u01c1CharacterSkills\u01c1passive_bonus__mutmut_2": [
+            21,
+            15,
+            21,
+            49
+        ],
+        "app.models.character.skills.x\u01c1CharacterSkills\u01c1passive_bonus__mutmut_3": [
+            21,
+            15,
+            21,
+            49
+        ],
+        "app.models.character.skills.x\u01c1CharacterSkills\u01c1passive_bonus__mutmut_4": [
+            21,
+            15,
+            21,
+            49
+        ],
+        "app.models.character.skills.x\u01c1CharacterSkills\u01c1passive_bonus__mutmut_5": [
+            21,
+            47,
+            21,
+            48
+        ],
+        "app.models.character.skills.x\u01c1CharacterSkills\u01c1miscellaneous_save_bonus__mutmut_1": [
+            24,
+            15,
+            24,
+            53
+        ],
+        "app.models.character.skills.x\u01c1CharacterSkills\u01c1miscellaneous_save_bonus__mutmut_2": [
+            24,
+            15,
+            24,
+            53
+        ],
+        "app.models.character.skills.x\u01c1CharacterSkills\u01c1miscellaneous_save_bonus__mutmut_3": [
+            24,
+            15,
+            24,
+            53
+        ],
+        "app.models.character.skills.x\u01c1CharacterSkills\u01c1miscellaneous_save_bonus__mutmut_4": [
+            24,
+            15,
+            24,
+            53
+        ],
+        "app.models.character.skills.x\u01c1CharacterSkills\u01c1miscellaneous_save_bonus__mutmut_5": [
+            24,
+            51,
+            24,
+            52
+        ]
+    },
+    "removed_span_by_key": {}
+}

@@ -10,11 +10,11 @@ import logging
 import pytest
 
 from app.config import OllamaSettings, Settings, WorldSettings
+from app.repos import SqliteSessionStore
 from app.services import inference_service
 from app.services.build_services import build_services
 from app.services.inference_service import OllamaInferenceService
 from app.services.messages import correct_message, find_reply, regenerate_reply, submit_user_message
-from app.services.repos import SqliteSessionStore
 from app.services.tool_service import ToolService
 from tests.session_helpers import make_stub_service, wait_idle
 

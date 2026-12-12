@@ -3,10 +3,10 @@ from pydantic import ValidationError
 
 from app.models.character.character import Character
 from app.models.encounter import CombatParticipant, EncounterState
+from app.repos import SqliteSessionStore
 from app.schemas.action_economy import ActionEconomyPlan
 from app.services.action_economy.action_economy_service import ActionEconomyService
 from app.services.action_economy.action_economy_transitions import ActionEconomyError
-from app.services.repos import SqliteSessionStore
 
 
 def open_store():
@@ -276,7 +276,7 @@ def test_store_rejects_noncanonical_save_and_read_documents_without_mutation():
             store.save_encounter("s-1", invalid_encounter)
         assert store.get_encounter("s-1") == before
 
-        store._conn.execute(
+        store._db.conn.execute(
             "UPDATE sessions SET encounter = ? WHERE id = ?",
             (
                 '{"id":"noncanonical","active":true,"round":1,"participants":[],'

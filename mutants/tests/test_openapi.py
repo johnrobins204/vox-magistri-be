@@ -1,0 +1,27 @@
+def test_mutation_openapi_has_one_post_union_operation(client):
+    spec = client.get("/openapi.json").json()
+    path = spec["paths"]["/api/v1/sessions/{session_id}/mutations"]
+
+    assert set(path).issuperset({"post", "get"})
+    assert "post" in path
+    assert "patch" not in path
+    assert "put" not in path
+
+    operation = path["post"]
+    body_schema = operation["requestBody"]["content"]["application/json"]["schema"]
+    assert "$ref" in body_schema or "oneOf" in body_schema
+
+
+def test_turn_openapi_closed_request_and_only_lifecycle_route(client):
+    spec = client.get("/openapi.json").json()
+    assert "/api/v1/sessions/{session_id}/turn" not in spec["paths"]
+    workflow = spec["paths"]["/api/v1/sessions/{session_id}/turn-workflow"]["post"]
+    body_schema = workflow["requestBody"]["content"]["application/json"]["schema"]
+    assert "$ref" in body_schema or "oneOf" in body_schema
+
+    economy_paths = [
+        path
+        for path in spec["paths"]
+        if "economy" in path or "action-plan" in path or "turn-plan" in path
+    ]
+    assert economy_paths == []

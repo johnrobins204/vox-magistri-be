@@ -1,6 +1,6 @@
 import pytest
 
-from app.services.repos import SqliteSessionStore
+from app.repos import SqliteSessionStore
 
 
 def test_campaign_note_crud_reopen_and_scope():

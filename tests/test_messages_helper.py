@@ -1,7 +1,7 @@
 import uuid
 
+from app.repos import SqliteSessionStore
 from app.services.messages import build_snapshot, submit_user_message
-from app.services.repos import SqliteSessionStore
 from tests.session_helpers import FakeInference
 
 

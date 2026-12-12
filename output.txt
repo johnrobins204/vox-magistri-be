@@ -1,24 +1,24 @@
 ]633;E;printf "=== 1. RADON RAW ===\\n";b7cc8af6-78aa-49e4-af4a-0ab81a966801]633;C=== 1. RADON RAW ===
 app/deps.py
-    LOC: 103
-    LLOC: 66
-    SLOC: 64
+    LOC: 96
+    LLOC: 59
+    SLOC: 57
     Comments: 4
     Single comments: 4
     Multi: 4
     Blank: 31
     - Comment Stats
         (C % L): 4%
-        (C % S): 6%
+        (C % S): 7%
         (C + M % L): 8%
 app/type_defs.py
-    LOC: 406
+    LOC: 408
     LLOC: 226
     SLOC: 363
     Comments: 1
     Single comments: 1
     Multi: 0
-    Blank: 42
+    Blank: 44
     - Comment Stats
         (C % L): 0%
         (C % S): 0%
@@ -48,17 +48,17 @@ app/__init__.py
         (C % S): 50%
         (C + M % L): 20%
 app/factory.py
-    LOC: 125
-    LLOC: 71
-    SLOC: 98
+    LOC: 133
+    LLOC: 79
+    SLOC: 106
     Comments: 22
     Single comments: 12
     Multi: 4
     Blank: 11
     - Comment Stats
-        (C % L): 18%
-        (C % S): 22%
-        (C + M % L): 21%
+        (C % L): 17%
+        (C % S): 21%
+        (C + M % L): 20%
 app/metadata.py
     LOC: 56
     LLOC: 36
@@ -119,30 +119,6 @@ app/services/inference_service.py
         (C % L): 6%
         (C % S): 7%
         (C + M % L): 10%
-app/services/repo_helpers.py
-    LOC: 500
-    LLOC: 236
-    SLOC: 442
-    Comments: 0
-    Single comments: 0
-    Multi: 0
-    Blank: 58
-    - Comment Stats
-        (C % L): 0%
-        (C % S): 0%
-        (C + M % L): 0%
-app/services/turn_workflow_display.py
-    LOC: 316
-    LLOC: 98
-    SLOC: 292
-    Comments: 0
-    Single comments: 0
-    Multi: 0
-    Blank: 24
-    - Comment Stats
-        (C % L): 0%
-        (C % S): 0%
-        (C + M % L): 0%
 app/services/encounter_transitions.py
     LOC: 178
     LLOC: 94
@@ -155,18 +131,6 @@ app/services/encounter_transitions.py
         (C % L): 1%
         (C % S): 1%
         (C + M % L): 1%
-app/services/turn_draft_service.py
-    LOC: 575
-    LLOC: 251
-    SLOC: 533
-    Comments: 0
-    Single comments: 1
-    Multi: 0
-    Blank: 41
-    - Comment Stats
-        (C % L): 0%
-        (C % S): 0%
-        (C + M % L): 0%
 app/services/messages.py
     LOC: 194
     LLOC: 101
@@ -179,42 +143,6 @@ app/services/messages.py
         (C % L): 3%
         (C % S): 4%
         (C + M % L): 8%
-app/services/turn_workflow_projection.py
-    LOC: 160
-    LLOC: 67
-    SLOC: 145
-    Comments: 0
-    Single comments: 0
-    Multi: 0
-    Blank: 15
-    - Comment Stats
-        (C % L): 0%
-        (C % S): 0%
-        (C + M % L): 0%
-app/services/action_economy_effects.py
-    LOC: 196
-    LLOC: 104
-    SLOC: 160
-    Comments: 0
-    Single comments: 1
-    Multi: 0
-    Blank: 35
-    - Comment Stats
-        (C % L): 0%
-        (C % S): 0%
-        (C + M % L): 0%
-app/services/turn_workflow_service.py
-    LOC: 681
-    LLOC: 351
-    SLOC: 628
-    Comments: 2
-    Single comments: 2
-    Multi: 0
-    Blank: 51
-    - Comment Stats
-        (C % L): 0%
-        (C % S): 0%
-        (C + M % L): 0%
 app/services/character_mutations.py
     LOC: 122
     LLOC: 62
@@ -239,30 +167,6 @@ app/services/game_mutation_service.py
         (C % L): 0%
         (C % S): 0%
         (C + M % L): 0%
-app/services/action_economy_transitions.py
-    LOC: 52
-    LLOC: 33
-    SLOC: 34
-    Comments: 0
-    Single comments: 2
-    Multi: 0
-    Blank: 16
-    - Comment Stats
-        (C % L): 0%
-        (C % S): 0%
-        (C + M % L): 0%
-app/services/action_economy_service.py
-    LOC: 360
-    LLOC: 115
-    SLOC: 335
-    Comments: 0
-    Single comments: 5
-    Multi: 0
-    Blank: 20
-    - Comment Stats
-        (C % L): 0%
-        (C % S): 0%
-        (C + M % L): 0%
 app/services/__init__.py
     LOC: 5
     LLOC: 1
@@ -276,17 +180,17 @@ app/services/__init__.py
         (C % S): 100%
         (C + M % L): 80%
 app/services/build_services.py
-    LOC: 99
-    LLOC: 44
-    SLOC: 78
+    LOC: 91
+    LLOC: 42
+    SLOC: 71
     Comments: 1
     Single comments: 1
     Multi: 7
-    Blank: 13
+    Blank: 12
     - Comment Stats
         (C % L): 1%
         (C % S): 1%
-        (C + M % L): 8%
+        (C + M % L): 9%
 app/services/adjudication_pipeline.py
     LOC: 221
     LLOC: 118
@@ -335,22 +239,10 @@ app/services/opening_narration.py
         (C % L): 0%
         (C % S): 0%
         (C + M % L): 0%
-app/services/turn_plan_guide.py
-    LOC: 138
-    LLOC: 86
-    SLOC: 123
-    Comments: 0
-    Single comments: 1
-    Multi: 0
-    Blank: 14
-    - Comment Stats
-        (C % L): 0%
-        (C % S): 0%
-        (C + M % L): 0%
 app/services/encounter_service.py
-    LOC: 180
+    LOC: 182
     LLOC: 125
-    SLOC: 164
+    SLOC: 166
     Comments: 0
     Single comments: 0
     Multi: 0
@@ -371,7 +263,103 @@ app/services/game_mutation_workflow.py
         (C % L): 0%
         (C % S): 0%
         (C + M % L): 0%
-app/services/action_economy_resolutions.py
+app/services/turn/turn_workflow_display.py
+    LOC: 147
+    LLOC: 43
+    SLOC: 138
+    Comments: 0
+    Single comments: 0
+    Multi: 0
+    Blank: 9
+    - Comment Stats
+        (C % L): 0%
+        (C % S): 0%
+        (C + M % L): 0%
+app/services/turn/turn_draft_service.py
+    LOC: 575
+    LLOC: 251
+    SLOC: 533
+    Comments: 0
+    Single comments: 1
+    Multi: 0
+    Blank: 41
+    - Comment Stats
+        (C % L): 0%
+        (C % S): 0%
+        (C + M % L): 0%
+app/services/turn/turn_workflow_projection.py
+    LOC: 160
+    LLOC: 67
+    SLOC: 145
+    Comments: 0
+    Single comments: 0
+    Multi: 0
+    Blank: 15
+    - Comment Stats
+        (C % L): 0%
+        (C % S): 0%
+        (C + M % L): 0%
+app/services/turn/turn_workflow_service.py
+    LOC: 294
+    LLOC: 174
+    SLOC: 270
+    Comments: 0
+    Single comments: 0
+    Multi: 0
+    Blank: 24
+    - Comment Stats
+        (C % L): 0%
+        (C % S): 0%
+        (C + M % L): 0%
+app/services/turn/turn_plan_guide.py
+    LOC: 138
+    LLOC: 86
+    SLOC: 123
+    Comments: 0
+    Single comments: 1
+    Multi: 0
+    Blank: 14
+    - Comment Stats
+        (C % L): 0%
+        (C % S): 0%
+        (C + M % L): 0%
+app/services/action_economy/action_economy_effects.py
+    LOC: 196
+    LLOC: 104
+    SLOC: 160
+    Comments: 0
+    Single comments: 1
+    Multi: 0
+    Blank: 35
+    - Comment Stats
+        (C % L): 0%
+        (C % S): 0%
+        (C + M % L): 0%
+app/services/action_economy/action_economy_transitions.py
+    LOC: 52
+    LLOC: 33
+    SLOC: 34
+    Comments: 0
+    Single comments: 2
+    Multi: 0
+    Blank: 16
+    - Comment Stats
+        (C % L): 0%
+        (C % S): 0%
+        (C + M % L): 0%
+app/services/action_economy/action_economy_service.py
+    LOC: 360
+    LLOC: 115
+    SLOC: 335
+    Comments: 0
+    Single comments: 5
+    Multi: 0
+    Blank: 20
+    - Comment Stats
+        (C % L): 0%
+        (C % S): 0%
+        (C + M % L): 0%
+app/services/action_economy/action_economy_resolutions.py
     LOC: 274
     LLOC: 138
     SLOC: 238
@@ -383,7 +371,7 @@ app/services/action_economy_resolutions.py
         (C % L): 0%
         (C % S): 0%
         (C + M % L): 0%
-app/services/action_economy_executor.py
+app/services/action_economy/action_economy_executor.py
     LOC: 434
     LLOC: 213
     SLOC: 393
@@ -394,18 +382,6 @@ app/services/action_economy_executor.py
     - Comment Stats
         (C % L): 0%
         (C % S): 1%
-        (C + M % L): 0%
-app/services/repos.py
-    LOC: 1397
-    LLOC: 613
-    SLOC: 1326
-    Comments: 0
-    Single comments: 0
-    Multi: 0
-    Blank: 71
-    - Comment Stats
-        (C % L): 0%
-        (C % S): 0%
         (C + M % L): 0%
 app/rules/spellcasting.py
     LOC: 16
@@ -600,13 +576,13 @@ app/api/v1/about.py
         (C % S): 0%
         (C + M % L): 0%
 app/api/v1/turn.py
-    LOC: 261
-    LLOC: 163
-    SLOC: 228
+    LOC: 241
+    LLOC: 138
+    SLOC: 210
     Comments: 0
     Single comments: 0
     Multi: 0
-    Blank: 33
+    Blank: 31
     - Comment Stats
         (C % L): 0%
         (C % S): 0%
@@ -1063,6 +1039,90 @@ app/models/action_economy/state.py
     Single comments: 0
     Multi: 0
     Blank: 19
+    - Comment Stats
+        (C % L): 0%
+        (C % S): 0%
+        (C + M % L): 0%
+app/repos/repo_helpers.py
+    LOC: 500
+    LLOC: 236
+    SLOC: 442
+    Comments: 0
+    Single comments: 0
+    Multi: 0
+    Blank: 58
+    - Comment Stats
+        (C % L): 0%
+        (C % S): 0%
+        (C + M % L): 0%
+app/repos/world.py
+    LOC: 177
+    LLOC: 90
+    SLOC: 156
+    Comments: 0
+    Single comments: 2
+    Multi: 0
+    Blank: 19
+    - Comment Stats
+        (C % L): 0%
+        (C % S): 0%
+        (C + M % L): 0%
+app/repos/messages.py
+    LOC: 164
+    LLOC: 60
+    SLOC: 148
+    Comments: 0
+    Single comments: 2
+    Multi: 0
+    Blank: 14
+    - Comment Stats
+        (C % L): 0%
+        (C % S): 0%
+        (C + M % L): 0%
+app/repos/__init__.py
+    LOC: 358
+    LLOC: 104
+    SLOC: 312
+    Comments: 0
+    Single comments: 2
+    Multi: 0
+    Blank: 44
+    - Comment Stats
+        (C % L): 0%
+        (C % S): 0%
+        (C + M % L): 0%
+app/repos/db.py
+    LOC: 216
+    LLOC: 106
+    SLOC: 187
+    Comments: 0
+    Single comments: 3
+    Multi: 7
+    Blank: 19
+    - Comment Stats
+        (C % L): 0%
+        (C % S): 0%
+        (C + M % L): 3%
+app/repos/sessions.py
+    LOC: 328
+    LLOC: 152
+    SLOC: 298
+    Comments: 0
+    Single comments: 2
+    Multi: 0
+    Blank: 28
+    - Comment Stats
+        (C % L): 0%
+        (C % S): 0%
+        (C + M % L): 0%
+app/repos/turns.py
+    LOC: 728
+    LLOC: 297
+    SLOC: 682
+    Comments: 0
+    Single comments: 2
+    Multi: 0
+    Blank: 44
     - Comment Stats
         (C % L): 0%
         (C % S): 0%
@@ -1524,13 +1584,13 @@ app/intelligence/prompts/one_shot.py
         (C % S): 0%
         (C + M % L): 0%
 ** Total **
-    LOC: 19048
-    LLOC: 11004
-    SLOC: 15761
-    Comments: 247
-    Single comments: 365
-    Multi: 339
-    Blank: 2583
+    LOC: 19043
+    LLOC: 10942
+    SLOC: 15684
+    Comments: 245
+    Single comments: 376
+    Multi: 346
+    Blank: 2637
     - Comment Stats
         (C % L): 1%
         (C % S): 2%
@@ -1538,11 +1598,10 @@ app/intelligence/prompts/one_shot.py
 
 === 2. RADON MAINTAINABILITY INDEX (GRADE B/C) ===
 app/services/inference_service.py - B (14.29)
-app/services/repo_helpers.py - B (10.37)
-app/services/turn_draft_service.py - B (9.99)
-app/services/turn_workflow_service.py - C (7.51)
-app/services/action_economy_executor.py - B (18.11)
-app/services/repos.py - C (0.00)
+app/services/turn/turn_draft_service.py - B (9.99)
+app/services/action_economy/action_economy_executor.py - B (18.11)
+app/repos/repo_helpers.py - B (10.37)
+app/repos/turns.py - B (9.82)
 app/schemas/turn.py - B (17.37)
 app/intelligence/prompts/chat.py - C (8.64)
 
@@ -1552,56 +1611,50 @@ app/services/tool_service.py
 app/services/inference_service.py
     M 312:4 OllamaInferenceService._worker_loop - F (56)
     M 856:4 OllamaInferenceService.embed - C (11)
-app/services/repo_helpers.py
-    F 350:0 prepare_commit_message_bundle - E (35)
-    F 284:0 validate_audit_target - C (14)
-app/services/turn_workflow_display.py
-    F 67:0 build_commit_payload - C (11)
 app/services/encounter_transitions.py
     F 92:0 remove_participant - C (14)
     F 140:0 apply_combat_outcome - C (13)
     F 43:0 advance_turn - C (12)
-app/services/turn_draft_service.py
-    M 66:4 TurnDraftService.start_turn - C (19)
-    M 517:4 TurnDraftService._preview_whole_plan - C (14)
-    M 346:4 TurnDraftService._record_interview - C (12)
-app/services/turn_workflow_projection.py
-    F 49:0 committed_display_result - C (15)
-    F 102:0 replay_committed_result - C (12)
-app/services/action_economy_effects.py
-    F 128:0 validate_pending_damage - C (11)
-app/services/turn_workflow_service.py
-    M 308:4 TurnWorkflowService.commit_draft - F (66)
-    M 85:4 TurnWorkflowService.execute - E (40)
 app/services/game_mutation_service.py
     M 102:4 GameMutationService.prepare - D (30)
     C 64:0 GameMutationService - C (12)
 app/services/adjudication_pipeline.py
     M 80:4 AdjudicationPipeline._fallback_outcome - C (18)
     M 145:4 AdjudicationPipeline.run - C (12)
-app/services/turn_plan_guide.py
-    M 29:4 TurnPlanGuide.plan - C (12)
 app/services/encounter_service.py
     M 118:4 EncounterService.advance - C (11)
 app/services/game_mutation_workflow.py
     M 50:4 GameMutationWorkflow.execute_attack - D (30)
     C 19:0 GameMutationWorkflow - C (13)
-app/services/action_economy_resolutions.py
+app/services/turn/turn_workflow_display.py
+    F 7:0 build_commit_payload - C (11)
+app/services/turn/turn_draft_service.py
+    M 66:4 TurnDraftService.start_turn - C (19)
+    M 517:4 TurnDraftService._preview_whole_plan - C (14)
+    M 346:4 TurnDraftService._record_interview - C (12)
+app/services/turn/turn_workflow_projection.py
+    F 49:0 committed_display_result - C (15)
+    F 102:0 replay_committed_result - C (12)
+app/services/turn/turn_workflow_service.py
+    M 49:4 TurnWorkflowService.commit_draft - F (61)
+    C 35:0 TurnWorkflowService - E (32)
+app/services/turn/turn_plan_guide.py
+    M 29:4 TurnPlanGuide.plan - C (12)
+app/services/action_economy/action_economy_effects.py
+    F 128:0 validate_pending_damage - C (11)
+app/services/action_economy/action_economy_resolutions.py
     F 72:0 resolve_check - C (13)
     F 112:0 resolve_save - C (12)
     F 149:0 resolve_spell - C (12)
     F 194:0 resolve_resource - C (12)
-app/services/action_economy_executor.py
+app/services/action_economy/action_economy_executor.py
     M 254:4 ActionEconomyExecutor._execute_step - E (33)
     M 156:4 ActionEconomyExecutor._execute_once - E (31)
     C 81:0 ActionEconomyExecutor - C (17)
     M 95:4 ActionEconomyExecutor.execute - C (16)
-app/services/repos.py
-    M 634:4 SqliteSessionStore.commit_turn - F (60)
-    M 898:4 SqliteSessionStore.commit_mutation - D (26)
 app/api/v1/turn.py
-    F 88:0 _open_session_locked - D (22)
-    F 200:0 turn_workflow - C (15)
+    F 86:0 _open_session_locked - D (22)
+    F 198:0 turn_workflow - C (12)
 app/api/v1/ws.py
     F 252:0 ws_session - D (22)
     F 155:0 _await_reply - C (20)
@@ -1610,6 +1663,9 @@ app/models/encounter.py
     M 58:4 EncounterState._validate_participants - C (14)
 app/models/character/character.py
     M 167:4 Character.from_portable_document - C (12)
+app/repos/repo_helpers.py
+    F 350:0 prepare_commit_message_bundle - E (35)
+    F 284:0 validate_audit_target - C (14)
 app/schemas/action_economy.py
     F 95:0 adapt_draft_plan - C (12)
 app/intelligence/embeddings.py
@@ -1651,8 +1707,8 @@ app/intelligence/prompts/chat.py
     F 255:0 pack_recap_turns - C (11)
     F 383:0 select_world_entities - C (11)
 
-70 blocks (classes, functions, methods) analyzed.
-Average complexity: C (19.514285714285716)
+68 blocks (classes, functions, methods) analyzed.
+Average complexity: C (18.58823529411765)
 
 === 4. RUFF COMPLEXITY & UNUSED LOCALS ===
 C901 `stream_message` is too complex (14 > 10)
@@ -1678,44 +1734,22 @@ C901 `events` is too complex (11 > 10)
     |
 
 C901 `_open_session_locked` is too complex (13 > 10)
-  --> app/api/v1/turn.py:88:11
+  --> app/api/v1/turn.py:86:11
    |
-88 | async def _open_session_locked(
+86 | async def _open_session_locked(
    |           ^^^^^^^^^^^^^^^^^^^^
-89 |     session_id: str,
-90 |     store: SessionStore,
+87 |     session_id: str,
+88 |     store: SessionStore,
    |
 
 PLR0912 Too many branches (14 > 12)
-  --> app/api/v1/turn.py:88:11
+  --> app/api/v1/turn.py:86:11
    |
-88 | async def _open_session_locked(
+86 | async def _open_session_locked(
    |           ^^^^^^^^^^^^^^^^^^^^
-89 |     session_id: str,
-90 |     store: SessionStore,
+87 |     session_id: str,
+88 |     store: SessionStore,
    |
-
-C901 `turn_workflow` is too complex (15 > 10)
-   --> app/api/v1/turn.py:200:11
-    |
-198 |     response_model=TurnDraftOperationResp | TurnDraftPreviewResp | TurnCommitResultResp,
-199 | )
-200 | async def turn_workflow(
-    |           ^^^^^^^^^^^^^
-201 |     session_id: str,
-202 |     action: TurnWorkflowAction,
-    |
-
-PLR0912 Too many branches (15 > 12)
-   --> app/api/v1/turn.py:200:11
-    |
-198 |     response_model=TurnDraftOperationResp | TurnDraftPreviewResp | TurnCommitResultResp,
-199 | )
-200 | async def turn_workflow(
-    |           ^^^^^^^^^^^^^
-201 |     session_id: str,
-202 |     action: TurnWorkflowAction,
-    |
 
 C901 `_await_reply` is too complex (20 > 10)
    --> app/api/v1/ws.py:155:11
@@ -1765,7 +1799,7 @@ PLR0915 Too many statements (54 > 50)
 254 |     session_id: str,
     |
 
-C901 `create_app` is too complex (15 > 10)
+C901 `create_app` is too complex (18 > 10)
   --> app/factory.py:25:5
    |
 25 | def create_app(*, services, title: str = "DnD DM Server") -> FastAPI:
@@ -1774,7 +1808,7 @@ C901 `create_app` is too complex (15 > 10)
 27 |     Create and configure the FastAPI app, wiring the provided services into deps.
    |
 
-PLR0915 Too many statements (52 > 50)
+PLR0915 Too many statements (60 > 50)
   --> app/factory.py:25:5
    |
 25 | def create_app(*, services, title: str = "DnD DM Server") -> FastAPI:
@@ -1960,8 +1994,26 @@ PLR0912 Too many branches (13 > 12)
 221 |     known: Sequence[Mapping],
     |
 
+C901 `prepare_commit_message_bundle` is too complex (18 > 10)
+   --> app/repos/repo_helpers.py:350:5
+    |
+350 | def prepare_commit_message_bundle(
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+351 |     session_id: str,
+352 |     identity_text: str,
+    |
+
+PLR0912 Too many branches (19 > 12)
+   --> app/repos/repo_helpers.py:350:5
+    |
+350 | def prepare_commit_message_bundle(
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+351 |     session_id: str,
+352 |     identity_text: str,
+    |
+
 C901 `_execute_once` is too complex (17 > 10)
-   --> app/services/action_economy_executor.py:156:9
+   --> app/services/action_economy/action_economy_executor.py:156:9
     |
 154 |         )
 155 |
@@ -1972,7 +2024,7 @@ C901 `_execute_once` is too complex (17 > 10)
     |
 
 PLR0912 Too many branches (16 > 12)
-   --> app/services/action_economy_executor.py:156:9
+   --> app/services/action_economy/action_economy_executor.py:156:9
     |
 154 |         )
 155 |
@@ -1983,7 +2035,7 @@ PLR0912 Too many branches (16 > 12)
     |
 
 C901 `_execute_step` is too complex (20 > 10)
-   --> app/services/action_economy_executor.py:254:9
+   --> app/services/action_economy/action_economy_executor.py:254:9
     |
 252 |         )
 253 |
@@ -1994,7 +2046,7 @@ C901 `_execute_step` is too complex (20 > 10)
     |
 
 PLR0912 Too many branches (19 > 12)
-   --> app/services/action_economy_executor.py:254:9
+   --> app/services/action_economy/action_economy_executor.py:254:9
     |
 252 |         )
 253 |
@@ -2005,7 +2057,7 @@ PLR0912 Too many branches (19 > 12)
     |
 
 PLR0915 Too many statements (53 > 50)
-   --> app/services/action_economy_executor.py:254:9
+   --> app/services/action_economy/action_economy_executor.py:254:9
     |
 252 |         )
 253 |
@@ -2113,165 +2165,66 @@ PLR0915 Too many statements (125 > 50)
 314 |         Background loop that consumes jobs from the queue and calls Ollama.
     |
 
-C901 `prepare_commit_message_bundle` is too complex (18 > 10)
-   --> app/services/repo_helpers.py:350:5
-    |
-350 | def prepare_commit_message_bundle(
-    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-351 |     session_id: str,
-352 |     identity_text: str,
-    |
-
-PLR0912 Too many branches (19 > 12)
-   --> app/services/repo_helpers.py:350:5
-    |
-350 | def prepare_commit_message_bundle(
-    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-351 |     session_id: str,
-352 |     identity_text: str,
-    |
-
-C901 `commit_turn` is too complex (35 > 10)
-   --> app/services/repos.py:634:9
-    |
-632 |         }
-633 |
-634 |     def commit_turn(
-    |         ^^^^^^^^^^^
-635 |         self,
-636 |         session_id: str,
-    |
-
-PLR0912 Too many branches (35 > 12)
-   --> app/services/repos.py:634:9
-    |
-632 |         }
-633 |
-634 |     def commit_turn(
-    |         ^^^^^^^^^^^
-635 |         self,
-636 |         session_id: str,
-    |
-
-PLR0915 Too many statements (105 > 50)
-   --> app/services/repos.py:634:9
-    |
-632 |         }
-633 |
-634 |     def commit_turn(
-    |         ^^^^^^^^^^^
-635 |         self,
-636 |         session_id: str,
-    |
-
-C901 `commit_mutation` is too complex (16 > 10)
-   --> app/services/repos.py:898:9
-    |
-896 |         }
-897 |
-898 |     def commit_mutation(
-    |         ^^^^^^^^^^^^^^^
-899 |         self,
-900 |         session_id: str,
-    |
-
-PLR0912 Too many branches (18 > 12)
-   --> app/services/repos.py:898:9
-    |
-896 |         }
-897 |
-898 |     def commit_mutation(
-    |         ^^^^^^^^^^^^^^^
-899 |         self,
-900 |         session_id: str,
-    |
-
-PLR0915 Too many statements (53 > 50)
-   --> app/services/repos.py:898:9
-    |
-896 |         }
-897 |
-898 |     def commit_mutation(
-    |         ^^^^^^^^^^^^^^^
-899 |         self,
-900 |         session_id: str,
-    |
-
-C901 `execute` is too complex (27 > 10)
-  --> app/services/turn_workflow_service.py:85:9
+C901 `commit_draft` is too complex (45 > 10)
+  --> app/services/turn/turn_workflow_service.py:49:9
    |
-83 |         self.plan_guide = plan_guide
-84 |
-85 |     def execute(
-   |         ^^^^^^^
-86 |         self,
-87 |         session_id: str,
+47 |         self.rng = rng
+48 |
+49 |     def commit_draft(
+   |         ^^^^^^^^^^^^
+50 |         self,
+51 |         session_id: str,
    |
 
-PLR0912 Too many branches (27 > 12)
-  --> app/services/turn_workflow_service.py:85:9
+PLR0912 Too many branches (46 > 12)
+  --> app/services/turn/turn_workflow_service.py:49:9
    |
-83 |         self.plan_guide = plan_guide
-84 |
-85 |     def execute(
-   |         ^^^^^^^
-86 |         self,
-87 |         session_id: str,
-   |
-
-PLR0915 Too many statements (89 > 50)
-  --> app/services/turn_workflow_service.py:85:9
-   |
-83 |         self.plan_guide = plan_guide
-84 |
-85 |     def execute(
-   |         ^^^^^^^
-86 |         self,
-87 |         session_id: str,
+47 |         self.rng = rng
+48 |
+49 |     def commit_draft(
+   |         ^^^^^^^^^^^^
+50 |         self,
+51 |         session_id: str,
    |
 
-C901 `commit_draft` is too complex (48 > 10)
-   --> app/services/turn_workflow_service.py:308:9
-    |
-306 |         )
-307 |
-308 |     def commit_draft(
-    |         ^^^^^^^^^^^^
-309 |         self,
-310 |         session_id: str,
-    |
+PLR0915 Too many statements (133 > 50)
+  --> app/services/turn/turn_workflow_service.py:49:9
+   |
+47 |         self.rng = rng
+48 |
+49 |     def commit_draft(
+   |         ^^^^^^^^^^^^
+50 |         self,
+51 |         session_id: str,
+   |
 
-PLR0912 Too many branches (49 > 12)
-   --> app/services/turn_workflow_service.py:308:9
-    |
-306 |         )
-307 |
-308 |     def commit_draft(
-    |         ^^^^^^^^^^^^
-309 |         self,
-310 |         session_id: str,
-    |
-
-PLR0915 Too many statements (143 > 50)
-   --> app/services/turn_workflow_service.py:308:9
-    |
-306 |         )
-307 |
-308 |     def commit_draft(
-    |         ^^^^^^^^^^^^
-309 |         self,
-310 |         session_id: str,
-    |
-
-Found 60 errors.
+Found 49 errors.
 
 === 5. VULTURE DEAD SYMBOLS ===
-app/services/action_economy_executor.py:55: unused variable 'high' (100% confidence)
-app/services/action_economy_executor.py:55: unused variable 'low' (100% confidence)
-app/services/turn_draft_service.py:199: unused variable 'collaborator' (100% confidence)
+app/services/action_economy/action_economy_executor.py:55: unused variable 'high' (100% confidence)
+app/services/action_economy/action_economy_executor.py:55: unused variable 'low' (100% confidence)
+app/services/turn/turn_draft_service.py:199: unused variable 'collaborator' (100% confidence)
 
 === 6. PYLINT DUPLICATE CODE ===
 ************* Module app.type_defs
+app/type_defs.py:1:0: R0801: Similar lines in 2 files
+==app.repos.__init__:[161:185]
+==app.repos.turns:[695:710]
+            session_id,
+            draft_id=draft_id,
+            revision=revision,
+            identity=identity,
+            commit_identity=commit_identity,
+            turn=turn,
+            prepared_turn=prepared_turn,
+            immutable_turn=immutable_turn,
+            character=character,
+            encounter=encounter,
+            economy=economy,
+            audit=audit,
+            final_intent=final_intent,
+            receipt=receipt,
+        ) (duplicate-code)
 app/type_defs.py:1:0: R0801: Similar lines in 2 files
 ==app.intelligence.voice_config:[14:23]
 ==app.reference.loader:[29:38]
@@ -2311,6 +2264,6 @@ app/type_defs.py:1:0: R0801: Similar lines in 4 files
     publisher: str | None
     third_party: bool (duplicate-code)
 
--------------------------------------------------------------------------------------------------------
-Your code has been rated at 10.00/10 (previous run: 10.00/10, +0.00) -- below fail-under threshold (10)
+-----------------------------------------------------------------------------------------------------
+Your code has been rated at 9.99/10 (previous run: 9.99/10, +0.00) -- below fail-under threshold (10)
 

@@ -1,0 +1,208 @@
+{
+    "exit_code_by_key": {
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_1": 1,
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_2": 1,
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_3": 1,
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_4": 1,
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_5": 1,
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_6": 1,
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_7": 1,
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_8": 1,
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_9": 1,
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_10": 1,
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_11": 1,
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_12": 1,
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_13": 1,
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_14": 1,
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_15": 1,
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_16": 1,
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_17": 0,
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_18": 1,
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_19": 1,
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_20": 1
+    },
+    "hash_by_function_name": {
+        "x_normalize_skill_name": "01e0d4f8aaec"
+    },
+    "type_check_error_by_key": {},
+    "durations_by_key": {
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_1": 0.13561,
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_2": 0.142531,
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_3": 0.142311,
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_4": 0.14339,
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_5": 0.127664,
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_6": 0.133347,
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_8": 0.140446,
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_7": 0.180207,
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_9": 0.151672,
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_11": 0.131043,
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_10": 0.156212,
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_12": 0.159904,
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_13": 0.158942,
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_14": 0.149981,
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_16": 0.140049,
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_15": 0.168099,
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_17": 0.14484,
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_18": 0.151206,
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_20": 0.112628,
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_19": 0.14446
+    },
+    "estimated_durations_by_key": {
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_1": 0.00297359999967739,
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_2": 0.00297359999967739,
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_3": 0.00297359999967739,
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_4": 0.00297359999967739,
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_5": 0.00297359999967739,
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_6": 0.00297359999967739,
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_7": 0.00297359999967739,
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_8": 0.00297359999967739,
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_9": 0.00297359999967739,
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_10": 0.00297359999967739,
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_11": 0.00297359999967739,
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_12": 0.00297359999967739,
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_13": 0.00297359999967739,
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_14": 0.00297359999967739,
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_15": 0.00297359999967739,
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_16": 0.00297359999967739,
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_17": 0.00297359999967739,
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_18": 0.00297359999967739,
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_19": 0.00297359999967739,
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_20": 0.00297359999967739
+    },
+    "source_span_by_key": {
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_1": [
+            50,
+            4,
+            50,
+            74
+        ],
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_2": [
+            50,
+            17,
+            50,
+            74
+        ],
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_3": [
+            50,
+            17,
+            50,
+            74
+        ],
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_4": [
+            50,
+            17,
+            50,
+            74
+        ],
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_5": [
+            50,
+            17,
+            50,
+            74
+        ],
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_6": [
+            50,
+            17,
+            50,
+            56
+        ],
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_7": [
+            50,
+            17,
+            50,
+            56
+        ],
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_8": [
+            50,
+            17,
+            50,
+            56
+        ],
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_9": [
+            50,
+            17,
+            50,
+            56
+        ],
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_10": [
+            50,
+            17,
+            50,
+            38
+        ],
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_11": [
+            50,
+            47,
+            50,
+            50
+        ],
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_12": [
+            50,
+            52,
+            50,
+            55
+        ],
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_13": [
+            50,
+            65,
+            50,
+            68
+        ],
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_14": [
+            50,
+            70,
+            50,
+            73
+        ],
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_15": [
+            51,
+            18,
+            51,
+            24
+        ],
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_16": [
+            52,
+            14,
+            52,
+            51
+        ],
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_17": [
+            53,
+            11,
+            53,
+            38
+        ],
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_18": [
+            53,
+            11,
+            53,
+            38
+        ],
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_19": [
+            53,
+            11,
+            53,
+            38
+        ],
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_20": [
+            53,
+            11,
+            53,
+            38
+        ]
+    },
+    "removed_span_by_key": {
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_1": [
+            50,
+            17,
+            50,
+            74
+        ],
+        "app.rules.proficiencies.x_normalize_skill_name__mutmut_16": [
+            52,
+            25,
+            52,
+            50
+        ]
+    }
+}

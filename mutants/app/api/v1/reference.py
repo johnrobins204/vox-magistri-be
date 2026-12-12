@@ -1,0 +1,40 @@
+# api/v1/reference.py
+from fastapi import APIRouter, Depends, HTTPException
+
+from app.deps import get_reference
+from app.schemas.v1 import (
+    CreatureListResp,
+    RuleListResp,
+    SpeciesListResp,
+    WeaponListResp,
+)
+
+router = APIRouter(prefix="/api/v1/reference", tags=["reference"])
+
+
+@router.get("/species", response_model=SpeciesListResp)
+def list_species(reference=Depends(get_reference)):
+    if reference is None:
+        raise HTTPException(status_code=503, detail="Reference data unavailable")
+    return {"species": reference["species"]}
+
+
+@router.get("/weapons", response_model=WeaponListResp)
+def list_weapons(reference=Depends(get_reference)):
+    if not reference or reference.get("weapons") is None:
+        raise HTTPException(status_code=503, detail="Reference data unavailable")
+    return {"weapons": reference["weapons"]}
+
+
+@router.get("/rules", response_model=RuleListResp)
+def list_rules(reference=Depends(get_reference)):
+    if not reference or reference.get("rules") is None:
+        raise HTTPException(status_code=503, detail="Reference data unavailable")
+    return {"rules": reference["rules"]}
+
+
+@router.get("/creatures", response_model=CreatureListResp)
+def list_creatures(reference=Depends(get_reference)):
+    if not reference or reference.get("creatures") is None:
+        raise HTTPException(status_code=503, detail="Reference data unavailable")
+    return {"creatures": reference["creatures"]}

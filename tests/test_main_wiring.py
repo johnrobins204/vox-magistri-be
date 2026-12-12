@@ -7,9 +7,12 @@ lives under pytest's tmp_path.
 import types
 
 import pytest
+from fastapi.testclient import TestClient
 
 from app import main as main_module
-from app.services.repos import SqliteSessionStore
+from app.factory import create_app
+from app.repos import SqliteSessionStore
+from app.services.build_services import build_services
 
 
 def _settings(url: str):
@@ -66,3 +69,21 @@ def test_main_rejects_non_sqlite_url(no_logs_no_server):
 
     with pytest.raises(ValueError):
         main_module.main(["--no-tools"])
+
+
+def test_app_shutdown_closes_the_shared_repository_facade_once(monkeypatch):
+    repos = main_module.make_default_repos()
+    services = build_services(repos, enable_tool_discovery=False)
+    calls = 0
+    close = repos["session"].close
+
+    def counted_close() -> None:
+        nonlocal calls
+        calls += 1
+        close()
+
+    monkeypatch.setattr(repos["session"], "close", counted_close)
+    with TestClient(create_app(services=services)):
+        assert calls == 0
+
+    assert calls == 1

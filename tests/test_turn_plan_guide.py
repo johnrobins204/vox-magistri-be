@@ -7,7 +7,7 @@ from app.intelligence.prompts import build_turn_plan_prompt
 from app.intelligence.turn_plan import PlanningError, parse_turn_plan_output
 from app.schemas.turn import TurnDraftPlan
 from app.schemas.turn_plan import TurnPlanProposal
-from app.services.turn_plan_guide import TurnPlanGuide
+from app.services.turn.turn_plan_guide import TurnPlanGuide
 from app.type_defs import TurnPlanGuideProtocol
 
 

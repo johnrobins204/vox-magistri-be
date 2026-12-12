@@ -15,13 +15,16 @@ from app.services.messages import RESERVED_META_KEYS
 
 ROOT = Path(__file__).resolve().parent.parent
 APP = ROOT / "app"
+TESTS = ROOT / "tests"
 TOOLS = APP / "intelligence" / "tools"
 OLLAMA_CLIENT = APP / "intelligence" / "client.py"
 INFERENCE_SERVICE = APP / "services" / "inference_service.py"
 
 LOGGER = APP / "services" / "logger.py"
-REPOS = APP / "services" / "repos.py"
-REPO_HELPERS = APP / "services" / "repo_helpers.py"
+REPOS = APP / "repos" / "__init__.py"
+LEGACY_REPOS = APP / "services" / "repos.py"
+SQLITE_DB = APP / "repos" / "db.py"
+REPO_HELPERS = APP / "repos" / "repo_helpers.py"
 PRINT_ALLOWED: set[Path] = set()
 
 
@@ -77,9 +80,18 @@ def test_pat_code_001_no_stdlib_logging_or_print_in_app():
     assert not offenders, offenders
 
 
-def test_pat_arch_002_sqlite3_only_in_the_session_store():
-    files = [p for p in _py(APP) if p != REPOS]
-    assert not _importers(files, ("sqlite3",))
+def test_pat_arch_002_sqlite3_only_in_the_database_owner():
+    connection_owners = {
+        path.relative_to(ROOT).as_posix()
+        for path in _py(APP)
+        for node in ast.walk(_parse(path))
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Attribute)
+        and isinstance(node.func.value, ast.Name)
+        and node.func.value.id == "sqlite3"
+        and node.func.attr == "connect"
+    }
+    assert connection_owners == {"app/repos/db.py"}
 
 
 def test_pat_arch_001_routers_never_touch_the_store_implementation():
@@ -560,7 +572,7 @@ def test_spec_0052_ollama_transport_has_one_async_pool():
 
 def test_pat_arch_008_migration_ladder_is_contiguous_and_additive():
     ladder = None
-    for node in _parse(REPOS).body:
+    for node in _parse(SQLITE_DB).body:
         target = node.target if isinstance(node, ast.AnnAssign) else None
         if isinstance(target, ast.Name) and target.id == "_MIGRATIONS":
             ladder = ast.literal_eval(node.value)
@@ -579,9 +591,9 @@ ADJUDICATION = APP / "intelligence" / "adjudication.py"
 ADJUDICATION_PIPELINE = APP / "services" / "adjudication_pipeline.py"
 NARRATE = APP / "intelligence" / "tools" / "narrate.py"
 GAME_MUTATION_SERVICE = APP / "services" / "game_mutation_service.py"
-TURN_WORKFLOW_SERVICE = APP / "services" / "turn_workflow_service.py"
-TURN_WORKFLOW_DISPLAY = APP / "services" / "turn_workflow_display.py"
-TURN_WORKFLOW_PROJECTION = APP / "services" / "turn_workflow_projection.py"
+TURN_WORKFLOW_SERVICE = APP / "services" / "turn" / "turn_workflow_service.py"
+TURN_WORKFLOW_DISPLAY = APP / "services" / "turn" / "turn_workflow_display.py"
+TURN_WORKFLOW_PROJECTION = APP / "services" / "turn" / "turn_workflow_projection.py"
 TOOL_INTENT_RESOLVER = APP / "services" / "tool_intent_resolver.py"
 CONFIG = APP / "config.py"
 TST_SCRIPT = APP / "tst.py"
@@ -721,8 +733,15 @@ def test_cleanup_collaborator_contract_is_explicit():
     }
     assert annotations["tool_service"] == "ToolServiceProtocol"
     assert annotations["store"] == "SessionStore"
-    assert annotations["encounter_service"] == "EncounterServiceProtocol"
     assert annotations["action_economy"] == "ActionEconomyProtocol | None"
+    assert annotations["rng"] == "DiceRngProtocol | None"
+    assert set(annotations) == {
+        "self",
+        "tool_service",
+        "store",
+        "action_economy",
+        "rng",
+    }
     assert "Any" not in annotations["action_economy"]
     assert "object" not in " ".join(value for value in annotations.values() if value is not None)
 
@@ -767,7 +786,7 @@ def test_cleanup_collaborator_contract_is_explicit():
     assert len(callable_store_probes) == 0
 
 
-def test_cleanup_draft_lifecycle_contract_is_explicit():
+def test_cleanup_draft_service_is_not_a_workflow_dependency():
     workflow = _parse(TURN_WORKFLOW_SERVICE)
     constructor = next(
         node
@@ -776,8 +795,8 @@ def test_cleanup_draft_lifecycle_contract_is_explicit():
         for node in cls.body
         if isinstance(node, ast.FunctionDef) and node.name == "__init__"
     )
-    draft_arg = next(arg for arg in constructor.args.args if arg.arg == "draft_service")
-    assert ast.unparse(draft_arg.annotation) == "TurnDraftLifecycleProtocol | None"
+    constructor_args = [*constructor.args.args, *constructor.args.kwonlyargs]
+    assert all(arg.arg != "draft_service" for arg in constructor_args)
 
     type_defs = _parse(APP / "type_defs.py")
     protocol = next(
@@ -795,17 +814,6 @@ def test_cleanup_draft_lifecycle_contract_is_explicit():
         "lock_commit",
     }
 
-    draft_probes = [
-        node
-        for node in ast.walk(workflow)
-        if isinstance(node, ast.Call)
-        and isinstance(node.func, ast.Name)
-        and node.func.id == "getattr"
-        and node.args
-        and ast.unparse(node.args[0]) == "self.draft_service"
-    ]
-    assert draft_probes == []
-
     workflow_calls = {
         node.attr
         for node in ast.walk(workflow)
@@ -815,7 +823,7 @@ def test_cleanup_draft_lifecycle_contract_is_explicit():
         and node.value.value.id == "self"
         and node.value.attr == "action_economy"
     }
-    assert {"prepare_plan", "preview", "prepare_commit", "commit_step"} <= workflow_calls
+    assert workflow_calls == {"prepare_plan", "prepare_commit"}
     action_economy_probes = 0
     for node in ast.walk(workflow):
         if (
@@ -842,7 +850,7 @@ def test_cleanup_plan_guide_contract_has_one_protocol_and_no_probes_or_aliases()
     assert [node.name for node in methods] == ["plan"]
     assert ast.unparse(methods[0].returns) == "'TurnPlanProposal'"
 
-    draft = _parse(APP / "services" / "turn_draft_service.py")
+    draft = _parse(APP / "services" / "turn" / "turn_draft_service.py")
     constructor = next(
         node
         for cls in draft.body
@@ -853,7 +861,7 @@ def test_cleanup_plan_guide_contract_has_one_protocol_and_no_probes_or_aliases()
     plan_guide = next(arg for arg in constructor.args.args if arg.arg == "plan_guide")
     assert ast.unparse(plan_guide.annotation) == "TurnPlanGuideProtocol | None"
 
-    guide = _parse(APP / "services" / "turn_plan_guide.py")
+    guide = _parse(APP / "services" / "turn" / "turn_plan_guide.py")
     for node in ast.walk(guide):
         if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
             assert node.func.id != "getattr"
@@ -912,56 +920,15 @@ def test_cleanup_requires_one_adjudication_pipeline_path():
     assert "parse_adjudication_json" not in narrate_text
 
 
-def test_cleanup_private_access_is_limited_to_named_display_boundary():
+def test_cleanup_private_display_boundary_is_retired_from_workflow():
     tree = _parse(TURN_WORKFLOW_SERVICE)
-    display_method = None
-    for node in ast.walk(tree):
-        if isinstance(node, ast.FunctionDef) and node.name == "_display_narration":
-            display_method = node
-            break
-    assert display_method is not None
-
-    in_display = {
-        node.attr
-        for node in ast.walk(display_method)
-        if isinstance(node, ast.Attribute) and node.attr.startswith("_")
-    }
-    in_display.update(
-        arg.value
-        for node in ast.walk(display_method)
-        if isinstance(node, ast.Call)
-        and isinstance(node.func, ast.Name)
-        and node.func.id == "getattr"
-        and len(node.args) >= 2
-        for arg in (node.args[1],)
-        if isinstance(arg, ast.Constant)
-        and isinstance(arg.value, str)
-        and arg.value.startswith("_")
+    assert not any(
+        isinstance(node, ast.FunctionDef) and node.name == "_display_narration"
+        for node in ast.walk(tree)
     )
-    assert in_display.isdisjoint({"_internal_state", "_private_store", "_provider"})
-    assert "_modules" not in in_display
-    assert "_registry" not in in_display
-
-    display_lines = {node.lineno for node in ast.walk(display_method) if hasattr(node, "lineno")}
-    other_private: list[str] = []
-    for node in ast.walk(tree):
-        if (
-            isinstance(node, ast.Attribute)
-            and node.attr in {"_modules", "_registry"}
-            and node.lineno not in display_lines
-        ):
-            other_private.append(f"{node.lineno}:{node.attr}")
-        if (
-            isinstance(node, ast.Call)
-            and isinstance(node.func, ast.Name)
-            and node.func.id == "getattr"
-            and len(node.args) >= 2
-            and isinstance(node.args[1], ast.Constant)
-            and node.args[1].value in {"_modules", "_registry"}
-            and node.lineno not in display_lines
-        ):
-            other_private.append(f"{node.lineno}:{node.args[1].value}")
-    assert other_private == []
+    assert {node.attr for node in ast.walk(tree) if isinstance(node, ast.Attribute)}.isdisjoint(
+        {"_modules", "_registry"}
+    )
 
 
 def test_cleanup_hotspot_line_ceiling_is_ratchet_only():
@@ -992,39 +959,14 @@ def test_cleanup_workflow_extracted_helpers_have_no_hidden_collaborators():
         assert offenders == []
 
 
-def test_cleanup_display_boundary_is_typed_and_uses_public_collaborators_only():
+def test_cleanup_display_helpers_have_no_runtime_collaborators():
     display = _parse(TURN_WORKFLOW_DISPLAY)
-    functions = {node.name: node for node in display.body if isinstance(node, ast.FunctionDef)}
-    expected = {
-        "display_narration": {
-            "tool_service": "ToolServiceProtocol",
-            "store": "TurnWorkflowDisplayStoreProtocol",
-            "pipeline": "AdjudicationPipelineProtocol | None",
-        },
-        "save_display_state": {"store": "TurnWorkflowDisplayStoreProtocol"},
-        "record_display_failure": {"store": "TurnWorkflowDisplayStoreProtocol"},
+    functions = {node.name for node in display.body if isinstance(node, ast.FunctionDef)}
+    assert functions == {
+        "build_commit_payload",
+        "mark_committed_effects",
+        "committed_success_result",
     }
-    for function_name, collaborator_types in expected.items():
-        function = functions[function_name]
-        arguments = [*function.args.args, *function.args.kwonlyargs]
-        actual = {
-            arg.arg: ast.unparse(arg.annotation)
-            for arg in arguments
-            if arg.arg in collaborator_types
-        }
-        assert actual == collaborator_types
-
-    assert (
-        sum(
-            1
-            for node in ast.walk(display)
-            if isinstance(node, ast.arg)
-            and node.arg in {"tool_service", "store", "pipeline"}
-            and node.annotation is not None
-            and "Any" in ast.unparse(node.annotation)
-        )
-        == 0
-    )
     assert (
         sum(
             1
@@ -1065,20 +1007,20 @@ def test_repo_helpers_have_no_store_or_transaction_ownership():
     assert not any(isinstance(node, ast.ClassDef) for node in ast.walk(tree))
 
 
-def test_only_sqlite_session_store_owns_connection_lock_and_transactions():
-    store_classes = [
+def test_only_sqlite_database_owns_connection_lock_and_lifecycle():
+    database_classes = [
         node
         for path in _py(APP)
         for node in _parse(path).body
-        if isinstance(node, ast.ClassDef) and node.name == "SqliteSessionStore"
+        if isinstance(node, ast.ClassDef) and node.name == "SqliteDatabase"
     ]
-    assert len(store_classes) == 1
-    store = store_classes[0]
-    store_source = ast.get_source_segment(REPOS.read_text(encoding="utf-8"), store) or ""
-    assert "sqlite3.connect" in store_source
-    assert "threading.Lock" in store_source
-    assert "with self._conn:" in store_source
-    assert "self._lock" in store_source
+    assert len(database_classes) == 1
+    database = database_classes[0]
+    database_source = ast.get_source_segment(SQLITE_DB.read_text(encoding="utf-8"), database) or ""
+    assert "sqlite3.connect" in database_source
+    assert "threading.Lock" in database_source
+    assert "with self._conn:" in database_source
+    assert "self._lock" in database_source
 
     transaction_owners = {
         path.relative_to(ROOT).as_posix()
@@ -1093,7 +1035,58 @@ def test_only_sqlite_session_store_owns_connection_lock_and_transactions():
             for call in ast.walk(node)
         )
     }
-    assert transaction_owners == {"app/services/repos.py"}
+    assert transaction_owners == {"app/repos/db.py"}
+    lock_owners = {
+        path.relative_to(ROOT).as_posix()
+        for path in _py(APP / "repos")
+        for node in ast.walk(_parse(path))
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Attribute)
+        and isinstance(node.func.value, ast.Name)
+        and node.func.value.id == "threading"
+        and node.func.attr == "Lock"
+    }
+    assert lock_owners == {"app/repos/db.py"}
+    lifecycle_owners = {
+        path.relative_to(ROOT).as_posix()
+        for path in _py(APP)
+        for node in ast.walk(_parse(path))
+        if isinstance(node, ast.FunctionDef)
+        and node.name in {"_init_base_tables", "_migrate", "_recover_interrupted"}
+    }
+    assert lifecycle_owners == {"app/repos/db.py"}
+
+    facade_source = REPOS.read_text(encoding="utf-8")
+    facade_tree = _parse(REPOS)
+    assert "SqliteDatabase" in facade_source
+    assert not _importers([REPOS], ("sqlite3", "threading"))
+    facade = next(
+        node
+        for node in facade_tree.body
+        if isinstance(node, ast.ClassDef) and node.name == "SqliteSessionStore"
+    )
+    lifecycle_methods = {
+        "_migrate",
+        "_recover_interrupted",
+        "_init_base_tables",
+    }
+    assert not lifecycle_methods & {
+        node.name for node in facade.body if isinstance(node, ast.FunctionDef)
+    }
+    close = next(
+        node for node in facade.body if isinstance(node, ast.FunctionDef) and node.name == "close"
+    )
+    close_source = ast.get_source_segment(facade_source, close) or ""
+    assert "self._db.close()" in close_source
+    assert "self._conn.close()" not in close_source
+
+
+def test_repository_facade_cutover_has_no_legacy_import_or_module():
+    assert not LEGACY_REPOS.exists()
+    assert not _importers(
+        [*_py(APP), *_py(TESTS)],
+        ("app.services.repos",),
+    )
 
 
 def test_pat_spec_001_action_economy_cutover_uses_exact_named_surfaces():

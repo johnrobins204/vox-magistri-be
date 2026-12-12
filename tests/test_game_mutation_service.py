@@ -1,5 +1,6 @@
 import pytest
 
+from app.repos import SqliteSessionStore
 from app.schemas.mutations import (
     AddConditionCommand,
     DamageCommand,
@@ -14,7 +15,6 @@ from app.services.game_mutation_service import (
     GameMutationService,
     MutationError,
 )
-from app.services.repos import SqliteSessionStore
 
 
 def character():
@@ -80,8 +80,8 @@ def test_authorization_and_target_errors_are_stable(store):
         service.mutate("missing", DamageCommand(amount=1))
     assert missing_session.value.status_code == 404
 
-    store._conn.execute("UPDATE sessions SET character = NULL WHERE id = 's-1'")
-    store._conn.commit()
+    store._db.conn.execute("UPDATE sessions SET character = NULL WHERE id = 's-1'")
+    store._db.conn.commit()
     with pytest.raises(MutationError) as missing_character:
         service.mutate("s-1", DamageCommand(amount=1))
     assert missing_character.value.status_code == 404

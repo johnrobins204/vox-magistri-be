@@ -1,0 +1,2567 @@
+{
+    "exit_code_by_key": {
+        "app.models.character.character.x\u01c1Character\u01c1grant_temp_hp__mutmut_1": null,
+        "app.models.character.character.x\u01c1Character\u01c1grant_temp_hp__mutmut_2": null,
+        "app.models.character.character.x\u01c1Character\u01c1grant_temp_hp__mutmut_3": null,
+        "app.models.character.character.x\u01c1Character\u01c1grant_temp_hp__mutmut_4": null,
+        "app.models.character.character.x\u01c1Character\u01c1grant_temp_hp__mutmut_5": null,
+        "app.models.character.character.x\u01c1Character\u01c1grant_temp_hp__mutmut_6": null,
+        "app.models.character.character.x\u01c1Character\u01c1grant_temp_hp__mutmut_7": null,
+        "app.models.character.character.x\u01c1Character\u01c1grant_temp_hp__mutmut_8": null,
+        "app.models.character.character.x\u01c1Character\u01c1take_damage__mutmut_1": null,
+        "app.models.character.character.x\u01c1Character\u01c1take_damage__mutmut_2": null,
+        "app.models.character.character.x\u01c1Character\u01c1take_damage__mutmut_3": null,
+        "app.models.character.character.x\u01c1Character\u01c1take_damage__mutmut_4": null,
+        "app.models.character.character.x\u01c1Character\u01c1take_damage__mutmut_5": null,
+        "app.models.character.character.x\u01c1Character\u01c1take_damage__mutmut_6": null,
+        "app.models.character.character.x\u01c1Character\u01c1take_damage__mutmut_7": null,
+        "app.models.character.character.x\u01c1Character\u01c1take_damage__mutmut_8": null,
+        "app.models.character.character.x\u01c1Character\u01c1take_damage__mutmut_9": null,
+        "app.models.character.character.x\u01c1Character\u01c1take_damage__mutmut_10": null,
+        "app.models.character.character.x\u01c1Character\u01c1take_damage__mutmut_11": null,
+        "app.models.character.character.x\u01c1Character\u01c1take_damage__mutmut_12": null,
+        "app.models.character.character.x\u01c1Character\u01c1take_damage__mutmut_13": null,
+        "app.models.character.character.x\u01c1Character\u01c1take_damage__mutmut_14": null,
+        "app.models.character.character.x\u01c1Character\u01c1take_damage__mutmut_15": null,
+        "app.models.character.character.x\u01c1Character\u01c1take_damage__mutmut_16": null,
+        "app.models.character.character.x\u01c1Character\u01c1take_damage__mutmut_17": null,
+        "app.models.character.character.x\u01c1Character\u01c1take_damage__mutmut_18": null,
+        "app.models.character.character.x\u01c1Character\u01c1take_damage__mutmut_19": null,
+        "app.models.character.character.x\u01c1Character\u01c1take_damage__mutmut_20": null,
+        "app.models.character.character.x\u01c1Character\u01c1take_damage__mutmut_21": null,
+        "app.models.character.character.x\u01c1Character\u01c1take_damage__mutmut_22": null,
+        "app.models.character.character.x\u01c1Character\u01c1take_damage__mutmut_23": null,
+        "app.models.character.character.x\u01c1Character\u01c1take_damage__mutmut_24": null,
+        "app.models.character.character.x\u01c1Character\u01c1take_damage__mutmut_25": null,
+        "app.models.character.character.x\u01c1Character\u01c1take_damage__mutmut_26": null,
+        "app.models.character.character.x\u01c1Character\u01c1take_damage__mutmut_27": null,
+        "app.models.character.character.x\u01c1Character\u01c1take_damage__mutmut_28": null,
+        "app.models.character.character.x\u01c1Character\u01c1take_damage__mutmut_29": null,
+        "app.models.character.character.x\u01c1Character\u01c1heal__mutmut_1": null,
+        "app.models.character.character.x\u01c1Character\u01c1heal__mutmut_2": null,
+        "app.models.character.character.x\u01c1Character\u01c1heal__mutmut_3": null,
+        "app.models.character.character.x\u01c1Character\u01c1heal__mutmut_4": null,
+        "app.models.character.character.x\u01c1Character\u01c1heal__mutmut_5": null,
+        "app.models.character.character.x\u01c1Character\u01c1heal__mutmut_6": null,
+        "app.models.character.character.x\u01c1Character\u01c1heal__mutmut_7": null,
+        "app.models.character.character.x\u01c1Character\u01c1heal__mutmut_8": null,
+        "app.models.character.character.x\u01c1Character\u01c1heal__mutmut_9": null,
+        "app.models.character.character.x\u01c1Character\u01c1heal__mutmut_10": null,
+        "app.models.character.character.x\u01c1Character\u01c1heal__mutmut_11": null,
+        "app.models.character.character.x\u01c1Character\u01c1heal__mutmut_12": null,
+        "app.models.character.character.x\u01c1Character\u01c1heal__mutmut_13": null,
+        "app.models.character.character.x\u01c1Character\u01c1add_condition__mutmut_1": null,
+        "app.models.character.character.x\u01c1Character\u01c1add_condition__mutmut_2": null,
+        "app.models.character.character.x\u01c1Character\u01c1add_condition__mutmut_3": null,
+        "app.models.character.character.x\u01c1Character\u01c1add_condition__mutmut_4": null,
+        "app.models.character.character.x\u01c1Character\u01c1add_condition__mutmut_5": null,
+        "app.models.character.character.x\u01c1Character\u01c1add_condition__mutmut_6": null,
+        "app.models.character.character.x\u01c1Character\u01c1remove_condition__mutmut_1": null,
+        "app.models.character.character.x\u01c1Character\u01c1remove_condition__mutmut_2": null,
+        "app.models.character.character.x\u01c1Character\u01c1remove_condition__mutmut_3": null,
+        "app.models.character.character.x\u01c1Character\u01c1remove_condition__mutmut_4": null,
+        "app.models.character.character.x\u01c1Character\u01c1remove_condition__mutmut_5": null,
+        "app.models.character.character.x\u01c1Character\u01c1remove_condition__mutmut_6": null,
+        "app.models.character.character.x\u01c1Character\u01c1remove_condition__mutmut_7": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_session_payload__mutmut_1": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_session_payload__mutmut_2": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_session_payload__mutmut_3": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_session_payload__mutmut_1": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_1": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_2": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_3": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_4": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_5": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_6": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_7": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_8": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_9": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_10": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_11": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_12": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_13": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_14": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_15": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_16": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_17": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_18": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_19": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_20": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_21": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_22": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_23": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_24": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_25": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_26": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_27": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_28": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_29": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_30": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_31": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_32": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_33": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_34": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_35": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_36": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_37": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_38": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_39": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_40": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_41": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_42": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_43": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_44": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_45": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_46": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_47": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_48": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_49": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_50": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_51": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_52": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_53": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_54": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_55": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_56": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_57": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_58": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_59": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_60": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_61": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_62": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_63": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_64": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_65": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_66": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_67": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_68": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_69": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_70": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_71": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_72": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_73": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_74": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_75": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_76": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_77": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_78": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_79": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_80": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_81": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_82": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_83": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_84": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_85": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_86": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_87": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_88": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_89": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_90": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_91": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_92": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_93": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_94": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_95": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_96": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_97": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_98": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_99": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_100": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_101": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_102": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_103": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_104": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_105": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_106": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_107": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_108": null,
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_109": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_1": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_2": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_3": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_4": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_5": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_6": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_7": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_8": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_9": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_10": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_11": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_12": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_13": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_14": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_15": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_16": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_17": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_18": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_19": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_20": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_21": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_22": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_23": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_24": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_25": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_26": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_27": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_28": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_29": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_30": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_31": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_32": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_33": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_34": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_35": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_36": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_37": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_38": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_39": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_40": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_41": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_42": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_43": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_44": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_45": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_46": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_47": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_48": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_49": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_50": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_51": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_52": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_53": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_54": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_55": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_56": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_57": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_58": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_59": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_60": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_61": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_62": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_63": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_64": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_65": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_66": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_67": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_68": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_69": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_70": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_71": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_72": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_73": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_74": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_75": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_76": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_77": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_78": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_79": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_80": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_81": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_82": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_83": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_84": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_85": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_86": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_87": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_88": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_89": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_90": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_91": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_92": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_93": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_94": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_95": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_96": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_97": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_98": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_99": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_100": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_101": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_102": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_103": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_104": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_105": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_106": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_107": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_108": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_109": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_110": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_111": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_112": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_113": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_114": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_115": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_116": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_117": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_118": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_119": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_120": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_121": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_122": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_123": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_124": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_125": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_126": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_127": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_128": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_129": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_130": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_131": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_132": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_133": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_134": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_135": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_136": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_137": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_138": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_139": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_140": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_141": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_142": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_143": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_144": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_145": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_146": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_147": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_148": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_149": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_150": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_151": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_152": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_153": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_154": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_155": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_156": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_157": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_158": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_159": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_160": null,
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_161": null
+    },
+    "hash_by_function_name": {
+        "x\u01c1Character\u01c1grant_temp_hp": "a3563a75ac21",
+        "x\u01c1Character\u01c1take_damage": "b57391e637cb",
+        "x\u01c1Character\u01c1heal": "f6dedbf23ccd",
+        "x\u01c1Character\u01c1add_condition": "8155233fed04",
+        "x\u01c1Character\u01c1remove_condition": "53d14f24ca61",
+        "x\u01c1Character\u01c1to_session_payload": "420091532d83",
+        "x\u01c1Character\u01c1from_session_payload": "d271ba46cf14",
+        "x\u01c1Character\u01c1to_portable_document": "39103f1a603f",
+        "x\u01c1Character\u01c1from_portable_document": "066a153dd041"
+    },
+    "type_check_error_by_key": {},
+    "durations_by_key": {},
+    "estimated_durations_by_key": {},
+    "source_span_by_key": {
+        "app.models.character.character.x\u01c1Character\u01c1grant_temp_hp__mutmut_1": [
+            63,
+            17,
+            63,
+            21
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1grant_temp_hp__mutmut_2": [
+            63,
+            20,
+            63,
+            21
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1grant_temp_hp__mutmut_3": [
+            64,
+            18,
+            64,
+            77
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1grant_temp_hp__mutmut_4": [
+            64,
+            39,
+            64,
+            76
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1grant_temp_hp__mutmut_5": [
+            64,
+            39,
+            64,
+            76
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1grant_temp_hp__mutmut_6": [
+            64,
+            39,
+            64,
+            76
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1grant_temp_hp__mutmut_7": [
+            65,
+            17,
+            65,
+            45
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1grant_temp_hp__mutmut_8": [
+            66,
+            12,
+            66,
+            46
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1take_damage__mutmut_1": [
+            71,
+            17,
+            71,
+            21
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1take_damage__mutmut_2": [
+            71,
+            20,
+            71,
+            21
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1take_damage__mutmut_3": [
+            72,
+            18,
+            72,
+            76
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1take_damage__mutmut_4": [
+            72,
+            39,
+            72,
+            75
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1take_damage__mutmut_5": [
+            72,
+            39,
+            72,
+            75
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1take_damage__mutmut_6": [
+            73,
+            17,
+            73,
+            22
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1take_damage__mutmut_7": [
+            73,
+            21,
+            73,
+            22
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1take_damage__mutmut_8": [
+            74,
+            19,
+            74,
+            20
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1take_damage__mutmut_9": [
+            75,
+            8,
+            75,
+            26
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1take_damage__mutmut_10": [
+            76,
+            36,
+            76,
+            40
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1take_damage__mutmut_11": [
+            76,
+            39,
+            76,
+            40
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1take_damage__mutmut_12": [
+            77,
+            12,
+            77,
+            64
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1take_damage__mutmut_13": [
+            77,
+            23,
+            77,
+            64
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1take_damage__mutmut_14": [
+            77,
+            23,
+            77,
+            64
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1take_damage__mutmut_15": [
+            77,
+            23,
+            77,
+            64
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1take_damage__mutmut_16": [
+            77,
+            23,
+            77,
+            64
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1take_damage__mutmut_17": [
+            78,
+            12,
+            78,
+            49
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1take_damage__mutmut_18": [
+            78,
+            12,
+            78,
+            49
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1take_damage__mutmut_19": [
+            79,
+            12,
+            79,
+            33
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1take_damage__mutmut_20": [
+            79,
+            12,
+            79,
+            33
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1take_damage__mutmut_21": [
+            80,
+            8,
+            80,
+            40
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1take_damage__mutmut_22": [
+            81,
+            8,
+            81,
+            77
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1take_damage__mutmut_23": [
+            81,
+            34,
+            81,
+            77
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1take_damage__mutmut_24": [
+            81,
+            34,
+            81,
+            77
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1take_damage__mutmut_25": [
+            81,
+            34,
+            81,
+            77
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1take_damage__mutmut_26": [
+            81,
+            34,
+            81,
+            77
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1take_damage__mutmut_27": [
+            81,
+            38,
+            81,
+            39
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1take_damage__mutmut_28": [
+            81,
+            41,
+            81,
+            76
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1take_damage__mutmut_29": [
+            83,
+            15,
+            83,
+            47
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1heal__mutmut_1": [
+            86,
+            17,
+            86,
+            21
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1heal__mutmut_2": [
+            86,
+            20,
+            86,
+            21
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1heal__mutmut_3": [
+            87,
+            18,
+            87,
+            74
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1heal__mutmut_4": [
+            87,
+            39,
+            87,
+            73
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1heal__mutmut_5": [
+            87,
+            39,
+            87,
+            73
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1heal__mutmut_6": [
+            88,
+            8,
+            88,
+            40
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1heal__mutmut_7": [
+            89,
+            8,
+            92,
+            9
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1heal__mutmut_8": [
+            89,
+            34,
+            92,
+            9
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1heal__mutmut_9": [
+            89,
+            34,
+            92,
+            9
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1heal__mutmut_10": [
+            89,
+            34,
+            92,
+            9
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1heal__mutmut_11": [
+            89,
+            34,
+            92,
+            9
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1heal__mutmut_12": [
+            91,
+            12,
+            91,
+            44
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1heal__mutmut_13": [
+            94,
+            15,
+            94,
+            47
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1add_condition__mutmut_1": [
+            97,
+            8,
+            97,
+            45
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1add_condition__mutmut_2": [
+            97,
+            34,
+            97,
+            36
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1add_condition__mutmut_3": [
+            98,
+            11,
+            98,
+            19
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1add_condition__mutmut_4": [
+            100,
+            11,
+            100,
+            72
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1add_condition__mutmut_5": [
+            100,
+            27,
+            100,
+            46
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1add_condition__mutmut_6": [
+            102,
+            8,
+            102,
+            50
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1remove_condition__mutmut_1": [
+            106,
+            8,
+            106,
+            45
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1remove_condition__mutmut_2": [
+            107,
+            8,
+            107,
+            69
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1remove_condition__mutmut_3": [
+            107,
+            58,
+            107,
+            68
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1remove_condition__mutmut_4": [
+            108,
+            20,
+            108,
+            44
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1remove_condition__mutmut_5": [
+            109,
+            19,
+            109,
+            24
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1remove_condition__mutmut_6": [
+            110,
+            8,
+            110,
+            30
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1remove_condition__mutmut_7": [
+            112,
+            15,
+            112,
+            19
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_session_payload__mutmut_1": [
+            115,
+            15,
+            115,
+            43
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_session_payload__mutmut_2": [
+            115,
+            36,
+            115,
+            42
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_session_payload__mutmut_3": [
+            115,
+            36,
+            115,
+            42
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_session_payload__mutmut_1": [
+            119,
+            15,
+            119,
+            38
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_1": [
+            124,
+            24,
+            124,
+            25
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_2": [
+            129,
+            8,
+            129,
+            43
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_3": [
+            129,
+            14,
+            129,
+            31
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_4": [
+            130,
+            8,
+            161,
+            9
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_5": [
+            131,
+            12,
+            131,
+            20
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_6": [
+            131,
+            12,
+            131,
+            20
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_7": [
+            131,
+            22,
+            131,
+            37
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_8": [
+            131,
+            22,
+            131,
+            37
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_9": [
+            132,
+            12,
+            132,
+            27
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_10": [
+            132,
+            12,
+            132,
+            27
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_11": [
+            132,
+            12,
+            132,
+            27
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_12": [
+            132,
+            29,
+            132,
+            30
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_13": [
+            133,
+            12,
+            133,
+            25
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_14": [
+            133,
+            12,
+            133,
+            25
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_15": [
+            133,
+            12,
+            133,
+            25
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_16": [
+            134,
+            12,
+            134,
+            22
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_17": [
+            134,
+            12,
+            134,
+            22
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_18": [
+            135,
+            16,
+            135,
+            26
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_19": [
+            135,
+            16,
+            135,
+            26
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_20": [
+            136,
+            16,
+            136,
+            27
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_21": [
+            136,
+            16,
+            136,
+            27
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_22": [
+            136,
+            16,
+            136,
+            27
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_23": [
+            136,
+            29,
+            136,
+            46
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_24": [
+            137,
+            16,
+            137,
+            28
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_25": [
+            137,
+            16,
+            137,
+            28
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_26": [
+            137,
+            16,
+            137,
+            28
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_27": [
+            137,
+            30,
+            137,
+            48
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_28": [
+            139,
+            12,
+            139,
+            23
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_29": [
+            139,
+            12,
+            139,
+            23
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_30": [
+            140,
+            16,
+            140,
+            20
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_31": [
+            140,
+            16,
+            140,
+            20
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_32": [
+            141,
+            16,
+            141,
+            26
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_33": [
+            141,
+            16,
+            141,
+            26
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_34": [
+            141,
+            28,
+            141,
+            65
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_35": [
+            141,
+            58,
+            141,
+            64
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_36": [
+            141,
+            58,
+            141,
+            64
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_37": [
+            142,
+            16,
+            142,
+            31
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_38": [
+            142,
+            16,
+            142,
+            31
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_39": [
+            142,
+            33,
+            142,
+            75
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_40": [
+            142,
+            68,
+            142,
+            74
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_41": [
+            142,
+            68,
+            142,
+            74
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_42": [
+            143,
+            16,
+            143,
+            27
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_43": [
+            143,
+            16,
+            143,
+            27
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_44": [
+            143,
+            16,
+            143,
+            27
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_45": [
+            143,
+            29,
+            143,
+            68
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_46": [
+            143,
+            61,
+            143,
+            67
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_47": [
+            143,
+            61,
+            143,
+            67
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_48": [
+            144,
+            16,
+            144,
+            20
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_49": [
+            144,
+            16,
+            144,
+            20
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_50": [
+            145,
+            16,
+            145,
+            27
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_51": [
+            145,
+            16,
+            145,
+            27
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_52": [
+            145,
+            29,
+            145,
+            67
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_53": [
+            145,
+            60,
+            145,
+            66
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_54": [
+            145,
+            60,
+            145,
+            66
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_55": [
+            146,
+            16,
+            146,
+            28
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_56": [
+            146,
+            16,
+            146,
+            28
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_57": [
+            146,
+            30,
+            146,
+            51
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_58": [
+            147,
+            16,
+            147,
+            26
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_59": [
+            147,
+            16,
+            147,
+            26
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_60": [
+            147,
+            28,
+            147,
+            65
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_61": [
+            147,
+            58,
+            147,
+            64
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_62": [
+            147,
+            58,
+            147,
+            64
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_63": [
+            148,
+            16,
+            148,
+            23
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_64": [
+            148,
+            16,
+            148,
+            23
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_65": [
+            149,
+            16,
+            149,
+            27
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_66": [
+            149,
+            16,
+            149,
+            27
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_67": [
+            149,
+            29,
+            149,
+            67
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_68": [
+            149,
+            60,
+            149,
+            66
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_69": [
+            149,
+            60,
+            149,
+            66
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_70": [
+            150,
+            16,
+            150,
+            35
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_71": [
+            150,
+            16,
+            150,
+            35
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_72": [
+            150,
+            16,
+            150,
+            35
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_73": [
+            151,
+            20,
+            151,
+            48
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_74": [
+            151,
+            41,
+            151,
+            47
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_75": [
+            151,
+            41,
+            151,
+            47
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_76": [
+            153,
+            16,
+            153,
+            29
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_77": [
+            153,
+            16,
+            153,
+            29
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_78": [
+            153,
+            32,
+            153,
+            60
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_79": [
+            153,
+            53,
+            153,
+            59
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_80": [
+            153,
+            53,
+            153,
+            59
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_81": [
+            154,
+            16,
+            154,
+            25
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_82": [
+            154,
+            16,
+            154,
+            25
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_83": [
+            155,
+            16,
+            155,
+            32
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_84": [
+            155,
+            16,
+            155,
+            32
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_85": [
+            155,
+            16,
+            155,
+            32
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_86": [
+            155,
+            34,
+            155,
+            78
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_87": [
+            155,
+            71,
+            155,
+            77
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_88": [
+            155,
+            71,
+            155,
+            77
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_89": [
+            156,
+            16,
+            156,
+            30
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_90": [
+            156,
+            16,
+            156,
+            30
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_91": [
+            156,
+            32,
+            156,
+            73
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_92": [
+            156,
+            66,
+            156,
+            72
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_93": [
+            156,
+            66,
+            156,
+            72
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_94": [
+            157,
+            16,
+            157,
+            29
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_95": [
+            157,
+            16,
+            157,
+            29
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_96": [
+            157,
+            31,
+            157,
+            71
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_97": [
+            157,
+            64,
+            157,
+            70
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_98": [
+            157,
+            64,
+            157,
+            70
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_99": [
+            158,
+            16,
+            158,
+            24
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_100": [
+            158,
+            16,
+            158,
+            24
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_101": [
+            158,
+            26,
+            158,
+            61
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_102": [
+            158,
+            54,
+            158,
+            60
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_103": [
+            158,
+            54,
+            158,
+            60
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_104": [
+            159,
+            16,
+            159,
+            28
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_105": [
+            159,
+            16,
+            159,
+            28
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_106": [
+            163,
+            12,
+            163,
+            48
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_107": [
+            163,
+            16,
+            163,
+            28
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_108": [
+            163,
+            16,
+            163,
+            28
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_109": [
+            163,
+            32,
+            163,
+            48
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_1": [
+            168,
+            11,
+            168,
+            36
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_2": [
+            169,
+            18,
+            169,
+            87
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_3": [
+            169,
+            39,
+            169,
+            86
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_4": [
+            169,
+            39,
+            169,
+            86
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_5": [
+            169,
+            39,
+            169,
+            86
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_6": [
+            170,
+            8,
+            170,
+            86
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_7": [
+            170,
+            20,
+            170,
+            28
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_8": [
+            170,
+            20,
+            170,
+            28
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_9": [
+            170,
+            30,
+            170,
+            45
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_10": [
+            170,
+            30,
+            170,
+            45
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_11": [
+            170,
+            30,
+            170,
+            45
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_12": [
+            170,
+            47,
+            170,
+            60
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_13": [
+            170,
+            47,
+            170,
+            60
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_14": [
+            170,
+            47,
+            170,
+            60
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_15": [
+            170,
+            62,
+            170,
+            72
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_16": [
+            170,
+            62,
+            170,
+            72
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_17": [
+            170,
+            74,
+            170,
+            85
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_18": [
+            170,
+            74,
+            170,
+            85
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_19": [
+            171,
+            11,
+            171,
+            19
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_20": [
+            171,
+            20,
+            171,
+            26
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_21": [
+            171,
+            38,
+            171,
+            63
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_22": [
+            171,
+            50,
+            171,
+            62
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_23": [
+            171,
+            50,
+            171,
+            62
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_24": [
+            172,
+            18,
+            172,
+            84
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_25": [
+            172,
+            39,
+            172,
+            83
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_26": [
+            172,
+            39,
+            172,
+            83
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_27": [
+            172,
+            39,
+            172,
+            83
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_28": [
+            173,
+            15,
+            173,
+            23
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_29": [
+            173,
+            15,
+            173,
+            23
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_30": [
+            173,
+            24,
+            173,
+            43
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_31": [
+            173,
+            28,
+            173,
+            43
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_32": [
+            173,
+            28,
+            173,
+            43
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_33": [
+            174,
+            18,
+            174,
+            79
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_34": [
+            174,
+            39,
+            174,
+            78
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_35": [
+            174,
+            39,
+            174,
+            78
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_36": [
+            174,
+            39,
+            174,
+            78
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_37": [
+            175,
+            15,
+            175,
+            30
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_38": [
+            175,
+            15,
+            175,
+            30
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_39": [
+            175,
+            15,
+            175,
+            30
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_40": [
+            175,
+            31,
+            175,
+            36
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_41": [
+            175,
+            35,
+            175,
+            36
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_42": [
+            176,
+            18,
+            178,
+            13
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_43": [
+            177,
+            63,
+            177,
+            78
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_44": [
+            177,
+            63,
+            177,
+            78
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_45": [
+            177,
+            63,
+            177,
+            78
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_46": [
+            179,
+            8,
+            179,
+            34
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_47": [
+            179,
+            23,
+            179,
+            33
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_48": [
+            179,
+            23,
+            179,
+            33
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_49": [
+            180,
+            11,
+            184,
+            9
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_50": [
+            180,
+            11,
+            180,
+            41
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_51": [
+            180,
+            45,
+            180,
+            58
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_52": [
+            180,
+            58,
+            184,
+            9
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_53": [
+            181,
+            12,
+            181,
+            22
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_54": [
+            181,
+            12,
+            181,
+            22
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_55": [
+            182,
+            12,
+            182,
+            23
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_56": [
+            182,
+            12,
+            182,
+            23
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_57": [
+            182,
+            12,
+            182,
+            23
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_58": [
+            183,
+            12,
+            183,
+            24
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_59": [
+            183,
+            12,
+            183,
+            24
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_60": [
+            183,
+            12,
+            183,
+            24
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_61": [
+            185,
+            18,
+            185,
+            77
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_62": [
+            185,
+            39,
+            185,
+            76
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_63": [
+            185,
+            39,
+            185,
+            76
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_64": [
+            185,
+            39,
+            185,
+            76
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_65": [
+            186,
+            8,
+            186,
+            30
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_66": [
+            186,
+            18,
+            186,
+            29
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_67": [
+            186,
+            18,
+            186,
+            29
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_68": [
+            187,
+            11,
+            187,
+            36
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_69": [
+            188,
+            18,
+            188,
+            86
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_70": [
+            188,
+            39,
+            188,
+            85
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_71": [
+            188,
+            39,
+            188,
+            85
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_72": [
+            188,
+            39,
+            188,
+            85
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_73": [
+            189,
+            8,
+            208,
+            9
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_74": [
+            190,
+            12,
+            190,
+            16
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_75": [
+            190,
+            12,
+            190,
+            16
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_76": [
+            191,
+            12,
+            191,
+            22
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_77": [
+            191,
+            12,
+            191,
+            22
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_78": [
+            192,
+            12,
+            192,
+            27
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_79": [
+            192,
+            12,
+            192,
+            27
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_80": [
+            193,
+            12,
+            193,
+            23
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_81": [
+            193,
+            12,
+            193,
+            23
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_82": [
+            193,
+            12,
+            193,
+            23
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_83": [
+            194,
+            12,
+            194,
+            16
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_84": [
+            194,
+            12,
+            194,
+            16
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_85": [
+            195,
+            12,
+            195,
+            23
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_86": [
+            195,
+            12,
+            195,
+            23
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_87": [
+            196,
+            12,
+            196,
+            24
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_88": [
+            196,
+            12,
+            196,
+            24
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_89": [
+            197,
+            12,
+            197,
+            22
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_90": [
+            197,
+            12,
+            197,
+            22
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_91": [
+            198,
+            12,
+            198,
+            19
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_92": [
+            198,
+            12,
+            198,
+            19
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_93": [
+            199,
+            12,
+            199,
+            23
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_94": [
+            199,
+            12,
+            199,
+            23
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_95": [
+            200,
+            12,
+            200,
+            31
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_96": [
+            200,
+            12,
+            200,
+            31
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_97": [
+            200,
+            12,
+            200,
+            31
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_98": [
+            201,
+            12,
+            201,
+            25
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_99": [
+            201,
+            12,
+            201,
+            25
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_100": [
+            202,
+            12,
+            202,
+            21
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_101": [
+            202,
+            12,
+            202,
+            21
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_102": [
+            203,
+            12,
+            203,
+            28
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_103": [
+            203,
+            12,
+            203,
+            28
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_104": [
+            203,
+            12,
+            203,
+            28
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_105": [
+            204,
+            12,
+            204,
+            26
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_106": [
+            204,
+            12,
+            204,
+            26
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_107": [
+            205,
+            12,
+            205,
+            25
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_108": [
+            205,
+            12,
+            205,
+            25
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_109": [
+            206,
+            12,
+            206,
+            20
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_110": [
+            206,
+            12,
+            206,
+            20
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_111": [
+            207,
+            12,
+            207,
+            24
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_112": [
+            207,
+            12,
+            207,
+            24
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_113": [
+            209,
+            11,
+            209,
+            19
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_114": [
+            209,
+            19,
+            209,
+            38
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_115": [
+            210,
+            18,
+            210,
+            83
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_116": [
+            210,
+            39,
+            210,
+            82
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_117": [
+            210,
+            39,
+            210,
+            82
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_118": [
+            210,
+            39,
+            210,
+            82
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_119": [
+            211,
+            15,
+            211,
+            28
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_120": [
+            211,
+            15,
+            211,
+            28
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_121": [
+            211,
+            15,
+            211,
+            28
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_122": [
+            211,
+            29,
+            211,
+            42
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_123": [
+            211,
+            37,
+            211,
+            41
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_124": [
+            211,
+            37,
+            211,
+            41
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_125": [
+            212,
+            18,
+            212,
+            86
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_126": [
+            212,
+            39,
+            212,
+            85
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_127": [
+            212,
+            39,
+            212,
+            85
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_128": [
+            212,
+            39,
+            212,
+            85
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_129": [
+            213,
+            11,
+            213,
+            74
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_130": [
+            213,
+            11,
+            213,
+            23
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_131": [
+            213,
+            11,
+            213,
+            23
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_132": [
+            213,
+            24,
+            213,
+            26
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_133": [
+            213,
+            35,
+            213,
+            74
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_134": [
+            214,
+            18,
+            214,
+            89
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_135": [
+            214,
+            39,
+            214,
+            88
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_136": [
+            214,
+            39,
+            214,
+            88
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_137": [
+            214,
+            39,
+            214,
+            88
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_138": [
+            216,
+            8,
+            216,
+            24
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_139": [
+            216,
+            15,
+            216,
+            24
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_140": [
+            217,
+            8,
+            217,
+            50
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_141": [
+            217,
+            13,
+            217,
+            25
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_142": [
+            217,
+            13,
+            217,
+            25
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_143": [
+            217,
+            29,
+            217,
+            50
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_144": [
+            217,
+            38,
+            217,
+            49
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_145": [
+            217,
+            38,
+            217,
+            49
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_146": [
+            217,
+            38,
+            217,
+            49
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_147": [
+            218,
+            8,
+            218,
+            67
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_148": [
+            218,
+            13,
+            218,
+            34
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_149": [
+            218,
+            13,
+            218,
+            34
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_150": [
+            218,
+            38,
+            218,
+            67
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_151": [
+            218,
+            47,
+            218,
+            66
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_152": [
+            218,
+            47,
+            218,
+            66
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_153": [
+            218,
+            47,
+            218,
+            66
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_154": [
+            219,
+            8,
+            219,
+            60
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_155": [
+            219,
+            13,
+            219,
+            30
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_156": [
+            219,
+            13,
+            219,
+            30
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_157": [
+            219,
+            34,
+            219,
+            60
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_158": [
+            219,
+            43,
+            219,
+            59
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_159": [
+            219,
+            43,
+            219,
+            59
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_160": [
+            219,
+            43,
+            219,
+            59
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_161": [
+            220,
+            15,
+            220,
+            39
+        ]
+    },
+    "removed_span_by_key": {
+        "app.models.character.character.x\u01c1Character\u01c1take_damage__mutmut_12": [
+            77,
+            23,
+            77,
+            64
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1take_damage__mutmut_13": [
+            77,
+            27,
+            77,
+            52
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1take_damage__mutmut_15": [
+            77,
+            27,
+            77,
+            52
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1take_damage__mutmut_21": [
+            80,
+            17,
+            80,
+            40
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1take_damage__mutmut_22": [
+            81,
+            34,
+            81,
+            77
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1take_damage__mutmut_24": [
+            81,
+            41,
+            81,
+            76
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1take_damage__mutmut_26": [
+            81,
+            41,
+            81,
+            76
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1heal__mutmut_6": [
+            88,
+            17,
+            88,
+            40
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1heal__mutmut_7": [
+            89,
+            34,
+            92,
+            9
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1heal__mutmut_8": [
+            90,
+            12,
+            90,
+            35
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1heal__mutmut_9": [
+            91,
+            12,
+            91,
+            44
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1heal__mutmut_10": [
+            90,
+            12,
+            90,
+            35
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1heal__mutmut_11": [
+            91,
+            12,
+            91,
+            44
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1add_condition__mutmut_1": [
+            97,
+            15,
+            97,
+            45
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1add_condition__mutmut_4": [
+            100,
+            15,
+            100,
+            71
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1add_condition__mutmut_6": [
+            102,
+            26,
+            102,
+            50
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1remove_condition__mutmut_1": [
+            106,
+            17,
+            106,
+            45
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1remove_condition__mutmut_2": [
+            107,
+            15,
+            107,
+            69
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_2": [
+            129,
+            14,
+            129,
+            43
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_4": [
+            130,
+            30,
+            161,
+            9
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_57": [
+            146,
+            35,
+            146,
+            50
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1to_portable_document__mutmut_106": [
+            163,
+            32,
+            163,
+            48
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_6": [
+            170,
+            19,
+            170,
+            86
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_42": [
+            177,
+            16,
+            177,
+            81
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_46": [
+            179,
+            19,
+            179,
+            34
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_65": [
+            186,
+            14,
+            186,
+            30
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_73": [
+            189,
+            26,
+            208,
+            9
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_138": [
+            216,
+            15,
+            216,
+            24
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_140": [
+            217,
+            29,
+            217,
+            50
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_147": [
+            218,
+            38,
+            218,
+            67
+        ],
+        "app.models.character.character.x\u01c1Character\u01c1from_portable_document__mutmut_154": [
+            219,
+            34,
+            219,
+            60
+        ]
+    }
+}

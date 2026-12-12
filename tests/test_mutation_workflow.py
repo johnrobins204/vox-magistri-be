@@ -6,6 +6,7 @@ import pytest
 from app.intelligence.tools import ToolError, attack
 from app.intelligence.tools.attack import run
 from app.models.encounter import CombatParticipant, EncounterState
+from app.repos import SqliteSessionStore
 from app.services.action_economy.action_economy_service import ActionEconomyService
 from app.services.game_mutation_service import GameMutationService
 from app.services.game_mutation_workflow import (
@@ -13,7 +14,6 @@ from app.services.game_mutation_workflow import (
     ATTACK_DAMAGE_WORKFLOW,
     GameMutationWorkflow,
 )
-from app.services.repos import SqliteSessionStore
 from app.services.tool_service import ToolService
 
 
@@ -175,11 +175,11 @@ def test_miss_does_not_commit(store):
 def test_zero_damage_does_not_commit(store):
     character_data = copy.deepcopy(store.get_character("s-1"))
     character_data["abilities"]["strength"] = 1
-    store._conn.execute(
+    store._db.conn.execute(
         "UPDATE sessions SET character = ? WHERE id = ?",
         (json.dumps(character_data), "s-1"),
     )
-    store._conn.commit()
+    store._db.conn.commit()
     before = copy.deepcopy(store.get_character("s-1"))
     context = attack_context(store, ScriptedRng([20, 1, 1]))
     context["reference"]["weapons"][0].properties = []

@@ -1,0 +1,1232 @@
+{
+    "exit_code_by_key": {
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1can_afford_cp__mutmut_1": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1can_afford_gp__mutmut_1": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1can_afford_gp__mutmut_2": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1can_afford_gp__mutmut_3": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1can_afford_gp__mutmut_4": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1can_afford_gp__mutmut_5": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1can_afford_gp__mutmut_6": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1can_afford_gp__mutmut_7": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1add__mutmut_1": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1add__mutmut_2": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1add__mutmut_3": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1add__mutmut_4": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1add__mutmut_5": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1add__mutmut_6": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1add__mutmut_7": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1add__mutmut_8": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1add__mutmut_9": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1add__mutmut_10": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1add__mutmut_11": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1add__mutmut_12": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1add__mutmut_13": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1add__mutmut_14": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1add__mutmut_15": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1add__mutmut_16": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1add__mutmut_17": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1add__mutmut_18": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1add__mutmut_19": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1add__mutmut_20": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1add__mutmut_21": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1add__mutmut_22": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1add__mutmut_23": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1add__mutmut_24": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1add__mutmut_25": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1add__mutmut_26": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1add__mutmut_27": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1add__mutmut_28": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend__mutmut_1": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend__mutmut_2": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend__mutmut_3": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend__mutmut_4": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend__mutmut_5": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend__mutmut_6": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend__mutmut_7": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend__mutmut_8": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend__mutmut_9": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend__mutmut_10": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend__mutmut_11": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend__mutmut_12": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend__mutmut_13": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend__mutmut_14": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend__mutmut_15": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend__mutmut_16": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend__mutmut_17": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend__mutmut_18": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend__mutmut_19": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend__mutmut_20": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend__mutmut_21": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend__mutmut_22": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend__mutmut_23": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend__mutmut_24": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend__mutmut_25": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend__mutmut_26": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend__mutmut_27": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend__mutmut_28": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend__mutmut_29": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend__mutmut_30": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend__mutmut_31": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend__mutmut_32": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend__mutmut_33": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend__mutmut_34": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_cp__mutmut_1": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_cp__mutmut_2": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_cp__mutmut_3": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_cp__mutmut_4": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_cp__mutmut_5": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_cp__mutmut_6": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_cp__mutmut_7": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_cp__mutmut_8": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_cp__mutmut_9": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_cp__mutmut_10": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_cp__mutmut_11": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_cp__mutmut_12": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_cp__mutmut_13": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_cp__mutmut_14": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_cp__mutmut_15": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_cp__mutmut_16": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_cp__mutmut_17": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_cp__mutmut_18": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_cp__mutmut_19": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_cp__mutmut_20": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_cp__mutmut_21": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_cp__mutmut_22": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_cp__mutmut_23": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_cp__mutmut_24": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_cp__mutmut_25": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_cp__mutmut_26": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_cp__mutmut_27": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_cp__mutmut_28": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_cp__mutmut_29": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_cp__mutmut_30": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_cp__mutmut_31": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_gp__mutmut_1": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_gp__mutmut_2": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_gp__mutmut_3": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_gp__mutmut_4": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_gp__mutmut_5": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_gp__mutmut_6": null,
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_gp__mutmut_7": null,
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1add_coins__mutmut_1": null,
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1add_coins__mutmut_2": null,
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1add_coins__mutmut_3": null,
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1add_coins__mutmut_4": null,
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1add_coins__mutmut_5": null,
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1add_coins__mutmut_6": null,
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1add_coins__mutmut_7": null,
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1add_coins__mutmut_8": null,
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1add_coins__mutmut_9": null,
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1add_coins__mutmut_10": null,
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1add_coins__mutmut_11": null,
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1add_coins__mutmut_12": null,
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1add_coins__mutmut_13": null,
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1add_coins__mutmut_14": null,
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1add_coins__mutmut_15": null,
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1add_coins__mutmut_16": null,
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1spend_coins__mutmut_1": null,
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1spend_coins__mutmut_2": null,
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1spend_coins__mutmut_3": null,
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1spend_coins__mutmut_4": null,
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1spend_coins__mutmut_5": null,
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1spend_coins__mutmut_6": null,
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1spend_coins__mutmut_7": null,
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1spend_coins__mutmut_8": null,
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1spend_coins__mutmut_9": null,
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1spend_coins__mutmut_10": null,
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1spend_coins__mutmut_11": null,
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1spend_coins__mutmut_12": null,
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1spend_coins__mutmut_13": null,
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1spend_coins__mutmut_14": null,
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1spend_coins__mutmut_15": null,
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1spend_coins__mutmut_16": null,
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1spend_coins__mutmut_17": null,
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1spend_coins__mutmut_18": null,
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1spend_coins__mutmut_19": null
+    },
+    "hash_by_function_name": {
+        "x\u01c1CurrencyPurse\u01c1can_afford_cp": "0f654b58c3e9",
+        "x\u01c1CurrencyPurse\u01c1can_afford_gp": "a37fb1ebeb50",
+        "x\u01c1CurrencyPurse\u01c1add": "5dd3f1575c6d",
+        "x\u01c1CurrencyPurse\u01c1spend": "824176cbaed6",
+        "x\u01c1CurrencyPurse\u01c1spend_cp": "b9d609b820c5",
+        "x\u01c1CurrencyPurse\u01c1spend_gp": "48b902daa97c",
+        "x\u01c1Treasure\u01c1add_coins": "9830537620dd",
+        "x\u01c1Treasure\u01c1spend_coins": "a1c9a0cb5f09"
+    },
+    "type_check_error_by_key": {},
+    "durations_by_key": {},
+    "estimated_durations_by_key": {},
+    "source_span_by_key": {
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1can_afford_cp__mutmut_1": [
+            87,
+            28,
+            87,
+            41
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1can_afford_gp__mutmut_1": [
+            90,
+            8,
+            90,
+            52
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1can_afford_gp__mutmut_2": [
+            90,
+            18,
+            90,
+            52
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1can_afford_gp__mutmut_3": [
+            90,
+            22,
+            90,
+            51
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1can_afford_gp__mutmut_4": [
+            90,
+            22,
+            90,
+            45
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1can_afford_gp__mutmut_5": [
+            90,
+            30,
+            90,
+            44
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1can_afford_gp__mutmut_6": [
+            90,
+            48,
+            90,
+            51
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1can_afford_gp__mutmut_7": [
+            91,
+            28,
+            91,
+            39
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1add__mutmut_1": [
+            93,
+            31,
+            93,
+            32
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1add__mutmut_2": [
+            93,
+            44,
+            93,
+            45
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1add__mutmut_3": [
+            93,
+            57,
+            93,
+            58
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1add__mutmut_4": [
+            93,
+            70,
+            93,
+            71
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1add__mutmut_5": [
+            93,
+            83,
+            93,
+            84
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1add__mutmut_6": [
+            94,
+            30,
+            94,
+            34
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1add__mutmut_7": [
+            94,
+            30,
+            94,
+            34
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1add__mutmut_8": [
+            94,
+            42,
+            94,
+            46
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1add__mutmut_9": [
+            94,
+            42,
+            94,
+            46
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1add__mutmut_10": [
+            94,
+            54,
+            94,
+            58
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1add__mutmut_11": [
+            94,
+            54,
+            94,
+            58
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1add__mutmut_12": [
+            94,
+            66,
+            94,
+            70
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1add__mutmut_13": [
+            94,
+            66,
+            94,
+            70
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1add__mutmut_14": [
+            94,
+            78,
+            94,
+            82
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1add__mutmut_15": [
+            94,
+            78,
+            94,
+            82
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1add__mutmut_16": [
+            95,
+            20,
+            95,
+            24
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1add__mutmut_17": [
+            95,
+            23,
+            95,
+            24
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1add__mutmut_18": [
+            96,
+            22,
+            96,
+            81
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1add__mutmut_19": [
+            97,
+            8,
+            97,
+            21
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1add__mutmut_20": [
+            97,
+            8,
+            97,
+            21
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1add__mutmut_21": [
+            98,
+            8,
+            98,
+            21
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1add__mutmut_22": [
+            98,
+            8,
+            98,
+            21
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1add__mutmut_23": [
+            99,
+            8,
+            99,
+            21
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1add__mutmut_24": [
+            99,
+            8,
+            99,
+            21
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1add__mutmut_25": [
+            100,
+            8,
+            100,
+            21
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1add__mutmut_26": [
+            100,
+            8,
+            100,
+            21
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1add__mutmut_27": [
+            101,
+            8,
+            101,
+            21
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1add__mutmut_28": [
+            101,
+            8,
+            101,
+            21
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend__mutmut_1": [
+            104,
+            33,
+            104,
+            34
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend__mutmut_2": [
+            104,
+            46,
+            104,
+            47
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend__mutmut_3": [
+            104,
+            59,
+            104,
+            60
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend__mutmut_4": [
+            104,
+            72,
+            104,
+            73
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend__mutmut_5": [
+            104,
+            85,
+            104,
+            86
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend__mutmut_6": [
+            105,
+            30,
+            105,
+            34
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend__mutmut_7": [
+            105,
+            30,
+            105,
+            34
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend__mutmut_8": [
+            105,
+            42,
+            105,
+            46
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend__mutmut_9": [
+            105,
+            42,
+            105,
+            46
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend__mutmut_10": [
+            105,
+            54,
+            105,
+            58
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend__mutmut_11": [
+            105,
+            54,
+            105,
+            58
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend__mutmut_12": [
+            105,
+            66,
+            105,
+            70
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend__mutmut_13": [
+            105,
+            66,
+            105,
+            70
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend__mutmut_14": [
+            105,
+            78,
+            105,
+            82
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend__mutmut_15": [
+            105,
+            78,
+            105,
+            82
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend__mutmut_16": [
+            106,
+            20,
+            106,
+            24
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend__mutmut_17": [
+            106,
+            23,
+            106,
+            24
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend__mutmut_18": [
+            107,
+            22,
+            107,
+            81
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend__mutmut_19": [
+            108,
+            15,
+            108,
+            35
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend__mutmut_20": [
+            108,
+            15,
+            108,
+            35
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend__mutmut_21": [
+            108,
+            15,
+            108,
+            35
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend__mutmut_22": [
+            108,
+            15,
+            108,
+            35
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend__mutmut_23": [
+            108,
+            35,
+            108,
+            43
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend__mutmut_24": [
+            109,
+            22,
+            109,
+            67
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend__mutmut_25": [
+            110,
+            8,
+            110,
+            21
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend__mutmut_26": [
+            110,
+            8,
+            110,
+            21
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend__mutmut_27": [
+            111,
+            8,
+            111,
+            21
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend__mutmut_28": [
+            111,
+            8,
+            111,
+            21
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend__mutmut_29": [
+            112,
+            8,
+            112,
+            21
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend__mutmut_30": [
+            112,
+            8,
+            112,
+            21
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend__mutmut_31": [
+            113,
+            8,
+            113,
+            21
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend__mutmut_32": [
+            113,
+            8,
+            113,
+            21
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend__mutmut_33": [
+            114,
+            8,
+            114,
+            21
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend__mutmut_34": [
+            114,
+            8,
+            114,
+            21
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_cp__mutmut_1": [
+            118,
+            20,
+            118,
+            24
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_cp__mutmut_2": [
+            118,
+            23,
+            118,
+            24
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_cp__mutmut_3": [
+            119,
+            18,
+            119,
+            75
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_cp__mutmut_4": [
+            119,
+            39,
+            119,
+            74
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_cp__mutmut_5": [
+            119,
+            39,
+            119,
+            74
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_cp__mutmut_6": [
+            120,
+            20,
+            120,
+            36
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_cp__mutmut_7": [
+            121,
+            18,
+            121,
+            60
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_cp__mutmut_8": [
+            121,
+            39,
+            121,
+            59
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_cp__mutmut_9": [
+            121,
+            39,
+            121,
+            59
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_cp__mutmut_10": [
+            122,
+            8,
+            122,
+            48
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_cp__mutmut_11": [
+            122,
+            23,
+            122,
+            48
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_cp__mutmut_12": [
+            123,
+            8,
+            123,
+            58
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_cp__mutmut_13": [
+            123,
+            32,
+            123,
+            58
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_cp__mutmut_14": [
+            123,
+            32,
+            123,
+            58
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_cp__mutmut_15": [
+            123,
+            32,
+            123,
+            58
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_cp__mutmut_16": [
+            123,
+            32,
+            123,
+            58
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_cp__mutmut_17": [
+            123,
+            53,
+            123,
+            57
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_cp__mutmut_18": [
+            124,
+            8,
+            124,
+            57
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_cp__mutmut_19": [
+            124,
+            32,
+            124,
+            57
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_cp__mutmut_20": [
+            124,
+            32,
+            124,
+            57
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_cp__mutmut_21": [
+            124,
+            32,
+            124,
+            57
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_cp__mutmut_22": [
+            124,
+            32,
+            124,
+            57
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_cp__mutmut_23": [
+            124,
+            53,
+            124,
+            56
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_cp__mutmut_24": [
+            125,
+            8,
+            125,
+            19
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_cp__mutmut_25": [
+            125,
+            18,
+            125,
+            19
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_cp__mutmut_26": [
+            126,
+            8,
+            126,
+            51
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_cp__mutmut_27": [
+            126,
+            27,
+            126,
+            51
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_cp__mutmut_28": [
+            126,
+            27,
+            126,
+            51
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_cp__mutmut_29": [
+            126,
+            27,
+            126,
+            51
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_cp__mutmut_30": [
+            126,
+            27,
+            126,
+            51
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_cp__mutmut_31": [
+            126,
+            48,
+            126,
+            50
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_gp__mutmut_1": [
+            130,
+            8,
+            130,
+            52
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_gp__mutmut_2": [
+            130,
+            18,
+            130,
+            52
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_gp__mutmut_3": [
+            130,
+            22,
+            130,
+            51
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_gp__mutmut_4": [
+            130,
+            22,
+            130,
+            45
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_gp__mutmut_5": [
+            130,
+            30,
+            130,
+            44
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_gp__mutmut_6": [
+            130,
+            48,
+            130,
+            51
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_gp__mutmut_7": [
+            131,
+            8,
+            131,
+            30
+        ],
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1add_coins__mutmut_1": [
+            166,
+            17,
+            166,
+            21
+        ],
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1add_coins__mutmut_2": [
+            166,
+            20,
+            166,
+            21
+        ],
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1add_coins__mutmut_3": [
+            167,
+            18,
+            167,
+            74
+        ],
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1add_coins__mutmut_4": [
+            167,
+            39,
+            167,
+            73
+        ],
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1add_coins__mutmut_5": [
+            167,
+            39,
+            167,
+            73
+        ],
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1add_coins__mutmut_6": [
+            168,
+            8,
+            168,
+            89
+        ],
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1add_coins__mutmut_7": [
+            168,
+            8,
+            168,
+            89
+        ],
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1add_coins__mutmut_8": [
+            168,
+            8,
+            168,
+            89
+        ],
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1add_coins__mutmut_9": [
+            168,
+            8,
+            168,
+            89
+        ],
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1add_coins__mutmut_10": [
+            168,
+            8,
+            168,
+            89
+        ],
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1add_coins__mutmut_11": [
+            168,
+            8,
+            168,
+            89
+        ],
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1add_coins__mutmut_12": [
+            168,
+            44,
+            168,
+            88
+        ],
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1add_coins__mutmut_13": [
+            168,
+            44,
+            168,
+            79
+        ],
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1add_coins__mutmut_14": [
+            168,
+            44,
+            168,
+            79
+        ],
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1add_coins__mutmut_15": [
+            168,
+            44,
+            168,
+            79
+        ],
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1add_coins__mutmut_16": [
+            168,
+            44,
+            168,
+            79
+        ],
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1spend_coins__mutmut_1": [
+            173,
+            17,
+            173,
+            21
+        ],
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1spend_coins__mutmut_2": [
+            173,
+            20,
+            173,
+            21
+        ],
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1spend_coins__mutmut_3": [
+            174,
+            18,
+            174,
+            74
+        ],
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1spend_coins__mutmut_4": [
+            174,
+            39,
+            174,
+            73
+        ],
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1spend_coins__mutmut_5": [
+            174,
+            39,
+            174,
+            73
+        ],
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1spend_coins__mutmut_6": [
+            175,
+            8,
+            175,
+            53
+        ],
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1spend_coins__mutmut_7": [
+            175,
+            18,
+            175,
+            53
+        ],
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1spend_coins__mutmut_8": [
+            175,
+            18,
+            175,
+            53
+        ],
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1spend_coins__mutmut_9": [
+            175,
+            18,
+            175,
+            53
+        ],
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1spend_coins__mutmut_10": [
+            175,
+            18,
+            175,
+            53
+        ],
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1spend_coins__mutmut_11": [
+            176,
+            17,
+            176,
+            27
+        ],
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1spend_coins__mutmut_12": [
+            177,
+            18,
+            179,
+            13
+        ],
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1spend_coins__mutmut_13": [
+            180,
+            8,
+            180,
+            61
+        ],
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1spend_coins__mutmut_14": [
+            180,
+            8,
+            180,
+            61
+        ],
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1spend_coins__mutmut_15": [
+            180,
+            8,
+            180,
+            61
+        ],
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1spend_coins__mutmut_16": [
+            180,
+            8,
+            180,
+            61
+        ],
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1spend_coins__mutmut_17": [
+            180,
+            8,
+            180,
+            61
+        ],
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1spend_coins__mutmut_18": [
+            180,
+            8,
+            180,
+            61
+        ],
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1spend_coins__mutmut_19": [
+            180,
+            44,
+            180,
+            60
+        ]
+    },
+    "removed_span_by_key": {
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1can_afford_gp__mutmut_1": [
+            90,
+            18,
+            90,
+            52
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1can_afford_gp__mutmut_2": [
+            90,
+            22,
+            90,
+            51
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1can_afford_gp__mutmut_4": [
+            90,
+            30,
+            90,
+            44
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1add__mutmut_18": [
+            96,
+            43,
+            96,
+            80
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend__mutmut_18": [
+            107,
+            43,
+            107,
+            80
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend__mutmut_24": [
+            109,
+            43,
+            109,
+            66
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_cp__mutmut_10": [
+            122,
+            23,
+            122,
+            48
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_cp__mutmut_12": [
+            123,
+            32,
+            123,
+            58
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_cp__mutmut_18": [
+            124,
+            32,
+            124,
+            57
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_cp__mutmut_26": [
+            126,
+            27,
+            126,
+            51
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_gp__mutmut_1": [
+            130,
+            18,
+            130,
+            52
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_gp__mutmut_2": [
+            130,
+            22,
+            130,
+            51
+        ],
+        "app.models.inventory.treasure.x\u01c1CurrencyPurse\u01c1spend_gp__mutmut_4": [
+            130,
+            30,
+            130,
+            44
+        ],
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1add_coins__mutmut_6": [
+            168,
+            16,
+            168,
+            26
+        ],
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1add_coins__mutmut_7": [
+            168,
+            28,
+            168,
+            42
+        ],
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1add_coins__mutmut_8": [
+            168,
+            44,
+            168,
+            88
+        ],
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1add_coins__mutmut_9": [
+            168,
+            16,
+            168,
+            26
+        ],
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1add_coins__mutmut_10": [
+            168,
+            28,
+            168,
+            42
+        ],
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1add_coins__mutmut_11": [
+            168,
+            44,
+            168,
+            88
+        ],
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1add_coins__mutmut_13": [
+            168,
+            52,
+            168,
+            62
+        ],
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1add_coins__mutmut_14": [
+            168,
+            64,
+            168,
+            78
+        ],
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1add_coins__mutmut_15": [
+            168,
+            52,
+            168,
+            62
+        ],
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1add_coins__mutmut_16": [
+            168,
+            64,
+            168,
+            78
+        ],
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1spend_coins__mutmut_6": [
+            175,
+            18,
+            175,
+            53
+        ],
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1spend_coins__mutmut_7": [
+            175,
+            26,
+            175,
+            36
+        ],
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1spend_coins__mutmut_8": [
+            175,
+            38,
+            175,
+            52
+        ],
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1spend_coins__mutmut_9": [
+            175,
+            26,
+            175,
+            36
+        ],
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1spend_coins__mutmut_10": [
+            175,
+            38,
+            175,
+            52
+        ],
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1spend_coins__mutmut_12": [
+            178,
+            16,
+            178,
+            79
+        ],
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1spend_coins__mutmut_13": [
+            180,
+            16,
+            180,
+            26
+        ],
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1spend_coins__mutmut_14": [
+            180,
+            28,
+            180,
+            42
+        ],
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1spend_coins__mutmut_15": [
+            180,
+            44,
+            180,
+            60
+        ],
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1spend_coins__mutmut_16": [
+            180,
+            16,
+            180,
+            26
+        ],
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1spend_coins__mutmut_17": [
+            180,
+            28,
+            180,
+            42
+        ],
+        "app.models.inventory.treasure.x\u01c1Treasure\u01c1spend_coins__mutmut_18": [
+            180,
+            44,
+            180,
+            60
+        ]
+    }
+}

@@ -36,8 +36,7 @@ APPROVED_BLE001_IGNORES = {
     "app/metadata.py",
     "app/services/inference_service.py",
     "app/services/tool_service.py",
-    "app/services/turn_draft_service.py",
-    "app/services/turn_workflow_display.py",
+    "app/services/turn/turn_draft_service.py",
     "tests/test_slash_dispatch.py",
     "tests/test_sqlite_store.py",
 }
@@ -283,16 +282,14 @@ def test_t02_t04_consultant_candidate_counts():
             )
     assert silent_swallow_locations == []
     collaborator_arguments = {
-        ("app/services/turn_draft_service.py", "__init__", "store"),
-        ("app/services/turn_draft_service.py", "__init__", "preview_collaborator"),
-        ("app/services/turn_draft_service.py", "__init__", "tool_service"),
-        ("app/services/turn_draft_service.py", "preview", "collaborator"),
-        ("app/services/turn_workflow_service.py", "__init__", "world_store"),
-        ("app/services/turn_workflow_service.py", "__init__", "rng"),
-        ("app/services/turn_workflow_service.py", "__init__", "plan_guide"),
+        ("app/services/turn/turn_draft_service.py", "__init__", "store"),
+        ("app/services/turn/turn_draft_service.py", "__init__", "preview_collaborator"),
+        ("app/services/turn/turn_draft_service.py", "__init__", "tool_service"),
+        ("app/services/turn/turn_draft_service.py", "preview", "collaborator"),
+        ("app/services/turn/turn_workflow_service.py", "__init__", "rng"),
     }
     assert collaborator_arguments.isdisjoint(any_arguments)
-    assert len(collaborator_arguments) == 7
+    assert len(collaborator_arguments) == 5
 
 
 def test_t04_alias_candidates_are_not_registries_or_typing_assignments():
@@ -345,7 +342,7 @@ def test_t04_alias_candidates_are_not_registries_or_typing_assignments():
         for node in ast.walk(economy)
     )
     build_services = (APP / "services" / "build_services.py").read_text(encoding="utf-8")
-    assert "draft_service=draft" in build_services
+    assert '"turn_draft": draft_service' in build_services
     assert "turn.draft_service =" not in build_services
     assert "turn.draft =" not in build_services
     assert "turn.turn_draft =" not in build_services

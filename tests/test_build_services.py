@@ -1,21 +1,25 @@
-"""SPEC-0049 WP-3 workflow service wiring regressions (T-3.1)."""
+"""SPEC-0065 WP-1 production service wiring regressions."""
 
 import asyncio
 
 from app.deps import get_turn_draft_service, set_services
+from app.repos import make_default_repos
 from app.services.build_services import build_services
-from app.services.repos import make_default_repos
-from app.services.turn_draft_service import TurnDraftService
+from app.services.turn.turn_draft_service import TurnDraftService
 
 
-def test_workflow_draft_dependency_uses_declared_constructor_attribute_only():
-    services = build_services(make_default_repos(), enable_tool_discovery=False)
+def test_build_services_exposes_direct_turn_and_draft_providers():
+    repos = make_default_repos()
+    services = build_services(repos, enable_tool_discovery=False)
     set_services(services)
     try:
         workflow = services["turn"]
-        assert isinstance(workflow.draft_service, TurnDraftService)
-        assert get_turn_draft_service() is workflow.draft_service
-        assert not hasattr(workflow, "draft")
-        assert not hasattr(workflow, "turn_draft")
+        draft = services["turn_draft"]
+        assert isinstance(draft, TurnDraftService)
+        assert services["session"] is repos["session"]
+        assert services["world"] is repos["world"]
+        assert services["session"] is services["world"]
+        assert get_turn_draft_service() is draft
+        assert not hasattr(workflow, "draft_service")
     finally:
         asyncio.run(services["inference"].shutdown())

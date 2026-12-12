@@ -1,0 +1,408 @@
+{
+    "exit_code_by_key": {
+        "app.models.character.progression.x\u01c1ClassLevel\u01c1spend_hit_die__mutmut_1": null,
+        "app.models.character.progression.x\u01c1ClassLevel\u01c1spend_hit_die__mutmut_2": null,
+        "app.models.character.progression.x\u01c1ClassLevel\u01c1spend_hit_die__mutmut_3": null,
+        "app.models.character.progression.x\u01c1ClassLevel\u01c1spend_hit_die__mutmut_4": null,
+        "app.models.character.progression.x\u01c1ClassLevel\u01c1spend_hit_die__mutmut_5": null,
+        "app.models.character.progression.x\u01c1ClassLevel\u01c1spend_hit_die__mutmut_6": null,
+        "app.models.character.progression.x\u01c1ClassLevel\u01c1spend_hit_die__mutmut_7": null,
+        "app.models.character.progression.x\u01c1ClassLevel\u01c1spend_hit_die__mutmut_8": null,
+        "app.models.character.progression.x\u01c1ClassLevel\u01c1spend_hit_die__mutmut_9": null,
+        "app.models.character.progression.x\u01c1ClassLevel\u01c1spend_hit_die__mutmut_10": null,
+        "app.models.character.progression.x\u01c1ClassLevel\u01c1spend_hit_die__mutmut_11": null,
+        "app.models.character.progression.x\u01c1ClassLevel\u01c1recover_hit_dice__mutmut_1": null,
+        "app.models.character.progression.x\u01c1ClassLevel\u01c1recover_hit_dice__mutmut_2": null,
+        "app.models.character.progression.x\u01c1ClassLevel\u01c1recover_hit_dice__mutmut_3": null,
+        "app.models.character.progression.x\u01c1ClassLevel\u01c1recover_hit_dice__mutmut_4": null,
+        "app.models.character.progression.x\u01c1ClassLevel\u01c1recover_hit_dice__mutmut_5": null,
+        "app.models.character.progression.x\u01c1ClassLevel\u01c1recover_hit_dice__mutmut_6": null,
+        "app.models.character.progression.x\u01c1ClassLevel\u01c1recover_hit_dice__mutmut_7": null,
+        "app.models.character.progression.x\u01c1ClassLevel\u01c1recover_hit_dice__mutmut_8": null,
+        "app.models.character.progression.x\u01c1ClassLevel\u01c1recover_hit_dice__mutmut_9": null,
+        "app.models.character.progression.x\u01c1ClassLevel\u01c1recover_hit_dice__mutmut_10": null,
+        "app.models.character.progression.x\u01c1ClassLevel\u01c1recover_hit_dice__mutmut_11": null,
+        "app.models.character.progression.x\u01c1ClassLevel\u01c1recover_hit_dice__mutmut_12": null,
+        "app.models.character.progression.x\u01c1ClassLevel\u01c1recover_hit_dice__mutmut_13": null,
+        "app.models.character.progression.x\u01c1CharacterProgression\u01c1add_or_advance_class__mutmut_1": null,
+        "app.models.character.progression.x\u01c1CharacterProgression\u01c1add_or_advance_class__mutmut_2": null,
+        "app.models.character.progression.x\u01c1CharacterProgression\u01c1add_or_advance_class__mutmut_3": null,
+        "app.models.character.progression.x\u01c1CharacterProgression\u01c1add_or_advance_class__mutmut_4": null,
+        "app.models.character.progression.x\u01c1CharacterProgression\u01c1add_or_advance_class__mutmut_5": null,
+        "app.models.character.progression.x\u01c1CharacterProgression\u01c1add_or_advance_class__mutmut_6": null,
+        "app.models.character.progression.x\u01c1CharacterProgression\u01c1add_or_advance_class__mutmut_7": null,
+        "app.models.character.progression.x\u01c1CharacterProgression\u01c1add_or_advance_class__mutmut_8": null,
+        "app.models.character.progression.x\u01c1CharacterProgression\u01c1add_or_advance_class__mutmut_9": null,
+        "app.models.character.progression.x\u01c1CharacterProgression\u01c1add_or_advance_class__mutmut_10": null,
+        "app.models.character.progression.x\u01c1CharacterProgression\u01c1add_or_advance_class__mutmut_11": null,
+        "app.models.character.progression.x\u01c1CharacterProgression\u01c1add_or_advance_class__mutmut_12": null,
+        "app.models.character.progression.x\u01c1CharacterProgression\u01c1add_or_advance_class__mutmut_13": null,
+        "app.models.character.progression.x\u01c1CharacterProgression\u01c1add_or_advance_class__mutmut_14": null,
+        "app.models.character.progression.x\u01c1CharacterProgression\u01c1add_or_advance_class__mutmut_15": null,
+        "app.models.character.progression.x\u01c1CharacterProgression\u01c1add_or_advance_class__mutmut_16": null,
+        "app.models.character.progression.x\u01c1CharacterProgression\u01c1add_or_advance_class__mutmut_17": null,
+        "app.models.character.progression.x\u01c1CharacterProgression\u01c1add_or_advance_class__mutmut_18": null,
+        "app.models.character.progression.x\u01c1CharacterProgression\u01c1add_or_advance_class__mutmut_19": null,
+        "app.models.character.progression.x\u01c1CharacterProgression\u01c1add_or_advance_class__mutmut_20": null,
+        "app.models.character.progression.x\u01c1CharacterProgression\u01c1add_or_advance_class__mutmut_21": null,
+        "app.models.character.progression.x\u01c1CharacterProgression\u01c1add_or_advance_class__mutmut_22": null,
+        "app.models.character.progression.x\u01c1CharacterProgression\u01c1add_or_advance_class__mutmut_23": null,
+        "app.models.character.progression.x\u01c1CharacterProgression\u01c1add_or_advance_class__mutmut_24": null,
+        "app.models.character.progression.x\u01c1CharacterProgression\u01c1add_or_advance_class__mutmut_25": null,
+        "app.models.character.progression.x\u01c1CharacterProgression\u01c1add_or_advance_class__mutmut_26": null
+    },
+    "hash_by_function_name": {
+        "x\u01c1ClassLevel\u01c1spend_hit_die": "082cd180ea7a",
+        "x\u01c1ClassLevel\u01c1recover_hit_dice": "8da9fcc5feb4",
+        "x\u01c1CharacterProgression\u01c1add_or_advance_class": "79e56d4868df"
+    },
+    "type_check_error_by_key": {},
+    "durations_by_key": {},
+    "estimated_durations_by_key": {},
+    "source_span_by_key": {
+        "app.models.character.progression.x\u01c1ClassLevel\u01c1spend_hit_die__mutmut_1": [
+            26,
+            41,
+            26,
+            42
+        ],
+        "app.models.character.progression.x\u01c1ClassLevel\u01c1spend_hit_die__mutmut_2": [
+            27,
+            16,
+            27,
+            20
+        ],
+        "app.models.character.progression.x\u01c1ClassLevel\u01c1spend_hit_die__mutmut_3": [
+            27,
+            19,
+            27,
+            20
+        ],
+        "app.models.character.progression.x\u01c1ClassLevel\u01c1spend_hit_die__mutmut_4": [
+            28,
+            18,
+            28,
+            71
+        ],
+        "app.models.character.progression.x\u01c1ClassLevel\u01c1spend_hit_die__mutmut_5": [
+            28,
+            39,
+            28,
+            70
+        ],
+        "app.models.character.progression.x\u01c1ClassLevel\u01c1spend_hit_die__mutmut_6": [
+            28,
+            39,
+            28,
+            70
+        ],
+        "app.models.character.progression.x\u01c1ClassLevel\u01c1spend_hit_die__mutmut_7": [
+            28,
+            39,
+            28,
+            70
+        ],
+        "app.models.character.progression.x\u01c1ClassLevel\u01c1spend_hit_die__mutmut_8": [
+            29,
+            34,
+            29,
+            42
+        ],
+        "app.models.character.progression.x\u01c1ClassLevel\u01c1spend_hit_die__mutmut_9": [
+            30,
+            18,
+            30,
+            94
+        ],
+        "app.models.character.progression.x\u01c1ClassLevel\u01c1spend_hit_die__mutmut_10": [
+            31,
+            8,
+            31,
+            35
+        ],
+        "app.models.character.progression.x\u01c1ClassLevel\u01c1spend_hit_die__mutmut_11": [
+            31,
+            8,
+            31,
+            35
+        ],
+        "app.models.character.progression.x\u01c1ClassLevel\u01c1recover_hit_dice__mutmut_1": [
+            34,
+            16,
+            34,
+            20
+        ],
+        "app.models.character.progression.x\u01c1ClassLevel\u01c1recover_hit_dice__mutmut_2": [
+            34,
+            19,
+            34,
+            20
+        ],
+        "app.models.character.progression.x\u01c1ClassLevel\u01c1recover_hit_dice__mutmut_3": [
+            35,
+            18,
+            35,
+            75
+        ],
+        "app.models.character.progression.x\u01c1ClassLevel\u01c1recover_hit_dice__mutmut_4": [
+            35,
+            39,
+            35,
+            74
+        ],
+        "app.models.character.progression.x\u01c1ClassLevel\u01c1recover_hit_dice__mutmut_5": [
+            35,
+            39,
+            35,
+            74
+        ],
+        "app.models.character.progression.x\u01c1ClassLevel\u01c1recover_hit_dice__mutmut_6": [
+            35,
+            39,
+            35,
+            74
+        ],
+        "app.models.character.progression.x\u01c1ClassLevel\u01c1recover_hit_dice__mutmut_7": [
+            36,
+            8,
+            36,
+            49
+        ],
+        "app.models.character.progression.x\u01c1ClassLevel\u01c1recover_hit_dice__mutmut_8": [
+            36,
+            19,
+            36,
+            49
+        ],
+        "app.models.character.progression.x\u01c1ClassLevel\u01c1recover_hit_dice__mutmut_9": [
+            36,
+            19,
+            36,
+            49
+        ],
+        "app.models.character.progression.x\u01c1ClassLevel\u01c1recover_hit_dice__mutmut_10": [
+            36,
+            19,
+            36,
+            49
+        ],
+        "app.models.character.progression.x\u01c1ClassLevel\u01c1recover_hit_dice__mutmut_11": [
+            36,
+            19,
+            36,
+            49
+        ],
+        "app.models.character.progression.x\u01c1ClassLevel\u01c1recover_hit_dice__mutmut_12": [
+            37,
+            8,
+            37,
+            38
+        ],
+        "app.models.character.progression.x\u01c1ClassLevel\u01c1recover_hit_dice__mutmut_13": [
+            37,
+            8,
+            37,
+            38
+        ],
+        "app.models.character.progression.x\u01c1CharacterProgression\u01c1add_or_advance_class__mutmut_1": [
+            67,
+            29,
+            67,
+            30
+        ],
+        "app.models.character.progression.x\u01c1CharacterProgression\u01c1add_or_advance_class__mutmut_2": [
+            68,
+            29,
+            68,
+            31
+        ],
+        "app.models.character.progression.x\u01c1CharacterProgression\u01c1add_or_advance_class__mutmut_3": [
+            70,
+            8,
+            70,
+            70
+        ],
+        "app.models.character.progression.x\u01c1CharacterProgression\u01c1add_or_advance_class__mutmut_4": [
+            70,
+            16,
+            70,
+            70
+        ],
+        "app.models.character.progression.x\u01c1CharacterProgression\u01c1add_or_advance_class__mutmut_5": [
+            71,
+            16,
+            71,
+            22
+        ],
+        "app.models.character.progression.x\u01c1CharacterProgression\u01c1add_or_advance_class__mutmut_6": [
+            71,
+            20,
+            71,
+            22
+        ],
+        "app.models.character.progression.x\u01c1CharacterProgression\u01c1add_or_advance_class__mutmut_7": [
+            72,
+            18,
+            72,
+            82
+        ],
+        "app.models.character.progression.x\u01c1CharacterProgression\u01c1add_or_advance_class__mutmut_8": [
+            72,
+            39,
+            72,
+            81
+        ],
+        "app.models.character.progression.x\u01c1CharacterProgression\u01c1add_or_advance_class__mutmut_9": [
+            72,
+            39,
+            72,
+            81
+        ],
+        "app.models.character.progression.x\u01c1CharacterProgression\u01c1add_or_advance_class__mutmut_10": [
+            72,
+            39,
+            72,
+            81
+        ],
+        "app.models.character.progression.x\u01c1CharacterProgression\u01c1add_or_advance_class__mutmut_11": [
+            74,
+            34,
+            74,
+            48
+        ],
+        "app.models.character.progression.x\u01c1CharacterProgression\u01c1add_or_advance_class__mutmut_12": [
+            75,
+            16,
+            75,
+            35
+        ],
+        "app.models.character.progression.x\u01c1CharacterProgression\u01c1add_or_advance_class__mutmut_13": [
+            75,
+            16,
+            75,
+            35
+        ],
+        "app.models.character.progression.x\u01c1CharacterProgression\u01c1add_or_advance_class__mutmut_14": [
+            75,
+            34,
+            75,
+            35
+        ],
+        "app.models.character.progression.x\u01c1CharacterProgression\u01c1add_or_advance_class__mutmut_15": [
+            77,
+            20,
+            77,
+            58
+        ],
+        "app.models.character.progression.x\u01c1CharacterProgression\u01c1add_or_advance_class__mutmut_16": [
+            79,
+            8,
+            84,
+            9
+        ],
+        "app.models.character.progression.x\u01c1CharacterProgression\u01c1add_or_advance_class__mutmut_17": [
+            79,
+            18,
+            84,
+            9
+        ],
+        "app.models.character.progression.x\u01c1CharacterProgression\u01c1add_or_advance_class__mutmut_18": [
+            79,
+            18,
+            84,
+            9
+        ],
+        "app.models.character.progression.x\u01c1CharacterProgression\u01c1add_or_advance_class__mutmut_19": [
+            79,
+            18,
+            84,
+            9
+        ],
+        "app.models.character.progression.x\u01c1CharacterProgression\u01c1add_or_advance_class__mutmut_20": [
+            79,
+            18,
+            84,
+            9
+        ],
+        "app.models.character.progression.x\u01c1CharacterProgression\u01c1add_or_advance_class__mutmut_21": [
+            79,
+            18,
+            84,
+            9
+        ],
+        "app.models.character.progression.x\u01c1CharacterProgression\u01c1add_or_advance_class__mutmut_22": [
+            79,
+            18,
+            84,
+            9
+        ],
+        "app.models.character.progression.x\u01c1CharacterProgression\u01c1add_or_advance_class__mutmut_23": [
+            79,
+            18,
+            84,
+            9
+        ],
+        "app.models.character.progression.x\u01c1CharacterProgression\u01c1add_or_advance_class__mutmut_24": [
+            79,
+            18,
+            84,
+            9
+        ],
+        "app.models.character.progression.x\u01c1CharacterProgression\u01c1add_or_advance_class__mutmut_25": [
+            82,
+            18,
+            82,
+            19
+        ],
+        "app.models.character.progression.x\u01c1CharacterProgression\u01c1add_or_advance_class__mutmut_26": [
+            85,
+            8,
+            85,
+            36
+        ]
+    },
+    "removed_span_by_key": {
+        "app.models.character.progression.x\u01c1ClassLevel\u01c1spend_hit_die__mutmut_9": [
+            30,
+            39,
+            30,
+            93
+        ],
+        "app.models.character.progression.x\u01c1ClassLevel\u01c1recover_hit_dice__mutmut_7": [
+            36,
+            19,
+            36,
+            49
+        ],
+        "app.models.character.progression.x\u01c1ClassLevel\u01c1recover_hit_dice__mutmut_8": [
+            36,
+            23,
+            36,
+            41
+        ],
+        "app.models.character.progression.x\u01c1ClassLevel\u01c1recover_hit_dice__mutmut_10": [
+            36,
+            23,
+            36,
+            41
+        ],
+        "app.models.character.progression.x\u01c1CharacterProgression\u01c1add_or_advance_class__mutmut_3": [
+            70,
+            16,
+            70,
+            70
+        ],
+        "app.models.character.progression.x\u01c1CharacterProgression\u01c1add_or_advance_class__mutmut_4": [
+            70,
+            20,
+            70,
+            69
+        ],
+        "app.models.character.progression.x\u01c1CharacterProgression\u01c1add_or_advance_class__mutmut_16": [
+            79,
+            18,
+            84,
+            9
+        ]
+    }
+}

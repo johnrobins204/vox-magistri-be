@@ -1,0 +1,72 @@
+{
+  "ollama": {
+    "base_url": "http://127.0.0.1:11434",
+    "model": "llama3.1:8b",
+    "timeout_seconds": 120,
+    "stream": false,
+    "embedding_model": "nomic-embed-text",
+    "embedding_dimensions": 768,
+    "num_ctx": 8192,
+    "adjudication_temperature": 0.15,
+    "narration_temperature": 0.75,
+    "keep_alive": "15m"
+  },
+  "app": {
+    "environment": "development",
+    "seed_sample_data": false,
+    "max_turns": 6,
+    "max_field_len": 240,
+    "recap_budget_chars": 1500
+  },
+  "server": {
+    "host": "127.0.0.1",
+    "port": 5000,
+    "allowed_origins": [
+      "http://localhost:5173",
+      "http://127.0.0.1:5173"
+    ]
+  },
+  "tools": {
+    "enable_discovery": true,
+    "tool_packages": [
+      "app.intelligence.tools"
+    ]
+  },
+  "prompts": {
+    "enable_narration": true,
+    "enable_adjudication": true,
+    "verbosity_default": "normal",
+    "rules_budget_chars": 6000,
+    "dm_voice": {
+      "tone": "neutral",
+      "persona": "classic_dm",
+      "sensory_focus": "balanced",
+      "consequence_level": "moderate"
+    }
+  },
+  "world": {
+    "enable_world_guidance": true,
+    "default_modes": [
+      "Clarify",
+      "Expand",
+      "Connect",
+      "Challenge"
+    ],
+    "entity_budget_chars": 1500,
+    "detect_mentions": true,
+    "max_candidates_per_reply": 3
+  },
+  "database": {
+    "url": "sqlite:///./dnd.db",
+    "echo": false
+  },
+  "auth": {
+    "local_dev_token": "dev"
+  },
+  "logging": {
+    "level": "INFO",
+    "log_dir": "logs",
+    "max_bytes": 10485760,
+    "backup_count": 5
+  }
+}

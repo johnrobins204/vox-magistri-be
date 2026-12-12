@@ -16,8 +16,8 @@ from app.intelligence.prompts import (
 from app.intelligence.voice_config import load_voice_configs
 from app.models.character import Character
 from app.reference.species import load_species
+from app.repos import SqliteSessionStore, make_default_repos
 from app.services.build_services import build_services
-from app.services.repos import SqliteSessionStore, make_default_repos
 from app.services.tool_service import ToolService
 from tests.session_helpers import make_stub_service, wait_idle
 
@@ -92,6 +92,7 @@ def test_build_services_loads_reference_before_inference():
             "world",
             "mutation",
             "turn",
+            "turn_draft",
         }
     finally:
         asyncio.run(inference.shutdown())

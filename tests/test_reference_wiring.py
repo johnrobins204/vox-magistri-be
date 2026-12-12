@@ -5,8 +5,8 @@ No test opens a network connection or needs Ollama.
 
 import asyncio
 
+from app.repos import make_default_repos
 from app.services.build_services import build_services
-from app.services.repos import make_default_repos
 
 
 def _build():

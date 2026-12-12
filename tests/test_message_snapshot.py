@@ -1,5 +1,5 @@
+from app.repos import SqliteSessionStore
 from app.schemas.turn import TurnDraft
-from app.services.repos import SqliteSessionStore
 
 
 def test_commit_receipt_and_final_intent_share_one_message_snapshot():

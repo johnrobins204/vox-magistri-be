@@ -3,8 +3,8 @@ import threading
 
 import pytest
 
+from app.repos import SqliteSessionStore
 from app.services.inference_service import InferenceCancelled, InferenceEvent
-from app.services.repos import SqliteSessionStore
 from app.type_defs import InferenceEventKind
 from tests.session_helpers import make_stub_service, wait_idle
 

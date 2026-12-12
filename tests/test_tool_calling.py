@@ -18,8 +18,8 @@ from app.intelligence.tools import narrate as narrate_tool
 from app.models.character import Character
 from app.models.encounter import EncounterState
 from app.reference.rules import Rule
+from app.repos import make_default_repos
 from app.services.build_services import build_services
-from app.services.repos import make_default_repos
 from app.services.tool_service import ToolService, UnknownToolError
 from tests.creature_fixtures import make_creature
 from tests.session_helpers import AUTH
@@ -294,6 +294,7 @@ def test_build_services_wires_tool_service_into_inference():
         "world",
         "mutation",
         "turn",
+        "turn_draft",
     }
     assert services["inference"]._tool_service is services["tool"]
     assert services["tool"].default_context["inference"] is services["inference"]

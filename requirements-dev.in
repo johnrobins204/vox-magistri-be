@@ -1,0 +1,5 @@
+coverage
+deptry
+mutmut
+pytest
+ruff

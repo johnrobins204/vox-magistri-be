@@ -5,8 +5,8 @@ from fastapi.testclient import TestClient
 
 from app.api.v1.session import stream_message
 from app.factory import create_app
+from app.repos import SqliteSessionStore
 from app.services.inference_service import InferenceEvent
-from app.services.repos import SqliteSessionStore
 from app.type_defs import InferenceEventKind
 from tests.session_helpers import AUTH, make_stub_service
 

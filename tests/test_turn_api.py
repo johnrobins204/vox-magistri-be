@@ -399,6 +399,99 @@ def test_turn_workflow_dispatches_closed_lifecycle_actions(client):
     assert canceled.json()["draft"]["lifecycle"] == "canceled"
 
 
+def test_turn_workflow_uses_direct_draft_and_commit_service_owners(client, monkeypatch):
+    from app.deps import get_services
+
+    services = get_services()
+    draft = services["turn_draft"]
+    workflow = services["turn"]
+    calls = []
+    originals = {
+        name: getattr(draft, name)
+        for name in ("start_turn", "update_draft", "preview", "cancel_turn", "restart_turn")
+    }
+    original_commit = workflow.commit_draft
+
+    def draft_call(name):
+        def call(*args, **kwargs):
+            calls.append(name)
+            return originals[name](*args, **kwargs)
+
+        return call
+
+    for name in originals:
+        monkeypatch.setattr(draft, name, draft_call(name))
+
+    def commit_draft(*args, **kwargs):
+        calls.append("commit_draft")
+        return original_commit(*args, **kwargs)
+
+    monkeypatch.setattr(workflow, "commit_draft", commit_draft)
+    session_id = client.post("/api/v1/sessions", json={}, headers=AUTH).json()["session_id"]
+    base = f"/api/v1/sessions/{session_id}/turn-workflow"
+    started = client.post(
+        base,
+        json={"action": "start_turn", "prompt": "Listen"},
+        headers=AUTH,
+    ).json()["draft"]
+    updated = client.post(
+        base,
+        json={
+            "action": "update_draft",
+            "draft_id": started["draft_id"],
+            "revision": started["revision"],
+            "prompt": "Listen carefully",
+        },
+        headers=AUTH,
+    ).json()["draft"]
+    client.post(
+        base,
+        json={
+            "action": "preview_draft",
+            "draft_id": updated["draft_id"],
+            "revision": updated["revision"],
+        },
+        headers=AUTH,
+    )
+    canceled = client.post(
+        base,
+        json={
+            "action": "cancel_turn",
+            "draft_id": updated["draft_id"],
+            "revision": updated["revision"],
+        },
+        headers=AUTH,
+    ).json()["draft"]
+    restarted = client.post(
+        base,
+        json={
+            "action": "restart_turn",
+            "draft_id": canceled["draft_id"],
+            "revision": canceled["revision"],
+        },
+        headers=AUTH,
+    ).json()["draft"]
+    client.post(
+        base,
+        json={
+            "action": "commit_turn",
+            "draft_id": restarted["draft_id"],
+            "revision": restarted["revision"],
+        },
+        headers=AUTH,
+    )
+
+    assert calls == [
+        "start_turn",
+        "update_draft",
+        "preview",
+        "cancel_turn",
+        "restart_turn",
+        "start_turn",
+        "commit_draft",
+    ]
+
+
 def test_missing_client_plan_uses_production_wiring_for_one_server_proposal(
     client, app, monkeypatch
 ):
@@ -499,6 +592,18 @@ def test_turn_workflow_stale_revision_is_409_and_extra_field_is_422(client):
     )
     assert stale.status_code == 409
     assert "stale_revision" in stale.json()["detail"]
+
+    missing = client.post(
+        base,
+        json={
+            "action": "preview_draft",
+            "draft_id": "missing-draft",
+            "revision": 1,
+        },
+        headers=AUTH,
+    )
+    assert missing.status_code == 404
+    assert "draft_not_found" in missing.json()["detail"]
 
     unknown = client.post(
         base,

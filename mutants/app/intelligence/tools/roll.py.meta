@@ -1,0 +1,3500 @@
+{
+    "exit_code_by_key": {
+        "app.intelligence.tools.roll.x_run__mutmut_1": null,
+        "app.intelligence.tools.roll.x_run__mutmut_2": null,
+        "app.intelligence.tools.roll.x_run__mutmut_3": null,
+        "app.intelligence.tools.roll.x_run__mutmut_4": null,
+        "app.intelligence.tools.roll.x_run__mutmut_5": null,
+        "app.intelligence.tools.roll.x_run__mutmut_6": null,
+        "app.intelligence.tools.roll.x_run__mutmut_7": null,
+        "app.intelligence.tools.roll.x_run__mutmut_8": null,
+        "app.intelligence.tools.roll.x_run__mutmut_9": null,
+        "app.intelligence.tools.roll.x_run__mutmut_10": null,
+        "app.intelligence.tools.roll.x_run__mutmut_11": null,
+        "app.intelligence.tools.roll.x_run__mutmut_12": null,
+        "app.intelligence.tools.roll.x_run__mutmut_13": null,
+        "app.intelligence.tools.roll.x_run__mutmut_14": null,
+        "app.intelligence.tools.roll.x_run__mutmut_15": null,
+        "app.intelligence.tools.roll.x_run__mutmut_16": null,
+        "app.intelligence.tools.roll.x_run__mutmut_17": null,
+        "app.intelligence.tools.roll.x_run__mutmut_18": null,
+        "app.intelligence.tools.roll.x_run__mutmut_19": null,
+        "app.intelligence.tools.roll.x_run__mutmut_20": null,
+        "app.intelligence.tools.roll.x_run__mutmut_21": null,
+        "app.intelligence.tools.roll.x_run__mutmut_22": null,
+        "app.intelligence.tools.roll.x_run__mutmut_23": null,
+        "app.intelligence.tools.roll.x_run__mutmut_24": null,
+        "app.intelligence.tools.roll.x_run__mutmut_25": null,
+        "app.intelligence.tools.roll.x_run__mutmut_26": null,
+        "app.intelligence.tools.roll.x_run__mutmut_27": null,
+        "app.intelligence.tools.roll.x_run__mutmut_28": null,
+        "app.intelligence.tools.roll.x_run__mutmut_29": null,
+        "app.intelligence.tools.roll.x_run__mutmut_30": null,
+        "app.intelligence.tools.roll.x_run__mutmut_31": null,
+        "app.intelligence.tools.roll.x_run__mutmut_32": null,
+        "app.intelligence.tools.roll.x_run__mutmut_33": null,
+        "app.intelligence.tools.roll.x_run__mutmut_34": null,
+        "app.intelligence.tools.roll.x_run__mutmut_35": null,
+        "app.intelligence.tools.roll.x_run__mutmut_36": null,
+        "app.intelligence.tools.roll.x_run__mutmut_37": null,
+        "app.intelligence.tools.roll.x_run__mutmut_38": null,
+        "app.intelligence.tools.roll.x_run__mutmut_39": null,
+        "app.intelligence.tools.roll.x_preflight__mutmut_1": null,
+        "app.intelligence.tools.roll.x_preflight__mutmut_2": null,
+        "app.intelligence.tools.roll.x_preflight__mutmut_3": null,
+        "app.intelligence.tools.roll.x_preflight__mutmut_4": null,
+        "app.intelligence.tools.roll.x_preflight__mutmut_5": null,
+        "app.intelligence.tools.roll.x_preflight__mutmut_6": null,
+        "app.intelligence.tools.roll.x_preflight__mutmut_7": null,
+        "app.intelligence.tools.roll.x_preflight__mutmut_8": null,
+        "app.intelligence.tools.roll.x_preflight__mutmut_9": null,
+        "app.intelligence.tools.roll.x_preflight__mutmut_10": null,
+        "app.intelligence.tools.roll.x_preflight__mutmut_11": null,
+        "app.intelligence.tools.roll.x_preflight__mutmut_12": null,
+        "app.intelligence.tools.roll.x_preflight__mutmut_13": null,
+        "app.intelligence.tools.roll.x_preflight__mutmut_14": null,
+        "app.intelligence.tools.roll.x_preflight__mutmut_15": null,
+        "app.intelligence.tools.roll.x_preflight__mutmut_16": null,
+        "app.intelligence.tools.roll.x_preflight__mutmut_17": null,
+        "app.intelligence.tools.roll.x_preflight__mutmut_18": null,
+        "app.intelligence.tools.roll.x_preflight__mutmut_19": null,
+        "app.intelligence.tools.roll.x_preflight__mutmut_20": null,
+        "app.intelligence.tools.roll.x_preflight__mutmut_21": null,
+        "app.intelligence.tools.roll.x_preflight__mutmut_22": null,
+        "app.intelligence.tools.roll.x_preflight__mutmut_23": null,
+        "app.intelligence.tools.roll.x_preflight__mutmut_24": null,
+        "app.intelligence.tools.roll.x_preflight__mutmut_25": null,
+        "app.intelligence.tools.roll.x_preflight__mutmut_26": null,
+        "app.intelligence.tools.roll.x_preflight__mutmut_27": null,
+        "app.intelligence.tools.roll.x_preflight__mutmut_28": null,
+        "app.intelligence.tools.roll.x_preflight__mutmut_29": null,
+        "app.intelligence.tools.roll.x_preflight__mutmut_30": null,
+        "app.intelligence.tools.roll.x_preflight__mutmut_31": null,
+        "app.intelligence.tools.roll.x_preflight__mutmut_32": null,
+        "app.intelligence.tools.roll.x_preflight__mutmut_33": null,
+        "app.intelligence.tools.roll.x_preflight__mutmut_34": null,
+        "app.intelligence.tools.roll.x_preflight__mutmut_35": null,
+        "app.intelligence.tools.roll.x_preflight__mutmut_36": null,
+        "app.intelligence.tools.roll.x_preflight__mutmut_37": null,
+        "app.intelligence.tools.roll.x_evaluate__mutmut_1": null,
+        "app.intelligence.tools.roll.x_evaluate__mutmut_2": null,
+        "app.intelligence.tools.roll.x_evaluate__mutmut_3": null,
+        "app.intelligence.tools.roll.x_evaluate__mutmut_4": null,
+        "app.intelligence.tools.roll.x_evaluate__mutmut_5": null,
+        "app.intelligence.tools.roll.x_evaluate__mutmut_6": null,
+        "app.intelligence.tools.roll.x_evaluate__mutmut_7": null,
+        "app.intelligence.tools.roll.x_evaluate__mutmut_8": null,
+        "app.intelligence.tools.roll.x_evaluate__mutmut_9": null,
+        "app.intelligence.tools.roll.x_evaluate__mutmut_10": null,
+        "app.intelligence.tools.roll.x__prepare__mutmut_1": null,
+        "app.intelligence.tools.roll.x__prepare__mutmut_2": null,
+        "app.intelligence.tools.roll.x__prepare__mutmut_3": null,
+        "app.intelligence.tools.roll.x__prepare__mutmut_4": null,
+        "app.intelligence.tools.roll.x__prepare__mutmut_5": null,
+        "app.intelligence.tools.roll.x__prepare__mutmut_6": null,
+        "app.intelligence.tools.roll.x__prepare__mutmut_7": null,
+        "app.intelligence.tools.roll.x__prepare__mutmut_8": null,
+        "app.intelligence.tools.roll.x__prepare__mutmut_9": null,
+        "app.intelligence.tools.roll.x__prepare__mutmut_10": null,
+        "app.intelligence.tools.roll.x__prepare__mutmut_11": null,
+        "app.intelligence.tools.roll.x__prepare__mutmut_12": null,
+        "app.intelligence.tools.roll.x__prepare__mutmut_13": null,
+        "app.intelligence.tools.roll.x__prepare__mutmut_14": null,
+        "app.intelligence.tools.roll.x__prepare__mutmut_15": null,
+        "app.intelligence.tools.roll.x__prepare__mutmut_16": null,
+        "app.intelligence.tools.roll.x__prepare__mutmut_17": null,
+        "app.intelligence.tools.roll.x__prepare__mutmut_18": null,
+        "app.intelligence.tools.roll.x__roll__mutmut_1": null,
+        "app.intelligence.tools.roll.x__roll__mutmut_2": null,
+        "app.intelligence.tools.roll.x__roll__mutmut_3": null,
+        "app.intelligence.tools.roll.x__roll__mutmut_4": null,
+        "app.intelligence.tools.roll.x__roll__mutmut_5": null,
+        "app.intelligence.tools.roll.x__roll__mutmut_6": null,
+        "app.intelligence.tools.roll.x__roll__mutmut_7": null,
+        "app.intelligence.tools.roll.x__roll__mutmut_8": null,
+        "app.intelligence.tools.roll.x__roll__mutmut_9": null,
+        "app.intelligence.tools.roll.x__roll__mutmut_10": null,
+        "app.intelligence.tools.roll.x__roll__mutmut_11": null,
+        "app.intelligence.tools.roll.x__roll__mutmut_12": null,
+        "app.intelligence.tools.roll.x__roll__mutmut_13": null,
+        "app.intelligence.tools.roll.x__roll__mutmut_14": null,
+        "app.intelligence.tools.roll.x__roll__mutmut_15": null,
+        "app.intelligence.tools.roll.x__roll__mutmut_16": null,
+        "app.intelligence.tools.roll.x__roll__mutmut_17": null,
+        "app.intelligence.tools.roll.x__roll__mutmut_18": null,
+        "app.intelligence.tools.roll.x__roll__mutmut_19": null,
+        "app.intelligence.tools.roll.x__roll__mutmut_20": null,
+        "app.intelligence.tools.roll.x__roll__mutmut_21": null,
+        "app.intelligence.tools.roll.x__roll__mutmut_22": null,
+        "app.intelligence.tools.roll.x__roll__mutmut_23": null,
+        "app.intelligence.tools.roll.x__roll__mutmut_24": null,
+        "app.intelligence.tools.roll.x__roll__mutmut_25": null,
+        "app.intelligence.tools.roll.x__roll__mutmut_26": null,
+        "app.intelligence.tools.roll.x__roll__mutmut_27": null,
+        "app.intelligence.tools.roll.x__roll__mutmut_28": null,
+        "app.intelligence.tools.roll.x__roll__mutmut_29": null,
+        "app.intelligence.tools.roll.x__roll__mutmut_30": null,
+        "app.intelligence.tools.roll.x__roll__mutmut_31": null,
+        "app.intelligence.tools.roll.x__roll__mutmut_32": null,
+        "app.intelligence.tools.roll.x__roll__mutmut_33": null,
+        "app.intelligence.tools.roll.x__roll__mutmut_34": null,
+        "app.intelligence.tools.roll.x__roll__mutmut_35": null,
+        "app.intelligence.tools.roll.x__roll__mutmut_36": null,
+        "app.intelligence.tools.roll.x__roll__mutmut_37": null,
+        "app.intelligence.tools.roll.x__roll__mutmut_38": null,
+        "app.intelligence.tools.roll.x__roll__mutmut_39": null,
+        "app.intelligence.tools.roll.x__roll__mutmut_40": null,
+        "app.intelligence.tools.roll.x__roll__mutmut_41": null,
+        "app.intelligence.tools.roll.x__roll__mutmut_42": null,
+        "app.intelligence.tools.roll.x__roll__mutmut_43": null,
+        "app.intelligence.tools.roll.x__roll__mutmut_44": null,
+        "app.intelligence.tools.roll.x__roll__mutmut_45": null,
+        "app.intelligence.tools.roll.x__roll__mutmut_46": null,
+        "app.intelligence.tools.roll.x__roll__mutmut_47": null,
+        "app.intelligence.tools.roll.x__roll__mutmut_48": null,
+        "app.intelligence.tools.roll.x__roll__mutmut_49": null,
+        "app.intelligence.tools.roll.x__roll__mutmut_50": null,
+        "app.intelligence.tools.roll.x__roll__mutmut_51": null,
+        "app.intelligence.tools.roll.x__roll__mutmut_52": null,
+        "app.intelligence.tools.roll.x__roll__mutmut_53": null,
+        "app.intelligence.tools.roll.x__roll__mutmut_54": null,
+        "app.intelligence.tools.roll.x__roll__mutmut_55": null,
+        "app.intelligence.tools.roll.x__roll__mutmut_56": null,
+        "app.intelligence.tools.roll.x__roll__mutmut_57": null,
+        "app.intelligence.tools.roll.x__parse__mutmut_1": null,
+        "app.intelligence.tools.roll.x__parse__mutmut_2": null,
+        "app.intelligence.tools.roll.x__parse__mutmut_3": null,
+        "app.intelligence.tools.roll.x__parse__mutmut_4": null,
+        "app.intelligence.tools.roll.x__parse__mutmut_5": null,
+        "app.intelligence.tools.roll.x__parse__mutmut_6": null,
+        "app.intelligence.tools.roll.x__parse__mutmut_7": null,
+        "app.intelligence.tools.roll.x__parse__mutmut_8": null,
+        "app.intelligence.tools.roll.x__parse__mutmut_9": null,
+        "app.intelligence.tools.roll.x__parse__mutmut_10": null,
+        "app.intelligence.tools.roll.x__parse__mutmut_11": null,
+        "app.intelligence.tools.roll.x__parse__mutmut_12": null,
+        "app.intelligence.tools.roll.x__parse__mutmut_13": null,
+        "app.intelligence.tools.roll.x__parse__mutmut_14": null,
+        "app.intelligence.tools.roll.x__parse__mutmut_15": null,
+        "app.intelligence.tools.roll.x__parse__mutmut_16": null,
+        "app.intelligence.tools.roll.x__parse__mutmut_17": null,
+        "app.intelligence.tools.roll.x__parse__mutmut_18": null,
+        "app.intelligence.tools.roll.x__parse__mutmut_19": null,
+        "app.intelligence.tools.roll.x__parse__mutmut_20": null,
+        "app.intelligence.tools.roll.x__parse__mutmut_21": null,
+        "app.intelligence.tools.roll.x__parse__mutmut_22": null,
+        "app.intelligence.tools.roll.x__parse__mutmut_23": null,
+        "app.intelligence.tools.roll.x__parse__mutmut_24": null,
+        "app.intelligence.tools.roll.x__parse__mutmut_25": null,
+        "app.intelligence.tools.roll.x__parse__mutmut_26": null,
+        "app.intelligence.tools.roll.x__parse__mutmut_27": null,
+        "app.intelligence.tools.roll.x__parse__mutmut_28": null,
+        "app.intelligence.tools.roll.x__parse__mutmut_29": null,
+        "app.intelligence.tools.roll.x__parse__mutmut_30": null,
+        "app.intelligence.tools.roll.x__parse__mutmut_31": null,
+        "app.intelligence.tools.roll.x__parse__mutmut_32": null,
+        "app.intelligence.tools.roll.x__parse__mutmut_33": null,
+        "app.intelligence.tools.roll.x__parse__mutmut_34": null,
+        "app.intelligence.tools.roll.x__parse__mutmut_35": null,
+        "app.intelligence.tools.roll.x__parse__mutmut_36": null,
+        "app.intelligence.tools.roll.x__parse__mutmut_37": null,
+        "app.intelligence.tools.roll.x__parse__mutmut_38": null,
+        "app.intelligence.tools.roll.x__parse__mutmut_39": null,
+        "app.intelligence.tools.roll.x__parse__mutmut_40": null,
+        "app.intelligence.tools.roll.x__parse__mutmut_41": null,
+        "app.intelligence.tools.roll.x__parse__mutmut_42": null,
+        "app.intelligence.tools.roll.x__parse__mutmut_43": null,
+        "app.intelligence.tools.roll.x__parse__mutmut_44": null,
+        "app.intelligence.tools.roll.x__parse__mutmut_45": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_1": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_2": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_3": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_4": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_5": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_6": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_7": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_8": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_9": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_10": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_11": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_12": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_13": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_14": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_15": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_16": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_17": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_18": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_19": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_20": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_21": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_22": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_23": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_24": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_25": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_26": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_27": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_28": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_29": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_30": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_31": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_32": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_33": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_34": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_35": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_36": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_37": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_38": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_39": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_40": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_41": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_42": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_43": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_44": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_45": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_46": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_47": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_48": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_49": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_50": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_51": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_52": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_53": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_54": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_55": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_56": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_57": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_58": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_59": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_60": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_61": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_62": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_63": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_64": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_65": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_66": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_67": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_68": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_69": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_70": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_71": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_72": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_73": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_74": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_75": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_76": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_77": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_78": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_79": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_80": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_81": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_82": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_83": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_84": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_85": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_86": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_87": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_88": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_89": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_90": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_91": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_92": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_93": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_94": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_95": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_96": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_97": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_98": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_99": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_100": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_101": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_102": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_103": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_104": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_105": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_106": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_107": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_108": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_109": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_110": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_111": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_112": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_113": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_114": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_115": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_116": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_117": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_118": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_119": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_120": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_121": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_122": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_123": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_124": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_125": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_126": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_127": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_128": null,
+        "app.intelligence.tools.roll.x__check_term__mutmut_129": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_1": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_2": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_3": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_4": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_5": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_6": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_7": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_8": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_9": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_10": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_11": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_12": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_13": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_14": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_15": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_16": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_17": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_18": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_19": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_20": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_21": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_22": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_23": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_24": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_25": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_26": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_27": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_28": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_29": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_30": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_31": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_32": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_33": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_34": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_35": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_36": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_37": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_38": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_39": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_40": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_41": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_42": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_43": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_44": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_45": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_46": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_47": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_48": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_49": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_50": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_51": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_52": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_53": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_54": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_55": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_56": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_57": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_58": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_59": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_60": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_61": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_62": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_63": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_64": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_65": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_66": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_67": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_68": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_69": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_70": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_71": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_72": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_73": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_74": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_75": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_76": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_77": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_78": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_79": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_80": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_81": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_82": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_83": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_84": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_85": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_86": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_87": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_88": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_89": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_90": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_91": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_92": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_93": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_94": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_95": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_96": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_97": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_98": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_99": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_100": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_101": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_102": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_103": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_104": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_105": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_106": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_107": null,
+        "app.intelligence.tools.roll.x__roll_term__mutmut_108": null
+    },
+    "hash_by_function_name": {
+        "x_run": "805be8736dbd",
+        "x_preflight": "63dd4db80b0a",
+        "x_evaluate": "bf6320cfc6a4",
+        "x__prepare": "8ee1c4c6e0e0",
+        "x__roll": "b98316c62251",
+        "x__parse": "aa3a23dccdc6",
+        "x__check_term": "1693699af4e2",
+        "x__roll_term": "5a54f9a7186b"
+    },
+    "type_check_error_by_key": {},
+    "durations_by_key": {},
+    "estimated_durations_by_key": {},
+    "source_span_by_key": {
+        "app.intelligence.tools.roll.x_run__mutmut_1": [
+            69,
+            7,
+            69,
+            27
+        ],
+        "app.intelligence.tools.roll.x_run__mutmut_2": [
+            69,
+            27,
+            69,
+            37
+        ],
+        "app.intelligence.tools.roll.x_run__mutmut_3": [
+            69,
+            31,
+            69,
+            37
+        ],
+        "app.intelligence.tools.roll.x_run__mutmut_4": [
+            69,
+            31,
+            69,
+            37
+        ],
+        "app.intelligence.tools.roll.x_run__mutmut_5": [
+            70,
+            16,
+            70,
+            22
+        ],
+        "app.intelligence.tools.roll.x_run__mutmut_6": [
+            70,
+            16,
+            70,
+            22
+        ],
+        "app.intelligence.tools.roll.x_run__mutmut_7": [
+            70,
+            30,
+            70,
+            36
+        ],
+        "app.intelligence.tools.roll.x_run__mutmut_8": [
+            70,
+            30,
+            70,
+            36
+        ],
+        "app.intelligence.tools.roll.x_run__mutmut_9": [
+            70,
+            39,
+            70,
+            45
+        ],
+        "app.intelligence.tools.roll.x_run__mutmut_10": [
+            70,
+            39,
+            70,
+            45
+        ],
+        "app.intelligence.tools.roll.x_run__mutmut_11": [
+            70,
+            53,
+            70,
+            59
+        ],
+        "app.intelligence.tools.roll.x_run__mutmut_12": [
+            70,
+            53,
+            70,
+            59
+        ],
+        "app.intelligence.tools.roll.x_run__mutmut_13": [
+            70,
+            61,
+            70,
+            65
+        ],
+        "app.intelligence.tools.roll.x_run__mutmut_14": [
+            71,
+            4,
+            71,
+            28
+        ],
+        "app.intelligence.tools.roll.x_run__mutmut_15": [
+            71,
+            10,
+            71,
+            28
+        ],
+        "app.intelligence.tools.roll.x_run__mutmut_16": [
+            71,
+            22,
+            71,
+            27
+        ],
+        "app.intelligence.tools.roll.x_run__mutmut_17": [
+            71,
+            22,
+            71,
+            27
+        ],
+        "app.intelligence.tools.roll.x_run__mutmut_18": [
+            72,
+            11,
+            72,
+            13
+        ],
+        "app.intelligence.tools.roll.x_run__mutmut_19": [
+            73,
+            8,
+            73,
+            26
+        ],
+        "app.intelligence.tools.roll.x_run__mutmut_20": [
+            74,
+            4,
+            74,
+            38
+        ],
+        "app.intelligence.tools.roll.x_run__mutmut_21": [
+            74,
+            24,
+            74,
+            38
+        ],
+        "app.intelligence.tools.roll.x_run__mutmut_22": [
+            75,
+            4,
+            75,
+            15
+        ],
+        "app.intelligence.tools.roll.x_run__mutmut_23": [
+            76,
+            7,
+            76,
+            55
+        ],
+        "app.intelligence.tools.roll.x_run__mutmut_24": [
+            76,
+            16,
+            76,
+            22
+        ],
+        "app.intelligence.tools.roll.x_run__mutmut_25": [
+            76,
+            16,
+            76,
+            22
+        ],
+        "app.intelligence.tools.roll.x_run__mutmut_26": [
+            76,
+            23,
+            76,
+            36
+        ],
+        "app.intelligence.tools.roll.x_run__mutmut_27": [
+            76,
+            27,
+            76,
+            36
+        ],
+        "app.intelligence.tools.roll.x_run__mutmut_28": [
+            76,
+            27,
+            76,
+            36
+        ],
+        "app.intelligence.tools.roll.x_run__mutmut_29": [
+            77,
+            8,
+            77,
+            60
+        ],
+        "app.intelligence.tools.roll.x_run__mutmut_30": [
+            77,
+            15,
+            77,
+            60
+        ],
+        "app.intelligence.tools.roll.x_run__mutmut_31": [
+            77,
+            33,
+            77,
+            59
+        ],
+        "app.intelligence.tools.roll.x_run__mutmut_32": [
+            78,
+            11,
+            78,
+            46
+        ],
+        "app.intelligence.tools.roll.x_run__mutmut_33": [
+            78,
+            11,
+            78,
+            46
+        ],
+        "app.intelligence.tools.roll.x_run__mutmut_34": [
+            78,
+            11,
+            78,
+            46
+        ],
+        "app.intelligence.tools.roll.x_run__mutmut_35": [
+            78,
+            11,
+            78,
+            46
+        ],
+        "app.intelligence.tools.roll.x_run__mutmut_36": [
+            78,
+            11,
+            78,
+            46
+        ],
+        "app.intelligence.tools.roll.x_run__mutmut_37": [
+            78,
+            11,
+            78,
+            46
+        ],
+        "app.intelligence.tools.roll.x_run__mutmut_38": [
+            78,
+            11,
+            78,
+            46
+        ],
+        "app.intelligence.tools.roll.x_run__mutmut_39": [
+            78,
+            11,
+            78,
+            46
+        ],
+        "app.intelligence.tools.roll.x_preflight__mutmut_1": [
+            83,
+            7,
+            83,
+            27
+        ],
+        "app.intelligence.tools.roll.x_preflight__mutmut_2": [
+            83,
+            27,
+            83,
+            37
+        ],
+        "app.intelligence.tools.roll.x_preflight__mutmut_3": [
+            83,
+            31,
+            83,
+            37
+        ],
+        "app.intelligence.tools.roll.x_preflight__mutmut_4": [
+            83,
+            31,
+            83,
+            37
+        ],
+        "app.intelligence.tools.roll.x_preflight__mutmut_5": [
+            84,
+            16,
+            84,
+            22
+        ],
+        "app.intelligence.tools.roll.x_preflight__mutmut_6": [
+            84,
+            16,
+            84,
+            22
+        ],
+        "app.intelligence.tools.roll.x_preflight__mutmut_7": [
+            84,
+            30,
+            84,
+            36
+        ],
+        "app.intelligence.tools.roll.x_preflight__mutmut_8": [
+            84,
+            30,
+            84,
+            36
+        ],
+        "app.intelligence.tools.roll.x_preflight__mutmut_9": [
+            84,
+            39,
+            84,
+            45
+        ],
+        "app.intelligence.tools.roll.x_preflight__mutmut_10": [
+            84,
+            39,
+            84,
+            45
+        ],
+        "app.intelligence.tools.roll.x_preflight__mutmut_11": [
+            84,
+            53,
+            84,
+            59
+        ],
+        "app.intelligence.tools.roll.x_preflight__mutmut_12": [
+            84,
+            53,
+            84,
+            59
+        ],
+        "app.intelligence.tools.roll.x_preflight__mutmut_13": [
+            84,
+            61,
+            84,
+            65
+        ],
+        "app.intelligence.tools.roll.x_preflight__mutmut_14": [
+            84,
+            67,
+            84,
+            78
+        ],
+        "app.intelligence.tools.roll.x_preflight__mutmut_15": [
+            84,
+            67,
+            84,
+            78
+        ],
+        "app.intelligence.tools.roll.x_preflight__mutmut_16": [
+            84,
+            80,
+            84,
+            84
+        ],
+        "app.intelligence.tools.roll.x_preflight__mutmut_17": [
+            85,
+            4,
+            85,
+            38
+        ],
+        "app.intelligence.tools.roll.x_preflight__mutmut_18": [
+            85,
+            24,
+            85,
+            38
+        ],
+        "app.intelligence.tools.roll.x_preflight__mutmut_19": [
+            86,
+            7,
+            86,
+            55
+        ],
+        "app.intelligence.tools.roll.x_preflight__mutmut_20": [
+            86,
+            16,
+            86,
+            22
+        ],
+        "app.intelligence.tools.roll.x_preflight__mutmut_21": [
+            86,
+            16,
+            86,
+            22
+        ],
+        "app.intelligence.tools.roll.x_preflight__mutmut_22": [
+            86,
+            23,
+            86,
+            36
+        ],
+        "app.intelligence.tools.roll.x_preflight__mutmut_23": [
+            86,
+            27,
+            86,
+            36
+        ],
+        "app.intelligence.tools.roll.x_preflight__mutmut_24": [
+            86,
+            27,
+            86,
+            36
+        ],
+        "app.intelligence.tools.roll.x_preflight__mutmut_25": [
+            87,
+            8,
+            87,
+            53
+        ],
+        "app.intelligence.tools.roll.x_preflight__mutmut_26": [
+            87,
+            26,
+            87,
+            52
+        ],
+        "app.intelligence.tools.roll.x_preflight__mutmut_27": [
+            89,
+            8,
+            89,
+            14
+        ],
+        "app.intelligence.tools.roll.x_preflight__mutmut_28": [
+            89,
+            8,
+            89,
+            14
+        ],
+        "app.intelligence.tools.roll.x_preflight__mutmut_29": [
+            90,
+            8,
+            90,
+            14
+        ],
+        "app.intelligence.tools.roll.x_preflight__mutmut_30": [
+            90,
+            8,
+            90,
+            14
+        ],
+        "app.intelligence.tools.roll.x_preflight__mutmut_31": [
+            90,
+            17,
+            90,
+            23
+        ],
+        "app.intelligence.tools.roll.x_preflight__mutmut_32": [
+            90,
+            17,
+            90,
+            23
+        ],
+        "app.intelligence.tools.roll.x_preflight__mutmut_33": [
+            90,
+            31,
+            90,
+            43
+        ],
+        "app.intelligence.tools.roll.x_preflight__mutmut_34": [
+            90,
+            31,
+            90,
+            43
+        ],
+        "app.intelligence.tools.roll.x_preflight__mutmut_35": [
+            90,
+            57,
+            90,
+            68
+        ],
+        "app.intelligence.tools.roll.x_preflight__mutmut_36": [
+            90,
+            57,
+            90,
+            68
+        ],
+        "app.intelligence.tools.roll.x_preflight__mutmut_37": [
+            90,
+            70,
+            90,
+            74
+        ],
+        "app.intelligence.tools.roll.x_evaluate__mutmut_1": [
+            95,
+            4,
+            95,
+            38
+        ],
+        "app.intelligence.tools.roll.x_evaluate__mutmut_2": [
+            95,
+            24,
+            95,
+            38
+        ],
+        "app.intelligence.tools.roll.x_evaluate__mutmut_3": [
+            96,
+            11,
+            96,
+            46
+        ],
+        "app.intelligence.tools.roll.x_evaluate__mutmut_4": [
+            96,
+            11,
+            96,
+            46
+        ],
+        "app.intelligence.tools.roll.x_evaluate__mutmut_5": [
+            96,
+            11,
+            96,
+            46
+        ],
+        "app.intelligence.tools.roll.x_evaluate__mutmut_6": [
+            96,
+            11,
+            96,
+            46
+        ],
+        "app.intelligence.tools.roll.x_evaluate__mutmut_7": [
+            96,
+            11,
+            96,
+            46
+        ],
+        "app.intelligence.tools.roll.x_evaluate__mutmut_8": [
+            96,
+            11,
+            96,
+            46
+        ],
+        "app.intelligence.tools.roll.x_evaluate__mutmut_9": [
+            96,
+            11,
+            96,
+            46
+        ],
+        "app.intelligence.tools.roll.x_evaluate__mutmut_10": [
+            96,
+            11,
+            96,
+            46
+        ],
+        "app.intelligence.tools.roll.x__prepare__mutmut_1": [
+            101,
+            4,
+            101,
+            23
+        ],
+        "app.intelligence.tools.roll.x__prepare__mutmut_2": [
+            102,
+            16,
+            102,
+            34
+        ],
+        "app.intelligence.tools.roll.x__prepare__mutmut_3": [
+            103,
+            14,
+            103,
+            82
+        ],
+        "app.intelligence.tools.roll.x__prepare__mutmut_4": [
+            104,
+            4,
+            104,
+            39
+        ],
+        "app.intelligence.tools.roll.x__prepare__mutmut_5": [
+            104,
+            11,
+            104,
+            39
+        ],
+        "app.intelligence.tools.roll.x__prepare__mutmut_6": [
+            104,
+            11,
+            104,
+            23
+        ],
+        "app.intelligence.tools.roll.x__prepare__mutmut_7": [
+            105,
+            12,
+            105,
+            14
+        ],
+        "app.intelligence.tools.roll.x__prepare__mutmut_8": [
+            106,
+            8,
+            106,
+            39
+        ],
+        "app.intelligence.tools.roll.x__prepare__mutmut_9": [
+            107,
+            4,
+            107,
+            41
+        ],
+        "app.intelligence.tools.roll.x__prepare__mutmut_10": [
+            107,
+            17,
+            107,
+            41
+        ],
+        "app.intelligence.tools.roll.x__prepare__mutmut_11": [
+            107,
+            17,
+            107,
+            41
+        ],
+        "app.intelligence.tools.roll.x__prepare__mutmut_12": [
+            107,
+            17,
+            107,
+            41
+        ],
+        "app.intelligence.tools.roll.x__prepare__mutmut_13": [
+            107,
+            17,
+            107,
+            41
+        ],
+        "app.intelligence.tools.roll.x__prepare__mutmut_14": [
+            107,
+            17,
+            107,
+            41
+        ],
+        "app.intelligence.tools.roll.x__prepare__mutmut_15": [
+            107,
+            17,
+            107,
+            41
+        ],
+        "app.intelligence.tools.roll.x__prepare__mutmut_16": [
+            107,
+            24,
+            107,
+            30
+        ],
+        "app.intelligence.tools.roll.x__prepare__mutmut_17": [
+            107,
+            32,
+            107,
+            34
+        ],
+        "app.intelligence.tools.roll.x__prepare__mutmut_18": [
+            108,
+            23,
+            108,
+            35
+        ],
+        "app.intelligence.tools.roll.x__roll__mutmut_1": [
+            117,
+            7,
+            117,
+            72
+        ],
+        "app.intelligence.tools.roll.x__roll__mutmut_2": [
+            117,
+            12,
+            117,
+            14
+        ],
+        "app.intelligence.tools.roll.x__roll__mutmut_3": [
+            117,
+            24,
+            117,
+            72
+        ],
+        "app.intelligence.tools.roll.x__roll__mutmut_4": [
+            117,
+            33,
+            117,
+            39
+        ],
+        "app.intelligence.tools.roll.x__roll__mutmut_5": [
+            117,
+            33,
+            117,
+            39
+        ],
+        "app.intelligence.tools.roll.x__roll__mutmut_6": [
+            117,
+            40,
+            117,
+            53
+        ],
+        "app.intelligence.tools.roll.x__roll__mutmut_7": [
+            117,
+            44,
+            117,
+            53
+        ],
+        "app.intelligence.tools.roll.x__roll__mutmut_8": [
+            117,
+            44,
+            117,
+            53
+        ],
+        "app.intelligence.tools.roll.x__roll__mutmut_9": [
+            118,
+            14,
+            118,
+            37
+        ],
+        "app.intelligence.tools.roll.x__roll__mutmut_10": [
+            120,
+            4,
+            120,
+            26
+        ],
+        "app.intelligence.tools.roll.x__roll__mutmut_11": [
+            121,
+            4,
+            121,
+            41
+        ],
+        "app.intelligence.tools.roll.x__roll__mutmut_12": [
+            122,
+            4,
+            122,
+            13
+        ],
+        "app.intelligence.tools.roll.x__roll__mutmut_13": [
+            122,
+            12,
+            122,
+            13
+        ],
+        "app.intelligence.tools.roll.x__roll__mutmut_14": [
+            123,
+            23,
+            123,
+            39
+        ],
+        "app.intelligence.tools.roll.x__roll__mutmut_15": [
+            124,
+            8,
+            124,
+            54
+        ],
+        "app.intelligence.tools.roll.x__roll__mutmut_16": [
+            124,
+            21,
+            124,
+            54
+        ],
+        "app.intelligence.tools.roll.x__roll__mutmut_17": [
+            124,
+            21,
+            124,
+            54
+        ],
+        "app.intelligence.tools.roll.x__roll__mutmut_18": [
+            124,
+            21,
+            124,
+            54
+        ],
+        "app.intelligence.tools.roll.x__roll__mutmut_19": [
+            124,
+            21,
+            124,
+            54
+        ],
+        "app.intelligence.tools.roll.x__roll__mutmut_20": [
+            124,
+            21,
+            124,
+            54
+        ],
+        "app.intelligence.tools.roll.x__roll__mutmut_21": [
+            124,
+            21,
+            124,
+            54
+        ],
+        "app.intelligence.tools.roll.x__roll__mutmut_22": [
+            124,
+            43,
+            124,
+            53
+        ],
+        "app.intelligence.tools.roll.x__roll__mutmut_23": [
+            125,
+            8,
+            125,
+            72
+        ],
+        "app.intelligence.tools.roll.x__roll__mutmut_24": [
+            125,
+            22,
+            125,
+            71
+        ],
+        "app.intelligence.tools.roll.x__roll__mutmut_25": [
+            125,
+            22,
+            125,
+            71
+        ],
+        "app.intelligence.tools.roll.x__roll__mutmut_26": [
+            125,
+            35,
+            125,
+            40
+        ],
+        "app.intelligence.tools.roll.x__roll__mutmut_27": [
+            125,
+            39,
+            125,
+            40
+        ],
+        "app.intelligence.tools.roll.x__roll__mutmut_28": [
+            125,
+            55,
+            125,
+            61
+        ],
+        "app.intelligence.tools.roll.x__roll__mutmut_29": [
+            125,
+            55,
+            125,
+            61
+        ],
+        "app.intelligence.tools.roll.x__roll__mutmut_30": [
+            126,
+            8,
+            126,
+            31
+        ],
+        "app.intelligence.tools.roll.x__roll__mutmut_31": [
+            127,
+            8,
+            127,
+            73
+        ],
+        "app.intelligence.tools.roll.x__roll__mutmut_32": [
+            127,
+            8,
+            127,
+            73
+        ],
+        "app.intelligence.tools.roll.x__roll__mutmut_33": [
+            127,
+            17,
+            127,
+            73
+        ],
+        "app.intelligence.tools.roll.x__roll__mutmut_34": [
+            127,
+            17,
+            127,
+            73
+        ],
+        "app.intelligence.tools.roll.x__roll__mutmut_35": [
+            127,
+            22,
+            127,
+            29
+        ],
+        "app.intelligence.tools.roll.x__roll__mutmut_36": [
+            127,
+            22,
+            127,
+            29
+        ],
+        "app.intelligence.tools.roll.x__roll__mutmut_37": [
+            127,
+            39,
+            127,
+            45
+        ],
+        "app.intelligence.tools.roll.x__roll__mutmut_38": [
+            127,
+            39,
+            127,
+            45
+        ],
+        "app.intelligence.tools.roll.x__roll__mutmut_39": [
+            127,
+            46,
+            127,
+            53
+        ],
+        "app.intelligence.tools.roll.x__roll__mutmut_40": [
+            127,
+            50,
+            127,
+            53
+        ],
+        "app.intelligence.tools.roll.x__roll__mutmut_41": [
+            127,
+            59,
+            127,
+            73
+        ],
+        "app.intelligence.tools.roll.x__roll__mutmut_42": [
+            127,
+            65,
+            127,
+            72
+        ],
+        "app.intelligence.tools.roll.x__roll__mutmut_43": [
+            127,
+            65,
+            127,
+            72
+        ],
+        "app.intelligence.tools.roll.x__roll__mutmut_44": [
+            130,
+            8,
+            130,
+            14
+        ],
+        "app.intelligence.tools.roll.x__roll__mutmut_45": [
+            130,
+            8,
+            130,
+            14
+        ],
+        "app.intelligence.tools.roll.x__roll__mutmut_46": [
+            130,
+            33,
+            130,
+            48
+        ],
+        "app.intelligence.tools.roll.x__roll__mutmut_47": [
+            130,
+            33,
+            130,
+            35
+        ],
+        "app.intelligence.tools.roll.x__roll__mutmut_48": [
+            131,
+            8,
+            131,
+            14
+        ],
+        "app.intelligence.tools.roll.x__roll__mutmut_49": [
+            131,
+            8,
+            131,
+            14
+        ],
+        "app.intelligence.tools.roll.x__roll__mutmut_50": [
+            132,
+            12,
+            132,
+            18
+        ],
+        "app.intelligence.tools.roll.x__roll__mutmut_51": [
+            132,
+            12,
+            132,
+            18
+        ],
+        "app.intelligence.tools.roll.x__roll__mutmut_52": [
+            133,
+            12,
+            133,
+            24
+        ],
+        "app.intelligence.tools.roll.x__roll__mutmut_53": [
+            133,
+            12,
+            133,
+            24
+        ],
+        "app.intelligence.tools.roll.x__roll__mutmut_54": [
+            134,
+            12,
+            134,
+            19
+        ],
+        "app.intelligence.tools.roll.x__roll__mutmut_55": [
+            134,
+            12,
+            134,
+            19
+        ],
+        "app.intelligence.tools.roll.x__roll__mutmut_56": [
+            135,
+            12,
+            135,
+            19
+        ],
+        "app.intelligence.tools.roll.x__roll__mutmut_57": [
+            135,
+            12,
+            135,
+            19
+        ],
+        "app.intelligence.tools.roll.x__parse__mutmut_1": [
+            142,
+            4,
+            142,
+            44
+        ],
+        "app.intelligence.tools.roll.x__parse__mutmut_2": [
+            142,
+            13,
+            142,
+            44
+        ],
+        "app.intelligence.tools.roll.x__parse__mutmut_3": [
+            142,
+            13,
+            142,
+            44
+        ],
+        "app.intelligence.tools.roll.x__parse__mutmut_4": [
+            142,
+            13,
+            142,
+            44
+        ],
+        "app.intelligence.tools.roll.x__parse__mutmut_5": [
+            142,
+            13,
+            142,
+            44
+        ],
+        "app.intelligence.tools.roll.x__parse__mutmut_6": [
+            142,
+            13,
+            142,
+            44
+        ],
+        "app.intelligence.tools.roll.x__parse__mutmut_7": [
+            142,
+            22,
+            142,
+            37
+        ],
+        "app.intelligence.tools.roll.x__parse__mutmut_8": [
+            143,
+            4,
+            143,
+            23
+        ],
+        "app.intelligence.tools.roll.x__parse__mutmut_9": [
+            143,
+            18,
+            143,
+            19
+        ],
+        "app.intelligence.tools.roll.x__parse__mutmut_10": [
+            143,
+            21,
+            143,
+            22
+        ],
+        "app.intelligence.tools.roll.x__parse__mutmut_11": [
+            144,
+            4,
+            144,
+            32
+        ],
+        "app.intelligence.tools.roll.x__parse__mutmut_12": [
+            144,
+            13,
+            144,
+            16
+        ],
+        "app.intelligence.tools.roll.x__parse__mutmut_13": [
+            144,
+            26,
+            144,
+            27
+        ],
+        "app.intelligence.tools.roll.x__parse__mutmut_14": [
+            144,
+            29,
+            144,
+            30
+        ],
+        "app.intelligence.tools.roll.x__parse__mutmut_15": [
+            146,
+            4,
+            146,
+            16
+        ],
+        "app.intelligence.tools.roll.x__parse__mutmut_16": [
+            148,
+            8,
+            148,
+            39
+        ],
+        "app.intelligence.tools.roll.x__parse__mutmut_17": [
+            148,
+            16,
+            148,
+            39
+        ],
+        "app.intelligence.tools.roll.x__parse__mutmut_18": [
+            149,
+            17,
+            149,
+            19
+        ],
+        "app.intelligence.tools.roll.x__parse__mutmut_19": [
+            150,
+            18,
+            150,
+            34
+        ],
+        "app.intelligence.tools.roll.x__parse__mutmut_20": [
+            151,
+            8,
+            151,
+            29
+        ],
+        "app.intelligence.tools.roll.x__parse__mutmut_21": [
+            153,
+            19,
+            153,
+            31
+        ],
+        "app.intelligence.tools.roll.x__parse__mutmut_22": [
+            154,
+            14,
+            154,
+            53
+        ],
+        "app.intelligence.tools.roll.x__parse__mutmut_23": [
+            156,
+            4,
+            156,
+            90
+        ],
+        "app.intelligence.tools.roll.x__parse__mutmut_24": [
+            156,
+            13,
+            156,
+            37
+        ],
+        "app.intelligence.tools.roll.x__parse__mutmut_25": [
+            156,
+            13,
+            156,
+            37
+        ],
+        "app.intelligence.tools.roll.x__parse__mutmut_26": [
+            156,
+            13,
+            156,
+            37
+        ],
+        "app.intelligence.tools.roll.x__parse__mutmut_27": [
+            156,
+            13,
+            156,
+            37
+        ],
+        "app.intelligence.tools.roll.x__parse__mutmut_28": [
+            156,
+            57,
+            156,
+            89
+        ],
+        "app.intelligence.tools.roll.x__parse__mutmut_29": [
+            156,
+            57,
+            156,
+            89
+        ],
+        "app.intelligence.tools.roll.x__parse__mutmut_30": [
+            156,
+            57,
+            156,
+            89
+        ],
+        "app.intelligence.tools.roll.x__parse__mutmut_31": [
+            156,
+            57,
+            156,
+            89
+        ],
+        "app.intelligence.tools.roll.x__parse__mutmut_32": [
+            156,
+            57,
+            156,
+            89
+        ],
+        "app.intelligence.tools.roll.x__parse__mutmut_33": [
+            156,
+            57,
+            156,
+            89
+        ],
+        "app.intelligence.tools.roll.x__parse__mutmut_34": [
+            156,
+            84,
+            156,
+            88
+        ],
+        "app.intelligence.tools.roll.x__parse__mutmut_35": [
+            158,
+            4,
+            158,
+            79
+        ],
+        "app.intelligence.tools.roll.x__parse__mutmut_36": [
+            158,
+            17,
+            158,
+            79
+        ],
+        "app.intelligence.tools.roll.x__parse__mutmut_37": [
+            158,
+            26,
+            158,
+            33
+        ],
+        "app.intelligence.tools.roll.x__parse__mutmut_38": [
+            158,
+            26,
+            158,
+            33
+        ],
+        "app.intelligence.tools.roll.x__parse__mutmut_39": [
+            158,
+            61,
+            158,
+            67
+        ],
+        "app.intelligence.tools.roll.x__parse__mutmut_40": [
+            158,
+            61,
+            158,
+            67
+        ],
+        "app.intelligence.tools.roll.x__parse__mutmut_41": [
+            158,
+            68,
+            158,
+            78
+        ],
+        "app.intelligence.tools.roll.x__parse__mutmut_42": [
+            158,
+            72,
+            158,
+            78
+        ],
+        "app.intelligence.tools.roll.x__parse__mutmut_43": [
+            158,
+            72,
+            158,
+            78
+        ],
+        "app.intelligence.tools.roll.x__parse__mutmut_44": [
+            159,
+            17,
+            159,
+            34
+        ],
+        "app.intelligence.tools.roll.x__parse__mutmut_45": [
+            160,
+            14,
+            160,
+            71
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_1": [
+            165,
+            7,
+            165,
+            26
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_2": [
+            165,
+            19,
+            165,
+            25
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_3": [
+            165,
+            19,
+            165,
+            25
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_4": [
+            165,
+            27,
+            165,
+            33
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_5": [
+            167,
+            12,
+            167,
+            18
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_6": [
+            167,
+            12,
+            167,
+            18
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_7": [
+            167,
+            20,
+            167,
+            26
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_8": [
+            167,
+            20,
+            167,
+            26
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_9": [
+            168,
+            12,
+            168,
+            18
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_10": [
+            168,
+            12,
+            168,
+            18
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_11": [
+            169,
+            12,
+            169,
+            19
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_12": [
+            169,
+            12,
+            169,
+            19
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_13": [
+            169,
+            21,
+            169,
+            22
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_14": [
+            170,
+            12,
+            170,
+            19
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_15": [
+            170,
+            12,
+            170,
+            19
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_16": [
+            170,
+            21,
+            170,
+            23
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_17": [
+            171,
+            12,
+            171,
+            18
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_18": [
+            171,
+            12,
+            171,
+            18
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_19": [
+            171,
+            20,
+            171,
+            21
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_20": [
+            172,
+            12,
+            172,
+            20
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_21": [
+            172,
+            12,
+            172,
+            20
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_22": [
+            172,
+            22,
+            172,
+            41
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_23": [
+            172,
+            34,
+            172,
+            40
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_24": [
+            172,
+            34,
+            172,
+            40
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_25": [
+            172,
+            41,
+            172,
+            50
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_26": [
+            172,
+            45,
+            172,
+            50
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_27": [
+            172,
+            45,
+            172,
+            50
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_28": [
+            175,
+            7,
+            175,
+            29
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_29": [
+            175,
+            19,
+            175,
+            28
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_30": [
+            175,
+            19,
+            175,
+            28
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_31": [
+            175,
+            30,
+            175,
+            36
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_32": [
+            176,
+            16,
+            176,
+            22
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_33": [
+            176,
+            16,
+            176,
+            22
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_34": [
+            176,
+            24,
+            176,
+            33
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_35": [
+            176,
+            24,
+            176,
+            33
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_36": [
+            176,
+            35,
+            176,
+            41
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_37": [
+            176,
+            35,
+            176,
+            41
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_38": [
+            176,
+            49,
+            176,
+            58
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_39": [
+            176,
+            49,
+            176,
+            58
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_40": [
+            176,
+            60,
+            176,
+            90
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_41": [
+            176,
+            60,
+            176,
+            82
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_42": [
+            176,
+            72,
+            176,
+            81
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_43": [
+            176,
+            72,
+            176,
+            81
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_44": [
+            178,
+            7,
+            178,
+            27
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_45": [
+            178,
+            19,
+            178,
+            26
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_46": [
+            178,
+            19,
+            178,
+            26
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_47": [
+            178,
+            28,
+            178,
+            30
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_48": [
+            179,
+            8,
+            179,
+            41
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_49": [
+            179,
+            16,
+            179,
+            41
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_50": [
+            179,
+            20,
+            179,
+            40
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_51": [
+            179,
+            32,
+            179,
+            39
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_52": [
+            179,
+            32,
+            179,
+            39
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_53": [
+            180,
+            16,
+            180,
+            31
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_54": [
+            181,
+            18,
+            181,
+            66
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_55": [
+            182,
+            16,
+            182,
+            22
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_56": [
+            182,
+            16,
+            182,
+            22
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_57": [
+            182,
+            24,
+            182,
+            31
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_58": [
+            182,
+            24,
+            182,
+            31
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_59": [
+            182,
+            33,
+            182,
+            39
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_60": [
+            182,
+            33,
+            182,
+            39
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_61": [
+            182,
+            47,
+            182,
+            54
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_62": [
+            182,
+            47,
+            182,
+            54
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_63": [
+            184,
+            4,
+            184,
+            76
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_64": [
+            184,
+            12,
+            184,
+            76
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_65": [
+            184,
+            12,
+            184,
+            76
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_66": [
+            184,
+            12,
+            184,
+            13
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_67": [
+            184,
+            17,
+            184,
+            37
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_68": [
+            184,
+            29,
+            184,
+            36
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_69": [
+            184,
+            29,
+            184,
+            36
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_70": [
+            184,
+            38,
+            184,
+            40
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_71": [
+            184,
+            51,
+            184,
+            76
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_72": [
+            184,
+            55,
+            184,
+            75
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_73": [
+            184,
+            67,
+            184,
+            74
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_74": [
+            184,
+            67,
+            184,
+            74
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_75": [
+            185,
+            4,
+            185,
+            37
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_76": [
+            185,
+            12,
+            185,
+            37
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_77": [
+            185,
+            16,
+            185,
+            36
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_78": [
+            185,
+            28,
+            185,
+            35
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_79": [
+            185,
+            28,
+            185,
+            35
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_80": [
+            186,
+            7,
+            186,
+            42
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_81": [
+            186,
+            11,
+            186,
+            12
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_82": [
+            186,
+            12,
+            186,
+            21
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_83": [
+            186,
+            21,
+            186,
+            42
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_84": [
+            187,
+            14,
+            187,
+            68
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_85": [
+            188,
+            7,
+            188,
+            42
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_86": [
+            188,
+            20,
+            188,
+            29
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_87": [
+            188,
+            29,
+            188,
+            42
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_88": [
+            189,
+            14,
+            189,
+            70
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_89": [
+            191,
+            4,
+            191,
+            15
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_90": [
+            192,
+            4,
+            192,
+            18
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_91": [
+            192,
+            13,
+            192,
+            18
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_92": [
+            193,
+            7,
+            193,
+            26
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_93": [
+            193,
+            19,
+            193,
+            25
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_94": [
+            193,
+            19,
+            193,
+            25
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_95": [
+            193,
+            27,
+            193,
+            33
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_96": [
+            194,
+            8,
+            194,
+            39
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_97": [
+            194,
+            15,
+            194,
+            39
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_98": [
+            194,
+            19,
+            194,
+            38
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_99": [
+            194,
+            31,
+            194,
+            37
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_100": [
+            194,
+            31,
+            194,
+            37
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_101": [
+            195,
+            11,
+            195,
+            33
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_102": [
+            195,
+            15,
+            195,
+            16
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_103": [
+            195,
+            16,
+            195,
+            24
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_104": [
+            195,
+            24,
+            195,
+            33
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_105": [
+            196,
+            18,
+            196,
+            72
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_106": [
+            196,
+            28,
+            196,
+            71
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_107": [
+            196,
+            28,
+            196,
+            71
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_108": [
+            196,
+            28,
+            196,
+            71
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_109": [
+            197,
+            8,
+            197,
+            44
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_110": [
+            197,
+            17,
+            197,
+            36
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_111": [
+            197,
+            29,
+            197,
+            35
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_112": [
+            197,
+            29,
+            197,
+            35
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_113": [
+            197,
+            36,
+            197,
+            44
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_114": [
+            197,
+            40,
+            197,
+            44
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_115": [
+            197,
+            40,
+            197,
+            44
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_116": [
+            199,
+            8,
+            199,
+            14
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_117": [
+            199,
+            8,
+            199,
+            14
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_118": [
+            199,
+            16,
+            199,
+            22
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_119": [
+            199,
+            16,
+            199,
+            22
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_120": [
+            200,
+            8,
+            200,
+            14
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_121": [
+            200,
+            8,
+            200,
+            14
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_122": [
+            201,
+            8,
+            201,
+            15
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_123": [
+            201,
+            8,
+            201,
+            15
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_124": [
+            202,
+            8,
+            202,
+            15
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_125": [
+            202,
+            8,
+            202,
+            15
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_126": [
+            203,
+            8,
+            203,
+            14
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_127": [
+            203,
+            8,
+            203,
+            14
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_128": [
+            204,
+            8,
+            204,
+            16
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_129": [
+            204,
+            8,
+            204,
+            16
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_1": [
+            210,
+            12,
+            210,
+            18
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_2": [
+            210,
+            12,
+            210,
+            18
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_3": [
+            210,
+            19,
+            210,
+            32
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_4": [
+            210,
+            23,
+            210,
+            32
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_5": [
+            210,
+            23,
+            210,
+            32
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_6": [
+            211,
+            8,
+            211,
+            30
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_7": [
+            211,
+            20,
+            211,
+            29
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_8": [
+            211,
+            20,
+            211,
+            29
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_9": [
+            212,
+            8,
+            212,
+            36
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_10": [
+            212,
+            19,
+            212,
+            36
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_11": [
+            212,
+            19,
+            212,
+            36
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_12": [
+            212,
+            19,
+            212,
+            36
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_13": [
+            212,
+            19,
+            212,
+            36
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_14": [
+            212,
+            34,
+            212,
+            35
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_15": [
+            214,
+            12,
+            214,
+            18
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_16": [
+            214,
+            12,
+            214,
+            18
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_17": [
+            214,
+            25,
+            214,
+            31
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_18": [
+            214,
+            25,
+            214,
+            31
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_19": [
+            215,
+            12,
+            215,
+            21
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_20": [
+            215,
+            12,
+            215,
+            21
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_21": [
+            216,
+            12,
+            216,
+            22
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_22": [
+            216,
+            12,
+            216,
+            22
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_23": [
+            217,
+            12,
+            217,
+            19
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_24": [
+            217,
+            12,
+            217,
+            19
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_25": [
+            220,
+            12,
+            220,
+            18
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_26": [
+            220,
+            12,
+            220,
+            18
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_27": [
+            220,
+            19,
+            220,
+            30
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_28": [
+            220,
+            23,
+            220,
+            30
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_29": [
+            220,
+            23,
+            220,
+            30
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_30": [
+            221,
+            8,
+            221,
+            29
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_31": [
+            221,
+            21,
+            221,
+            28
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_32": [
+            221,
+            21,
+            221,
+            28
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_33": [
+            222,
+            15,
+            222,
+            25
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_34": [
+            223,
+            12,
+            223,
+            18
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_35": [
+            223,
+            12,
+            223,
+            18
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_36": [
+            223,
+            25,
+            223,
+            31
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_37": [
+            223,
+            25,
+            223,
+            31
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_38": [
+            224,
+            12,
+            224,
+            22
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_39": [
+            224,
+            12,
+            224,
+            22
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_40": [
+            225,
+            12,
+            225,
+            19
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_41": [
+            225,
+            12,
+            225,
+            19
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_42": [
+            228,
+            4,
+            228,
+            25
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_43": [
+            228,
+            17,
+            228,
+            24
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_44": [
+            228,
+            17,
+            228,
+            24
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_45": [
+            229,
+            4,
+            229,
+            65
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_46": [
+            229,
+            13,
+            229,
+            42
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_47": [
+            229,
+            13,
+            229,
+            42
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_48": [
+            229,
+            13,
+            229,
+            42
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_49": [
+            229,
+            13,
+            229,
+            42
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_50": [
+            229,
+            25,
+            229,
+            26
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_51": [
+            229,
+            33,
+            229,
+            40
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_52": [
+            229,
+            33,
+            229,
+            40
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_53": [
+            229,
+            52,
+            229,
+            64
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_54": [
+            230,
+            12,
+            230,
+            18
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_55": [
+            230,
+            12,
+            230,
+            18
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_56": [
+            230,
+            20,
+            230,
+            22
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_57": [
+            231,
+            8,
+            231,
+            36
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_58": [
+            231,
+            19,
+            231,
+            36
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_59": [
+            231,
+            23,
+            231,
+            35
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_60": [
+            233,
+            8,
+            236,
+            9
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_61": [
+            233,
+            17,
+            236,
+            9
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_62": [
+            233,
+            17,
+            236,
+            9
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_63": [
+            233,
+            17,
+            236,
+            9
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_64": [
+            233,
+            17,
+            236,
+            9
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_65": [
+            234,
+            12,
+            234,
+            24
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_66": [
+            235,
+            16,
+            235,
+            72
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_67": [
+            235,
+            27,
+            235,
+            68
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_68": [
+            235,
+            27,
+            235,
+            68
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_69": [
+            235,
+            44,
+            235,
+            52
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_70": [
+            235,
+            44,
+            235,
+            52
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_71": [
+            235,
+            59,
+            235,
+            68
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_72": [
+            237,
+            8,
+            237,
+            46
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_73": [
+            237,
+            19,
+            237,
+            46
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_74": [
+            237,
+            37,
+            237,
+            43
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_75": [
+            237,
+            37,
+            237,
+            43
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_76": [
+            239,
+            4,
+            239,
+            80
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_77": [
+            239,
+            13,
+            239,
+            50
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_78": [
+            239,
+            13,
+            239,
+            50
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_79": [
+            239,
+            13,
+            239,
+            19
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_80": [
+            239,
+            25,
+            239,
+            27
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_81": [
+            239,
+            63,
+            239,
+            79
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_82": [
+            240,
+            4,
+            240,
+            60
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_83": [
+            240,
+            26,
+            240,
+            42
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_84": [
+            240,
+            48,
+            240,
+            50
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_85": [
+            241,
+            4,
+            241,
+            21
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_86": [
+            241,
+            12,
+            241,
+            21
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_87": [
+            242,
+            15,
+            242,
+            31
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_88": [
+            242,
+            15,
+            242,
+            19
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_89": [
+            243,
+            8,
+            243,
+            14
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_90": [
+            243,
+            8,
+            243,
+            14
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_91": [
+            243,
+            21,
+            243,
+            27
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_92": [
+            243,
+            21,
+            243,
+            27
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_93": [
+            244,
+            8,
+            244,
+            15
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_94": [
+            244,
+            8,
+            244,
+            15
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_95": [
+            245,
+            8,
+            245,
+            15
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_96": [
+            245,
+            8,
+            245,
+            15
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_97": [
+            245,
+            22,
+            245,
+            29
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_98": [
+            245,
+            22,
+            245,
+            29
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_99": [
+            246,
+            8,
+            246,
+            14
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_100": [
+            246,
+            8,
+            246,
+            14
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_101": [
+            246,
+            21,
+            246,
+            27
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_102": [
+            246,
+            21,
+            246,
+            27
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_103": [
+            247,
+            8,
+            247,
+            15
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_104": [
+            247,
+            8,
+            247,
+            15
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_105": [
+            248,
+            8,
+            248,
+            14
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_106": [
+            248,
+            8,
+            248,
+            14
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_107": [
+            249,
+            8,
+            249,
+            15
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_108": [
+            249,
+            8,
+            249,
+            15
+        ]
+    },
+    "removed_span_by_key": {
+        "app.intelligence.tools.roll.x_run__mutmut_14": [
+            71,
+            10,
+            71,
+            28
+        ],
+        "app.intelligence.tools.roll.x_run__mutmut_20": [
+            74,
+            24,
+            74,
+            38
+        ],
+        "app.intelligence.tools.roll.x_run__mutmut_23": [
+            76,
+            11,
+            76,
+            54
+        ],
+        "app.intelligence.tools.roll.x_run__mutmut_29": [
+            77,
+            15,
+            77,
+            60
+        ],
+        "app.intelligence.tools.roll.x_run__mutmut_30": [
+            77,
+            33,
+            77,
+            59
+        ],
+        "app.intelligence.tools.roll.x_preflight__mutmut_17": [
+            85,
+            24,
+            85,
+            38
+        ],
+        "app.intelligence.tools.roll.x_preflight__mutmut_19": [
+            86,
+            11,
+            86,
+            54
+        ],
+        "app.intelligence.tools.roll.x_preflight__mutmut_25": [
+            87,
+            26,
+            87,
+            52
+        ],
+        "app.intelligence.tools.roll.x_evaluate__mutmut_1": [
+            95,
+            24,
+            95,
+            38
+        ],
+        "app.intelligence.tools.roll.x__prepare__mutmut_1": [
+            101,
+            11,
+            101,
+            23
+        ],
+        "app.intelligence.tools.roll.x__prepare__mutmut_3": [
+            103,
+            24,
+            103,
+            81
+        ],
+        "app.intelligence.tools.roll.x__prepare__mutmut_4": [
+            104,
+            11,
+            104,
+            39
+        ],
+        "app.intelligence.tools.roll.x__prepare__mutmut_8": [
+            106,
+            15,
+            106,
+            39
+        ],
+        "app.intelligence.tools.roll.x__prepare__mutmut_9": [
+            107,
+            17,
+            107,
+            41
+        ],
+        "app.intelligence.tools.roll.x__roll__mutmut_3": [
+            117,
+            28,
+            117,
+            71
+        ],
+        "app.intelligence.tools.roll.x__roll__mutmut_10": [
+            120,
+            24,
+            120,
+            26
+        ],
+        "app.intelligence.tools.roll.x__roll__mutmut_11": [
+            121,
+            39,
+            121,
+            41
+        ],
+        "app.intelligence.tools.roll.x__roll__mutmut_15": [
+            124,
+            21,
+            124,
+            54
+        ],
+        "app.intelligence.tools.roll.x__roll__mutmut_18": [
+            124,
+            43,
+            124,
+            53
+        ],
+        "app.intelligence.tools.roll.x__roll__mutmut_21": [
+            124,
+            43,
+            124,
+            53
+        ],
+        "app.intelligence.tools.roll.x__roll__mutmut_23": [
+            125,
+            22,
+            125,
+            71
+        ],
+        "app.intelligence.tools.roll.x__parse__mutmut_1": [
+            142,
+            13,
+            142,
+            44
+        ],
+        "app.intelligence.tools.roll.x__parse__mutmut_8": [
+            143,
+            11,
+            143,
+            23
+        ],
+        "app.intelligence.tools.roll.x__parse__mutmut_11": [
+            144,
+            12,
+            144,
+            32
+        ],
+        "app.intelligence.tools.roll.x__parse__mutmut_15": [
+            146,
+            14,
+            146,
+            16
+        ],
+        "app.intelligence.tools.roll.x__parse__mutmut_16": [
+            148,
+            16,
+            148,
+            39
+        ],
+        "app.intelligence.tools.roll.x__parse__mutmut_22": [
+            154,
+            24,
+            154,
+            52
+        ],
+        "app.intelligence.tools.roll.x__parse__mutmut_23": [
+            156,
+            12,
+            156,
+            90
+        ],
+        "app.intelligence.tools.roll.x__parse__mutmut_35": [
+            158,
+            17,
+            158,
+            79
+        ],
+        "app.intelligence.tools.roll.x__parse__mutmut_36": [
+            158,
+            21,
+            158,
+            78
+        ],
+        "app.intelligence.tools.roll.x__parse__mutmut_45": [
+            160,
+            24,
+            160,
+            70
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_48": [
+            179,
+            16,
+            179,
+            41
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_49": [
+            179,
+            20,
+            179,
+            40
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_54": [
+            181,
+            28,
+            181,
+            65
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_63": [
+            184,
+            12,
+            184,
+            76
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_71": [
+            184,
+            55,
+            184,
+            75
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_75": [
+            185,
+            12,
+            185,
+            37
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_76": [
+            185,
+            16,
+            185,
+            36
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_84": [
+            187,
+            24,
+            187,
+            67
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_88": [
+            189,
+            24,
+            189,
+            69
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_96": [
+            194,
+            15,
+            194,
+            39
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_97": [
+            194,
+            19,
+            194,
+            38
+        ],
+        "app.intelligence.tools.roll.x__check_term__mutmut_109": [
+            197,
+            17,
+            197,
+            44
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_6": [
+            211,
+            15,
+            211,
+            30
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_9": [
+            212,
+            19,
+            212,
+            36
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_30": [
+            221,
+            16,
+            221,
+            29
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_42": [
+            228,
+            12,
+            228,
+            25
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_45": [
+            229,
+            12,
+            229,
+            65
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_47": [
+            229,
+            28,
+            229,
+            41
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_49": [
+            229,
+            28,
+            229,
+            41
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_57": [
+            231,
+            19,
+            231,
+            36
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_58": [
+            231,
+            23,
+            231,
+            35
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_60": [
+            233,
+            17,
+            236,
+            9
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_61": [
+            234,
+            12,
+            234,
+            24
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_62": [
+            235,
+            12,
+            235,
+            72
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_63": [
+            234,
+            12,
+            234,
+            24
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_64": [
+            235,
+            12,
+            235,
+            72
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_66": [
+            235,
+            27,
+            235,
+            71
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_72": [
+            237,
+            19,
+            237,
+            46
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_73": [
+            237,
+            23,
+            237,
+            45
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_76": [
+            239,
+            12,
+            239,
+            80
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_82": [
+            240,
+            11,
+            240,
+            60
+        ],
+        "app.intelligence.tools.roll.x__roll_term__mutmut_85": [
+            241,
+            12,
+            241,
+            21
+        ]
+    }
+}

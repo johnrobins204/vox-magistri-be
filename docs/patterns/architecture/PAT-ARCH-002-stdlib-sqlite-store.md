@@ -25,8 +25,9 @@ Do not create a shared base class or generic repository until a second store act
 exists (constraints.md, constraint 2).
 
 ## Solution
-1. **One connection per store, one lock.** `sqlite3.connect(path,
-   check_same_thread=False)`; every public method runs under a single
+1. **One `SqliteDatabase` connection per composed store, one lock.**
+   `SqliteDatabase` in `app/repos/db.py` owns `sqlite3.connect(path,
+   check_same_thread=False)`; every public repository method runs under its single
    `threading.Lock`; every write commits in its own transaction (`with conn:`).
 2. **Copies out, explicit writes in.** Reads build fresh `dict`s from rows. Callers never
    mutate returned objects to change state; each state change is a store method (combine
@@ -37,9 +38,10 @@ exists (constraints.md, constraint 2).
 4. **Explicit value encoding.** `datetime` <-> ISO-8601 TEXT (`isoformat()` /
    `datetime.fromisoformat()`; do not rely on `sqlite3`'s default adapters, deprecated
    since Python 3.12). `dict`/`list` <-> JSON TEXT.
-5. **Schema on open.** `CREATE TABLE IF NOT EXISTS ...` in the constructor plus `PRAGMA
-   user_version = N`. Bump N and add a small `ALTER` branch when the schema changes. No
-   migration framework (see PAT-ARCH-008 for the ordered `user_version` ladder).
+5. **Schema on open.** `SqliteDatabase` in `app/repos/db.py` owns
+   `CREATE TABLE IF NOT EXISTS ...` in its constructor plus `PRAGMA user_version = N`.
+   Bump N and append a migration step when the schema changes. No migration framework
+   (see PAT-ARCH-008 for the ordered `user_version` ladder).
 6. **Configuration.** The path comes from `settings.database.url` (`sqlite:///<path>`,
    `sqlite:////abs/path`, or `sqlite:///:memory:`), parsed in one place. Any other scheme
    raises `ValueError` at startup. The store is built in `app/main.py` (not at import
@@ -55,7 +57,7 @@ exists (constraints.md, constraint 2).
 - Copies-out costs a little allocation per read; irrelevant next to LLM latency.
 
 ## Examples
-- `SqliteSessionStore` in `app/services/repos.py:33` (ADR-0003, REQ-0005): schema and
-  `PRAGMA user_version = 1` in `__init__` (line 71); restart recovery in
-  `_recover_interrupted` (line 74); `make_default_repos(database_url)` at
-  `app/services/repos.py:209`, called with `database.url` from `app/main.py:44`.
+- `app/repos` composes the `SqliteSessionStore` facade over domain repositories
+  (ADR-0051, REQ-0074). `SqliteDatabase` in `app/repos/db.py` owns the schema,
+  connection, lock, ordered `user_version` migration, restart recovery and close.
+  `make_default_repos(database_url)` returns that shared facade for session and world.

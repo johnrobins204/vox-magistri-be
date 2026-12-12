@@ -1,0 +1,320 @@
+import sqlite3
+from concurrent.futures import ThreadPoolExecutor
+from copy import deepcopy
+
+import pytest
+
+from app.repos.repo_helpers import deepcopy_json, validated_turn_draft
+from app.schemas.turn import TurnDraft
+from app.repos import SqliteSessionStore
+
+
+def open_store():
+    store = SqliteSessionStore(":memory:")
+    store.create_session(
+        "s-1",
+        {
+            "id": "char-1",
+            "identity": {"name": "Aria"},
+            "hit_points": {"current": 10, "maximum": 20, "temporary": 0},
+            "conditions": [],
+        },
+    )
+    return store
+
+
+def draft(draft_id="d-1", revision=1, lifecycle="active"):
+    return TurnDraft(
+        draft_id=draft_id,
+        session_id="s-1",
+        revision=revision,
+        lifecycle=lifecycle,
+        prompt="I attack",
+        plan={"actor_id": "hero-1", "steps": [{"kind": "action", "action_id": "attack"}]},
+    )
+
+
+def test_turn_draft_and_deepcopy_helpers_do_not_share_mutable_state():
+    original = draft()
+    validated = validated_turn_draft(original)
+    validated_dump = validated.model_dump(mode="json")
+    validated_dump["plan"]["steps"][0]["action_id"] = "changed"
+    assert original.model_dump(mode="json")["plan"]["steps"][0]["action_id"] == "attack"
+
+    value = {"nested": ["one"]}
+    copied = deepcopy_json(value)
+    copied["nested"].append("two")
+    assert value == {"nested": ["one"]}
+
+
+def test_draft_save_update_cancel_survive_reopen_and_return_copies(tmp_path):
+    path = str(tmp_path / "turn.db")
+    store = SqliteSessionStore(path)
+    store.create_session("s-1")
+    try:
+        saved = store.start_turn_draft("s-1", draft())
+        saved["prompt"] = "mutated"
+        assert store.get_turn_draft("s-1")["prompt"] == "I attack"
+
+        updated = store.update_turn_draft("s-1", "d-1", 1, prompt="I move", plan=saved["plan"])
+        assert updated["revision"] == 2
+        with pytest.raises((ValueError, KeyError)):
+            store.update_turn_draft("s-1", "d-1", 1, prompt="stale")
+
+        canceled = store.cancel_turn_draft("s-1", "d-1", 2)
+        assert canceled["lifecycle"] == "canceled"
+    finally:
+        store.close()
+
+    reopened = SqliteSessionStore(path)
+    try:
+        loaded = reopened.get_turn_draft("s-1")
+        assert loaded["lifecycle"] == "canceled"
+        loaded["prompt"] = "copy only"
+        assert reopened.get_turn_draft("s-1")["prompt"] == "I move"
+    finally:
+        reopened.close()
+
+
+def test_commit_turn_is_atomic_idempotent_and_returns_copies():
+    store = open_store()
+    try:
+        active = store.start_turn_draft("s-1", draft())
+        result = store.commit_turn(
+            "s-1",
+            draft_id="d-1",
+            revision=active["revision"],
+            identity="commit-1",
+            turn={"narration": "The hero attacks", "outcomes": []},
+            final_intent={"content": "I attack", "meta": {"turn_identity": "commit-1"}},
+            receipt={
+                "identity": "receipt-commit-1",
+                "turn_identity": "commit-1",
+                "evidence": {"outcomes": []},
+            },
+            audit={
+                "source": "turn",
+                "command": "commit",
+                "target_type": "character",
+                "target_id": "char-1",
+                "outcome": "success",
+                "reason": "turn committed",
+            },
+        )
+        first_receipt = deepcopy(result["receipt"])
+        result["turn"]["narration"] = "changed"
+
+        replay = store.commit_turn(
+            "s-1",
+            draft_id="d-1",
+            revision=1,
+            identity="commit-1",
+            turn={"narration": "different"},
+            final_intent={
+                "content": "different declaration",
+                "meta": {"turn_identity": "commit-1"},
+            },
+            receipt={
+                "identity": "receipt-different",
+                "turn_identity": "commit-1",
+                "evidence": {"outcomes": ["different"]},
+            },
+            audit={
+                "source": "turn",
+                "command": "commit",
+                "target_type": "character",
+                "target_id": "char-1",
+                "outcome": "success",
+                "reason": "turn committed",
+            },
+        )
+        assert replay["turn"]["narration"] == "The hero attacks"
+        assert replay["receipt"] == first_receipt
+        assert store.get_committed_turn("s-1", "d-1")["turn"]["narration"] == "The hero attacks"
+        assert len(store.list_committed_turns("s-1")) == 1
+        audit_count = store._db.conn.execute(
+            "SELECT COUNT(*) FROM mutation_audit WHERE session_id = 's-1'"
+        ).fetchone()[0]
+        assert audit_count == 1
+        assert store.get_turn_draft("s-1")["lifecycle"] == "committed"
+        messages = store.list_messages("s-1")
+        assert len([row for row in messages if row["meta"].get("kind") == "narrative"]) == 1
+        assert len([row for row in messages if row["meta"].get("kind") == "admin"]) == 1
+        final = next(row for row in messages if row["meta"].get("final_intent"))
+        receipt = next(row for row in messages if row["meta"].get("receipt"))
+        assert final["role"] == "user"
+        assert final["content"] == "I attack"
+        assert receipt["role"] == "assistant"
+        assert receipt["meta"]["receipt_identity"] == "receipt-commit-1"
+        assert receipt["meta"]["turn_identity"] == "commit-1"
+        resolution = receipt["meta"]["evidence"]["resolution"]
+        assert resolution["turn_identity"] == "commit-1"
+        assert resolution["receipt_identity"] == "receipt-commit-1"
+        assert resolution["turn_id"] == store.get_committed_turn("s-1", "commit-1")["id"]
+        assert resolution["prompt"] == "I attack"
+        assert resolution["plan"]["actor_id"] == "hero-1"
+        assert resolution["plan"]["steps"][0]["action_id"] == "attack"
+        assert resolution["outcomes"] == []
+        assert resolution["tool_results"] == []
+        assert resolution["audit"]["target_id"] == "char-1"
+    finally:
+        store.close()
+
+
+def test_commit_rejections_and_sqlite_failure_roll_back():
+    store = open_store()
+    store.start_turn_draft("s-1", draft())
+    try:
+        before = store.get_turn_draft("s-1")
+        with pytest.raises(KeyError):
+            store.commit_turn("missing", draft_id="d-1", revision=1, identity="x", turn={})
+        with pytest.raises(ValueError):
+            store.commit_turn("s-1", draft_id="foreign", revision=1, identity="y", turn={})
+        with pytest.raises(ValueError):
+            store.commit_turn("s-1", draft_id="d-1", revision=99, identity="z", turn={})
+        assert store.get_turn_draft("s-1") == before
+        assert store.list_committed_turns("s-1") == []
+
+        real_conn = store._db.conn
+
+        class FailingConnection:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, exc_type, exc, traceback):
+                if exc_type is not None:
+                    real_conn.rollback()
+                    return False
+                real_conn.commit()
+                return False
+
+            def execute(self, sql, params=()):
+                if "INSERT INTO committed_turns" in sql:
+                    raise sqlite3.OperationalError("injected")
+                return real_conn.execute(sql, params)
+
+        store._db._conn = FailingConnection()
+        try:
+            with pytest.raises(sqlite3.OperationalError):
+                store.commit_turn(
+                    "s-1",
+                    draft_id="d-1",
+                    revision=1,
+                    identity="failed",
+                    turn={"narration": "rollback"},
+                )
+        finally:
+            store._db._conn = real_conn
+
+        assert store.get_turn_draft("s-1") == before
+        assert store.list_committed_turns("s-1") == []
+    finally:
+        store.close()
+
+
+def test_commit_receipt_and_final_intent_survive_reopen_and_replay(tmp_path):
+    path = str(tmp_path / "replay.db")
+    store = SqliteSessionStore(path)
+    store.create_session("s-1")
+    store.start_turn_draft("s-1", draft())
+    store.commit_turn(
+        "s-1",
+        draft_id="d-1",
+        revision=1,
+        identity="commit-reopen",
+        turn={"prompt": "I attack", "outcomes": []},
+        final_intent={"content": "I attack", "meta": {}},
+        receipt={"identity": "receipt-reopen", "turn_identity": "commit-reopen", "evidence": {}},
+    )
+    store.close()
+
+    reopened = SqliteSessionStore(path)
+    try:
+        replay = reopened.commit_turn(
+            "s-1",
+            draft_id="d-1",
+            revision=1,
+            identity="commit-reopen",
+            turn={"prompt": "different", "outcomes": ["different"]},
+        )
+        assert replay["turn"]["prompt"] == "I attack"
+        messages = reopened.list_messages("s-1")
+        finals = [row for row in messages if row["meta"].get("final_intent")]
+        receipts = [row for row in messages if row["meta"].get("receipt")]
+        assert len(finals) == 1
+        assert len(receipts) == 1
+        assert receipts[0]["meta"]["receipt_identity"] == "receipt-reopen"
+    finally:
+        reopened.close()
+
+
+def test_receipt_insert_failure_rolls_back_turn_and_messages():
+    store = open_store()
+    store.start_turn_draft("s-1", draft())
+    real_conn = store._db.conn
+
+    class FailingReceiptConnection:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, exc_type, exc, traceback):
+            if exc_type is not None:
+                real_conn.rollback()
+                return False
+            real_conn.commit()
+            return False
+
+        def execute(self, sql, params=()):
+            if "INSERT OR IGNORE INTO messages" in sql and params[3].find('"kind": "admin"') >= 0:
+                raise sqlite3.OperationalError("receipt insert injected")
+            return real_conn.execute(sql, params)
+
+    store._db._conn = FailingReceiptConnection()
+    try:
+        with pytest.raises(sqlite3.OperationalError):
+            store.commit_turn(
+                "s-1",
+                draft_id="d-1",
+                revision=1,
+                identity="receipt-failure",
+                turn={"prompt": "I attack", "outcomes": []},
+                final_intent={"content": "I attack"},
+                receipt={
+                    "identity": "receipt-failure",
+                    "turn_identity": "receipt-failure",
+                    "evidence": {},
+                },
+            )
+    finally:
+        store._db._conn = real_conn
+
+    assert store.get_turn_draft("s-1")["lifecycle"] == "active"
+    assert store.list_committed_turns("s-1") == []
+    assert store.list_messages("s-1") == []
+    store.close()
+
+
+def test_committed_turn_has_no_update_api():
+    store = open_store()
+    assert not hasattr(store, "update_committed_turn")
+
+
+def test_concurrent_draft_starts_resume_one_identity_without_overwrite():
+    store = open_store()
+    first = draft(draft_id="d-first", revision=1)
+    second = draft(draft_id="d-second", revision=1)
+    try:
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            results = list(
+                pool.map(
+                    lambda value: store.start_turn_draft("s-1", value),
+                    (first, second),
+                )
+            )
+        assert results[0]["draft_id"] == results[1]["draft_id"]
+        assert store.get_turn_draft("s-1")["draft_id"] == results[0]["draft_id"]
+        with pytest.raises(ValueError, match="stale"):
+            store.update_turn_draft("s-1", results[0]["draft_id"], 99, prompt="stale")
+        assert store.get_turn_draft("s-1")["prompt"] == "I attack"
+    finally:
+        store.close()

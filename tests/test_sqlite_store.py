@@ -11,14 +11,14 @@ from datetime import datetime
 import pytest
 from pydantic import BaseModel
 
-from app.schemas.turn import TurnDraft
-from app.services.repo_helpers import (
+from app.repos import SqliteSessionStore
+from app.repos.repo_helpers import (
     audit_from_row,
     entity_from_row,
     message_from_row,
     note_from_row,
 )
-from app.services.repos import SqliteSessionStore
+from app.schemas.turn import TurnDraft
 
 MESSAGE_KEYS = {
     "id",
@@ -507,7 +507,7 @@ def test_recovery_logs_only_when_rows_change(tmp_path, caplog):
     store.update_message_status("s", "m1", "running")
     store.close()
 
-    with caplog.at_level(logging.WARNING, logger="app.services.repos"):
+    with caplog.at_level(logging.WARNING, logger="app.repos.db"):
         first = SqliteSessionStore(path)
         first.close()
         second = SqliteSessionStore(path)

@@ -1,0 +1,196 @@
+{
+    "exit_code_by_key": {
+        "app.models.character.proficiencies.x\u01c1CharacterProficiencies\u01c1skill_tier__mutmut_1": null,
+        "app.models.character.proficiencies.x\u01c1CharacterProficiencies\u01c1skill_tier__mutmut_2": null,
+        "app.models.character.proficiencies.x\u01c1CharacterProficiencies\u01c1skill_tier__mutmut_3": null,
+        "app.models.character.proficiencies.x\u01c1CharacterProficiencies\u01c1skill_tier__mutmut_4": null,
+        "app.models.character.proficiencies.x\u01c1CharacterProficiencies\u01c1skill_tier__mutmut_5": null,
+        "app.models.character.proficiencies.x\u01c1CharacterProficiencies\u01c1skill_multiplier__mutmut_1": null,
+        "app.models.character.proficiencies.x\u01c1CharacterProficiencies\u01c1skill_multiplier__mutmut_2": null,
+        "app.models.character.proficiencies.x\u01c1CharacterProficiencies\u01c1set_skill_tier__mutmut_1": null,
+        "app.models.character.proficiencies.x\u01c1CharacterProficiencies\u01c1set_skill_tier__mutmut_2": null,
+        "app.models.character.proficiencies.x\u01c1CharacterProficiencies\u01c1set_skill_tier__mutmut_3": null,
+        "app.models.character.proficiencies.x\u01c1CharacterProficiencies\u01c1set_skill_tier__mutmut_4": null,
+        "app.models.character.proficiencies.x\u01c1CharacterProficiencies\u01c1set_skill_tier__mutmut_5": null,
+        "app.models.character.proficiencies.x\u01c1CharacterProficiencies\u01c1set_skill_tier__mutmut_6": null,
+        "app.models.character.proficiencies.x\u01c1CharacterProficiencies\u01c1set_skill_tier__mutmut_7": null,
+        "app.models.character.proficiencies.x\u01c1CharacterProficiencies\u01c1set_skill_tier__mutmut_8": null,
+        "app.models.character.proficiencies.x\u01c1CharacterProficiencies\u01c1set_skill_tier__mutmut_9": null,
+        "app.models.character.proficiencies.x\u01c1CharacterProficiencies\u01c1set_skill_tier__mutmut_10": null,
+        "app.models.character.proficiencies.x\u01c1CharacterProficiencies\u01c1set_skill_tier__mutmut_11": null,
+        "app.models.character.proficiencies.x\u01c1CharacterProficiencies\u01c1is_save_proficient__mutmut_1": null,
+        "app.models.character.proficiencies.x\u01c1CharacterProficiencies\u01c1_normalize_skill__mutmut_1": null,
+        "app.models.character.proficiencies.x\u01c1CharacterProficiencies\u01c1_normalize_skill__mutmut_2": null,
+        "app.models.character.proficiencies.x\u01c1CharacterProficiencies\u01c1_normalize_skill__mutmut_3": null
+    },
+    "hash_by_function_name": {
+        "x\u01c1CharacterProficiencies\u01c1skill_tier": "f53ab78b9ae2",
+        "x\u01c1CharacterProficiencies\u01c1skill_multiplier": "60c96d277a66",
+        "x\u01c1CharacterProficiencies\u01c1set_skill_tier": "cd12d75215fc",
+        "x\u01c1CharacterProficiencies\u01c1is_save_proficient": "37e6f246d37a",
+        "x\u01c1CharacterProficiencies\u01c1_normalize_skill": "568fc5cc7b04"
+    },
+    "type_check_error_by_key": {},
+    "durations_by_key": {},
+    "estimated_durations_by_key": {},
+    "source_span_by_key": {
+        "app.models.character.proficiencies.x\u01c1CharacterProficiencies\u01c1skill_tier__mutmut_1": [
+            28,
+            8,
+            28,
+            47
+        ],
+        "app.models.character.proficiencies.x\u01c1CharacterProficiencies\u01c1skill_tier__mutmut_2": [
+            28,
+            14,
+            28,
+            47
+        ],
+        "app.models.character.proficiencies.x\u01c1CharacterProficiencies\u01c1skill_tier__mutmut_3": [
+            29,
+            15,
+            29,
+            17
+        ],
+        "app.models.character.proficiencies.x\u01c1CharacterProficiencies\u01c1skill_tier__mutmut_4": [
+            31,
+            15,
+            31,
+            17
+        ],
+        "app.models.character.proficiencies.x\u01c1CharacterProficiencies\u01c1skill_tier__mutmut_5": [
+            33,
+            15,
+            33,
+            17
+        ],
+        "app.models.character.proficiencies.x\u01c1CharacterProficiencies\u01c1skill_multiplier__mutmut_1": [
+            38,
+            15,
+            38,
+            66
+        ],
+        "app.models.character.proficiencies.x\u01c1CharacterProficiencies\u01c1skill_multiplier__mutmut_2": [
+            38,
+            38,
+            38,
+            65
+        ],
+        "app.models.character.proficiencies.x\u01c1CharacterProficiencies\u01c1set_skill_tier__mutmut_1": [
+            41,
+            8,
+            41,
+            47
+        ],
+        "app.models.character.proficiencies.x\u01c1CharacterProficiencies\u01c1set_skill_tier__mutmut_2": [
+            41,
+            14,
+            41,
+            47
+        ],
+        "app.models.character.proficiencies.x\u01c1CharacterProficiencies\u01c1set_skill_tier__mutmut_3": [
+            42,
+            8,
+            42,
+            37
+        ],
+        "app.models.character.proficiencies.x\u01c1CharacterProficiencies\u01c1set_skill_tier__mutmut_4": [
+            43,
+            8,
+            43,
+            32
+        ],
+        "app.models.character.proficiencies.x\u01c1CharacterProficiencies\u01c1set_skill_tier__mutmut_5": [
+            44,
+            8,
+            44,
+            35
+        ],
+        "app.models.character.proficiencies.x\u01c1CharacterProficiencies\u01c1set_skill_tier__mutmut_6": [
+            45,
+            15,
+            45,
+            39
+        ],
+        "app.models.character.proficiencies.x\u01c1CharacterProficiencies\u01c1set_skill_tier__mutmut_7": [
+            46,
+            12,
+            46,
+            37
+        ],
+        "app.models.character.proficiencies.x\u01c1CharacterProficiencies\u01c1set_skill_tier__mutmut_8": [
+            47,
+            17,
+            47,
+            47
+        ],
+        "app.models.character.proficiencies.x\u01c1CharacterProficiencies\u01c1set_skill_tier__mutmut_9": [
+            48,
+            12,
+            48,
+            32
+        ],
+        "app.models.character.proficiencies.x\u01c1CharacterProficiencies\u01c1set_skill_tier__mutmut_10": [
+            49,
+            17,
+            49,
+            46
+        ],
+        "app.models.character.proficiencies.x\u01c1CharacterProficiencies\u01c1set_skill_tier__mutmut_11": [
+            50,
+            12,
+            50,
+            35
+        ],
+        "app.models.character.proficiencies.x\u01c1CharacterProficiencies\u01c1is_save_proficient__mutmut_1": [
+            53,
+            23,
+            53,
+            25
+        ],
+        "app.models.character.proficiencies.x\u01c1CharacterProficiencies\u01c1_normalize_skill__mutmut_1": [
+            58,
+            19,
+            58,
+            46
+        ],
+        "app.models.character.proficiencies.x\u01c1CharacterProficiencies\u01c1_normalize_skill__mutmut_2": [
+            60,
+            18,
+            60,
+            48
+        ],
+        "app.models.character.proficiencies.x\u01c1CharacterProficiencies\u01c1_normalize_skill__mutmut_3": [
+            60,
+            39,
+            60,
+            47
+        ]
+    },
+    "removed_span_by_key": {
+        "app.models.character.proficiencies.x\u01c1CharacterProficiencies\u01c1skill_tier__mutmut_1": [
+            28,
+            14,
+            28,
+            47
+        ],
+        "app.models.character.proficiencies.x\u01c1CharacterProficiencies\u01c1skill_multiplier__mutmut_1": [
+            38,
+            38,
+            38,
+            65
+        ],
+        "app.models.character.proficiencies.x\u01c1CharacterProficiencies\u01c1set_skill_tier__mutmut_1": [
+            41,
+            14,
+            41,
+            47
+        ],
+        "app.models.character.proficiencies.x\u01c1CharacterProficiencies\u01c1_normalize_skill__mutmut_2": [
+            60,
+            39,
+            60,
+            47
+        ]
+    }
+}

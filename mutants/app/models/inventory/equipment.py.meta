@@ -1,0 +1,898 @@
+{
+    "exit_code_by_key": {
+        "app.models.inventory.equipment.x\u01c1ArmorItem\u01c1compute_ac__mutmut_1": null,
+        "app.models.inventory.equipment.x\u01c1ArmorItem\u01c1compute_ac__mutmut_2": null,
+        "app.models.inventory.equipment.x\u01c1ArmorItem\u01c1compute_ac__mutmut_3": null,
+        "app.models.inventory.equipment.x\u01c1ArmorItem\u01c1compute_ac__mutmut_4": null,
+        "app.models.inventory.equipment.x\u01c1ArmorItem\u01c1compute_ac__mutmut_5": null,
+        "app.models.inventory.equipment.x\u01c1ArmorItem\u01c1compute_ac__mutmut_6": null,
+        "app.models.inventory.equipment.x\u01c1ArmorItem\u01c1compute_ac__mutmut_7": null,
+        "app.models.inventory.equipment.x\u01c1ArmorItem\u01c1compute_ac__mutmut_8": null,
+        "app.models.inventory.equipment.x\u01c1ArmorItem\u01c1compute_ac__mutmut_9": null,
+        "app.models.inventory.equipment.x\u01c1ArmorItem\u01c1compute_ac__mutmut_10": null,
+        "app.models.inventory.equipment.x\u01c1ArmorItem\u01c1compute_ac__mutmut_11": null,
+        "app.models.inventory.equipment.x\u01c1ArmorItem\u01c1compute_ac__mutmut_12": null,
+        "app.models.inventory.equipment.x\u01c1ArmorItem\u01c1compute_ac__mutmut_13": null,
+        "app.models.inventory.equipment.x\u01c1ArmorItem\u01c1compute_ac__mutmut_14": null,
+        "app.models.inventory.equipment.x\u01c1ArmorItem\u01c1compute_ac__mutmut_15": null,
+        "app.models.inventory.equipment.x\u01c1ArmorItem\u01c1compute_ac__mutmut_16": null,
+        "app.models.inventory.equipment.x\u01c1ArmorItem\u01c1compute_ac__mutmut_17": null,
+        "app.models.inventory.equipment.x\u01c1ArmorItem\u01c1compute_ac__mutmut_18": null,
+        "app.models.inventory.equipment.x\u01c1ArmorItem\u01c1compute_ac__mutmut_19": null,
+        "app.models.inventory.equipment.x\u01c1ArmorItem\u01c1compute_ac__mutmut_20": null,
+        "app.models.inventory.equipment.x\u01c1WondrousItem\u01c1expend_charge__mutmut_1": null,
+        "app.models.inventory.equipment.x\u01c1WondrousItem\u01c1expend_charge__mutmut_2": null,
+        "app.models.inventory.equipment.x\u01c1WondrousItem\u01c1expend_charge__mutmut_3": null,
+        "app.models.inventory.equipment.x\u01c1WondrousItem\u01c1expend_charge__mutmut_4": null,
+        "app.models.inventory.equipment.x\u01c1WondrousItem\u01c1expend_charge__mutmut_5": null,
+        "app.models.inventory.equipment.x\u01c1WondrousItem\u01c1expend_charge__mutmut_6": null,
+        "app.models.inventory.equipment.x\u01c1WondrousItem\u01c1expend_charge__mutmut_7": null,
+        "app.models.inventory.equipment.x\u01c1WondrousItem\u01c1expend_charge__mutmut_8": null,
+        "app.models.inventory.equipment.x\u01c1WondrousItem\u01c1expend_charge__mutmut_9": null,
+        "app.models.inventory.equipment.x\u01c1WondrousItem\u01c1expend_charge__mutmut_10": null,
+        "app.models.inventory.equipment.x\u01c1WondrousItem\u01c1expend_charge__mutmut_11": null,
+        "app.models.inventory.equipment.x\u01c1WondrousItem\u01c1expend_charge__mutmut_12": null,
+        "app.models.inventory.equipment.x\u01c1WondrousItem\u01c1expend_charge__mutmut_13": null,
+        "app.models.inventory.equipment.x\u01c1WondrousItem\u01c1expend_charge__mutmut_14": null,
+        "app.models.inventory.equipment.x\u01c1WondrousItem\u01c1restore_charges__mutmut_1": null,
+        "app.models.inventory.equipment.x\u01c1WondrousItem\u01c1restore_charges__mutmut_2": null,
+        "app.models.inventory.equipment.x\u01c1WondrousItem\u01c1restore_charges__mutmut_3": null,
+        "app.models.inventory.equipment.x\u01c1WondrousItem\u01c1restore_charges__mutmut_4": null,
+        "app.models.inventory.equipment.x\u01c1WondrousItem\u01c1restore_charges__mutmut_5": null,
+        "app.models.inventory.equipment.x\u01c1WondrousItem\u01c1restore_charges__mutmut_6": null,
+        "app.models.inventory.equipment.x\u01c1WondrousItem\u01c1restore_charges__mutmut_7": null,
+        "app.models.inventory.equipment.x\u01c1WondrousItem\u01c1restore_charges__mutmut_8": null,
+        "app.models.inventory.equipment.x\u01c1WondrousItem\u01c1restore_charges__mutmut_9": null,
+        "app.models.inventory.equipment.x\u01c1WondrousItem\u01c1restore_charges__mutmut_10": null,
+        "app.models.inventory.equipment.x\u01c1WondrousItem\u01c1restore_charges__mutmut_11": null,
+        "app.models.inventory.equipment.x\u01c1WondrousItem\u01c1restore_charges__mutmut_12": null,
+        "app.models.inventory.equipment.x\u01c1WondrousItem\u01c1restore_charges__mutmut_13": null,
+        "app.models.inventory.equipment.x\u01c1WondrousItem\u01c1restore_charges__mutmut_14": null,
+        "app.models.inventory.equipment.x\u01c1WondrousItem\u01c1restore_charges__mutmut_15": null,
+        "app.models.inventory.equipment.x\u01c1WondrousItem\u01c1restore_charges__mutmut_16": null,
+        "app.models.inventory.equipment.x\u01c1WondrousItem\u01c1restore_charges__mutmut_17": null,
+        "app.models.inventory.equipment.x\u01c1WondrousItem\u01c1restore_charges__mutmut_18": null,
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1set_attuned__mutmut_1": null,
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1set_attuned__mutmut_2": null,
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1set_attuned__mutmut_3": null,
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1set_attuned__mutmut_4": null,
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1set_attuned__mutmut_5": null,
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1set_attuned__mutmut_6": null,
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1set_attuned__mutmut_7": null,
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1set_attuned__mutmut_8": null,
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1set_attuned__mutmut_9": null,
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1set_attuned__mutmut_10": null,
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1set_attuned__mutmut_11": null,
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1equip_armor__mutmut_1": null,
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1equip_armor__mutmut_2": null,
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1equip_armor__mutmut_3": null,
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1equip_armor__mutmut_4": null,
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1equip_armor__mutmut_5": null,
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1equip_armor__mutmut_6": null,
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1equip_armor__mutmut_7": null,
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1equip_armor__mutmut_8": null,
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1equip_armor__mutmut_9": null,
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1equip_armor__mutmut_10": null,
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1equip_armor__mutmut_11": null,
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1equip_armor__mutmut_12": null,
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1equip_armor__mutmut_13": null,
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1equip_armor__mutmut_14": null,
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1equip_armor__mutmut_15": null,
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1equip_armor__mutmut_16": null,
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1equip_armor__mutmut_17": null,
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1equip_armor__mutmut_18": null,
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1equip_armor__mutmut_19": null,
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1equip_armor__mutmut_20": null,
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1equip_armor__mutmut_21": null,
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1equip_armor__mutmut_22": null,
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1equip_armor__mutmut_23": null,
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1equip_armor__mutmut_24": null,
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1equip_armor__mutmut_25": null,
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1equip_armor__mutmut_26": null,
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1equip_armor__mutmut_27": null,
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1compute_armor_class__mutmut_1": null,
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1compute_armor_class__mutmut_2": null,
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1compute_armor_class__mutmut_3": null,
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1compute_armor_class__mutmut_4": null,
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1compute_armor_class__mutmut_5": null,
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1compute_armor_class__mutmut_6": null,
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1compute_armor_class__mutmut_7": null,
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1compute_armor_class__mutmut_8": null,
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1compute_armor_class__mutmut_9": null,
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1compute_armor_class__mutmut_10": null,
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1compute_armor_class__mutmut_11": null,
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1compute_armor_class__mutmut_12": null,
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1compute_armor_class__mutmut_13": null,
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1compute_armor_class__mutmut_14": null,
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1compute_armor_class__mutmut_15": null,
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1compute_armor_class__mutmut_16": null,
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1compute_armor_class__mutmut_17": null,
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1compute_armor_class__mutmut_18": null,
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1_find_item__mutmut_1": null,
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1_find_item__mutmut_2": null
+    },
+    "hash_by_function_name": {
+        "x\u01c1ArmorItem\u01c1compute_ac": "d0e7eb5fe284",
+        "x\u01c1WondrousItem\u01c1expend_charge": "22202d04566d",
+        "x\u01c1WondrousItem\u01c1restore_charges": "dd069fafbf91",
+        "x\u01c1EquipmentLoadout\u01c1set_attuned": "6cd66d12f963",
+        "x\u01c1EquipmentLoadout\u01c1equip_armor": "b9611fa47153",
+        "x\u01c1EquipmentLoadout\u01c1compute_armor_class": "f169b67f91e4",
+        "x\u01c1EquipmentLoadout\u01c1_find_item": "b813f1d63099"
+    },
+    "type_check_error_by_key": {},
+    "durations_by_key": {},
+    "estimated_durations_by_key": {},
+    "source_span_by_key": {
+        "app.models.inventory.equipment.x\u01c1ArmorItem\u01c1compute_ac__mutmut_1": [
+            67,
+            30,
+            67,
+            42
+        ],
+        "app.models.inventory.equipment.x\u01c1ArmorItem\u01c1compute_ac__mutmut_2": [
+            67,
+            34,
+            67,
+            42
+        ],
+        "app.models.inventory.equipment.x\u01c1ArmorItem\u01c1compute_ac__mutmut_3": [
+            67,
+            34,
+            67,
+            42
+        ],
+        "app.models.inventory.equipment.x\u01c1ArmorItem\u01c1compute_ac__mutmut_4": [
+            68,
+            19,
+            68,
+            47
+        ],
+        "app.models.inventory.equipment.x\u01c1ArmorItem\u01c1compute_ac__mutmut_5": [
+            69,
+            30,
+            69,
+            41
+        ],
+        "app.models.inventory.equipment.x\u01c1ArmorItem\u01c1compute_ac__mutmut_6": [
+            69,
+            34,
+            69,
+            41
+        ],
+        "app.models.inventory.equipment.x\u01c1ArmorItem\u01c1compute_ac__mutmut_7": [
+            69,
+            34,
+            69,
+            41
+        ],
+        "app.models.inventory.equipment.x\u01c1ArmorItem\u01c1compute_ac__mutmut_8": [
+            70,
+            19,
+            70,
+            57
+        ],
+        "app.models.inventory.equipment.x\u01c1ArmorItem\u01c1compute_ac__mutmut_9": [
+            70,
+            19,
+            70,
+            41
+        ],
+        "app.models.inventory.equipment.x\u01c1ArmorItem\u01c1compute_ac__mutmut_10": [
+            71,
+            30,
+            71,
+            42
+        ],
+        "app.models.inventory.equipment.x\u01c1ArmorItem\u01c1compute_ac__mutmut_11": [
+            71,
+            34,
+            71,
+            42
+        ],
+        "app.models.inventory.equipment.x\u01c1ArmorItem\u01c1compute_ac__mutmut_12": [
+            71,
+            34,
+            71,
+            42
+        ],
+        "app.models.inventory.equipment.x\u01c1ArmorItem\u01c1compute_ac__mutmut_13": [
+            72,
+            19,
+            72,
+            65
+        ],
+        "app.models.inventory.equipment.x\u01c1ArmorItem\u01c1compute_ac__mutmut_14": [
+            72,
+            19,
+            72,
+            49
+        ],
+        "app.models.inventory.equipment.x\u01c1ArmorItem\u01c1compute_ac__mutmut_15": [
+            72,
+            34,
+            72,
+            49
+        ],
+        "app.models.inventory.equipment.x\u01c1ArmorItem\u01c1compute_ac__mutmut_16": [
+            72,
+            34,
+            72,
+            49
+        ],
+        "app.models.inventory.equipment.x\u01c1ArmorItem\u01c1compute_ac__mutmut_17": [
+            72,
+            34,
+            72,
+            49
+        ],
+        "app.models.inventory.equipment.x\u01c1ArmorItem\u01c1compute_ac__mutmut_18": [
+            72,
+            34,
+            72,
+            49
+        ],
+        "app.models.inventory.equipment.x\u01c1ArmorItem\u01c1compute_ac__mutmut_19": [
+            72,
+            38,
+            72,
+            39
+        ],
+        "app.models.inventory.equipment.x\u01c1ArmorItem\u01c1compute_ac__mutmut_20": [
+            74,
+            15,
+            74,
+            43
+        ],
+        "app.models.inventory.equipment.x\u01c1WondrousItem\u01c1expend_charge__mutmut_1": [
+            86,
+            41,
+            86,
+            42
+        ],
+        "app.models.inventory.equipment.x\u01c1WondrousItem\u01c1expend_charge__mutmut_2": [
+            87,
+            11,
+            87,
+            69
+        ],
+        "app.models.inventory.equipment.x\u01c1WondrousItem\u01c1expend_charge__mutmut_3": [
+            87,
+            28,
+            87,
+            30
+        ],
+        "app.models.inventory.equipment.x\u01c1WondrousItem\u01c1expend_charge__mutmut_4": [
+            87,
+            62,
+            87,
+            64
+        ],
+        "app.models.inventory.equipment.x\u01c1WondrousItem\u01c1expend_charge__mutmut_5": [
+            89,
+            16,
+            89,
+            20
+        ],
+        "app.models.inventory.equipment.x\u01c1WondrousItem\u01c1expend_charge__mutmut_6": [
+            89,
+            19,
+            89,
+            20
+        ],
+        "app.models.inventory.equipment.x\u01c1WondrousItem\u01c1expend_charge__mutmut_7": [
+            90,
+            18,
+            90,
+            71
+        ],
+        "app.models.inventory.equipment.x\u01c1WondrousItem\u01c1expend_charge__mutmut_8": [
+            90,
+            39,
+            90,
+            70
+        ],
+        "app.models.inventory.equipment.x\u01c1WondrousItem\u01c1expend_charge__mutmut_9": [
+            90,
+            39,
+            90,
+            70
+        ],
+        "app.models.inventory.equipment.x\u01c1WondrousItem\u01c1expend_charge__mutmut_10": [
+            90,
+            39,
+            90,
+            70
+        ],
+        "app.models.inventory.equipment.x\u01c1WondrousItem\u01c1expend_charge__mutmut_11": [
+            91,
+            33,
+            91,
+            41
+        ],
+        "app.models.inventory.equipment.x\u01c1WondrousItem\u01c1expend_charge__mutmut_12": [
+            92,
+            18,
+            92,
+            78
+        ],
+        "app.models.inventory.equipment.x\u01c1WondrousItem\u01c1expend_charge__mutmut_13": [
+            93,
+            8,
+            93,
+            39
+        ],
+        "app.models.inventory.equipment.x\u01c1WondrousItem\u01c1expend_charge__mutmut_14": [
+            93,
+            8,
+            93,
+            39
+        ],
+        "app.models.inventory.equipment.x\u01c1WondrousItem\u01c1restore_charges__mutmut_1": [
+            96,
+            11,
+            96,
+            69
+        ],
+        "app.models.inventory.equipment.x\u01c1WondrousItem\u01c1restore_charges__mutmut_2": [
+            96,
+            28,
+            96,
+            30
+        ],
+        "app.models.inventory.equipment.x\u01c1WondrousItem\u01c1restore_charges__mutmut_3": [
+            96,
+            62,
+            96,
+            64
+        ],
+        "app.models.inventory.equipment.x\u01c1WondrousItem\u01c1restore_charges__mutmut_4": [
+            97,
+            19,
+            97,
+            20
+        ],
+        "app.models.inventory.equipment.x\u01c1WondrousItem\u01c1restore_charges__mutmut_5": [
+            98,
+            16,
+            98,
+            20
+        ],
+        "app.models.inventory.equipment.x\u01c1WondrousItem\u01c1restore_charges__mutmut_6": [
+            98,
+            19,
+            98,
+            20
+        ],
+        "app.models.inventory.equipment.x\u01c1WondrousItem\u01c1restore_charges__mutmut_7": [
+            99,
+            18,
+            99,
+            73
+        ],
+        "app.models.inventory.equipment.x\u01c1WondrousItem\u01c1restore_charges__mutmut_8": [
+            99,
+            39,
+            99,
+            72
+        ],
+        "app.models.inventory.equipment.x\u01c1WondrousItem\u01c1restore_charges__mutmut_9": [
+            99,
+            39,
+            99,
+            72
+        ],
+        "app.models.inventory.equipment.x\u01c1WondrousItem\u01c1restore_charges__mutmut_10": [
+            99,
+            39,
+            99,
+            72
+        ],
+        "app.models.inventory.equipment.x\u01c1WondrousItem\u01c1restore_charges__mutmut_11": [
+            100,
+            8,
+            100,
+            39
+        ],
+        "app.models.inventory.equipment.x\u01c1WondrousItem\u01c1restore_charges__mutmut_12": [
+            101,
+            8,
+            101,
+            86
+        ],
+        "app.models.inventory.equipment.x\u01c1WondrousItem\u01c1restore_charges__mutmut_13": [
+            101,
+            33,
+            101,
+            86
+        ],
+        "app.models.inventory.equipment.x\u01c1WondrousItem\u01c1restore_charges__mutmut_14": [
+            101,
+            33,
+            101,
+            86
+        ],
+        "app.models.inventory.equipment.x\u01c1WondrousItem\u01c1restore_charges__mutmut_15": [
+            101,
+            33,
+            101,
+            86
+        ],
+        "app.models.inventory.equipment.x\u01c1WondrousItem\u01c1restore_charges__mutmut_16": [
+            101,
+            33,
+            101,
+            86
+        ],
+        "app.models.inventory.equipment.x\u01c1WondrousItem\u01c1restore_charges__mutmut_17": [
+            101,
+            55,
+            101,
+            85
+        ],
+        "app.models.inventory.equipment.x\u01c1WondrousItem\u01c1restore_charges__mutmut_18": [
+            102,
+            15,
+            102,
+            46
+        ],
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1set_attuned__mutmut_1": [
+            137,
+            8,
+            137,
+            41
+        ],
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1set_attuned__mutmut_2": [
+            137,
+            17,
+            137,
+            41
+        ],
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1set_attuned__mutmut_3": [
+            138,
+            11,
+            138,
+            53
+        ],
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1set_attuned__mutmut_4": [
+            138,
+            23,
+            138,
+            53
+        ],
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1set_attuned__mutmut_5": [
+            139,
+            18,
+            139,
+            84
+        ],
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1set_attuned__mutmut_6": [
+            140,
+            11,
+            140,
+            90
+        ],
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1set_attuned__mutmut_7": [
+            140,
+            11,
+            140,
+            41
+        ],
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1set_attuned__mutmut_8": [
+            140,
+            23,
+            140,
+            41
+        ],
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1set_attuned__mutmut_9": [
+            140,
+            64,
+            140,
+            90
+        ],
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1set_attuned__mutmut_10": [
+            141,
+            18,
+            141,
+            100
+        ],
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1set_attuned__mutmut_11": [
+            142,
+            8,
+            142,
+            32
+        ],
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1equip_armor__mutmut_1": [
+            145,
+            8,
+            145,
+            71
+        ],
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1equip_armor__mutmut_2": [
+            145,
+            17,
+            145,
+            71
+        ],
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1equip_armor__mutmut_3": [
+            145,
+            17,
+            145,
+            71
+        ],
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1equip_armor__mutmut_4": [
+            145,
+            17,
+            145,
+            71
+        ],
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1equip_armor__mutmut_5": [
+            145,
+            52,
+            145,
+            63
+        ],
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1equip_armor__mutmut_6": [
+            146,
+            18,
+            146,
+            20
+        ],
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1equip_armor__mutmut_7": [
+            147,
+            18,
+            147,
+            74
+        ],
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1equip_armor__mutmut_8": [
+            149,
+            15,
+            149,
+            85
+        ],
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1equip_armor__mutmut_9": [
+            149,
+            36,
+            149,
+            48
+        ],
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1equip_armor__mutmut_10": [
+            149,
+            40,
+            149,
+            48
+        ],
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1equip_armor__mutmut_11": [
+            149,
+            40,
+            149,
+            48
+        ],
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1equip_armor__mutmut_12": [
+            149,
+            73,
+            149,
+            85
+        ],
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1equip_armor__mutmut_13": [
+            149,
+            77,
+            149,
+            85
+        ],
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1equip_armor__mutmut_14": [
+            149,
+            77,
+            149,
+            85
+        ],
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1equip_armor__mutmut_15": [
+            150,
+            16,
+            150,
+            38
+        ],
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1equip_armor__mutmut_16": [
+            150,
+            33,
+            150,
+            38
+        ],
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1equip_armor__mutmut_17": [
+            151,
+            17,
+            151,
+            87
+        ],
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1equip_armor__mutmut_18": [
+            151,
+            38,
+            151,
+            50
+        ],
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1equip_armor__mutmut_19": [
+            151,
+            42,
+            151,
+            50
+        ],
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1equip_armor__mutmut_20": [
+            151,
+            42,
+            151,
+            50
+        ],
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1equip_armor__mutmut_21": [
+            151,
+            75,
+            151,
+            87
+        ],
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1equip_armor__mutmut_22": [
+            151,
+            79,
+            151,
+            87
+        ],
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1equip_armor__mutmut_23": [
+            151,
+            79,
+            151,
+            87
+        ],
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1equip_armor__mutmut_24": [
+            152,
+            16,
+            152,
+            38
+        ],
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1equip_armor__mutmut_25": [
+            152,
+            33,
+            152,
+            38
+        ],
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1equip_armor__mutmut_26": [
+            153,
+            8,
+            153,
+            30
+        ],
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1equip_armor__mutmut_27": [
+            153,
+            26,
+            153,
+            30
+        ],
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1compute_armor_class__mutmut_1": [
+            155,
+            76,
+            155,
+            78
+        ],
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1compute_armor_class__mutmut_2": [
+            156,
+            8,
+            156,
+            39
+        ],
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1compute_armor_class__mutmut_3": [
+            157,
+            8,
+            157,
+            95
+        ],
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1compute_armor_class__mutmut_4": [
+            157,
+            16,
+            157,
+            95
+        ],
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1compute_armor_class__mutmut_5": [
+            157,
+            16,
+            157,
+            95
+        ],
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1compute_armor_class__mutmut_6": [
+            157,
+            16,
+            157,
+            40
+        ],
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1compute_armor_class__mutmut_7": [
+            157,
+            49,
+            157,
+            55
+        ],
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1compute_armor_class__mutmut_8": [
+            157,
+            67,
+            157,
+            94
+        ],
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1compute_armor_class__mutmut_9": [
+            158,
+            8,
+            158,
+            37
+        ],
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1compute_armor_class__mutmut_10": [
+            159,
+            18,
+            159,
+            24
+        ],
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1compute_armor_class__mutmut_11": [
+            160,
+            12,
+            160,
+            47
+        ],
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1compute_armor_class__mutmut_12": [
+            160,
+            12,
+            160,
+            47
+        ],
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1compute_armor_class__mutmut_13": [
+            160,
+            21,
+            160,
+            47
+        ],
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1compute_armor_class__mutmut_14": [
+            162,
+            33,
+            162,
+            51
+        ],
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1compute_armor_class__mutmut_15": [
+            163,
+            19,
+            163,
+            63
+        ],
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1compute_armor_class__mutmut_16": [
+            163,
+            19,
+            163,
+            47
+        ],
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1compute_armor_class__mutmut_17": [
+            164,
+            20,
+            164,
+            42
+        ],
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1compute_armor_class__mutmut_18": [
+            164,
+            20,
+            164,
+            42
+        ],
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1_find_item__mutmut_1": [
+            175,
+            26,
+            175,
+            37
+        ],
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1_find_item__mutmut_2": [
+            177,
+            14,
+            177,
+            74
+        ]
+    },
+    "removed_span_by_key": {
+        "app.models.inventory.equipment.x\u01c1WondrousItem\u01c1expend_charge__mutmut_12": [
+            92,
+            39,
+            92,
+            77
+        ],
+        "app.models.inventory.equipment.x\u01c1WondrousItem\u01c1restore_charges__mutmut_11": [
+            100,
+            17,
+            100,
+            39
+        ],
+        "app.models.inventory.equipment.x\u01c1WondrousItem\u01c1restore_charges__mutmut_12": [
+            101,
+            33,
+            101,
+            86
+        ],
+        "app.models.inventory.equipment.x\u01c1WondrousItem\u01c1restore_charges__mutmut_13": [
+            101,
+            37,
+            101,
+            53
+        ],
+        "app.models.inventory.equipment.x\u01c1WondrousItem\u01c1restore_charges__mutmut_14": [
+            101,
+            55,
+            101,
+            85
+        ],
+        "app.models.inventory.equipment.x\u01c1WondrousItem\u01c1restore_charges__mutmut_15": [
+            101,
+            37,
+            101,
+            53
+        ],
+        "app.models.inventory.equipment.x\u01c1WondrousItem\u01c1restore_charges__mutmut_16": [
+            101,
+            55,
+            101,
+            85
+        ],
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1set_attuned__mutmut_1": [
+            137,
+            17,
+            137,
+            41
+        ],
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1set_attuned__mutmut_5": [
+            139,
+            39,
+            139,
+            83
+        ],
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1set_attuned__mutmut_10": [
+            141,
+            39,
+            141,
+            99
+        ],
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1equip_armor__mutmut_1": [
+            145,
+            17,
+            145,
+            71
+        ],
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1equip_armor__mutmut_2": [
+            145,
+            22,
+            145,
+            64
+        ],
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1equip_armor__mutmut_3": [
+            145,
+            22,
+            145,
+            64
+        ],
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1equip_armor__mutmut_7": [
+            147,
+            39,
+            147,
+            73
+        ],
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1compute_armor_class__mutmut_2": [
+            156,
+            15,
+            156,
+            39
+        ],
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1compute_armor_class__mutmut_3": [
+            157,
+            16,
+            157,
+            95
+        ],
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1compute_armor_class__mutmut_9": [
+            158,
+            17,
+            158,
+            37
+        ],
+        "app.models.inventory.equipment.x\u01c1EquipmentLoadout\u01c1_find_item__mutmut_2": [
+            177,
+            35,
+            177,
+            73
+        ]
+    }
+}

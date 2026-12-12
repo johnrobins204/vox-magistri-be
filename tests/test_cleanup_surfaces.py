@@ -116,7 +116,7 @@ def test_removed_aliases_are_not_reexported_and_canonical_names_remain():
     assert "prepare_whole_plan" not in methods
 
 
-def test_workflow_draft_wiring_has_no_dynamic_compatibility_attributes():
+def test_workflow_and_draft_have_separate_direct_registry_owners():
     build = ast.parse(_source("app/services/build_services.py"))
     workflow_assignments = {
         target.attr
@@ -135,11 +135,101 @@ def test_workflow_draft_wiring_has_no_dynamic_compatibility_attributes():
         if isinstance(node, ast.Call) and getattr(node.func, "id", None) == "TurnWorkflowService"
     ]
     assert len(constructor_calls) == 1
-    assert [keyword.arg for keyword in constructor_calls[0].keywords].count("draft_service") == 1
+    assert all(keyword.arg != "draft_service" for keyword in constructor_calls[0].keywords)
+    returned_keys = {
+        key.value
+        for node in ast.walk(build)
+        if isinstance(node, ast.Return) and isinstance(node.value, ast.Dict)
+        for key in node.value.keys
+        if isinstance(key, ast.Constant) and isinstance(key.value, str)
+    }
+    assert {"turn", "turn_draft"} <= returned_keys
+
+    deps = ast.parse(_source("app/deps.py"))
+    provider = next(
+        node
+        for node in deps.body
+        if isinstance(node, ast.FunctionDef) and node.name == "get_turn_draft_service"
+    )
+    provider_source = ast.unparse(provider)
+    assert "get_services().get('turn_draft')" in provider_source
+    assert "getattr" not in provider_source
+
+
+def test_turn_workflow_is_commit_only_with_atomic_collaborators():
+    source = _source("app/services/turn/turn_workflow_service.py")
+    tree = ast.parse(source)
+    service = next(
+        node
+        for node in tree.body
+        if isinstance(node, ast.ClassDef) and node.name == "TurnWorkflowService"
+    )
+    methods = {node.name: node for node in service.body if isinstance(node, ast.FunctionDef)}
+    assert set(methods) == {"__init__", "commit_draft"}
+    constructor = methods["__init__"]
+    assert [arg.arg for arg in constructor.args.args] == [
+        "self",
+        "tool_service",
+        "store",
+    ]
+    assert [arg.arg for arg in constructor.args.kwonlyargs] == ["action_economy", "rng"]
+    assert "draft_service" not in source
+    assert "world_store" not in source
+    assert "encounter_service" not in source
+    assert "pipeline" not in source
+    assert "plan_guide" not in source
+    for retired in (
+        "def execute",
+        "def start_draft",
+        "def update_draft",
+        "def preview_draft",
+        "def cancel_draft",
+        "def restart_draft",
+    ):
+        assert retired not in source
+
+
+def test_turn_route_resolves_draft_and_commit_owners_without_capability_probe():
+    route_source = _source("app/api/v1/turn.py")
+    tree = ast.parse(route_source)
+    handler = next(
+        node
+        for node in tree.body
+        if (
+            isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef)
+            and node.name == "turn_workflow"
+        )
+    )
+    assert not any(
+        isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "getattr"
+        for node in ast.walk(handler)
+    )
+    imports = {
+        alias.name
+        for node in tree.body
+        if isinstance(node, ast.ImportFrom) and node.module == "app.deps"
+        for alias in node.names
+    }
+    assert {"get_turn_draft_service", "get_turn_workflow_service"} <= imports
+    dependency_calls = {
+        ast.unparse(node.args[0])
+        for node in ast.walk(handler)
+        if (
+            isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Name)
+            and node.func.id == "Depends"
+            and node.args
+        )
+    }
+    assert dependency_calls == {
+        "get_turn_draft_service",
+        "get_turn_workflow_service",
+    }
 
 
 def test_store_delegation_inventory_keeps_only_proven_compatibility_surface():
-    repos = ast.parse(_source("app/services/repos.py"))
+    assert not (APP / "services" / "repos.py").exists()
+    repos = ast.parse(_source("app/repos/__init__.py"))
     store = next(
         node
         for node in repos.body
@@ -158,7 +248,19 @@ def test_store_delegation_inventory_keeps_only_proven_compatibility_surface():
         for node in protocol.body
         if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef)
     }
+    world_protocol = next(
+        node
+        for node in ast.parse(_source("app/type_defs.py")).body
+        if isinstance(node, ast.ClassDef) and node.name == "WorldStore"
+    )
+    world_methods = {
+        node.name
+        for node in world_protocol.body
+        if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef)
+    }
+    public_store_methods = {name for name in store_methods if not name.startswith("_")}
 
+    assert public_store_methods == protocol_methods | world_methods | {"close"}
     assert {"commit_mutation", "save_mutation_result", "list_mutation_audit"} <= store_methods
     assert "list_mutation_audits" not in store_methods
     assert {"commit_mutation", "save_mutation_result", "list_mutation_audit"} <= protocol_methods
@@ -230,9 +332,9 @@ def test_wp5_getattr_inventory_separates_model_access_from_capability_probes():
         }
 
     assert getattr_names("app/services/game_mutation_service.py") == set()
-    assert getattr_names("app/services/turn_workflow_service.py") == {"code"}
+    assert getattr_names("app/services/turn/turn_workflow_service.py") == set()
 
-    projection = ast.parse(_source("app/services/turn_workflow_projection.py"))
+    projection = ast.parse(_source("app/services/turn/turn_workflow_projection.py"))
     assert not any(
         isinstance(node, ast.Call)
         and isinstance(node.func, ast.Name)

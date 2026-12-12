@@ -1,0 +1,62 @@
+{
+    "exit_code_by_key": {
+        "app.models.action_economy.state.x\u01c1PlanProgress\u01c1complete_next__mutmut_1": null,
+        "app.models.action_economy.state.x\u01c1PlanProgress\u01c1complete_next__mutmut_2": null,
+        "app.models.action_economy.state.x\u01c1PlanProgress\u01c1complete_next__mutmut_3": null,
+        "app.models.action_economy.state.x\u01c1PlanProgress\u01c1complete_next__mutmut_4": null,
+        "app.models.action_economy.state.x\u01c1PlanProgress\u01c1complete_next__mutmut_5": null,
+        "app.models.action_economy.state.x\u01c1PlanProgress\u01c1complete_next__mutmut_6": null,
+        "app.models.action_economy.state.x\u01c1PlanProgress\u01c1complete_next__mutmut_7": null
+    },
+    "hash_by_function_name": {
+        "x\u01c1PlanProgress\u01c1complete_next": "131d6c4d791c"
+    },
+    "type_check_error_by_key": {},
+    "durations_by_key": {},
+    "estimated_durations_by_key": {},
+    "source_span_by_key": {
+        "app.models.action_economy.state.x\u01c1PlanProgress\u01c1complete_next__mutmut_1": [
+            53,
+            31,
+            53,
+            51
+        ],
+        "app.models.action_economy.state.x\u01c1PlanProgress\u01c1complete_next__mutmut_2": [
+            54,
+            18,
+            54,
+            69
+        ],
+        "app.models.action_economy.state.x\u01c1PlanProgress\u01c1complete_next__mutmut_3": [
+            54,
+            39,
+            54,
+            68
+        ],
+        "app.models.action_economy.state.x\u01c1PlanProgress\u01c1complete_next__mutmut_4": [
+            54,
+            39,
+            54,
+            68
+        ],
+        "app.models.action_economy.state.x\u01c1PlanProgress\u01c1complete_next__mutmut_5": [
+            55,
+            8,
+            55,
+            33
+        ],
+        "app.models.action_economy.state.x\u01c1PlanProgress\u01c1complete_next__mutmut_6": [
+            55,
+            8,
+            55,
+            33
+        ],
+        "app.models.action_economy.state.x\u01c1PlanProgress\u01c1complete_next__mutmut_7": [
+            55,
+            32,
+            55,
+            33
+        ]
+    },
+    "removed_span_by_key": {}
+}

@@ -1,6 +1,6 @@
+from app.repos import SqliteSessionStore
 from app.schemas.turn_plan import TurnPlanProposal
-from app.services.repos import SqliteSessionStore
-from app.services.turn_draft_service import TurnDraftService
+from app.services.turn.turn_draft_service import TurnDraftService
 from app.type_defs import MessageKind
 
 

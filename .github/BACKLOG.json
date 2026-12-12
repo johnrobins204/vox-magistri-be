@@ -1692,18 +1692,44 @@
       "id": "REQ-0073",
       "title": "Simplify turn workflow and commit service boundaries",
       "restatement": "The Python turn-processing services MUST simplify app/services/turn_workflow_service.py by removing the production-unused legacy execute path and unrelated dependencies; routes and the service registry MUST expose TurnDraftService directly; TurnWorkflowService MUST remain focused on atomic commit behavior and MAY split commit phases only where that clarifies responsibility without introducing over-abstraction. Tests MUST characterize correctness and MUST confirm and fix the pending_effect/mark_committed_effects copy-order defect if present. The implementation MUST follow the repository's test-first Python workflow and MUST NOT introduce pre-launch compatibility aliases.",
-      "status": "in_progress",
+      "status": "blocked",
       "created_at": "2026-12-12",
       "updated_at": "2026-12-12",
       "adr_id": null,
-      "spec_path": null,
+      "spec_path": "docs/specs/SPEC-0065-turn-workflow-simplification.md",
       "tasks": [
         "[COMPLETE] Restate requirement",
-        "[IN_PROGRESS] Architecture review",
-        "[PENDING] Spec drafting",
-        "[PENDING] Implementation"
+        "[COMPLETE] Architecture review",
+        "[COMPLETE] Spec drafting",
+        "[COMPLETE] Implementation complete; acceptance-focused turn tests, structural checks, and lint/format pass. Full gate remains blocked by concurrent action-economy/repository-split paths."
       ],
-      "follow_ups": []
+      "follow_ups": [
+        "WP-1: update the stale tests/test_code_habits_inventory.py draft_service=draft assertion to the direct turn/turn_draft registry contract.",
+        "WP-1: add successful restart plus direct-provider routing coverage for every lifecycle action, with exact 404/409/422 assertions.",
+        "WP-1: remove obsolete display-only helpers from turn_workflow_display.py and migrate any remaining tests/callers.",
+        "Verification: rerun focused/full gates after the concurrent repository split restores or migrates stale service paths and the repo-helper ownership split; preserve app/repos/ and the repo_helpers.py deletion meanwhile."
+      ]
+    },
+    {
+      "id": "REQ-0074",
+      "title": "Complete app/services/repos.py to app/repos refactor",
+      "restatement": "The repository MUST complete the app/services/repos.py-to-app/repos refactor through tested, production-safe cutover. The work MUST relocate and update required helpers and imports, consolidate SQLite lifecycle, migration, recovery, locking, and close ownership, preserve session/message and turn/world atomicity semantics, retain JSON copy isolation, wire production factories to app/repos, and remove the obsolete monolithic app/services/repos.py only after direct and regression tests cover the migrated repositories. Existing user changes MUST be preserved, and no staging or commit SHALL be performed. The proposed scope SHOULD be implemented in independently testable packages for helper migration, shared SQLite infrastructure, session/message cutover, turn/world atomicity, and final production wiring and monolith removal.",
+      "status": "blocked",
+      "created_at": "2026-12-12",
+      "updated_at": "2026-12-12",
+      "adr_id": "ADR-0051",
+      "spec_path": "docs/specs/SPEC-0066-repository-package-cutover.md",
+      "tasks": [
+        "[COMPLETE] Restate requirement",
+        "[COMPLETE] Architecture review",
+        "[COMPLETE] Spec drafting",
+        "[COMPLETE] Implementation"
+      ],
+      "follow_ups": [
+        "Full gate remains blocked by unrelated existing action-economy, backlog-schema, and Ruff-policy failures; REQ-0074 focused repository suites pass except where those unrelated surfaces are collected.",
+        "Optional hardening follow-up: close the constructed repository facade if production service or app construction fails before ownership reaches the FastAPI shutdown hook.",
+        "Optional hardening follow-up: make facade-level concurrent close delegation explicitly idempotent; database close itself is already idempotent."
+      ]
     }
   ]
 }

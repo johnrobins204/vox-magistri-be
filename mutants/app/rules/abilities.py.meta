@@ -1,0 +1,51 @@
+{
+    "exit_code_by_key": {
+        "app.rules.abilities.x_ability_modifier__mutmut_1": 1,
+        "app.rules.abilities.x_ability_modifier__mutmut_2": 1,
+        "app.rules.abilities.x_ability_modifier__mutmut_3": 1,
+        "app.rules.abilities.x_ability_modifier__mutmut_4": 1
+    },
+    "hash_by_function_name": {
+        "x_ability_modifier": "567ef8dfd8e5"
+    },
+    "type_check_error_by_key": {},
+    "durations_by_key": {
+        "app.rules.abilities.x_ability_modifier__mutmut_2": 0.171757,
+        "app.rules.abilities.x_ability_modifier__mutmut_1": 0.206775,
+        "app.rules.abilities.x_ability_modifier__mutmut_4": 0.159027,
+        "app.rules.abilities.x_ability_modifier__mutmut_3": 0.172473
+    },
+    "estimated_durations_by_key": {
+        "app.rules.abilities.x_ability_modifier__mutmut_1": 1.9097771750011816,
+        "app.rules.abilities.x_ability_modifier__mutmut_2": 1.9097771750011816,
+        "app.rules.abilities.x_ability_modifier__mutmut_3": 1.9097771750011816,
+        "app.rules.abilities.x_ability_modifier__mutmut_4": 1.9097771750011816
+    },
+    "source_span_by_key": {
+        "app.rules.abilities.x_ability_modifier__mutmut_1": [
+            3,
+            11,
+            3,
+            28
+        ],
+        "app.rules.abilities.x_ability_modifier__mutmut_2": [
+            3,
+            12,
+            3,
+            22
+        ],
+        "app.rules.abilities.x_ability_modifier__mutmut_3": [
+            3,
+            20,
+            3,
+            22
+        ],
+        "app.rules.abilities.x_ability_modifier__mutmut_4": [
+            3,
+            27,
+            3,
+            28
+        ]
+    },
+    "removed_span_by_key": {}
+}

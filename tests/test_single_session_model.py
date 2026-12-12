@@ -6,13 +6,13 @@ import inspect
 import re
 from pathlib import Path
 
-from app.services import repos as repos_module
-from app.services.build_services import build_services
-from app.services.repos import (
+from app import repos as repos_module
+from app.repos import (
     SqliteSessionStore,
     make_default_repos,
     seed_sample_data,
 )
+from app.services.build_services import build_services
 from app.type_defs import SessionStore
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -32,6 +32,7 @@ def test_build_services_has_no_game_key():
             "world",
             "mutation",
             "turn",
+            "turn_draft",
         }
     finally:
         asyncio.run(services["inference"].shutdown())
@@ -101,7 +102,7 @@ def test_in_memory_store_and_default_repos_removed():
 
 
 def test_protocol_update_message_status_has_optional_meta():
-    from app.services.repos import SqliteSessionStore
+    from app.repos import SqliteSessionStore
 
     for owner in (SessionStore, SqliteSessionStore):
         sig = inspect.signature(owner.update_message_status)

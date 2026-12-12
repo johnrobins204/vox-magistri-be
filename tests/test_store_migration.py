@@ -9,10 +9,11 @@ from contextlib import closing
 
 import pytest
 
-import app.services.repos as repos_module
-from app.services.repos import SqliteSessionStore
+import app.repos.db as db_module
+from app.repos import SqliteSessionStore
+from app.repos.db import SqliteDatabase
 
-LOGGER_NAME = "app.services.repos"
+LOGGER_NAME = "app.repos.db"
 
 # Literal v1 base schema, as shipped before the ladder existed.
 V1_SCHEMA = (
@@ -160,11 +161,12 @@ def test_t01_v1_file_db_keeps_rows_and_gains_character_column(tmp_path, caplog):
     _make_v1_db(path)
 
     with caplog.at_level(logging.INFO, logger=LOGGER_NAME):
-        store = SqliteSessionStore(path)
+        database = SqliteDatabase(path)
     try:
-        assert [m["id"] for m in store.list_messages("s-old")] == ["m-old"]
+        with database.read() as conn:
+            assert conn.execute("SELECT id FROM messages").fetchall()[0]["id"] == "m-old"
     finally:
-        store.close()
+        database.close()
 
     assert "character" in _raw_columns(path, "sessions")
     with closing(sqlite3.connect(path)) as conn:
@@ -181,27 +183,30 @@ def test_t01_v1_file_db_keeps_rows_and_gains_character_column(tmp_path, caplog):
 def test_t02_reopen_migrated_file_is_a_noop(tmp_path, caplog):
     path = str(tmp_path / "old.db")
     _make_v1_db(path)
-    SqliteSessionStore(path).close()
+    SqliteDatabase(path).close()
 
     with caplog.at_level(logging.INFO, logger=LOGGER_NAME):
-        store = SqliteSessionStore(path)
+        database = SqliteDatabase(path)
     try:
-        assert [m["id"] for m in store.list_messages("s-old")] == ["m-old"]
+        with database.read() as conn:
+            assert conn.execute("SELECT id FROM messages").fetchall()[0]["id"] == "m-old"
     finally:
-        store.close()
+        database.close()
 
     assert _raw_version(path) == 13
     assert _migrated_records(caplog) == []
 
 
 def test_fresh_store_has_turn_draft_and_committed_turn_storage():
-    store = SqliteSessionStore(":memory:")
+    database = SqliteDatabase(":memory:")
     try:
-        session_columns = [row[1] for row in store._conn.execute("PRAGMA table_info(sessions)")]
-        turn_columns = [row[1] for row in store._conn.execute("PRAGMA table_info(committed_turns)")]
-        version = store._conn.execute("PRAGMA user_version").fetchone()[0]
+        session_columns = [row[1] for row in database.conn.execute("PRAGMA table_info(sessions)")]
+        turn_columns = [
+            row[1] for row in database.conn.execute("PRAGMA table_info(committed_turns)")
+        ]
+        version = database.conn.execute("PRAGMA user_version").fetchone()[0]
     finally:
-        store.close()
+        database.close()
 
     assert "turn_draft" in session_columns
     assert "id" in turn_columns
@@ -213,7 +218,7 @@ def test_t03_fresh_file_db_reaches_version_2(tmp_path, caplog):
     path = str(tmp_path / "fresh.db")
 
     with caplog.at_level(logging.INFO, logger=LOGGER_NAME):
-        SqliteSessionStore(path).close()
+        SqliteDatabase(path).close()
 
     assert "character" in _raw_columns(path, "sessions")
     assert _raw_version(path) == 13
@@ -227,7 +232,7 @@ def test_t04_half_applied_step_is_skipped_without_error(tmp_path):
     path = str(tmp_path / "half.db")
     _make_v1_db(path, extra_statements=("ALTER TABLE sessions ADD COLUMN character TEXT",))
 
-    SqliteSessionStore(path).close()
+    SqliteDatabase(path).close()
 
     assert _raw_version(path) == 13
     assert _raw_columns(path, "sessions").count("character") == 1
@@ -236,10 +241,10 @@ def test_t04_half_applied_step_is_skipped_without_error(tmp_path):
 def test_t05_failing_step_rolls_back_and_raises(tmp_path, monkeypatch):
     path = str(tmp_path / "broken.db")
     bogus = (11, "sessions", "bogus", "ALTER TABLE no_such_table ADD COLUMN x TEXT")
-    monkeypatch.setattr(repos_module, "_MIGRATIONS", [*repos_module._MIGRATIONS, bogus])
+    monkeypatch.setattr(db_module, "_MIGRATIONS", [*db_module._MIGRATIONS, bogus])
 
     with pytest.raises(sqlite3.OperationalError):
-        SqliteSessionStore(path)
+        SqliteDatabase(path)
 
     assert _raw_version(path) == 13
     assert "bogus" not in _raw_columns(path, "sessions")
@@ -255,8 +260,8 @@ def test_t06_newer_schema_is_never_lowered(tmp_path, caplog):
         conn.execute("PRAGMA user_version = 99")
 
     with caplog.at_level(logging.WARNING, logger=LOGGER_NAME):
-        store = SqliteSessionStore(path)
-    store.close()
+        database = SqliteDatabase(path)
+    database.close()
 
     assert _raw_version(path) == 99
     warnings = [
@@ -267,13 +272,15 @@ def test_t06_newer_schema_is_never_lowered(tmp_path, caplog):
         and r.getMessage() == "store.schema_newer_than_code"
     ]
     assert len(warnings) == 1
+    with closing(sqlite3.connect(path)) as conn:
+        assert conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'").fetchall() == []
 
 
 def test_fresh_store_has_world_table():
     store = SqliteSessionStore(":memory:")
     try:
-        columns = [row[1] for row in store._conn.execute("PRAGMA table_info(world_entities)")]
-        version = store._conn.execute("PRAGMA user_version").fetchone()[0]
+        columns = [row[1] for row in store._db.conn.execute("PRAGMA table_info(world_entities)")]
+        version = store._db.conn.execute("PRAGMA user_version").fetchone()[0]
     finally:
         store.close()
 
@@ -284,8 +291,8 @@ def test_fresh_store_has_world_table():
 def test_fresh_store_has_evidence_column():
     store = SqliteSessionStore(":memory:")
     try:
-        columns = [row[1] for row in store._conn.execute("PRAGMA table_info(world_entities)")]
-        version = store._conn.execute("PRAGMA user_version").fetchone()[0]
+        columns = [row[1] for row in store._db.conn.execute("PRAGMA table_info(world_entities)")]
+        version = store._db.conn.execute("PRAGMA user_version").fetchone()[0]
         created = store.create_entity(name="Mira")
         read_back = store.get_entity(created["id"])
     finally:
@@ -300,8 +307,8 @@ def test_fresh_store_has_evidence_column():
 def test_fresh_store_has_canon_column():
     store = SqliteSessionStore(":memory:")
     try:
-        columns = [row[1] for row in store._conn.execute("PRAGMA table_info(messages)")]
-        version = store._conn.execute("PRAGMA user_version").fetchone()[0]
+        columns = [row[1] for row in store._db.conn.execute("PRAGMA table_info(messages)")]
+        version = store._db.conn.execute("PRAGMA user_version").fetchone()[0]
         store.create_session("s")
         created = store.create_message("s", "m1", {"content": "hi"})
         listed = store.list_messages("s")
@@ -317,8 +324,8 @@ def test_fresh_store_has_canon_column():
 def test_fresh_store_has_encounter_column():
     store = SqliteSessionStore(":memory:")
     try:
-        columns = [row[1] for row in store._conn.execute("PRAGMA table_info(sessions)")]
-        version = store._conn.execute("PRAGMA user_version").fetchone()[0]
+        columns = [row[1] for row in store._db.conn.execute("PRAGMA table_info(sessions)")]
+        version = store._db.conn.execute("PRAGMA user_version").fetchone()[0]
     finally:
         store.close()
 
@@ -347,9 +354,9 @@ def test_null_and_zero_canon_read_back():
         store.create_session("s")
         store.create_message("s", "m-null", {"content": "a"})
         store.create_message("s", "m-zero", {"content": "b"})
-        store._conn.execute("UPDATE messages SET canon = NULL WHERE id = 'm-null'")
-        store._conn.execute("UPDATE messages SET canon = 0 WHERE id = 'm-zero'")
-        store._conn.commit()
+        store._db.conn.execute("UPDATE messages SET canon = NULL WHERE id = 'm-null'")
+        store._db.conn.execute("UPDATE messages SET canon = 0 WHERE id = 'm-zero'")
+        store._db.conn.commit()
         by_id = {m["id"]: m for m in store.list_messages("s")}
     finally:
         store.close()
@@ -435,8 +442,8 @@ def test_table_step_is_idempotent(tmp_path):
 def test_fresh_store_has_campaign_notes_table():
     store = SqliteSessionStore(":memory:")
     try:
-        columns = [row[1] for row in store._conn.execute("PRAGMA table_info(campaign_notes)")]
-        version = store._conn.execute("PRAGMA user_version").fetchone()[0]
+        columns = [row[1] for row in store._db.conn.execute("PRAGMA table_info(campaign_notes)")]
+        version = store._db.conn.execute("PRAGMA user_version").fetchone()[0]
     finally:
         store.close()
 
@@ -450,9 +457,11 @@ def test_v6_file_preserves_rows_and_gains_campaign_notes_table(tmp_path):
 
     store = SqliteSessionStore(path)
     try:
-        columns = [row[1] for row in store._conn.execute("PRAGMA table_info(campaign_notes)")]
-        count = store._conn.execute("SELECT COUNT(*) FROM sessions WHERE id='s-old'").fetchone()[0]
-        version = store._conn.execute("PRAGMA user_version").fetchone()[0]
+        columns = [row[1] for row in store._db.conn.execute("PRAGMA table_info(campaign_notes)")]
+        count = store._db.conn.execute("SELECT COUNT(*) FROM sessions WHERE id='s-old'").fetchone()[
+            0
+        ]
+        version = store._db.conn.execute("PRAGMA user_version").fetchone()[0]
     finally:
         store.close()
 
@@ -465,8 +474,8 @@ def test_v6_file_preserves_rows_and_gains_campaign_notes_table(tmp_path):
 def test_fresh_store_has_mutation_audit_table():
     store = SqliteSessionStore(":memory:")
     try:
-        columns = [row[1] for row in store._conn.execute("PRAGMA table_info(mutation_audit)")]
-        version = store._conn.execute("PRAGMA user_version").fetchone()[0]
+        columns = [row[1] for row in store._db.conn.execute("PRAGMA table_info(mutation_audit)")]
+        version = store._db.conn.execute("PRAGMA user_version").fetchone()[0]
     finally:
         store.close()
 
@@ -498,9 +507,13 @@ def test_v7_file_preserves_rows_and_gains_mutation_audit_table(tmp_path):
 
     store = SqliteSessionStore(path)
     try:
-        columns = [row[1] for row in store._conn.execute("PRAGMA table_info(mutation_audit)")]
-        count = store._conn.execute("SELECT COUNT(*) FROM sessions WHERE id='s-old'").fetchone()[0]
-        note_columns = [row[1] for row in store._conn.execute("PRAGMA table_info(campaign_notes)")]
+        columns = [row[1] for row in store._db.conn.execute("PRAGMA table_info(mutation_audit)")]
+        count = store._db.conn.execute("SELECT COUNT(*) FROM sessions WHERE id='s-old'").fetchone()[
+            0
+        ]
+        note_columns = [
+            row[1] for row in store._db.conn.execute("PRAGMA table_info(campaign_notes)")
+        ]
         note = store.get_note("n-old")
     finally:
         store.close()
@@ -540,7 +553,7 @@ def test_v8_file_reaches_v10_and_reopens_as_noop(tmp_path, caplog):
         assert [entity["id"] for entity in store.list_entities("s-old")] == ["e-old"]
         assert "campaign_prompt" in _raw_columns(path, "sessions")
         assert (
-            store._conn.execute(
+            store._db.conn.execute(
                 "SELECT 1 FROM sqlite_master "
                 "WHERE type='table' AND name='session_campaign_entities'"
             ).fetchone()

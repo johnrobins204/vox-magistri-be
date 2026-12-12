@@ -3,7 +3,7 @@
 from fastapi.testclient import TestClient
 
 from app.factory import create_app
-from app.services.repos import SqliteSessionStore
+from app.repos import SqliteSessionStore
 from tests.session_helpers import AUTH
 
 
@@ -97,8 +97,10 @@ def test_invalid_setup_returns_422_and_creates_no_session():
         response = client.post("/api/v1/sessions", json=body, headers=AUTH)
         assert response.status_code == 422, (body, response.text)
 
-    assert store._conn.execute("SELECT COUNT(*) FROM sessions").fetchone()[0] == 0
-    assert store._conn.execute("SELECT COUNT(*) FROM session_campaign_entities").fetchone()[0] == 0
+    assert store._db.conn.execute("SELECT COUNT(*) FROM sessions").fetchone()[0] == 0
+    assert (
+        store._db.conn.execute("SELECT COUNT(*) FROM session_campaign_entities").fetchone()[0] == 0
+    )
 
 
 def test_openapi_exposes_only_closed_campaign_setup_fields():

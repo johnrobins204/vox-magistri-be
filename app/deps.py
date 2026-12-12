@@ -77,14 +77,7 @@ def get_turn_workflow_service():
 
 
 def get_turn_draft_service():
-    s = get_services()
-    if isinstance(s, dict):
-        turn = s.get("turn")
-    else:
-        turn = getattr(s, "turn", None)
-    if turn is not None:
-        return getattr(turn, "draft_service", None)
-    return None
+    return get_services().get("turn_draft")
 
 
 def is_valid_local_token(token: str | None) -> bool:

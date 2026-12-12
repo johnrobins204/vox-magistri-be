@@ -10,7 +10,7 @@ from starlette.websockets import WebSocketDisconnect
 from app.config import get_settings
 from app.deps import require_local_token
 from app.factory import create_app
-from app.services.repos import SqliteSessionStore
+from app.repos import SqliteSessionStore
 
 AUTH = {"Authorization": "Bearer dev"}
 

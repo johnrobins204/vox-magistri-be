@@ -9,8 +9,8 @@ from datetime import datetime
 from fastapi.testclient import TestClient
 
 from app.factory import create_app
+from app.repos import make_default_repos
 from app.services.build_services import build_services
-from app.services.repos import make_default_repos
 from app.type_defs import EntityKind, EntityStatus
 from tests.session_helpers import AUTH
 
@@ -248,6 +248,7 @@ def test_services_shape():
             "world",
             "mutation",
             "turn",
+            "turn_draft",
         }
         assert services["world"] is services["session"]
     finally:

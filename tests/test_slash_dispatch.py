@@ -23,8 +23,8 @@ from app.intelligence.prompts import (
     build_rules_prompt,
 )
 from app.reference.rules import Rule
+from app.repos import SqliteSessionStore, make_default_repos
 from app.services.build_services import build_services
-from app.services.repos import SqliteSessionStore, make_default_repos
 from app.services.tool_service import ToolService
 from tests.creature_fixtures import make_creature
 from tests.session_helpers import AUTH, make_stub_service, wait_idle

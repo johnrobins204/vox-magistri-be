@@ -9,15 +9,14 @@ from app.reference.rules import RULES_PATH, Rule
 from app.reference.species import load_species
 from app.reference.weapons import WEAPONS_PATH, Weapon
 from app.services.action_economy.action_economy_service import ActionEconomyService
-from app.services.adjudication_pipeline import AdjudicationPipeline
 from app.services.encounter_service import EncounterService
 from app.services.game_mutation_service import GameMutationService
 from app.services.game_mutation_workflow import GameMutationWorkflow
 from app.services.inference_service import OllamaInferenceService
 from app.services.tool_service import ToolService
-from app.services.turn_draft_service import TurnDraftService
-from app.services.turn_plan_guide import TurnPlanGuide
-from app.services.turn_workflow_service import TurnWorkflowService
+from app.services.turn.turn_draft_service import TurnDraftService
+from app.services.turn.turn_plan_guide import TurnPlanGuide
+from app.services.turn.turn_workflow_service import TurnWorkflowService
 from app.services.world_mining import catalog_stoplist
 
 
@@ -57,8 +56,6 @@ def build_services(repos: dict[str, Any], enable_tool_discovery: bool = True) ->
     )
     tool_service.default_context["inference"] = inference
     tool_service.default_context["reference"] = reference
-    adjudication = AdjudicationPipeline(inference, prompts=settings.prompts)
-
     mutation = GameMutationService(session_store)
     mutation_workflow = GameMutationWorkflow(mutation, session_store)
     tool_service.default_context["mutation"] = mutation
@@ -78,13 +75,7 @@ def build_services(repos: dict[str, Any], enable_tool_discovery: bool = True) ->
     turn = TurnWorkflowService(
         tool_service,
         session_store,
-        encounter_service,
-        world_store,
-        catalog_stoplist(reference),
-        action_economy,
-        draft_service=draft_service,
-        pipeline=adjudication,
-        plan_guide=plan_guide,
+        action_economy=action_economy,
     )
 
     return {
@@ -96,4 +87,5 @@ def build_services(repos: dict[str, Any], enable_tool_discovery: bool = True) ->
         "world": world_store,
         "mutation": mutation,
         "turn": turn,
+        "turn_draft": draft_service,
     }

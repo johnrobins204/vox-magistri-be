@@ -107,9 +107,9 @@ def test_character_has_no_session_or_portable_migration_owner():
 
 def test_store_prepares_before_persisting_canonical_documents():
     for symbol in ("prepare_character", "prepare_encounter"):
-        assert symbol in _source("app/services/repo_helpers.py")
-        assert symbol in _source("app/services/repos.py")
-    assert "Character.from_session_payload" not in _source("app/services/repo_helpers.py")
+        assert symbol in _source("app/repos/repo_helpers.py")
+        assert symbol in _source("app/repos/sessions.py")
+    assert "Character.from_session_payload" not in _source("app/repos/repo_helpers.py")
 
 
 def test_no_compatibility_decoder_or_portable_aliases_remain_on_wp4_surfaces():
@@ -119,8 +119,8 @@ def test_no_compatibility_decoder_or_portable_aliases_remain_on_wp4_surfaces():
             "app/schemas/v1.py",
             "app/api/v1/session.py",
             "app/services/encounter_service.py",
-            "app/services/repo_helpers.py",
-            "app/services/repos.py",
+            "app/repos/repo_helpers.py",
+            "app/repos/sessions.py",
             "app/models/character/character.py",
         )
     )

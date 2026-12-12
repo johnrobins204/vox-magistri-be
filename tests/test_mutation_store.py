@@ -4,7 +4,7 @@ import pytest
 
 from app.models.character.character import Character
 from app.models.encounter import CombatParticipant, EncounterState
-from app.services.repos import SqliteSessionStore
+from app.repos import SqliteSessionStore
 
 
 def character():
@@ -146,7 +146,7 @@ def test_foreign_session_and_target_and_sqlite_error_roll_back():
                 audit=audit(target_id="not-char-1"),
             )
 
-        real_conn = store._conn
+        real_conn = store._db.conn
 
         class FailingConnection:
             def __enter__(self):
@@ -164,12 +164,12 @@ def test_foreign_session_and_target_and_sqlite_error_roll_back():
                     raise sqlite3.OperationalError("injected")
                 return real_conn.execute(sql, params)
 
-        store._conn = FailingConnection()
+        store._db._conn = FailingConnection()
         try:
             with pytest.raises(sqlite3.OperationalError):
                 store.commit_mutation("s-1", character=character_with_hp(1), audit=audit())
         finally:
-            store._conn = real_conn
+            store._db._conn = real_conn
 
         assert store.get_character("s-1")["hit_points"]["current"] == 10
         assert store.list_mutation_audit("s-1") == []

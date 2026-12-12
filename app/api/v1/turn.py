@@ -11,6 +11,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from app.deps import (
     get_inference_service,
     get_session_store,
+    get_turn_draft_service,
     get_turn_workflow_service,
     get_world_store,
     require_local_token,
@@ -23,8 +24,12 @@ from app.schemas.turn import (
     TurnWorkflowAction,
 )
 from app.services.opening_narration import build_opening_narration_prompt
-from app.services.turn_draft_service import TurnDraftConflictError, TurnDraftServiceError
-from app.services.turn_workflow_service import TurnWorkflowError
+from app.services.turn.turn_draft_service import (
+    TurnDraftConflictError,
+    TurnDraftService,
+    TurnDraftServiceError,
+)
+from app.services.turn.turn_workflow_service import TurnWorkflowError, TurnWorkflowService
 from app.type_defs import InferenceService, MessageKind, SessionStore, WorldStore
 
 router = APIRouter(
@@ -65,13 +70,6 @@ async def _opening_lock(session_id: str) -> AsyncIterator[None]:
             entry.users -= 1
             if entry.users == 0 and _opening_locks.get(session_id) is entry:
                 _opening_locks.pop(session_id)
-
-
-def _turn_service_or_503():
-    service = get_turn_workflow_service()
-    if service is None:
-        raise HTTPException(status_code=503, detail="Turn workflow service unavailable")
-    return service
 
 
 @router.post("/opening", response_model=OpeningNarrationResp)
@@ -200,61 +198,43 @@ def _raise_turn_error(exc: Exception) -> None:
 async def turn_workflow(
     session_id: str,
     action: TurnWorkflowAction,
+    draft: Annotated[TurnDraftService, Depends(get_turn_draft_service)],
+    workflow: Annotated[TurnWorkflowService, Depends(get_turn_workflow_service)],
 ):
     try:
-        workflow = _turn_service_or_503()
         discriminator = action.action
 
-        if discriminator == "start_turn":
-            start = getattr(workflow, "start_draft", None)
-            if not callable(start):
-                from app.deps import get_turn_draft_service
+        if discriminator != "commit_turn" and draft is None:
+            raise HTTPException(status_code=503, detail="Turn draft service unavailable")
+        if discriminator == "commit_turn" and workflow is None:
+            raise HTTPException(status_code=503, detail="Turn workflow service unavailable")
 
-                draft = get_turn_draft_service()
-                if draft is None:
-                    raise HTTPException(status_code=503, detail="Turn draft service unavailable")
-                draft_value = draft.start_turn(session_id, action.prompt, action.plan)
-            else:
-                draft_value = start(session_id, action.prompt, action.plan)
+        if discriminator == "start_turn":
+            draft_value = draft.start_turn(session_id, action.prompt, action.plan)
             return TurnDraftOperationResp(status="started", draft=draft_value)
 
         if discriminator == "update_draft":
-            update = getattr(workflow, "update_draft", None)
-            if not callable(update):
-                raise HTTPException(status_code=503, detail="Turn draft service unavailable")
-            draft_value = update(
+            draft_value = draft.update_draft(
                 session_id,
                 action.draft_id,
                 action.revision,
-                action.prompt,
-                action.plan,
+                prompt=action.prompt,
+                plan=action.plan,
             )
             return TurnDraftOperationResp(status="updated", draft=draft_value)
 
         if discriminator == "preview_draft":
-            preview = getattr(workflow, "preview_draft", None)
-            if not callable(preview):
-                raise HTTPException(status_code=503, detail="Turn draft service unavailable")
-            return preview(session_id, action.draft_id, action.revision)
+            return draft.preview(session_id, action.draft_id, action.revision)
 
         if discriminator == "cancel_turn":
-            cancel = getattr(workflow, "cancel_draft", None)
-            if not callable(cancel):
-                raise HTTPException(status_code=503, detail="Turn draft service unavailable")
-            draft_value = cancel(session_id, action.draft_id, action.revision)
+            draft_value = draft.cancel_turn(session_id, action.draft_id, action.revision)
             return TurnDraftOperationResp(status="canceled", draft=draft_value)
 
         if discriminator == "restart_turn":
-            restart = getattr(workflow, "restart_draft", None)
-            if not callable(restart):
-                raise HTTPException(status_code=503, detail="Turn draft service unavailable")
-            draft_value = restart(session_id, action.draft_id, action.revision)
+            draft_value = draft.restart_turn(session_id, action.draft_id, action.revision)
             return TurnDraftOperationResp(status="restarted", draft=draft_value)
 
-        commit = getattr(workflow, "commit_draft", None)
-        if not callable(commit):
-            raise HTTPException(status_code=503, detail="Turn draft service unavailable")
-        return commit(session_id, action.draft_id, action.revision)
+        return workflow.commit_draft(session_id, action.draft_id, action.revision)
     except HTTPException:
         raise
     except Exception as exc:
