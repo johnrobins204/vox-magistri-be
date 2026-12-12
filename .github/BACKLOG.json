@@ -1730,6 +1730,23 @@
         "Optional hardening follow-up: close the constructed repository facade if production service or app construction fails before ownership reaches the FastAPI shutdown hook.",
         "Optional hardening follow-up: make facade-level concurrent close delegation explicitly idempotent; database close itself is already idempotent."
       ]
+    },
+    {
+      "id": "REQ-0075",
+      "title": "Remediate codebase audit architectural defects",
+      "restatement": "The repository MUST define a prioritized, dependency-ordered remediation plan for the architectural defects reported in codebase_audit_report.md: first establish a trustworthy audit scope that excludes venv, mutants, caches, and other generated artifacts; then address genuine import-cycle and dependency-direction defects, concentrated Python complexity in core turn/action-economy/inference paths, frontend type-cycle or ownership defects, CSS specificity and override defects, and audit-tool configuration defects. The plan MUST distinguish confirmed defects from tool/noise artifacts, MUST minimize edits under docs/constraints.md, MUST preserve current behavior, and MUST NOT modify source code during planning. Each later work package SHOULD have explicit acceptance criteria and regression validation, including focused tests plus lint/type/build checks; broad productionization and speculative compatibility work MUST NOT be included.",
+      "status": "in_progress",
+      "created_at": "2026-12-12",
+      "updated_at": "2026-12-12",
+      "adr_id": "ADR-0052",
+      "spec_path": "docs/specs/SPEC-0067-audit-remediation-plan.md",
+      "tasks": [
+        "[COMPLETE] Restate requirement",
+        "[COMPLETE] Architecture review (ADR-0052 accepted)",
+        "[COMPLETE] Spec drafting (SPEC-0067 accepted)",
+        "[PENDING] Implementation"
+      ],
+      "follow_ups": []
     }
   ]
 }
