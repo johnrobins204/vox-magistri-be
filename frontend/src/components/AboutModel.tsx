@@ -87,7 +87,7 @@ export const AboutModal: React.FC<AboutModalProps> = ({ open, onClose }) => {
           </button>
         </div>
 
-        <div className="modal-scroll about-body">
+        <div className="modal-scroll scroll-area about-body">
           <div className="about-hero">
             <div className="about-logo-wrapper">
               <img

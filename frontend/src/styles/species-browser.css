@@ -6,13 +6,6 @@
   grid-template-rows: auto auto minmax(0, 1fr);
 }
 
-.species-browser .modal-header .species-count {
-  margin-left: auto;
-  font-family: var(--mono);
-  font-size: 0.72rem;
-  color: var(--faint);
-}
-
 .species-browser .modal-header .modal-close {
   margin-left: 0;
 }
@@ -28,26 +21,8 @@
   gap: 0.4rem;
 }
 
-.species-filter {
-  padding: 0.3rem 0.75rem;
-  font-size: 0.78rem;
-  font-weight: 500;
-  background: transparent;
-  border-color: var(--border);
-  color: var(--muted);
-}
-
-.species-filter[aria-pressed="true"] {
-  color: var(--brass-bright);
-  border-color: var(--brass);
-  background: var(--color-action-subtle);
-}
-
 .species-filter-count {
   margin-left: 0.35rem;
-  font-family: var(--mono);
-  font-size: 0.7rem;
-  color: var(--faint);
 }
 
 .species-scroll {
@@ -57,8 +32,6 @@
   align-content: start;
   gap: 1.1rem;
   padding-right: 0.3rem;
-  scrollbar-width: thin;
-  scrollbar-color: var(--border-strong) transparent;
 }
 
 .species-group {
@@ -109,7 +82,7 @@
 
 .species-meta {
   margin: 0;
-  font-size: 0.72rem;
+  font-size: var(--text-caption);
   line-height: 1.4;
   color: var(--faint);
 }

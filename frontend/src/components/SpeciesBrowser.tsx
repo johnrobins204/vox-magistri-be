@@ -73,7 +73,7 @@ export function SpeciesBrowser({ species, onPick, onClose }: SpeciesBrowserProps
             ❧
           </span>
           <h2>Species Browser</h2>
-          <span className="species-count">
+          <span className="species-count meta-count">
             {visible.length} of {species.length}
           </span>
           <button type="button" className="ghost modal-close" onClick={onClose} aria-label="Close">
@@ -98,18 +98,18 @@ export function SpeciesBrowser({ species, onPick, onClose }: SpeciesBrowserProps
               <button
                 key={f.key}
                 type="button"
-                className="species-filter"
+                className="species-filter filter-pill"
                 aria-pressed={filter === f.key}
                 onClick={() => setFilter(f.key)}
               >
                 {f.label}
-                <span className="species-filter-count">{species.filter((s) => inFilter(s, f.key)).length}</span>
+                <span className="species-filter-count meta-text">{species.filter((s) => inFilter(s, f.key)).length}</span>
               </button>
             ))}
           </div>
         </div>
 
-        <div className="species-scroll">
+        <div className="species-scroll scroll-area">
           {species.length === 0 ? (
             <p className="empty-state">No species on file.</p>
           ) : groups.length === 0 ? (

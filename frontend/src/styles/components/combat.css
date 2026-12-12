@@ -13,7 +13,7 @@
   flex-wrap: wrap;
   gap: 0.35rem;
   color: var(--muted);
-  font-size: 0.72rem;
+  font-size: var(--text-caption);
 }
 
 .combat-breadcrumb strong {

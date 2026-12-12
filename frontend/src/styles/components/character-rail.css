@@ -7,8 +7,6 @@
   align-content: start;
   text-align: center;
   overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--border-strong) transparent;
 }
 
 .portrait {
@@ -99,7 +97,7 @@
 }
 
 .ac-label {
-  font-size: 0.72rem;
+  font-size: var(--text-caption);
   color: var(--muted);
   text-transform: uppercase;
   letter-spacing: 0.1em;
@@ -135,7 +133,7 @@
 
 .ability-mod {
   font-family: var(--mono);
-  font-size: 0.72rem;
+  font-size: var(--text-caption);
   color: var(--brass);
 }
 
@@ -147,7 +145,7 @@
 }
 
 .condition-chip {
-  font-size: 0.7rem;
+  font-size: var(--text-meta);
   padding: 0.18rem 0.55rem;
   border-radius: var(--radius-pill);
   border: 1px solid rgba(127, 107, 168, 0.5);

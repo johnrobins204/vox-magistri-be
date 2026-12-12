@@ -79,7 +79,7 @@
 }
 
 .menu-hint {
-  font-size: 0.7rem;
+  font-size: var(--text-meta);
   color: var(--faint);
   font-weight: 400;
 }

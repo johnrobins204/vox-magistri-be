@@ -39,7 +39,7 @@
 
 .wb-count-badge {
   font-family: var(--mono);
-  font-size: 0.7rem;
+  font-size: var(--text-meta);
   padding: 0.1rem 0.45rem;
   border-radius: var(--radius-pill);
   background: rgba(200, 164, 110, 0.22);
@@ -91,11 +91,6 @@
   padding: 0.55rem 0.8rem;
 }
 
-.wb-search:focus-visible {
-  border-color: var(--brass);
-  box-shadow: 0 0 0 3px var(--color-action-selected);
-}
-
 .wb-filter-bar {
   display: flex;
   flex-wrap: wrap;
@@ -109,21 +104,6 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.4rem;
-}
-
-.wb-pill {
-  padding: 0.3rem 0.75rem;
-  font-size: 0.78rem;
-  font-weight: 500;
-  background: transparent;
-  border-color: var(--border);
-  color: var(--muted);
-}
-
-.wb-pill.active {
-  color: var(--brass-bright);
-  border-color: var(--brass);
-  background: var(--color-action-subtle);
 }
 
 /* Adaptive Multi-Column Cards */
@@ -201,12 +181,6 @@
   color: var(--oxblood);
 }
 
-.wb-mention-count {
-  font-family: var(--mono);
-  font-size: 0.7rem;
-  color: var(--faint);
-}
-
 .wb-card-inline-actions,
 .wb-card-actions {
   display: flex;
@@ -222,9 +196,6 @@
 }
 
 .wb-aliases span {
-  font-family: var(--mono);
-  font-size: 0.7rem;
-  color: var(--faint);
   margin-right: 0.25rem;
 }
 
@@ -292,18 +263,6 @@
   flex: 0 1 210px;
 }
 
-.wb-form select,
-.wb-form textarea {
-  font-family: var(--ui);
-  font-size: 0.92rem;
-  color: var(--ink);
-  background: var(--surface-inset-strong);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-control);
-  padding: 0.55rem 0.7rem;
-  width: 100%;
-}
-
 .wb-form textarea {
   font-family: var(--narrative);
   font-size: 1rem;
@@ -311,22 +270,10 @@
   resize: vertical;
 }
 
-.wb-form select:focus-visible,
-.wb-form textarea:focus-visible {
-  border-color: var(--brass);
-  box-shadow: 0 0 0 3px var(--color-action-selected);
-}
-
 .wb-label-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
-}
-
-.wb-char-count {
-  font-family: var(--mono);
-  font-size: 0.7rem;
-  color: var(--faint);
 }
 
 .wb-hint {

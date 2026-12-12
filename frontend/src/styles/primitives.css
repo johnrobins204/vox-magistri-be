@@ -68,6 +68,65 @@ button.ghost:hover:enabled {
   background: var(--surface-inset-strong);
 }
 
+.filter-pill {
+  padding: 0.3rem 0.75rem;
+  font-size: 0.78rem;
+  font-weight: 500;
+  background: transparent;
+  border-color: var(--border);
+  color: var(--muted);
+}
+
+.filter-pill:is(.active, [aria-pressed="true"]) {
+  color: var(--brass-bright);
+  border-color: var(--brass);
+  background: var(--color-action-subtle);
+}
+
+.scroll-area {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.compact-control,
+.compact-controls :is(input, textarea) {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 1.75rem;
+  padding: 0.2rem 0.45rem;
+  color: var(--ink);
+  background: var(--surface-inset);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+}
+
+.status-text {
+  color: var(--muted);
+  font-size: var(--text-caption);
+}
+
+.meta-text,
+.meta-count,
+.meta-time {
+  color: var(--faint);
+  font-family: var(--mono);
+}
+
+.meta-text {
+  font-size: var(--text-meta);
+}
+
+.meta-count {
+  margin-left: auto;
+  font-size: var(--text-caption);
+}
+
+.meta-time {
+  margin-left: auto;
+  font-size: var(--text-meta);
+}
+
 .form-field {
   display: grid;
   min-width: 0;

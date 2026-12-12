@@ -65,9 +65,9 @@ function RollCard({ message, onToggleCanon }: { message: Message; onToggleCanon:
       <div className="roll-body">
         <span className="roll-expression">{roll.expression}</span>
         <span className="roll-total">{roll.total}</span>
-        <span className="roll-detail">{message.content}</span>
+        <span className="roll-detail meta-text">{message.content}</span>
       </div>
-      <time>{toClock(message.created_at)}</time>
+      <time className="meta-time">{toClock(message.created_at)}</time>
       <CanonToggle message={message} onToggle={onToggleCanon} />
     </article>
   )
@@ -202,7 +202,7 @@ function Bubble({
         ) : null}
         <span className={`status-tag ${message.status}`}>{message.status}</span>
         {isEdited(message) ? <span className="edited-badge">edited</span> : null}
-        <time>{toClock(message.created_at)}</time>
+        <time className="meta-time">{toClock(message.created_at)}</time>
       </header>
       {editing ? (
         <div className="edit-form">
@@ -560,7 +560,7 @@ export function NarrativeLog({
         </button>
       </div>
       <div
-        className="thread-log"
+        className="thread-log scroll-area"
         id={activeView === 'story' ? 'story-panel' : 'admin-panel'}
         role="tabpanel"
         aria-label={activeView === 'story' ? 'Story/Narrative Chat' : 'Admin Chat'}

@@ -56,13 +56,6 @@
   color: var(--color-player);
 }
 
-.bubble time {
-  margin-left: auto;
-  color: var(--faint);
-  font-size: 0.7rem;
-  font-family: var(--mono);
-}
-
 .bubble p {
   margin: 0;
   white-space: pre-wrap;

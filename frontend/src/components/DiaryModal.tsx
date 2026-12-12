@@ -94,7 +94,7 @@ export function DiaryModal({ open, messages, sessionId, onClose }: DiaryModalPro
             📖
           </span>
           <h2>Game Diary</h2>
-          <span className="diary-stats">
+          <span className="diary-stats meta-count">
             {entries.length} entries · {rollCount} rolls
           </span>
           <button type="button" className="ghost" onClick={() => void copyDiary()}>
@@ -105,7 +105,7 @@ export function DiaryModal({ open, messages, sessionId, onClose }: DiaryModalPro
           </button>
         </header>
 
-        <div className="diary-scroll">
+        <div className="diary-scroll scroll-area">
           {entries.length === 0 ? (
             <p className="empty-state">The diary is blank — the tale has not yet begun.</p>
           ) : (

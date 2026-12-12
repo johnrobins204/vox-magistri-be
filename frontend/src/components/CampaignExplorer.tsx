@@ -98,7 +98,7 @@ export const CampaignExplorer: React.FC<CampaignExplorerProps> = ({
         <span>Campaign</span>
       </div>
       <input
-        className="campaign-explorer-search"
+        className="campaign-explorer-search compact-control"
         type="search"
         aria-label="Search Campaign Explorer"
         placeholder="Search campaign"
@@ -195,9 +195,9 @@ export const CampaignExplorer: React.FC<CampaignExplorerProps> = ({
           </button>
           {notesExpanded ? (
             <div role="group" className="campaign-explorer-children">
-              {notesLoading ? <p className="campaign-explorer-status-text" role="status">Loading notes…</p> : null}
+              {notesLoading ? <p className="campaign-explorer-status-text status-text" role="status">Loading notes…</p> : null}
               {!notesLoading && !notesError && noteNodes.length === 0 ? (
-                <p className="campaign-explorer-status-text">No notes</p>
+                <p className="campaign-explorer-status-text status-text">No notes</p>
               ) : null}
               <button
                 type="button"

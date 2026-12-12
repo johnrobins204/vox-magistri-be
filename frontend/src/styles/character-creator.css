@@ -41,7 +41,7 @@
 }
 
 .creator-ability .ability-key {
-  font-size: 0.7rem;
+  font-size: var(--text-meta);
   letter-spacing: 0.12em;
   color: var(--brass);
 }

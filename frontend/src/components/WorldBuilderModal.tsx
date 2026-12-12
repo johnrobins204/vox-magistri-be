@@ -375,7 +375,7 @@ export const WorldBuilderModal: React.FC<WorldBuilderModalProps> = ({
           </div>
         )}
 
-        <div className="modal-scroll wb-body">
+        <div className="modal-scroll scroll-area wb-body">
           {formState ? (
             <form className="wb-form" onSubmit={handleFormSubmit}>
               <div className="wb-form-header">
@@ -430,7 +430,7 @@ export const WorldBuilderModal: React.FC<WorldBuilderModalProps> = ({
               <label className="form-field">
                 <div className="wb-label-row">
                   <span>Lore Notes</span>
-                  <span className="wb-char-count">
+                  <span className="wb-char-count meta-text">
                     {formNotes.length}/{NOTES_MAX}
                   </span>
                 </div>
@@ -454,7 +454,7 @@ export const WorldBuilderModal: React.FC<WorldBuilderModalProps> = ({
                   <span className="wb-scope-label">Scope:</span>
                   <button
                     type="button"
-                    className={`wb-pill ${!formGlobal && sessionId ? 'active' : ''}`}
+                    className={`wb-pill filter-pill ${!formGlobal && sessionId ? 'active' : ''}`}
                     disabled={!sessionId}
                     onClick={() => setFormGlobal(false)}
                   >
@@ -462,7 +462,7 @@ export const WorldBuilderModal: React.FC<WorldBuilderModalProps> = ({
                   </button>
                   <button
                     type="button"
-                    className={`wb-pill ${formGlobal || !sessionId ? 'active' : ''}`}
+                    className={`wb-pill filter-pill ${formGlobal || !sessionId ? 'active' : ''}`}
                     onClick={() => setFormGlobal(true)}
                   >
                     Global (all tales)
@@ -524,7 +524,7 @@ export const WorldBuilderModal: React.FC<WorldBuilderModalProps> = ({
                         <div className="wb-card-title-group">
                           <strong className="wb-entity-name">{entity.name}</strong>
                           <span className="badge">{KIND_LABELS[entity.kind]}</span>
-                          <span className="wb-mention-count">
+                          <span className="wb-mention-count meta-text">
                             {mentionCount} {mentionCount === 1 ? 'mention' : 'mentions'}
                           </span>
                         </div>
@@ -586,7 +586,7 @@ export const WorldBuilderModal: React.FC<WorldBuilderModalProps> = ({
                 <div className="wb-filter-pills">
                   <button
                     type="button"
-                    className={`wb-pill ${kindFilter === 'all' ? 'active' : ''}`}
+                    className={`wb-pill filter-pill ${kindFilter === 'all' ? 'active' : ''}`}
                     onClick={() => setKindFilter('all')}
                   >
                     All
@@ -595,7 +595,7 @@ export const WorldBuilderModal: React.FC<WorldBuilderModalProps> = ({
                     <button
                       key={opt.value}
                       type="button"
-                      className={`wb-pill ${kindFilter === opt.value ? 'active' : ''}`}
+                      className={`wb-pill filter-pill ${kindFilter === opt.value ? 'active' : ''}`}
                       onClick={() => setKindFilter(opt.value)}
                     >
                       {opt.label}
@@ -606,7 +606,7 @@ export const WorldBuilderModal: React.FC<WorldBuilderModalProps> = ({
                 {rejectedEntities.length > 0 && (
                   <button
                     type="button"
-                    className={`wb-pill wb-rejected-toggle ${showRejected ? 'active' : ''}`}
+                    className={`wb-pill filter-pill wb-rejected-toggle ${showRejected ? 'active' : ''}`}
                     onClick={() => setShowRejected((prev) => !prev)}
                   >
                     Rejected ({rejectedEntities.length})
@@ -696,7 +696,7 @@ export const WorldBuilderModal: React.FC<WorldBuilderModalProps> = ({
 
                         {entity.aliases.length > 0 && (
                           <div className="wb-aliases">
-                            <span>aka:</span> {entity.aliases.join(', ')}
+                            <span className="meta-text">aka:</span> {entity.aliases.join(', ')}
                           </div>
                         )}
 

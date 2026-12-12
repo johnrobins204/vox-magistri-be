@@ -62,7 +62,7 @@ export const CampaignNoteEditor: React.FC<CampaignNoteEditorProps> = ({
   }
 
   return (
-    <div className="campaign-note-editor" aria-label="Campaign note editor" aria-live="polite">
+    <div className="campaign-note-editor campaign-workspace compact-controls" aria-label="Campaign note editor" aria-live="polite">
       <label>
         Title
         <input
@@ -82,7 +82,7 @@ export const CampaignNoteEditor: React.FC<CampaignNoteEditorProps> = ({
         />
       </label>
       {error ? <p role="alert">{error}</p> : null}
-      {saving ? <p className="campaign-note-status" role="status">Saving…</p> : null}
+      {saving ? <p className="campaign-note-status status-text" role="status">Saving…</p> : null}
       <button type="button" className="button" disabled={saving || title.trim().length === 0} onClick={save}>
         Save
       </button>

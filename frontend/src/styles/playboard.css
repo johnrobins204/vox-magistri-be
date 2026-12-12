@@ -62,7 +62,7 @@
   background: transparent;
   color: var(--muted);
   font-family: var(--display);
-  font-size: 0.72rem;
+  font-size: var(--text-caption);
   letter-spacing: 0.1em;
   text-transform: uppercase;
   cursor: pointer;

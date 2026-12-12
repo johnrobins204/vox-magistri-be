@@ -40,7 +40,7 @@ export const ReferenceBrowser: React.FC<ReferenceBrowserProps> = ({ catalog, onC
   }, [catalog, rules, creatures, query])
 
   return (
-    <div className="reference-browser" aria-label={`${catalog === 'rules' ? 'Rules' : 'Creatures'} reference`}>
+    <div className="reference-browser campaign-workspace compact-controls" aria-label={`${catalog === 'rules' ? 'Rules' : 'Creatures'} reference`}>
       <div>
         <strong>{catalog === 'rules' ? 'Rules' : 'Creatures'}</strong>
         <button type="button" className="button" onClick={onClose}>Close</button>
@@ -61,7 +61,7 @@ export const ReferenceBrowser: React.FC<ReferenceBrowserProps> = ({ catalog, onC
           />
           <div className="reference-results">
             {entries.length === 0 ? (
-              <p className="reference-empty" role="status">
+              <p className="reference-empty status-text" role="status">
                 {query.trim()
                   ? `No ${catalog === 'rules' ? 'rules' : 'creatures'} match.`
                   : `No ${catalog === 'rules' ? 'rules' : 'creatures'} available.`}

@@ -10,7 +10,7 @@ export function CharacterPanel({ character }: CharacterPanelProps) {
   return (
     <aside
       id="hero-party"
-      className="panel character-rail"
+      className="panel character-rail scroll-area"
       aria-label="Hero & Party"
     >
       <h2 className="zone-heading">Hero & Party</h2>

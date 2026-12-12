@@ -34,7 +34,7 @@
 
 .roll-expression {
   font-family: var(--mono);
-  font-size: 0.72rem;
+  font-size: var(--text-caption);
   color: var(--muted);
   letter-spacing: 0.08em;
   overflow-wrap: anywhere;
@@ -50,15 +50,5 @@
 }
 
 .roll-detail {
-  font-family: var(--mono);
-  font-size: 0.7rem;
-  color: var(--faint);
   overflow-wrap: anywhere;
-}
-
-.roll-card time {
-  margin-left: auto;
-  color: var(--faint);
-  font-size: 0.7rem;
-  font-family: var(--mono);
 }

@@ -44,8 +44,3 @@ body {
   gap: 0.85rem;
   overflow: hidden;
 }
-
-:where(button, input, textarea, select):focus-visible {
-  outline: 2px solid var(--brass-bright);
-  outline-offset: 2px;
-}

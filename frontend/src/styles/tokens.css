@@ -42,6 +42,8 @@
   --text-lg: 1.125rem;
   --text-xl: 1.25rem;
   --text-2xl: 1.5rem;
+  --text-caption: 0.72rem;
+  --text-meta: 0.7rem;
 
   /* Spacing */
   --space-1: 0.25rem;

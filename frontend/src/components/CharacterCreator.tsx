@@ -146,7 +146,7 @@ export function CharacterCreator({
 
         {editing === null ? (
           <>
-            <div className="modal-scroll">
+            <div className="modal-scroll scroll-area">
               {roster.length === 0 ? (
                 <p className="empty-state">No heroes yet — forge your first.</p>
               ) : (
@@ -195,7 +195,7 @@ export function CharacterCreator({
           </>
         ) : (
           <>
-            <div className="modal-scroll">
+            <div className="modal-scroll scroll-area">
               <div className="creator-grid">
                 <label className="form-field form-field--span-2">
                   <span>Name</span>

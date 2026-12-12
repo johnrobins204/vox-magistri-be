@@ -6,13 +6,6 @@
   grid-template-rows: auto minmax(0, 1fr);
 }
 
-.diary-stats {
-  margin-left: auto;
-  font-family: var(--mono);
-  font-size: 0.72rem;
-  color: var(--faint);
-}
-
 .diary .modal-header {
   gap: 0.6rem;
 }
@@ -31,8 +24,6 @@
   display: grid;
   gap: 1rem;
   padding: 0.4rem 0.5rem 0.4rem 0.2rem;
-  scrollbar-width: thin;
-  scrollbar-color: var(--border-strong) transparent;
 }
 
 .diary-entry {

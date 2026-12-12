@@ -59,7 +59,7 @@
 }
 
 .roster-sub {
-  font-size: 0.72rem;
+  font-size: var(--text-caption);
   color: var(--muted);
   font-weight: 400;
 }

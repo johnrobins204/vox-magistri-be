@@ -13,7 +13,7 @@
   align-items: center;
   gap: 0.4rem;
   margin-bottom: 0.6rem;
-  font-size: 0.72rem;
+  font-size: var(--text-caption);
   color: var(--faint);
   cursor: pointer;
   user-select: none;
@@ -31,8 +31,6 @@
   gap: 0.8rem;
   align-content: start;
   padding-right: 0.4rem;
-  scrollbar-width: thin;
-  scrollbar-color: var(--border-strong) transparent;
 }
 
 .player-turn-panel {
@@ -54,7 +52,7 @@
   display: grid;
   gap: 0.25rem;
   color: var(--muted);
-  font-size: 0.72rem;
+  font-size: var(--text-caption);
 }
 
 .player-turn-panel textarea,
@@ -135,7 +133,7 @@
 
 .earlier-note {
   justify-self: center;
-  font-size: 0.72rem;
+  font-size: var(--text-caption);
   font-weight: 400;
   color: var(--faint);
   border-style: dashed;
