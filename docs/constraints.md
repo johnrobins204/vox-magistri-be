@@ -5,6 +5,8 @@ Requirements below use RFC 2119 keywords (MUST, MUST NOT, SHOULD, SHOULD NOT, MA
 
 ## Project context
 - This is a solo, part-time hobby project built by one developer for their children.
+- This is a pre-launch development environment that is expected to reshape as it
+  evolves. Backward compatibility MUST NOT be prioritized as a design driver.
 - There is MUST NOT be an assumption of productionization, multi-tenancy, scale, or
   compliance needs unless the human explicitly states one.
 
@@ -22,6 +24,11 @@ Requirements below use RFC 2119 keywords (MUST, MUST NOT, SHOULD, SHOULD NOT, MA
    [docs/patterns/README.md](./patterns/README.md)).
 5. Fun and learning value for the author SHOULD be weighted as a legitimate rubric
    criterion, on par with maintainability.
+6. Pre-launch code MUST prefer one canonical current shape over compatibility
+   aliases, shims, migration wrappers, dual constructor or field names, and
+   deprecation paths. Existing callers and storage contracts SHOULD be reshaped
+   directly. Compatibility MAY be added only for an external boundary the human
+   explicitly names.
 
 ## Default rubric dimensions
 Senior-architect MAY add requirement-specific dimensions; these are the standing defaults.
@@ -40,5 +47,7 @@ Senior-architect MAY add requirement-specific dimensions; these are the standing
 - Never expand scope toward production-grade hardening (auth hardening beyond the
   existing dev token, horizontal scaling, multi-tenant isolation, etc.) unless the
   human explicitly asks for it.
+- Never preserve speculative backward compatibility for an unlaunched internal
+  API, model, constructor, field, or persistence shape.
 - Every architect/spec-writer/developer step MUST consult `docs/patterns/` before
   producing new architecture, specs, or code for this project.

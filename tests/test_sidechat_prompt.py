@@ -1,10 +1,10 @@
-"""Side-chat system prompt builder in app/intelligence/prompt_builders.py (SPEC-0023 WP-2; S-1..S-4).
+"""Side-chat system prompt builder in app/intelligence/prompts (SPEC-0023 WP-2; S-1..S-4).
 
 TOOL_GUIDE names every discovered tool, and build_sidechat_system_prompt joins the side-chat
 role, the optional dm_analysis text and the guide. No test opens a network connection.
 """
 
-from app.intelligence.prompt_builders import (
+from app.intelligence.prompts import (
     SIDECHAT_ROLE_PROMPT,
     build_sidechat_system_prompt,
 )

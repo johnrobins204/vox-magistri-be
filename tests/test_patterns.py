@@ -88,7 +88,7 @@ def test_pat_arch_001_routers_never_touch_the_store_implementation():
     )
 
 
-def test_pat_arch_003_prompt_builders_are_pure():
+def test_pat_arch_003_prompt_package_is_pure():
     banned = (
         "sqlite3",
         "httpx",
@@ -98,7 +98,210 @@ def test_pat_arch_003_prompt_builders_are_pure():
         "app.intelligence.client",
         "app.deps",
     )
-    assert not _importers([APP / "intelligence" / "prompt_builders.py"], banned)
+    assert not _importers([*APP.joinpath("intelligence", "prompts").rglob("*.py")], banned)
+
+
+def test_pat_arch_028_prompt_builder_inventory_is_bounded():
+    """REQ-0071 migration ratchet: no prompt owner may survive outside the package."""
+    canonical_package = APP / "intelligence" / "prompts"
+    actual_builders: set[str] = set()
+    actual_builder_functions: dict[str, set[str]] = {}
+    actual_orchestration: dict[str, set[str]] = {}
+    inline_builders: set[str] = set()
+
+    for path in _py(APP):
+        if canonical_package in path.parents:
+            continue
+        tree = _parse(path)
+        relative = path.relative_to(ROOT).as_posix()
+        for node in ast.walk(tree):
+            if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef):
+                if "prompt" in node.name.casefold():
+                    if (relative, node.name) in {
+                        ("app/api/v1/campaign.py", "suggest_campaign_prompt"),
+                        (
+                            "app/services/opening_narration.py",
+                            "build_opening_narration_prompt",
+                        ),
+                    }:
+                        actual_orchestration.setdefault(relative, set()).add(node.name)
+                    else:
+                        actual_builders.add(relative)
+                        actual_builder_functions.setdefault(relative, set()).add(node.name)
+                has_generate = any(
+                    isinstance(child, ast.Call)
+                    and (
+                        isinstance(child.func, ast.Name)
+                        and child.func.id == "generate"
+                        or isinstance(child.func, ast.Attribute)
+                        and child.func.attr == "generate"
+                    )
+                    for child in ast.walk(node)
+                )
+                if has_generate and any(
+                    isinstance(child, ast.Assign)
+                    and any(
+                        isinstance(target, ast.Name) and target.id == "prompt"
+                        for target in child.targets
+                    )
+                    and isinstance(child.value, ast.Constant | ast.JoinedStr)
+                    for child in ast.walk(node)
+                ):
+                    inline_builders.add(relative)
+
+    assert actual_builders == set()
+    assert actual_builder_functions == {}
+    assert actual_orchestration == {
+        "app/api/v1/campaign.py": {"suggest_campaign_prompt"},
+        "app/services/opening_narration.py": {"build_opening_narration_prompt"},
+    }
+    assert inline_builders == set()
+
+
+def test_pat_arch_028_prompt_assembly_ratchet_covers_all_production_python():
+    canonical_package = APP / "intelligence" / "prompts"
+    orchestration_exceptions = {
+        (
+            "app/api/v1/campaign.py",
+            "suggest_campaign_prompt",
+            "HTTP orchestration delegates literal bytes to the canonical facade",
+        ),
+        (
+            "app/services/opening_narration.py",
+            "build_opening_narration_prompt",
+            "service orchestration delegates literal bytes to the canonical facade",
+        ),
+    }
+    exceptions_by_surface = {
+        (relative, function): justification
+        for relative, function, justification in orchestration_exceptions
+    }
+    actual_exceptions: dict[tuple[str, str], str] = {}
+    offenders: list[str] = []
+
+    for path in _py(APP):
+        if canonical_package in path.parents:
+            continue
+        relative = path.relative_to(ROOT).as_posix()
+        tree = _parse(path)
+        for node in ast.walk(tree):
+            where = f"{relative}:{getattr(node, 'lineno', 0)}"
+            if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef):
+                if "prompt" in node.name.casefold():
+                    surface = (relative, node.name)
+                    if surface in exceptions_by_surface:
+                        actual_exceptions[surface] = exceptions_by_surface[surface]
+                    else:
+                        offenders.append(f"{where}: prompt owner outside canonical package")
+            if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
+                names = {
+                    getattr(child, "id", getattr(child, "attr", "")).casefold()
+                    for child in ast.walk(node)
+                    if isinstance(child, ast.Name | ast.Attribute)
+                }
+                if names & {
+                    "prompt",
+                    "system",
+                    "system_prompt",
+                    "content",
+                    "message",
+                    "messages",
+                }:
+                    offenders.append(f"{where}: prompt concatenation")
+            if isinstance(node, ast.AnnAssign | ast.Assign | ast.AugAssign):
+                targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+                if isinstance(node, ast.AugAssign) and any(
+                    isinstance(target, ast.Name) and target.id.casefold() in {"prompt", "messages"}
+                    for target in targets
+                ):
+                    offenders.append(f"{where}: prompt/message mutation")
+                elif any(_is_prompt_message_target(target) for target in targets):
+                    offenders.append(f"{where}: prompt/message mutation")
+            if isinstance(node, ast.Call) and _is_inference_call(node):
+                argument = node.args[0] if node.args else None
+                if argument is not None and (
+                    isinstance(argument, ast.Constant | ast.JoinedStr)
+                    or _contains_literal_prompt_assembly(argument)
+                ):
+                    offenders.append(f"{where}: inline prompt passed to inference")
+            if (
+                isinstance(node, ast.Call)
+                and isinstance(node.func, ast.Attribute)
+                and node.func.attr in {"append", "extend", "insert", "update"}
+                and isinstance(node.func.value, ast.Name)
+                and node.func.value.id.casefold() in {"prompt", "message", "messages"}
+            ):
+                offenders.append(f"{where}: prompt/message mutation")
+
+    assert actual_exceptions.keys() == exceptions_by_surface.keys()
+    assert offenders == []
+
+
+def _is_prompt_message_target(node: ast.expr) -> bool:
+    return isinstance(node, ast.Subscript) and (
+        isinstance(node.value, ast.Name)
+        and node.value.id.casefold() in {"prompt", "message", "messages"}
+        or isinstance(node.value, ast.Attribute)
+        and node.value.attr.casefold() in {"prompt", "message", "messages"}
+    )
+
+
+def _is_inference_call(node: ast.Call) -> bool:
+    if isinstance(node.func, ast.Attribute):
+        return node.func.attr == "generate"
+    return isinstance(node.func, ast.Name) and node.func.id == "generate"
+
+
+def _contains_literal_prompt_assembly(node: ast.AST) -> bool:
+    return isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add)
+
+
+def test_pat_arch_028_prompt_facade_owns_final_chat_assembly():
+    facade = APP / "intelligence" / "prompts" / "__init__.py"
+    facade_tree = _parse(facade)
+    private_exports = {
+        name.value
+        for node in ast.walk(facade_tree)
+        if isinstance(node, ast.Constant)
+        and isinstance((name := node), ast.Constant)
+        and isinstance(name.value, str)
+        and name.value.startswith("_")
+    }
+    production = [path for path in _py(APP) if APP / "intelligence" / "prompts" not in path.parents]
+    offenders = []
+    for path in production:
+        tree = _parse(path)
+        relative = path.relative_to(ROOT).as_posix()
+        for node in ast.walk(tree):
+            if (
+                isinstance(node, ast.ImportFrom)
+                and node.module
+                and node.module.startswith("app.intelligence.prompts.")
+            ):
+                offenders.append(f"{relative}:{node.lineno}: implementation import")
+            if relative == "app/services/inference_service.py":
+                if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
+                    if any(
+                        isinstance(child, ast.Name | ast.Attribute)
+                        and getattr(child, "id", getattr(child, "attr", ""))
+                        in {
+                            "system",
+                            "content",
+                        }
+                        for child in ast.walk(node)
+                    ):
+                        offenders.append(f"{relative}:{node.lineno}: local prompt concatenation")
+                if isinstance(node, ast.Assign | ast.AnnAssign):
+                    targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+                    if any(
+                        isinstance(target, ast.Subscript)
+                        and isinstance(target.value, ast.Name)
+                        and target.value.id in {"messages", "message"}
+                        for target in targets
+                    ):
+                        offenders.append(f"{relative}:{node.lineno}: message content mutation")
+    assert private_exports == set()
+    assert offenders == []
 
 
 WORLD_MENTIONS = APP / "intelligence" / "world_mentions.py"
@@ -131,6 +334,88 @@ def test_pat_arch_023_adjudication_assembly_is_pure():
     )
     files = [ADJUDICATION] if ADJUDICATION.exists() else []
     assert not _importers(files, banned)
+
+
+def test_spec_0055_action_economy_executor_is_pure_typed_domain_code():
+    executor = APP / "services" / "action_economy_executor.py"
+    assert executor.exists()
+    banned = (
+        "app.type_defs",
+        "app.deps",
+        "app.services.repos",
+        "app.services.action_economy_service",
+        "app.api",
+    )
+    assert not _importers([executor], banned)
+    source = executor.read_text(encoding="utf-8")
+    assert "SessionStore" not in source
+    assert "Any" not in source
+
+
+def test_spec_0058_action_economy_package_owns_one_copy_of_each_surface():
+    package = APP / "models" / "action_economy"
+    assert not (APP / "models" / "action_economy.py").exists()
+    assert {path.name for path in package.glob("*.py")} == {
+        "__init__.py",
+        "state.py",
+        "resources.py",
+        "actors.py",
+    }
+
+    expected_classes = {
+        "state.py": {
+            "MovementState",
+            "FiniteActionEconomy",
+            "PlanProgress",
+            "ParticipantEconomyState",
+        },
+        "resources.py": {"PersistentResource", "PersistentResourceState"},
+        "actors.py": {
+            "EconomyCombatStats",
+            "PersistentEconomyProfile",
+            "NPCProfile",
+            "ResolvedActor",
+        },
+    }
+    for filename, expected in expected_classes.items():
+        classes = {
+            node.name for node in _parse(package / filename).body if isinstance(node, ast.ClassDef)
+        }
+        assert classes == expected
+
+    definitions = {}
+    for path in package.glob("*.py"):
+        for node in _parse(path).body:
+            if isinstance(node, ast.ClassDef | ast.FunctionDef | ast.AsyncFunctionDef):
+                definitions.setdefault(node.name, []).append(path.name)
+    assert not {
+        name: files
+        for name, files in definitions.items()
+        if len(files) > 1
+        and name
+        in {
+            "validate_economy_profile_document",
+            "project_legacy_economy_profile",
+            "decode_persistent_resource",
+            "decode_persistent_resource_state",
+            "_spellcasting_legacy_document",
+            "_proficiencies_legacy_document",
+        }
+    }
+
+    resource = package / "resources.py"
+    resource_tree = _parse(resource)
+    resource_model = next(
+        node
+        for node in resource_tree.body
+        if isinstance(node, ast.ClassDef) and node.name == "PersistentResource"
+    )
+    resource_methods = {
+        node.name
+        for node in resource_model.body
+        if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef)
+    }
+    assert not {"__getitem__", "_accept_legacy_spellings"} & resource_methods
 
 
 def test_pat_arch_013_kind_is_a_reserved_server_meta_key():
@@ -218,6 +503,59 @@ def test_pat_arch_003_004_model_transport_is_service_owned():
     source = path.read_text(encoding="utf-8")
     assert "dnd_data" not in source, "tools read context['reference'], never dnd_data/"
     assert "app/reference" not in source, "tools read context['reference'], never the JSON files"
+
+
+def test_spec_0052_ollama_transport_has_one_async_pool():
+    client_tree = _parse(OLLAMA_CLIENT)
+    direct_calls = {
+        "get",
+        "post",
+        "request",
+        "stream",
+        "Client",
+    }
+    offenders = []
+    pools = []
+    pool_requests = []
+    for node in ast.walk(client_tree):
+        if not isinstance(node, ast.Call):
+            continue
+        func = node.func
+        if (
+            isinstance(func, ast.Attribute)
+            and isinstance(func.value, ast.Name)
+            and func.value.id == "httpx"
+        ):
+            if func.attr == "AsyncClient":
+                pools.append(node)
+            elif func.attr in direct_calls:
+                offenders.append(f"{node.lineno}: httpx.{func.attr}")
+        if (
+            isinstance(func, ast.Attribute)
+            and func.attr in {"get", "post", "stream"}
+            and ast.unparse(func.value) == "self._http"
+        ):
+            pool_requests.append((node.lineno, ast.unparse(func.value)))
+
+    assert len(pools) == 1, "OllamaClient must construct exactly one httpx.AsyncClient"
+    assert not offenders, offenders
+    assert pool_requests
+    assert {receiver for _, receiver in pool_requests} == {
+        "self._http"
+    }, "all Ollama calls must reuse self._http"
+
+    for path in _py(APP):
+        if path == OLLAMA_CLIENT:
+            continue
+        for node in ast.walk(_parse(path)):
+            if (
+                isinstance(node, ast.Call)
+                and isinstance(node.func, ast.Attribute)
+                and isinstance(node.func.value, ast.Name)
+                and node.func.value.id == "httpx"
+            ):
+                offenders.append(f"{path.relative_to(ROOT)}:{node.lineno}: raw httpx call")
+    assert not offenders, offenders
 
 
 def test_pat_arch_008_migration_ladder_is_contiguous_and_additive():
@@ -563,7 +901,6 @@ def test_cleanup_requires_one_adjudication_pipeline_path():
         or "parse_adjudicator_output" in path.read_text(encoding="utf-8")
     }
     assert duplicate_prompt_refs <= {
-        "app/intelligence/prompt_builders.py",
         "app/intelligence/adjudication.py",
         "app/services/adjudication_pipeline.py",
         "app/schemas/adjudication.py",
@@ -757,6 +1094,129 @@ def test_only_sqlite_session_store_owns_connection_lock_and_transactions():
         )
     }
     assert transaction_owners == {"app/services/repos.py"}
+
+
+def test_pat_spec_001_action_economy_cutover_uses_exact_named_surfaces():
+    exact_surfaces = {
+        "app/models/action_economy/resources.py": {
+            "PersistentResource.__eq__",
+            "PersistentResourceState.__eq__",
+            "PersistentResourceState._project_legacy_shape",
+        },
+        "app/models/action_economy/actors.py": {
+            "PersistentEconomyProfile._project_resources",
+            "PersistentEconomyProfile._project_external_shape",
+            "PersistentEconomyProfile.persistent_resources",
+            "NPCProfile._project_legacy_document",
+            "NPCProfile._project_external_shape",
+            "NPCProfile.persistent_resources",
+        },
+        "app/models/action_economy/state.py": {
+            "MovementState._accept_mode_names",
+            "MovementState.walk",
+            "FiniteActionEconomy._accept_counts",
+            "FiniteActionEconomy.action",
+            "PlanProgress.completed",
+            "PlanProgress.remaining",
+            "ParticipantEconomyState.action_economy",
+        },
+        "app/models/character/character.py": {
+            "Character.model_post_init",
+            "Character.persistent_resources",
+        },
+        "app/models/encounter.py": {
+            "CombatParticipant._accept_legacy_economy_profile",
+            "EncounterState._accept_actor_state_aliases",
+            "EncounterState.transient_states",
+            "EncounterState.transient_actor_state",
+        },
+    }
+    assert not (ROOT / "app/models/action_economy/legacy.py").exists()
+
+    for relative, expected_symbols in exact_surfaces.items():
+        tree = _parse(ROOT / relative)
+        actual_symbols = {
+            name
+            for node in tree.body
+            for name in (
+                {node.name}
+                if isinstance(node, ast.ClassDef | ast.FunctionDef | ast.AsyncFunctionDef)
+                else set()
+            )
+        }
+        for node in tree.body:
+            if isinstance(node, ast.ClassDef):
+                actual_symbols.update(
+                    f"{node.name}.{member.name}"
+                    for member in node.body
+                    if isinstance(member, ast.FunctionDef | ast.AsyncFunctionDef)
+                )
+        assert not expected_symbols & actual_symbols, relative
+
+    service_tree = _parse(APP / "services" / "action_economy_service.py")
+    service = next(
+        node
+        for node in service_tree.body
+        if isinstance(node, ast.ClassDef) and node.name == "ActionEconomyService"
+    )
+    preview = next(
+        node
+        for node in service.body
+        if isinstance(node, ast.FunctionDef) and node.name == "preview"
+    )
+    preview_source = ast.get_source_segment(
+        (APP / "services" / "action_economy_service.py").read_text(),
+        preview,
+    )
+    assert preview_source is not None
+    assert "character_profile" not in preview_source
+    assert "npc=" not in preview_source
+
+    production_scope = "\n".join(
+        [(ROOT / relative).read_text(encoding="utf-8") for relative in exact_surfaces]
+        + [
+            (APP / "services" / "action_economy_service.py").read_text(encoding="utf-8"),
+            (APP / "services" / "action_economy_executor.py").read_text(encoding="utf-8"),
+            (APP / "services" / "action_economy_transitions.py").read_text(encoding="utf-8"),
+            (APP / "services" / "encounter_transitions.py").read_text(encoding="utf-8"),
+        ]
+    )
+    for removed in (
+        "project_legacy_economy_profile",
+        "decode_persistent_resource",
+        "_accept_legacy",
+        "_project_legacy",
+        "_project_external_shape",
+        "model_serializer",
+    ):
+        assert removed not in production_scope
+
+    service_init = next(
+        node
+        for node in service.body
+        if isinstance(node, ast.FunctionDef) and node.name == "__init__"
+    )
+    assert "session_store" not in [argument.arg for argument in service_init.args.args]
+
+
+def test_spec_0060_wp4_uses_domain_owned_strict_boundary_models():
+    schemas = _parse(APP / "schemas" / "v1.py")
+    classes = {node.name: node for node in schemas.body if isinstance(node, ast.ClassDef)}
+    assert ast.unparse(classes["CharacterIn"].bases[0]) == "Character"
+    assert ast.unparse(classes["EncounterParticipantIn"].bases[0]) == "CombatParticipant"
+    assert ast.unparse(classes["EncounterResp"].bases[0]) == "EncounterState"
+
+    character = _parse(APP / "models" / "character" / "character.py")
+    methods = {
+        node.name
+        for cls in character.body
+        if isinstance(cls, ast.ClassDef) and cls.name == "Character"
+        for node in cls.body
+        if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef)
+    }
+    assert "_migrate_session_shape" not in methods
+    assert "from_session_payload" in methods
+    assert "from_portable_document" in methods
 
 
 # Doc budgets: keep agent-read documents small. Older files are grandfathered.

@@ -1,6 +1,9 @@
+import json
+
 from fastapi.testclient import TestClient
 
 from app.factory import create_app
+from app.models.character import Character
 from app.services.repos import SqliteSessionStore
 from tests.session_helpers import AUTH
 
@@ -28,21 +31,33 @@ def _client():
 def test_prompt_suggestion_returns_output_and_performs_no_writes():
     store, inference, client = _client()
     entity = store.create_entity(name="Greyhaven", kind="place", notes="A city under siege")
+    character = Character.model_validate(
+        {
+            "id": "hero-mira",
+            "identity": {"name": "Mira", "species_slug": "human"},
+            "progression": {"classes": [{"class_slug": "ranger", "level": 4}]},
+            "hit_points": {
+                "current": 30,
+                "maximum": 30,
+                "temporary": 0,
+            },
+            "ac": 15,
+            "abilities": {
+                "strength": 12,
+                "dexterity": 16,
+                "constitution": 14,
+                "intelligence": 10,
+                "wisdom": 13,
+                "charisma": 9,
+            },
+        }
+    ).model_dump(mode="json")
 
     response = client.post(
         "/api/v1/campaigns/prompt-suggestion",
         json={
             "brief": "  The party owes a smuggler  ",
-            "character": {
-                "name": "Mira",
-                "lineage": "Human",
-                "char_class": "Ranger",
-                "level": 4,
-                "hp_current": 30,
-                "hp_max": 30,
-                "ac": 15,
-                "abilities": {"STR": 12, "DEX": 16, "CON": 14, "INT": 10, "WIS": 13, "CHA": 9},
-            },
+            "character": character,
             "selected_entity_ids": [entity["id"]],
         },
         headers=AUTH,
@@ -55,6 +70,9 @@ def test_prompt_suggestion_returns_output_and_performs_no_writes():
     assert len(inference.calls) == 1
     assert "The party owes a smuggler" in inference.calls[0]
     assert "Greyhaven" in inference.calls[0]
+    hero = inference.calls[0].split("Hero:\n", 1)[1].split("\n\n", 1)[0]
+    assert json.loads(hero)["identity"]["name"] == character["identity"]["name"]
+    assert json.loads(hero)["hit_points"]["current"] == character["hit_points"]["current"]
     assert store.get_session("never-created") is None
     assert store._conn.execute("SELECT COUNT(*) FROM messages").fetchone()[0] == 0
     assert store._conn.execute("SELECT COUNT(*) FROM sessions").fetchone()[0] == 0

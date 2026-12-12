@@ -213,7 +213,7 @@ class SqliteSessionStore:
         character: dict[str, Any] | None = None,
         campaign_setup: dict[str, Any] | None = None,
     ) -> None:
-        character_text = None if character is None else json.dumps(character)
+        character_text = None if character is None else prepare_character(character)[1]
         prompt = None if campaign_setup is None else campaign_setup["prompt"]
         selected_ids = None if campaign_setup is None else campaign_setup["selected_entity_ids"]
         with self._lock:
@@ -269,7 +269,7 @@ class SqliteSessionStore:
             ).fetchone()
             if row is None:
                 raise KeyError(session_id)
-            return None if row[0] is None else json.loads(row[0])
+            return None if row[0] is None else prepare_encounter(json.loads(row[0]))[0]
 
     def save_encounter(
         self,
@@ -303,7 +303,7 @@ class SqliteSessionStore:
             ).fetchone()
             if row is None:
                 raise KeyError(session_id)
-            return None if row[0] is None else json.loads(row[0])
+            return None if row[0] is None else prepare_character(json.loads(row[0]))[0]
 
     def get_turn_draft(self, session_id: str, draft_id: str | None = None) -> dict[str, Any] | None:
         with self._lock:

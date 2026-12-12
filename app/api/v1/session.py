@@ -1,5 +1,4 @@
 # app/api/v1/session.py (top imports)
-import asyncio
 import json
 from typing import Annotated, Any
 from uuid import uuid4
@@ -55,7 +54,9 @@ async def create_session(
     req: SessionCreateReq | None = None,
 ):
     character = (
-        req.character.model_dump() if req is not None and req.character is not None else None
+        req.character.model_dump(mode="json")
+        if req is not None and req.character is not None
+        else None
     )
     campaign_setup = (
         req.campaign_setup.model_dump()
@@ -265,7 +266,7 @@ async def stream_message(
         subscription = inference.subscribe(message_id)
         try:
             while True:
-                drained = subscription.drain()
+                drained = await subscription.wait()
                 for event in drained:
                     payload = {"message_id": event.message_id}
                     if event.text is not None:
@@ -277,11 +278,10 @@ async def stream_message(
                     yield _frame(str(event.kind), payload)
                     if str(event.kind) in {"done", "cancelled", "error"}:
                         return
-                await asyncio.sleep(0.01)
+                if not drained:
+                    return
         finally:
-            unsubscribe = getattr(inference, "unsubscribe", None)
-            if callable(unsubscribe):
-                unsubscribe(message_id, subscription)
+            inference.unsubscribe(message_id, subscription)
 
     return StreamingResponse(events(), media_type="text/event-stream")
 

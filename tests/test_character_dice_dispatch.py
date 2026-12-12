@@ -8,14 +8,25 @@ from types import SimpleNamespace
 from fastapi.testclient import TestClient
 
 from app.factory import create_app
+from app.models.character import Character
 from app.services.build_services import build_services
 from app.services.repos import make_default_repos
 from tests.session_helpers import AUTH, wait_idle
 
-ARIA = {
-    "name": "ARIA",
-    "abilities": {"STR": 12, "DEX": 16, "CON": 13, "INT": 11, "WIS": 15, "CHA": 10},
-}
+ARIA = Character.model_validate(
+    {
+        "id": "hero-aria",
+        "identity": {"name": "ARIA"},
+        "abilities": {
+            "strength": 12,
+            "dexterity": 16,
+            "constitution": 13,
+            "intelligence": 11,
+            "wisdom": 15,
+            "charisma": 10,
+        },
+    }
+).model_dump(mode="json")
 
 
 class ScriptedRng:
@@ -76,7 +87,8 @@ def test_attack_slash_command_creates_tool_reply(monkeypatch):
     assert reply["meta"]["tool"] == "attack"
     assert reply["meta"]["reply_to"] == user["id"]
     assert env.chat_calls == []
-    assert stored == ARIA
+    assert stored["identity"]["name"] == ARIA["identity"]["name"]
+    assert stored["abilities"]["dexterity"] == ARIA["abilities"]["dexterity"]
 
 
 # SPEC-0017 T-4.3: /roll with an ability term, end to end.

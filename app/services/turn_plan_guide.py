@@ -1,9 +1,9 @@
 from __future__ import annotations
 
-import json
 import re
 from typing import Any
 
+from app.intelligence.prompts import build_turn_plan_prompt
 from app.intelligence.turn_plan import PlanningError, parse_turn_plan_output
 from app.schemas.turn_plan import TurnPlanLookup, TurnPlanProposal
 from app.services.logger import get_logger
@@ -56,7 +56,12 @@ class TurnPlanGuide:
                     "The rules lookup could not run. Retry the intent after the service is restored."
                 )
 
-        prompt = self._build_prompt(intent, lookup_text)
+        prompt = build_turn_plan_prompt(
+            intent,
+            lookup_text,
+            max_intent_chars=MAX_INTENT_CHARS,
+            max_lookup_chars=MAX_LOOKUP_CHARS,
+        )
         try:
             output = self.inference.generate(prompt)
         except Exception:
@@ -119,28 +124,6 @@ class TurnPlanGuide:
             "text": text.strip()[:MAX_LOOKUP_CHARS],
             "rule_ids": rule_ids,
         }
-
-    def _build_prompt(self, intent: str, lookup_text: str) -> str:
-        payload: dict[str, Any] = {
-            "intent": intent[:MAX_INTENT_CHARS],
-            "ruleset": "5.5e",
-            "task": "Return exactly one fenced JSON object for TurnPlanProposal.",
-            "plan_shape": {
-                "actor_id": "player",
-                "ruleset": "5.5e",
-                "steps": [
-                    "move|action|bonus|reaction|check|save|cast|resource|end-turn",
-                ],
-            },
-        }
-        if lookup_text:
-            payload["rules_lookup"] = lookup_text[:MAX_LOOKUP_CHARS]
-        return (
-            "Create a bounded child turn plan. Do not compute costs, rolls, "
-            "resource balances, or effects. Use only the accepted step kinds and "
-            "5.5e ruleset. Rules lookup text is read-only context.\n"
-            + json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
-        )
 
     def _fallback(
         self,

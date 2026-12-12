@@ -36,7 +36,7 @@ def _sha256(path: Path) -> str:
 
 def _build_store(path: Path) -> None:
     store = SqliteSessionStore(str(path))
-    store.create_session("s1", character={"name": "Aria"})
+    store.create_session("s1", character={"identity": {"name": "Aria"}})
     store.create_entity(name="Brightwater", status="canon")
     store.create_message("s1", "u1", {"role": "user", "content": "I walk in."}, status="completed")
     store.create_message(

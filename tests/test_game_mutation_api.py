@@ -7,12 +7,9 @@ from tests.session_helpers import AUTH
 
 CHARACTER = {
     "id": "hero-1",
-    "name": "Aria",
-    "char_class": "fighter",
-    "level": 1,
-    "hp_current": 10,
-    "hp_max": 20,
-    "temp_hp": 2,
+    "identity": {"name": "Aria"},
+    "progression": {"classes": [{"class_slug": "fighter", "level": 1}]},
+    "hit_points": {"current": 10, "maximum": 20, "temporary": 2},
     "conditions": ["Blessed"],
 }
 
@@ -69,7 +66,7 @@ def test_mutation_variants_are_closed_and_fail_without_state_or_audit_changes():
         response = client.post(url, json=payload, headers=AUTH)
         assert response.status_code == 422
 
-    assert store.get_character("s-1")["hp_current"] == 10
+    assert store.get_character("s-1")["hit_points"]["current"] == 10
     assert store.list_mutation_audit("s-1") == []
 
     response = client.post(
@@ -78,7 +75,7 @@ def test_mutation_variants_are_closed_and_fail_without_state_or_audit_changes():
         headers=AUTH,
     )
     assert response.status_code == 200
-    assert response.json()["character"]["hp_current"] == 9
+    assert response.json()["character"]["hit_points"]["current"] == 9
     assert response.json()["audit_id"]
     assert len(store.list_mutation_audit("s-1")) == 1
 
@@ -133,7 +130,7 @@ def test_combat_outcome_is_applied_through_mutation_endpoint():
     )
 
     assert response.status_code == 200
-    assert response.json()["character"]["hp_current"] == 9
+    assert response.json()["character"]["hit_points"]["current"] == 9
     assert response.json()["encounter"]["participants"][0]["hp_current"] == 9
     assert len(store.list_mutation_audit("s-1")) == 1
     store.close()

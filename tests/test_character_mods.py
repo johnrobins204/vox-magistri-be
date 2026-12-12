@@ -2,6 +2,7 @@ import copy
 from pathlib import Path
 
 import pytest
+from pydantic import ValidationError
 
 from app.intelligence import character_mods as cm
 from app.intelligence.character_mods import (
@@ -13,12 +14,22 @@ from app.intelligence.character_mods import (
     weapon_ability,
 )
 from app.intelligence.tools import ToolError
+from app.models.character.character import Character
 
-ARIA = {
-    "id": "c1",
-    "name": "ARIA",
-    "abilities": {"STR": 12, "DEX": 16, "CON": 13, "INT": 11, "WIS": 15, "CHA": 10},
-}
+ARIA = Character.model_validate(
+    {
+        "id": "c1",
+        "identity": {"name": "ARIA"},
+        "abilities": {
+            "strength": 12,
+            "dexterity": 16,
+            "constitution": 13,
+            "intelligence": 11,
+            "wisdom": 15,
+            "charisma": 10,
+        },
+    }
+)
 ARIA_MODS = {"STR": 1, "DEX": 3, "CON": 1, "INT": 0, "WIS": 2, "CHA": 0}
 
 
@@ -63,16 +74,34 @@ def test_ability_modifiers_for_sample_character():
 
 
 def test_ability_modifiers_without_abilities_is_empty():
-    assert ability_modifiers({"id": "c2", "name": "Nobody"}) == {}
+    assert ability_modifiers(Character.model_validate({"identity": {"name": "Nobody"}})) == {
+        "STR": 0,
+        "DEX": 0,
+        "CON": 0,
+        "INT": 0,
+        "WIS": 0,
+        "CHA": 0,
+    }
 
 
-def test_ability_modifiers_skips_non_int_and_bool_scores():
-    character = {"abilities": {"STR": "12", "DEX": True, "CON": 13.0, "INT": None, "WIS": 15}}
-    assert ability_modifiers(character) == {"WIS": 2}
+def test_raw_character_is_validated_at_the_store_boundary():
+    store = StubStore({"id": "c2", "identity": {"name": "Nobody"}, "abilities": {"STR": 12}})
+    with pytest.raises(ValidationError):
+        require_character(_context(store))
 
 
 def test_ability_modifiers_only_present_keys():
-    assert ability_modifiers({"abilities": {"STR": 14}}) == {"STR": 2}
+    character = Character.model_validate(
+        {"identity": {"name": "Strong"}, "abilities": {"strength": 14}}
+    )
+    assert ability_modifiers(character) == {
+        "STR": 2,
+        "DEX": 0,
+        "CON": 0,
+        "INT": 0,
+        "WIS": 0,
+        "CHA": 0,
+    }
 
 
 # T-1.3
@@ -124,10 +153,11 @@ def test_missing_key_counts_as_zero():
 
 
 # T-1.5
-def test_require_character_returns_dict():
+def test_require_character_returns_typed_character():
     store = StubStore(ARIA)
     assert require_character(_context(store)) == ARIA
-    assert store.calls == ["s1"]
+    assert isinstance(require_character(_context(store)), Character)
+    assert store.calls == ["s1", "s1"]
 
 
 @pytest.mark.parametrize(

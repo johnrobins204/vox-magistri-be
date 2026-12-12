@@ -5,12 +5,12 @@ from typing import Annotated, Any, Self
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, constr, model_validator
 
-from app.models.action_economy import NPCProfile, ParticipantEconomyState, Ruleset
+from app.models.character.character import Character
+from app.models.encounter import CombatParticipant, EncounterState
 from app.reference.creatures import Creature
 from app.reference.rules import Rule
 from app.reference.species import Species
 from app.reference.weapons import Weapon
-from app.type_defs import CombatSide
 
 # ============================================================
 # Existing Models (Preserved Exactly As-Is)
@@ -42,36 +42,11 @@ class SessionCreateResp(BaseModel):
         }
 
 
-class AbilitiesIn(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
-    STR: int = Field(..., ge=1, le=30)
-    DEX: int = Field(..., ge=1, le=30)
-    CON: int = Field(..., ge=1, le=30)
-    INT: int = Field(..., ge=1, le=30)
-    WIS: int = Field(..., ge=1, le=30)
-    CHA: int = Field(..., ge=1, le=30)
-
-
 CONDITION_STR = Annotated[str, StringConstraints(strip_whitespace=True, max_length=40)]
 
 
-class EncounterParticipantIn(BaseModel):
-    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
-
-    name: str = Field(..., min_length=1, max_length=60)
-    side: CombatSide
-    initiative: int = Field(..., ge=-10, le=99)
-    hp_current: int = Field(..., ge=0, le=999)
-    hp_max: int = Field(..., ge=1, le=999)
-    conditions: list[CONDITION_STR] = Field(default_factory=list, max_length=8)
-    character_link: bool = False
-
-    @model_validator(mode="after")
-    def _validate_hp(self) -> Self:
-        if self.hp_current > self.hp_max:
-            raise ValueError("hp_current cannot exceed hp_max")
-        return self
+class EncounterParticipantIn(CombatParticipant):
+    """Canonical encounter-participant request shape."""
 
 
 class EncounterCreateReq(BaseModel):
@@ -93,40 +68,12 @@ class EncounterParticipantUpdateReq(BaseModel):
         return self
 
 
-class EncounterParticipantResp(EncounterParticipantIn):
-    model_config = ConfigDict(extra="forbid")
-
-    id: str
-    order: int
-    npc_profile: NPCProfile | None = None
+class EncounterResp(EncounterState):
+    """Canonical encounter response shape."""
 
 
-class EncounterResp(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
-    id: str
-    active: bool
-    round: int
-    active_participant_id: str | None
-    participants: list[EncounterParticipantResp]
-    ruleset: Ruleset = "5.5e"
-    actor_economies: dict[str, ParticipantEconomyState] = Field(default_factory=dict)
-
-
-class CharacterIn(BaseModel):
-    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
-
-    id: str = Field("", max_length=64)
-    name: str = Field(..., min_length=1, max_length=60)
-    lineage: str = Field("", max_length=60)
-    species_id: str | None = Field(None, max_length=64, pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$")
-    char_class: str = Field("", max_length=40)
-    level: int = Field(..., ge=1, le=20)
-    hp_current: int = Field(..., ge=0, le=999)
-    hp_max: int = Field(..., ge=1, le=999)
-    ac: int = Field(..., ge=0, le=30)
-    abilities: AbilitiesIn
-    conditions: list[CONDITION_STR] = Field(default_factory=list, max_length=8)
+class CharacterIn(Character):
+    """Canonical session-character request shape."""
 
 
 UUID_LIKE_ID = Annotated[

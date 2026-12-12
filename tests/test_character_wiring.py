@@ -9,30 +9,36 @@ import logging
 
 import pytest
 
-from app.intelligence.prompt_builders import (
+from app.intelligence.prompts import (
     build_character_section,
     build_sidechat_system_prompt,
-    load_voice_configs,
 )
+from app.intelligence.voice_config import load_voice_configs
+from app.models.character import Character
 from app.reference.species import load_species
 from app.services.build_services import build_services
 from app.services.repos import SqliteSessionStore, make_default_repos
 from app.services.tool_service import ToolService
 from tests.session_helpers import make_stub_service, wait_idle
 
-ARIA = {
-    "id": "hero-1",
-    "name": "Aria",
-    "lineage": "Wood Elf",
-    "species_id": "elf",
-    "char_class": "Ranger",
-    "level": 3,
-    "hp_current": 24,
-    "hp_max": 28,
-    "ac": 14,
-    "abilities": {"STR": 12, "DEX": 16, "CON": 13, "INT": 11, "WIS": 15, "CHA": 10},
-    "conditions": ["Blessed"],
-}
+ARIA = Character.model_validate(
+    {
+        "id": "hero-1",
+        "identity": {"name": "Aria", "species_slug": "elf"},
+        "progression": {"classes": [{"class_slug": "ranger", "level": 3}]},
+        "hit_points": {"current": 24, "maximum": 28, "temporary": 0},
+        "ac": 14,
+        "abilities": {
+            "strength": 12,
+            "dexterity": 16,
+            "constitution": 13,
+            "intelligence": 11,
+            "wisdom": 15,
+            "charisma": 10,
+        },
+        "conditions": ["Blessed"],
+    }
+).model_dump(mode="json")
 
 
 def _expected_system() -> str:
@@ -114,7 +120,13 @@ def test_character_with_known_species_appends_section(make_svc, session_store, m
 def test_unknown_species_degrades_to_name_only(make_svc, session_store, monkeypatch, caplog):
     svc = make_svc(species=load_species())
     calls = _recording_chat(svc, monkeypatch)
-    session_store.create_session("s1", character={**ARIA, "species_id": "no-such-species"})
+    session_store.create_session(
+        "s1",
+        character={
+            **ARIA,
+            "identity": {**ARIA["identity"], "species_slug": "no-such-species"},
+        },
+    )
     session_store.create_message("s1", "u1", {"role": "user", "content": "hello"})
 
     with caplog.at_level(logging.INFO):
@@ -124,7 +136,7 @@ def test_unknown_species_degrades_to_name_only(make_svc, session_store, monkeypa
     section = build_character_section(ARIA, None, None, max_field_len=240)
     system = calls[0][0]["content"]
     assert system == _expected_system() + "\n\n" + section
-    assert "Species: Wood Elf" in system
+    assert "Species:" not in system
     assert "Species traits:" not in system
     assert session_store.get_message("s1", "u1")["status"] == "completed"
     built = [r for r in caplog.records if r.getMessage() == "prompt.built"]
@@ -203,7 +215,7 @@ def test_narrate_with_character_appends_section(monkeypatch):
 
         assert len(calls) == 2
         assert "GAME_STATE" in calls[0][0]["content"]
-        assert '"name":"Aria"' in calls[0][0]["content"]
+        assert '"identity":{"name":"Aria"' in calls[0][0]["content"]
         assert "MECHANICAL_OUTCOME:No mechanical adjudication required." in calls[1][0]["content"]
         assert "PLAYER_INTENT:a storm" in calls[1][0]["content"]
     finally:
@@ -217,7 +229,12 @@ def test_character_text_never_reaches_logs(make_svc, session_store, monkeypatch,
     svc = make_svc(species=load_species())
     calls = _recording_chat(svc, monkeypatch)
     session_store.create_session(
-        "s1", character={**ARIA, "name": sentinel, "conditions": [sentinel]}
+        "s1",
+        character={
+            **ARIA,
+            "identity": {**ARIA["identity"], "name": sentinel},
+            "conditions": [sentinel],
+        },
     )
     session_store.create_message("s1", "u1", {"role": "user", "content": "hello"})
 

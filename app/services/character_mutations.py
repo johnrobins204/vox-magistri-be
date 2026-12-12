@@ -78,10 +78,7 @@ def apply_level_up(
     )
 
     before_total = _progression_total(progression_copy)
-    if progression_copy.classes and character_copy.level != before_total:
-        raise DomainInvariantError("Character level and CharacterProgression are inconsistent")
-
-    if not progression_copy.classes and character_copy.level != 1:
+    if before_total != character_copy.progression.total_level:
         raise DomainInvariantError("Character level and CharacterProgression are inconsistent")
 
     progression_copy.add_or_advance_class(
@@ -92,7 +89,8 @@ def apply_level_up(
     if after_total > 20:
         raise DomainInvariantError("Character progression cannot exceed level 20")
 
-    character_copy.reconcile_progression(command.class_slug, after_total)
+    character_copy.progression = progression_copy
+    character_copy.touch()
     result_character = Character.model_validate(character_copy.model_dump(mode="json"))
     result_progression = CharacterProgression.model_validate(
         progression_copy.model_dump(mode="json")

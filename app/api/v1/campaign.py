@@ -5,7 +5,7 @@ import asyncio
 from fastapi import APIRouter, Depends, HTTPException
 
 from app.deps import get_inference_service, get_world_store, require_local_token
-from app.intelligence.prompt_builders import build_campaign_prompt_suggestion_prompt
+from app.intelligence.prompts import build_campaign_prompt_suggestion_prompt
 from app.schemas.v1 import (
     CampaignPromptSuggestionReq,
     CampaignPromptSuggestionResp,

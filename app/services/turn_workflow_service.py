@@ -15,7 +15,7 @@ from app.schemas.turn import (
     TurnDraftCommitReq,
     TurnDraftPreviewResp,
 )
-from app.services.action_economy_transitions import ActionEconomyError
+from app.services.action_economy.action_economy_transitions import ActionEconomyError
 from app.services.encounter_service import EncounterError
 from app.services.logger import get_logger
 from app.services.tool_service import UnknownToolError
@@ -355,7 +355,7 @@ class TurnWorkflowService:
                 or replayed.get("identity") != identity
             ):
                 raise TurnWorkflowError(
-                    f"stale_revision: draft={request.draft_id} " f"revision={request.revision}"
+                    f"stale_revision: draft={request.draft_id} revision={request.revision}"
                 )
             return replay_committed_result(
                 replayed,
@@ -646,18 +646,15 @@ class TurnWorkflowService:
     def _preflight(self, session_id: str, plan: ActionEconomyPlan) -> None:
         if self.action_economy is None:
             raise TurnWorkflowError("Action economy service unavailable")
-        raw_encounter = self.store.get_encounter(session_id)
-        if raw_encounter is None:
-            encounter = None
-        else:
-            try:
-                from app.models.encounter import EncounterState
-
-                encounter = EncounterState.model_validate(raw_encounter)
-            except ValidationError as exc:
-                raise TurnWorkflowError(str(exc)) from exc
         try:
-            self.action_economy.preview(plan, encounter)
+            prepared = self.action_economy.prepare_plan(session_id, plan)
+            self.action_economy.preview(
+                plan,
+                prepared.encounter,
+                character=prepared.character,
+                npc_profile=prepared.npc_profile,
+                resolve=False,
+            )
         except ActionEconomyError as exc:
             raise TurnWorkflowError(str(exc)) from exc
 

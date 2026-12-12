@@ -7,10 +7,13 @@ from app.schemas.action_economy import ActionEconomyPlan
 from app.schemas.adjudication import AdjudicationOutcome, AdjudicationState
 
 if TYPE_CHECKING:
-    from app.intelligence.prompt_builders import NarratorVoiceParams
+    from app.intelligence.prompts import NarratorVoiceParams
+    from app.models.action_economy import NPCProfile
+    from app.models.character.character import Character
+    from app.models.encounter import EncounterState
     from app.schemas.turn import TurnDraft, TurnDraftPlan, TurnDraftPreviewResp
     from app.schemas.turn_plan import TurnPlanProposal
-    from app.services.action_economy_service import ActionEconomyPreview
+    from app.services.action_economy.action_economy_executor import ActionEconomyPreview, PlanRng
 
 
 class InferenceEventKind(StrEnum):
@@ -339,16 +342,23 @@ class ActionEconomyProtocol(Protocol):
     def preview(
         self,
         plan: ActionEconomyPlan,
-        encounter: object,
+        encounter: "EncounterState",
+        *,
+        character: "Character | None" = None,
+        npc_profile: "NPCProfile | None" = None,
+        rng: "PlanRng | None" = None,
+        resolve: bool = True,
+        advantage: bool = False,
+        disadvantage: bool = False,
     ) -> "ActionEconomyPreview": ...
     def prepare_commit(
         self,
         plan: ActionEconomyPlan,
-        encounter: object,
+        encounter: "EncounterState",
         *,
-        character: object | None = None,
-        npc_profile: object | None = None,
-        rng: object,
+        character: "Character | None" = None,
+        npc_profile: "NPCProfile | None" = None,
+        rng: "PlanRng",
         pending_effects: list[dict[str, object]] | None = None,
     ) -> "ActionEconomyPreview": ...
     def commit_step(
@@ -357,9 +367,11 @@ class ActionEconomyProtocol(Protocol):
         plan: ActionEconomyPlan,
         *,
         source: str = "rest",
-        rng: object | None = None,
+        rng: "PlanRng | None" = None,
         pending_effect: dict[str, object] | None = None,
     ) -> dict[str, Any]: ...
+
+
 class AdjudicationNarratorProtocol(Protocol):
     narration: str
 

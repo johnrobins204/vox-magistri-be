@@ -2,7 +2,7 @@
 id: SPEC-0052
 requirement: REQ-0065
 adr: ADR-0044
-status: draft
+status: implemented
 date: 2026-12-11
 ---
 
@@ -10,7 +10,7 @@ date: 2026-12-11
 
 ## 1. Requirement
 
-[REQ-0065](../requirements/LOG.md#req-0065). Proposed architecture:
+[REQ-0065](../requirements/LOG.md#req-0065). Accepted architecture:
 [ADR-0044](../adr/0044-pooled-ollama-and-wakeable-completions.md).
 
 - Keep the FIFO worker, synchronous inference callers and PAT-ARCH-015 event

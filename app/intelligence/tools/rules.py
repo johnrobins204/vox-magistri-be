@@ -17,7 +17,7 @@ from typing import Any
 
 from app.config import get_settings
 from app.intelligence.embeddings import cosine_similarity
-from app.intelligence.prompt_builders import build_rules_prompt
+from app.intelligence.prompts import build_rules_prompt
 from app.intelligence.query_expansion import expand_query_for_5e
 from app.intelligence.tools import ToolError
 from app.reference.rules import Rule

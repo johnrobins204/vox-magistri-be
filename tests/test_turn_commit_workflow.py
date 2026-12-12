@@ -122,12 +122,58 @@ class DraftStore:
 
 
 class Economy:
+    @staticmethod
+    def encounter_document():
+        return {
+            "id": "e-1",
+            "active": True,
+            "round": 1,
+            "active_participant_id": "hero",
+            "participants": [
+                {
+                    "id": "hero",
+                    "name": "Hero",
+                    "side": "player",
+                    "initiative": 10,
+                    "hp_current": 10,
+                    "hp_max": 10,
+                    "conditions": [],
+                    "character_link": True,
+                    "order": 0,
+                    "npc_profile": None,
+                }
+            ],
+            "ruleset": "5.5e",
+            "actor_economies": {
+                "hero": {
+                    "participant_id": "hero",
+                    "ruleset": "5.5e",
+                    "movement": {
+                        "walk_remaining": 30,
+                        "fly_remaining": 0,
+                        "swim_remaining": 0,
+                        "climb_remaining": 0,
+                        "burrow_remaining": 0,
+                    },
+                    "finite": {
+                        "action_remaining": 1,
+                        "bonus_remaining": 1,
+                        "reaction_remaining": 1,
+                    },
+                    "plan": {
+                        "total_steps": 0,
+                        "completed_steps": 0,
+                    },
+                }
+            },
+        }
+
     def prepare_plan(self, session_id, plan, **kwargs):
         class Prepared:
             pass
 
         prepared = Prepared()
-        prepared.encounter = {"id": "e-1"}
+        prepared.encounter = self.encounter_document()
         prepared.character = None
         prepared.npc_profile = None
         prepared.resolved_steps = ()
@@ -141,7 +187,7 @@ class Economy:
         return self.prepare_plan("s-1", plan, **kwargs)
 
     def commit_step(self, session_id, plan, **kwargs):
-        return {"encounter": {"id": "e-1"}, "audit": {"id": "audit-1"}}
+        return {"encounter": self.encounter_document(), "audit": {"id": "audit-1"}}
 
 
 class Tools:

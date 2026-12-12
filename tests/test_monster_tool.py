@@ -12,7 +12,7 @@ import pytest
 
 from app.intelligence.client import IntelligenceError
 from app.intelligence.monster_blocks import render_stat_block
-from app.intelligence.prompt_builders import (
+from app.intelligence.prompts import (
     DM_ROLE_PROMPT,
     MONSTER_DIRECTIVES_TRAINING,
     build_monster_prompt,

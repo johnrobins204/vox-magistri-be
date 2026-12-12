@@ -15,6 +15,8 @@ from app.intelligence.client import IntelligenceError
 from app.intelligence.tool_handler import get_registry
 from app.intelligence.tools import ToolError
 from app.intelligence.tools import narrate as narrate_tool
+from app.models.character import Character
+from app.models.encounter import EncounterState
 from app.reference.rules import Rule
 from app.services.build_services import build_services
 from app.services.repos import make_default_repos
@@ -498,15 +500,30 @@ def test_narrate_via_tool_service_uses_injected_inference():
 def test_narrate_adjudicates_with_compact_session_state(monkeypatch):
     class StateStore:
         def get_character(self, session_id):
-            return {
-                "id": "hero",
-                "name": "Aria",
-                "hp_current": 12,
-                "conditions": ["blinded"],
-            }
+            return Character.model_validate(
+                {
+                    "id": "hero",
+                    "identity": {"name": "Aria"},
+                    "hit_points": {"current": 12, "maximum": 12, "temporary": 0},
+                    "conditions": ["blinded"],
+                }
+            ).model_dump(mode="json")
 
         def get_encounter(self, session_id):
-            return {"id": "enc", "participants": [{"id": "goblin", "hp_current": 7}]}
+            return EncounterState.model_validate(
+                {
+                    "id": "enc",
+                    "participants": [
+                        {
+                            "id": "goblin",
+                            "name": "Goblin",
+                            "initiative": 10,
+                            "hp_current": 7,
+                            "hp_max": 7,
+                        }
+                    ],
+                }
+            ).model_dump(mode="json")
 
         def list_messages(self, session_id):
             return [
@@ -565,10 +582,18 @@ def test_narrate_adjudicates_with_compact_session_state(monkeypatch):
 def test_narrate_invalid_adjudication_falls_back_without_state_mutation(monkeypatch):
     class Store:
         def get_character(self, session_id):
-            return {"id": "hero", "hp_current": 12}
+            return Character.model_validate(
+                {
+                    "id": "hero",
+                    "identity": {"name": "Aria"},
+                    "hit_points": {"current": 12, "maximum": 12, "temporary": 0},
+                }
+            ).model_dump(mode="json")
 
         def get_encounter(self, session_id):
-            return {}
+            return EncounterState.model_validate(
+                {"id": "enc", "active": False, "participants": []}
+            ).model_dump(mode="json")
 
         def list_messages(self, session_id):
             return []

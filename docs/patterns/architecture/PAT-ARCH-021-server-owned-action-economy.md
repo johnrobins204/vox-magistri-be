@@ -28,11 +28,16 @@ store for action-economy commands.
    explicit ruleset, remaining movement by mode, action/bonus-action/reaction,
    and ordered plan progress. Persistent spell slots, features, charges,
    proficiencies and skill/save profiles live on the character (or, for NPCs,
-   on that encounter participant), never in both places.
+   on that encounter participant), never in both places. Resolve one typed
+   actor from the participant: `character_link=True` requires the session
+   `Character`; otherwise use that participant's `NPCProfile`. Never use a
+   character-first fallback for an unlinked actor.
 2. One `ActionEconomyService` loads fresh copies and validates a closed ordered
    plan before any roll, mutation or narration. Costs and reset rules come from
    server-owned definitions keyed by ruleset and action/resource id; clients
-   cannot submit them. Missing definitions fail closed.
+   cannot submit them. Missing definitions or a missing linked actor profile
+   fail closed. Session loading/actor resolution is distinct from pure typed
+   plan execution, which is copy-first and store-free.
 3. `TurnWorkflowService` remains the orchestrator: after legality succeeds it
    reuses `/roll` mechanics, `/attack` mechanics and registered PAT-ARCH-018
    mutators. A combat effect cannot commit without a validated action step;
@@ -48,6 +53,11 @@ store for action-economy commands.
    is never triggered by this service; `EncounterService` advancement performs
    the next-turn reset.
    Reactions may be spent off-turn and reset on the owning actor's next turn.
+   Canonical character mechanics remain in `Character` submodels. NPC profiles
+   compose the typed subset needed for resolution, and both actor kinds use one
+   explicit persistent-resource model. Legacy resource dictionaries are decoded
+   and projected only at the persistence boundary; resolvers do not interpret
+   competing current/legacy shapes.
 6. Add pure transition tests first, then store atomicity/legacy-document tests,
    then workflow integration tests proving no tool runs before legality and no
    duplicate/bypass path exists.
@@ -67,7 +77,9 @@ store for action-economy commands.
 
 Introduced by ADR-0031/REQ-0049 and refined by ADR-0034/PAT-ARCH-022 for the
 explicit draft commit boundary and ADR-0037/REQ-0055 for the atomic receipt and
-non-narrating commit boundary. Existing anchors are `EncounterState` in
+non-narrating commit boundary. Refined by ADR-0047/REQ-0068 for explicit actor
+ownership, canonical mechanics, boundary resource migration and pure execution.
+Existing anchors are `EncounterState` in
 `app/models/encounter.py`, `TurnWorkflowService` in
 `app/services/turn_workflow_service.py`, and atomic character/encounter/audit
 storage in `app/services/repos.py::commit_mutation`.

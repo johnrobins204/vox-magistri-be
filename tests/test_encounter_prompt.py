@@ -1,4 +1,4 @@
-from app.intelligence.prompt_builders import build_encounter_section
+from app.intelligence.prompts import build_encounter_section
 
 
 def test_builds_bounded_active_encounter_section():

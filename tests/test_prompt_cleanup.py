@@ -3,6 +3,7 @@
 T-33 is split in two: the writer-reference half (WP-4) and the dead-builder half (WP-3).
 """
 
+import ast
 import importlib
 import json
 from pathlib import Path
@@ -23,26 +24,22 @@ KEPT_BUILDERS = (
     "build_narrator_prompt",
     "build_adjudication_prompt",
     "build_adjudication_narrator_prompt",
-    "NarratorVoiceParams",
-    "_truncate",
-    "_compact_json",
-    "_verbosity_to_sentences",
-    "load_voice_configs",
     "build_system_prompt",
     "build_chat_messages",
 )
+RETIRED_PROMPT_MODULES = (
+    "app.intelligence.prompt_builders",
+    "app.intelligence.prompting",
+    "app.intelligence.world_guide",
+    "app.intelligence.intent_prompt_builder",
+)
 
 
-def test_t31_prompts_module_imports_and_reexports_prompting():
+def test_t31_prompts_package_replaces_compatibility_module():
     prompts = importlib.import_module("app.intelligence.prompts")
-    prompting = importlib.import_module("app.intelligence.prompting")
 
-    assert prompts.build_session_prompt is prompting.build_session_prompt
-    assert prompts.build_world_guidance_prompt is prompting.build_world_guidance_prompt
-    assert prompts.WORLD_GUIDANCE_MODES is prompting.WORLD_GUIDANCE_MODES
-
-    text = prompts.build_world_guidance_prompt(mode="Clarify", step_name="x", answers={})
-    assert isinstance(text, str)
+    assert prompts.__path__
+    assert not (APP_DIR / "intelligence" / "prompts.py").exists()
 
 
 def test_t32_writer_module_is_gone():
@@ -54,10 +51,9 @@ def test_t32_writer_module_is_gone():
     assert "writer" not in intelligence.__all__
     assert intelligence.__all__ == [
         "client",
-        "prompt_builders",
+        "prompts",
         "tools",
         "tool_handler",
-        "world_guide",
     ]
 
 
@@ -72,15 +68,12 @@ def test_t33_writer_references_gone_from_app_source():
 
 
 def test_t33_dead_builders_gone_and_kept_builders_present():
-    prompt_builders = importlib.import_module("app.intelligence.prompt_builders")
+    prompts = importlib.import_module("app.intelligence.prompts")
 
     for name in DEAD_BUILDERS:
-        assert not hasattr(prompt_builders, name), name
+        assert not hasattr(prompts, name), name
     for name in KEPT_BUILDERS:
-        assert hasattr(prompt_builders, name), name
-
-    world_guide = importlib.import_module("app.intelligence.world_guide")
-    assert world_guide.WorldGuide is not None
+        assert hasattr(prompts, name), name
 
 
 def test_t33_dead_builder_names_absent_from_app_source():
@@ -108,3 +101,32 @@ def test_t34_voice_file_renamed():
         if "voice_congfigs" in p.read_text(encoding="utf-8")
     ]
     assert not offenders, f"voice_congfigs still referenced in: {offenders}"
+
+
+def test_prompt_migration_retires_every_legacy_module():
+    for module in RETIRED_PROMPT_MODULES:
+        with pytest.raises(ModuleNotFoundError):
+            importlib.import_module(module)
+        assert not (REPO_ROOT / (module.replace(".", "/") + ".py")).exists()
+
+
+def test_prompt_migration_uses_only_the_canonical_facade():
+    offenders: list[str] = []
+    for path in APP_DIR.rglob("*.py"):
+        tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+        relative = path.relative_to(REPO_ROOT).as_posix()
+        for node in ast.walk(tree):
+            if not isinstance(node, ast.ImportFrom):
+                continue
+            module = node.module or ""
+            if module in {
+                "app.intelligence.prompt_builders",
+                "app.intelligence.prompting",
+                "app.intelligence.world_guide",
+                "app.intelligence.intent_prompt_builder",
+            }:
+                offenders.append(f"{relative}:{node.lineno}: {module}")
+            if module.startswith("app.intelligence.prompts.") and relative.startswith("app/"):
+                offenders.append(f"{relative}:{node.lineno}: {module}")
+
+    assert offenders == []

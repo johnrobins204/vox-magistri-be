@@ -23,40 +23,48 @@ def test_ability_modifier_math():
     assert ability_modifier(8) == -1
     assert ability_modifier(1) == -5
     assert ability_modifier(18) == 4
-    scores = AbilityScores(STR=16, DEX=8)
-    assert scores.modifier("STR") == 3
-    assert scores.modifier("DEX") == -1
+    scores = AbilityScores(strength=16, dexterity=8)
+    assert scores.modifier("strength") == 3
+    assert scores.modifier("dexterity") == -1
 
 
 def test_mutable_assignment_validation_enforced():
-    char = Character(name="Kaelen", level=3, hp_current=24, hp_max=28, ac=14)
+    char = Character(
+        identity={"name": "Kaelen"},
+        progression={"classes": [{"class_slug": "fighter", "level": 3}]},
+        hit_points={"current": 24, "maximum": 28},
+        ac=14,
+    )
     char.ac = 16
     assert char.ac == 16
 
     with pytest.raises(ValidationError):
-        char.level = 25
+        char.progression.classes[0].level = 25
 
     with pytest.raises(ValidationError):
-        char.abilities.STR = 0
+        char.abilities.strength = -1
 
     with pytest.raises(ValidationError):
         char.unknown_field = "boom"  # type: ignore[attr-defined]
 
 
 def test_character_damage_heal_and_temp_hp():
-    char = Character(name="Kaelen", hp_current=24, hp_max=28)
+    char = Character(
+        identity={"name": "Kaelen"},
+        hit_points={"current": 24, "maximum": 28},
+    )
     assert char.grant_temp_hp(5) == 5
     assert char.grant_temp_hp(3) == 5
-    assert char.temp_hp == 5
+    assert char.hit_points.temporary == 5
 
     actual_loss = char.take_damage(8)
-    assert char.temp_hp == 0
+    assert char.hit_points.temporary == 0
     assert actual_loss == 3
-    assert char.hp_current == 21
+    assert char.hit_points.current == 21
 
     healed = char.heal(10)
     assert healed == 7
-    assert char.hp_current == 28
+    assert char.hit_points.current == 28
 
 
 def test_currency_purse_conversion_and_spending():
@@ -95,15 +103,11 @@ def test_treasure_totals_and_weight():
 
 def test_character_and_party_storage_roundtrip():
     char = Character(
-        name="Lyra",
-        lineage="High Elf",
-        species_id="elf",
-        char_class="Wizard",
-        level=5,
-        hp_current=22,
-        hp_max=26,
+        identity={"name": "Lyra", "species_slug": "elf", "appearance": "High Elf"},
+        progression={"classes": [{"class_slug": "wizard", "level": 5}]},
+        hit_points={"current": 22, "maximum": 26},
         ac=13,
-        abilities=AbilityScores(INT=18, DEX=14),
+        abilities=AbilityScores(intelligence=18, dexterity=14),
         conditions=["Mage Armor"],
     )
     char.treasure.purse.add(gp=15)
@@ -111,12 +115,18 @@ def test_character_and_party_storage_roundtrip():
     payload = char.to_session_payload()
     restored = Character.from_session_payload(payload)
     assert restored.id == char.id
-    assert restored.abilities.INT == 18
+    assert restored.abilities.intelligence == 18
     assert restored.treasure.purse.gp == 15
 
     doc = char.to_portable_document()
+    assert doc["character"]["identity"]["species_slug"] == "elf"
+    assert doc["character"]["hitPoints"]["current"] == 22
+    assert doc["character"]["progression"]["classes"][0]["level"] == 5
+
     from_doc = Character.from_portable_document(doc)
-    assert from_doc.name == "Lyra"
+    assert from_doc.identity.name == "Lyra"
+    assert from_doc.hit_points.current == 22
+    assert from_doc.progression.total_level == 5
     assert from_doc.treasure.purse.gp == 15
 
     party = Party(name="The Silver Standard")

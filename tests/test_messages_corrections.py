@@ -4,7 +4,7 @@ from queue import Full
 
 import pytest
 
-from app.intelligence.prompt_builders import build_chat_messages
+from app.intelligence.prompts import build_chat_messages
 from app.services.messages import (
     MAX_INPUT_CHARS,
     CorrectionError,

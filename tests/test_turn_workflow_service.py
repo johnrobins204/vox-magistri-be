@@ -261,10 +261,37 @@ class StubEconomy:
         index = len(self.calls)
         self.calls.append((session_id, plan, kwargs))
         if self.fail_index == index:
-            from app.services.action_economy_transitions import ActionEconomyError
+            from app.services.action_economy.action_economy_transitions import ActionEconomyError
 
             raise ActionEconomyError("step rejected")
-        return {"encounter": {"active": True, "actor_economies": {}}, "audit": {"id": f"a-{index}"}}
+        return {
+            "encounter": {
+                "active": True,
+                "actor_economies": {
+                    "hero": {
+                        "participant_id": "hero",
+                        "ruleset": "5.5e",
+                        "movement": {
+                            "walk_remaining": 30,
+                            "fly_remaining": 0,
+                            "swim_remaining": 0,
+                            "climb_remaining": 0,
+                            "burrow_remaining": 0,
+                        },
+                        "finite": {
+                            "action_remaining": 1,
+                            "bonus_remaining": 1,
+                            "reaction_remaining": 1,
+                        },
+                        "plan": {
+                            "total_steps": 0,
+                            "completed_steps": 0,
+                        },
+                    }
+                },
+            },
+            "audit": {"id": f"a-{index}"},
+        }
 
     def prepare_plan(self, session_id, plan, **kwargs):
         return self.preview(plan, {"id": "e-1"})
@@ -283,7 +310,7 @@ class StubEconomy:
 
 
 def test_concrete_and_test_economy_satisfy_workflow_protocol():
-    from app.services.action_economy_service import ActionEconomyService
+    from app.services.action_economy.action_economy_service import ActionEconomyService
     from app.type_defs import ActionEconomyProtocol
 
     assert isinstance(ActionEconomyService(), ActionEconomyProtocol)

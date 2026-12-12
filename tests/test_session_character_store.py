@@ -10,15 +10,18 @@ from app.type_defs import SessionStore
 
 ARIA = {
     "id": "hero-1",
-    "name": "Aria",
-    "lineage": "Wood Elf",
-    "species_id": "elf",
-    "char_class": "Ranger",
-    "level": 3,
-    "hp_current": 24,
-    "hp_max": 28,
+    "identity": {"name": "Aria", "species_slug": "elf"},
+    "progression": {"classes": [{"class_slug": "ranger", "level": 3}]},
+    "hit_points": {"current": 24, "maximum": 28, "temporary": 0},
     "ac": 14,
-    "abilities": {"STR": 12, "DEX": 16, "CON": 13, "INT": 11, "WIS": 15, "CHA": 10},
+    "abilities": {
+        "strength": 12,
+        "dexterity": 16,
+        "constitution": 13,
+        "intelligence": 11,
+        "wisdom": 15,
+        "charisma": 10,
+    },
     "conditions": ["Blessed"],
 }
 
@@ -55,16 +58,20 @@ def _make_v1_db(path) -> None:
 def test_create_and_get_character_round_trip():
     store = SqliteSessionStore(":memory:")
     store.create_session("s", character=ARIA)
-    assert store.get_character("s") == ARIA
+    stored = store.get_character("s")
+    assert stored["identity"]["name"] == "Aria"
+    assert stored["hit_points"]["current"] == 24
+    assert stored["progression"]["classes"][0]["level"] == 3
 
 
 def test_get_character_returns_fresh_dict():
     store = SqliteSessionStore(":memory:")
     store.create_session("s", character=ARIA)
     first = store.get_character("s")
-    first["name"] = "Mutated"
-    first["abilities"]["STR"] = 1
-    assert store.get_character("s") == ARIA
+    first["identity"]["name"] = "Mutated"
+    first["abilities"]["strength"] = 1
+    assert store.get_character("s")["identity"]["name"] == "Aria"
+    assert store.get_character("s")["abilities"]["strength"] == 12
 
 
 def test_session_without_character_reads_none():
@@ -88,7 +95,9 @@ def test_character_survives_reopen(tmp_path):
 
     reopened = SqliteSessionStore(str(path))
     try:
-        assert reopened.get_character("s") == ARIA
+        stored = reopened.get_character("s")
+        assert stored["identity"]["name"] == "Aria"
+        assert stored["hit_points"]["current"] == 24
     finally:
         reopened.close()
 
@@ -111,8 +120,14 @@ def test_character_is_immutable_for_session():
     assert not hasattr(store, "update_character")
 
     with pytest.raises(sqlite3.IntegrityError):
-        store.create_session("s", character={**ARIA, "name": "Other"})
-    assert store.get_character("s") == ARIA
+        store.create_session(
+            "s",
+            character={
+                **ARIA,
+                "identity": {**ARIA["identity"], "name": "Other"},
+            },
+        )
+    assert store.get_character("s")["identity"]["name"] == "Aria"
 
 
 def test_signatures_match_spec():

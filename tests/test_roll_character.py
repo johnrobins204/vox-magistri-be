@@ -6,13 +6,23 @@ from app.intelligence.character_mods import NO_CHARACTER
 from app.intelligence.tools import ToolError
 from app.intelligence.tools import roll as roll_tool
 from app.intelligence.tools.roll import HELP, USAGE, evaluate, run
+from app.models.character.character import Character
 
 INVALID = "Invalid dice expression. Usage: /roll [NdM[kh|klK]][+/-...] (e.g. 2d6+3, adv)"
 
-ARIA = {
-    "name": "ARIA",
-    "abilities": {"STR": 12, "DEX": 16, "CON": 13, "INT": 11, "WIS": 15, "CHA": 10},
-}
+ARIA = Character.model_validate(
+    {
+        "identity": {"name": "ARIA"},
+        "abilities": {
+            "strength": 12,
+            "dexterity": 16,
+            "constitution": 13,
+            "intelligence": 11,
+            "wisdom": 15,
+            "charisma": 10,
+        },
+    }
+)
 
 
 class ScriptedRng:
@@ -56,7 +66,7 @@ def _ctx(rng, store=None):
 
 def _with_str(score):
     character = deepcopy(ARIA)
-    character["abilities"]["STR"] = score
+    character.abilities.strength = score
     return character
 
 

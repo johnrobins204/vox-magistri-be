@@ -18,11 +18,13 @@ from app.intelligence.adjudication import (
     assemble_adjudication_state,
     assemble_last_turn_adjudication_state,
 )
-from app.intelligence.prompt_builders import (
+from app.intelligence.prompts import (
     NarratorVoiceParams,
     build_bounded_canon_narrative_context,
 )
 from app.intelligence.tools import ToolError
+from app.models.character.character import Character
+from app.models.encounter import EncounterState
 from app.services.adjudication_pipeline import AdjudicationPipeline
 from app.services.logger import get_logger
 from app.type_defs import (
@@ -263,53 +265,60 @@ def _truncate(value: Any, limit: int) -> str:
 
 
 def _compact_character(value: Any) -> dict[str, object]:
-    if not isinstance(value, dict):
+    if value is None:
         return {}
-    keys = (
-        "id",
-        "name",
-        "level",
-        "char_class",
-        "hp_current",
-        "hp_max",
-        "ac",
-        "conditions",
-    )
-    result: dict[str, object] = {}
-    for key in keys:
-        item = value.get(key)
-        if key in {"id", "name", "char_class"} and item is not None:
-            result[key] = _truncate(item, 80)
-        elif key == "conditions" and isinstance(item, list):
-            result[key] = [_truncate(entry, 40) for entry in item[:10]]
-        elif item is not None:
-            result[key] = item
-    return result
+    character = Character.model_validate(value)
+    return {
+        "id": character.id,
+        "identity": {
+            "name": _truncate(character.identity.name, 60),
+            "species_slug": character.identity.species_slug,
+            "subspecies_slug": character.identity.subspecies_slug,
+        },
+        "progression": {
+            "classes": [
+                {
+                    "class_slug": _truncate(item.class_slug, 40),
+                    "level": item.level,
+                }
+                for item in character.progression.classes
+            ],
+            "total_level": character.progression.total_level,
+        },
+        "hit_points": {
+            "current": character.hit_points.current,
+            "maximum": character.hit_points.maximum,
+            "temporary": character.hit_points.temporary,
+        },
+        "ac": character.ac,
+        "abilities": character.abilities.model_dump(mode="json"),
+        "conditions": [_truncate(entry, 40) for entry in character.conditions[:10]],
+    }
 
 
 def _compact_encounter(value: Any) -> dict[str, object]:
     if not isinstance(value, dict):
         return {}
-    result: dict[str, object] = {}
-    for key in ("id", "round", "active_participant_id"):
-        item = value.get(key)
-        if item is not None:
-            result[key] = item
-    participants = value.get("participants")
-    if isinstance(participants, list):
-        compact: list[dict[str, object]] = []
-        for participant in participants[:12]:
-            if not isinstance(participant, dict):
-                continue
-            compact.append(
-                {
-                    key: participant.get(key)
-                    for key in ("id", "name", "hp_current", "hp_max", "conditions")
-                    if participant.get(key) is not None
-                }
-            )
-        if compact:
-            result["participants"] = compact
+    encounter = EncounterState.model_validate(value)
+    result: dict[str, object] = {
+        "id": encounter.id,
+        "round": encounter.round,
+        "active_participant_id": encounter.active_participant_id,
+    }
+    compact: list[dict[str, object]] = []
+    for participant in encounter.participants[:12]:
+        item: dict[str, object] = {
+            "id": participant.id,
+            "name": participant.name,
+            "hp_current": participant.hp_current,
+            "hp_max": participant.hp_max,
+            "conditions": list(participant.conditions),
+        }
+        if participant.npc_profile is not None:
+            item["npc_profile"] = participant.npc_profile.model_dump(mode="json")
+        compact.append(item)
+    if compact:
+        result["participants"] = compact
     return result
 
 

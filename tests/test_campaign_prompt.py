@@ -1,12 +1,13 @@
-from app.intelligence.prompt_builders import build_campaign_prompt_suggestion_prompt
+from app.intelligence.prompts import build_campaign_prompt_suggestion_prompt
 
 
 def test_campaign_prompt_includes_brief_character_and_exact_entities():
     character = {
-        "name": "Mira",
-        "lineage": "Human",
-        "char_class": "Ranger",
-        "level": 4,
+        "identity": {
+            "name": "Mira",
+            "species_slug": "human",
+        },
+        "progression": {"classes": [{"class_slug": "Ranger", "level": 4}]},
     }
     entities = [
         {

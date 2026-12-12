@@ -5,12 +5,9 @@ from app.services.repos import SqliteSessionStore
 
 CHARACTER = {
     "id": "char-1",
-    "name": "Aria",
-    "char_class": "fighter",
-    "level": 1,
-    "hp_current": 10,
-    "hp_max": 20,
-    "temp_hp": 0,
+    "identity": {"name": "Aria"},
+    "progression": {"classes": [{"class_slug": "fighter", "level": 1}]},
+    "hit_points": {"current": 10, "maximum": 20, "temporary": 0},
     "conditions": ["Blessed"],
 }
 
@@ -33,6 +30,7 @@ def encounter(*, linked=True, hp=10, conditions=None):
         hp_max=20 if linked else 7,
         conditions=conditions or ([] if not linked else ["Blessed"]),
         character_link=linked,
+        npc_profile=None if linked else {"abilities": {"strength": 18}},
     )
     return EncounterState(
         id="enc-1",
@@ -50,7 +48,7 @@ def test_linked_damage_updates_character_encounter_and_audit():
         DamageCommand(amount=3, participant_id="part-linked"),
     )
 
-    assert result["character"]["hp_current"] == 7
+    assert result["character"]["hit_points"]["current"] == 7
     assert result["encounter"]["participants"][0]["hp_current"] == 7
     assert len(store.list_mutation_audit("s-1")) == 1
     store.close()
@@ -64,8 +62,9 @@ def test_unlinked_monster_outcome_changes_encounter_only():
         DamageCommand(amount=2, target_id="part-monster"),
     )
 
-    assert result["character"]["hp_current"] == 10
+    assert result["character"]["hit_points"]["current"] == 10
     assert result["encounter"]["participants"][0]["hp_current"] == 5
+    assert result["encounter"]["participants"][0]["npc_profile"]["abilities"]["strength"] == 18
     store.close()
 
 
@@ -87,7 +86,7 @@ def test_missing_inactive_stale_and_wrong_link_fail_without_writes():
         service.mutate("s-1", DamageCommand(amount=1, participant_id="part-linked"))
     except MutationError as exc:
         assert exc.status_code == 409
-    assert store.get_character("s-1")["hp_current"] == 10
+    assert store.get_character("s-1")["hit_points"]["current"] == 10
     assert store.get_encounter("s-1")["participants"][0]["hp_current"] == 3
     assert store.list_mutation_audit("s-1") == []
 

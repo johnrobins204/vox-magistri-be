@@ -7,7 +7,7 @@ Pure string building only: no network, no Ollama, no files.
 import copy
 import inspect
 
-from app.intelligence.prompt_builders import DM_ROLE_PROMPT, build_rules_prompt
+from app.intelligence.prompts import DM_ROLE_PROMPT, build_rules_prompt
 
 FORBIDDEN_NARRATOR_MARKERS = (
     DM_ROLE_PROMPT,

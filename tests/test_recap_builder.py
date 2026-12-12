@@ -1,4 +1,4 @@
-from app.intelligence.prompt_builders import build_recap_section, select_recap_turns
+from app.intelligence.prompts import build_recap_section, select_recap_turns
 
 
 def _row(

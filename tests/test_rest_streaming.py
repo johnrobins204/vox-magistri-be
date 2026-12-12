@@ -1,7 +1,9 @@
 import asyncio
 
+import pytest
 from fastapi.testclient import TestClient
 
+from app.api.v1.session import stream_message
 from app.factory import create_app
 from app.services.inference_service import InferenceEvent
 from app.services.repos import SqliteSessionStore
@@ -104,3 +106,71 @@ def test_running_rest_cancel_stays_cancelled_before_terminal():
     finally:
         asyncio.run(service.shutdown())
         store.close()
+
+
+async def test_running_sse_uses_subscription_wakeup_without_sleep(monkeypatch):
+    store = SqliteSessionStore(":memory:")
+    store.create_session("s1")
+    store.create_message("s1", "u1", {"role": "user", "content": "hello"}, status="running")
+    service = make_stub_service()
+    real_sleep = asyncio.sleep
+
+    async def fail_sleep(*args, **kwargs):
+        raise AssertionError("streaming must not poll with asyncio.sleep")
+
+    monkeypatch.setattr(asyncio, "sleep", fail_sleep)
+    response = await stream_message("s1", "u1", store, service)
+    iterator = response.body_iterator
+    first_chunk = asyncio.create_task(anext(iterator))
+    while "u1" not in service._subscribers:
+        await real_sleep(0)
+    service._publish(InferenceEvent(InferenceEventKind.TOKEN, "u1", text="hello"))
+
+    token = await asyncio.wait_for(first_chunk, 1)
+    terminal_chunk = asyncio.create_task(anext(iterator))
+    service._publish(InferenceEvent(InferenceEventKind.DONE, "u1", reply_id="r1"), terminal=True)
+    terminal = await asyncio.wait_for(terminal_chunk, 1)
+
+    assert token == ('event: token\ndata: {"message_id":"u1","text":"hello"}\n\n')
+    assert terminal == 'event: done\ndata: {"message_id":"u1","reply_id":"r1"}\n\n'
+    with pytest.raises(StopAsyncIteration):
+        await anext(iterator)
+    assert "u1" not in service._subscribers
+    await service.shutdown()
+    store.close()
+
+
+async def test_sse_wait_cancellation_unsubscribes_without_cancelling_worker(monkeypatch):
+    store = SqliteSessionStore(":memory:")
+    store.create_session("s1")
+    store.create_message("s1", "u1", {"role": "user", "content": "hello"}, status="running")
+    service = make_stub_service()
+    unsubscribe_count = 0
+    original_unsubscribe = service.unsubscribe
+
+    def unsubscribe(message_id, subscription):
+        nonlocal unsubscribe_count
+        unsubscribe_count += 1
+        original_unsubscribe(message_id, subscription)
+
+    monkeypatch.setattr(service, "unsubscribe", unsubscribe)
+    monkeypatch.setattr(
+        service,
+        "cancel",
+        lambda message_id: (_ for _ in ()).throw(AssertionError("disconnect cancelled worker")),
+    )
+    response = await stream_message("s1", "u1", store, service)
+    wait = asyncio.create_task(anext(response.body_iterator))
+    while "u1" not in service._subscribers:
+        await asyncio.sleep(0)
+
+    wait.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await wait
+
+    assert unsubscribe_count == 1
+    assert "u1" not in service._subscribers
+    service._publish(InferenceEvent(InferenceEventKind.DONE, "u1", reply_id="r1"), terminal=True)
+    assert service._terminal_events["u1"].reply_id == "r1"
+    await service.shutdown()
+    store.close()

@@ -3,6 +3,7 @@ from __future__ import annotations
 from typing import Any
 
 from app.intelligence.tools import ToolError
+from app.models.character.character import Character
 from app.schemas.mutations import DamageCommand
 from app.services.game_mutation_service import GameMutationService, MutationError
 from app.services.logger import get_logger
@@ -24,14 +25,10 @@ class GameMutationWorkflow:
     def __init__(
         self,
         mutation: GameMutationService,
-        store: SessionStore | None = None,
-        *,
-        session_store: SessionStore | None = None,
+        store: SessionStore,
     ):
         self.mutation = mutation
-        self.store = store if store is not None else session_store
-        if self.store is None:
-            raise ValueError("Workflow store is required")
+        self.store = store
 
     def execute(
         self,
@@ -79,9 +76,11 @@ class GameMutationWorkflow:
                 None,
             )
             if target is None:
-                character = self.store.get_character(session_id)
-                character_id = character.get("id") if isinstance(character, dict) else None
-                if character_id == target_id:
+                raw_character = self.store.get_character(session_id)
+                character = (
+                    Character.model_validate(raw_character) if raw_character is not None else None
+                )
+                if character is not None and character.id == target_id:
                     target = next(
                         (
                             participant

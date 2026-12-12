@@ -10,12 +10,12 @@ import logging
 import pytest
 
 from app.config import Settings, WorldSettings
-from app.intelligence.prompt_builders import (
+from app.intelligence.prompts import (
     build_character_section,
     build_sidechat_system_prompt,
     build_world_section,
-    load_voice_configs,
 )
+from app.intelligence.voice_config import load_voice_configs
 from app.services.build_services import build_services
 from app.services.repos import SqliteSessionStore, make_default_repos
 from app.services.tool_service import ToolService
@@ -23,15 +23,18 @@ from tests.session_helpers import make_stub_service, wait_idle
 
 ARIA = {
     "id": "hero-1",
-    "name": "Aria",
-    "lineage": "Wood Elf",
-    "species_id": "elf",
-    "char_class": "Ranger",
-    "level": 3,
-    "hp_current": 24,
-    "hp_max": 28,
+    "identity": {"name": "Aria", "species_slug": "elf"},
+    "progression": {"classes": [{"class_slug": "ranger", "level": 3}]},
+    "hit_points": {"current": 24, "maximum": 28, "temporary": 0},
     "ac": 14,
-    "abilities": {"STR": 12, "DEX": 16, "CON": 13, "INT": 11, "WIS": 15, "CHA": 10},
+    "abilities": {
+        "strength": 12,
+        "dexterity": 16,
+        "constitution": 13,
+        "intelligence": 11,
+        "wisdom": 15,
+        "charisma": 10,
+    },
     "conditions": ["Blessed"],
 }
 

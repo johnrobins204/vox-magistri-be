@@ -1,4 +1,5 @@
-from contextlib import contextmanager
+import asyncio
+import threading
 
 import httpx
 import pytest
@@ -9,16 +10,20 @@ BASE_URL = "http://ollama.test:1"
 
 
 class FakeStreamResponse:
-    def __init__(self, lines=(), error=None, status_code=200):
+    def __init__(self, lines=(), error=None, status_code=200, block_after=False):
         self.lines = lines
         self.error = error
         self.status_code = status_code
+        self.block_after = block_after
         self.closed = False
+        self.entered = threading.Event()
+        self.blocked = asyncio.Event()
 
-    def __enter__(self):
+    async def __aenter__(self):
+        self.entered.set()
         return self
 
-    def __exit__(self, *args):
+    async def __aexit__(self, *args):
         self.closed = True
 
     def raise_for_status(self):
@@ -30,47 +35,72 @@ class FakeStreamResponse:
                 response=httpx.Response(self.status_code, request=request),
             )
 
-    def iter_lines(self):
+    async def aread(self):
+        return b""
+
+    async def aiter_lines(self):
         if self.error is not None:
             raise self.error
-        yield from self.lines
+        for line in self.lines:
+            yield line
+        if self.block_after:
+            await self.blocked.wait()
+
+    @property
+    def text(self):
+        return ""
 
 
-class FakeClient:
+class FakeAsyncClient:
     instances = []
 
-    def __init__(self, *, timeout):
-        self.timeout = timeout
-        self.request = None
-        self.response = None
-        self.closed = False
-        FakeClient.instances.append(self)
+    def __init__(self, **kwargs):
+        self.kwargs = kwargs
+        self.responses = []
+        self.requests = []
+        self.get_payload = {"models": [{"model": "m1"}]}
+        self.get_error = None
+        self.close_count = 0
+        self.__class__.instances.append(self)
 
-    def __enter__(self):
-        return self
+    def stream(self, method, url, **kwargs):
+        self.requests.append((method, url, kwargs))
+        return self.responses.pop(0)
 
-    def __exit__(self, *args):
-        self.closed = True
+    async def post(self, url, **kwargs):
+        self.requests.append(("POST", url, kwargs))
+        payload = (
+            {"message": {"content": "chat"}}
+            if url.endswith("/api/chat")
+            else {"embeddings": [[0.25, 0.75]]}
+        )
+        return httpx.Response(200, json=payload, request=httpx.Request("POST", url))
 
-    def stream(self, method, url, *, json, timeout):
-        self.request = (method, url, json, timeout)
-        return self.response
+    async def get(self, url, **kwargs):
+        if self.get_error is not None:
+            raise self.get_error
+        return httpx.Response(
+            200,
+            json=self.get_payload,
+            request=httpx.Request("GET", url),
+        )
+
+    async def aclose(self):
+        self.close_count += 1
 
 
 @pytest.fixture
-def streamed(monkeypatch):
-    FakeClient.instances = []
-
-    def factory(*, timeout):
-        client = FakeClient(timeout=timeout)
-        return client
-
-    monkeypatch.setattr("app.intelligence.client.httpx.Client", factory)
-    return FakeClient.instances
+def pool(monkeypatch):
+    FakeAsyncClient.instances = []
+    monkeypatch.setattr("app.intelligence.client.httpx.AsyncClient", FakeAsyncClient)
+    client = OllamaClient(BASE_URL, "m1", 7.0)
+    yield client, FakeAsyncClient.instances[0]
+    client.close()
 
 
-def test_chat_stream_ndjson_chunk_boundaries(streamed):
-    response = FakeStreamResponse(
+def test_chat_stream_ndjson_chunk_boundaries_and_pool_reuse(pool):
+    client, async_client = pool
+    first = FakeStreamResponse(
         [
             '{"message":{"content":"Hel',
             'lo"}}',
@@ -78,96 +108,88 @@ def test_chat_stream_ndjson_chunk_boundaries(streamed):
             '{"done":true}',
         ]
     )
-
-    def factory(*, timeout):
-        client = FakeClient(timeout=timeout)
-        client.response = response
-        return client
-
-    import app.intelligence.client as client_module
-
-    client_module.httpx.Client = factory
-    iterator = OllamaClient(BASE_URL, "m1", 7.0).chat_stream([{"role": "user", "content": "hi"}])
-
-    assert list(iterator) == ["Hello", " world"]
-    assert response.closed
-    assert client_module.httpx  # exercise module wiring
-
-
-def test_chat_stream_keeps_httpx_context_manager_alive(streamed):
-    class GuardedResponse(FakeStreamResponse):
-        def iter_lines(self):
-            if self.closed:
-                raise httpx.StreamClosed(
-                    "Attempted to read or stream content, but the stream has been closed."
-                )
-            yield from super().iter_lines()
-
-    class ResponseContext:
-        def __init__(self, response):
-            self.response = response
-
-        @contextmanager
-        def open(self):
-            try:
-                yield self.response
-            finally:
-                self.response.closed = True
-
-    response = GuardedResponse(
+    second = FakeStreamResponse(
         [
-            '{"message":{"content":"Hello"},"done":false}',
+            '{"message":{"content":"again"},"done":false}',
             '{"done":true}',
         ]
     )
+    async_client.responses.extend([first, second])
 
-    client = FakeClient(timeout=7.0)
-    client.stream = lambda *args, **kwargs: ResponseContext(response).open()
-    streamed.append(client)
+    assert list(client.chat_stream([{"role": "user", "content": "hi"}])) == [
+        "Hello",
+        " world",
+    ]
+    assert list(client.chat_stream([{"role": "user", "content": "again"}])) == ["again"]
 
-    import app.intelligence.client as client_module
+    assert first.closed
+    assert second.closed
+    assert len(FakeAsyncClient.instances) == 1
+    assert [request[:2] for request in async_client.requests] == [
+        ("POST", f"{BASE_URL}/api/chat"),
+        ("POST", f"{BASE_URL}/api/chat"),
+    ]
 
-    client_module.httpx.Client = lambda *, timeout: client
-    assert list(
-        OllamaClient(BASE_URL, "m1", 7.0).chat_stream([{"role": "user", "content": "hi"}])
-    ) == ["Hello"]
-    assert response.closed
-    assert client.closed
+
+def test_all_ollama_operations_reuse_one_pooled_async_client(pool):
+    client, async_client = pool
+    async_client.responses.append(
+        FakeStreamResponse(
+            [
+                '{"message":{"content":"stream"},"done":false}',
+                '{"done":true}',
+            ]
+        )
+    )
+
+    assert client.chat([{"role": "user", "content": "chat"}]) == "chat"
+    assert client.embed("embed") == [0.25, 0.75]
+    assert list(client.chat_stream([{"role": "user", "content": "stream"}])) == ["stream"]
+    assert client.probe_health() is True
+
+    assert len(FakeAsyncClient.instances) == 1
+    assert [request[1] for request in async_client.requests] == [
+        f"{BASE_URL}/api/chat",
+        f"{BASE_URL}/api/embed",
+        f"{BASE_URL}/api/chat",
+    ]
 
 
-def test_chat_stream_close_closes_response(streamed):
-    response = FakeStreamResponse(["", '{"message":{"content":"partial"},"done":false}'])
-    client = FakeClient(timeout=7.0)
-    client.response = response
-    streamed.append(client)
+def test_chat_stream_close_cancels_and_closes_response(pool):
+    client, async_client = pool
+    response = FakeStreamResponse(
+        ['{"message":{"content":"partial"},"done":false}'],
+        block_after=True,
+    )
+    async_client.responses.append(response)
 
-    import app.intelligence.client as client_module
-
-    client_module.httpx.Client = lambda *, timeout: client
-    iterator = OllamaClient(BASE_URL, "m1", 7.0).chat_stream([{"role": "user", "content": "hi"}])
+    iterator = client.chat_stream([{"role": "user", "content": "hi"}])
     assert next(iterator) == "partial"
     iterator.close()
+
     assert response.closed
-    assert client.closed
+    assert async_client.close_count == 0
 
 
-def test_chat_stream_failure_maps_to_intelligence_error(streamed):
-    response = FakeStreamResponse(error=httpx.ConnectError("dropped"))
+def test_chat_stream_close_before_consumption_closes_response(pool):
+    client, async_client = pool
+    response = FakeStreamResponse(block_after=True)
+    async_client.responses.append(response)
+    iterator = client.chat_stream([{"role": "user", "content": "hi"}])
 
-    import app.intelligence.client as client_module
+    assert response.entered.wait(1.0)
+    iterator.close()
+    assert list(iterator) == []
 
-    client_module.httpx.Client = lambda *, timeout: type(
-        "C",
-        (),
-        {
-            "__enter__": lambda self: self,
-            "__exit__": lambda self, *args: setattr(self, "closed", True),
-            "stream": lambda self, *args, **kwargs: response,
-        },
-    )()
+    assert response.closed
 
-    with pytest.raises(IntelligenceError):
-        list(OllamaClient(BASE_URL, "m1", 7.0).chat_stream([{"role": "user", "content": "hi"}]))
+
+def test_chat_stream_failure_maps_to_intelligence_error(pool):
+    client, async_client = pool
+    async_client.responses.append(FakeStreamResponse(error=httpx.ConnectError("dropped")))
+
+    with pytest.raises(IntelligenceError, match="dropped"):
+        list(client.chat_stream([{"role": "user", "content": "hi"}]))
 
 
 @pytest.mark.parametrize(
@@ -180,23 +202,12 @@ def test_chat_stream_failure_maps_to_intelligence_error(streamed):
         "[1,2,3]",
     ],
 )
-def test_chat_stream_invalid_chunks_map_to_intelligence_error(streamed, line):
-    response = FakeStreamResponse([line])
-
-    import app.intelligence.client as client_module
-
-    client_module.httpx.Client = lambda *, timeout: type(
-        "C",
-        (),
-        {
-            "__enter__": lambda self: self,
-            "__exit__": lambda self, *args: setattr(self, "closed", True),
-            "stream": lambda self, *args, **kwargs: response,
-        },
-    )()
+def test_chat_stream_invalid_chunks_map_to_intelligence_error(pool, line):
+    client, async_client = pool
+    async_client.responses.append(FakeStreamResponse([line]))
 
     with pytest.raises(IntelligenceError):
-        list(OllamaClient(BASE_URL, "m1", 7.0).chat_stream([{"role": "user", "content": "hi"}]))
+        list(client.chat_stream([{"role": "user", "content": "hi"}]))
 
 
 @pytest.mark.parametrize(
@@ -208,15 +219,10 @@ def test_chat_stream_invalid_chunks_map_to_intelligence_error(streamed, line):
         ({"unexpected": []}, "m1", False),
     ],
 )
-def test_probe_health_model_availability(monkeypatch, payload, model, healthy):
-    response = httpx.Response(
-        200,
-        json=payload,
-        request=httpx.Request("GET", f"{BASE_URL}/api/tags"),
-    )
-    monkeypatch.setattr("app.intelligence.client.httpx.get", lambda *args, **kwargs: response)
-
-    assert OllamaClient(BASE_URL, model, 7.0).probe_health() is healthy
+def test_probe_health_model_availability(pool, payload, model, healthy):
+    client, async_client = pool
+    async_client.get_payload = payload
+    assert client.probe_health() is healthy
 
 
 @pytest.mark.parametrize(
@@ -227,9 +233,7 @@ def test_probe_health_model_availability(monkeypatch, payload, model, healthy):
         ValueError("bad payload"),
     ],
 )
-def test_probe_health_failures(monkeypatch, error):
-    def fail(*args, **kwargs):
-        raise error
-
-    monkeypatch.setattr("app.intelligence.client.httpx.get", fail)
-    assert OllamaClient(BASE_URL, "m1", 7.0).probe_health() is False
+def test_probe_health_failures(pool, error):
+    client, async_client = pool
+    async_client.get_error = error
+    assert client.probe_health() is False

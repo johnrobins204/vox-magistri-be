@@ -11,7 +11,7 @@ counts and source only.
 from typing import Any
 
 from app.intelligence.monster_blocks import find_creature, render_stat_block
-from app.intelligence.prompt_builders import build_monster_prompt
+from app.intelligence.prompts import build_monster_prompt
 from app.intelligence.tools import ToolError
 from app.services.logger import get_logger
 

@@ -1,9 +1,10 @@
 import pytest
 
+from app.models.character.character import Character
 from app.models.encounter import CombatParticipant, EncounterState
 from app.schemas.action_economy import ActionEconomyPlan
-from app.services.action_economy_service import ActionEconomyService
-from app.services.action_economy_transitions import ActionEconomyError
+from app.services.action_economy.action_economy_service import ActionEconomyService
+from app.services.action_economy.action_economy_transitions import ActionEconomyError
 from app.type_defs import ActionEconomyProtocol
 
 
@@ -47,7 +48,11 @@ def test_prepare_plan_is_copied_and_resolves_no_rng_or_writes():
     )
     before = encounter.model_dump(mode="json")
 
-    prepared = ActionEconomyService().prepare_plan(plan, encounter)
+    prepared = ActionEconomyService().prepare_plan(
+        plan,
+        encounter,
+        character=Character(identity={"name": "Hero"}),
+    )
 
     assert encounter.model_dump(mode="json") == before
     assert [step.kind for step in prepared.resolved_steps] == ["move", "action"]
@@ -69,6 +74,7 @@ def test_prepare_plan_static_failure_is_found_before_dynamic_resolution(monkeypa
                     initiative=20,
                     hp_current=10,
                     hp_max=10,
+                    npc_profile={},
                 ).model_dump(mode="json")
             ],
         }

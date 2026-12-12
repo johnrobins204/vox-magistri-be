@@ -14,20 +14,17 @@ from typing import Any
 from uuid import uuid4
 
 from app.intelligence.client import OllamaClient
-from app.intelligence.prompt_builders import (
-    build_campaign_system_section,
-    build_character_section,
-    build_chat_messages,
-    build_encounter_section,
+from app.intelligence.prompts import (
+    build_final_chat_messages,
     build_sidechat_system_prompt,
     build_system_prompt,
-    build_world_section,
-    load_voice_configs,
     pack_recap_turns,
     select_recap_turns,
     select_world_entities,
 )
 from app.intelligence.tool_handler import detect_tool, message_kind
+from app.intelligence.voice_config import load_voice_configs
+from app.models.character.character import Character
 from app.reference.species import Species
 from app.services.logger import get_logger
 from app.services.messages import find_reply
@@ -58,9 +55,25 @@ class InferenceEvent:
 class InferenceSubscription:
     def __init__(self):
         self._queue: Queue[InferenceEvent] = Queue()
+        self._wakeup_lock = threading.Lock()
+        self._waiter: tuple[asyncio.AbstractEventLoop, asyncio.Future[None]] | None = None
+        self._closed = False
 
     def put(self, event: InferenceEvent) -> None:
-        self._queue.put_nowait(event)
+        with self._wakeup_lock:
+            if self._closed:
+                return
+            self._queue.put_nowait(event)
+            waiter = self._waiter
+            self._waiter = None
+        if waiter is not None:
+            loop, future = waiter
+            loop.call_soon_threadsafe(self._wake, future)
+
+    @staticmethod
+    def _wake(future: asyncio.Future[None]) -> None:
+        if not future.done():
+            future.set_result(None)
 
     def drain(self) -> list[InferenceEvent]:
         events: list[InferenceEvent] = []
@@ -69,6 +82,34 @@ class InferenceSubscription:
                 events.append(self._queue.get_nowait())
             except Empty:
                 return events
+
+    async def wait(self) -> list[InferenceEvent]:
+        loop = asyncio.get_running_loop()
+        with self._wakeup_lock:
+            if not self._queue.empty():
+                return self.drain()
+            if self._closed:
+                return []
+            future: asyncio.Future[None] = loop.create_future()
+            self._waiter = (loop, future)
+        try:
+            await future
+        finally:
+            with self._wakeup_lock:
+                if self._waiter is not None and self._waiter[1] is future:
+                    self._waiter = None
+        return self.drain()
+
+    def close(self) -> None:
+        with self._wakeup_lock:
+            if self._closed:
+                return
+            self._closed = True
+            waiter = self._waiter
+            self._waiter = None
+        if waiter is not None:
+            loop, future = waiter
+            loop.call_soon_threadsafe(self._wake, future)
 
 
 class InferenceCancelled(RuntimeError):
@@ -140,6 +181,8 @@ class OllamaInferenceService:
         # Job queue and worker control
         self._queue: Queue[InferenceJob] = Queue(maxsize=MAX_QUEUE_SIZE)
         self._shutdown_flag = threading.Event()
+        self._shutdown_lock = threading.Lock()
+        self._shutdown_complete = False
         # Serializes every Ollama chat call: the worker's chat and generate (ADR-0004).
         # Non-reentrant; never held around store writes or status updates.
         self._ollama_lock = threading.Lock()
@@ -169,10 +212,10 @@ class OllamaInferenceService:
             self._subscribers.setdefault(message_id, set()).add(subscription)
             pending = self._pending_events.pop(message_id, [])
             terminal = self._terminal_events.get(message_id)
-        for event in pending:
-            subscription.put(event)
-        if terminal is not None:
-            subscription.put(terminal)
+            for event in pending:
+                subscription.put(event)
+            if terminal is not None:
+                subscription.put(terminal)
         return subscription
 
     def unsubscribe(self, message_id: str, subscription: InferenceSubscription) -> None:
@@ -182,6 +225,7 @@ class OllamaInferenceService:
                 subscribers.discard(subscription)
                 if not subscribers:
                     self._subscribers.pop(message_id, None)
+        subscription.close()
 
     def _publish(self, event: InferenceEvent, terminal: bool = False) -> None:
         with self._events_lock:
@@ -411,7 +455,12 @@ class OllamaInferenceService:
                 else:
                     history = job.store.list_messages(job.session_id)
                     current = job.store.get_message(job.session_id, job.message_id)
-                    character = job.store.get_character(job.session_id)
+                    raw_character = job.store.get_character(job.session_id)
+                    character = (
+                        Character.model_validate(raw_character)
+                        if raw_character is not None
+                        else None
+                    )
                     encounter = job.store.get_encounter(job.session_id)
                     # /narrate uses the DM narrator system message; plain chat the side-chat one.
                     system = self._system_prompt if narrate else self._sidechat_prompt
@@ -419,6 +468,7 @@ class OllamaInferenceService:
                     species_resolved = False
                     recap_pairs = 0
                     recap_chars = 0
+                    recap_turns = []
                     campaign_prompt: str | None = None
                     if narrate:
                         try:
@@ -432,9 +482,6 @@ class OllamaInferenceService:
                                     "message_id": job.message_id,
                                 },
                             )
-                        campaign_section = build_campaign_system_section(campaign_prompt)
-                        if campaign_section:
-                            system = system + "\n\n" + campaign_section
                     if narrate and self._recap_budget_chars > 0:
                         recap_turns = select_recap_turns(
                             history,
@@ -445,43 +492,81 @@ class OllamaInferenceService:
                                 and (current.get("meta") or {}).get("narrative_only") is True
                             ),
                         )
-                        recap, recap_pairs = pack_recap_turns(
+                        _recap, recap_pairs = pack_recap_turns(
                             recap_turns,
                             self._recap_budget_chars,
                         )
-                        if recap:
-                            system = system + "\n\n" + recap
-                            recap_chars = len(recap)
-                    encounter_section = build_encounter_section(encounter)
-                    if encounter_section:
-                        system = system + "\n\n" + encounter_section
+                        recap_chars = len(_recap)
+                    species_name = None
+                    species_implications = None
                     if character is not None:
-                        species = self._species_by_id.get(character.get("species_id") or "")
+                        species = self._species_by_id.get(character.identity.species_slug)
                         species_resolved = species is not None
-                        section = build_character_section(
-                            character,
-                            species.name if species else None,
-                            species.character_creation_implications if species else None,
-                            max_field_len=self._max_field_len,
-                        )
-                        system = system + "\n\n" + section
-                    messages = build_chat_messages(
+                        if species is not None:
+                            species_name = species.name
+                            species_implications = species.character_creation_implications
+                    selected_world_entities = []
+                    world_candidates = 0
+                    assembly = {
+                        "campaign_prompt": campaign_prompt,
+                        "recap_turns": recap_turns,
+                        "recap_budget_chars": self._recap_budget_chars,
+                        "encounter": encounter,
+                        "character": character,
+                        "species_name": species_name,
+                        "species_implications": species_implications,
+                        "max_turns": self._max_turns,
+                        "max_field_len": self._max_field_len,
+                        "narrative_only": bool(
+                            current and (current.get("meta") or {}).get("narrative_only") is True
+                        ),
+                    }
+                    messages = build_final_chat_messages(
                         system,
                         history,
                         job.message_id,
                         current_text,
-                        max_turns=self._max_turns,
-                        max_field_len=self._max_field_len,
-                        narrative_only=bool(
-                            current and (current.get("meta") or {}).get("narrative_only") is True
-                        ),
+                        **assembly,
                     )
                     if self._world_store is not None and self._world_budget > 0:
-                        messages = self._inject_world(
-                            messages,
-                            job,
-                            campaign_prompt if narrate else None,
+                        try:
+                            entities = self._world_store.list_entities(job.session_id)
+                        except Exception:
+                            logger.warning(
+                                "world.unavailable",
+                                extra={
+                                    "session_id": job.session_id,
+                                    "message_id": job.message_id,
+                                },
+                            )
+                            entities = []
+                        world_candidates = len(entities)
+                        query_texts = [message["content"] for message in messages[1:]]
+                        if campaign_prompt and narrate:
+                            query_texts.append(campaign_prompt)
+                        selected_world_entities = select_world_entities(
+                            entities,
+                            query_texts,
+                            self._world_budget,
                         )
+                        if selected_world_entities:
+                            messages = build_final_chat_messages(
+                                system,
+                                history,
+                                job.message_id,
+                                current_text,
+                                selected_world_entities=selected_world_entities,
+                                **assembly,
+                            )
+                            logger.info(
+                                "world.injected",
+                                extra={
+                                    "session_id": job.session_id,
+                                    "message_id": job.message_id,
+                                    "candidates": world_candidates,
+                                    "selected": len(selected_world_entities),
+                                },
+                            )
                     logger.info(
                         "prompt.built",
                         extra={
@@ -639,40 +724,6 @@ class OllamaInferenceService:
                             },
                         )
 
-    def _inject_world(
-        self,
-        messages: list[dict[str, str]],
-        job: InferenceJob,
-        campaign_prompt: str | None = None,
-    ) -> list[dict[str, str]]:
-        """Append the canon world section to the system message (SPEC-0015 WP-6). Fail-soft."""
-        try:
-            entities = self._world_store.list_entities(job.session_id)
-        except Exception:
-            logger.warning(
-                "world.unavailable",
-                extra={"session_id": job.session_id, "message_id": job.message_id},
-            )
-            entities = []
-        query_texts = [m["content"] for m in messages[1:]]
-        if campaign_prompt:
-            query_texts.append(campaign_prompt)
-        selected = select_world_entities(entities, query_texts, self._world_budget)
-        section = build_world_section(selected)
-        if not section:
-            return messages
-        messages[0] = {"role": "system", "content": messages[0]["content"] + "\n\n" + section}
-        logger.info(
-            "world.injected",
-            extra={
-                "session_id": job.session_id,
-                "message_id": job.message_id,
-                "candidates": len(entities),
-                "selected": len(selected),
-            },
-        )
-        return messages
-
     def _detect_mentions(self, job: InferenceJob, reply_id: str, text: str) -> None:
         """Mine a finished reply into pending world rows (SPEC-0019 WP-5). Fail-soft: never raises
         and never changes a message status. Counts only in logs (PAT-ARCH-012 rule 6)."""
@@ -683,10 +734,13 @@ class OllamaInferenceService:
             reply = job.store.get_message(job.session_id, reply_id)
             if reply is None or not reply["canon"]:
                 return
-            character = job.store.get_character(job.session_id)
+            raw_character = job.store.get_character(job.session_id)
+            character = (
+                Character.model_validate(raw_character) if raw_character is not None else None
+            )
             stoplist = set(self._mention_stoplist)
-            if character is not None and character.get("name"):
-                stoplist.add(character["name"])
+            if character is not None:
+                stoplist.add(character.identity.name)
             counts = mine_reply(
                 self._world_store,
                 session_id=job.session_id,
@@ -907,12 +961,28 @@ class OllamaInferenceService:
     # ------------------------------------------------------------
     async def shutdown(self):
         """
-        Signal the worker to stop and wait for it to exit.
+        Stop worker use, close active streams, and close the Ollama transport.
         """
+        with self._shutdown_lock:
+            if self._shutdown_complete:
+                return
+            self._shutdown_complete = True
+            self._shutdown_flag.set()
+            with self._events_lock:
+                streams = tuple(self._active_streams.values())
+
         logger.info("OllamaInferenceService shutdown requested")
-        self._shutdown_flag.set()
+        for stream in streams:
+            try:
+                stream.close()
+            except (OSError, RuntimeError):
+                logger.exception("Error closing active stream during shutdown")
         try:
             if self._worker.is_alive():
                 self._worker.join(timeout=5.0)
         except Exception:
             logger.exception("Error joining worker thread")
+        try:
+            self._client.close()
+        except (OSError, RuntimeError):
+            logger.exception("Error closing Ollama client")

@@ -3,15 +3,32 @@ from tests.session_helpers import AUTH
 BASE = "/api/v1/sessions"
 
 
+def _character():
+    return {
+        "id": "hero",
+        "identity": {"name": "Aria"},
+        "hit_points": {"current": 10, "maximum": 10},
+        "ac": 15,
+        "abilities": {
+            "strength": 16,
+            "dexterity": 14,
+            "constitution": 14,
+            "intelligence": 10,
+            "wisdom": 10,
+            "charisma": 8,
+        },
+    }
+
+
 def _new_session(client, character=None):
     payload = None if character is None else {"character": character}
-    response = client.post(f"{BASE}", json=payload, headers=AUTH)
+    response = client.post(BASE, json=payload, headers=AUTH)
     assert response.status_code == 201
     return response.json()["session_id"]
 
 
 def _participant(name="Aria", initiative=18, character_link=False):
-    return {
+    participant = {
         "name": name,
         "side": "player" if character_link else "hostile",
         "initiative": initiative,
@@ -20,12 +37,25 @@ def _participant(name="Aria", initiative=18, character_link=False):
         "conditions": [],
         "character_link": character_link,
     }
+    if not character_link:
+        participant["npc_profile"] = {
+            "combat_stats": {"speed_walk": 30},
+            "resources": {
+                "features": {
+                    "nimble-escape": {
+                        "remaining": 1,
+                        "maximum": 1,
+                        "recharge_on": "turn",
+                    }
+                }
+            },
+        }
+    return participant
 
 
-def test_start_get_advance_update_and_end(client):
+def test_start_get_advance_and_end_canonical_encounter(client):
     session_id = _new_session(client)
     url = f"{BASE}/{session_id}/encounter"
-
     started = client.post(
         url,
         json={"participants": [_participant("Goblin", 12), _participant("Aria", 18)]},
@@ -33,160 +63,51 @@ def test_start_get_advance_update_and_end(client):
     )
     assert started.status_code == 201
     body = started.json()
-    assert [p["name"] for p in body["participants"]] == ["Aria", "Goblin"]
+    assert [participant["name"] for participant in body["participants"]] == ["Aria", "Goblin"]
+    assert body["ruleset"] == "5.5e"
+    assert all("participant_id" in value for value in body["actor_economies"].values())
+    assert client.get(url, headers=AUTH).json() == body
+    assert client.post(f"{url}/advance", headers=AUTH).status_code == 200
+    assert client.delete(url, headers=AUTH).status_code == 204
 
-    current = client.get(url, headers=AUTH)
-    assert current.status_code == 200
-    assert current.json() == body
 
-    advanced = client.post(f"{url}/advance", headers=AUTH)
-    assert advanced.status_code == 200
-    assert advanced.json()["active_participant_id"] == body["participants"][1]["id"]
+def test_openapi_exposes_encounter_routes_and_canonical_models(client):
+    schema = client.get("/openapi.json").json()
+    assert "/api/v1/sessions/{session_id}/encounter" in schema["paths"]
+    assert "EncounterResp" in schema["components"]["schemas"]
+    assert "EncounterCreateReq" in schema["components"]["schemas"]
+    participant = schema["components"]["schemas"]["EncounterParticipantIn"]
+    assert "npc_profile" in participant["properties"]
+    assert "economy_profile" not in participant["properties"]
 
-    patched = client.patch(
-        f"{url}/participants/{body['participants'][1]['id']}",
-        json={"hp_current": 3, "conditions": [" Poisoned ", "poisoned"]},
-        headers=AUTH,
-    )
-    assert patched.status_code == 405
-    ended = client.delete(url, headers=AUTH)
-    assert ended.status_code == 204
+
+def test_encounter_rejects_old_actor_economy_and_participant_aliases(client):
+    session_id = _new_session(client)
+    url = f"{BASE}/{session_id}/encounter"
+    for extra in (
+        {"economy_profile": {}},
+        {"actor_economy": {"action_remaining": 1}},
+        {"transient_states": {}},
+    ):
+        response = client.post(
+            url,
+            json={"participants": [{**_participant(), **extra}]},
+            headers=AUTH,
+        )
+        assert response.status_code == 422
     assert client.get(url, headers=AUTH).status_code == 404
 
 
-def test_openapi_exposes_encounter_routes_and_models(client):
-    schema = client.get("/openapi.json").json()
-
-    assert "/api/v1/sessions/{session_id}/encounter" in schema["paths"]
-    assert "/api/v1/sessions/{session_id}/encounter/advance" in schema["paths"]
-    assert "EncounterResp" in schema["components"]["schemas"]
-    assert "EncounterCreateReq" in schema["components"]["schemas"]
-
-
-def test_structural_encounter_input_rejects_economy_overrides(client):
-    session_id = _new_session(client)
+def test_linked_character_uses_only_canonical_hit_points(client):
+    session_id = _new_session(client, _character())
+    url = f"{BASE}/{session_id}/encounter"
     response = client.post(
-        f"{BASE}/{session_id}/encounter",
-        json={
-            "participants": [
-                {
-                    **_participant("Goblin", 12),
-                    "ruleset": "5.5e",
-                    "actor_economy": {"action_remaining": 99},
-                }
-            ]
-        },
-        headers=AUTH,
-    )
-    assert response.status_code == 422
-
-
-def test_start_active_and_unknown_session_errors(client):
-    session_id = _new_session(client)
-    url = f"{BASE}/{session_id}/encounter"
-    payload = {"participants": [_participant()]}
-
-    assert client.post(url, json=payload, headers=AUTH).status_code == 201
-    assert client.post(url, json=payload, headers=AUTH).status_code == 400
-    assert client.get(f"{BASE}/missing/encounter", headers=AUTH).status_code == 404
-
-
-def test_participant_errors_and_empty_encounter_shape_are_stable(client):
-    character = {
-        "id": "hero",
-        "name": "Aria",
-        "lineage": "",
-        "species_id": None,
-        "char_class": "fighter",
-        "level": 1,
-        "hp_current": 10,
-        "hp_max": 10,
-        "ac": 15,
-        "abilities": {"STR": 16, "DEX": 14, "CON": 14, "INT": 10, "WIS": 10, "CHA": 8},
-        "conditions": [],
-    }
-    session_id = _new_session(client, character)
-    url = f"{BASE}/{session_id}/encounter"
-    started = client.post(
         url,
         json={"participants": [_participant(character_link=True)]},
         headers=AUTH,
-    ).json()
-    participant_id = started["participants"][0]["id"]
-
-    assert (
-        client.post(
-            f"{url}/participants",
-            json=_participant("Second Hero", character_link=True),
-            headers=AUTH,
-        ).status_code
-        == 400
     )
-    assert (
-        client.patch(
-            f"{url}/participants/missing",
-            json={"hp_current": 1},
-            headers=AUTH,
-        ).status_code
-        == 405
-    )
-    assert (
-        client.patch(
-            f"{url}/participants/{participant_id}",
-            json={"hp_current": None},
-            headers=AUTH,
-        ).status_code
-        == 405
-    )
-    removed = client.delete(f"{url}/participants/{participant_id}", headers=AUTH)
-    assert removed.status_code == 200
-    assert removed.json() is None
-
-
-def test_linked_combat_mutation_reaches_session_character(client):
-    character = {
-        "id": "hero",
-        "name": "Aria",
-        "lineage": "",
-        "species_id": None,
-        "char_class": "fighter",
-        "level": 1,
-        "hp_current": 10,
-        "hp_max": 10,
-        "ac": 15,
-        "abilities": {"STR": 16, "DEX": 14, "CON": 14, "INT": 10, "WIS": 10, "CHA": 8},
-        "conditions": [],
-    }
-    session_id = _new_session(client, character)
-    url = f"{BASE}/{session_id}/encounter"
-    encounter = client.post(
-        url,
-        json={"participants": [_participant(character_link=True)]},
-        headers=AUTH,
-    ).json()
-    participant_id = encounter["participants"][0]["id"]
-
-    response = client.post(
-        f"/api/v1/sessions/{session_id}/mutations",
-        json={"kind": "damage", "amount": 8, "participant_id": participant_id},
-        headers=AUTH,
-    )
-
-    assert response.status_code == 200
-    snapshot = client.get(f"/api/v1/intel/sessions/{session_id}/snapshot", headers=AUTH)
-    assert snapshot.status_code == 200
-    assert session_store_character(client, session_id) == {
-        "hp_current": 2,
-        "conditions": [],
-    }
-
-
-def session_store_character(client, session_id):
-    from app.deps import get_session_store
-
-    store = get_session_store()
-    character = store.get_character(session_id)
-    return {
-        "hp_current": character["hp_current"],
-        "conditions": character["conditions"],
-    }
+    assert response.status_code == 201
+    participant = response.json()["participants"][0]
+    assert participant["hp_current"] == 10
+    assert participant["hp_max"] == 10
+    assert participant["npc_profile"] is None

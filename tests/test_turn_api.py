@@ -1,4 +1,15 @@
+from app.models.character import Character
+
 AUTH = {"Authorization": "Bearer dev"}
+
+OPENING_CHARACTER = Character.model_validate(
+    {
+        "id": "hero-opening",
+        "identity": {"name": "Aria", "species_slug": "elf"},
+        "progression": {"classes": [{"class_slug": "fighter", "level": 1}]},
+        "hit_points": {"current": 10, "maximum": 10, "temporary": 0},
+    }
+).model_dump(mode="json")
 
 
 def test_opening_is_grounded_persisted_and_idempotent(client, app, monkeypatch):
@@ -13,20 +24,21 @@ def test_opening_is_grounded_persisted_and_idempotent(client, app, monkeypatch):
         "/api/v1/sessions",
         json={
             "character": {
-                "name": "Aria",
-                "lineage": "Moon Elf",
-                "species_id": "elf",
-                "level": 1,
-                "hp_current": 10,
-                "hp_max": 10,
+                "identity": {"name": "Aria", "species_slug": "elf"},
+                "progression": {"classes": [{"class_slug": "fighter", "level": 1}]},
+                "hit_points": {
+                    "current": 10,
+                    "maximum": 10,
+                    "temporary": 0,
+                },
                 "ac": 12,
                 "abilities": {
-                    "STR": 10,
-                    "DEX": 12,
-                    "CON": 10,
-                    "INT": 12,
-                    "WIS": 12,
-                    "CHA": 12,
+                    "strength": 10,
+                    "dexterity": 12,
+                    "constitution": 10,
+                    "intelligence": 12,
+                    "wisdom": 12,
+                    "charisma": 12,
                 },
             }
         },
@@ -65,6 +77,7 @@ def test_opening_uses_exact_fresh_setup_entities_in_order(client, app, monkeypat
                 "prompt": "A storm reaches the old coast",
                 "selected_entity_ids": [second["id"], first["id"]],
             },
+            "character": OPENING_CHARACTER,
         },
         headers=AUTH,
     )
@@ -96,7 +109,8 @@ def test_opening_uses_exact_fresh_setup_entities_in_order(client, app, monkeypat
             "campaign_setup": {
                 "prompt": "Retry prompt",
                 "selected_entity_ids": [first["id"]],
-            }
+            },
+            "character": OPENING_CHARACTER,
         },
         headers=AUTH,
     )
@@ -112,7 +126,10 @@ def test_opening_model_failure_is_502_and_retry_creates_one(client, app, monkeyp
 
     created = client.post(
         "/api/v1/sessions",
-        json={"campaign_setup": {"prompt": "Begin here", "selected_entity_ids": []}},
+        json={
+            "campaign_setup": {"prompt": "Begin here", "selected_entity_ids": []},
+            "character": OPENING_CHARACTER,
+        },
         headers=AUTH,
     )
     assert created.status_code == 201
@@ -146,6 +163,37 @@ def test_opening_model_failure_is_502_and_retry_creates_one(client, app, monkeyp
     assert len(openings) == 1
 
 
+def test_opening_locks_are_removed_after_success_failure_and_404(client, monkeypatch):
+    from app.api.v1.turn import _opening_locks
+    from app.deps import get_services
+
+    session_ids = [
+        client.post("/api/v1/sessions", json={"character": OPENING_CHARACTER}, headers=AUTH).json()[
+            "session_id"
+        ]
+        for _ in range(12)
+    ]
+    calls = 0
+
+    def generate(prompt):
+        nonlocal calls
+        calls += 1
+        if calls % 2:
+            raise RuntimeError("model unavailable")
+        return "Opening"
+
+    monkeypatch.setattr(get_services()["inference"], "generate", generate)
+    responses = [
+        client.post(f"/api/v1/sessions/{session_id}/opening", headers=AUTH)
+        for session_id in session_ids
+    ]
+    missing = client.post("/api/v1/sessions/missing/opening", headers=AUTH)
+
+    assert [response.status_code for response in responses] == [502, 200] * 6
+    assert missing.status_code == 404
+    assert _opening_locks == {}
+
+
 def test_concurrent_opening_calls_persist_one_narrative(client, app, monkeypatch):
     import concurrent.futures
     import time
@@ -154,7 +202,7 @@ def test_concurrent_opening_calls_persist_one_narrative(client, app, monkeypatch
 
     created = client.post(
         "/api/v1/sessions",
-        json={"character": None},
+        json={"character": OPENING_CHARACTER},
         headers=AUTH,
     )
     assert created.status_code == 201
@@ -188,12 +236,134 @@ def test_concurrent_opening_calls_persist_one_narrative(client, app, monkeypatch
         if message["role"] == "assistant" and (message.get("meta") or {}).get("kind") == "narrative"
     ]
     assert len(openings) == 1
+    from app.api.v1.turn import _opening_locks
+
+    assert _opening_locks == {}
+
+
+def test_opening_lock_waiters_share_lock_until_last_release():
+    import asyncio
+
+    from app.api.v1.turn import _opening_lock, _opening_locks
+
+    async def exercise():
+        active = 0
+        max_active = 0
+        first_entered = asyncio.Event()
+        second_entered = asyncio.Event()
+        third_entered = asyncio.Event()
+        release_first = asyncio.Event()
+        release_following = asyncio.Event()
+
+        async def hold(session_id, entered, release):
+            nonlocal active, max_active
+            async with _opening_lock(session_id):
+                active += 1
+                max_active = max(max_active, active)
+                entered.set()
+                try:
+                    await release.wait()
+                finally:
+                    active -= 1
+
+        first = asyncio.create_task(hold("shared", first_entered, release_first))
+        await first_entered.wait()
+        second = asyncio.create_task(hold("shared", second_entered, release_following))
+        await asyncio.sleep(0)
+        release_first.set()
+        await first
+        third = asyncio.create_task(hold("shared", third_entered, release_following))
+        await second_entered.wait()
+        await asyncio.sleep(0)
+
+        assert "shared" in _opening_locks
+        assert not third_entered.is_set()
+        release_following.set()
+        await asyncio.gather(second, third)
+        assert max_active == 1
+        assert _opening_locks == {}
+
+    asyncio.run(exercise())
+
+
+def test_distinct_session_openings_are_not_serialized(client, monkeypatch):
+    import concurrent.futures
+    import threading
+
+    from app.api.v1.turn import _opening_locks
+    from app.deps import get_services
+
+    session_ids = [
+        client.post("/api/v1/sessions", json={"character": OPENING_CHARACTER}, headers=AUTH).json()[
+            "session_id"
+        ]
+        for _ in range(2)
+    ]
+    both_started = threading.Barrier(2)
+
+    def generate(prompt):
+        both_started.wait(timeout=2)
+        return "Independent opening"
+
+    monkeypatch.setattr(get_services()["inference"], "generate", generate)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+        responses = list(
+            pool.map(
+                lambda session_id: client.post(
+                    f"/api/v1/sessions/{session_id}/opening",
+                    headers=AUTH,
+                ),
+                session_ids,
+            )
+        )
+
+    assert [response.status_code for response in responses] == [200, 200]
+    assert _opening_locks == {}
 
 
 def test_opening_unknown_session_404(client):
     response = client.post("/api/v1/sessions/missing/opening", headers=AUTH)
     assert response.status_code == 404
     assert response.json() == {"detail": "Session not found"}
+
+
+def test_opening_lock_map_has_single_race_aware_owner():
+    import ast
+    from pathlib import Path
+
+    source = Path("app/api/v1/turn.py").read_text(encoding="utf-8")
+    tree = ast.parse(source)
+    module_lock_maps = [
+        node
+        for node in tree.body
+        if isinstance(node, ast.AnnAssign)
+        and isinstance(node.target, ast.Name)
+        and node.target.id.endswith("_locks")
+    ]
+    assert [node.target.id for node in module_lock_maps] == ["_opening_locks"]
+
+    helper = next(
+        node
+        for node in tree.body
+        if isinstance(node, ast.AsyncFunctionDef) and node.name == "_opening_lock"
+    )
+    helper_owners = [
+        node
+        for node in tree.body
+        if any(
+            isinstance(child, ast.Name)
+            and child.id == "_opening_locks"
+            and isinstance(child.ctx, ast.Load)
+            for child in ast.walk(node)
+        )
+    ]
+    assert helper_owners == [helper]
+    assert any(
+        isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Attribute)
+        and node.func.attr == "pop"
+        for node in ast.walk(helper)
+    )
 
 
 def test_turn_workflow_dispatches_closed_lifecycle_actions(client):

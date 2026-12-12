@@ -133,7 +133,7 @@ def test_t11_current_ruff_policy_has_machine_readable_zero_baseline():
         ("BLE001", 29, 15, 0, "Fix is not available."),
         ("S110", 0, 0, 0, "Fix is not available."),
         ("S112", 0, 0, 0, "Fix is not available."),
-        ("ANN401", 143, 25, 0, "Fix is not available."),
+        ("ANN401", 136, 26, 0, "Fix is not available."),
         ("B009", 0, 0, 0, "Fix is always available."),
         ("B010", 0, 0, 0, "Fix is always available."),
     ],

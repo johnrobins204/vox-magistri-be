@@ -14,7 +14,7 @@ from app.schemas.turn import (
     TurnDraftStartReq,
     TurnDraftValidation,
 )
-from app.services.action_economy_transitions import ActionEconomyError
+from app.services.action_economy.action_economy_transitions import ActionEconomyError
 from app.type_defs import (
     MessageKind,
     SessionStore,

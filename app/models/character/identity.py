@@ -1,58 +1,54 @@
-from __future__ import annotations
+from typing import Annotated, Literal
 
-import math
-from typing import Literal
-
-from pydantic import Field
+from pydantic import Field, StringConstraints
 
 from app.models.base import MutableDomainModel
 
-AbilityName = Literal["str", "dex", "con", "int", "wis", "cha"]
-ABILITY_NAMES: tuple[AbilityName, ...] = ("str", "dex", "con", "int", "wis", "cha")
+Slug = Annotated[
+    str,
+    StringConstraints(pattern=r"^(?:|[a-z0-9]+(?:-[a-z0-9]+)*)$", max_length=64),
+]
 
+TraitText = Annotated[
+    str,
+    StringConstraints(strip_whitespace=True, min_length=1, max_length=300),
+]
 
-def compute_ability_modifier(score: int) -> int:
-    """Standard 5e ability modifier: floor((score - 10) / 2)."""
-    return math.floor((score - 10) / 2)
-
-
-class AbilityScores(MutableDomainModel):
-    """Mutable six-ability score block."""
-
-    str: int = Field(default=10, ge=1, le=30)
-    dex: int = Field(default=10, ge=1, le=30)
-    con: int = Field(default=10, ge=1, le=30)
-    int: int = Field(default=10, ge=1, le=30)
-    wis: int = Field(default=10, ge=1, le=30)
-    cha: int = Field(default=10, ge=1, le=30)
-
-    def score(self, ability: AbilityName) -> int:
-        return int(getattr(self, ability))
-
-    def modifier(self, ability: AbilityName) -> int:
-        return compute_ability_modifier(self.score(ability))
-
-    def all_modifiers(self) -> dict[AbilityName, int]:
-        return {ab: self.modifier(ab) for ab in ABILITY_NAMES}
+Alignment = Literal[
+    "lawful_good",
+    "neutral_good",
+    "chaotic_good",
+    "lawful_neutral",
+    "true_neutral",
+    "chaotic_neutral",
+    "lawful_evil",
+    "neutral_evil",
+    "chaotic_evil",
+    "unaligned",
+]
 
 
 class CharacterIdentity(MutableDomainModel):
-    """Biographical, lineage, background, and narrative roleplay traits."""
+    """Biographical state and catalog selections for a character."""
 
-    species_slug: str = ""
-    subspecies_slug: str = ""
-    background_slug: str = ""
-    alignment: str = ""
-    pronouns: str = ""
-    age: str = ""
-    height: str = ""
-    weight: str = ""
-    eyes: str = ""
-    skin: str = ""
-    hair: str = ""
-    appearance: str = ""
-    personality_traits: list[str] = Field(default_factory=list)
-    ideals: list[str] = Field(default_factory=list)
-    bonds: list[str] = Field(default_factory=list)
-    flaws: list[str] = Field(default_factory=list)
-    backstory: str = ""
+    species_slug: Slug = ""
+    subspecies_slug: Slug = ""
+    background_slug: Slug = ""
+    alignment: Alignment | None = None
+    pronouns: str = Field(default="", max_length=80)
+
+    name: str = Field(..., min_length=1, max_length=60)
+
+    age: str = Field(default="", max_length=80)
+    height: str = Field(default="", max_length=40)
+    weight: str = Field(default="", max_length=40)
+    eyes: str = Field(default="", max_length=80)
+    skin: str = Field(default="", max_length=80)
+    hair: str = Field(default="", max_length=80)
+
+    appearance: str = Field(default="", max_length=2000)
+    personality_traits: list[TraitText] = Field(default_factory=list, max_length=10)
+    ideals: list[TraitText] = Field(default_factory=list, max_length=10)
+    bonds: list[TraitText] = Field(default_factory=list, max_length=10)
+    flaws: list[TraitText] = Field(default_factory=list, max_length=10)
+    backstory: str = Field(default="", max_length=10000)

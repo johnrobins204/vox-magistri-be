@@ -2,6 +2,8 @@ from typing import Any
 
 from pydantic import ValidationError
 
+from app.models.action_economy import NPCProfile
+from app.models.character.character import Character
 from app.models.encounter import CombatParticipant, EncounterState
 from app.services.encounter_transitions import (
     advance_turn,
@@ -33,18 +35,20 @@ class EncounterService:
         if existing is not None and existing.get("active") is True:
             raise EncounterError(400, "Encounter is already active")
         character = self.store.get_character(session_id)
+        typed_character = Character.model_validate(character) if character is not None else None
         normalized = []
         for index, values in enumerate(participants):
             data = dict(values)
             if data.get("character_link"):
-                if character is None:
+                if typed_character is None:
                     raise EncounterError(
                         400,
                         "A linked participant requires a session character",
                     )
-                data["hp_current"] = character["hp_current"]
-                data["hp_max"] = character["hp_max"]
-                data["conditions"] = character.get("conditions") or []
+                data["hp_current"], data["hp_max"] = self._character_hp(typed_character)
+                data["conditions"] = list(typed_character.conditions)
+            elif data.get("npc_profile") is None:
+                data["npc_profile"] = NPCProfile()
             data["order"] = index
             normalized.append(CombatParticipant.model_validate(data))
         try:
@@ -73,12 +77,14 @@ class EncounterService:
         values = dict(participant)
         values["order"] = len(encounter.participants)
         if values.get("character_link"):
-            character = self.store.get_character(session_id)
-            if character is None:
+            raw_character = self.store.get_character(session_id)
+            if raw_character is None:
                 raise EncounterError(400, "A linked participant requires a session character")
-            values["hp_current"] = character["hp_current"]
-            values["hp_max"] = character["hp_max"]
-            values["conditions"] = character.get("conditions") or []
+            character = Character.model_validate(raw_character)
+            values["hp_current"], values["hp_max"] = self._character_hp(character)
+            values["conditions"] = list(character.conditions)
+        elif values.get("npc_profile") is None:
+            values["npc_profile"] = NPCProfile()
         try:
             participants = [*encounter.participants, CombatParticipant.model_validate(values)]
             updated = EncounterState.model_validate(
@@ -116,8 +122,6 @@ class EncounterService:
         character = None
         raw_character = self.store.get_character(session_id)
         if raw_character is not None:
-            from app.models.character.character import Character
-
             character = Character.model_validate(raw_character)
         changed = advance_turn(encounter, character=character)
         audit = {
@@ -142,13 +146,13 @@ class EncounterService:
                 None,
             )
             if character is not None and next_actor is not None and next_actor.character_link:
-                from app.services.action_economy_resolutions import recharge_resources
+                from app.services.action_economy.action_economy_resolutions import (
+                    recharge_resources,
+                )
 
                 recharged = recharge_resources(character, None, "turn")
                 if recharged["character"] is not None:
                     recharged_character = recharged["character"]
-                    if isinstance(recharged_character, dict):
-                        recharged_character["id"] = character.id
                     kwargs["character"] = Character.model_validate(recharged_character).model_dump(
                         mode="json"
                     )
@@ -166,6 +170,10 @@ class EncounterService:
     def _require_session(self, session_id: str) -> None:
         if self.store.get_session(session_id) is None:
             raise EncounterError(404, "Session not found")
+
+    @staticmethod
+    def _character_hp(character: Character) -> tuple[int, int]:
+        return character.hit_points.current, character.hit_points.maximum
 
     @staticmethod
     def _in_order(encounter: dict[str, Any]) -> dict[str, Any]:

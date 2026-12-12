@@ -4,6 +4,8 @@ import pytest
 
 from app.intelligence.tools import ToolError
 from app.intelligence.tools.narrate import run
+from app.models.character import Character
+from app.models.encounter import EncounterState
 
 
 class LastTurnStore:
@@ -12,8 +14,16 @@ class LastTurnStore:
         self.messages = messages or []
         self.saved = []
         self.created = []
-        self.character = {"id": "hero", "name": "Hero", "hp_current": 8, "hp_max": 10}
-        self.encounter = {"id": "enc-1", "active": True, "round": 2}
+        self.character = Character.model_validate(
+            {
+                "id": "hero",
+                "identity": {"name": "Hero"},
+                "hit_points": {"current": 8, "maximum": 10, "temporary": 0},
+            }
+        ).model_dump(mode="json")
+        self.encounter = EncounterState.model_validate(
+            {"id": "enc-1", "active": False, "round": 2, "participants": []}
+        ).model_dump(mode="json")
         self.economy = {"action": 1, "bonus": 1}
         self.audit = [{"event": "committed", "identity": "turn-1"}]
         self.draft = {"draft_id": "d-1", "revision": 1, "lifecycle": "committed"}

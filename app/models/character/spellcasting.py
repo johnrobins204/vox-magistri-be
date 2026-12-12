@@ -1,13 +1,9 @@
 from __future__ import annotations
 
-from typing import Literal
-
 from pydantic import Field, model_validator
 
 from app.models.base import DomainInvariantError, MutableDomainModel
-from app.models.character.identity import AbilityName
-
-CasterProgressionType = Literal["none", "full", "half", "third", "pact"]
+from app.models.character.ability import AbilityName
 
 
 class SpellSlotPool(MutableDomainModel):
@@ -18,9 +14,9 @@ class SpellSlotPool(MutableDomainModel):
     used_slots: int = Field(default=0, ge=0, le=10)
 
     @model_validator(mode="after")
-    def _clamp_used(self) -> SpellSlotPool:
+    def _validate_used_slots(self) -> SpellSlotPool:
         if self.used_slots > self.max_slots:
-            self.used_slots = self.max_slots
+            raise DomainInvariantError("Used spell slots cannot exceed maximum slots")
         return self
 
     @property
@@ -37,33 +33,37 @@ class SpellSlotPool(MutableDomainModel):
 
 
 class KnownSpell(MutableDomainModel):
-    """A spell known, scribed, or prepared by a character."""
-
-    spell_slug: str = Field(min_length=1)
-    name: str = Field(min_length=1)
-    level: int = Field(default=0, ge=0, le=9)
-    prepared: bool = True
+    spell_slug: str = Field(
+        min_length=1,
+        max_length=64,
+        pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$",
+    )
+    prepared: bool = False
     always_prepared: bool = False
-    ritual: bool = False
-    concentration: bool = False
 
 
 class SpellcastingProfile(MutableDomainModel):
     """Mutable spellcasting state: slots, pact magic, known/prepared spells, DC."""
 
-    caster_type: CasterProgressionType = "none"
     spellcasting_ability: AbilityName | None = None
     slots: dict[int, SpellSlotPool] = Field(default_factory=dict)
     pact_slots: SpellSlotPool | None = None
     spells: list[KnownSpell] = Field(default_factory=list)
+
     dc_bonus: int = 0
     attack_bonus: int = 0
 
-    def spell_save_dc(self, ability_mod: int, proficiency_bonus: int) -> int:
-        return 8 + proficiency_bonus + ability_mod + self.dc_bonus
-
-    def spell_attack_bonus(self, ability_mod: int, proficiency_bonus: int) -> int:
-        return proficiency_bonus + ability_mod + self.attack_bonus
+    @model_validator(mode="after")
+    def _validate_profile(self) -> SpellcastingProfile:
+        for key, pool in self.slots.items():
+            if key != pool.slot_level:
+                raise DomainInvariantError(
+                    f"Spell slot key {key} does not match pool level {pool.slot_level}"
+                )
+        slugs = [spell.spell_slug for spell in self.spells]
+        if len(slugs) != len(set(slugs)):
+            raise DomainInvariantError("Spellcasting profile contains duplicate spells")
+        return self
 
     def set_slot_max(self, slot_level: int, max_slots: int) -> None:
         pool = self.slots.get(slot_level)
@@ -72,6 +72,8 @@ class SpellcastingProfile(MutableDomainModel):
                 slot_level=slot_level, max_slots=max_slots, used_slots=0
             )
         else:
+            if max_slots < pool.used_slots:
+                raise DomainInvariantError("Maximum spell slots cannot be below already-used slots")
             pool.max_slots = max_slots
 
     def cast_with_slot(self, slot_level: int, *, use_pact: bool = False) -> None:

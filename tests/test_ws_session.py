@@ -1,14 +1,19 @@
 """The single session WebSocket (SPEC-0004, WP-4, test items 17-27 and 26a)."""
 
+import ast
+import asyncio
+import inspect
 import threading
 from datetime import datetime
 from queue import Full
+from types import SimpleNamespace
 
 import pytest
 from fastapi.routing import APIWebSocketRoute
 from fastapi.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
 
+from app.api.v1 import ws as ws_api
 from app.api.v1.ws import ws_send
 from app.factory import create_app
 from tests.session_helpers import AUTH, FakeInference, wait_idle
@@ -370,6 +375,195 @@ async def test_ws_send_does_not_swallow_non_disconnect_errors():
 
     assert isinstance(recorder.sent[0]["t"], str)
     assert recorder.sent[0]["t"].startswith("2026-01-01")
+
+
+# SPEC-0052 WP-3
+class RecordingSocket:
+    def __init__(self):
+        self.events = []
+
+    async def send_json(self, data, mode="text"):
+        self.events.append(data)
+
+
+class WakeableSubscription:
+    def __init__(self, events):
+        self.events = events
+        self.wait_calls = 0
+
+    def drain(self):
+        raise AssertionError("normal reply completion must not poll the subscription")
+
+    async def wait(self):
+        self.wait_calls += 1
+        if self.events:
+            return self.events.pop(0)
+        await asyncio.Future()
+
+
+class ReplyInference:
+    def __init__(self, subscription):
+        self.subscription = subscription
+        self.unsubscribed = []
+        self.cancelled = []
+
+    def queue_position(self, message_id):
+        return 0
+
+    def subscribe(self, message_id):
+        return self.subscription
+
+    def unsubscribe(self, message_id, subscription):
+        self.unsubscribed.append((message_id, subscription))
+
+    def cancel(self, message_id):
+        self.cancelled.append(message_id)
+        return True
+
+
+class ReplyStore:
+    def __init__(self, user, reply=None, terminal=None):
+        self.user = user
+        self.reply = reply
+        self.terminal = terminal or "queued"
+
+    def list_messages(self, session_id):
+        return [self.user, self.reply] if self.reply is not None else [self.user]
+
+    def get_message(self, session_id, message_id):
+        return {**self.user, "status": self.terminal}
+
+
+async def test_ws_reply_wait_uses_wakeup_and_preserves_event_order(monkeypatch):
+    user = {"id": "u1", "role": "user", "content": "hello"}
+    reply = {
+        "id": "a1",
+        "role": "assistant",
+        "content": "world",
+        "meta": {"reply_to": "u1"},
+    }
+    subscription = WakeableSubscription(
+        [
+            [
+                SimpleNamespace(kind="token", text="wor", reply_id=None, error=None),
+                SimpleNamespace(kind="done", text=None, reply_id="a1", error=None),
+            ]
+        ]
+    )
+    inference = ReplyInference(subscription)
+    socket = RecordingSocket()
+    monkeypatch.setattr(ws_api, "_reply_timeout_seconds", lambda _inference: 1.0)
+
+    await ws_api._await_reply(socket, ReplyStore(user, reply), inference, "s1", user)
+
+    assert [event["type"] for event in socket.events] == ["token", "entry", "done"]
+    assert socket.events[0]["content"] == "wor"
+    assert socket.events[1]["entry"] == reply
+    assert socket.events[2] == {"type": "done", "message_id": "u1", "reply_id": "a1"}
+    assert subscription.wait_calls == 1
+    assert inference.unsubscribed == [("u1", subscription)]
+
+
+async def test_ws_reply_wait_timeout_is_async_bounded_and_unsubscribes(monkeypatch):
+    user = {"id": "u1", "role": "user", "content": "hello"}
+    subscription = WakeableSubscription([])
+    inference = ReplyInference(subscription)
+    socket = RecordingSocket()
+    timeout_calls = []
+    timeout = asyncio.timeout
+
+    def recording_timeout(seconds):
+        timeout_calls.append(seconds)
+        return timeout(seconds)
+
+    monkeypatch.setattr(ws_api.asyncio, "timeout", recording_timeout)
+    monkeypatch.setattr(ws_api, "_reply_timeout_seconds", lambda _inference: 0.01)
+
+    await ws_api._await_reply(socket, ReplyStore(user), inference, "s1", user)
+
+    assert timeout_calls == [0.01]
+    assert socket.events == [
+        {"type": "error", "message_id": "u1", "message": "Timed out waiting for reply"}
+    ]
+    assert inference.unsubscribed == [("u1", subscription)]
+
+
+async def test_ws_reply_wait_uses_late_durable_terminal_after_timeout(monkeypatch):
+    user = {"id": "u1", "role": "user", "content": "hello"}
+    reply = {
+        "id": "a1",
+        "role": "assistant",
+        "content": "world",
+        "meta": {"reply_to": "u1"},
+    }
+    subscription = WakeableSubscription([])
+    inference = ReplyInference(subscription)
+    socket = RecordingSocket()
+    store = ReplyStore(user, reply, terminal="completed")
+    monkeypatch.setattr(ws_api, "_reply_timeout_seconds", lambda _inference: 0.01)
+
+    await ws_api._await_reply(socket, store, inference, "s1", user)
+
+    assert [event["type"] for event in socket.events] == ["entry", "done"]
+    assert socket.events[1] == {"type": "done", "message_id": "u1", "reply_id": "a1"}
+    assert inference.unsubscribed == [("u1", subscription)]
+
+
+@pytest.mark.parametrize("outcome", ["normal", "failure", "cancelled"])
+async def test_ws_reply_tasks_self_discard_on_every_completion_path(outcome, caplog):
+    async def complete():
+        if outcome == "failure":
+            raise RuntimeError("boom")
+        return None
+
+    reply_tasks = set()
+    task = asyncio.create_task(complete())
+    if outcome == "cancelled":
+        task.cancel()
+
+    ws_api._track_reply_task(reply_tasks, task)
+    await asyncio.sleep(0)
+    await asyncio.sleep(0)
+    if outcome == "failure":
+        assert any("ws.reply_task.failed" in record.getMessage() for record in caplog.records)
+
+    assert task not in reply_tasks
+
+
+async def test_ws_disconnect_cleanup_does_not_cancel_worker_job(monkeypatch):
+    user = {"id": "u1", "role": "user", "content": "hello"}
+    subscription = WakeableSubscription([])
+    inference = ReplyInference(subscription)
+    socket = RecordingSocket()
+    store = ReplyStore(user)
+    monkeypatch.setattr(ws_api, "_reply_timeout_seconds", lambda _inference: 10.0)
+    task = asyncio.create_task(ws_api._await_reply(socket, store, inference, "s1", user))
+
+    while subscription.wait_calls == 0:
+        await asyncio.sleep(0)
+    task.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await task
+
+    assert inference.cancelled == []
+    assert inference.unsubscribed == [("u1", subscription)]
+    assert store.get_message("s1", "u1")["status"] == "queued"
+
+
+def test_ws_reply_wait_has_no_poll_sleep_and_tracks_tasks_before_retaining():
+    await_tree = ast.parse(inspect.getsource(ws_api._await_reply))
+    assert not any(
+        isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Attribute)
+        and isinstance(node.func.value, ast.Name)
+        and node.func.value.id == "asyncio"
+        and node.func.attr == "sleep"
+        for node in ast.walk(await_tree)
+    )
+
+    tracker = inspect.getsource(ws_api._track_reply_task)
+    assert tracker.index("add_done_callback") < tracker.index("reply_tasks.add")
+    assert not hasattr(ws_api, "_wait_for_terminal")
 
 
 # SPEC-0016 WP-7: WebSocket `regenerate` action (REQ-0027)

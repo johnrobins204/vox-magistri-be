@@ -11,13 +11,21 @@ def character():
     return Character.model_validate(
         {
             "id": "char-1",
-            "name": "Aria",
-            "hp_current": 10,
-            "hp_max": 20,
-            "temp_hp": 2,
+            "identity": {"name": "Aria"},
+            "hit_points": {
+                "current": 10,
+                "maximum": 20,
+                "temporary": 2,
+            },
             "conditions": ["Blessed"],
         }
     ).model_dump(mode="json")
+
+
+def character_with_hp(current: int) -> dict:
+    value = character()
+    value["hit_points"]["current"] = current
+    return value
 
 
 def encounter():
@@ -65,20 +73,20 @@ def audit(**changes):
 def test_mutation_state_and_audit_commit_one_transaction_and_return_copies():
     store = open_store()
     try:
-        changed = dict(character(), hp_current=7)
+        changed = character_with_hp(7)
         result = store.commit_mutation(
             "s-1", character=changed, encounter=encounter(), audit=audit()
         )
-        changed["hp_current"] = 1
+        changed["hit_points"]["current"] = 1
 
-        assert result["character"]["hp_current"] == 7
+        assert result["character"]["hit_points"]["current"] == 7
         assert result["encounter"]["id"] == "enc-1"
-        assert store.get_character("s-1")["hp_current"] == 7
+        assert store.get_character("s-1")["hit_points"]["current"] == 7
         assert store.get_encounter("s-1")["id"] == "enc-1"
 
-        result["character"]["hp_current"] = 99
+        result["character"]["hit_points"]["current"] = 99
         listed = store.list_mutation_audit("s-1")
-        assert store.get_character("s-1")["hp_current"] == 7
+        assert store.get_character("s-1")["hit_points"]["current"] == 7
         assert len(listed) == 1
         assert listed[0]["session_id"] == "s-1"
         assert listed[0]["target_id"] == "char-1"
@@ -159,13 +167,11 @@ def test_foreign_session_and_target_and_sqlite_error_roll_back():
         store._conn = FailingConnection()
         try:
             with pytest.raises(sqlite3.OperationalError):
-                store.commit_mutation(
-                    "s-1", character=dict(character(), hp_current=1), audit=audit()
-                )
+                store.commit_mutation("s-1", character=character_with_hp(1), audit=audit())
         finally:
             store._conn = real_conn
 
-        assert store.get_character("s-1")["hp_current"] == 10
+        assert store.get_character("s-1")["hit_points"]["current"] == 10
         assert store.list_mutation_audit("s-1") == []
     finally:
         store.close()
@@ -213,7 +219,7 @@ def test_turn_commit_replay_and_mutation_store_atomic_rollback():
             revision=1,
             identity="turn-1",
             turn={"narration": "first"},
-            character=dict(character(), hp_current=4),
+            character=character_with_hp(4),
             audit=audit(),
         )
         replay = store.commit_turn(
@@ -222,11 +228,11 @@ def test_turn_commit_replay_and_mutation_store_atomic_rollback():
             revision=1,
             identity="turn-1",
             turn={"narration": "replacement"},
-            character=dict(character(), hp_current=1),
+            character=character_with_hp(1),
             audit=audit(),
         )
         assert replay["turn"] == {"narration": "first"}
-        assert store.get_character("s-1")["hp_current"] == 4
+        assert store.get_character("s-1")["hit_points"]["current"] == 4
         assert len(store.list_committed_turns("s-1")) == 1
         assert len(store.list_mutation_audit("s-1")) == 1
     finally:

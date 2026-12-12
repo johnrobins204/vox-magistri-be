@@ -10,12 +10,12 @@ import logging
 import pytest
 
 from app.config import AppSettings
-from app.intelligence.prompt_builders import (
+from app.intelligence.prompts import (
     SIDECHAT_ROLE_PROMPT,
-    _truncate,
     build_sidechat_system_prompt,
-    load_voice_configs,
+    truncate_prompt_field,
 )
+from app.intelligence.voice_config import load_voice_configs
 from app.services.messages import submit_user_message
 from app.services.tool_service import ToolService
 from tests.session_helpers import AUTH, make_stub_service, wait_idle
@@ -208,11 +208,9 @@ def test_narrate_includes_only_older_recap_with_counts_only_log(
     session_store.create_session(
         "s1",
         character={
-            "name": "Aria",
-            "char_class": "fighter",
-            "level": 1,
-            "hp_current": 10,
-            "hp_max": 10,
+            "identity": {"name": "Aria"},
+            "progression": {"classes": [{"class_slug": "fighter", "level": 1}]},
+            "hit_points": {"current": 10, "maximum": 10, "temporary": 0},
             "ac": 10,
             "abilities": {},
         },
@@ -387,8 +385,8 @@ def test_settings_limits_are_honoured(make_svc, session_store, monkeypatch):
 
     assert calls[0] == [
         {"role": "system", "content": _expected_system()},
-        {"role": "user", "content": _truncate("A" * 40, 10)},
-        {"role": "assistant", "content": _truncate("B" * 40, 10)},
+        {"role": "user", "content": truncate_prompt_field("A" * 40, 10)},
+        {"role": "assistant", "content": truncate_prompt_field("B" * 40, 10)},
         {"role": "user", "content": current},
     ]
 

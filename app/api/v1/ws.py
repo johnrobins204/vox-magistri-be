@@ -10,7 +10,6 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import copy
-import time
 from typing import Any
 
 from fastapi import APIRouter, Depends, Query, WebSocket, WebSocketDisconnect
@@ -33,7 +32,6 @@ logger = get_logger(__name__)
 router = APIRouter(prefix="/api/v1/ws", tags=["websocket"])
 
 TERMINAL_STATUSES = {"completed", "error", "cancelled"}
-WS_POLL_INTERVAL_SECONDS = 0.05
 WS_REPLY_MARGIN_SECONDS = 10.0
 
 
@@ -56,19 +54,6 @@ async def _send_error(ws: WebSocket, message: str, message_id: str | None = None
     if message_id is not None:
         event["message_id"] = message_id
     await ws_send(ws, event)
-
-
-async def _wait_for_terminal(
-    store, session_id: str, message_id: str, timeout: float
-) -> dict[str, Any] | None:
-    deadline = time.monotonic() + timeout
-    while True:
-        m = store.get_message(session_id, message_id)
-        if m is not None and m.get("status") in TERMINAL_STATUSES:
-            return m
-        if time.monotonic() >= deadline:
-            return None
-        await asyncio.sleep(WS_POLL_INTERVAL_SECONDS)
 
 
 async def _handle_user_message(
@@ -150,6 +135,23 @@ async def _handle_regenerate(
     return asyncio.create_task(_await_reply(ws, store, inference, session_id, user))
 
 
+def _track_reply_task(reply_tasks: set[asyncio.Task], task: asyncio.Task) -> None:
+    def completed(done: asyncio.Task) -> None:
+        reply_tasks.discard(done)
+        if done.cancelled():
+            return
+        error = done.exception()
+        if error is not None:
+            logger.error(
+                "ws.reply_task.failed",
+                extra={"error_type": type(error).__name__},
+                exc_info=(type(error), error, error.__traceback__),
+            )
+
+    task.add_done_callback(completed)
+    reply_tasks.add(task)
+
+
 async def _await_reply(
     ws: WebSocket, store, inference, session_id: str, user_message: dict[str, Any]
 ) -> None:
@@ -157,69 +159,88 @@ async def _await_reply(
     user_id = user_message["id"]
     subscribe = getattr(inference, "subscribe", None)
     subscription = subscribe(user_id) if callable(subscribe) else None
-    deadline = time.monotonic() + _reply_timeout_seconds(inference)
+
+    async def send_stored_terminal() -> bool:
+        stored = store.get_message(session_id, user_id)
+        if stored is None or stored.get("status") not in TERMINAL_STATUSES:
+            return False
+        status = stored["status"]
+        if status == "completed":
+            reply = find_reply(store, session_id, user_id)
+            if reply is not None:
+                await ws_send(ws, {"type": "entry", "entry": reply})
+            await ws_send(
+                ws,
+                {
+                    "type": "done",
+                    "message_id": user_id,
+                    "reply_id": reply["id"] if reply else None,
+                },
+            )
+            return True
+        if status == "error":
+            await _send_error(
+                ws,
+                (stored.get("meta") or {}).get("error") or "Inference failed",
+                message_id=user_id,
+            )
+            return True
+        await ws_send(ws, {"type": "cancelled", "message_id": user_id})
+        return True
+
     try:
-        while True:
-            if subscription is not None:
-                for event in subscription.drain():
-                    kind = str(event.kind)
-                    if kind == "token":
-                        await ws_send(
-                            ws,
-                            {"type": "token", "message_id": user_id, "content": event.text or ""},
-                        )
-                    elif kind == "done":
-                        reply = find_reply(store, session_id, user_id)
-                        if reply is not None:
-                            await ws_send(ws, {"type": "entry", "entry": reply})
-                        await ws_send(
-                            ws,
-                            {
-                                "type": "done",
-                                "message_id": user_id,
-                                "reply_id": event.reply_id or (reply["id"] if reply else None),
-                            },
-                        )
-                        return
-                    elif kind == "cancelled":
-                        await ws_send(ws, {"type": "cancelled", "message_id": user_id})
-                        return
-                    elif kind == "error":
-                        await _send_error(
-                            ws,
-                            event.error or "Inference failed",
-                            message_id=user_id,
-                        )
-                        return
-            stored = store.get_message(session_id, user_id)
-            if stored is not None and stored.get("status") in {"completed", "error", "cancelled"}:
-                status = stored["status"]
-                if status == "completed":
-                    reply = find_reply(store, session_id, user_id)
-                    if reply is not None:
-                        await ws_send(ws, {"type": "entry", "entry": reply})
-                    await ws_send(
-                        ws,
-                        {
-                            "type": "done",
-                            "message_id": user_id,
-                            "reply_id": reply["id"] if reply else None,
-                        },
-                    )
-                    return
-                if status == "error":
-                    await _send_error(
-                        ws,
-                        (stored.get("meta") or {}).get("error") or "Inference failed",
-                        message_id=user_id,
-                    )
-                    return
-                await ws_send(ws, {"type": "cancelled", "message_id": user_id})
+        try:
+            async with asyncio.timeout(_reply_timeout_seconds(inference)):
+                while True:
+                    if subscription is not None:
+                        events = await subscription.wait()
+                    else:
+                        await asyncio.Future()
+                        events = []
+
+                    for event in events:
+                        kind = str(event.kind)
+                        if kind == "token":
+                            await ws_send(
+                                ws,
+                                {
+                                    "type": "token",
+                                    "message_id": user_id,
+                                    "content": event.text or "",
+                                },
+                            )
+                        elif kind == "done":
+                            reply = find_reply(store, session_id, user_id)
+                            if reply is not None:
+                                await ws_send(ws, {"type": "entry", "entry": reply})
+                            await ws_send(
+                                ws,
+                                {
+                                    "type": "done",
+                                    "message_id": user_id,
+                                    "reply_id": event.reply_id or (reply["id"] if reply else None),
+                                },
+                            )
+                            return
+                        elif kind == "cancelled":
+                            await ws_send(ws, {"type": "cancelled", "message_id": user_id})
+                            return
+                        elif kind == "error":
+                            await _send_error(
+                                ws,
+                                event.error or "Inference failed",
+                                message_id=user_id,
+                            )
+                            return
+
+                    if not events:
+                        if await send_stored_terminal():
+                            return
+                        await asyncio.Future()
+        except TimeoutError:
+            if await send_stored_terminal():
                 return
-            if time.monotonic() >= deadline:
-                await _send_error(ws, "Timed out waiting for reply", message_id=user_id)
-                return
-            await asyncio.sleep(WS_POLL_INTERVAL_SECONDS)
+            await _send_error(ws, "Timed out waiting for reply", message_id=user_id)
     finally:
         if subscription is not None:
             unsubscribe = getattr(inference, "unsubscribe", None)
@@ -264,11 +285,11 @@ async def ws_session(
             if action == "user_message":
                 task = await _handle_user_message(ws, session_store, inference, session_id, data)
                 if task is not None:
-                    reply_tasks.add(task)
+                    _track_reply_task(reply_tasks, task)
             elif action == "regenerate":
                 task = await _handle_regenerate(ws, session_store, inference, session_id, data)
                 if task is not None:
-                    reply_tasks.add(task)
+                    _track_reply_task(reply_tasks, task)
             elif action == "cancel":
                 message_id = data.get("message_id")
                 if not isinstance(message_id, str) or not message_id:
@@ -308,7 +329,7 @@ async def ws_session(
 
     except WebSocketDisconnect:
         # Client went away; nothing to report.
-        for task in reply_tasks:
+        for task in tuple(reply_tasks):
             task.cancel()
         return
     except Exception:

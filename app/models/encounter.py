@@ -29,8 +29,6 @@ class CombatParticipant(BaseModel):
         if self.character_link:
             if self.npc_profile is not None:
                 raise ValueError("linked participants cannot own an NPC resource profile")
-        elif self.npc_profile is None:
-            self.npc_profile = NPCProfile()
         return self
 
     @field_validator("conditions", mode="before")
@@ -55,27 +53,6 @@ class EncounterState(BaseModel):
     participants: list[CombatParticipant] = Field(max_length=30)
     ruleset: Ruleset = "5.5e"
     actor_economies: dict[str, ParticipantEconomyState] = Field(default_factory=dict)
-
-    @model_validator(mode="before")
-    @classmethod
-    def _accept_actor_state_aliases(cls, value: object) -> object:
-        if not isinstance(value, dict):
-            return value
-        data = dict(value)
-        if data.get("active", True) and not data.get("active_participant_id"):
-            participants = data.get("participants")
-            if isinstance(participants, list) and participants:
-                first = participants[0]
-                if isinstance(first, BaseModel):
-                    data["active_participant_id"] = getattr(first, "id", None)
-                elif isinstance(first, dict):
-                    data["active_participant_id"] = first.get("id")
-        if "actor_economies" not in data:
-            for key in ("participant_economy", "participant_states", "transient_states"):
-                if key in data:
-                    data["actor_economies"] = data.pop(key)
-                    break
-        return data
 
     @model_validator(mode="after")
     def _validate_participants(self) -> Self:
@@ -106,11 +83,3 @@ class EncounterState(BaseModel):
         if extra:
             raise ValueError("actor economy ids must identify participants")
         return self
-
-    @property
-    def transient_states(self) -> dict[str, ParticipantEconomyState]:
-        return self.actor_economies
-
-    @property
-    def transient_actor_state(self) -> dict[str, ParticipantEconomyState]:
-        return self.actor_economies

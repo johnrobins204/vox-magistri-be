@@ -15,10 +15,8 @@ def open_store():
         "s-1",
         {
             "id": "char-1",
-            "name": "Aria",
-            "hp_current": 10,
-            "hp_max": 20,
-            "temp_hp": 0,
+            "identity": {"name": "Aria"},
+            "hit_points": {"current": 10, "maximum": 20, "temporary": 0},
             "conditions": [],
         },
     )

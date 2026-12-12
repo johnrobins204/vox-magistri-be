@@ -31,28 +31,29 @@ def test_regular_encounter_save_does_not_clobber_character(session_store):
     session_store.create_session(
         "s1",
         character={
-            "name": "Aria",
-            "hp_current": 10,
-            "hp_max": 10,
+            "identity": {"name": "Aria"},
+            "hit_points": {"current": 10, "maximum": 10, "temporary": 0},
             "conditions": [],
         },
     )
 
     session_store.save_encounter("s1", _encounter(linked=True))
 
-    assert session_store.get_character("s1")["hp_current"] == 10
+    assert session_store.get_character("s1")["hit_points"]["current"] == 10
     assert session_store.get_character("s1")["conditions"] == []
 
 
 def test_unlinked_participant_does_not_change_character(session_store):
     character = {
-        "name": "Aria",
-        "hp_current": 10,
-        "hp_max": 10,
+        "identity": {"name": "Aria"},
+        "hit_points": {"current": 10, "maximum": 10, "temporary": 0},
         "conditions": [],
     }
     session_store.create_session("s1", character=character)
 
     session_store.save_encounter("s1", _encounter(linked=False))
 
-    assert session_store.get_character("s1") == character
+    stored = session_store.get_character("s1")
+    assert stored["identity"]["name"] == character["identity"]["name"]
+    assert stored["hit_points"]["current"] == character["hit_points"]["current"]
+    assert stored["conditions"] == character["conditions"]

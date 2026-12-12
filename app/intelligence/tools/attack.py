@@ -18,6 +18,7 @@ from app.intelligence.character_mods import (
 )
 from app.intelligence.tools import ToolError
 from app.intelligence.tools.roll import MAX_DICE_PER_TERM, MAX_SIDES, MIN_SIDES, evaluate
+from app.services.action_economy.action_economy_transitions import ActionEconomyError
 
 NAME = "attack"
 DESCRIPTION = "Make an attack with a weapon."
@@ -49,7 +50,7 @@ def run(args: str, context: dict) -> dict[str, Any]:
     _check_damage(weapon)
     character = require_character(context)
     ability, modifier = weapon_ability(list(weapon.properties), ability_modifiers(character))
-    pending_target = _preflight_combat(context)
+    pending_target = _preflight_combat(context, character)
     rng = context.get("rng")
     if rng is None:
         rng = _DEFAULT_RNG
@@ -118,7 +119,7 @@ def preflight(args: str, context: dict) -> dict[str, Any]:
     _check_damage(weapon)
     character = require_character(context)
     ability, modifier = weapon_ability(list(weapon.properties), ability_modifiers(character))
-    target = _preflight_combat(context)
+    target = _preflight_combat(context, character)
     return {
         "text": f"{weapon.name} ({ability} {modifier:+d})",
         "meta": {
@@ -211,7 +212,7 @@ def _check_damage(weapon) -> None:
         raise ToolError(message)
 
 
-def _preflight_combat(context: dict) -> str | None:
+def _preflight_combat(context: dict, character) -> str | None:
     economy = context.get("action_economy")
     if economy is None:
         return None
@@ -242,31 +243,24 @@ def _preflight_combat(context: dict) -> str | None:
     if not any(participant.get("id") == actor_id for participant in participants):
         raise ToolError("Actor not found.")
 
-    preview = getattr(economy, "preview", None)
-    if callable(preview):
-        from app.models.character.character import Character
-        from app.models.encounter import EncounterState
-        from app.schemas.action_economy import ActionEconomyPlan
+    from app.models.encounter import EncounterState
+    from app.schemas.action_economy import ActionEconomyPlan
 
-        raw_character = store.get_character(session_id)
-        character = Character.model_validate(raw_character) if raw_character is not None else None
-        encounter_model = EncounterState.model_validate(encounter)
-        try:
-            plan = ActionEconomyPlan(
-                actor_id=actor_id,
-                ruleset="5.5e",
-                steps=[{"kind": "action", "action_id": "attack"}],
-            )
-            economy.preview(
-                plan,
-                encounter_model,
-                character=character,
-                resolve=False,
-            )
-        except Exception as exc:
-            if hasattr(exc, "detail"):
-                raise ToolError(str(exc.detail)) from None
-            raise ToolError(str(exc)) from None
+    encounter_model = EncounterState.model_validate(encounter)
+    try:
+        plan = ActionEconomyPlan(
+            actor_id=actor_id,
+            ruleset="5.5e",
+            steps=[{"kind": "action", "action_id": "attack"}],
+        )
+        economy.preview(
+            plan,
+            encounter_model,
+            character=character,
+            resolve=False,
+        )
+    except (ActionEconomyError, KeyError, ValueError) as exc:
+        raise ToolError(str(exc)) from exc
     return target_id
 
 

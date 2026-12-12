@@ -20,12 +20,9 @@ from app.services.repos import SqliteSessionStore
 def character():
     return {
         "id": "hero-1",
-        "name": "Aria",
-        "char_class": "fighter",
-        "level": 1,
-        "hp_current": 10,
-        "hp_max": 20,
-        "temp_hp": 2,
+        "identity": {"name": "Aria"},
+        "progression": {"classes": [{"class_slug": "fighter", "level": 1}]},
+        "hit_points": {"current": 10, "maximum": 20, "temporary": 2},
         "conditions": ["Blessed"],
     }
 
@@ -50,20 +47,26 @@ def test_mutation_registry_is_exact_closed_union():
 
 
 @pytest.mark.parametrize(
-    ("command", "field", "expected"),
+    ("command", "path", "expected"),
     [
-        (DamageCommand(amount=5), "hp_current", 7),
-        (HealCommand(amount=5), "hp_current", 15),
-        (TempHpCommand(amount=9), "temp_hp", 9),
-        (AddConditionCommand(condition="Prone"), "conditions", ["Blessed", "Prone"]),
-        (RemoveConditionCommand(condition="blessed"), "conditions", []),
-        (LevelUpCommand(class_slug="fighter"), "level", 2),
+        (DamageCommand(amount=5), ("hit_points", "current"), 7),
+        (HealCommand(amount=5), ("hit_points", "current"), 15),
+        (TempHpCommand(amount=9), ("hit_points", "temporary"), 9),
+        (AddConditionCommand(condition="Prone"), ("conditions",), ["Blessed", "Prone"]),
+        (RemoveConditionCommand(condition="blessed"), ("conditions",), []),
+        (LevelUpCommand(class_slug="fighter"), ("progression", "total_level"), 2),
     ],
 )
-def test_mutation_dispatch_commits_once_and_audits(store, command, field, expected):
+def test_mutation_dispatch_commits_once_and_audits(store, command, path, expected):
     service = GameMutationService(store)
     result = service.mutate("s-1", command)
-    assert result["character"][field] == expected
+    actual = result["character"]
+    if path == ("progression", "total_level"):
+        actual = sum(item["level"] for item in actual["progression"]["classes"])
+    else:
+        for key in path:
+            actual = actual[key]
+    assert actual == expected
     assert result["audit_id"]
     listed = store.list_mutation_audit("s-1")
     assert len(listed) == 1
@@ -107,12 +110,12 @@ def test_prepare_is_copy_only_and_mutate_commits_prepared_outcome_once(store):
     service = GameMutationService(store)
     prepared = service.prepare("s-1", DamageCommand(amount=3))
 
-    assert prepared["character"]["hp_current"] == 9
-    assert store.get_character("s-1")["hp_current"] == 10
+    assert prepared["character"]["hit_points"]["current"] == 9
+    assert store.get_character("s-1")["hit_points"]["current"] == 10
     assert store.list_mutation_audit("s-1") == []
 
     result = service.mutate("s-1", DamageCommand(amount=3))
-    assert result["character"]["hp_current"] == 9
+    assert result["character"]["hit_points"]["current"] == 9
     assert len(store.list_mutation_audit("s-1")) == 1
 
 

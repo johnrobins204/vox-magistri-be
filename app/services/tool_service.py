@@ -51,10 +51,10 @@ import types
 from collections.abc import Callable
 from typing import Any
 
-from app.intelligence.prompt_builders import ToolGuideEntry, build_tool_guide
+from app.intelligence.prompts import ToolGuideEntry, build_tool_guide
 from app.intelligence.tools import ToolError, discover_tool_modules
 from app.schemas.action_economy import ActionEconomyPlan
-from app.services.action_economy_transitions import ActionEconomyError
+from app.services.action_economy.action_economy_transitions import ActionEconomyError
 from app.services.logger import get_logger
 
 logger = get_logger(__name__)

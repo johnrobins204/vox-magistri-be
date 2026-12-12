@@ -38,31 +38,6 @@ class ClassLevel(MutableDomainModel):
         return restored
 
 
-class FeatureResource(MutableDomainModel):
-    """Tracked class feature, racial trait, or feat with optional limited uses."""
-
-    slug: str = Field(min_length=1)
-    name: str = Field(min_length=1)
-    source: str = ""
-    description: str = ""
-    max_uses: int | None = Field(default=None, ge=0)
-    uses_remaining: int | None = Field(default=None, ge=0)
-    recharge_on: RechargeTrigger = "none"
-
-    def expend(self, uses: int = 1) -> None:
-        if self.max_uses is None or self.uses_remaining is None:
-            return
-        if uses < 1:
-            raise DomainInvariantError("Must expend at least 1 use")
-        if self.uses_remaining < uses:
-            raise DomainInvariantError(f"Insufficient uses of {self.name}")
-        self.uses_remaining -= uses
-
-    def restore(self) -> None:
-        if self.max_uses is not None:
-            self.uses_remaining = self.max_uses
-
-
 class CharacterProgression(MutableDomainModel):
     """Tracks class levels, XP, feats, and limited-use features."""
 
@@ -70,7 +45,6 @@ class CharacterProgression(MutableDomainModel):
     xp: int = Field(default=0, ge=0)
     milestone_leveling: bool = True
     feats: list[str] = Field(default_factory=list)
-    features: list[FeatureResource] = Field(default_factory=list)
 
     @property
     def total_level(self) -> int:
@@ -110,10 +84,3 @@ class CharacterProgression(MutableDomainModel):
         )
         self.classes.append(created)
         return created
-
-    def recharge_features(self, trigger: Literal["short_rest", "long_rest", "dawn"]) -> None:
-        for feature in self.features:
-            if trigger == "long_rest" and feature.recharge_on in ("short_rest", "long_rest"):
-                feature.restore()
-            elif feature.recharge_on == trigger:
-                feature.restore()

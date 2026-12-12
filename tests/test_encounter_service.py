@@ -8,9 +8,8 @@ def service(session_store):
     session_store.create_session(
         "s1",
         character={
-            "name": "Aria",
-            "hp_current": 9,
-            "hp_max": 10,
+            "identity": {"name": "Aria"},
+            "hit_points": {"current": 9, "maximum": 10},
             "conditions": ["Inspired"],
         },
     )
@@ -58,6 +57,22 @@ def test_start_get_and_advance(service):
     assert wrapped["active_participant_id"] == wrapped["participants"][0]["id"]
 
 
+def test_npc_profile_round_trips_and_drives_recharge(service):
+    npc_profile = {
+        "abilities": {"strength": 18},
+        "combat_stats": {"speed_walk": 40},
+    }
+    started = service.start("s1", [player(), goblin(npc_profile=npc_profile)])
+
+    goblin_value = next(item for item in started["participants"] if not item["character_link"])
+    assert goblin_value["npc_profile"]["abilities"]["strength"] == 18
+
+    advanced = service.advance("s1")
+    goblin_value = next(item for item in advanced["participants"] if not item["character_link"])
+    assert goblin_value["npc_profile"]["combat_stats"]["speed_walk"] == 40
+    assert advanced["actor_economies"][goblin_value["id"]]["movement"]["walk_remaining"] == 40
+
+
 def test_start_active_returns_400_and_missing_get_returns_404(session_store):
     service = EncounterService(session_store)
     session_store.create_session("s-empty")
@@ -89,7 +104,7 @@ def test_advance_does_not_rewrite_character_from_stale_encounter(service, sessio
 
     service.advance("s1")
 
-    assert session_store.get_character("s1")["hp_current"] == 9
+    assert session_store.get_character("s1")["hit_points"]["current"] == 9
 
 
 def test_remove_unknown_and_end(service):

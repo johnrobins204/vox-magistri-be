@@ -1,6 +1,9 @@
+import json
+
 import pytest
 from pydantic import ValidationError
 
+from app.intelligence.prompts import build_turn_plan_prompt
 from app.intelligence.turn_plan import PlanningError, parse_turn_plan_output
 from app.schemas.turn import TurnDraftPlan
 from app.schemas.turn_plan import TurnPlanProposal
@@ -40,6 +43,14 @@ def test_valid_fenced_output_returns_one_strict_normalized_proposal():
     assert [step.kind for step in proposal.plan.steps] == ["action", "end-turn"]
     assert proposal.plan.actor_id == "hero"
     assert len(inference.prompts) == 1
+    assert inference.prompts[0] == (
+        "Create a bounded child turn plan. Do not compute costs, rolls, resource balances, "
+        "or effects. Use only the accepted step kinds and 5.5e ruleset. Rules lookup text is "
+        "read-only context.\n"
+        '{"intent":"I attack the goblin","ruleset":"5.5e","task":"Return exactly one fenced JSON '
+        'object for TurnPlanProposal.","plan_shape":{"actor_id":"player","ruleset":"5.5e",'
+        '"steps":["move|action|bonus|reaction|check|save|cast|resource|end-turn"]}}'
+    )
     assert isinstance(guide, TurnPlanGuideProtocol)
 
 
@@ -135,3 +146,23 @@ def test_rules_lookup_failure_is_one_retryable_fallback_without_model_call():
 def test_closed_models_reject_extra_fields():
     with pytest.raises(ValidationError):
         TurnPlanProposal(explanation="x", plan=None, retryable=True, cost=1)
+
+
+def test_turn_plan_prompt_builder_pins_bytes_and_bounded_lookup():
+    assert build_turn_plan_prompt("I attack", "") == (
+        "Create a bounded child turn plan. Do not compute costs, rolls, resource balances, "
+        "or effects. Use only the accepted step kinds and 5.5e ruleset. Rules lookup text is "
+        "read-only context.\n"
+        '{"intent":"I attack","ruleset":"5.5e","task":"Return exactly one fenced JSON '
+        'object for TurnPlanProposal.","plan_shape":{"actor_id":"player","ruleset":"5.5e",'
+        '"steps":["move|action|bonus|reaction|check|save|cast|resource|end-turn"]}}'
+    )
+    prompt = build_turn_plan_prompt(
+        "x" * 4100,
+        "lookup-" + ("y" * 2100),
+        max_intent_chars=4000,
+        max_lookup_chars=2000,
+    )
+    payload = json.loads(prompt.split("\n", 1)[1])
+    assert len(payload["intent"]) == 4000
+    assert len(payload["rules_lookup"]) == 2000

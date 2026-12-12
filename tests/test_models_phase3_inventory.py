@@ -13,8 +13,8 @@ from app.models.inventory import (
 
 
 def test_equipped_armor_and_shield_ac_calculation() -> None:
-    char = Character(name="Garrick", abilities=AbilityScores(DEX=16))
-    dex_mod = char.abilities.modifier("DEX")
+    char = Character(identity={"name": "Garrick"}, abilities=AbilityScores(dexterity=16))
+    dex_mod = char.abilities.modifier("dexterity")
     # Unarmored: 10 + 3 DEX = 13
     assert char.inventory.equipment.compute_armor_class(dex_mod) == 13
 
@@ -39,7 +39,7 @@ def test_equipped_armor_and_shield_ac_calculation() -> None:
 
 
 def test_attunement_limit_enforced() -> None:
-    char = Character(name="Mira")
+    char = Character(identity={"name": "Mira"})
     items = [WondrousItem(name=f"Relic {idx}", requires_attunement=True) for idx in range(4)]
     char.inventory.equipment.wondrous_items.extend(items)
     for idx in range(3):
@@ -50,7 +50,7 @@ def test_attunement_limit_enforced() -> None:
 
 
 def test_bag_of_holding_weight_reduction_and_consumables() -> None:
-    char = Character(name="Pip", abilities=AbilityScores(STR=10))
+    char = Character(identity={"name": "Pip"}, abilities=AbilityScores(strength=10))
     bag = ContainerItem(
         name="Bag of Holding",
         tare_weight_lb=15.0,
@@ -69,7 +69,7 @@ def test_bag_of_holding_weight_reduction_and_consumables() -> None:
 
     # 40 lb of rations inside Bag of Holding adds 0 lb external weight; only 15 lb bag counts
     assert char.inventory.total_carried_weight_lb == 15.0
-    assert char.inventory.encumbrance_status(char.abilities.STR) == "unencumbered"
+    assert char.inventory.encumbrance_status(char.abilities.strength) == "unencumbered"
 
     rations.consume(3)
     assert rations.quantity == 17

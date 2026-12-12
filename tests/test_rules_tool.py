@@ -12,9 +12,8 @@ from pathlib import Path
 import pytest
 
 from app.config import PromptSettings, Settings
-from app.intelligence import prompt_builders
 from app.intelligence.client import IntelligenceError
-from app.intelligence.prompt_builders import DM_ROLE_PROMPT, build_rules_prompt
+from app.intelligence.prompts import DM_ROLE_PROMPT, build_rules_prompt
 from app.intelligence.tools import ToolError
 from app.intelligence.tools import rules as rules_tool
 from app.reference.rules import Rule
@@ -204,7 +203,7 @@ def test_no_narrator_voice(monkeypatch):
     def boom(*args, **kwargs):
         raise AssertionError("build_narrator_prompt must not be called")
 
-    monkeypatch.setattr(prompt_builders, "build_narrator_prompt", boom)
+    monkeypatch.setattr("app.intelligence.prompts.build_narrator_prompt", boom)
     assert not hasattr(rules_tool, "build_narrator_prompt")
 
     fake = FakeInference()

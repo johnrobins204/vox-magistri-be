@@ -27,7 +27,12 @@ narration/adjudication. The React client is in `frontend/` within this repositor
 - Settings: add new config under the right namespace in both `app/config.py` (Pydantic model) and `settings.json` (actual values).
 
 ### Code-habit rules (REQ-0062)
-- Do not add compatibility aliases; use one canonical name per concept.
+- This is a pre-launch development environment. Backward compatibility is not a
+  decision driver and MUST NOT be prioritized over the cleanest current shape.
+- Do not add compatibility aliases, backward-compatibility shims, migration
+  wrappers, dual constructor/field names, or deprecation paths; reshape existing
+  callers and stored contracts directly. Add compatibility only when the human
+  explicitly requests a named external boundary.
 - Type collaborators with a small Protocol; do not probe with `callable(getattr(...))`.
 - Give collaborators one constructor shape; do not accept `store` and `session_store` aliases.
 - Do not silently swallow exceptions. Catch specific exceptions, or mark and log a true boundary.

@@ -9,8 +9,17 @@ from app.reference.loader import load_entries
 from app.reference.weapons import WEAPONS_PATH, Weapon
 
 ARIA = {
-    "name": "ARIA",
-    "abilities": {"STR": 12, "DEX": 16, "CON": 13, "INT": 11, "WIS": 15, "CHA": 10},
+    "identity": {"name": "ARIA"},
+    "progression": {"classes": [{"class_slug": "fighter", "level": 1}]},
+    "hit_points": {"current": 10, "maximum": 10},
+    "abilities": {
+        "strength": 12,
+        "dexterity": 16,
+        "constitution": 13,
+        "intelligence": 11,
+        "wisdom": 15,
+        "charisma": 10,
+    },
 }
 
 
@@ -47,7 +56,24 @@ class StubStore:
         return {
             "active": True,
             "active_participant_id": "hero",
-            "participants": [{"id": "hero"}, {"id": "goblin"}],
+            "participants": [
+                {
+                    "id": "hero",
+                    "name": "ARIA",
+                    "side": "player",
+                    "initiative": 10,
+                    "hp_current": 10,
+                    "hp_max": 10,
+                },
+                {
+                    "id": "goblin",
+                    "name": "Goblin",
+                    "side": "hostile",
+                    "initiative": 5,
+                    "hp_current": 6,
+                    "hp_max": 6,
+                },
+            ],
         }
 
 
@@ -189,7 +215,10 @@ def test_ability_heuristic_for_finesse_ammunition_and_strength():
     meta = run("Dagger", context(rng, weapons=[dagger]))["meta"]
     assert (meta["ability"], meta["modifier"]) == ("DEX", 3)
 
-    strong = {**ARIA, "abilities": {**ARIA["abilities"], "STR": 18, "DEX": 10}}
+    strong = {
+        **ARIA,
+        "abilities": {**ARIA["abilities"], "strength": 18, "dexterity": 10},
+    }
     rng = ScriptedRng([10])
     meta = run("Dagger", context(rng, weapons=[dagger], character=strong))["meta"]
     assert (meta["ability"], meta["modifier"]) == ("STR", 4)
@@ -207,7 +236,7 @@ def test_ability_heuristic_for_finesse_ammunition_and_strength():
 
 def test_damage_is_floored_at_zero():
     club = weapon("Club", damage_dice="1d4", properties=["Light"])
-    weak = {**ARIA, "abilities": {**ARIA["abilities"], "STR": 1}}
+    weak = {**ARIA, "abilities": {**ARIA["abilities"], "strength": 1}}
     rng = ScriptedRng([15, 1])
     result = run("Club vs 10", context(rng, weapons=[club], character=weak))
     assert result["meta"]["modifier"] == -5
@@ -378,12 +407,16 @@ def test_real_catalog_attack_runs_end_to_end():
 
 
 def test_combat_hit_returns_pending_effect_and_never_writes():
+    class NoopEconomy:
+        def preview(self, *args, **kwargs):
+            return None
+
     rng = ScriptedRng([14, 5])
     ctx = context(rng)
     ctx.update(
         {
             "combat": True,
-            "action_economy": object(),
+            "action_economy": NoopEconomy(),
             "actor_id": "hero",
             "target_id": "goblin",
         }

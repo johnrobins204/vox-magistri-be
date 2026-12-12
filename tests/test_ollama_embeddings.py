@@ -23,34 +23,52 @@ def test_optional_embedding_settings():
 
 def test_ollama_embed_endpoint(monkeypatch):
     posts = []
+    instances = []
 
-    def fake_post(url, **kwargs):
-        posts.append((url, kwargs))
-        request = httpx.Request("POST", url)
-        return httpx.Response(
-            200,
-            json={"embeddings": [[0.25, 0.75]]},
-            request=request,
-        )
+    class AsyncPool:
+        def __init__(self, **kwargs):
+            instances.append(self)
 
-    monkeypatch.setattr("app.intelligence.client.httpx.post", fake_post)
+        async def post(self, url, **kwargs):
+            posts.append((url, kwargs))
+            request = httpx.Request("POST", url)
+            return httpx.Response(
+                200,
+                json={"embeddings": [[0.25, 0.75]]},
+                request=request,
+            )
+
+        async def aclose(self):
+            pass
+
+    monkeypatch.setattr("app.intelligence.client.httpx.AsyncClient", AsyncPool)
     client = OllamaClient("http://ollama.test", "chat-model", 7.0)
 
     vector = client.embed("cover", model="embed-model")
+    client.close()
 
     assert vector == [0.25, 0.75]
+    assert len(instances) == 1
     assert posts[0][0] == "http://ollama.test/api/embed"
     assert posts[0][1]["json"] == {"model": "embed-model", "input": "cover"}
 
 
 def test_ollama_embed_failures_map_to_intelligence_error(monkeypatch):
-    def fake_post(url, **kwargs):
-        raise httpx.ConnectError("offline")
+    class AsyncPool:
+        def __init__(self, **kwargs):
+            pass
 
-    monkeypatch.setattr("app.intelligence.client.httpx.post", fake_post)
+        async def post(self, url, **kwargs):
+            raise httpx.ConnectError("offline")
+
+        async def aclose(self):
+            pass
+
+    monkeypatch.setattr("app.intelligence.client.httpx.AsyncClient", AsyncPool)
     client = OllamaClient("http://ollama.test", "chat-model")
     with pytest.raises(IntelligenceError):
         client.embed("cover")
+    client.close()
 
 
 def test_inference_embed_uses_shared_lock(monkeypatch):
@@ -62,6 +80,9 @@ def test_inference_embed_uses_shared_lock(monkeypatch):
             assert text == "grapple"
             assert model == "embed-model"
             return [1.0, 0.0]
+
+        def close(self):
+            pass
 
     monkeypatch.setattr("app.services.inference_service.OllamaClient", FakeClient)
     from app.config import Settings

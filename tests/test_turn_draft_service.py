@@ -110,7 +110,7 @@ def test_missing_optional_plan_guide_is_explicit():
 
 
 def test_model_plan_that_overspends_is_saved_invalid_and_commit_rejects():
-    from app.services.action_economy_transitions import ActionEconomyError
+    from app.services.action_economy.action_economy_transitions import ActionEconomyError
 
     store = SqliteSessionStore(":memory:")
     store.create_session("s1")

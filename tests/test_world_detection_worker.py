@@ -252,7 +252,7 @@ def test_regenerate_in_place(world, make_svc, reply_text):
 
 def test_character_and_catalog_names_not_proposed(reply_text):
     store = SqliteSessionStore(":memory:")
-    store.create_session("s1", character={"name": "Aria"})
+    store.create_session("s1", character={"identity": {"name": "Aria"}})
     store.create_entity(name="Brightwater", status="canon")
     reply_text["v"] = F1 + " Marta fears Aria and the Goblin."
     # make_stub_service has no mention_stoplist parameter, so build the service directly.

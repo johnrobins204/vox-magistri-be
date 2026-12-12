@@ -18,7 +18,7 @@ from fastapi.testclient import TestClient
 
 from app.factory import create_app
 from app.intelligence.monster_blocks import render_stat_block
-from app.intelligence.prompt_builders import (
+from app.intelligence.prompts import (
     build_monster_prompt,
     build_rules_prompt,
 )

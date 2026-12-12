@@ -5,7 +5,7 @@ import pytest
 from app.models.encounter import CombatParticipant, EncounterState
 from app.reference.action_economy import ActionEconomyIndex, load_action_economy
 from app.schemas.action_economy import ActionEconomyPlan
-from app.services.action_economy_service import (
+from app.services.action_economy.action_economy_service import (
     ActionEconomyError,
     ActionEconomyService,
 )
@@ -25,6 +25,7 @@ def encounter():
         initiative=20,
         hp_current=20,
         hp_max=20,
+        npc_profile={},
     )
     other = CombatParticipant(
         id="goblin",
@@ -33,6 +34,7 @@ def encounter():
         initiative=10,
         hp_current=7,
         hp_max=7,
+        npc_profile={},
     )
     encounter = EncounterState(
         participants=[active, other],
@@ -73,12 +75,12 @@ def test_preview_is_ordered_server_costed_and_copied(economy, encounter):
         "damage",
         "end-turn",
     ]
-    assert result.encounter.actor_economies["hero"].walk_remaining == 15
-    assert result.encounter.actor_economies["hero"].action_remaining == 0
-    assert result.encounter.actor_economies["hero"].bonus_remaining == 0
+    assert result.encounter.actor_economies["hero"].movement.walk_remaining == 15
+    assert result.encounter.actor_economies["hero"].finite.action_remaining == 0
+    assert result.encounter.actor_economies["hero"].finite.bonus_remaining == 0
     assert encounter.model_dump(mode="json") == original
     result.encounter.actor_economies["hero"].movement.walk_remaining = 0
-    assert encounter.actor_economies["hero"].walk_remaining == 30
+    assert encounter.actor_economies["hero"].movement.walk_remaining == 30
 
 
 def test_budget_actor_ruleset_and_overrun_reject_before_output(economy, encounter):
@@ -136,7 +138,7 @@ def test_reaction_is_once_per_actor_and_only_off_turn(economy, encounter):
         steps=[{"kind": "reaction", "action_id": "opportunity-attack"}],
     )
     first = economy.preview(plan, encounter)
-    assert first.encounter.actor_economies["goblin"].reaction_remaining == 0
+    assert first.encounter.actor_economies["goblin"].finite.reaction_remaining == 0
 
     with pytest.raises(ActionEconomyError):
         economy.preview(plan, first.encounter)
@@ -180,3 +182,22 @@ def test_end_turn_last_and_unknown_or_missing_definition_fail_closed(economy, en
     )
     with pytest.raises(ActionEconomyError):
         economy.preview(end_not_last, encounter)
+
+
+def test_pure_executor_keeps_step_transition_order_without_mutating_input(encounter):
+    from app.services.action_economy.action_economy_executor import execute_plan
+
+    before = encounter.model_dump(mode="json")
+    plan = ActionEconomyPlan(
+        actor_id="hero",
+        steps=[
+            {"kind": "move", "distance_feet": 5},
+            {"kind": "bonus", "action_id": "offhand-attack"},
+        ],
+    )
+
+    result = execute_plan(plan, encounter, finalize_end_turn=False)
+
+    assert result.encounter.actor_economies["hero"].movement.walk_remaining == 25
+    assert result.encounter.actor_economies["hero"].finite.bonus_remaining == 0
+    assert encounter.model_dump(mode="json") == before

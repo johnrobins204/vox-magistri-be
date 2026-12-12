@@ -1,8 +1,9 @@
+from app.models.action_economy.actors import NPCProfile
 from app.models.character.character import Character
 from app.models.encounter import CombatParticipant, EncounterState
 from app.schemas.action_economy import ActionEconomyPlan
-from app.services.action_economy_resolutions import resolve_check, resolve_save
-from app.services.action_economy_service import ActionEconomyService
+from app.services.action_economy.action_economy_resolutions import resolve_check, resolve_save
+from app.services.action_economy.action_economy_service import ActionEconomyService
 
 
 class ScriptedRng:
@@ -17,12 +18,12 @@ class ScriptedRng:
 
 def test_check_save_server_modifiers_dc_and_advantage_are_deterministic():
     character = Character(
-        name="Hero",
-        level=5,
-        abilities={"STR": 16, "DEX": 14, "WIS": 12},
-        economy_profile={
-            "proficiencies": {"skills": {"perception": "expertise"}},
-            "checks_and_saves": {"wisdom": {"save_proficient": True}},
+        identity={"name": "Hero"},
+        progression={"classes": [{"class_slug": "fighter", "level": 5}]},
+        abilities={"strength": 16, "dexterity": 14, "wisdom": 12},
+        proficiencies={
+            "expertise": {"perception"},
+            "saving_throws": {"wisdom"},
         },
     )
     rng = ScriptedRng([7, 15])
@@ -51,9 +52,9 @@ def test_check_save_server_modifiers_dc_and_advantage_are_deterministic():
 
 def test_linked_check_reads_character_unlinked_reads_participant_no_mutation():
     character = Character(
-        name="Hero",
-        level=3,
-        abilities={"DEX": 16},
+        identity={"name": "Hero"},
+        progression={"classes": [{"class_slug": "fighter", "level": 3}]},
+        abilities={"dexterity": 16},
     )
     linked = CombatParticipant(
         id="hero",
@@ -71,9 +72,9 @@ def test_linked_check_reads_character_unlinked_reads_participant_no_mutation():
         initiative=10,
         hp_current=10,
         hp_max=10,
-        npc_profile={
-            "checks_and_saves": {"dexterity": {"misc_bonus": 4}},
-        },
+        npc_profile=NPCProfile(
+            skills={"misc_save_bonuses": {"dexterity": 4}},
+        ),
     )
     npc_encounter = EncounterState(participants=[npc], active_participant_id="wolf")
 
@@ -97,7 +98,11 @@ def test_linked_check_reads_character_unlinked_reads_participant_no_mutation():
 
 
 def test_preview_resolves_checks_and_saves_on_copies():
-    character = Character(name="Hero", level=1, abilities={"WIS": 14})
+    character = Character(
+        identity={"name": "Hero"},
+        progression={"classes": [{"class_slug": "fighter", "level": 1}]},
+        abilities={"wisdom": 14},
+    )
     participant = CombatParticipant(
         id="hero",
         name="Hero",
@@ -108,6 +113,7 @@ def test_preview_resolves_checks_and_saves_on_copies():
         character_link=True,
     )
     encounter = EncounterState(participants=[participant], active_participant_id="hero")
+    encounter.actor_economies["hero"].movement.walk_remaining = 35
     plan = ActionEconomyPlan(
         actor_id="hero",
         steps=[
@@ -120,3 +126,35 @@ def test_preview_resolves_checks_and_saves_on_copies():
     result = service.preview(plan, encounter, character=character, rng=ScriptedRng([12, 12]))
     assert [step.resolution["success"] for step in result.resolved_steps] == [True, True]
     assert encounter.model_dump(mode="json") == before
+
+
+def test_canonical_move_outcomes_are_deterministic_without_mutation():
+    participant = CombatParticipant(
+        id="hero",
+        name="Hero",
+        side="player",
+        initiative=20,
+        hp_current=10,
+        hp_max=10,
+        character_link=True,
+    )
+    encounter = EncounterState(participants=[participant], active_participant_id="hero")
+    encounter.actor_economies["hero"].movement.walk_remaining = 35
+    canonical = Character.model_validate(
+        {
+            "identity": {"name": "Hero"},
+            "economy_profile": {"combat_stats": {"speed_walk": 35}},
+        }
+    )
+    plan = ActionEconomyPlan(
+        actor_id="hero",
+        steps=[{"kind": "move", "distance_feet": 15}],
+    )
+    encounter_before = encounter.model_dump(mode="json")
+    canonical_before = canonical.model_dump(mode="json")
+
+    canonical_result = ActionEconomyService().preview(plan, encounter, character=canonical)
+
+    assert canonical_result.encounter.actor_economies["hero"].movement.walk_remaining == 20
+    assert encounter.model_dump(mode="json") == encounter_before
+    assert canonical.model_dump(mode="json") == canonical_before

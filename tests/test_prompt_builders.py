@@ -1,4 +1,4 @@
-"""Prompt pipeline builders in app/intelligence/prompt_builders.py (SPEC-0006 WP-2/WP-3; T-07..T-22).
+"""Prompt pipeline builders in app/intelligence/prompts (SPEC-0006 WP-2/WP-3; T-07..T-22).
 
 T-07..T-17 cover build_system_prompt and build_chat_messages; T-18..T-22 cover load_voice_configs.
 No test opens a network connection or needs Ollama.
@@ -11,17 +11,16 @@ import logging
 import pytest
 
 from app.config import PromptSettings, PromptVoiceSettings, Settings
-from app.intelligence.prompt_builders import (
+from app.intelligence.prompts import (
     DM_ROLE_PROMPT,
-    VOICE_CONFIGS_PATH,
-    _truncate,
     build_bounded_canon_narrative_context,
     build_chat_messages,
     build_system_prompt,
-    load_voice_configs,
+    truncate_prompt_field,
 )
+from app.intelligence.voice_config import VOICE_CONFIGS_PATH, load_voice_configs
 
-LOGGER_NAME = "app.intelligence.prompt_builders"
+LOGGER_NAME = "app.intelligence.voice_config"
 VOICE_KEYS = {"dm_voice", "dm_analysis", "player_voice", "player_journal"}
 DEFAULT_VOICE_LINE = (
     "VOICE: TONE:neutral|PERSONA:classic_dm|VERBOSITY:normal|SENSE:balanced|CONSEQ:moderate"
@@ -200,7 +199,7 @@ def test_t15_truncates_prior_messages_only():
     messages = build_chat_messages(
         SYSTEM, history, "cur", long_current, max_turns=6, max_field_len=20
     )
-    assert messages[1] == {"role": "user", "content": _truncate(long_prior, 20)}
+    assert messages[1] == {"role": "user", "content": truncate_prompt_field(long_prior, 20)}
     assert len(messages[1]["content"]) == 20
     assert messages[1]["content"].endswith("…")
     assert messages[2] == {"role": "assistant", "content": exact_prior}
@@ -266,6 +265,48 @@ def test_t17_plain_dicts_only_and_no_mutation():
         {"role": "user", "content": "now"},
     ]
     assert all(set(item) == {"role", "content"} for item in messages)
+
+
+def test_prompt_builders_are_deterministic_without_ambient_io(monkeypatch):
+    monkeypatch.setattr(
+        "pathlib.Path.read_text",
+        lambda *_args, **_kwargs: (_ for _ in ()).throw(AssertionError("file read")),
+    )
+    monkeypatch.setattr(
+        "app.config.get_settings",
+        lambda: (_ for _ in ()).throw(AssertionError("settings read")),
+    )
+    monkeypatch.setattr(
+        "app.intelligence.client.OllamaClient.generate",
+        lambda *_args, **_kwargs: (_ for _ in ()).throw(AssertionError("model call")),
+    )
+
+    first = build_system_prompt(Settings().prompts, {"dm_voice": "VOICE"})
+    messages = [
+        {
+            "id": "u1",
+            "role": "user",
+            "content": "Before",
+            "status": "completed",
+            "meta": {},
+        }
+    ]
+    before = copy.deepcopy(messages)
+
+    assert build_system_prompt(Settings().prompts, {"dm_voice": "VOICE"}) == first
+    assert build_chat_messages(
+        first,
+        messages,
+        "current",
+        "Now",
+        max_turns=2,
+        max_field_len=20,
+    ) == [
+        {"role": "system", "content": first},
+        {"role": "user", "content": "Before"},
+        {"role": "user", "content": "Now"},
+    ]
+    assert messages == before
 
 
 # --- canon filter (SPEC-0016 WP-3; T-20, T-21) -------------------------------------------

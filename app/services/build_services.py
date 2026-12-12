@@ -8,7 +8,7 @@ from app.reference.loader import load_entries
 from app.reference.rules import RULES_PATH, Rule
 from app.reference.species import load_species
 from app.reference.weapons import WEAPONS_PATH, Weapon
-from app.services.action_economy_service import ActionEconomyService
+from app.services.action_economy.action_economy_service import ActionEconomyService
 from app.services.adjudication_pipeline import AdjudicationPipeline
 from app.services.encounter_service import EncounterService
 from app.services.game_mutation_service import GameMutationService

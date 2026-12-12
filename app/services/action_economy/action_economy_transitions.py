@@ -2,28 +2,22 @@
 
 from __future__ import annotations
 
-from copy import deepcopy
-from typing import Any
-
 from app.models.action_economy import ParticipantEconomyState
 from app.models.base import DomainInvariantError
+from app.models.encounter import EncounterState
 
 
 class ActionEconomyError(DomainInvariantError):
     """A plan or state is illegal for the server-owned action economy."""
 
 
-def _copy_model_or_value(value: Any) -> Any:
-    if hasattr(value, "model_copy"):
-        return value.model_copy(deep=True)
-    return deepcopy(value)
-
-
-def get_actor_economy(encounter: Any, actor_id: str) -> ParticipantEconomyState:
-    state = getattr(encounter, "actor_economies", None)
-    if not isinstance(state, dict) or actor_id not in state:
+def get_actor_economy(
+    encounter: EncounterState,
+    actor_id: str,
+) -> ParticipantEconomyState:
+    if actor_id not in encounter.actor_economies:
         raise ActionEconomyError("unknown actor economy state")
-    return state[actor_id]
+    return encounter.actor_economies[actor_id]
 
 
 def spend_movement(state: ParticipantEconomyState, distance: int) -> None:
@@ -41,13 +35,13 @@ def spend_finite(state: ParticipantEconomyState, kind: str) -> None:
     setattr(state.finite, field, remaining - 1)
 
 
-def require_active_actor(encounter: Any, actor_id: str) -> None:
-    if getattr(encounter, "active_participant_id", None) != actor_id:
+def require_active_actor(encounter: EncounterState, actor_id: str) -> None:
+    if encounter.active_participant_id != actor_id:
         raise ActionEconomyError("actor is not the active participant")
 
 
-def require_off_turn_reaction(encounter: Any, actor_id: str) -> None:
-    if getattr(encounter, "active_participant_id", None) == actor_id:
+def require_off_turn_reaction(encounter: EncounterState, actor_id: str) -> None:
+    if encounter.active_participant_id == actor_id:
         raise ActionEconomyError("reaction is not allowed while the actor is active")
 
 

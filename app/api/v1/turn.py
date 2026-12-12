@@ -1,4 +1,8 @@
 import asyncio
+import threading
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+from dataclasses import dataclass
 from typing import Annotated
 from uuid import uuid4
 
@@ -28,7 +32,39 @@ router = APIRouter(
     tags=["turn"],
     dependencies=[Depends(require_local_token)],
 )
-_opening_locks: dict[str, asyncio.Lock] = {}
+
+
+@dataclass
+class _OpeningLockEntry:
+    lock: asyncio.Lock
+    users: int = 0
+
+
+_opening_locks: dict[str, _OpeningLockEntry] = {}
+_opening_locks_guard = threading.Lock()
+
+
+@asynccontextmanager
+async def _opening_lock(session_id: str) -> AsyncIterator[None]:
+    with _opening_locks_guard:
+        entry = _opening_locks.get(session_id)
+        if entry is None:
+            entry = _OpeningLockEntry(asyncio.Lock())
+            _opening_locks[session_id] = entry
+        entry.users += 1
+
+    acquired = False
+    try:
+        await entry.lock.acquire()
+        acquired = True
+        yield
+    finally:
+        if acquired:
+            entry.lock.release()
+        with _opening_locks_guard:
+            entry.users -= 1
+            if entry.users == 0 and _opening_locks.get(session_id) is entry:
+                _opening_locks.pop(session_id)
 
 
 def _turn_service_or_503():
@@ -45,7 +81,7 @@ async def open_session(
     inference: Annotated[InferenceService, Depends(get_inference_service)],
     world_store: Annotated[WorldStore | None, Depends(get_world_store)],
 ):
-    async with _opening_locks.setdefault(session_id, asyncio.Lock()):
+    async with _opening_lock(session_id):
         return await _open_session_locked(session_id, store, inference, world_store)
 
 

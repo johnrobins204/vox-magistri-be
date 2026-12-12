@@ -9,7 +9,7 @@ from app.intelligence.adjudication import (
     parse_adjudicator_output,
     parse_narrator_output,
 )
-from app.intelligence.prompt_builders import (
+from app.intelligence.prompts import (
     NarratorVoiceParams,
     build_adjudication_narrator_prompt,
     build_adjudication_prompt,

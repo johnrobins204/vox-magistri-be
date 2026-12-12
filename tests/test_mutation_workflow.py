@@ -6,7 +6,7 @@ import pytest
 from app.intelligence.tools import ToolError, attack
 from app.intelligence.tools.attack import run
 from app.models.encounter import CombatParticipant, EncounterState
-from app.services.action_economy_service import ActionEconomyService
+from app.services.action_economy.action_economy_service import ActionEconomyService
 from app.services.game_mutation_service import GameMutationService
 from app.services.game_mutation_workflow import (
     ATTACK_DAMAGE_COMPENSATION,
@@ -20,14 +20,18 @@ from app.services.tool_service import ToolService
 def character():
     return {
         "id": "char-1",
-        "name": "Aria",
-        "char_class": "fighter",
-        "level": 1,
-        "hp_current": 10,
-        "hp_max": 20,
-        "temp_hp": 0,
+        "identity": {"name": "Aria"},
+        "progression": {"classes": [{"class_slug": "fighter", "level": 1}]},
+        "hit_points": {"current": 10, "maximum": 20, "temporary": 0},
         "conditions": [],
-        "abilities": {"STR": 12, "DEX": 16, "CON": 13, "INT": 11, "WIS": 15, "CHA": 10},
+        "abilities": {
+            "strength": 12,
+            "dexterity": 16,
+            "constitution": 13,
+            "intelligence": 11,
+            "wisdom": 15,
+            "charisma": 10,
+        },
     }
 
 
@@ -111,7 +115,7 @@ def test_attack_tool_never_writes_when_mutation_context_is_present(store):
 
     assert result["meta"]["committed"] is False
     assert result["meta"]["pending_effect"] is None
-    assert store.get_character("s-1")["hp_current"] == 10
+    assert store.get_character("s-1")["hit_points"]["current"] == 10
     assert store.list_mutation_audit("s-1") == []
 
 
@@ -131,7 +135,7 @@ def test_client_context_cannot_override_server_target_session_or_source(store):
         },
     )
     assert result["meta"]["committed"] is False
-    assert store.get_character("s-1")["hp_current"] == 10
+    assert store.get_character("s-1")["hit_points"]["current"] == 10
 
 
 def test_direct_combat_attack_uses_one_server_plan_and_commits_once(store):
@@ -155,7 +159,7 @@ def test_direct_combat_attack_uses_one_server_plan_and_commits_once(store):
 
     assert result["meta"]["committed"] is True
     assert result["meta"]["pending_effect"] is None
-    assert store.get_character("s-1")["hp_current"] == 4
+    assert store.get_character("s-1")["hit_points"]["current"] == 4
     assert len(store.list_mutation_audit("s-1")) == 1
 
 
@@ -170,7 +174,7 @@ def test_miss_does_not_commit(store):
 
 def test_zero_damage_does_not_commit(store):
     character_data = copy.deepcopy(store.get_character("s-1"))
-    character_data["abilities"] = {"STR": 1}
+    character_data["abilities"]["strength"] = 1
     store._conn.execute(
         "UPDATE sessions SET character = ? WHERE id = ?",
         (json.dumps(character_data), "s-1"),
@@ -215,7 +219,7 @@ def test_unapproved_workflow_and_command_are_rejected_without_writes(store):
             amount=1,
         )
 
-    assert store.get_character("s-1")["hp_current"] == 10
+    assert store.get_character("s-1")["hit_points"]["current"] == 10
     assert store.list_mutation_audit("s-1") == []
 
 

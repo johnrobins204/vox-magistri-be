@@ -1,5 +1,4 @@
-from typing import Any
-
+from app.models.character.character import Character
 from app.models.conditions import normalize_conditions
 from app.models.encounter import CombatParticipant, EncounterState
 from app.schemas.mutations import (
@@ -7,6 +6,10 @@ from app.schemas.mutations import (
     DamageCommand,
     HealCommand,
     RemoveConditionCommand,
+)
+from app.services.action_economy.action_economy_resolutions import (
+    recharge_resources,
+    resolve_participant_actor,
 )
 from app.services.logger import get_logger
 
@@ -39,9 +42,7 @@ def start_encounter(
 
 def advance_turn(
     encounter: EncounterState,
-    character: Any = None,
-    npc_profile: Any = None,
-    **kwargs: Any,
+    character: Character | None = None,
 ) -> EncounterState:
     """Advance one turn, incrementing the round after the final participant."""
     # Revalidation initializes legacy/missing transient participant state.
@@ -54,20 +55,15 @@ def advance_turn(
     next_index = (current + 1) % len(active_ids)
     next_actor = ordered[next_index]
     next_state = copied.actor_economies[next_actor.id]
-    walk_speed = 30
-    if character is not None and next_actor.character_link:
-        economy_profile = getattr(character, "economy_profile", None)
-        combat_stats = getattr(economy_profile, "combat_stats", None)
-        if combat_stats is not None:
-            walk_speed = getattr(combat_stats, "speed_walk", 30)
-    elif npc_profile is not None:
-        combat_stats = getattr(npc_profile, "combat_stats", None)
-        if combat_stats is not None:
-            walk_speed = getattr(combat_stats, "speed_walk", 30)
-    elif next_actor.npc_profile is not None:
-        combat_stats = getattr(next_actor.npc_profile, "combat_stats", None)
-        if combat_stats is not None:
-            walk_speed = getattr(combat_stats, "speed_walk", 30)
+    actor = None
+    if next_actor.character_link or next_actor.npc_profile is not None:
+        actor = resolve_participant_actor(copied, next_actor.id, character)
+    if actor is not None and actor.character is not None:
+        walk_speed = actor.character.economy_profile.combat_stats.speed_walk
+    elif actor is not None and actor.npc_profile is not None:
+        walk_speed = actor.npc_profile.combat_stats.speed_walk
+    else:
+        walk_speed = 30
     next_state.movement.walk_remaining = walk_speed
     next_state.movement.fly_remaining = 0
     next_state.movement.swim_remaining = 0
@@ -79,30 +75,9 @@ def advance_turn(
     next_state.plan.total_steps = 0
     next_state.plan.completed_steps = 0
 
-    # Character/NPC recharge is reapplied once at start of the next owner's turn.
-    for participant in ordered:
-        if participant.id == next_actor.id:
-            if character is not None:
-                try:
-                    from app.services.action_economy_resolutions import recharge_resources
-
-                    recharge_resources(character, None, "turn")
-                except Exception:
-                    logger.exception(
-                        "Character turn recharge failed",
-                        extra={"participant_id": participant.id},
-                    )
-            elif participant.npc_profile is not None:
-                try:
-                    from app.services.action_economy_resolutions import recharge_resources
-
-                    recharge = recharge_resources(None, participant.npc_profile, "turn")
-                    participant.npc_profile = recharge["npc_profile"]
-                except Exception:
-                    logger.exception(
-                        "NPC turn recharge failed",
-                        extra={"participant_id": participant.id},
-                    )
+    if actor is not None and actor.npc_profile is not None:
+        recharge = recharge_resources(None, actor.npc_profile, "turn")
+        next_actor.npc_profile = recharge["npc_profile"]
 
     return copied.model_copy(
         deep=True,

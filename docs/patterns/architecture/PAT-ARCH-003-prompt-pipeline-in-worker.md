@@ -22,17 +22,17 @@ Use this pattern for any LLM call that answers a session message: the chat reply
 and later streaming (REQ-0007) or tool-driven narration (REQ-0008) if they build
 conversational prompts. It applies on top of
 [PAT-ARCH-001](./PAT-ARCH-001-session-store-single-api.md): transports stay thin, and only
-the worker writes replies. It does not cover one-shot prompts that have no session
-history, such as `prompting.build_session_prompt` or `build_world_guidance_prompt`. Those
-may keep returning a single string.
+the worker writes replies. One-shot prompts that have no session history are governed by
+the same pure, canonical ownership rule through PAT-ARCH-028 and may return a single string.
 
 ## Solution
 1. **Builders are pure functions over plain dicts.** They take store message dicts
    (`{id, role, content, status, meta, ...}` as returned by `SessionStore.list_messages`)
    plus plain values (settings models, strings, ints). They never read ORM attributes,
    never call the store, and never do I/O. They return an ordered Ollama chat list
-   `[{"role": ..., "content": ...}, ...]`. They live in
-   `app/intelligence/prompt_builders.py`.
+   `[{"role": ..., "content": ...}, ...]`. They live below
+   `app/intelligence/prompts/`, whose `__init__.py` facade is the production import
+   surface.
 2. **Order is fixed.** The list has exactly one `system` message first, then at most
    `max_turns` prior messages, then the current `user` message last. Prior messages
    are those before the current message in store order, with `status == "completed"`,
@@ -102,10 +102,13 @@ may keep returning a single string.
 - Worker tests must stub the service-owned `_client.chat`.
 
 ## Examples
-- `app/intelligence/prompt_builders.py`: `load_voice_configs` (line 39), `build_system_prompt`
-  (line 170), `build_chat_messages` (line 187).
+- `app/intelligence/prompts/chat.py`: canonical chat, context and ordering builders.
+- `app/intelligence/prompts/one_shot.py`: canonical one-shot adjudication, rules,
+  monster and campaign builders.
+- `app/intelligence/prompts/workflow.py` and `formats.py`: canonical workflow and
+  preserved named public formats.
 - `app/intelligence/client.py`: `OllamaClient.chat` (line 56); `generate` delegates to it (line 85).
 - `app/services/inference_service.py`: the system prompt is built once in `__init__` (line 55)
   and the request is assembled per job in `_worker_loop` (`build_chat_messages`, line 173).
-- Tests: `tests/test_prompt_pipeline.py` (worker path), `tests/test_prompt_builders.py`,
-  `tests/test_ollama_client.py`.
+- Tests: `tests/test_prompt_pipeline.py` and the prompt-package unit suites cover the
+  worker path and chat construction; `tests/test_ollama_client.py` covers transport.

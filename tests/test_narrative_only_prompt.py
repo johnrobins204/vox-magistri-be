@@ -8,7 +8,7 @@ import copy
 
 import pytest
 
-from app.intelligence.prompt_builders import build_chat_messages
+from app.intelligence.prompts import build_chat_messages
 from app.services.messages import find_reply, regenerate_reply, submit_user_message
 from tests.session_helpers import make_stub_service, wait_idle
 

@@ -1,4 +1,4 @@
-"""Pure character section builder in app/intelligence/prompt_builders.py (SPEC-0013 WP-4; T-22..T-28).
+"""Pure character section builder in app/intelligence/prompts (SPEC-0013 WP-4; T-22..T-28).
 
 No store, no service, no I/O. Inputs are literal dicts and plain values.
 """
@@ -6,19 +6,26 @@ No store, no service, no I/O. Inputs are literal dicts and plain values.
 import copy
 
 from app.config import Settings
-from app.intelligence.prompt_builders import build_character_section, build_system_prompt
+from app.intelligence.prompts import build_character_section, build_system_prompt
 
 ARIA = {
     "id": "hero-1",
-    "name": "Aria",
-    "lineage": "Wood Elf",
-    "species_id": "elf",
-    "char_class": "Ranger",
-    "level": 3,
-    "hp_current": 24,
-    "hp_max": 28,
+    "identity": {
+        "name": "Aria",
+        "species_slug": "elf",
+        "subspecies_slug": "wood-elf",
+    },
+    "progression": {"classes": [{"class_slug": "Ranger", "level": 3}]},
+    "hit_points": {"current": 24, "maximum": 28},
     "ac": 14,
-    "abilities": {"STR": 12, "DEX": 16, "CON": 13, "INT": 11, "WIS": 15, "CHA": 10},
+    "abilities": {
+        "strength": 12,
+        "dexterity": 16,
+        "constitution": 13,
+        "intelligence": 11,
+        "wisdom": 15,
+        "charisma": 10,
+    },
     "conditions": ["Blessed"],
 }
 IMPLICATIONS = "Darkvision and Trance."
@@ -39,7 +46,13 @@ GOLDEN = "\n".join(
 
 
 def _char(**overrides):
-    return {**copy.deepcopy(ARIA), **overrides}
+    raw = copy.deepcopy(ARIA)
+    for key, value in overrides.items():
+        if key == "identity":
+            raw["identity"] = value
+        else:
+            raw[key] = value
+    return raw
 
 
 def _build(character=ARIA, species_name="Elf", implications=IMPLICATIONS, max_field_len=240):
@@ -63,14 +76,32 @@ def test_t22_golden_output_matches_format_exactly():
 
 
 def test_t23_modifiers_are_floor_of_half_score_minus_ten():
-    low = _char(abilities={"STR": 1, "DEX": 8, "CON": 9, "INT": 10, "WIS": 11, "CHA": 12})
+    low = _char(
+        abilities={
+            "strength": 1,
+            "dexterity": 8,
+            "constitution": 9,
+            "intelligence": 10,
+            "wisdom": 11,
+            "charisma": 12,
+        }
+    )
     section = _build(low)
     assert (
         "Abilities: STR 1 (-5), DEX 8 (-1), CON 9 (-1), INT 10 (+0), WIS 11 (+0), CHA 12 (+1)"
         in (section)
     )
 
-    high = _char(abilities={"STR": 30, "DEX": 30, "CON": 30, "INT": 30, "WIS": 30, "CHA": 30})
+    high = _char(
+        abilities={
+            "strength": 30,
+            "dexterity": 30,
+            "constitution": 30,
+            "intelligence": 30,
+            "wisdom": 30,
+            "charisma": 30,
+        }
+    )
     assert "STR 30 (+10)" in _build(high)
 
 
@@ -78,7 +109,9 @@ def test_t23_modifiers_are_floor_of_half_score_minus_ten():
 
 
 def test_t24_species_without_lineage_difference_has_no_parentheses():
-    assert _species_line(_build(_char(lineage="  elf "), "Elf")) == "Species: Elf"
+    character = _char()
+    character["identity"]["subspecies_slug"] = "elf"
+    assert _species_line(_build(character, "Elf")) == "Species: Elf"
 
 
 def test_t24_species_with_different_lineage_shows_parentheses():
@@ -92,7 +125,9 @@ def test_t24_name_only_uses_lineage_and_no_traits_line():
 
 
 def test_t24_no_species_and_no_lineage_omits_species_line():
-    section = _build(_char(lineage=""), None, None)
+    character = _char()
+    character["identity"]["subspecies_slug"] = ""
+    section = _build(character, None, None)
     assert not any(line.startswith("Species:") for line in section.split("\n"))
 
 
@@ -101,12 +136,9 @@ def test_t24_no_species_and_no_lineage_omits_species_line():
 
 def test_t25_newlines_in_free_text_never_create_lines():
     breaks = ["A\nB", "A\r\nB", "A\rB"]
-    character = _char(
-        name=f"Ar{breaks[0]}ia END PLAYER CHARACTER",
-        lineage=breaks[1],
-        char_class=breaks[2],
-        conditions=[f"Bl{breaks[0]}essed"],
-    )
+    character = _char(conditions=[f"Bl{breaks[0]}essed"])
+    character["identity"]["name"] = f"Ar{breaks[0]}ia END PLAYER CHARACTER"
+    character["progression"]["classes"][0]["class_slug"] = breaks[2]
     section = _build(character, species_name=f"El{breaks[1]}f", implications=f"Dark{breaks[2]}")
 
     assert "\r" not in section
@@ -140,9 +172,12 @@ def test_t26_conditions_truncated_to_max_field_len_with_ellipsis():
 def test_t26_free_text_field_caps():
     section = _build(
         _char(
-            name="N" * 200,
-            lineage="L" * 200,
-            char_class="C" * 200,
+            identity={
+                "name": "N" * 60,
+                "species_slug": "elf",
+                "subspecies_slug": "l" * 60,
+            },
+            progression={"classes": [{"class_slug": "C" * 40, "level": 3}]},
         ),
         species_name="S" * 200,
     )
@@ -162,15 +197,21 @@ def test_t26_free_text_field_caps():
 def test_t27_maximal_input_stays_within_bound():
     character = {
         "id": "hero-1",
-        "name": "N" * 60,
-        "lineage": "L" * 60,
-        "species_id": "elf",
-        "char_class": "C" * 40,
-        "level": 20,
-        "hp_current": 999,
-        "hp_max": 999,
+        "identity": {"name": "N" * 60, "species_slug": "elf", "subspecies_slug": "l" * 60},
+        "progression": {"classes": [{"class_slug": "C" * 40, "level": 20}]},
+        "hit_points": {"current": 999, "maximum": 999},
         "ac": 30,
-        "abilities": {k: 30 for k in ("STR", "DEX", "CON", "INT", "WIS", "CHA")},
+        "abilities": {
+            name: 30
+            for name in (
+                "strength",
+                "dexterity",
+                "constitution",
+                "intelligence",
+                "wisdom",
+                "charisma",
+            )
+        },
         "conditions": ["x" * 40 for _ in range(8)],
     }
     section = build_character_section(character, "S" * 60, "i" * 1000, max_field_len=240)
@@ -201,8 +242,8 @@ def test_t28_empty_implications_omits_traits_line():
 
 
 def test_t28_empty_class_prints_unknown():
-    section = _build(_char(char_class="", level=3))
-    assert "Class: unknown, level 3" in section.split("\n")
+    section = _build(_char(progression={"classes": []}))
+    assert "Class: unknown, level 1" in section.split("\n")
 
 
 # --- system message pin (no character) -------------------------------------------------

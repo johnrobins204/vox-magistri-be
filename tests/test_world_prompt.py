@@ -1,10 +1,10 @@
 import random
 from datetime import UTC, datetime, timedelta
 
-from app.intelligence.prompt_builders import (
-    _entity_line,
-    _world_tokens,
+from app.intelligence.prompts import (
+    build_entity_line,
     build_world_section,
+    extract_world_tokens,
     select_world_entities,
 )
 
@@ -111,13 +111,13 @@ def test_never_truncates():
         ent(2, "Small", age_days=1),
         ent(3, "Tiny", age_days=2),
     ]
-    lines = {e["id"]: _entity_line(e) for e in entities}
+    lines = {e["id"]: build_entity_line(e) for e in entities}
     # Big is ranked first (newest, all zero score) but does not fit; the smaller ones pack.
     budget = len(lines[1]) - 1
     selected = select_world_entities(entities, [], budget)
     assert ids(selected) == [2, 3]
     for e in selected:
-        assert _entity_line(e) in build_world_section(selected)
+        assert build_entity_line(e) in build_world_section(selected)
 
     # Exact budget packs all; one less drops the last-ranked.
     order = [1, 2, 3]
@@ -147,11 +147,11 @@ def test_section_format():
         aliases=["  Anchor Inn ", "", "Rusty"],
         notes="a tavern\nwith\r\nlow beams  ",
     )
-    assert _entity_line(e) == (
+    assert build_entity_line(e) == (
         "- [place] The Rusty Anchor (also: Anchor Inn, Rusty): a tavern with low beams"
     )
     plain = ent(2, "Gorm", notes="   ")
-    assert _entity_line(plain) == "- [npc] Gorm"
+    assert build_entity_line(plain) == "- [npc] Gorm"
 
     section = build_world_section([e, plain])
     assert section == (
@@ -164,9 +164,9 @@ def test_section_format():
 
 # T-25
 def test_matching_rules():
-    assert "rusty" in _world_tokens("RUSTY Anchor")
-    assert "the" not in _world_tokens("The Rusty Anchor")
-    assert "ab" not in _world_tokens("ab")
+    assert "rusty" in extract_world_tokens("RUSTY Anchor")
+    assert "the" not in extract_world_tokens("The Rusty Anchor")
+    assert "ab" not in extract_world_tokens("ab")
 
     # Tavern is older, so it ranks second unless the query scores it.
     tavern = ent(1, "The Rusty Anchor", age_days=5)

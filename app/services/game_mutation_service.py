@@ -62,12 +62,8 @@ TYPE_REGISTRY: dict[type[CharacterMutation], TypedMutator] = {
 
 
 class GameMutationService:
-    def __init__(
-        self, store: SessionStore | None = None, *, session_store: SessionStore | None = None
-    ):
-        self.store = store if store is not None else session_store
-        if self.store is None:
-            raise ValueError("Mutation store is required")
+    def __init__(self, store: SessionStore):
+        self.store = store
 
     def mutate(
         self,
@@ -140,8 +136,8 @@ class GameMutationService:
                         raise MutationError(409, "Linked participant character is missing")
                     character = Character.model_validate(raw_character)
                     if (
-                        participant.hp_current != character.hp_current
-                        or participant.hp_max != character.hp_max
+                        participant.hp_current != character.hit_points.current
+                        or participant.hp_max != character.hit_points.maximum
                         or participant.conditions != character.conditions
                     ):
                         raise MutationError(
@@ -160,15 +156,12 @@ class GameMutationService:
                     else:
                         raise MutationError(409, "Combat outcome is unsupported")
 
-                    changed_character = Character.model_validate(
-                        changed_character.model_dump(mode="json")
-                    )
                     changed_encounter = encounter.model_copy(deep=True)
                     changed_participant = participant.model_copy(
                         deep=True,
                         update={
-                            "hp_current": changed_character.hp_current,
-                            "hp_max": changed_character.hp_max,
+                            "hp_current": changed_character.hit_points.current,
+                            "hp_max": changed_character.hit_points.maximum,
                             "conditions": changed_character.conditions,
                         },
                     )
@@ -239,25 +232,11 @@ class GameMutationService:
                 raise MutationError(409, "Mutation target is unregistered")
 
             if isinstance(command, LevelUpCommand):
-                progression = CharacterProgression.model_validate(
-                    {
-                        "classes": (
-                            [
-                                {
-                                    "class_slug": character.char_class,
-                                    "level": character.level,
-                                }
-                            ]
-                            if character.char_class
-                            else []
-                        )
-                    }
-                )
+                progression = character.progression
                 changed_character, _changed_progression = handler(character, progression, command)
             else:
                 changed_character = handler(character, command)
 
-            changed_character = Character.model_validate(changed_character.model_dump(mode="json"))
             if changed_character.id != target_id:
                 raise MutationError(409, "Character target does not belong to this session")
 
