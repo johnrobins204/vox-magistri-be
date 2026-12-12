@@ -1,4 +1,4 @@
-import type { AbilityKey } from './character'
+import type { AbilityKey } from '../types'
 
 export interface CharacterData {
   id: string

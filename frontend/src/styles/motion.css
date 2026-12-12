@@ -36,9 +36,13 @@
   *,
   *::before,
   *::after {
+    /* stylelint-disable-next-line declaration-no-important -- accessibility override */
     scroll-behavior: auto !important;
+    /* stylelint-disable-next-line declaration-no-important -- accessibility override */
     animation-duration: 0.01ms !important;
+    /* stylelint-disable-next-line declaration-no-important -- accessibility override */
     animation-iteration-count: 1 !important;
+    /* stylelint-disable-next-line declaration-no-important -- accessibility override */
     transition-duration: 0.01ms !important;
   }
 }

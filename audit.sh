@@ -94,7 +94,8 @@ check_analyzer() {
   "$@" >"$output_file" 2>&1
   status=$?
 
-  if [[ "$status" -ne 0 && "$status" -ne 1 ]]; then
+  if [[ "$status" -ne 0 && "$status" -ne 1 ]] \
+    && ! [[ "$label" == "Vulture dead code" && "$status" -eq 3 ]]; then
     echo "TOOL-ERROR: $label exited with unexpected status $status."
     cat "$output_file"
     return 2
@@ -115,18 +116,25 @@ report_command() {
   local label="$1"
   local count="$2"
   shift 2
+  local classification="analyzer-complete"
+  local status=0
+  local output_file="$TMP_DIR/${label//[^A-Za-z0-9_.-]/_}.report"
+  if check_analyzer "$label" "$count" -- "$@" >"$output_file" 2>&1; then
+    :
+  else
+    classification="tool-error"
+    status=2
+  fi
   {
     echo ""
     echo "## $label"
     echo ""
     echo '```text'
-    if ! check_analyzer "$label" "$count" -- "$@"; then
-      echo "Classification: tool-error"
-    else
-      echo "Classification: analyzer-complete"
-    fi
+    cat "$output_file"
+    echo "Classification: $classification"
     echo '```'
   } >>"$REPORT_FILE"
+  return "$status"
 }
 
 run_audit() {
@@ -135,6 +143,7 @@ run_audit() {
   local py_count=0
   local js_count=0
   local css_count=0
+  local tool_errors=0
   local path
   local -a py_paths=()
   local -a js_paths=()
@@ -175,11 +184,12 @@ EOF
     "$pyvenv/bin/pip" install -q ruff==0.9.10 radon==6.0.1 vulture==2.14
     report_command "Ruff structural diagnostics" "$py_count" \
       "$pyvenv/bin/ruff" check "${py_paths[@]}" \
-      --select C901,PLR,B,F401,F841 --output-format concise
+      --select C901,PLR,B,F401,F841 --output-format concise || tool_errors=$((tool_errors + 1))
     report_command "Radon complexity" "$py_count" \
-      "$pyvenv/bin/radon" cc "${py_paths[@]}" -s -a -n C
+      "$pyvenv/bin/radon" cc "${py_paths[@]}" -s -a -n C || tool_errors=$((tool_errors + 1))
     report_command "Vulture dead code" "$py_count" \
-      "$pyvenv/bin/vulture" "${py_paths[@]}" --min-confidence 80
+      "$pyvenv/bin/vulture" "${py_paths[@]}" --min-confidence 80 \
+      || tool_errors=$((tool_errors + 1))
   fi
 
   if [[ "$js_count" -gt 0 ]]; then
@@ -215,9 +225,12 @@ module.exports = {
 };
 EOF
     report_command "Biome frontend diagnostics" "$js_count" \
-      bash -c "cd \"$AUDIT_ROOT/frontend\" && npx --yes @biomejs/biome@1.9.4 lint --config-path=\"$TMP_DIR\" --max-diagnostics=80 src"
+      bash -c "cd \"$AUDIT_ROOT/frontend\" && npx --yes @biomejs/biome@1.9.4 lint --config-path=\"$TMP_DIR\" --max-diagnostics=80 src" \
+      || tool_errors=$((tool_errors + 1))
     report_command "Dependency-cruiser frontend graph" "$js_count" \
-      bash -c "cd \"$AUDIT_ROOT/frontend\" && npx --yes dependency-cruiser@16.10.0 src --config \"$TMP_DIR/dependency-cruiser.cjs\" --output-type err-long"
+      npx --yes dependency-cruiser@16.10.0 "${js_paths[@]}" \
+      --config "$TMP_DIR/dependency-cruiser.cjs" --output-type err-long \
+      || tool_errors=$((tool_errors + 1))
   fi
 
   if [[ "$css_count" -gt 0 ]]; then
@@ -234,16 +247,22 @@ module.exports = {
 };
 EOF
     report_command "Wallace stylesheet metrics" "$css_count" \
-      npx --yes wallace-cli@3.0.0 "${css_paths[@]}"
+      bash -c 'cd "$1" && shift && npx --yes wallace-cli@3.0.0 "$@"' \
+      bash "$AUDIT_ROOT" "${css_paths[@]#$AUDIT_ROOT/}" \
+      || tool_errors=$((tool_errors + 1))
     report_command "Stylelint stylesheet diagnostics" "$css_count" \
       npx --yes stylelint@16.20.0 "${css_paths[@]}" \
-      --config "$TMP_DIR/stylelint.config.cjs"
+      --config "$TMP_DIR/stylelint.config.cjs" || tool_errors=$((tool_errors + 1))
   fi
 
   report_command "JSCPD duplication" "$total_count" \
     npx --yes jscpd@4.0.5 "${OWNED_PATHS[@]}" --min-lines 10 --min-tokens 50 \
-    --reporters console
+    --reporters console || tool_errors=$((tool_errors + 1))
 
+  if [[ "$tool_errors" -ne 0 ]]; then
+    echo "AUDIT FAILED: $tool_errors analyzer sections are tool-error; see $REPORT_FILE." >&2
+    return 2
+  fi
   echo "Audit complete: $REPORT_FILE"
 }
 

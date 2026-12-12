@@ -27,7 +27,7 @@ body {
   min-height: 100vh;
 }
 
-#root {
+:where(#root) {
   height: 100dvh;
   padding: clamp(0.6rem, 1.6vw, 1.4rem);
   display: flex;

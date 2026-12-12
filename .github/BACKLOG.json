@@ -1735,7 +1735,7 @@
       "id": "REQ-0075",
       "title": "Remediate codebase audit architectural defects",
       "restatement": "The repository MUST define a prioritized, dependency-ordered remediation plan for the architectural defects reported in codebase_audit_report.md: first establish a trustworthy audit scope that excludes venv, mutants, caches, and other generated artifacts; then address genuine import-cycle and dependency-direction defects, concentrated Python complexity in core turn/action-economy/inference paths, frontend type-cycle or ownership defects, CSS specificity and override defects, and audit-tool configuration defects. The plan MUST distinguish confirmed defects from tool/noise artifacts, MUST minimize edits under docs/constraints.md, MUST preserve current behavior, and MUST NOT modify source code during planning. Each later work package SHOULD have explicit acceptance criteria and regression validation, including focused tests plus lint/type/build checks; broad productionization and speculative compatibility work MUST NOT be included.",
-      "status": "in_progress",
+      "status": "blocked",
       "created_at": "2026-12-12",
       "updated_at": "2026-12-12",
       "adr_id": "ADR-0052",
@@ -1744,9 +1744,12 @@
         "[COMPLETE] Restate requirement",
         "[COMPLETE] Architecture review (ADR-0052 accepted)",
         "[COMPLETE] Spec drafting (SPEC-0067 accepted)",
-        "[PENDING] Implementation"
+        "[IN_PROGRESS] Implementation (WP-1 through WP-8 staged; blocked by unmet closure evidence, 12 full-gate failures, and unexecuted analyzer suite)"
       ],
-      "follow_ups": []
+      "follow_ups": [
+        "Restore the repository-wide gate baseline: resolve 12 unrelated failures in backlog schema, stale action-economy path/policy inventories, and Ruff baseline-count assertions; rerun scripts/gate.sh before marking REQ-0075 complete.",
+        "Complete SPEC-0067 closure evidence: reconcile tests/test_audit_scope.py with the normalized closure inventory, make WP-8 execute or equivalently verify the real analyzer/gate commands, run the full scoped analyzer suite, and add named-owner evidence for deferred findings."
+      ]
     }
   ]
 }

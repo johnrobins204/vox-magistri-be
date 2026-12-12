@@ -15,11 +15,6 @@
   align-items: stretch;
 }
 
-.roster-row.active .roster-main {
-  border-color: var(--brass);
-  box-shadow: 0 0 14px rgba(200, 164, 110, 0.15);
-}
-
 .roster-main {
   display: flex;
   align-items: center;
@@ -30,6 +25,11 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-control);
   min-width: 0;
+}
+
+.roster-row:where(.active) .roster-main {
+  border-color: var(--brass);
+  box-shadow: 0 0 14px rgba(200, 164, 110, 0.15);
 }
 
 .roster-initial {

@@ -1,7 +1,13 @@
-import type { CharacterIn } from '../types'
+import type { AbilityKey, CharacterIn } from '../types'
 
-export const ABILITY_KEYS = ['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA'] as const
-export type AbilityKey = (typeof ABILITY_KEYS)[number]
+export const ABILITY_KEYS = [
+  'STR',
+  'DEX',
+  'CON',
+  'INT',
+  'WIS',
+  'CHA',
+] as const satisfies readonly AbilityKey[]
 
 export interface Character {
   id: string

@@ -4,6 +4,12 @@
   border: 1px solid var(--border);
 }
 
+.bubble p {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .bubble.dm {
   background:
     linear-gradient(180deg, rgba(230, 200, 138, 0.05), transparent 40%),
@@ -54,10 +60,4 @@
 
 .bubble.player strong {
   color: var(--color-player);
-}
-
-.bubble p {
-  margin: 0;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
 }

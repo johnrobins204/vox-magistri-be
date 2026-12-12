@@ -3,7 +3,7 @@
 @media (max-width: 1080px) {
   html,
   body,
-  #root,
+  :where(#root),
   .playboard {
     height: auto;
     min-height: 100dvh;
@@ -21,6 +21,10 @@
     height: min(32rem, 70dvh);
     max-height: none;
   }
+}
+
+.playboard :where([hidden]) {
+  display: none;
 }
 
 @media (max-height: 700px) {

@@ -1,4 +1,4 @@
-import type { AbilityKey } from './lib/character'
+export type AbilityKey = 'STR' | 'DEX' | 'CON' | 'INT' | 'WIS' | 'CHA'
 
 export interface AboutMetadata {
   application_name: string

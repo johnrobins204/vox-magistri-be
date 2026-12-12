@@ -31,15 +31,18 @@
       "build",
       ".next",
       "coverage",
+      "logs",
       "output",
-      "reports"
+      "reports",
+      "test-results"
     ],
     "files": [
       "*_audit_report.*",
       "*audit-report*",
       "output.*",
       "coverage.*",
-      "*.log"
+      "*.log",
+      "*.tsbuildinfo"
     ]
   },
   "analyzers": {

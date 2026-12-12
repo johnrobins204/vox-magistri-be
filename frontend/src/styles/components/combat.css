@@ -72,6 +72,10 @@
   gap: 0.55rem;
 }
 
+.combat-setup-row > input {
+  flex: 1;
+}
+
 .combat-setup input,
 .combat-setup select,
 .combat-tracker li input {
@@ -81,10 +85,6 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-xs);
   padding: 0.35rem 0.45rem;
-}
-
-.combat-setup-row > input {
-  flex: 1;
 }
 
 .combat-setup-row label {
@@ -128,7 +128,7 @@
   font-size: 0.75rem;
 }
 
-.combat-order li.active {
+.combat-order li:where(.active) {
   border-color: var(--brass-bright);
   background: var(--color-action-soft);
 }

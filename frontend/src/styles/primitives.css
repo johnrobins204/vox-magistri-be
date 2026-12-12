@@ -23,17 +23,17 @@
     border-color var(--duration-fast) ease;
 }
 
+.button:disabled,
+:where(button):disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 .button:hover:enabled,
 :where(button):hover:enabled {
   transform: translateY(-1px);
   border-color: var(--brass);
   box-shadow: 0 6px 18px rgba(200, 164, 110, 0.18);
-}
-
-.button:disabled,
-:where(button):disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
 }
 
 button.ghost {
@@ -51,7 +51,7 @@ button.ghost {
     background-color var(--duration-fast) ease;
 }
 
-button.ghost:hover:enabled {
+.ghost:hover:enabled {
   border-color: var(--border-strong);
   color: var(--brass-bright);
 }

@@ -48,7 +48,7 @@
   box-shadow: none;
 }
 
-.menu-item.danger:hover:enabled {
+.menu-item:where(.danger):hover:enabled {
   background: var(--color-danger-soft);
   border-color: rgba(179, 64, 46, 0.4);
 }
@@ -61,11 +61,6 @@
   flex-shrink: 0;
 }
 
-.menu-item.danger .menu-icon,
-.menu-item.danger .menu-label {
-  color: var(--oxblood);
-}
-
 .menu-text {
   display: grid;
   gap: 0.05rem;
@@ -76,6 +71,11 @@
   font-size: 0.85rem;
   font-weight: 600;
   color: var(--ink);
+}
+
+.menu-item:where(.danger) .menu-icon,
+.menu-item:where(.danger) .menu-label {
+  color: var(--oxblood);
 }
 
 .menu-hint {
