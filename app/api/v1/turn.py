@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import asyncio
 import threading
 from collections.abc import AsyncIterator
@@ -26,11 +28,17 @@ from app.schemas.turn import (
 from app.services.opening_narration import build_opening_narration_prompt
 from app.services.turn.turn_draft_service import (
     TurnDraftConflictError,
-    TurnDraftService,
     TurnDraftServiceError,
 )
-from app.services.turn.turn_workflow_service import TurnWorkflowError, TurnWorkflowService
-from app.type_defs import InferenceService, MessageKind, SessionStore, WorldStore
+from app.services.turn.turn_workflow_service import TurnWorkflowError
+from app.type_defs import (
+    InferenceService,
+    MessageKind,
+    SessionStore,
+    TurnDraftLifecycleProtocol,
+    TurnWorkflowProtocol,
+    WorldStore,
+)
 
 router = APIRouter(
     prefix="/api/v1/sessions/{session_id}",
@@ -198,8 +206,8 @@ def _raise_turn_error(exc: Exception) -> None:
 async def turn_workflow(
     session_id: str,
     action: TurnWorkflowAction,
-    draft: Annotated[TurnDraftService, Depends(get_turn_draft_service)],
-    workflow: Annotated[TurnWorkflowService, Depends(get_turn_workflow_service)],
+    draft: Annotated[TurnDraftLifecycleProtocol, Depends(get_turn_draft_service)],
+    workflow: Annotated[TurnWorkflowProtocol, Depends(get_turn_workflow_service)],
 ):
     try:
         discriminator = action.action

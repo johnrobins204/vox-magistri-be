@@ -3,81 +3,70 @@ import secrets
 from typing import Any
 
 from fastapi import Header, HTTPException
+from starlette.requests import HTTPConnection
 
 from app.config import get_settings
 
-# Module-level container for services. create_app() will call set_services().
-_services: Any | None = None
+_services: dict[str, Any] | None = None
 
 
-def set_services(services: Any) -> None:
-    """
-    Called once at app creation time to make the services available to dependency functions.
-    `services` can be a dict or a dataclass with attributes like 'inference', 'session', 'tool', etc.
-    """
+def set_services(services: dict[str, Any]) -> None:
     global _services
     _services = services
 
 
 # Dependency getters used by routers
-def get_services():
+def get_services(connection: HTTPConnection = None) -> dict[str, Any]:
+    if connection is not None:
+        return connection.app.state.services
     if _services is None:
         raise RuntimeError("Services not configured. Call create_app(services=...) first.")
     return _services
 
 
-def get_inference_service():
-    s = get_services()
-    # support both dict and attribute access
-    return s.get("inference") if isinstance(s, dict) else getattr(s, "inference", None)
+def get_inference_service(connection: HTTPConnection = None):
+    return get_services(connection).get("inference")
 
 
-def get_session_store():
-    s = get_services()
-    return s.get("session") if isinstance(s, dict) else getattr(s, "session", None)
+def get_session_store(connection: HTTPConnection = None):
+    return get_services(connection).get("session")
 
 
-def get_tool_service():
-    s = get_services()
-    return s.get("tool") if isinstance(s, dict) else getattr(s, "tool", None)
+def get_tool_service(connection: HTTPConnection = None):
+    return get_services(connection).get("tool")
 
 
-def get_reference():
-    s = get_services()
-    return s.get("reference") if isinstance(s, dict) else getattr(s, "reference", None)
+def get_reference(connection: HTTPConnection = None):
+    return get_services(connection).get("reference")
 
 
-def get_world_store():
-    s = get_services()
-    return s.get("world") if isinstance(s, dict) else getattr(s, "world", None)
+def get_world_store(connection: HTTPConnection = None):
+    return get_services(connection).get("world")
 
 
-def get_encounter_service():
-    s = get_services()
-    return s.get("encounter") if isinstance(s, dict) else getattr(s, "encounter", None)
+def get_encounter_service(connection: HTTPConnection = None):
+    return get_services(connection).get("encounter")
 
 
-def get_mutation_service():
-    s = get_services()
-    return s.get("mutation") if isinstance(s, dict) else getattr(s, "mutation", None)
+def get_mutation_service(connection: HTTPConnection = None):
+    return get_services(connection).get("mutation")
 
 
-def get_action_economy_service():
-    s = get_services()
-    economy = s.get("action_economy") if isinstance(s, dict) else getattr(s, "action_economy", None)
+def get_action_economy_service(connection: HTTPConnection = None):
+    services = get_services(connection)
+    economy = services.get("action_economy")
     if economy is not None:
         return economy
-    turn = s.get("turn") if isinstance(s, dict) else getattr(s, "turn", None)
+    turn = services.get("turn")
     return getattr(turn, "action_economy", None) if turn is not None else None
 
 
-def get_turn_workflow_service():
-    s = get_services()
-    return s.get("turn") if isinstance(s, dict) else getattr(s, "turn", None)
+def get_turn_workflow_service(connection: HTTPConnection = None):
+    return get_services(connection).get("turn")
 
 
-def get_turn_draft_service():
-    return get_services().get("turn_draft")
+def get_turn_draft_service(connection: HTTPConnection = None):
+    return get_services(connection).get("turn_draft")
 
 
 def is_valid_local_token(token: str | None) -> bool:

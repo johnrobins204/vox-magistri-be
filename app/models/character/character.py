@@ -6,7 +6,7 @@ from uuid import uuid4
 
 from pydantic import Field, field_validator, model_validator
 
-from app.models.action_economy import PersistentEconomyProfile
+from app.models.action_economy.actors import PersistentEconomyProfile
 from app.models.base import DomainInvariantError, MutableDomainModel
 from app.models.character.ability import AbilityScores
 from app.models.character.hit_points import HitPoints

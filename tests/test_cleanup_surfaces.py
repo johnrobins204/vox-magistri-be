@@ -152,7 +152,7 @@ def test_workflow_and_draft_have_separate_direct_registry_owners():
         if isinstance(node, ast.FunctionDef) and node.name == "get_turn_draft_service"
     )
     provider_source = ast.unparse(provider)
-    assert "get_services().get('turn_draft')" in provider_source
+    assert "get_services(connection).get('turn_draft')" in provider_source
     assert "getattr" not in provider_source
 
 

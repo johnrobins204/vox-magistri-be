@@ -8,7 +8,7 @@ from typing import Protocol
 
 from pydantic import BaseModel, ConfigDict
 
-from app.models.action_economy import NPCProfile, ParticipantEconomyState
+from app.models.action_economy import NPCProfile, ParticipantEconomyState, ResolvedActor
 from app.models.character.character import Character
 from app.models.encounter import EncounterState
 from app.reference.action_economy import (
@@ -17,23 +17,25 @@ from app.reference.action_economy import (
     CompoundEffect,
     load_action_economy,
 )
-from app.schemas.action_economy import ActionEconomyPlan, BonusStep, CastStep, PlanStep
+from app.schemas.action_economy import (
+    ActionEconomyPlan,
+    BonusStep,
+    CastStep,
+    CheckStep,
+    PlanStep,
+    ResourceStep,
+    SaveStep,
+)
 from app.services.action_economy.action_economy_effects import (
-    apply_pending_effects,
-    finalize_end_of_turn,
+    apply_execution_effects,
     has_action_id,
     is_cast_step,
     is_move_step,
     is_resource_step,
-    replace_participant_profile,
-    validate_pending_damage,
 )
 from app.services.action_economy.action_economy_resolutions import (
-    resolve_check,
+    dispatch_step_resolution,
     resolve_participant_actor,
-    resolve_resource,
-    resolve_save,
-    resolve_spell,
 )
 from app.services.action_economy.action_economy_transitions import (
     ActionEconomyError,
@@ -168,34 +170,14 @@ class ActionEconomyExecutor:
         pending_effects: list[dict[str, object]],
         finalize_end_turn: bool,
     ) -> ActionEconomyPreview:
-        if encounter.ruleset != plan.ruleset:
-            raise ActionEconomyError("plan ruleset does not match encounter ruleset")
-        participant_ids = {participant.id for participant in encounter.participants}
-        if plan.actor_id not in participant_ids:
-            raise ActionEconomyError("unknown plan actor")
-        end_turn_indexes = [
-            index for index, step in enumerate(plan.steps) if step.kind == "end-turn"
-        ]
-        if end_turn_indexes and end_turn_indexes[0] != len(plan.steps) - 1:
-            raise ActionEconomyError("end-turn must be the last step")
-
+        participant_ids, end_turn_indexes = self._validate_execution_context(plan, encounter)
         state = get_actor_economy(encounter, plan.actor_id)
-        if state.ruleset != plan.ruleset:
-            raise ActionEconomyError("plan ruleset does not match actor ruleset")
-        try:
-            actor = resolve_participant_actor(encounter, plan.actor_id, character)
-        except ActionEconomyError as exc:
-            kinds = {step.kind for step in plan.steps}
-            if "linked participant character is missing" in str(exc):
-                if "check" in kinds:
-                    raise ActionEconomyError("missing check source") from exc
-                if "save" in kinds:
-                    raise ActionEconomyError("missing save source") from exc
-            raise
+        actor = self._resolve_execution_actor(plan, encounter, character)
         actor_is_character = actor.character is not None
-        actor_npc = actor.npc_profile
         mechanic_character = character.model_copy(deep=True) if actor_is_character else None
-        mechanic_npc = actor_npc.model_copy(deep=True) if actor_npc is not None else None
+        mechanic_npc = (
+            actor.npc_profile.model_copy(deep=True) if actor.npc_profile is not None else None
+        )
         resolved: list[ResolvedEconomyStep] = []
         for step in plan.steps:
             resolved_step, mechanic_character, mechanic_npc = self._execute_step(
@@ -215,34 +197,23 @@ class ActionEconomyExecutor:
 
         state.plan.total_steps = len(plan.steps)
         state.plan.completed_steps = len(plan.steps)
-        output_character = character.model_copy(deep=True) if character is not None else None
-        output_npc = actor_npc.model_copy(deep=True) if actor_npc is not None else None
-        if simulate_resources:
-            output_character = mechanic_character if actor_is_character else output_character
-            output_npc = mechanic_npc if actor_npc is not None else output_npc
-        if output_npc is not None:
-            encounter = replace_participant_profile(encounter, plan.actor_id, output_npc)
-        if finalize_end_turn and end_turn_indexes:
-            encounter, output_character = finalize_end_of_turn(
-                encounter,
-                output_character,
-                output_npc,
-            )
-            if output_npc is not None:
-                participant = next(
-                    (item for item in encounter.participants if item.id == plan.actor_id),
-                    None,
-                )
-                if participant is not None:
-                    output_npc = participant.npc_profile
-        if pending_effects:
-            for effect in pending_effects:
-                validate_pending_damage(effect, encounter)
-            encounter, output_character = apply_pending_effects(
-                encounter,
-                output_character,
-                pending_effects,
-            )
+        output_character, output_npc = self._execution_outputs(
+            character,
+            actor.npc_profile,
+            mechanic_character,
+            mechanic_npc,
+            actor_is_character=actor_is_character,
+            simulate_resources=simulate_resources,
+        )
+        encounter, output_character, output_npc = apply_execution_effects(
+            encounter,
+            output_character,
+            output_npc,
+            actor_id=plan.actor_id,
+            pending_effects=pending_effects,
+            finalize=finalize_end_turn,
+            end_turn_requested=bool(end_turn_indexes),
+        )
         return ActionEconomyPreview.model_construct(
             encounter=encounter,
             resolved_steps=tuple(resolved),
@@ -250,6 +221,61 @@ class ActionEconomyExecutor:
             character=output_character,
             npc_profile=output_npc,
         )
+
+    @staticmethod
+    def _validate_execution_context(
+        plan: ActionEconomyPlan,
+        encounter: EncounterState,
+    ) -> tuple[set[str], list[int]]:
+        if encounter.ruleset != plan.ruleset:
+            raise ActionEconomyError("plan ruleset does not match encounter ruleset")
+        participant_ids = {participant.id for participant in encounter.participants}
+        if plan.actor_id not in participant_ids:
+            raise ActionEconomyError("unknown plan actor")
+        end_turn_indexes = [
+            index for index, step in enumerate(plan.steps) if step.kind == "end-turn"
+        ]
+        if end_turn_indexes and end_turn_indexes[0] != len(plan.steps) - 1:
+            raise ActionEconomyError("end-turn must be the last step")
+
+        state = get_actor_economy(encounter, plan.actor_id)
+        if state.ruleset != plan.ruleset:
+            raise ActionEconomyError("plan ruleset does not match actor ruleset")
+        return participant_ids, end_turn_indexes
+
+    @staticmethod
+    def _resolve_execution_actor(
+        plan: ActionEconomyPlan,
+        encounter: EncounterState,
+        character: Character | None,
+    ) -> ResolvedActor:
+        try:
+            return resolve_participant_actor(encounter, plan.actor_id, character)
+        except ActionEconomyError as exc:
+            kinds = {step.kind for step in plan.steps}
+            if "linked participant character is missing" in str(exc):
+                if "check" in kinds:
+                    raise ActionEconomyError("missing check source") from exc
+                if "save" in kinds:
+                    raise ActionEconomyError("missing save source") from exc
+            raise
+
+    @staticmethod
+    def _execution_outputs(
+        character: Character | None,
+        actor_npc: NPCProfile | None,
+        mechanic_character: Character | None,
+        mechanic_npc: NPCProfile | None,
+        *,
+        actor_is_character: bool,
+        simulate_resources: bool,
+    ) -> tuple[Character | None, NPCProfile | None]:
+        output_character = character.model_copy(deep=True) if character is not None else None
+        output_npc = actor_npc.model_copy(deep=True) if actor_npc is not None else None
+        if simulate_resources:
+            output_character = mechanic_character if actor_is_character else output_character
+            output_npc = mechanic_npc if actor_npc is not None else output_npc
+        return output_character, output_npc
 
     def _execute_step(
         self,
@@ -267,79 +293,26 @@ class ActionEconomyExecutor:
         disadvantage: bool,
     ) -> tuple[ResolvedEconomyStep, Character | None, NPCProfile | None]:
         kind = step.kind
-        definition_id = self._definition_id(step, kind)
-        try:
-            definition = self.index.lookup(definition_id)
-        except KeyError as exc:
-            raise ActionEconomyError(f"unknown action-economy definition: {definition_id}") from exc
-        if definition.edition != plan.ruleset:
-            raise ActionEconomyError("definition ruleset does not match plan")
-        if definition.category != kind and kind not in _CUSTOM_CATEGORY_KINDS:
-            raise ActionEconomyError("step kind does not match server definition")
-
+        definition = self._validated_definition(step, plan)
         state = get_actor_economy(encounter, plan.actor_id)
-        if kind == "reaction":
-            require_off_turn_reaction(encounter, plan.actor_id)
-            spend_finite(state, "reaction")
-        elif kind in _ACTIVE_STEP_KINDS:
-            require_active_actor(encounter, plan.actor_id)
-            self._spend_active_step(state, step, kind)
-
-        targets = tuple(getattr(step, "target_ids", ()) or ())
-        unknown_targets = sorted(set(targets) - participant_ids)
-        if unknown_targets:
-            raise ActionEconomyError(f"unknown target participant: {unknown_targets[0]}")
+        self._spend_for_step(encounter, plan.actor_id, state, step, kind)
+        targets = self._validated_targets(step, participant_ids)
 
         resolution: dict[str, object] | None = None
         next_character = character
         next_npc = npc_profile
-        if is_cast_step(step):
-            spell_result = resolve_spell(step.spell_id, character, npc_profile)
-            if simulate_resources:
-                next_character = spell_result["character"] or character
-                next_npc = spell_result["npc_profile"] or npc_profile
-            if resolve:
-                resolution = spell_result
-        elif is_resource_step(step):
-            resource_result = resolve_resource(
-                step.resource_id,
-                character,
-                npc_profile,
-                definition.resource_cost.amount,
-            )
-            if simulate_resources:
-                next_character = resource_result["character"] or character
-                next_npc = resource_result["npc_profile"] or npc_profile
-            if resolve:
-                resolution = resource_result
-        elif resolve and kind == "check":
-            if rng is None:
-                raise ActionEconomyError("RNG is required for resolved dice steps")
-            resolution = resolve_check(
+        if isinstance(step, CheckStep | SaveStep | CastStep | ResourceStep):
+            resolution, next_character, next_npc = dispatch_step_resolution(
                 step,
                 character,
                 npc_profile,
-                rng,
+                rng=rng,
+                resolve=resolve,
+                simulate_resources=simulate_resources,
                 advantage=advantage,
                 disadvantage=disadvantage,
+                resource_amount=definition.resource_cost.amount,
             )
-        elif resolve and kind == "save":
-            if rng is None:
-                raise ActionEconomyError("RNG is required for resolved dice steps")
-            resolution = resolve_save(
-                step,
-                character,
-                npc_profile,
-                rng,
-                advantage=advantage,
-                disadvantage=disadvantage,
-            )
-        elif not resolve and kind in {"check", "save"}:
-            if advantage and disadvantage:
-                raise ActionEconomyError("advantage and disadvantage cannot both apply")
-            if character is None and npc_profile is None:
-                label = "check" if kind == "check" else "save"
-                raise ActionEconomyError(f"missing {label} source")
 
         effects = tuple(
             sorted(
@@ -367,6 +340,50 @@ class ActionEconomyExecutor:
             next_character,
             next_npc,
         )
+
+    def _validated_definition(
+        self,
+        step: PlanStep,
+        plan: ActionEconomyPlan,
+    ) -> ActionEconomyDefinition:
+        kind = step.kind
+        definition_id = self._definition_id(step, kind)
+        try:
+            definition = self.index.lookup(definition_id)
+        except KeyError as exc:
+            raise ActionEconomyError(f"unknown action-economy definition: {definition_id}") from exc
+        if definition.edition != plan.ruleset:
+            raise ActionEconomyError("definition ruleset does not match plan")
+        if definition.category != kind and kind not in _CUSTOM_CATEGORY_KINDS:
+            raise ActionEconomyError("step kind does not match server definition")
+        return definition
+
+    @classmethod
+    def _spend_for_step(
+        cls,
+        encounter: EncounterState,
+        actor_id: str,
+        state: ParticipantEconomyState,
+        step: PlanStep,
+        kind: str,
+    ) -> None:
+        if kind == "reaction":
+            require_off_turn_reaction(encounter, actor_id)
+            spend_finite(state, "reaction")
+        elif kind in _ACTIVE_STEP_KINDS:
+            require_active_actor(encounter, actor_id)
+            cls._spend_active_step(state, step, kind)
+
+    @staticmethod
+    def _validated_targets(
+        step: PlanStep,
+        participant_ids: set[str],
+    ) -> tuple[str, ...]:
+        targets = tuple(getattr(step, "target_ids", ()) or ())
+        unknown_targets = sorted(set(targets) - participant_ids)
+        if unknown_targets:
+            raise ActionEconomyError(f"unknown target participant: {unknown_targets[0]}")
+        return targets
 
     @staticmethod
     def _definition_id(step: PlanStep, kind: str) -> str:

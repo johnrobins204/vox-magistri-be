@@ -10,17 +10,18 @@ Design goals:
 from __future__ import annotations
 
 import asyncio
-import json
 import math
 import threading
 from collections.abc import Awaitable, Callable, Iterator
 from concurrent.futures import CancelledError as FutureCancelledError
 from concurrent.futures import Future
+from contextlib import suppress
 from queue import Queue
 from typing import Protocol, TypeVar
 
 import httpx
 
+from app.intelligence.streaming import StreamProtocolError, decode_stream_payload
 from app.services.logger import get_logger
 
 logger = get_logger(__name__)
@@ -113,10 +114,8 @@ class _SyncStreamIterator(Iterator[str]):
             self._future.cancel()
         if self._started.wait(timeout=0.05):
             self._complete.wait(timeout=5.0)
-        try:
+        with suppress(asyncio.CancelledError, FutureCancelledError, RuntimeError):
             self._future.result()
-        except (asyncio.CancelledError, FutureCancelledError, RuntimeError):
-            pass
 
 
 class OllamaClient:
@@ -279,45 +278,9 @@ class OllamaClient:
                 timeout=self._timeout,
             ) as response:
                 response.raise_for_status()
-                pending = ""
-                async for line in response.aiter_lines():
-                    if line is None:
-                        continue
-                    text = str(line)
-                    if not text:
-                        continue
-                    pending += text
-                    if pending.endswith("\n"):
-                        pending = pending[:-1]
-
-                    while pending:
-                        try:
-                            payload, end = json.JSONDecoder().raw_decode(pending)
-                        except json.JSONDecodeError:
-                            break
-
-                        pending = pending[end:].lstrip()
-                        if not isinstance(payload, dict):
-                            raise IntelligenceError(
-                                "Intelligence endpoint returned an invalid streaming response."
-                            )
-                        if payload.get("done") is True:
-                            return
-
-                        message = payload.get("message")
-                        if not isinstance(message, dict):
-                            raise IntelligenceError(
-                                "Intelligence endpoint returned an invalid streaming response."
-                            )
-                        content = message.get("content")
-                        if not isinstance(content, str):
-                            raise IntelligenceError(
-                                "Intelligence endpoint returned an invalid streaming response."
-                            )
-                        if content:
-                            output.put((_TOKEN, content))
-                if pending:
-                    raise IntelligenceError("Intelligence endpoint returned malformed NDJSON.")
+                await self._consume_stream(response, output)
+        except StreamProtocolError as exc:
+            output.put((_ERROR, IntelligenceError(str(exc))))
         except IntelligenceError as exc:
             output.put((_ERROR, exc))
         except httpx.HTTPStatusError as exc:
@@ -336,6 +299,27 @@ class OllamaClient:
         finally:
             complete.set()
             output.put((_END, None))
+
+    async def _consume_stream(
+        self,
+        response: httpx.Response,
+        output: Queue[tuple[str, object | None]],
+    ) -> None:
+        pending = ""
+        async for line in response.aiter_lines():
+            if line is None:
+                continue
+            text = str(line)
+            if not text:
+                continue
+            decoded = decode_stream_payload(pending, text)
+            pending = decoded.pending
+            for token in decoded.tokens:
+                output.put((_TOKEN, token))
+            if decoded.done:
+                return
+        if pending:
+            raise IntelligenceError("Intelligence endpoint returned malformed NDJSON.")
 
     def chat_stream(
         self, messages: list[dict[str, str]], *, model: str | None = None

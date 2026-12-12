@@ -1,0 +1,71 @@
+{
+  "includes": [
+    "app",
+    "scripts",
+    "tests",
+    "frontend/src"
+  ],
+  "extensions": [
+    ".py",
+    ".js",
+    ".jsx",
+    ".ts",
+    ".tsx",
+    ".css",
+    ".scss"
+  ],
+  "excludes": {
+    "directories": [
+      ".git",
+      ".venv",
+      "venv*",
+      "env",
+      "node_modules",
+      "mutants",
+      "__pycache__",
+      ".pytest_cache",
+      ".ruff_cache",
+      ".mypy_cache",
+      "htmlcov",
+      "dist",
+      "build",
+      ".next",
+      "coverage",
+      "output",
+      "reports"
+    ],
+    "files": [
+      "*_audit_report.*",
+      "*audit-report*",
+      "output.*",
+      "coverage.*",
+      "*.log"
+    ]
+  },
+  "analyzers": {
+    "ruff": "0.9.10",
+    "radon": "6.0.1",
+    "vulture": "2.14",
+    "biome": "1.9.4",
+    "dependency-cruiser": "16.10.0",
+    "wallace-cli": "3.0.0",
+    "stylelint": "16.20.0",
+    "jscpd": "4.0.5"
+  },
+  "baseline": {
+    "total_files": 400,
+    "total_lines": 66005,
+    "files_by_extension": {
+      ".css": 31,
+      ".py": 317,
+      ".ts": 22,
+      ".tsx": 30
+    },
+    "owned_roots": [
+      "app",
+      "scripts",
+      "tests",
+      "frontend/src"
+    ]
+  }
+}

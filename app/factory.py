@@ -27,10 +27,9 @@ def create_app(*, services, title: str = "DnD DM Server") -> FastAPI:
     Create and configure the FastAPI app, wiring the provided services into deps.
     The `services` object should be the same dict or dataclass returned by build_services().
     """
-    # Make services available to dependency providers
-    set_services(services)
-
     app = FastAPI(title=title)
+    app.state.services = services
+    set_services(services)
 
     @app.exception_handler(RequestValidationError)
     async def turn_kind_validation_exception(

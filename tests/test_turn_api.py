@@ -15,9 +15,7 @@ OPENING_CHARACTER = Character.model_validate(
 def test_opening_is_grounded_persisted_and_idempotent(client, app, monkeypatch):
     real_inference = None
     for name in ("inference",):
-        from app.deps import get_services
-
-        real_inference = get_services().get(name)
+        real_inference = app.state.services.get(name)
     monkeypatch.setattr(real_inference, "generate", lambda prompt: "Grounded opening")
 
     created = client.post(
@@ -63,9 +61,7 @@ def test_opening_is_grounded_persisted_and_idempotent(client, app, monkeypatch):
 
 
 def test_opening_uses_exact_fresh_setup_entities_in_order(client, app, monkeypatch):
-    from app.deps import get_services
-
-    world = get_services()["world"]
+    world = app.state.services["world"]
     first = world.create_entity(name="Old First", notes="old first notes")
     second = world.create_entity(name="Second", notes="second notes")
     unrelated = world.create_entity(name="Unrelated", notes="must not appear")
@@ -91,7 +87,7 @@ def test_opening_uses_exact_fresh_setup_entities_in_order(client, app, monkeypat
         seen["prompt"] = prompt
         return "Campaign opening"
 
-    monkeypatch.setattr(get_services()["inference"], "generate", generate)
+    monkeypatch.setattr(app.state.services["inference"], "generate", generate)
     response = client.post(f"/api/v1/sessions/{session_id}/opening", headers=AUTH)
     assert response.status_code == 200
     prompt = seen["prompt"]
@@ -122,8 +118,6 @@ def test_opening_uses_exact_fresh_setup_entities_in_order(client, app, monkeypat
 
 
 def test_opening_model_failure_is_502_and_retry_creates_one(client, app, monkeypatch):
-    from app.deps import get_services
-
     created = client.post(
         "/api/v1/sessions",
         json={
@@ -134,7 +128,7 @@ def test_opening_model_failure_is_502_and_retry_creates_one(client, app, monkeyp
     )
     assert created.status_code == 201
     session_id = created.json()["session_id"]
-    inference = get_services()["inference"]
+    inference = app.state.services["inference"]
 
     def fail(prompt):
         raise RuntimeError("model unavailable")
@@ -163,9 +157,8 @@ def test_opening_model_failure_is_502_and_retry_creates_one(client, app, monkeyp
     assert len(openings) == 1
 
 
-def test_opening_locks_are_removed_after_success_failure_and_404(client, monkeypatch):
+def test_opening_locks_are_removed_after_success_failure_and_404(client, app, monkeypatch):
     from app.api.v1.turn import _opening_locks
-    from app.deps import get_services
 
     session_ids = [
         client.post("/api/v1/sessions", json={"character": OPENING_CHARACTER}, headers=AUTH).json()[
@@ -182,7 +175,7 @@ def test_opening_locks_are_removed_after_success_failure_and_404(client, monkeyp
             raise RuntimeError("model unavailable")
         return "Opening"
 
-    monkeypatch.setattr(get_services()["inference"], "generate", generate)
+    monkeypatch.setattr(app.state.services["inference"], "generate", generate)
     responses = [
         client.post(f"/api/v1/sessions/{session_id}/opening", headers=AUTH)
         for session_id in session_ids
@@ -198,8 +191,6 @@ def test_concurrent_opening_calls_persist_one_narrative(client, app, monkeypatch
     import concurrent.futures
     import time
 
-    from app.deps import get_services
-
     created = client.post(
         "/api/v1/sessions",
         json={"character": OPENING_CHARACTER},
@@ -207,7 +198,7 @@ def test_concurrent_opening_calls_persist_one_narrative(client, app, monkeypatch
     )
     assert created.status_code == 201
     session_id = created.json()["session_id"]
-    inference = get_services()["inference"]
+    inference = app.state.services["inference"]
     calls = {"count": 0}
 
     def generate(prompt):
@@ -286,12 +277,11 @@ def test_opening_lock_waiters_share_lock_until_last_release():
     asyncio.run(exercise())
 
 
-def test_distinct_session_openings_are_not_serialized(client, monkeypatch):
+def test_distinct_session_openings_are_not_serialized(client, app, monkeypatch):
     import concurrent.futures
     import threading
 
     from app.api.v1.turn import _opening_locks
-    from app.deps import get_services
 
     session_ids = [
         client.post("/api/v1/sessions", json={"character": OPENING_CHARACTER}, headers=AUTH).json()[
@@ -305,7 +295,7 @@ def test_distinct_session_openings_are_not_serialized(client, monkeypatch):
         both_started.wait(timeout=2)
         return "Independent opening"
 
-    monkeypatch.setattr(get_services()["inference"], "generate", generate)
+    monkeypatch.setattr(app.state.services["inference"], "generate", generate)
     with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
         responses = list(
             pool.map(
@@ -399,10 +389,8 @@ def test_turn_workflow_dispatches_closed_lifecycle_actions(client):
     assert canceled.json()["draft"]["lifecycle"] == "canceled"
 
 
-def test_turn_workflow_uses_direct_draft_and_commit_service_owners(client, monkeypatch):
-    from app.deps import get_services
-
-    services = get_services()
+def test_turn_workflow_uses_direct_draft_and_commit_service_owners(client, app, monkeypatch):
+    services = app.state.services
     draft = services["turn_draft"]
     workflow = services["turn"]
     calls = []
@@ -495,9 +483,7 @@ def test_turn_workflow_uses_direct_draft_and_commit_service_owners(client, monke
 def test_missing_client_plan_uses_production_wiring_for_one_server_proposal(
     client, app, monkeypatch
 ):
-    from app.deps import get_services
-
-    inference = get_services()["inference"]
+    inference = app.state.services["inference"]
     calls = []
 
     def propose(prompt):
@@ -709,10 +695,8 @@ def test_turn_workflow_never_exposes_or_mutates_foreign_session_draft(client):
 
 
 def test_commit_rejects_invalid_planner_fallback_without_calling_narrator(client, app, monkeypatch):
-    from app.deps import get_services
-
     session_id = client.post("/api/v1/sessions", json={}, headers=AUTH).json()["session_id"]
-    tool_service = get_services()["tool"]
+    tool_service = app.state.services["tool"]
     original_invoke = tool_service.invoke
 
     def guarded_invoke(name, args="", context=None):

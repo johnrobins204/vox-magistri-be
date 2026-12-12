@@ -194,3 +194,45 @@ def apply_pending_effects(
         )
 
     return copied, changed_character
+
+
+def apply_execution_effects(
+    encounter: EncounterState,
+    character: Character | None,
+    npc_profile: NPCProfile | None,
+    *,
+    actor_id: str,
+    pending_effects: list[dict[str, Any]],
+    finalize: bool,
+    end_turn_requested: bool,
+) -> tuple[EncounterState, Character | None, NPCProfile | None]:
+    """Apply one ordered end-turn and pending-effect phase to copied state."""
+    changed_encounter = encounter
+    changed_character = character
+    changed_npc = npc_profile
+    if changed_npc is not None:
+        changed_encounter = replace_participant_profile(
+            changed_encounter,
+            actor_id,
+            changed_npc,
+        )
+    if finalize and end_turn_requested:
+        changed_encounter, changed_character = finalize_end_of_turn(
+            changed_encounter,
+            changed_character,
+            changed_npc,
+        )
+        if changed_npc is not None:
+            participant = next(
+                item for item in changed_encounter.participants if item.id == actor_id
+            )
+            changed_npc = participant.npc_profile
+    if pending_effects:
+        for effect in pending_effects:
+            validate_pending_damage(effect, changed_encounter)
+        changed_encounter, changed_character = apply_pending_effects(
+            changed_encounter,
+            changed_character,
+            pending_effects,
+        )
+    return changed_encounter, changed_character, changed_npc

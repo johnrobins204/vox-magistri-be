@@ -1,19 +1,19 @@
-# app/type_defs.py
 from collections.abc import AsyncGenerator
 from enum import StrEnum
 from typing import TYPE_CHECKING, Any, Protocol, TypedDict, runtime_checkable
-
-from app.schemas.action_economy import ActionEconomyPlan
-from app.schemas.adjudication import AdjudicationOutcome, AdjudicationState
 
 if TYPE_CHECKING:
     from app.intelligence.prompts import NarratorVoiceParams
     from app.models.action_economy import NPCProfile
     from app.models.character.character import Character
     from app.models.encounter import EncounterState
+    from app.schemas.action_economy import ActionEconomyPlan
+    from app.schemas.adjudication import AdjudicationOutcome, AdjudicationState
     from app.schemas.turn import TurnDraft, TurnDraftPlan, TurnDraftPreviewResp
     from app.schemas.turn_plan import TurnPlanProposal
     from app.services.action_economy.action_economy_executor import ActionEconomyPreview, PlanRng
+
+MAX_INPUT_CHARS = 4096
 
 
 class InferenceEventKind(StrEnum):
@@ -272,7 +272,7 @@ class TurnPreviewCollaboratorProtocol(Protocol):
     def prepare_plan(
         self,
         session_id: str,
-        plan: ActionEconomyPlan,
+        plan: "ActionEconomyPlan",
     ) -> "ActionEconomyPreview": ...
 
 
@@ -337,11 +337,11 @@ class ActionEconomyProtocol(Protocol):
     def prepare_plan(
         self,
         session_id: str,
-        plan: ActionEconomyPlan,
+        plan: "ActionEconomyPlan",
     ) -> "ActionEconomyPreview": ...
     def preview(
         self,
-        plan: ActionEconomyPlan,
+        plan: "ActionEconomyPlan",
         encounter: "EncounterState",
         *,
         character: "Character | None" = None,
@@ -353,7 +353,7 @@ class ActionEconomyProtocol(Protocol):
     ) -> "ActionEconomyPreview": ...
     def prepare_commit(
         self,
-        plan: ActionEconomyPlan,
+        plan: "ActionEconomyPlan",
         encounter: "EncounterState",
         *,
         character: "Character | None" = None,
@@ -364,7 +364,7 @@ class ActionEconomyProtocol(Protocol):
     def commit_step(
         self,
         session_id: str,
-        plan: ActionEconomyPlan,
+        plan: "ActionEconomyPlan",
         *,
         source: str = "rest",
         rng: "PlanRng | None" = None,
@@ -377,7 +377,7 @@ class AdjudicationNarratorProtocol(Protocol):
 
 
 class AdjudicationPipelineResultProtocol(Protocol):
-    adjudication: AdjudicationOutcome
+    adjudication: "AdjudicationOutcome"
     narrator: AdjudicationNarratorProtocol
     fallbacks: list[str]
     metadata: dict[str, Any]
@@ -386,9 +386,18 @@ class AdjudicationPipelineResultProtocol(Protocol):
 class AdjudicationPipelineProtocol(Protocol):
     def run(
         self,
-        state: AdjudicationState,
+        state: "AdjudicationState",
         voice: "NarratorVoiceParams | None" = None,
     ) -> AdjudicationPipelineResultProtocol: ...
+
+
+class TurnWorkflowProtocol(Protocol):
+    def commit_draft(
+        self,
+        session_id: str,
+        draft_id: str,
+        revision: int,
+    ) -> dict[str, Any]: ...
 
 
 class NarrateToolContext(TypedDict, total=False):

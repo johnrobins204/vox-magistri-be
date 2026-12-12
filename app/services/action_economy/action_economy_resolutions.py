@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Protocol
 
 from app.intelligence.character_mods import (
     server_ability_modifier,
@@ -13,6 +13,7 @@ from app.intelligence.tools.roll import evaluate
 from app.models.action_economy import NPCProfile, ResolvedActor
 from app.models.character.character import Character
 from app.models.encounter import EncounterState
+from app.schemas.action_economy import CastStep, CheckStep, ResourceStep, SaveStep
 from app.services.action_economy.action_economy_transitions import ActionEconomyError
 
 
@@ -54,6 +55,12 @@ def resolve_participant_actor(
     if participant.npc_profile is None:
         raise ActionEconomyError("participant NPC profile is missing")
     return ResolvedActor(actor_id, participant.npc_profile, "npc_profile")
+
+
+class ResolutionRng(Protocol):
+    """Random-number collaborator for check and save resolution."""
+
+    def randint(self, low: int, high: int) -> int: ...
 
 
 def _ability_name(value: str) -> str:
@@ -237,6 +244,91 @@ def resolve_resource(
     }
 
 
+def dispatch_step_resolution(
+    step: CheckStep | SaveStep | CastStep | ResourceStep,
+    character: Character | None,
+    npc_profile: NPCProfile | None,
+    *,
+    rng: ResolutionRng | None,
+    resolve: bool,
+    simulate_resources: bool,
+    advantage: bool,
+    disadvantage: bool,
+    resource_amount: int,
+) -> tuple[dict[str, Any] | None, Character | None, NPCProfile | None]:
+    """Resolve one canonical mechanic step and return copied resource state."""
+    result: dict[str, Any]
+    if isinstance(step, CastStep):
+        result = resolve_spell(step.spell_id, character, npc_profile)
+    elif isinstance(step, ResourceStep):
+        result = resolve_resource(
+            step.resource_id,
+            character,
+            npc_profile,
+            resource_amount,
+        )
+    elif isinstance(step, CheckStep):
+        if not resolve:
+            _validate_unresolved_step(
+                "check",
+                character,
+                npc_profile,
+                advantage,
+                disadvantage,
+            )
+            return None, character, npc_profile
+        if rng is None:
+            raise ActionEconomyError("RNG is required for resolved dice steps")
+        result = resolve_check(
+            step,
+            character,
+            npc_profile,
+            rng,
+            advantage=advantage,
+            disadvantage=disadvantage,
+        )
+    else:
+        if not resolve:
+            _validate_unresolved_step(
+                "save",
+                character,
+                npc_profile,
+                advantage,
+                disadvantage,
+            )
+            return None, character, npc_profile
+        if rng is None:
+            raise ActionEconomyError("RNG is required for resolved dice steps")
+        result = resolve_save(
+            step,
+            character,
+            npc_profile,
+            rng,
+            advantage=advantage,
+            disadvantage=disadvantage,
+        )
+
+    next_character = result.get("character") or character
+    next_npc = result.get("npc_profile") or npc_profile
+    if not simulate_resources:
+        next_character = character
+        next_npc = npc_profile
+    return result if resolve else None, next_character, next_npc
+
+
+def _validate_unresolved_step(
+    label: str,
+    character: Character | None,
+    npc_profile: NPCProfile | None,
+    advantage: bool,
+    disadvantage: bool,
+) -> None:
+    if advantage and disadvantage:
+        raise ActionEconomyError("advantage and disadvantage cannot both apply")
+    if character is None and npc_profile is None:
+        raise ActionEconomyError(f"missing {label} source")
+
+
 def recharge_resources(
     character: Character | None,
     npc_profile: NPCProfile | None,
@@ -269,6 +361,7 @@ __all__ = [
     "resolve_save",
     "resolve_spell",
     "resolve_resource",
+    "dispatch_step_resolution",
     "resolve_participant_actor",
     "recharge_resources",
 ]

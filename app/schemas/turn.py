@@ -6,7 +6,7 @@ from typing import Annotated, Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 from app.schemas.action_economy import ActionEconomyPlan
-from app.services.messages import MAX_INPUT_CHARS
+from app.type_defs import MAX_INPUT_CHARS
 
 PreservedPrompt = Annotated[str, StringConstraints(strip_whitespace=False)]
 

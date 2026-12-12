@@ -1,7 +1,53 @@
 #!/usr/bin/env bash
 set -uo pipefail
 
-OUT=corpus.txt
+usage() {
+  cat <<'EOF'
+Usage: pack_corpus.sh [--tests-only]
+
+  -t, --tests-only   Pack only test files and test support files:
+                       - anything under tests/, test/, __tests__/
+                       - test_*.py, *_test.py, conftest.py
+                       - *.test.* and *.spec.* (ts, tsx, js, jsx)
+                       - setupTests.*, vitest.setup.*, test-utils.*, test_utils.*
+                     Skips mutants/, venv*/ and node_modules/.
+                     Writes corpus.tests.txt so corpus.txt is not overwritten.
+  -h, --help         Show this help.
+
+Environment:
+  OUT                Override the output file name.
+EOF
+}
+
+TESTS_ONLY=0
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -t|--tests-only) TESTS_ONLY=1 ;;
+    -h|--help) usage; exit 0 ;;
+    *) printf 'Unknown option: %s\n' "$1" >&2; usage >&2; exit 2 ;;
+  esac
+  shift
+done
+
+if [ -z "${OUT:-}" ]; then
+  if [ "$TESTS_ONLY" -eq 1 ]; then OUT=corpus.tests.txt; else OUT=corpus.txt; fi
+fi
+
+# Returns 0 if the path is a test or test-support file.
+# In case patterns, * also matches "/", so these apply at any depth.
+is_test_path() {
+  case "$1" in
+    mutants/*|venv*/*|*/venv*/*|node_modules/*|*/node_modules/*) return 1 ;;
+    tests/*|*/tests/*|test/*|*/test/*|__tests__/*|*/__tests__/*) return 0 ;;
+    test_*.py|*/test_*.py|*_test.py|conftest.py|*/conftest.py) return 0 ;;
+    *.test.ts|*.test.tsx|*.test.js|*.test.jsx) return 0 ;;
+    *.spec.ts|*.spec.tsx|*.spec.js|*.spec.jsx) return 0 ;;
+    setupTests.*|*/setupTests.*|vitest.setup.*|*/vitest.setup.*) return 0 ;;
+    test-utils.*|*/test-utils.*|test_utils.*|*/test_utils.*) return 0 ;;
+  esac
+  return 1
+}
+
 rm -f "$OUT"
 TMP="$(mktemp "${OUT}.tmp.XXXX")"
 : > "$TMP"
@@ -11,6 +57,11 @@ count=0
 
 while IFS= read -r -d '' f; do
   rel="${f#./}"
+
+  if [ "$TESTS_ONLY" -eq 1 ] && ! is_test_path "$rel"; then
+    continue
+  fi
+
   size=$(wc -c < "$f" 2>/dev/null || echo 0)
 
   if command -v sha256sum >/dev/null 2>&1; then
@@ -48,5 +99,10 @@ done < <(
     '*.tsx' '*.ts' '*.jsx' '*.js' '*.css' '*.html' \
 )
 
-printf '\nPacked %d files into %s\n' "$count" "$OUT" >> "$TMP"
+if [ "$TESTS_ONLY" -eq 1 ]; then
+  printf '\nPacked %d files into %s (tests only)\n' "$count" "$OUT" >> "$TMP"
+  [ "$count" -eq 0 ] && printf '\nWarning: no test files matched\n' >&2
+else
+  printf '\nPacked %d files into %s\n' "$count" "$OUT" >> "$TMP"
+fi
 mv "$TMP" "$OUT"

@@ -26,6 +26,7 @@ from app.intelligence.tool_handler import detect_tool, message_kind
 from app.intelligence.voice_config import load_voice_configs
 from app.models.character.character import Character
 from app.reference.species import Species
+from app.services.inference_lifecycle import classify_job_dispatch
 from app.services.logger import get_logger
 from app.services.messages import find_reply
 from app.services.world_mining import mine_reply
@@ -310,370 +311,323 @@ class OllamaInferenceService:
     # Background worker
     # ------------------------------------------------------------
     def _worker_loop(self) -> None:
-        """
-        Background loop that consumes jobs from the queue and calls Ollama.
-        Updates message status and appends the reply as a new assistant message.
-        """
+        """Consume queued jobs while lifecycle details remain in `_process_job`."""
         logger.info("Inference worker loop started")
         while not self._shutdown_flag.is_set():
             try:
                 job = self._queue.get(timeout=0.5)
             except Empty:
                 continue
-
-            # Check cancellation
-            if job.message_id in self._cancelled:
-                self._cancelled.discard(job.message_id)
-                logger.info(
-                    "job cancelled before start",
-                    extra={
-                        "session_id": job.session_id,
-                        "message_id": job.message_id,
-                    },
-                )
-                self._update_message_status(job.store, job.session_id, job.message_id, "cancelled")
-                self._publish(
-                    InferenceEvent(
-                        kind=InferenceEventKind.CANCELLED,
-                        message_id=job.message_id,
-                    ),
-                    terminal=True,
-                )
-                self._queue.task_done()
-                continue
-
-            # Mark as running
-            self._update_message_status(job.store, job.session_id, job.message_id, "running")
-            if job.message_id in self._cancelled:
-                self._cancelled.discard(job.message_id)
-                self._update_message_status(job.store, job.session_id, job.message_id, "cancelled")
-                self._publish(
-                    InferenceEvent(
-                        kind=InferenceEventKind.CANCELLED,
-                        message_id=job.message_id,
-                    ),
-                    terminal=True,
-                )
-                self._queue.task_done()
-                continue
-
-            start = time.time()
             try:
-                logger.info(
-                    "job.start",
-                    extra={
-                        "session_id": job.session_id,
-                        "message_id": job.message_id,
-                    },
-                )
-                name, args = (
-                    detect_tool(job.prompt) if self._tool_service is not None else (None, None)
-                )
-                # /narrate with text is a narrator chat turn (SPEC-0023 WP-4); empty /narrate stays a
-                # tool call and errors with the usage text.
-                narrate = name == "narrate" and bool((args or "").strip())
-                list_tools = getattr(self._tool_service, "list_tools", None)
-                narrate_registered = bool(
-                    narrate
-                    and self._tool_service is not None
-                    and callable(list_tools)
-                    and "narrate" in list_tools()
-                )
-                if name is not None and (not narrate or narrate_registered):
-                    # Slash job (PAT-ARCH-004): run the tool here, outside _ollama_lock. No chat
-                    # builder and no client.chat.
-                    logger.info(
-                        "tool.dispatch",
-                        extra={
-                            "session_id": job.session_id,
-                            "message_id": job.message_id,
-                            "tool": name,
-                        },
-                    )
-                    result = self._tool_service.invoke(
-                        name,
-                        args or "",
-                        {
-                            "store": job.store,
-                            "session_id": job.session_id,
-                            "message_id": job.message_id,
-                            "inference": self,
-                            "world_store": self._world_store,
-                        },
-                    )
-                    text = result["text"]
-                    if job.message_id in self._cancelled:
-                        raise InferenceCancelled()
-                    reply_id = self._append_reply(
-                        job.store,
-                        job.session_id,
-                        job.message_id,
-                        text,
-                        meta={**result["meta"], "tool": name, "kind": message_kind(name)},
-                    )
-                    if name == "narrate" and str(args or "").strip().lower() == "last-turn":
-                        turn_identity = (result.get("meta") or {}).get("turn_identity")
-                        if isinstance(turn_identity, str) and turn_identity:
-                            try:
-                                job.store.update_message_status(
-                                    job.session_id,
-                                    job.message_id,
-                                    "completed",
-                                    {
-                                        "turn_identity": turn_identity,
-                                        "narrative_only": True,
-                                    },
-                                )
-                            except Exception:
-                                logger.warning(
-                                    "narrate.last_turn_declaration_link_failed",
-                                    extra={
-                                        "session_id": job.session_id,
-                                        "turn_identity": turn_identity,
-                                    },
-                                )
-                            save = getattr(job.store, "save_committed_turn_display", None)
-                            if callable(save):
-                                try:
-                                    save(
-                                        job.session_id,
-                                        turn_identity,
-                                        status="success",
-                                        narration=text,
-                                        declaration_message_id=job.message_id,
-                                        reply_message_id=reply_id,
-                                        retryable=False,
-                                    )
-                                except Exception:
-                                    logger.warning(
-                                        "narrate.last_turn_display_save_failed",
-                                        extra={
-                                            "session_id": job.session_id,
-                                            "turn_identity": turn_identity,
-                                        },
-                                    )
-                else:
-                    history = job.store.list_messages(job.session_id)
-                    current = job.store.get_message(job.session_id, job.message_id)
-                    raw_character = job.store.get_character(job.session_id)
-                    character = (
-                        Character.model_validate(raw_character)
-                        if raw_character is not None
-                        else None
-                    )
-                    encounter = job.store.get_encounter(job.session_id)
-                    # /narrate uses the DM narrator system message; plain chat the side-chat one.
-                    system = self._system_prompt if narrate else self._sidechat_prompt
-                    current_text = args.strip() if narrate else job.prompt
-                    species_resolved = False
-                    recap_pairs = 0
-                    recap_chars = 0
-                    recap_turns = []
-                    campaign_prompt: str | None = None
-                    if narrate:
-                        try:
-                            setup = job.store.get_campaign_setup(job.session_id)
-                            campaign_prompt = setup["prompt"] if setup is not None else None
-                        except Exception:
-                            logger.warning(
-                                "campaign_setup.unavailable",
-                                extra={
-                                    "session_id": job.session_id,
-                                    "message_id": job.message_id,
-                                },
-                            )
-                    if narrate and self._recap_budget_chars > 0:
-                        recap_turns = select_recap_turns(
-                            history,
-                            job.message_id,
-                            max_turns=self._max_turns,
-                            narrative_only=bool(
-                                current
-                                and (current.get("meta") or {}).get("narrative_only") is True
-                            ),
-                        )
-                        _recap, recap_pairs = pack_recap_turns(
-                            recap_turns,
-                            self._recap_budget_chars,
-                        )
-                        recap_chars = len(_recap)
-                    species_name = None
-                    species_implications = None
-                    if character is not None:
-                        species = self._species_by_id.get(character.identity.species_slug)
-                        species_resolved = species is not None
-                        if species is not None:
-                            species_name = species.name
-                            species_implications = species.character_creation_implications
-                    selected_world_entities = []
-                    world_candidates = 0
-                    assembly = {
-                        "campaign_prompt": campaign_prompt,
-                        "recap_turns": recap_turns,
-                        "recap_budget_chars": self._recap_budget_chars,
-                        "encounter": encounter,
-                        "character": character,
-                        "species_name": species_name,
-                        "species_implications": species_implications,
-                        "max_turns": self._max_turns,
-                        "max_field_len": self._max_field_len,
-                        "narrative_only": bool(
-                            current and (current.get("meta") or {}).get("narrative_only") is True
-                        ),
-                    }
-                    messages = build_final_chat_messages(
-                        system,
-                        history,
-                        job.message_id,
-                        current_text,
-                        **assembly,
-                    )
-                    if self._world_store is not None and self._world_budget > 0:
-                        try:
-                            entities = self._world_store.list_entities(job.session_id)
-                        except Exception:
-                            logger.warning(
-                                "world.unavailable",
-                                extra={
-                                    "session_id": job.session_id,
-                                    "message_id": job.message_id,
-                                },
-                            )
-                            entities = []
-                        world_candidates = len(entities)
-                        query_texts = [message["content"] for message in messages[1:]]
-                        if campaign_prompt and narrate:
-                            query_texts.append(campaign_prompt)
-                        selected_world_entities = select_world_entities(
-                            entities,
-                            query_texts,
-                            self._world_budget,
-                        )
-                        if selected_world_entities:
-                            messages = build_final_chat_messages(
-                                system,
-                                history,
-                                job.message_id,
-                                current_text,
-                                selected_world_entities=selected_world_entities,
-                                **assembly,
-                            )
-                            logger.info(
-                                "world.injected",
-                                extra={
-                                    "session_id": job.session_id,
-                                    "message_id": job.message_id,
-                                    "candidates": world_candidates,
-                                    "selected": len(selected_world_entities),
-                                },
-                            )
-                    logger.info(
-                        "prompt.built",
-                        extra={
-                            "session_id": job.session_id,
-                            "message_id": job.message_id,
-                            "history_count": len(messages) - 2,
-                            "message_count": len(messages),
-                            "character": character is not None,
-                            "species_resolved": species_resolved,
-                            "recap_pairs": recap_pairs,
-                            "recap_chars": recap_chars,
-                            "encounter_participants": len(
-                                encounter.get("participants", [])
-                                if encounter and encounter.get("active") is True
-                                else []
-                            ),
-                        },
-                    )
-                    text = self._stream_chat(job, messages)
-
-                    # Append the reply as a new assistant message; the user message is untouched.
-                    # Player side-chat is admin kind; /narrate is narrative and mined (SPEC-0023).
-                    reply_meta = (
-                        {"tool": "narrate", "kind": message_kind("narrate")}
-                        if narrate
-                        else {"kind": MessageKind.ADMIN}
-                    )
-                    if job.message_id in self._cancelled:
-                        raise InferenceCancelled()
-                    reply_id = self._append_reply(
-                        job.store,
-                        job.session_id,
-                        job.message_id,
-                        text,
-                        meta=reply_meta,
-                    )
-                if job.message_id in self._cancelled:
-                    raise InferenceCancelled()
-                self._update_message_status(job.store, job.session_id, job.message_id, "completed")
-                self._publish(
-                    InferenceEvent(
-                        kind=InferenceEventKind.DONE,
-                        message_id=job.message_id,
-                        reply_id=reply_id,
-                    ),
-                    terminal=True,
-                )
-
-                duration = time.time() - start
-                # Simple moving average for ETA
-                self._avg_job_seconds = (self._avg_job_seconds * 0.8) + (duration * 0.2)
-
-                logger.info(
-                    "job.completed",
-                    extra={
-                        "session_id": job.session_id,
-                        "message_id": job.message_id,
-                        "duration": duration,
-                    },
-                )
-                # Only /narrate is mined (PAT-ARCH-012); side-chat and other tools are not.
-                if name == "narrate" and str(args or "").strip().lower() != "last-turn":
-                    self._detect_mentions(job, reply_id, text)
-            except InferenceCancelled:
-                logger.info(
-                    "job.cancelled",
-                    extra={
-                        "session_id": job.session_id,
-                        "message_id": job.message_id,
-                    },
-                )
-                self._update_message_status(job.store, job.session_id, job.message_id, "cancelled")
-                self._publish(
-                    InferenceEvent(
-                        kind=InferenceEventKind.CANCELLED,
-                        message_id=job.message_id,
-                    ),
-                    terminal=True,
-                )
-            except Exception as exc:
-                logger.error(
-                    "job.failed",
-                    extra={
-                        "session_id": job.session_id,
-                        "message_id": job.message_id,
-                        "error_type": type(exc).__name__,
-                    },
-                )
-                self._update_message_status(
-                    job.store,
-                    job.session_id,
-                    job.message_id,
-                    "error",
-                    {"error": str(exc)},
-                )
-                self._publish(
-                    InferenceEvent(
-                        kind=InferenceEventKind.ERROR,
-                        message_id=job.message_id,
-                        error=str(exc),
-                    ),
-                    terminal=True,
-                )
+                self._process_job(job)
             finally:
                 self._queue.task_done()
-
         logger.info("Inference worker loop exiting")
+
+    def _process_job(self, job: InferenceJob) -> None:
+        if self._cancel_job(job, log=True):
+            return
+        self._update_message_status(job.store, job.session_id, job.message_id, "running")
+        if self._cancel_job(job):
+            return
+
+        start = time.time()
+        try:
+            logger.info(
+                "job.start", extra={"session_id": job.session_id, "message_id": job.message_id}
+            )
+            name, args, reply_id, text = self._execute_job(job)
+            self._raise_if_cancelled(job.message_id)
+            self._update_message_status(job.store, job.session_id, job.message_id, "completed")
+            self._publish(
+                InferenceEvent(InferenceEventKind.DONE, job.message_id, reply_id=reply_id),
+                terminal=True,
+            )
+            duration = time.time() - start
+            self._avg_job_seconds = (self._avg_job_seconds * 0.8) + (duration * 0.2)
+            logger.info(
+                "job.completed",
+                extra={
+                    "session_id": job.session_id,
+                    "message_id": job.message_id,
+                    "duration": duration,
+                },
+            )
+            if name == "narrate" and str(args or "").strip().lower() != "last-turn":
+                self._detect_mentions(job, reply_id, text)
+        except InferenceCancelled:
+            self._cancel_job(job, force=True)
+        except Exception as exc:
+            self._fail_job(job, exc)
+
+    def _cancel_job(self, job: InferenceJob, *, force: bool = False, log: bool = False) -> bool:
+        if not force and job.message_id not in self._cancelled:
+            return False
+        self._cancelled.discard(job.message_id)
+        if log:
+            logger.info(
+                "job cancelled before start",
+                extra={"session_id": job.session_id, "message_id": job.message_id},
+            )
+        logger.info(
+            "job.cancelled", extra={"session_id": job.session_id, "message_id": job.message_id}
+        )
+        self._update_message_status(job.store, job.session_id, job.message_id, "cancelled")
+        self._publish(InferenceEvent(InferenceEventKind.CANCELLED, job.message_id), terminal=True)
+        return True
+
+    def _fail_job(self, job: InferenceJob, exc: Exception) -> None:
+        logger.error(
+            "job.failed",
+            extra={
+                "session_id": job.session_id,
+                "message_id": job.message_id,
+                "error_type": type(exc).__name__,
+            },
+        )
+        self._update_message_status(
+            job.store, job.session_id, job.message_id, "error", {"error": str(exc)}
+        )
+        self._publish(
+            InferenceEvent(InferenceEventKind.ERROR, job.message_id, error=str(exc)),
+            terminal=True,
+        )
+
+    def _raise_if_cancelled(self, message_id: str) -> None:
+        if message_id in self._cancelled:
+            raise InferenceCancelled()
+
+    def _execute_job(self, job: InferenceJob) -> tuple[str | None, str | None, str, str]:
+        name, args = detect_tool(job.prompt) if self._tool_service is not None else (None, None)
+        list_tools = getattr(self._tool_service, "list_tools", None)
+        registered = frozenset(list_tools()) if callable(list_tools) else frozenset()
+        dispatch = classify_job_dispatch(name, args, registered)
+        if dispatch.use_tool:
+            reply_id, text = self._execute_tool_job(job, dispatch)
+        else:
+            reply_id, text = self._execute_chat_job(job, dispatch)
+        return dispatch.name, dispatch.args, reply_id, text
+
+    def _execute_tool_job(self, job: InferenceJob, dispatch) -> tuple[str, str]:
+        logger.info(
+            "tool.dispatch",
+            extra={
+                "session_id": job.session_id,
+                "message_id": job.message_id,
+                "tool": dispatch.name,
+            },
+        )
+        result = self._tool_service.invoke(
+            dispatch.name,
+            dispatch.args or "",
+            {
+                "store": job.store,
+                "session_id": job.session_id,
+                "message_id": job.message_id,
+                "inference": self,
+                "world_store": self._world_store,
+            },
+        )
+        text = result["text"]
+        self._raise_if_cancelled(job.message_id)
+        reply_id = self._append_reply(
+            job.store,
+            job.session_id,
+            job.message_id,
+            text,
+            meta={**result["meta"], "tool": dispatch.name, "kind": message_kind(dispatch.name)},
+        )
+        if dispatch.name == "narrate" and str(dispatch.args or "").strip().lower() == "last-turn":
+            self._record_last_turn_narration(job, reply_id, text, result)
+        return reply_id, text
+
+    def _record_last_turn_narration(
+        self, job: InferenceJob, reply_id: str, text: str, result: dict
+    ) -> None:
+        turn_identity = (result.get("meta") or {}).get("turn_identity")
+        if not isinstance(turn_identity, str) or not turn_identity:
+            return
+        try:
+            job.store.update_message_status(
+                job.session_id,
+                job.message_id,
+                "completed",
+                {"turn_identity": turn_identity, "narrative_only": True},
+            )
+        except Exception:
+            logger.warning(
+                "narrate.last_turn_declaration_link_failed",
+                extra={"session_id": job.session_id, "turn_identity": turn_identity},
+            )
+        self._save_last_turn_display(job, reply_id, text, turn_identity)
+
+    def _save_last_turn_display(
+        self, job: InferenceJob, reply_id: str, text: str, turn_identity: str
+    ) -> None:
+        save = getattr(job.store, "save_committed_turn_display", None)
+        if not callable(save):
+            return
+        try:
+            save(
+                job.session_id,
+                turn_identity,
+                status="success",
+                narration=text,
+                declaration_message_id=job.message_id,
+                reply_message_id=reply_id,
+                retryable=False,
+            )
+        except Exception:
+            logger.warning(
+                "narrate.last_turn_display_save_failed",
+                extra={"session_id": job.session_id, "turn_identity": turn_identity},
+            )
+
+    def _execute_chat_job(self, job: InferenceJob, dispatch) -> tuple[str, str]:
+        messages, narrate = self._build_chat_job_messages(job, dispatch)
+        text = self._stream_chat(job, messages)
+        meta = (
+            {"tool": "narrate", "kind": message_kind("narrate")}
+            if narrate
+            else {"kind": MessageKind.ADMIN}
+        )
+        self._raise_if_cancelled(job.message_id)
+        return (
+            self._append_reply(job.store, job.session_id, job.message_id, text, meta=meta),
+            text,
+        )
+
+    def _build_chat_job_messages(self, job: InferenceJob, dispatch):
+        history = job.store.list_messages(job.session_id)
+        current = job.store.get_message(job.session_id, job.message_id)
+        raw_character = job.store.get_character(job.session_id)
+        character = Character.model_validate(raw_character) if raw_character is not None else None
+        encounter = job.store.get_encounter(job.session_id)
+        current_text = dispatch.args.strip() if dispatch.narrate else job.prompt
+        campaign_prompt = self._campaign_context(job) if dispatch.narrate else None
+        recap_turns, recap_pairs, recap_chars = self._recap_context(
+            job, history, current, dispatch.narrate
+        )
+        species_name, species_implications, species_resolved = self._species_context(character)
+        narrative_only = bool(current and (current.get("meta") or {}).get("narrative_only") is True)
+        assembly = {
+            "campaign_prompt": campaign_prompt,
+            "recap_turns": recap_turns,
+            "recap_budget_chars": self._recap_budget_chars,
+            "encounter": encounter,
+            "character": character,
+            "species_name": species_name,
+            "species_implications": species_implications,
+            "max_turns": self._max_turns,
+            "max_field_len": self._max_field_len,
+            "narrative_only": narrative_only,
+        }
+        system = self._system_prompt if dispatch.narrate else self._sidechat_prompt
+        messages = build_final_chat_messages(
+            system, history, job.message_id, current_text, **assembly
+        )
+        messages = self._inject_world_context(
+            job,
+            system,
+            messages,
+            history,
+            current_text,
+            assembly,
+            dispatch.narrate,
+            campaign_prompt,
+        )
+        logger.info(
+            "prompt.built",
+            extra={
+                "session_id": job.session_id,
+                "message_id": job.message_id,
+                "history_count": len(messages) - 2,
+                "message_count": len(messages),
+                "character": character is not None,
+                "species_resolved": species_resolved,
+                "recap_pairs": recap_pairs,
+                "recap_chars": recap_chars,
+                "encounter_participants": len(
+                    encounter.get("participants", [])
+                    if encounter and encounter.get("active") is True
+                    else []
+                ),
+            },
+        )
+        return messages, dispatch.narrate
+
+    def _campaign_context(self, job: InferenceJob) -> str | None:
+        try:
+            setup = job.store.get_campaign_setup(job.session_id)
+            return setup["prompt"] if setup is not None else None
+        except Exception:
+            logger.warning(
+                "campaign_setup.unavailable",
+                extra={"session_id": job.session_id, "message_id": job.message_id},
+            )
+            return None
+
+    def _recap_context(self, job, history, current, narrate):
+        if not narrate or self._recap_budget_chars <= 0:
+            return [], 0, 0
+        turns = select_recap_turns(
+            history,
+            job.message_id,
+            max_turns=self._max_turns,
+            narrative_only=bool(
+                current and (current.get("meta") or {}).get("narrative_only") is True
+            ),
+        )
+        recap, pairs = pack_recap_turns(turns, self._recap_budget_chars)
+        return turns, pairs, len(recap)
+
+    def _species_context(self, character):
+        species = (
+            self._species_by_id.get(character.identity.species_slug)
+            if character is not None
+            else None
+        )
+        if species is None:
+            return None, None, False
+        return species.name, species.character_creation_implications, True
+
+    def _inject_world_context(
+        self, job, system, messages, history, current_text, assembly, narrate, campaign_prompt
+    ):
+        if self._world_store is None or self._world_budget <= 0:
+            return messages
+        try:
+            entities = self._world_store.list_entities(job.session_id)
+        except Exception:
+            logger.warning(
+                "world.unavailable",
+                extra={"session_id": job.session_id, "message_id": job.message_id},
+            )
+            entities = []
+        query_texts = [message["content"] for message in messages[1:]]
+        if campaign_prompt and narrate:
+            query_texts.append(campaign_prompt)
+        selected = select_world_entities(entities, query_texts, self._world_budget)
+        if not selected:
+            return messages
+        messages = build_final_chat_messages(
+            system,
+            history,
+            job.message_id,
+            current_text,
+            selected_world_entities=selected,
+            **assembly,
+        )
+        logger.info(
+            "world.injected",
+            extra={
+                "session_id": job.session_id,
+                "message_id": job.message_id,
+                "candidates": len(entities),
+                "selected": len(selected),
+            },
+        )
+        return messages
 
     def _stream_chat(self, job: InferenceJob, messages: list[dict[str, str]]) -> str:
         """Stream one chat job under the Ollama lock, publishing provisional tokens."""
