@@ -2,4 +2,5 @@ coverage
 deptry
 mutmut
 pytest
+pytest-cov
 ruff

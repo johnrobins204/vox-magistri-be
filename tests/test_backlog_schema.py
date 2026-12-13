@@ -81,6 +81,7 @@ BACKFILLED_RESTATEMENTS = {
     ),
 }
 HISTORICAL_RESTATEMENTS_SHA256 = "863ea24d6fad6d096ee634d724a3d0b05900bc0e753ca1b15fdf49c535b28e69"
+HISTORICAL_LAST_ID = "REQ-0077"
 
 
 def _items():
@@ -92,7 +93,7 @@ def _items():
 def test_backlog_items_match_schema():
     items = _items()
     ids = [item["id"] for item in items]
-    assert len(items) == 77
+    assert len(items) >= 77
     assert len(ids) == len(set(ids))
     assert ids == sorted(ids, key=lambda req_id: int(req_id[4:]))
     for item in items:
@@ -127,7 +128,7 @@ def test_canonical_restatements_preserve_history_and_backfill_missing_items():
     historical = [
         (req_id, restatement)
         for req_id, _date, restatement, _adr, _spec, _status in _log_rows()
-        if req_id not in BACKFILLED_RESTATEMENTS
+        if req_id <= HISTORICAL_LAST_ID and req_id not in BACKFILLED_RESTATEMENTS
     ]
     digest = hashlib.sha256(json.dumps(historical, separators=(",", ":")).encode()).hexdigest()
     assert digest == HISTORICAL_RESTATEMENTS_SHA256

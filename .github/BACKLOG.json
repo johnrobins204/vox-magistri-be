@@ -1789,7 +1789,7 @@
       "id": "REQ-0078",
       "title": "Refactor and simplify repo_helpers with behavior tests",
       "restatement": "Before changing app/repos/repo_helpers.py, the work MUST add focused behavior tests that characterize the module\u2019s intended observable behavior with meaningful assertions and are suitable for mutation testing. The implementation MUST then refactor and simplify the module while preserving the characterized behavior, and the added and existing relevant tests MUST pass. The work MUST NOT implement unrelated changes.",
-      "status": "in_progress",
+      "status": "completed",
       "created_at": "2026-12-12",
       "updated_at": "2026-12-12",
       "adr_id": null,
@@ -1798,9 +1798,12 @@
         "[COMPLETE] Restate requirement",
         "[COMPLETE] Architecture review",
         "[COMPLETE] Spec drafting",
-        "[PENDING] Implementation"
+        "[COMPLETE] Implementation"
       ],
-      "follow_ups": []
+      "follow_ups": [
+        "Re-run the full gate after the unrelated audit-scope failure and REQ-0079 Black formatting failure are resolved.",
+        "Resolved: full gate passed after audit-scope and formatting fixes."
+      ]
     },
     {
       "id": "REQ-0079",
@@ -1825,7 +1828,7 @@
       "id": "REQ-0080",
       "title": "Strengthen encounter tool mutation-sensitive behavior tests",
       "restatement": "Tests MUST strengthen mutation-sensitive observable behavior coverage for the discoverable /encounter tool in app/intelligence/tools/encounter.py, including a behavior test using real ToolService discovery and invocation rather than only direct helpers. The work MUST NOT modify production code and MUST NOT include repo_helpers, SQLite/turn, world-mentions, or domain boundary work assigned to REQ-0079.",
-      "status": "in_progress",
+      "status": "completed",
       "created_at": "2026-12-12",
       "updated_at": "2026-12-12",
       "adr_id": null,
@@ -1834,9 +1837,12 @@
         "[COMPLETE] Restate requirement",
         "[COMPLETE] Architecture review",
         "[COMPLETE] Spec drafting",
-        "[PENDING] Implementation"
+        "[COMPLETE] Implementation"
       ],
-      "follow_ups": []
+      "follow_ups": [
+        "Re-run the full gate after the unrelated audit-scope failure and REQ-0079 Black formatting failure are resolved.",
+        "Resolved: full gate passed after audit-scope and formatting fixes."
+      ]
     }
   ]
 }

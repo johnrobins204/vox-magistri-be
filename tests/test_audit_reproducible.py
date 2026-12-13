@@ -4,7 +4,7 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-AUDIT_SCRIPT = ROOT / "audit.sh"
+AUDIT_SCRIPT = ROOT / "scripts/audit.sh"
 AUDIT_SCOPE = ROOT / "docs/audit/audit-scope.json"
 AUDIT_FINDINGS = ROOT / "docs/audit/audit-findings.md"
 

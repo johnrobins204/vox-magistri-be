@@ -283,17 +283,15 @@ def validate_audit_target(
 ) -> None:
     target_type = audit["target_type"]
     target_id = audit["target_id"]
-    if target_type == "character":
+    if target_type in ("character", "encounter"):
+        if target_type == "character":
+            existing, supplied, data = existing_character, character_supplied, character_data
+        else:
+            existing, supplied, data = existing_encounter, encounter_supplied, encounter_data
         owned_id = (
-            character_data["id"]
-            if character_supplied and character_data is not None
-            else (existing_character.get("id") if existing_character is not None else None)
-        )
-    elif target_type == "encounter":
-        owned_id = (
-            encounter_data["id"]
-            if encounter_supplied and encounter_data is not None
-            else (existing_encounter.get("id") if existing_encounter is not None else None)
+            data["id"]
+            if supplied and data is not None
+            else (existing.get("id") if existing is not None else None)
         )
     elif target_type == "economy":
         if economy_supplied is False or economy_data is None:
@@ -410,6 +408,7 @@ def prepare_commit_message_bundle(
                 ),
             }
         )
+    resolution_plan = prepared.get("plan") or plan
     resolution = {
         "turn_id": turn_id,
         "draft_id": draft_id,
@@ -418,8 +417,8 @@ def prepare_commit_message_bundle(
         "receipt_id": receipt_id,
         "receipt_identity": receipt_identity,
         "prompt": prepared.get("prompt") or prompt,
-        "plan": deepcopy_json(prepared.get("plan") or plan),
-        "normalized_plan": deepcopy_json(prepared.get("plan") or plan),
+        "plan": deepcopy_json(resolution_plan),
+        "normalized_plan": deepcopy_json(resolution_plan),
         "outcomes": deepcopy_json(prepared.get("outcomes") or []),
         "tool_results": deepcopy_json(prepared.get("tool_results") or []),
         "committed_effects": deepcopy_json(committed_effects),

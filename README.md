@@ -149,6 +149,8 @@ It runs pytest, Ruff, and Black. For a focused backend test:
 scripts/gate.sh tests/test_x.py -k test_name
 ```
 
+Pytest generates `htmlcov/index.html` by default. Use `--no-cov` to skip coverage.
+
 Run the frontend tests and production build:
 
 ```bash

@@ -64,9 +64,7 @@ def test_grant_temp_hp_rejects_negative_amount_atomically() -> None:
     )
     before = deepcopy(_snapshot(character))
 
-    with pytest.raises(
-        DomainInvariantError, match="temp HP amount must be non-negative"
-    ):
+    with pytest.raises(DomainInvariantError, match="temp HP amount must be non-negative"):
         character.grant_temp_hp(-1)
 
     assert _snapshot(character) == before
@@ -106,9 +104,7 @@ def test_take_damage_rejects_negative_amount_atomically() -> None:
     )
     before = deepcopy(_snapshot(character))
 
-    with pytest.raises(
-        DomainInvariantError, match="damage amount must be non-negative"
-    ):
+    with pytest.raises(DomainInvariantError, match="damage amount must be non-negative"):
         character.take_damage(-1)
 
     assert _snapshot(character) == before
@@ -184,9 +180,7 @@ def test_currency_purse_spend_exact_denominations(
     ("spend", "message"),
     [
         pytest.param({"cp": 2}, "insufficient cp", id="overdraw-cp-errors"),
-        pytest.param(
-            {"sp": -1}, "sp delta must be non-negative", id="negative-sp-errors"
-        ),
+        pytest.param({"sp": -1}, "sp delta must be non-negative", id="negative-sp-errors"),
     ],
 )
 def test_currency_purse_spend_rejection_is_atomic(
@@ -205,9 +199,7 @@ def test_currency_purse_spend_rejection_is_atomic(
 @pytest.mark.parametrize(
     ("amount_cp", "expected", "expected_total"),
     [
-        pytest.param(
-            0, (5, 3, 0, 9, 5), 5395, id="zero-rebalances-and-preserves-total"
-        ),
+        pytest.param(0, (5, 3, 0, 9, 5), 5395, id="zero-rebalances-and-preserves-total"),
         pytest.param(35, (5, 3, 0, 6, 0), 5360, id="conversion-remainder-spends-35-cp"),
         pytest.param(5395, (0, 0, 0, 0, 0), 0, id="exact-total-empty-spend"),
     ],
@@ -228,9 +220,7 @@ def test_currency_purse_spend_cp_boundaries(
 @pytest.mark.parametrize(
     ("amount_cp", "message"),
     [
-        pytest.param(
-            -1, "spend amount must be non-negative", id="negative-amount-errors"
-        ),
+        pytest.param(-1, "spend amount must be non-negative", id="negative-amount-errors"),
         pytest.param(1246, "insufficient funds", id="overdraw-total-errors"),
     ],
 )
@@ -331,9 +321,7 @@ def test_treasure_spend_coins_boundaries(
 @pytest.mark.parametrize(
     ("amount", "message"),
     [
-        pytest.param(
-            -1, "coin amount must be non-negative", id="negative-coins-errors"
-        ),
+        pytest.param(-1, "coin amount must be non-negative", id="negative-coins-errors"),
         pytest.param(8, "insufficient gp: have 7, need 8", id="overdraw-gp-errors"),
     ],
 )
@@ -391,9 +379,7 @@ def test_wondrous_item_expend_charge_boundaries(
     [
         pytest.param(0, "Must expend at least 1 charge", id="zero-count-errors"),
         pytest.param(-1, "Must expend at least 1 charge", id="negative-count-errors"),
-        pytest.param(
-            3, "Insufficient charges on Test wand", id="insufficient-count-errors"
-        ),
+        pytest.param(3, "Insufficient charges on Test wand", id="insufficient-count-errors"),
     ],
 )
 def test_wondrous_item_expend_rejection_is_atomic(
@@ -515,9 +501,7 @@ def test_hit_die_spend_boundaries(
     [
         pytest.param(0, "Must spend at least 1 hit die", id="zero-spend-errors"),
         pytest.param(-1, "Must spend at least 1 hit die", id="negative-spend-errors"),
-        pytest.param(
-            4, "Not enough d8 hit dice remaining", id="overdraw-hit-die-errors"
-        ),
+        pytest.param(4, "Not enough d8 hit dice remaining", id="overdraw-hit-die-errors"),
     ],
 )
 def test_hit_die_spend_rejection_is_atomic(count: int, message: str) -> None:
@@ -804,12 +788,8 @@ def test_passive_skill_bonus_boundaries(
     ("proficiency_bonus", "tier", "miscellaneous_bonus", "global_bonus", "expected"),
     [
         pytest.param(3, ProficiencyTier.HALF, 0, 0, 3, id="half-proficiency-floors"),
-        pytest.param(
-            3, ProficiencyTier.PROFICIENT, 2, -1, 6, id="all-bonus-sources-compose"
-        ),
-        pytest.param(
-            3, ProficiencyTier.EXPERTISE, -2, 1, 7, id="expertise-with-signed-bonuses"
-        ),
+        pytest.param(3, ProficiencyTier.PROFICIENT, 2, -1, 6, id="all-bonus-sources-compose"),
+        pytest.param(3, ProficiencyTier.EXPERTISE, -2, 1, 7, id="expertise-with-signed-bonuses"),
     ],
 )
 def test_skill_bonus_composition_boundaries(

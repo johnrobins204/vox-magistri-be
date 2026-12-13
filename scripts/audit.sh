@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -uo pipefail
 
-ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 AUDIT_ROOT="${AUDIT_ROOT:-$ROOT_DIR}"
 SCOPE_FILE="${AUDIT_SCOPE_FILE:-$ROOT_DIR/docs/audit/audit-scope.json}"
 REPORT_FILE="${AUDIT_REPORT_FILE:-$AUDIT_ROOT/codebase_audit_report.md}"
@@ -272,7 +273,7 @@ if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
       collect_scope | sort
       ;;
     --metrics)
-      AUDIT_SCRIPT_DIR="$ROOT_DIR" scope_metrics
+      AUDIT_SCRIPT_DIR="$SCRIPT_DIR" scope_metrics
       ;;
     --check-analyzer)
       shift

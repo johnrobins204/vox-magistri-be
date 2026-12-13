@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-AUDIT_SCRIPT = REPO_ROOT / "audit.sh"
+AUDIT_SCRIPT = REPO_ROOT / "scripts" / "audit.sh"
 SCOPE_FILE = REPO_ROOT / "docs" / "audit" / "audit-scope.json"
 FINDINGS_FILE = REPO_ROOT / "docs" / "audit" / "audit-findings.md"
 

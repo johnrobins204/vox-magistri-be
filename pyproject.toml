@@ -38,6 +38,7 @@ also_copy = [
     "settings.json",
 ]
 pytest_add_cli_args = [
+    "--no-cov",
     "--ignore=tests/test_about_api.py",
     "--ignore=tests/test_action_economy_compat_cutover.py",
     "--ignore=tests/test_agent_configuration.py",
@@ -61,7 +62,7 @@ pytest_add_cli_args = [
     "-k",
     "not (test_build_services_loads_reference_before_inference or test_build_services_has_no_game_key or test_build_services_wires_tool_service_into_inference or test_services_shape or test_foreign_session_and_target_and_sqlite_error_roll_back or test_database_close_does_not_reopen_connection or test_authorization_and_target_errors_are_stable or test_zero_damage_does_not_commit or test_direct_commit_turn_rolls_back_every_material_phase or matches_checked_in_contract or test_runtime_sql_never_uses_legacy_session_character_as_authority)",
 ]
-pytest_add_cli_args_test_selection = ["tests/"]
+pytest_add_cli_args_test_selection = ["--no-cov", "tests/"]
 do_not_mutate = [
     "app/intelligence/tools/_template.py",
 ]
@@ -88,7 +89,7 @@ testpaths = ["tests"]
 pythonpath = ["."]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
-addopts = "-ra --strict-markers"
+addopts = "-ra --strict-markers --cov --cov-report=term-missing --cov-report=html"
 
 [tool.coverage.run]
 source = ["app"]
