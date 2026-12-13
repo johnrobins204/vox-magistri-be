@@ -33,7 +33,7 @@ def test_require_local_token_accepts_exact_configured_bearer():
 
 def test_require_local_token_uses_fresh_configured_override(monkeypatch):
     get_settings.cache_clear()
-    monkeypatch.setenv("AUTH__LOCAL_DEV_TOKEN", "local-secret")
+    monkeypatch.setenv("VOX_MAGISTRI_AUTH__LOCAL_DEV_TOKEN", "local-secret")
     get_settings.cache_clear()
     try:
         assert require_local_token("Bearer local-secret") == "local-secret"

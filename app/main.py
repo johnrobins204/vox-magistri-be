@@ -1,12 +1,11 @@
 import argparse
 import asyncio
-import os
 import sys
 from collections.abc import Sequence
 
 from uvicorn import Config, Server
 
-from app.config import get_settings
+from app.config import Settings, get_settings
 from app.deps import get_inference_service
 from app.factory import create_app
 from app.repos import make_default_repos, seed_sample_data
@@ -15,14 +14,13 @@ from app.services.logger import get_logger, init_logging
 
 logger = get_logger("dnd_app")
 
-DEFAULT_HOST = "127.0.0.1"
-DEFAULT_PORT = 5000
 
-
-def parse_args(argv: Sequence[str] | None = None):
+def parse_args(argv: Sequence[str] | None = None, settings: Settings | None = None):
+    if settings is None:
+        settings = get_settings()
     p = argparse.ArgumentParser(prog="dnd-server")
-    p.add_argument("--host", default=os.getenv("DND_HOST", DEFAULT_HOST))
-    p.add_argument("--port", type=int, default=int(os.getenv("DND_PORT", DEFAULT_PORT)))
+    p.add_argument("--host", default=settings.server.host)
+    p.add_argument("--port", type=int, default=settings.server.port)
     p.add_argument("--seed", action="store_true")
     p.add_argument("--no-tools", action="store_true")
     p.add_argument("--debug", action="store_true")
@@ -36,12 +34,13 @@ async def _run_uvicorn(app, host: str, port: int, reload: bool = False):
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    args = parse_args(argv)
+    settings = get_settings()
+    args = parse_args(argv, settings)
 
-    init_logging(log_dir=os.getenv("DND_LOG_DIR", "logs"), debug_enabled=args.debug)
+    init_logging(log_dir=settings.logging.log_dir, debug_enabled=args.debug)
     logger.info("Starting DnD server", extra={"debug": args.debug})
 
-    repos = make_default_repos(get_settings().database.url)
+    repos = make_default_repos(settings.database.url)
 
     if args.seed:
         try:

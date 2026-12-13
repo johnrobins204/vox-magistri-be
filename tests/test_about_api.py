@@ -4,7 +4,7 @@ from app.config import get_settings
 
 
 def test_about_contract_reports_effective_model(client, monkeypatch):
-    monkeypatch.setenv("OLLAMA__MODEL", "qwen3:test")
+    monkeypatch.setenv("VOX_MAGISTRI_OLLAMA__MODEL", "qwen3:test")
     get_settings.cache_clear()
 
     response = client.get("/api/v1/about")

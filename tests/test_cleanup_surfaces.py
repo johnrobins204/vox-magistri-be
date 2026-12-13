@@ -1,7 +1,10 @@
 """SPEC-0047 WP-7 cleanup surface regressions (T-7.1)."""
 
 import ast
+import importlib.util
 import json
+import re
+import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -16,10 +19,90 @@ REMOVED_LOCAL_ALIASES = {
     "prepare_whole_plan",
     "execute_workflow",
 }
+ORPHAN_ARTIFACTS = (
+    "corpus.txt",
+    "pack_py.sh",
+    "app/intelligence/pack_py.sh",
+    "app/intelligence/quest_guide.py",
+)
 
 
 def _source(relative: str) -> str:
     return (ROOT / relative).read_text(encoding="utf-8")
+
+
+def _python_module_references(module: str) -> list[str]:
+    references = []
+    for path in APP.rglob("*.py"):
+        tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+        for node in ast.walk(tree):
+            if (
+                isinstance(node, ast.Import) and any(alias.name == module for alias in node.names)
+            ) or (isinstance(node, ast.ImportFrom) and node.module == module):
+                references.append(path.relative_to(ROOT).as_posix())
+    return sorted(set(references))
+
+
+def _shell_callers(pattern: str) -> list[str]:
+    callers = []
+    invocation = re.compile(pattern)
+    for path in [*ROOT.glob("*.sh"), *(ROOT / "scripts").rglob("*.sh"), *APP.rglob("*.sh")]:
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if invocation.search(line):
+                callers.append(path.relative_to(ROOT).as_posix())
+                break
+    return sorted(set(callers))
+
+
+def test_wp1_orphan_inventory_has_no_live_python_or_shell_callers():
+    assert _python_module_references("app.intelligence.quest_guide") == []
+    assert _shell_callers(r"(?:^|[;&|]\s*)(?:bash|sh|source|\.)\s+(?:\./)?pack_py\.sh") == []
+    app_pack_call = (
+        r"(?:^|[;&|]\s*)(?:bash|sh|source|\.)\s+" r"(?:\./)?app/intelligence/pack_py\.sh"
+    )
+    assert _shell_callers(app_pack_call) == []
+    corpus_consumers = _shell_callers(
+        r"(?:^|[;&|]\s*)(?:cat|cp|grep|head|less|more|mv|sed|tail)\b[^\n]*\bcorpus\.txt\b"
+    )
+    assert corpus_consumers == []
+
+
+def test_wp1_proven_orphan_artifacts_are_absent():
+    assert [relative for relative in ORPHAN_ARTIFACTS if (ROOT / relative).exists()] == []
+    assert importlib.util.find_spec("app.intelligence.quest_guide") is None
+
+
+def test_wp1_tracked_references_are_nonruntime_prose_or_output():
+    completed = subprocess.run(
+        [
+            "git",
+            "grep",
+            "-l",
+            "-F",
+            "-e",
+            "corpus.txt",
+            "-e",
+            "pack_py.sh",
+            "-e",
+            "quest_guide",
+        ],
+        cwd=ROOT,
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    assert completed.returncode == 0, completed.stderr
+    references = {
+        path
+        for path in completed.stdout.splitlines()
+        if not path.startswith(("docs/", ".github/"))
+        and path not in {"tests/test_cleanup_surfaces.py"}
+    }
+    assert references == {
+        ".gitignore",
+        "frontend/src/components/FeatureModal.tsx",
+        "scripts/pack_py.sh",
+    }
 
 
 def test_proven_dead_modules_and_config_are_absent():

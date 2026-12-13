@@ -119,6 +119,55 @@ def test_prepare_is_copy_only_and_mutate_commits_prepared_outcome_once(store):
     assert len(store.list_mutation_audit("s-1")) == 1
 
 
+def test_list_audit_uses_the_committed_read_surface_and_maps_failures(store, monkeypatch):
+    service = GameMutationService(store)
+    committed = service.mutate("s-1", DamageCommand(amount=1))
+
+    assert service.list_audit("s-1") == store.list_mutation_audit("s-1")
+    assert service.list_audit("s-1")[0]["id"] == committed["audit_id"]
+
+    with pytest.raises(MutationError) as missing:
+        service.list_audit("missing")
+    assert (missing.value.status_code, missing.value.detail) == (404, "Session not found")
+
+    with pytest.raises(MutationError) as invalid:
+        service.list_audit("s-1", limit=0)
+    assert (invalid.value.status_code, invalid.value.detail) == (
+        409,
+        "Invalid mutation audit request",
+    )
+
+    def unreadable(*_args, **_kwargs):
+        raise OSError("database unavailable")
+
+    monkeypatch.setattr(store, "list_mutation_audit", unreadable)
+    with pytest.raises(MutationError) as unavailable:
+        service.list_audit("s-1")
+    assert (unavailable.value.status_code, unavailable.value.detail) == (
+        500,
+        "Mutation audit could not be read",
+    )
+
+
+def test_mutate_maps_commit_io_failure_without_reclassifying_programmer_errors(store, monkeypatch):
+    service = GameMutationService(store)
+    before = store.get_character("s-1")
+
+    def unavailable(*_args, **_kwargs):
+        raise OSError("database unavailable")
+
+    monkeypatch.setattr(store, "commit_mutation", unavailable)
+    with pytest.raises(MutationError) as unavailable_error:
+        service.mutate("s-1", DamageCommand(amount=1))
+
+    assert (unavailable_error.value.status_code, unavailable_error.value.detail) == (
+        500,
+        "Mutation could not be committed",
+    )
+    assert store.get_character("s-1") == before
+    assert store.list_mutation_audit("s-1") == []
+
+
 def test_mutate_does_not_reclassify_unexpected_programmer_errors(store, monkeypatch):
     service = GameMutationService(store)
 

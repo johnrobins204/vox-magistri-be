@@ -16,7 +16,11 @@ from app.services.build_services import build_services
 
 
 def _settings(url: str):
-    return types.SimpleNamespace(database=types.SimpleNamespace(url=url))
+    return types.SimpleNamespace(
+        database=types.SimpleNamespace(url=url),
+        server=types.SimpleNamespace(host="127.0.0.1", port=5000),
+        logging=types.SimpleNamespace(log_dir="logs"),
+    )
 
 
 @pytest.fixture
@@ -69,6 +73,46 @@ def test_main_rejects_non_sqlite_url(no_logs_no_server):
 
     with pytest.raises(ValueError):
         main_module.main(["--no-tools"])
+
+
+def test_cli_uses_typed_server_defaults_and_explicit_arguments_win(monkeypatch):
+    settings = _settings("sqlite:///:memory:")
+    settings.server.host = "settings-host"
+    settings.server.port = 6100
+    monkeypatch.setattr(main_module, "get_settings", lambda: settings)
+    monkeypatch.setenv("DND_HOST", "legacy-host")
+    monkeypatch.setenv("DND_PORT", "6200")
+
+    defaults = main_module.parse_args([])
+    explicit = main_module.parse_args(["--host", "cli-host", "--port", "6300"])
+
+    assert defaults.host == "settings-host"
+    assert defaults.port == 6100
+    assert explicit.host == "cli-host"
+    assert explicit.port == 6300
+
+
+def test_main_uses_typed_logging_directory(tmp_path, monkeypatch):
+    settings = _settings(f"sqlite:///{tmp_path}/logging.db")
+    settings.logging.log_dir = "typed-logs"
+    monkeypatch.setattr(main_module, "get_settings", lambda: settings)
+    logging_calls = []
+    uvicorn_calls = []
+    monkeypatch.setattr(
+        main_module,
+        "init_logging",
+        lambda **kwargs: logging_calls.append(kwargs),
+    )
+
+    async def _fake_uvicorn(app, host, port, reload=False):
+        uvicorn_calls.append((host, port, reload))
+
+    monkeypatch.setattr(main_module, "_run_uvicorn", _fake_uvicorn)
+
+    assert main_module.main(["--no-tools"]) == 0
+
+    assert logging_calls == [{"log_dir": "typed-logs", "debug_enabled": False}]
+    assert uvicorn_calls == [("127.0.0.1", 5000, False)]
 
 
 def test_app_shutdown_closes_the_shared_repository_facade_once(monkeypatch):

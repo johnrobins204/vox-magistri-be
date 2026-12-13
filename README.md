@@ -76,7 +76,9 @@ Useful backend flags:
 --debug        Enable Uvicorn reload and debug logging
 ```
 
-`DND_HOST` and `DND_PORT` can override the default host and port.
+The backend host and port default to the typed values in `settings.json`.
+Use `VOX_MAGISTRI_SERVER__HOST` and `VOX_MAGISTRI_SERVER__PORT` for process
+overrides. Explicit `--host` and `--port` arguments take priority.
 
 ## Frontend only
 
@@ -112,8 +114,9 @@ namespaces are:
 - `auth`: local development token settings
 - `logging`: log level and directory
 
-Nested values can be overridden with environment variables using double
-underscores, for example `OLLAMA__MODEL` or `DATABASE__URL`.
+Nested values can be overridden only with the `VOX_MAGISTRI_` prefix and a
+double-underscore namespace separator, for example
+`VOX_MAGISTRI_OLLAMA__MODEL` or `VOX_MAGISTRI_DATABASE__URL`.
 
 The default database is `./dnd.db`. It is created on the first backend run and
 persists sessions, messages, characters, world data, encounters, and turn

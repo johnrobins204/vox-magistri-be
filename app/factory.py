@@ -1,4 +1,6 @@
 # app/factory.py
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
@@ -28,7 +30,38 @@ def create_app(*, services, title: str = "DnD DM Server") -> FastAPI:
     Create and configure the FastAPI app, wiring the provided services into deps.
     The `services` object should be the same dict or dataclass returned by build_services().
     """
-    app = FastAPI(title=title)
+
+    @asynccontextmanager
+    async def lifespan(_app: FastAPI):
+        logger.info("App startup: checking services")
+        inference = services.get("inference") or getattr(services, "inference", None)
+        if inference is not None and getattr(inference, "model_loaded", False):
+            logger.info("Inference model loaded")
+        else:
+            logger.info("Inference model not loaded or not provided")
+
+        try:
+            yield
+        finally:
+            logger.info("App shutdown: cleaning up services")
+            inference = services.get("inference") or getattr(services, "inference", None)
+            if inference is not None:
+                shutdown_coro = getattr(inference, "shutdown", None)
+                if shutdown_coro:
+                    try:
+                        await shutdown_coro()
+                    except Exception:
+                        logger.exception("Error shutting down inference service")
+            session_store = services.get("session") or getattr(services, "session", None)
+            if session_store is not None:
+                close = getattr(session_store, "close", None)
+                if close is not None:
+                    try:
+                        close()
+                    except Exception:
+                        logger.exception("Error closing session repository")
+
+    app = FastAPI(title=title, lifespan=lifespan)
     app.state.services = services
     set_services(services)
 
@@ -95,40 +128,5 @@ def create_app(*, services, title: str = "DnD DM Server") -> FastAPI:
     app.include_router(encounter.router)  # /api/v1/sessions/.../encounter
     app.include_router(mutations.router)  # /api/v1/sessions/.../mutations
     app.include_router(turn.router)  # /api/v1/sessions/{session_id}/opening|turn
-
-    # ------------------------------------------------------------
-    # Startup hook: optional warmup
-    # ------------------------------------------------------------
-    @app.on_event("startup")
-    async def _on_startup():
-        logger.info("App startup: checking services")
-        inference = services.get("inference") or getattr(services, "inference", None)
-        if inference is not None and getattr(inference, "model_loaded", False):
-            logger.info("Inference model loaded")
-        else:
-            logger.info("Inference model not loaded or not provided")
-
-    # ------------------------------------------------------------
-    # Shutdown hook: graceful cleanup
-    # ------------------------------------------------------------
-    @app.on_event("shutdown")
-    async def _on_shutdown():
-        logger.info("App shutdown: cleaning up services")
-        inference = services.get("inference") or getattr(services, "inference", None)
-        if inference is not None:
-            shutdown_coro = getattr(inference, "shutdown", None)
-            if shutdown_coro:
-                try:
-                    await shutdown_coro()
-                except Exception:
-                    logger.exception("Error shutting down inference service")
-        session_store = services.get("session") or getattr(services, "session", None)
-        if session_store is not None:
-            close = getattr(session_store, "close", None)
-            if close is not None:
-                try:
-                    close()
-                except Exception:
-                    logger.exception("Error closing session repository")
 
     return app

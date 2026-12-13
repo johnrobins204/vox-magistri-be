@@ -339,7 +339,7 @@ async def post_message(
 
     # Idempotency, message creation and enqueue are shared with the WS transport (PAT-ARCH-001).
     message, created, queued = submit_user_message(
-        store=store, inference=inference, session_id=session_id, payload=payload.dict()
+        store=store, inference=inference, session_id=session_id, payload=payload.model_dump()
     )
     if not created:
         # Idempotent hit on client_message_id: return existing message metadata

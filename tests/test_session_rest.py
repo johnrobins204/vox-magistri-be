@@ -86,6 +86,17 @@ def test_rest_post_message_queue_full_returns_429(session_store):
         assert [m["id"] for m in stored] == [body["message_id"]]
 
 
+def test_session_routes_keep_store_available_during_lifespan(stub_svc, session_store):
+    app = create_app(services={"inference": stub_svc, "session": session_store})
+
+    with TestClient(app) as client:
+        sid = _new_session(client)
+        response = client.get(f"/api/v1/sessions/{sid}/messages", headers=AUTH)
+
+        assert response.status_code == 200
+        assert response.json() == []
+
+
 def test_rest_post_message_too_long_is_400(stub_client, session_store):
     sid = _new_session(stub_client)
 

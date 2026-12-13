@@ -21,6 +21,8 @@ from typing import Any
 
 from pydantic import BaseModel, Field, field_validator
 
+ENV_PREFIX = "VOX_MAGISTRI_"
+
 # ------------------------------------------------------------
 # Namespace Models
 # ------------------------------------------------------------
@@ -147,33 +149,36 @@ def _load_json(path: str) -> dict:
 def get_settings() -> Settings:
     """
     Load settings.json once and cache it.
-    Environment variables override JSON values.
+    Prefixed environment variables override nested JSON values.
     """
     data = _load_json("settings.json")
 
-    # Environment overrides (flat or nested)
-    env_overrides = {}
+    env_overrides: dict[str, dict[str, str]] = {}
 
     for key, value in os.environ.items():
-        if "__" in key:
-            # Nested override: e.g., OLLAMA__MODEL
-            ns, field = key.split("__", 1)
-            ns = ns.lower()
-            field = field.lower()
-            env_overrides.setdefault(ns, {})[field] = value
-        else:
-            # Flat override (rare)
-            env_overrides[key.lower()] = value
+        if not key.startswith(ENV_PREFIX):
+            continue
 
-    # Merge JSON + env overrides
+        nested_key = key.removeprefix(ENV_PREFIX)
+        if "__" not in nested_key:
+            continue
+
+        namespace, field = nested_key.split("__", 1)
+        namespace = namespace.lower()
+        field = field.lower()
+        namespace_model = Settings.model_fields.get(namespace)
+        if (
+            namespace_model is not None
+            and namespace_model.annotation is not None
+            and field in namespace_model.annotation.model_fields
+        ):
+            env_overrides.setdefault(namespace, {})[field] = value
+
     merged = {**data}
 
     for ns, fields in env_overrides.items():
-        if isinstance(fields, dict):
-            merged.setdefault(ns, {})
-            merged[ns].update(fields)
-        else:
-            merged[ns] = fields
+        merged.setdefault(ns, {})
+        merged[ns].update(fields)
 
     return Settings(**merged)
 
@@ -187,7 +192,7 @@ def get_namespace(name: str) -> dict[str, Any]:
     ns = getattr(settings, name, None)
     if ns is None:
         raise KeyError(f"Namespace '{name}' not found")
-    return ns.dict()
+    return ns.model_dump()
 
 
 def get(path: str) -> Any:
