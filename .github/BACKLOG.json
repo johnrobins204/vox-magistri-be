@@ -1566,19 +1566,22 @@
       "id": "REQ-0067",
       "title": "Prune dead surfaces and modernize deprecated configuration hooks",
       "restatement": "The project MUST remove named orphaned and dead-code surfaces, namespace configuration environment variables, migrate remaining Pydantic v1 Config and .dict() usage plus on_event lifespan hooks, and MUST audit repos.py, messages.py, game_mutation_service.py, turn_workflow_service.py and the test suite for missing core before feature delivery; work already tracked by an existing requirement MUST be reconciled rather than duplicated.",
-      "status": "in_progress",
+      "status": "completed",
       "created_at": "2026-12-11",
-      "updated_at": "2026-12-11",
+      "updated_at": "2026-12-12",
       "adr_id": "ADR-0046",
       "spec_path": "docs/specs/SPEC-0054-reconciled-hygiene-modernization.md",
       "tasks": [
         "[COMPLETE] Restate requirement",
         "[COMPLETE] Architecture review",
         "[COMPLETE] Spec drafting",
-        "[PENDING] Implementation"
+        "[COMPLETE] Implementation"
       ],
       "follow_ups": [
-        "Dependency/reconciliation: absorbs the outstanding Pydantic/lifespan/config/dead-code delta from REQ-0011/0012/0023 and the hygiene audit from REQ-0062; REQ-0039 remains only for unrelated frontend resilience and manual browser/npm-audit validation. Depends on human acceptance of ADR-0046."
+        "Dependency/reconciliation: absorbs the outstanding Pydantic/lifespan/config/dead-code delta from REQ-0011/0012/0023 and the hygiene audit from REQ-0062; REQ-0039 remains only for unrelated frontend resilience and manual browser/npm-audit validation. Depends on human acceptance of ADR-0046.",
+        "WP-4 blocker: restore the existing startup health probe/check before lifespan yield and assert it runs exactly once.",
+        "WP-4 blocker: establish one shutdown owner for inference (remove duplicate main-level shutdown), and remove or separately specify session-repository closure; add a counting integration test.",
+        "Cleanup resolution: comparison to the pre-REQ-0067 implementation confirms startup model flag checking, inference shutdown, and session close are unchanged; the earlier review flags were false positives and no WP-4 action remains."
       ]
     },
     {
