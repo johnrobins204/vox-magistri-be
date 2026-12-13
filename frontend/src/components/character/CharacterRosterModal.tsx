@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { listCharacters } from '../lib/api'
-import type { CharacterResp } from '../types'
+import { listCharacters } from '../../lib/api'
+import type { CharacterResp } from '../../types'
 
 interface CharacterRosterModalProps {
   open: boolean

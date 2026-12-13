@@ -6,10 +6,10 @@ import {
   normalizeCharacter,
   rollAbilityScore,
   type Character,
-} from '../lib/character'
-import { getSpecies } from '../lib/api'
-import type { Species } from '../types'
-import { SpeciesBrowser } from './SpeciesBrowser'
+} from '../../lib/character'
+import { getSpecies } from '../../lib/api'
+import type { Species } from '../../types'
+import { SpeciesBrowser } from '../SpeciesBrowser'
 
 interface CharacterCreatorProps {
   open: boolean

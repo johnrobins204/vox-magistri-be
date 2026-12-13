@@ -49,8 +49,8 @@ vi.mock('./components/Composer', () => ({
     <textarea aria-label="Campaign workspace draft" value={draft} onChange={(event) => onDraftChange(event.target.value)} />
   ),
 }))
-vi.mock('./components/CharacterPanel', () => ({ CharacterPanel: () => null }))
-vi.mock('./components/CharacterCreator', () => ({ CharacterCreator: () => null }))
+vi.mock('./components/character/CharacterPanel', () => ({ CharacterPanel: () => null }))
+vi.mock('./components/character/CharacterCreator', () => ({ CharacterCreator: () => null }))
 vi.mock('./components/CombatTracker', () => ({ CombatTracker: () => null }))
 vi.mock('./components/CampaignExplorer', () => ({ CampaignExplorer: () => null }))
 vi.mock('./components/DiaryModal', () => ({ DiaryModal: () => null }))

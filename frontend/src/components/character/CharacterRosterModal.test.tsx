@@ -2,11 +2,11 @@
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { CharacterResp } from '../types'
-import { listCharacters } from '../lib/api'
+import type { CharacterResp } from '../../types'
+import { listCharacters } from '../../lib/api'
 import { CharacterRosterModal } from './CharacterRosterModal'
 
-vi.mock('../lib/api', () => ({
+vi.mock('../../lib/api', () => ({
   listCharacters: vi.fn(),
 }))
 

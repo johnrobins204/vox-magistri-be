@@ -1,0 +1,1452 @@
+=== 1. REPO STRUCTURE, SCOPE CONTRACT & SUPPRESSIONS ===
+Sun Dec 13 19:01:39 UTC 2026
+M  .github/BACKLOG.json
+M  app/intelligence/encounter_mapper.py
+M  app/intelligence/encounter_schema.py
+M  app/intelligence/intent_models.py
+M  app/intelligence/intent_normalizer.py
+M  app/intelligence/tools/encounter.py
+M  app/services/encounter_service.py
+M  app/services/encounter_transitions.py
+ M codebase_audit_report.md
+ M docs/adr/0043-canonical-overlapping-domain-shapes.md
+A  docs/adr/0055-encounter-reconciliation-and-correctness.md
+A  docs/adr/0056-frontend-read-only-character-roster.md
+ M docs/patterns/INDEX.md
+M  docs/requirements/LOG.md
+ M docs/specs/SPEC-0051-canonical-overlapping-domain-shapes.md
+A  docs/specs/SPEC-0073-frontend-read-only-character-roster.md
+A  docs/specs/SPEC-0074-encounter-reconciliation-and-correctness.md
+AM frontend/src/App.characterRoster.test.tsx
+ M frontend/src/App.newCampaign.test.tsx
+MM frontend/src/App.tsx
+ M frontend/src/App.turnLifecycle.test.tsx
+ D frontend/src/components/CharacterCreator.tsx
+ D frontend/src/components/CharacterPanel.tsx
+AD frontend/src/components/CharacterRosterModal.test.tsx
+AD frontend/src/components/CharacterRosterModal.tsx
+M  frontend/src/components/Menu.tsx
+M  frontend/src/lib/api.test.ts
+M  frontend/src/lib/api.ts
+M  frontend/src/types.ts
+ D scripts/restart.sh
+M  tests/test_encounter_api.py
+M  tests/test_encounter_service.py
+M  tests/test_encounter_tool.py
+M  tests/test_encounter_tool_service.py
+?? frontend/src/components/character/
+?? output.txt
+?? repo_probe_report.txt
+?? restart.sh
+--- audit-scope.json ---
+{
+  "includes": [
+    "app",
+    "scripts",
+    "tests",
+    "frontend/src"
+  ],
+  "extensions": [
+    ".py",
+    ".js",
+    ".jsx",
+    ".ts",
+    ".tsx",
+    ".css",
+    ".scss"
+  ],
+  "excludes": {
+    "directories": [
+      ".git",
+      ".venv",
+      "venv*",
+      "env",
+      "node_modules",
+      "mutants",
+      "__pycache__",
+      ".pytest_cache",
+      ".ruff_cache",
+      ".mypy_cache",
+      "htmlcov",
+      "dist",
+      "build",
+      ".next",
+      "coverage",
+      "logs",
+      "output",
+      "reports",
+      "test-results"
+    ],
+    "files": [
+      "*_audit_report.*",
+      "*audit-report*",
+      "output.*",
+      "coverage.*",
+      "*.log",
+      "*.tsbuildinfo"
+    ]
+  },
+  "analyzers": {
+    "ruff": "0.9.10",
+    "radon": "6.0.1",
+    "vulture": "2.14",
+    "biome": "1.9.4",
+    "dependency-cruiser": "16.10.0",
+    "wallace-cli": "3.0.0",
+    "stylelint": "16.20.0",
+    "jscpd": "4.0.5"
+  },
+  "baseline": {
+    "total_files": 400,
+    "total_lines": 66005,
+    "files_by_extension": {
+      ".css": 31,
+      ".py": 317,
+      ".ts": 22,
+      ".tsx": 30
+    },
+    "owned_roots": [
+      "app",
+      "scripts",
+      "tests",
+      "frontend/src"
+    ]
+  }
+}
+--- pyproject.toml ---
+[project]
+name = "vox-magistri"
+version = "0.1.0"
+description = "Vox Magistri D&D 5e/5.5e Dungeon Master backend"
+requires-python = ">=3.13"
+
+# ---------------------------------------------------------------------------
+# Mutation Testing (mutmut 3.10+)
+# ---------------------------------------------------------------------------
+[tool.mutmut]
+source_paths = [
+    "app/api/",
+    "app/repos/sessions.py",
+    "app/repos/turns.py",
+    "app/repos/messages.py",
+    "app/repos/repo_helpers.py",
+    "app/models/character/",
+    "app/models/inventory/",
+    "app/models/action_economy/",
+    "app/models/encounter.py",
+    "app/rules/",
+    "app/services/action_economy/",
+    "app/intelligence/adjudication.py",
+    "app/intelligence/character_mods.py",
+    "app/intelligence/monster_blocks.py",
+    "app/intelligence/world_mentions.py",
+    "app/intelligence/tools/roll.py",
+    "app/intelligence/tools/attack.py",
+    "app/intelligence/tools/encounter.py",
+    "app/intelligence/tools/rules.py",
+]
+also_copy = [
+    "app/",
+    "scripts/",
+    "tests/",
+    "pyproject.toml",
+    "requirements.txt",
+    "settings.json",
+]
+pytest_add_cli_args = [
+    "--no-cov",
+    "--ignore=tests/test_about_api.py",
+    "--ignore=tests/test_action_economy_compat_cutover.py",
+    "--ignore=tests/test_agent_configuration.py",
+    "--ignore=tests/test_audit_reproducible.py",
+    "--ignore=tests/test_audit_scope.py",
+    "--ignore=tests/test_backlog_cli.py",
+    "--ignore=tests/test_backlog_schema.py",
+    "--ignore=tests/test_campaign_explorer.py",
+    "--ignore=tests/test_cleanup_surfaces.py",
+    "--ignore=tests/test_code_habits_inventory.py",
+    "--ignore=tests/test_frontend_streaming.py",
+    "--ignore=tests/test_manual_world_pin_frontend.py",
+    "--ignore=tests/test_narration_entity_cards_frontend.py",
+    "--ignore=tests/test_patterns.py",
+    "--ignore=tests/test_playboard_zones.py",
+    "--ignore=tests/test_recap_playtest.py",
+    "--ignore=tests/test_reference_species_ingest.py",
+    "--ignore=tests/test_rules_playtest.py",
+    "--ignore=tests/test_spec_0027.py",
+    "--ignore=tests/test_ws_session.py",
+    "-k",
+    "not (test_build_services_loads_reference_before_inference or test_build_services_has_no_game_key or test_build_services_wires_tool_service_into_inference or test_services_shape or test_foreign_session_and_target_and_sqlite_error_roll_back or test_database_close_does_not_reopen_connection or test_authorization_and_target_errors_are_stable or test_zero_damage_does_not_commit or test_direct_commit_turn_rolls_back_every_material_phase or matches_checked_in_contract or test_runtime_sql_never_uses_legacy_session_character_as_authority)",
+]
+pytest_add_cli_args_test_selection = ["--no-cov", "tests/"]
+do_not_mutate = [
+    "app/intelligence/tools/_template.py",
+]
+[tool.deptry]
+known_first_party = ["app"]
+requirements_files = ["requirements.in"]
+requirements_files_dev = ["requirements-dev.in"]
+extend_exclude = [
+    "mutants",
+    "frontend",
+    "logs",
+    "venv-dnd-server",
+]
+
+[tool.deptry.per_rule_ignores]
+# Loaded dynamically by Uvicorn at runtime for /api/v1/ws/sessions/{session_id}
+DEP002 = ["websockets"]
+
+# ---------------------------------------------------------------------------
+# Test Runner & Coverage (pytest / pytest-asyncio / coverage.py)
+# ---------------------------------------------------------------------------
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "-ra --strict-markers --cov --cov-report=term-missing --cov-report=html"
+
+[tool.coverage.run]
+source = ["app"]
+branch = true
+omit = [
+    "app/intelligence/tools/_template.py",
+    "tests/*",
+]
+
+[tool.coverage.report]
+show_missing = true
+skip_empty = true
+
+# ---------------------------------------------------------------------------
+# Linting & Formatting (ruff / black)
+# ---------------------------------------------------------------------------
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+extend-exclude = [
+    "mutants",
+    "frontend",
+    "logs",
+    "venv-dnd-server",
+]
+
+[tool.ruff.lint]
+# Note: "B" already includes B009 and B010
+select = ["E", "F", "I", "UP", "B", "SIM", "BLE001", "S110", "S112"]
+ignore = ["E501", "B008"]
+
+[tool.ruff.lint.per-file-ignores]
+"app/api/v1/session.py" = ["BLE001"]
+"app/api/v1/turn.py" = ["BLE001"]
+"app/config.py" = ["BLE001"]
+"app/factory.py" = ["BLE001"]
+"app/intelligence/client.py" = ["BLE001"]
+"app/intelligence/query_expansion.py" = ["BLE001"]
+"app/intelligence/tools/attack.py" = ["BLE001"]
+"app/intelligence/tools/rules.py" = ["BLE001"]
+"app/metadata.py" = ["BLE001"]
+"app/services/inference_service.py" = ["BLE001"]
+"app/services/tool_service.py" = ["BLE001"]
+"app/services/turn/turn_draft_service.py" = ["BLE001"]
+"tests/test_slash_dispatch.py" = ["BLE001"]
+"tests/test_sqlite_store.py" = ["BLE001"]
+"app/intelligence/tools/_template.py" = ["F401", "E501"]
+
+[tool.black]
+line-length = 100
+target-version = ["py313"]
+--- frontend/package.json & tsconfig.json ---
+{
+  "name": "frontend",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "test": "vitest run",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.1",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "jsdom": "^29.1.1",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.11",
+    "vitest": "^4.1.12"
+  }
+}
+{
+  "files": [],
+  "references": [
+    { "path": "./tsconfig.app.json" },
+    { "path": "./tsconfig.node.json" }
+  ]
+}
+
+=== 2. GIT CHURN HOTSPOTS (TOP 25 MOST MODIFIED FILES) ===
+     51 .github/BACKLOG.json
+     48 docs/requirements/LOG.md
+     32 docs/patterns/INDEX.md
+     23 app/type_defs.py
+     22 app/services/inference_service.py
+     20 app/intelligence/prompt_builders.py
+     19 app/services/build_services.py
+     16 frontend/src/App.tsx
+     16 app/services/repos.py
+     16 app/factory.py
+     15 app/services/tool_service.py
+     15 app/schemas/v1.py
+     15 app/api/v1/session.py
+     14 tests/test_tool_calling.py
+     14 .github/copilot-instructions.md
+     13 frontend/src/lib/api.ts
+     12 tests/test_sqlite_store.py
+     12 tests/test_patterns.py
+     12 tests/test_backlog_schema.py
+     12 frontend/src/types.ts
+     12 frontend/src/index.css
+     11 tests/test_slash_dispatch.py
+     11 tests/test_single_session_model.py
+     11 settings.json
+     11 frontend/src/components/NarrativeLog.tsx
+--- Recent 20 commits ---
+0e232ed0 Refactor and finalize specifications for overlapping domain shapes and action economy
+52783e5f chore(requirements): complete REQ-0067
+e8d35afb Refactor application structure and update configurations
+60b63970 Add tests for encounter tool and service, enhance backlog schema validation
+9c1e6b99 Add tests for REQ-0079: SQLite turn characterization and WebSocket reply generation
+c7674dd5 Enhance SQLite store tests and migration logic
+eed8a1a7 feat(requirements): add new requirements REQ-0076 and REQ-0077 for green gate recovery and canonical SQLite character records
+6c0e383e feat(audit): enhance audit process and documentation
+cde30bc7 Enhance test packing script and add comprehensive test cases
+01339ed7 Add ADR-0052 and SPEC-0067 for dependency-ordered audit remediation plan
+4247403d refactor: Update component styles and class names for consistency and improved readability
+1f3430df Refactor tests to use updated repository structure and improve code organization
+630d138e Refactor character model and update tests for consistency
+a2e03c1c Implement local authentication and update API endpoints to use bearer token
+32977bd3 feat(specs): Add specifications for canonical overlapping domain shapes, pooled Ollama I/O, app-owned dependency wiring, and reconciled hygiene modernization
+e5141037 Refactor feature priorities skill and improve backlog review process
+c1eba533 Refactor tests and enhance coverage for turn workflow and draft services
+42f4342f feat: Add SPEC-0049 for reconciled code-habits remediation
+7d100a7b Add comprehensive tests for agent configuration, backlog schema, and cleanup surfaces
+c3fbf8f6 Enhance Composer and NarrativeLog components with validation and error handling
+
+=== 3. FULL PYTEST RUN WITH BRANCH COVERAGE & TIMING ===
+ERROR: usage: pytest [options] [file_or_dir] [file_or_dir] [...]
+pytest: error: unrecognized arguments: --cov --cov-report=term-missing --cov-report=html --cov=app --cov-branch --cov-report=term-missing
+  inifile: /home/johnro/vox-magistri-be/pyproject.toml
+  rootdir: /home/johnro/vox-magistri-be
+
+
+=== 4. TYPE CHECKING (MYPY/PYRIGHT & TSC) ===
+app/reference/weapons.py:7: error: Cannot find implementation or library stub for module named "pydantic"  [import-not-found]
+app/reference/rules.py:6: error: Cannot find implementation or library stub for module named "pydantic"  [import-not-found]
+app/reference/creatures.py:7: error: Cannot find implementation or library stub for module named "pydantic"  [import-not-found]
+app/services/turn/turn_workflow_display.py:79: error: Unpacked dict entry 0 has incompatible type "Any | None"; expected "SupportsKeysAndGetItem[Any, Any]"  [dict-item]
+app/services/turn/turn_workflow_display.py:81: error: Unpacked dict entry 0 has incompatible type "Any | None"; expected "SupportsKeysAndGetItem[Any, Any]"  [dict-item]
+app/services/turn/turn_workflow_display.py:93: error: Unpacked dict entry 0 has incompatible type "Any | None"; expected "SupportsKeysAndGetItem[Any, Any]"  [dict-item]
+app/services/turn/turn_workflow_display.py:95: error: Unpacked dict entry 0 has incompatible type "Any | None"; expected "SupportsKeysAndGetItem[Any, Any]"  [dict-item]
+app/schemas/action_economy.py:5: error: Cannot find implementation or library stub for module named "pydantic"  [import-not-found]
+app/intelligence/encounter_schema.py:72: error: Argument 1 to "get" of "dict" has incompatible type "str | None"; expected "str"  [arg-type]
+app/intelligence/encounter_schema.py:83: error: Incompatible types in assignment (expression has type "float | None", variable has type "float")  [assignment]
+app/config.py:22: error: Cannot find implementation or library stub for module named "pydantic"  [import-not-found]
+app/config.py:207: error: Incompatible types in assignment (expression has type "Any | None", variable has type "Settings")  [assignment]
+app/services/turn/turn_workflow_projection.py:7: error: Cannot find implementation or library stub for module named "pydantic"  [import-not-found]
+app/schemas/mutations.py:6: error: Cannot find implementation or library stub for module named "pydantic"  [import-not-found]
+app/schemas/adjudication.py:7: error: Cannot find implementation or library stub for module named "pydantic"  [import-not-found]
+app/models/base.py:6: error: Cannot find implementation or library stub for module named "pydantic"  [import-not-found]
+app/intelligence/intent_normalizer.py:21: error: Argument "family" to "IntentResult" has incompatible type "object"; expected "str | None"  [arg-type]
+app/intelligence/intent_normalizer.py:22: error: Argument "theme" to "IntentResult" has incompatible type "object"; expected "str | None"  [arg-type]
+app/intelligence/intent_normalizer.py:23: error: Argument "role" to "IntentResult" has incompatible type "object"; expected "str | None"  [arg-type]
+app/intelligence/intent_normalizer.py:27: error: Argument 1 to "float" has incompatible type "object"; expected "str | Buffer | SupportsFloat | SupportsIndex"  [arg-type]
+app/intelligence/encounter_mapper.py:67: error: No overload variant of "int" matches argument type "object"  [call-overload]
+app/intelligence/encounter_mapper.py:67: note: Possible overload variants:
+app/intelligence/encounter_mapper.py:67: note:     def __new__(cls, str | Buffer | SupportsInt | SupportsIndex | SupportsTrunc = ..., /) -> int
+app/intelligence/encounter_mapper.py:67: note:     def __new__(cls, str | bytes | bytearray, /, base: SupportsIndex) -> int
+app/models/inventory/treasure.py:6: error: Cannot find implementation or library stub for module named "pydantic"  [import-not-found]
+app/models/inventory/mounts_veh.py:5: error: Cannot find implementation or library stub for module named "pydantic"  [import-not-found]
+app/models/inventory/base.py:5: error: Cannot find implementation or library stub for module named "pydantic"  [import-not-found]
+app/models/character/progression.py:6: error: Cannot find implementation or library stub for module named "pydantic"  [import-not-found]
+app/models/character/identity.py:3: error: Cannot find implementation or library stub for module named "pydantic"  [import-not-found]
+app/models/character/hit_points.py:1: error: Cannot find implementation or library stub for module named "pydantic"  [import-not-found]
+app/models/character/ability.py:3: error: Cannot find implementation or library stub for module named "pydantic"  [import-not-found]
+app/models/action_economy/state.py:5: error: Cannot find implementation or library stub for module named "pydantic"  [import-not-found]
+app/models/action_economy/resources.py:5: error: Cannot find implementation or library stub for module named "pydantic"  [import-not-found]
+app/intelligence/adjudication.py:8: error: Cannot find implementation or library stub for module named "pydantic"  [import-not-found]
+app/intelligence/adjudication.py:144: error: Item "None" of "dict[Any, Any] | Any | None" has no attribute "get"  [union-attr]
+app/models/party/party.py:6: error: Cannot find implementation or library stub for module named "pydantic"  [import-not-found]
+app/models/inventory/stronghold_assets.py:3: error: Cannot find implementation or library stub for module named "pydantic"  [import-not-found]
+app/models/inventory/quest_items.py:3: error: Cannot find implementation or library stub for module named "pydantic"  [import-not-found]
+app/models/inventory/equipment.py:6: error: Cannot find implementation or library stub for module named "pydantic"  [import-not-found]
+app/models/inventory/crafting.py:3: error: Cannot find implementation or library stub for module named "pydantic"  [import-not-found]
+app/models/character/spellcasting.py:3: error: Cannot find implementation or library stub for module named "pydantic"  [import-not-found]
+app/models/character/skills.py:3: error: Cannot find implementation or library stub for module named "pydantic"  [import-not-found]
+app/models/character/proficiencies.py:3: error: Cannot find implementation or library stub for module named "pydantic"  [import-not-found]
+app/models/inventory/containers.py:5: error: Cannot find implementation or library stub for module named "pydantic"  [import-not-found]
+app/deps.py:5: error: Cannot find implementation or library stub for module named "fastapi"  [import-not-found]
+app/deps.py:6: error: Cannot find implementation or library stub for module named "starlette.requests"  [import-not-found]
+app/reference/loader.py:15: error: Cannot find implementation or library stub for module named "pydantic"  [import-not-found]
+app/models/action_economy/actors.py:6: error: Cannot find implementation or library stub for module named "pydantic"  [import-not-found]
+app/models/character/character.py:7: error: Cannot find implementation or library stub for module named "pydantic"  [import-not-found]
+app/schemas/character.py:1: error: Cannot find implementation or library stub for module named "pydantic"  [import-not-found]
+app/reference/species.py:13: error: Cannot find implementation or library stub for module named "pydantic"  [import-not-found]
+app/reference/action_economy.py:6: error: Cannot find implementation or library stub for module named "pydantic"  [import-not-found]
+app/intelligence/prompts/chat.py:118: error: Dict entry 0 has incompatible type "str": "object"; expected "str": "str"  [dict-item]
+app/intelligence/prompts/chat.py:213: error: "object" has no attribute "get"  [attr-defined]
+app/intelligence/prompts/chat.py:239: error: "object" has no attribute "get"  [attr-defined]
+app/intelligence/prompts/chat.py:246: error: "object" has no attribute "get"  [attr-defined]
+app/intelligence/prompts/chat.py:249: error: "object" has no attribute "get"  [attr-defined]
+app/intelligence/prompts/chat.py:352: error: List item 1 has incompatible type "Generator[dict[str, object], None, None]"; expected "dict[str, str]"  [list-item]
+app/intelligence/prompts/chat.py:353: error: Argument 1 to "_truncate" has incompatible type "object"; expected "str | None"  [arg-type]
+app/intelligence/prompts/chat.py:372: error: "object" has no attribute "__iter__"; maybe "__dir__" or "__str__"? (not iterable)  [attr-defined]
+app/intelligence/prompts/chat.py:396: error: "object" has no attribute "__iter__"; maybe "__dir__" or "__str__"? (not iterable)  [attr-defined]
+app/intelligence/prompts/chat.py:401: error: Argument "key" to "sort" of "list" has incompatible type "Callable[[tuple[int, dict[str, object]]], object]"; expected "Callable[[tuple[int, dict[str, object]]], SupportsDunderLT[Any] | SupportsDunderGT[Any]]"  [arg-type]
+app/intelligence/prompts/chat.py:401: error: Incompatible return value type (got "object", expected "SupportsDunderLT[Any] | SupportsDunderGT[Any]")  [return-value]
+app/intelligence/prompts/chat.py:402: error: Argument "key" to "sort" of "list" has incompatible type "Callable[[tuple[int, dict[str, object]]], object]"; expected "Callable[[tuple[int, dict[str, object]]], SupportsDunderLT[Any] | SupportsDunderGT[Any]]"  [arg-type]
+app/intelligence/prompts/chat.py:402: error: Incompatible return value type (got "object", expected "SupportsDunderLT[Any] | SupportsDunderGT[Any]")  [return-value]
+app/intelligence/client.py:22: error: Cannot find implementation or library stub for module named "httpx"  [import-not-found]
+app/intelligence/prompts/one_shot.py:7: error: Cannot find implementation or library stub for module named "pydantic"  [import-not-found]
+app/intelligence/prompts/one_shot.py:25: error: No overload variant of "dict" matches argument type "object"  [call-overload]
+app/intelligence/prompts/one_shot.py:25: note: Error code "call-overload" not covered by "type: ignore" comment
+app/intelligence/prompts/one_shot.py:25: note: Possible overload variants:
+app/intelligence/prompts/one_shot.py:25: note:     def [_KT, _VT] __init__(self) -> dict[_KT, _VT]
+app/intelligence/prompts/one_shot.py:25: note:     def [_KT, _VT] __init__(self, **kwargs: _VT) -> dict[str, _VT]
+app/intelligence/prompts/one_shot.py:25: note:     def [_KT, _VT] __init__(self, SupportsKeysAndGetItem[_KT, _VT], /) -> dict[_KT, _VT]
+app/intelligence/prompts/one_shot.py:25: note:     def [_KT, _VT] __init__(self, SupportsKeysAndGetItem[str, _VT], /, **kwargs: _VT) -> dict[str, _VT]
+app/intelligence/prompts/one_shot.py:25: note:     def [_KT, _VT] __init__(self, Iterable[tuple[_KT, _VT]], /) -> dict[_KT, _VT]
+app/intelligence/prompts/one_shot.py:25: note:     def [_KT, _VT] __init__(self, Iterable[tuple[str, _VT]], /, **kwargs: _VT) -> dict[str, _VT]
+app/intelligence/prompts/one_shot.py:25: note:     def [_KT, _VT] __init__(self, Iterable[list[str]], /) -> dict[str, str]
+app/intelligence/prompts/one_shot.py:25: note:     def [_KT, _VT] __init__(self, Iterable[list[bytes]], /) -> dict[bytes, bytes]
+app/intelligence/prompts/workflow.py:60: error: "object" has no attribute "__iter__"; maybe "__dir__" or "__str__"? (not iterable)  [attr-defined]
+app/type_defs.py:241: error: "AsyncGenerator" expects 2 type arguments, but 1 given  [type-arg]
+app/schemas/turn.py:6: error: Cannot find implementation or library stub for module named "pydantic"  [import-not-found]
+app/models/encounter.py:6: error: Cannot find implementation or library stub for module named "pydantic"  [import-not-found]
+app/schemas/turn_plan.py:3: error: Cannot find implementation or library stub for module named "pydantic"  [import-not-found]
+app/services/action_economy/action_economy_resolutions.py:31: error: Incompatible return value type (got "Character | NPCProfile | None", expected "Character | NPCProfile")  [return-value]
+app/services/action_economy/action_economy_resolutions.py:101: error: Argument 1 to "miscellaneous_save_bonus" of "CharacterSkills" has incompatible type "str"; expected "Literal['strength', 'dexterity', 'constitution', 'intelligence', 'wisdom', 'charisma']"  [arg-type]
+app/services/encounter_transitions.py:124: error: Incompatible types in assignment (expression has type "str | None", variable has type "str")  [assignment]
+app/services/encounter_transitions.py:168: error: Argument 1 to "len" has incompatible type "object"; expected "Sized"  [arg-type]
+app/services/action_economy/action_economy_executor.py:9: error: Cannot find implementation or library stub for module named "pydantic"  [import-not-found]
+app/services/action_economy/action_economy_executor.py:177: error: Item "None" of "Character | None" has no attribute "model_copy"  [union-attr]
+app/services/game_mutation_service.py:6: error: Cannot find implementation or library stub for module named "pydantic"  [import-not-found]
+app/services/game_mutation_service.py:155: error: Too few arguments  [call-arg]
+app/services/game_mutation_service.py:163: error: Item "tuple[MutableDomainModel, ...]" of "Character | tuple[Character, CharacterProgression]" has no attribute "hit_points"  [union-attr]
+app/services/game_mutation_service.py:164: error: Item "tuple[MutableDomainModel, ...]" of "Character | tuple[Character, CharacterProgression]" has no attribute "hit_points"  [union-attr]
+app/services/game_mutation_service.py:165: error: Item "tuple[MutableDomainModel, ...]" of "Character | tuple[Character, CharacterProgression]" has no attribute "conditions"  [union-attr]
+app/services/game_mutation_service.py:191: error: Item "tuple[MutableDomainModel, ...]" of "Character | tuple[Character, CharacterProgression]" has no attribute "model_dump"  [union-attr]
+app/services/game_mutation_service.py:236: error: Too many arguments  [call-arg]
+app/services/game_mutation_service.py:238: error: Too few arguments  [call-arg]
+app/services/game_mutation_service.py:240: error: Item "tuple[MutableDomainModel, ...]" of "Character | tuple[Character, CharacterProgression]" has no attribute "id"  [union-attr]
+app/services/game_mutation_service.py:252: error: Item "tuple[MutableDomainModel, ...]" of "Character | tuple[Character, CharacterProgression]" has no attribute "model_dump"  [union-attr]
+app/services/encounter_service.py:3: error: Cannot find implementation or library stub for module named "pydantic"  [import-not-found]
+app/services/adjudication_pipeline.py:5: error: Cannot find implementation or library stub for module named "pydantic"  [import-not-found]
+app/services/turn/turn_draft_service.py:8: error: Cannot find implementation or library stub for module named "pydantic"  [import-not-found]
+app/services/turn/turn_draft_service.py:114: error: Incompatible types in assignment (expression has type "dict[Never, Never]", variable has type "TurnDraftPlan | None")  [assignment]
+app/schemas/world.py:5: error: Cannot find implementation or library stub for module named "pydantic"  [import-not-found]
+app/schemas/v1.py:6: error: Cannot find implementation or library stub for module named "pydantic"  [import-not-found]
+app/repos/repo_helpers.py:251: error: Incompatible return value type (got "tuple[str | None, int | None, str]", expected "tuple[str | None, int, str]")  [return-value]
+app/repos/repo_helpers.py:366: error: Incompatible types in assignment (expression has type "Any | None", variable has type "str")  [assignment]
+app/repos/repo_helpers.py:379: error: Incompatible types in assignment (expression has type "Any | None", variable has type "str")  [assignment]
+app/repos/repo_helpers.py:380: error: Incompatible types in assignment (expression has type "Any | None", variable has type "dict[str, Any | None]")  [assignment]
+app/repos/repo_helpers.py:441: error: Argument 1 to "len" has incompatible type "str | Any | None"; expected "Sized"  [arg-type]
+app/models/campaign/campaign_npc.py:4: error: Cannot find implementation or library stub for module named "pydantic"  [import-not-found]
+app/intelligence/turn_plan.py:6: error: Cannot find implementation or library stub for module named "pydantic"  [import-not-found]
+app/intelligence/tool_handler.py:57: error: Incompatible return value type (got "dict[str, Never] | dict[str, Callable[[str, dict[str, Any]], Any]]", expected "dict[str, Callable[..., Any]]")  [return-value]
+app/intelligence/tools/rules.py:122: error: Value of type variable "SupportsRichComparisonT" of "max" cannot be "object"  [type-var]
+app/intelligence/tools/rules.py:123: error: Value of type variable "SupportsRichComparisonT" of "min" cannot be "object"  [type-var]
+app/intelligence/tools/rules.py:124: error: Unsupported left operand type for - ("object")  [operator]
+app/intelligence/tools/rules.py:126: error: Value of type variable "SupportsRichComparisonT" of "max" cannot be "object"  [type-var]
+app/intelligence/tools/rules.py:127: error: Value of type variable "SupportsRichComparisonT" of "min" cannot be "object"  [type-var]
+app/intelligence/tools/rules.py:128: error: Unsupported left operand type for - ("object")  [operator]
+app/intelligence/tools/rules.py:135: error: Unsupported operand types for <= ("int" and "object")  [operator]
+app/intelligence/tools/rules.py:141: error: Unsupported left operand type for - ("object")  [operator]
+app/intelligence/tools/rules.py:143: error: Unsupported operand types for < ("int" and "object")  [operator]
+app/intelligence/tools/rules.py:146: error: Unsupported left operand type for - ("object")  [operator]
+app/intelligence/tools/rules.py:148: error: Unsupported operand types for < ("int" and "object")  [operator]
+app/intelligence/tools/rules.py:151: error: Unsupported operand types for <= ("int" and "object")  [operator]
+app/intelligence/tools/rules.py:156: error: Unsupported operand type for unary - ("object")  [operator]
+app/intelligence/tools/rules.py:156: error: "object" has no attribute "edition"  [attr-defined]
+app/intelligence/tools/rules.py:156: error: "object" has no attribute "id"  [attr-defined]
+app/intelligence/tools/rules.py:161: error: Incompatible types in assignment (expression has type "object", variable has type "Rule")  [assignment]
+app/api/v1/characters.py:3: error: Cannot find implementation or library stub for module named "fastapi"  [import-not-found]
+app/services/turn/turn_workflow_commit.py:8: error: Cannot find implementation or library stub for module named "pydantic"  [import-not-found]
+app/models/campaign/campaign.py:6: error: Cannot find implementation or library stub for module named "pydantic"  [import-not-found]
+app/intelligence/tools/narrate.py:64: error: Argument 2 to "_build_adjudication_state" has incompatible type "NarrateToolContext"; expected "dict[Any, Any]"  [arg-type]
+app/intelligence/tools/narrate.py:74: error: Argument "encounter" to "assemble_adjudication_state" has incompatible type "object"; expected "dict[str, Any] | None"  [arg-type]
+app/intelligence/tools/narrate.py:75: error: Argument "character" to "assemble_adjudication_state" has incompatible type "object"; expected "dict[str, Any] | None"  [arg-type]
+app/intelligence/tools/narrate.py:161: error: Value of type "list[Any] | Any | None" is not indexable  [index]
+app/intelligence/tools/narrate.py:172: error: No overload variant of "dict" matches argument type "object"  [call-overload]
+app/intelligence/tools/narrate.py:172: note: Possible overload variants:
+app/intelligence/tools/narrate.py:172: note:     def [_KT, _VT] __init__(self) -> dict[_KT, _VT]
+app/intelligence/tools/narrate.py:172: note:     def [_KT, _VT] __init__(self, **kwargs: _VT) -> dict[str, _VT]
+app/intelligence/tools/narrate.py:172: note:     def [_KT, _VT] __init__(self, SupportsKeysAndGetItem[_KT, _VT], /) -> dict[_KT, _VT]
+app/intelligence/tools/narrate.py:172: note:     def [_KT, _VT] __init__(self, SupportsKeysAndGetItem[str, _VT], /, **kwargs: _VT) -> dict[str, _VT]
+app/intelligence/tools/narrate.py:172: note:     def [_KT, _VT] __init__(self, Iterable[tuple[_KT, _VT]], /) -> dict[_KT, _VT]
+app/intelligence/tools/narrate.py:172: note:     def [_KT, _VT] __init__(self, Iterable[tuple[str, _VT]], /, **kwargs: _VT) -> dict[str, _VT]
+app/intelligence/tools/narrate.py:172: note:     def [_KT, _VT] __init__(self, Iterable[list[str]], /) -> dict[str, str]
+app/intelligence/tools/narrate.py:172: note:     def [_KT, _VT] __init__(self, Iterable[list[bytes]], /) -> dict[bytes, bytes]
+app/api/v1/world.py:4: error: Cannot find implementation or library stub for module named "fastapi"  [import-not-found]
+app/api/v1/reference.py:2: error: Cannot find implementation or library stub for module named "fastapi"  [import-not-found]
+app/api/v1/mutations.py:3: error: Cannot find implementation or library stub for module named "fastapi"  [import-not-found]
+app/api/v1/encounter.py:3: error: Cannot find implementation or library stub for module named "fastapi"  [import-not-found]
+app/api/v1/campaign.py:5: error: Cannot find implementation or library stub for module named "fastapi"  [import-not-found]
+app/api/v1/about.py:1: error: Cannot find implementation or library stub for module named "fastapi"  [import-not-found]
+app/api/v1/about.py:1: note: See https://mypy.readthedocs.io/en/stable/running_mypy.html#missing-imports
+app/services/inference_service.py:58: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]
+app/services/inference_service.py:60: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]
+app/api/v1/ws.py:15: error: Cannot find implementation or library stub for module named "fastapi"  [import-not-found]
+app/api/v1/ws.py:16: error: Cannot find implementation or library stub for module named "fastapi.encoders"  [import-not-found]
+app/api/v1/ws.py:72: error: Return value expected  [return-value]
+app/api/v1/ws.py:76: error: Return value expected  [return-value]
+app/api/v1/ws.py:79: error: Return value expected  [return-value]
+app/api/v1/ws.py:83: error: Return value expected  [return-value]
+app/api/v1/ws.py:87: error: Return value expected  [return-value]
+app/api/v1/ws.py:105: error: Return value expected  [return-value]
+app/api/v1/ws.py:116: error: Return value expected  [return-value]
+app/api/v1/ws.py:120: error: Return value expected  [return-value]
+app/api/v1/ws.py:128: error: Return value expected  [return-value]
+app/api/v1/ws.py:132: error: Return value expected  [return-value]
+app/api/v1/ws.py:270: error: Unpacked dict entry 1 has incompatible type "dict[str, Any] | None"; expected "SupportsKeysAndGetItem[str, Any]"  [dict-item]
+app/api/v1/session.py:6: error: Cannot find implementation or library stub for module named "fastapi"  [import-not-found]
+app/api/v1/session.py:7: error: Cannot find implementation or library stub for module named "fastapi.responses"  [import-not-found]
+app/api/v1/intelligence.py:6: error: Cannot find implementation or library stub for module named "fastapi"  [import-not-found]
+app/api/v1/intelligence.py:7: error: Cannot find implementation or library stub for module named "fastapi.responses"  [import-not-found]
+app/services/build_services.py:53: error: Argument "species" to "OllamaInferenceService" has incompatible type "object"; expected "list[Species] | None"  [arg-type]
+app/services/build_services.py:59: error: Argument 1 to "GameMutationService" has incompatible type "Any | None"; expected "SessionStore"  [arg-type]
+app/services/build_services.py:60: error: Argument 2 to "GameMutationWorkflow" has incompatible type "Any | None"; expected "SessionStore"  [arg-type]
+app/services/build_services.py:67: error: Argument 1 to "EncounterService" has incompatible type "Any | None"; expected "SessionStore"  [arg-type]
+app/services/build_services.py:70: error: Argument "store" to "TurnDraftService" has incompatible type "Any | None"; expected "SessionStore"  [arg-type]
+app/services/build_services.py:77: error: Argument 2 to "TurnWorkflowService" has incompatible type "Any | None"; expected "SessionStore"  [arg-type]
+app/repos/turns.py:206: error: Argument "draft_id" to "_PreparedTurnCommit" has incompatible type "str | None"; expected "str"  [arg-type]
+app/repos/turns.py:207: error: Argument "revision" to "_PreparedTurnCommit" has incompatible type "int | None"; expected "int"  [arg-type]
+app/repos/turns.py:235: error: Value of type "dict[str, Any] | None" is not indexable  [index]
+app/repos/turns.py:240: error: Value of type "dict[str, Any] | None" is not indexable  [index]
+app/repos/turns.py:657: error: Argument 3 to "update_session_character" of "SqliteCharacterRepo" has incompatible type "dict[str, Any] | None"; expected "dict[str, object]"  [arg-type]
+app/repos/turns.py:658: error: Argument 4 to "update_session_character" of "SqliteCharacterRepo" has incompatible type "str | None"; expected "str"  [arg-type]
+app/repos/sessions.py:81: error: Value of type "dict[str, Any] | None" is not indexable  [index]
+app/repos/sessions.py:270: error: Argument 3 to "update_session_character" of "SqliteCharacterRepo" has incompatible type "dict[str, Any] | None"; expected "dict[str, object]"  [arg-type]
+app/repos/sessions.py:271: error: Argument 4 to "update_session_character" of "SqliteCharacterRepo" has incompatible type "str | None"; expected "str"  [arg-type]
+app/api/v1/turn.py:11: error: Cannot find implementation or library stub for module named "fastapi"  [import-not-found]
+app/api/v1/turn.py:221: error: Argument 2 to "start_turn" of "TurnDraftLifecycleProtocol" has incompatible type "str | Any | None"; expected "str"  [arg-type]
+app/factory.py:4: error: Cannot find implementation or library stub for module named "fastapi"  [import-not-found]
+app/factory.py:5: error: Cannot find implementation or library stub for module named "fastapi.exceptions"  [import-not-found]
+app/factory.py:6: error: Cannot find implementation or library stub for module named "fastapi.middleware.cors"  [import-not-found]
+app/factory.py:7: error: Cannot find implementation or library stub for module named "fastapi.responses"  [import-not-found]
+app/main.py:6: error: Cannot find implementation or library stub for module named "uvicorn"  [import-not-found]
+Found 169 errors in 80 files (checked 137 source files)
+No Python typechecker found
+
+=== 5. DEAD CODE AT 60% CONFIDENCE (VULTURE) ===
+vulture not found
+
+=== 6. SECURITY & TECH DEBT MARKERS ===
+bandit not found
+--- Inline suppression & debt counts ---
+11
+app/models/action_economy/actors.py:64:        return self.source if self.kind == "character" else None  # type: ignore[return-value]
+app/models/action_economy/actors.py:68:        return self.source if self.kind == "npc_profile" else None  # type: ignore[return-value]
+app/intelligence/character_mods.py:43:        label: character.abilities.modifier(field)  # type: ignore[arg-type]
+app/intelligence/character_mods.py:62:    return source.abilities.modifier(name)  # type: ignore[arg-type]
+app/intelligence/character_mods.py:102:    bonus += source.skills.miscellaneous_bonus(normalized)  # type: ignore[arg-type]
+app/intelligence/character_mods.py:109:    if source.proficiencies.is_save_proficient(name):  # type: ignore[arg-type]
+app/intelligence/character_mods.py:111:    bonus += source.skills.miscellaneous_save_bonus(name)  # type: ignore[arg-type]
+app/intelligence/prompts/chat.py:187:        f"({typed.abilities.modifier(field):+d})"  # type: ignore[arg-type]
+app/intelligence/prompts/one_shot.py:25:        payload = dict(value)  # type: ignore[arg-type]
+
+=== 7. FRONTEND TESTS ===
+
+> frontend@0.0.0 test
+> vitest run --run
+
+
+ RUN  v4.1.12 /home/johnro/vox-magistri-be/frontend
+
+
+ Test Files  18 passed (18)
+      Tests  97 passed (97)
+   Start at  13:01:46
+   Duration  2.68s (transform 1.64s, setup 0ms, import 2.47s, tests 1.89s, environment 9.46s)
+
+
+Probe complete. Output saved to repo_probe_report.txt
+]633;D;0]633;P;Cwd=/home/johnro/vox-magistri-be;97fbda50-59bd-41e1-8ce5-982061eb1255[?2004h]633;A(base) ]0;johnro@ROBINSPC: ~/vox-magistri-be[01;32mjohnro@ROBINSPC[00m:[01;34m~/vox-magistri-be[00m$ ]633;B#!/usr/bin/env bash
+set -uo pipefail
+
+VENV="./venv-dnd-server/bin"
+[7mOUT="repo_probe_venv.txt"[27m
+[7mexec > >(tee "$OUT") 2>&1[27m
+
+[7mecho "=== 1. REAL PYTEST SUITE & COVERAGE (USING venv-dnd-server) ==="[27m
+[7m"$VENV/pytest" --cov=app --cov-branch --cov-report=term-missing --durations=20 -q || true[27m
+
+[7mecho -e "\n=== 2. MYPY WITH VENV DEPENDENCIES ==="[27m
+[7m"$VENV/mypy" app --ignore-missing-imports 2>/dev/null || mypy --python-executable="$VENV/python" app || true[27m
+
+[7mecho -e "\n=== 3. FRONTEND TYPESCRIPT BUILD CHECK ==="[27m
+[7m(cd frontend && npx tsc -b --noEmit) || true[27m[7mecho -e "\n=== 4. VULTURE & BANDIT (FROM VENV) ==="[27m[7m"$VENV/vulture" app --min-confidence 60 2>/dev/null || true[27m[7m"$VENV/bandit" -r app -ll -q 2>/dev/null || true[27m[A[A[A[A[A[A[A[A[A[AOUT="repo_probe_venv.txt"
+exec > >(tee "$OUT") 2>&1
+
+echo "=== 1. REAL PYTEST SUITE & COVERAGE (USING venv-dnd-server) ==="
+"$VENV/pytest" --cov=app --cov-branch --cov-report=term-missing --durations=20 -q || true
+
+echo -e "\n=== 2. MYPY WITH VENV DEPENDENCIES ==="
+"$VENV/mypy" app --ignore-missing-imports 2>/dev/null || mypy --python-executable="$VENV/python" app || true
+
+echo -e "\n=== 3. FRONTEND TYPESCRIPT BUILD CHECK ==="
+(cd frontend && npx tsc -b --noEmit) || trueecho -e "\n=== 4. VULTURE & BANDIT (FROM VENV) ===""$VENV/vulture" app --min-confidence 60 2>/dev/null || true"$VENV/bandit" -r app -ll -q 2>/dev/null || true
+[?2004l]633;E;set -uo pipefail;97fbda50-59bd-41e1-8ce5-982061eb1255]633;C=== 1. REAL PYTEST SUITE & COVERAGE (USING venv-dnd-server) ===
+........................................................................ [  3%]
+........................................................................ [  6%]
+........................................................................ [ 10%]
+........................................................................ [ 13%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 27%]
+........................................................................ [ 30%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 41%]
+........................................................................ [ 44%]
+........................................................................ [ 47%]
+...............................................................F........ [ 51%]
+........................................................................ [ 54%]
+........................................................................ [ 58%]
+........................................................................ [ 61%]
+........................................................................ [ 65%]
+........................................................................ [ 68%]
+........................................................................ [ 71%]
+........................................................................ [ 75%]
+........................................................................ [ 78%]
+.............................................................ssss....... [ 82%]
+........................................................................ [ 85%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 95%]
+........................................................................ [ 99%]
+............./home/johnro/miniconda3/lib/python3.13/collections/__init__.py:450: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7c9d9348d300>
+  @classmethod
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/johnro/miniconda3/lib/python3.13/collections/__init__.py:450: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7c9cf19b32e0>
+  @classmethod
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+                                                            [100%]
+=================================== FAILURES ===================================
+___________________ test_playboard_persistent_zone_contract ____________________
+
+    def test_playboard_persistent_zone_contract():
+        app = (ROOT / "frontend/src/App.tsx").read_text()
+>       character = (ROOT / "frontend/src/components/CharacterPanel.tsx").read_text()
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_playboard_zones.py:9: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../miniconda3/lib/python3.13/pathlib/_local.py:546: in read_text
+    return PathBase.read_text(self, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../miniconda3/lib/python3.13/pathlib/_abc.py:632: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/home/johnro/vox-magistri-be/frontend/src/components/CharacterPanel.tsx')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/home/johnro/vox-magistri-be/frontend/src/components/CharacterPanel.tsx'
+
+../miniconda3/lib/python3.13/pathlib/_local.py:537: FileNotFoundError
+=============================== warnings summary ===============================
+venv-dnd-server/lib/python3.13/site-packages/fastapi/testclient.py:1
+  /home/johnro/vox-magistri-be/venv-dnd-server/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+tests/test_campaign_notes_api.py::test_campaign_note_api_crud_and_openapi
+  /home/johnro/miniconda3/lib/python3.13/dataclasses.py:1331: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7c9de6c63b50>
+    def is_dataclass(obj):
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_campaign_prompt_api.py::test_closed_request_rejects_bad_input_before_inference
+  /home/johnro/miniconda3/lib/python3.13/typing.py:2104: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7c9dd6ffd4e0>
+    def __instancecheck__(cls, instance):
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_campaign_prompt_api.py::test_closed_request_rejects_bad_input_before_inference
+  /home/johnro/miniconda3/lib/python3.13/typing.py:2104: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7c9dd6ffd300>
+    def __instancecheck__(cls, instance):
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_campaign_prompt_api.py::test_auth_and_openapi_contract
+  /home/johnro/miniconda3/lib/python3.13/tokenize.py:358: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7c9de6c617b0>
+    def detect_encoding(readline):
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_campaign_prompt_api.py::test_auth_and_openapi_contract
+  /home/johnro/miniconda3/lib/python3.13/tokenize.py:358: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7c9de57c0220>
+    def detect_encoding(readline):
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_campaign_setup_api.py::test_openapi_exposes_only_closed_campaign_setup_fields
+  /home/johnro/miniconda3/lib/python3.13/ast.py:511: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7c9de6557a60>
+    setattr(node, field, new_node)
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_campaign_setup_api.py::test_openapi_exposes_only_closed_campaign_setup_fields
+  /home/johnro/miniconda3/lib/python3.13/ast.py:511: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7c9de57c13f0>
+    setattr(node, field, new_node)
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_campaign_setup_api.py::test_openapi_exposes_only_closed_campaign_setup_fields
+  /home/johnro/miniconda3/lib/python3.13/ast.py:511: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7c9de57c3970>
+    setattr(node, field, new_node)
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_character_persistence_integration.py::test_canonical_character_survives_api_mutation_and_file_reopen
+  /home/johnro/vox-magistri-be/venv-dnd-server/lib/python3.13/site-packages/pydantic/main.py:732: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7c9dd6ffd030>
+    return cls.__pydantic_validator__.validate_python(
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_character_persistence_integration.py::test_canonical_character_survives_api_mutation_and_file_reopen
+  /home/johnro/vox-magistri-be/venv-dnd-server/lib/python3.13/site-packages/pydantic/main.py:732: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7c9dd7a6ef20>
+    return cls.__pydantic_validator__.validate_python(
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_cleanup_surfaces.py::test_wp1_orphan_inventory_has_no_live_python_or_shell_callers
+  /home/johnro/miniconda3/lib/python3.13/ast.py:50: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7c9de64895d0>
+    return compile(source, filename, mode, flags,
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_code_habits_inventory.py::test_t02_t04_consultant_candidate_counts
+  /home/johnro/vox-magistri-be/venv-dnd-server/lib/python3.13/site-packages/_pytest/python.py:187: UserWarning: getattr calls fell to 59 (budget 114); lower INVENTORY_BUDGETS.
+    result = testfunction(**testargs)
+
+tests/test_code_habits_inventory.py::test_t02_t04_consultant_candidate_counts
+  /home/johnro/vox-magistri-be/venv-dnd-server/lib/python3.13/site-packages/_pytest/python.py:187: UserWarning: broad handlers fell to 58 (budget 64); lower INVENTORY_BUDGETS.
+    result = testfunction(**testargs)
+
+tests/test_detect_replay.py::test_replay_prints_candidates_and_counts
+  /home/johnro/vox-magistri-be/venv-dnd-server/lib/python3.13/site-packages/pydantic/main.py:732: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7c9df6ebe110>
+    return cls.__pydantic_validator__.validate_python(
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_encounter_api.py::test_start_get_advance_and_end_canonical_encounter
+  /home/johnro/vox-magistri-be/venv-dnd-server/lib/python3.13/site-packages/pydantic/main.py:732: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7c9dd6ffe6b0>
+    return cls.__pydantic_validator__.validate_python(
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_message_kind.py::test_rest_narrative_only_flag_is_stored_and_documented
+  /home/johnro/vox-magistri-be/venv-dnd-server/lib/python3.13/site-packages/pydantic/plugin/_loader.py:58: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7c9df4330220>
+    return _plugins.values()
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_message_kind.py::test_rest_narrative_only_flag_is_stored_and_documented
+  /home/johnro/vox-magistri-be/venv-dnd-server/lib/python3.13/site-packages/pydantic/plugin/_loader.py:58: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7c9dd6279e40>
+    return _plugins.values()
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_message_kind.py::test_rest_narrative_only_flag_is_stored_and_documented
+  /home/johnro/vox-magistri-be/venv-dnd-server/lib/python3.13/site-packages/pydantic/plugin/_loader.py:58: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7c9de57c3010>
+    return _plugins.values()
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_messages_helper.py::test_create_payload_cannot_set_canon_or_revisions
+  /home/johnro/miniconda3/lib/python3.13/contextlib.py:112: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7c9df6ebf5b0>
+    doc = getattr(func, "__doc__", None)
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_messages_helper.py::test_create_payload_cannot_set_canon_or_revisions
+  /home/johnro/miniconda3/lib/python3.13/contextlib.py:112: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7c9df6ebee30>
+    doc = getattr(func, "__doc__", None)
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_messages_helper.py::test_create_payload_cannot_set_canon_or_revisions
+  /home/johnro/miniconda3/lib/python3.13/contextlib.py:112: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7c9df6ebe2f0>
+    doc = getattr(func, "__doc__", None)
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_messages_helper.py::test_create_payload_cannot_set_canon_or_revisions
+  /home/johnro/miniconda3/lib/python3.13/contextlib.py:112: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7c9de6556890>
+    doc = getattr(func, "__doc__", None)
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_messages_helper.py::test_create_payload_cannot_set_canon_or_revisions
+  /home/johnro/miniconda3/lib/python3.13/contextlib.py:112: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7c9de6555300>
+    doc = getattr(func, "__doc__", None)
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_messages_helper.py::test_create_payload_cannot_set_canon_or_revisions
+  /home/johnro/miniconda3/lib/python3.13/contextlib.py:112: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7c9de65558a0>
+    doc = getattr(func, "__doc__", None)
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_openapi_snapshot.py::test_affected_pydantic_schemas_match_checked_in_openapi_contract
+  /home/johnro/miniconda3/lib/python3.13/typing.py:1358: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7c9de6555b70>
+    def __getattr__(self, attr):
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_reference_weapons_route.py::test_t28_services_reference_holds_the_weapons_catalog
+  /home/johnro/miniconda3/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7c9de57c32e0>
+    obj, end = self.scan_once(s, idx)
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_session_character_api.py::test_no_body_or_null_character_creates_bare_session
+  /home/johnro/vox-magistri-be/venv-dnd-server/lib/python3.13/site-packages/pydantic/main.py:732: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7c9de57c1f30>
+    return cls.__pydantic_validator__.validate_python(
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_session_character_api.py::test_no_body_or_null_character_creates_bare_session
+  /home/johnro/vox-magistri-be/venv-dnd-server/lib/python3.13/site-packages/pydantic/main.py:732: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7c9d9a4908b0>
+    return cls.__pydantic_validator__.validate_python(
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_session_character_api.py::test_no_body_or_null_character_creates_bare_session
+  /home/johnro/vox-magistri-be/venv-dnd-server/lib/python3.13/site-packages/pydantic/main.py:732: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7c9d9a4907c0>
+    return cls.__pydantic_validator__.validate_python(
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_session_character_api.py::test_no_body_or_null_character_creates_bare_session
+  /home/johnro/vox-magistri-be/venv-dnd-server/lib/python3.13/site-packages/pydantic/main.py:732: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7c9dba804130>
+    return cls.__pydantic_validator__.validate_python(
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_session_character_api.py::test_no_body_or_null_character_creates_bare_session
+  /home/johnro/vox-magistri-be/venv-dnd-server/lib/python3.13/site-packages/pydantic/main.py:732: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7c9d98ab7010>
+    return cls.__pydantic_validator__.validate_python(
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_session_messages.py::test_rest_message_request_preserves_submission_shape
+  /home/johnro/miniconda3/lib/python3.13/functools.py:444: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7c9dd7a6d4e0>
+    while isinstance(getattr(func, "__partialmethod__", None), partialmethod):
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_session_messages.py::test_rest_message_request_preserves_submission_shape
+  /home/johnro/miniconda3/lib/python3.13/functools.py:444: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7c9d98ab65c0>
+    while isinstance(getattr(func, "__partialmethod__", None), partialmethod):
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_session_messages.py::test_rest_message_request_preserves_submission_shape
+  /home/johnro/miniconda3/lib/python3.13/functools.py:444: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7c9d98ab4400>
+    while isinstance(getattr(func, "__partialmethod__", None), partialmethod):
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_session_messages.py::test_rest_message_request_preserves_submission_shape
+  /home/johnro/miniconda3/lib/python3.13/functools.py:444: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7c9d98ab5d50>
+    while isinstance(getattr(func, "__partialmethod__", None), partialmethod):
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_session_messages.py::test_rest_message_request_preserves_submission_shape
+  /home/johnro/miniconda3/lib/python3.13/functools.py:444: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7c9d98ab4c70>
+    while isinstance(getattr(func, "__partialmethod__", None), partialmethod):
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_session_messages.py::test_rest_message_request_preserves_submission_shape
+  /home/johnro/miniconda3/lib/python3.13/functools.py:444: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7c9d98ab5a80>
+    while isinstance(getattr(func, "__partialmethod__", None), partialmethod):
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_slash_dispatch.py::test_ws_production_graph_unknown_slash_is_error
+  /home/johnro/vox-magistri-be/venv-dnd-server/lib/python3.13/site-packages/pydantic/main.py:732: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7c9d98e8e020>
+    return cls.__pydantic_validator__.validate_python(
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_sync_open5e.py::test_t03_manifest_has_one_record_per_file
+  /home/johnro/miniconda3/lib/python3.13/json/__init__.py:180: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7c9de65555d0>
+    fp.write(chunk)
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_turn_draft_service.py::test_model_plan_that_overspends_is_saved_invalid_and_commit_rejects
+  /home/johnro/vox-magistri-be/app/repos/db.py:198: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7c9d5c6216c0>
+    columns = {row[1] for row in self._conn.execute(f"PRAGMA table_info({table})")}
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_turn_draft_service.py::test_model_plan_that_overspends_is_saved_invalid_and_commit_rejects
+  /home/johnro/vox-magistri-be/app/repos/db.py:198: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7c9cf17f4f40>
+    columns = {row[1] for row in self._conn.execute(f"PRAGMA table_info({table})")}
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_turn_draft_service.py::test_model_plan_that_overspends_is_saved_invalid_and_commit_rejects
+  /home/johnro/vox-magistri-be/app/repos/db.py:198: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7c9cf17f5990>
+    columns = {row[1] for row in self._conn.execute(f"PRAGMA table_info({table})")}
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_turn_draft_service.py::test_model_plan_that_overspends_is_saved_invalid_and_commit_rejects
+  /home/johnro/vox-magistri-be/app/repos/db.py:198: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7c9cf17f7f10>
+    columns = {row[1] for row in self._conn.execute(f"PRAGMA table_info({table})")}
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_turn_draft_service.py::test_model_plan_that_overspends_is_saved_invalid_and_commit_rejects
+  /home/johnro/vox-magistri-be/app/repos/db.py:198: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7c9cf11649a0>
+    columns = {row[1] for row in self._conn.execute(f"PRAGMA table_info({table})")}
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_turn_draft_service.py::test_model_plan_that_overspends_is_saved_invalid_and_commit_rejects
+  /home/johnro/vox-magistri-be/app/repos/db.py:198: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7c9cf11671f0>
+    columns = {row[1] for row in self._conn.execute(f"PRAGMA table_info({table})")}
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_turn_draft_service.py::test_model_plan_that_overspends_is_saved_invalid_and_commit_rejects
+  /home/johnro/vox-magistri-be/app/repos/db.py:198: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7c9cf1167100>
+    columns = {row[1] for row in self._conn.execute(f"PRAGMA table_info({table})")}
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_turn_plan_guide.py::test_malformed_model_output_is_one_retryable_fallback
+  /home/johnro/vox-magistri-be/app/intelligence/turn_plan.py:48: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7c9cf1164a90>
+    raise PlanningError("planner output failed strict plan validation") from exc
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_turn_plan_guide.py::test_malformed_model_output_is_one_retryable_fallback
+  /home/johnro/vox-magistri-be/app/intelligence/turn_plan.py:48: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7c9cf1164c70>
+    raise PlanningError("planner output failed strict plan validation") from exc
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_turn_plan_guide.py::test_malformed_model_output_is_one_retryable_fallback
+  /home/johnro/vox-magistri-be/app/intelligence/turn_plan.py:48: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7c9cf1166d40>
+    raise PlanningError("planner output failed strict plan validation") from exc
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_turn_plan_guide.py::test_malformed_model_output_is_one_retryable_fallback
+  /home/johnro/vox-magistri-be/app/intelligence/turn_plan.py:48: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7c9cf11672e0>
+    raise PlanningError("planner output failed strict plan validation") from exc
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_turn_plan_guide.py::test_malformed_model_output_is_one_retryable_fallback
+  /home/johnro/vox-magistri-be/app/intelligence/turn_plan.py:48: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7c9cf1167d30>
+    raise PlanningError("planner output failed strict plan validation") from exc
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_turn_plan_guide.py::test_malformed_model_output_is_one_retryable_fallback
+  /home/johnro/vox-magistri-be/app/intelligence/turn_plan.py:48: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7c9cf1164e50>
+    raise PlanningError("planner output failed strict plan validation") from exc
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_turn_plan_guide.py::test_malformed_model_output_is_one_retryable_fallback
+  /home/johnro/vox-magistri-be/app/intelligence/turn_plan.py:48: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7c9cf1166110>
+    raise PlanningError("planner output failed strict plan validation") from exc
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_turn_plan_guide.py::test_malformed_model_output_is_one_retryable_fallback
+  /home/johnro/vox-magistri-be/app/intelligence/turn_plan.py:48: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7c9cf11673d0>
+    raise PlanningError("planner output failed strict plan validation") from exc
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_turn_plan_guide.py::test_malformed_model_output_is_one_retryable_fallback
+  /home/johnro/vox-magistri-be/app/intelligence/turn_plan.py:48: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7c9cf1165990>
+    raise PlanningError("planner output failed strict plan validation") from exc
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_websocket.py::test_plain_websocket_message_does_not_commit_a_turn
+  /home/johnro/miniconda3/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7c9cf11667a0>
+    obj, end = self.scan_once(s, idx)
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_websocket.py::test_plain_websocket_message_does_not_commit_a_turn
+  /home/johnro/vox-magistri-be/venv-dnd-server/lib/python3.13/site-packages/pydantic/main.py:732: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7c9cf1167010>
+    return cls.__pydantic_validator__.validate_python(
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.13.5-final-0 ________________
+
+Name                                                        Stmts   Miss Branch BrPart  Cover   Missing
+-------------------------------------------------------------------------------------------------------
+app/__init__.py                                                 2      0      0      0   100%
+app/api/v1/__init__.py                                          2      0      0      0   100%
+app/api/v1/about.py                                             7      0      0      0   100%
+app/api/v1/campaign.py                                         32      2      8      2    90%   25, 51
+app/api/v1/characters.py                                       20      1      2      1    91%   20
+app/api/v1/encounter.py                                        50     11      2      1    77%   20, 42-43, 60-63, 85-86, 93-94
+app/api/v1/intelligence.py                                     50      1      6      1    96%   88
+app/api/v1/mutations.py                                        25      3      2      1    85%   24, 59-60
+app/api/v1/reference.py                                        24      0      8      0   100%
+app/api/v1/session.py                                         158     28     58     16    79%   69, 85-86, 113, 128-132, 136-140, 183-187, 191-195, 204-205, 208-209, 211, 213, 238, 241, 257-263, 277, 282, 307, 309, 314
+app/api/v1/turn.py                                            130     12     50     11    87%   75->77, 101, 108->106, 122, 147-148, 152, 164, 167, 195, 199, 216, 218, 247
+app/api/v1/world.py                                            78     13      6      1    83%   81-82, 90-91, 102-103, 119, 121-124, 131-132
+app/api/v1/ws.py                                              193     26     86     15    84%   71-72, 78-79, 115-116, 170->172, 181-189, 199, 214->216, 228->201, 237-239, 247->exit, 281-282, 296, 300, 302, 308, 316->319, 335-339
+app/config.py                                                 112     18     20      4    79%   43, 138-140, 164, 170->158, 191-195, 203-210
+app/deps.py                                                    51      7     12      1    84%   23, 56-61
+app/factory.py                                                 76     19     22      2    70%   58->exit, 61-62, 74-95
+app/intelligence/__init__.py                                    3      0      0      0   100%
+app/intelligence/adjudication.py                               84     14     48     12    79%   23, 53, 62, 78-80, 84, 91, 94, 98, 115, 117, 119, 121
+app/intelligence/character_mods.py                             58      2     16      2    95%   99, 101
+app/intelligence/client.py                                    250     34     62     17    84%   89, 97, 113->115, 115->117, 141-142, 148-151, 174-175, 180-181, 236-237, 243, 248, 250, 254, 257, 287-293, 311, 314, 321->exit, 339, 345, 356-357, 363, 365
+app/intelligence/embeddings.py                                 12      2      6      2    78%   9, 16
+app/intelligence/encounter_mapper.py                           54      6     22      4    87%   62, 68-69, 71, 80, 89
+app/intelligence/encounter_schema.py                           39      0     10      0   100%
+app/intelligence/intent_models.py                              15      0      0      0   100%
+app/intelligence/intent_normalizer.py                          10      1      2      1    83%   37
+app/intelligence/monster_blocks.py                            115      0     48      0   100%
+app/intelligence/prompts/__init__.py                            5      0      0      0   100%
+app/intelligence/prompts/chat.py                              257     14    112     15    92%   72, 93, 97, 99, 101, 103, 105, 114, 263, 268, 277, 299, 313->315, 320, 428
+app/intelligence/prompts/formats.py                            35      0      6      2    95%   127->129, 129->131
+app/intelligence/prompts/one_shot.py                          111      4     40      3    94%   22-25, 51, 78->82
+app/intelligence/prompts/workflow.py                           48      3     20      2    93%   48, 51-52
+app/intelligence/query_expansion.py                            14      0      0      0   100%
+app/intelligence/sanitizers.py                                 19      1      8      1    93%   55
+app/intelligence/streaming.py                                  36      0     14      0   100%
+app/intelligence/tool_handler.py                               52     24     14      2    52%   33, 55->57, 69-95
+app/intelligence/tool_schema.py                                15      0      0      0   100%
+app/intelligence/tools/__init__.py                             39      8      6      0    82%   42-44, 63-67
+app/intelligence/tools/attack.py                              176     24     80     13    85%   56, 89, 115-123, 185, 210, 225, 227, 229, 232, 234, 237, 240, 242, 244, 262-263
+app/intelligence/tools/encounter.py                           162     29     74      8    77%   79, 107-120, 130-145, 151, 178, 241->243, 243->245, 264
+app/intelligence/tools/monster.py                              26      0      6      0   100%
+app/intelligence/tools/narrate.py                             206     33     72     18    81%   55, 61, 97-98, 102-103, 118, 120, 123-124, 130, 136, 141, 148-149, 152-153, 156-157, 178->185, 191, 213-214, 235-236, 318, 331, 333, 341, 349, 353, 377->385, 379-380, 388
+app/intelligence/tools/roll.py                                122      6     48      0    94%   83-88
+app/intelligence/tools/rules.py                               140      5     50      7    94%   63, 116->119, 151->133, 190, 206->227, 230, 235->244, 238-239
+app/intelligence/turn_plan.py                                  43      8     14      4    75%   35, 51, 58-61, 65-66, 78
+app/intelligence/voice_config.py                               25      1      6      0    97%   20
+app/intelligence/world_mentions.py                            166      1     52      1    99%   181
+app/main.py                                                    65     19      8      2    71%   31-33, 48-49, 53-55, 59-61, 66->exit, 71-77, 84
+app/metadata.py                                                35      8      0      0    77%   15-18, 27-28, 34-35
+app/models/__init__.py                                          6      0      0      0   100%
+app/models/action_economy/__init__.py                           4      0      0      0   100%
+app/models/action_economy/actors.py                            47      0      0      0   100%
+app/models/action_economy/resources.py                         49      0     14      0   100%
+app/models/action_economy/state.py                             40      0      4      0   100%
+app/models/base.py                                             12      0      0      0   100%
+app/models/campaign/__init__.py                                 3      0      0      0   100%
+app/models/campaign/campaign.py                                28      0      6      0   100%
+app/models/campaign/campaign_npc.py                            37      0      6      0   100%
+app/models/character/__init__.py                               10      0      0      0   100%
+app/models/character/ability.py                                19      0      0      0   100%
+app/models/character/character.py                             133     25     40     10    76%   54, 59, 97-103, 106-112, 163, 169, 172, 174, 176, 185, 188, 212, 214
+app/models/character/hit_points.py                             10      0      0      0   100%
+app/models/character/identity.py                               25      0      0      0   100%
+app/models/character/proficiencies.py                          44      2     12      2    93%   32, 48
+app/models/character/progression.py                            56      4     16      3    90%   74->73, 77, 79-86
+app/models/character/skills.py                                 15      0      0      0   100%
+app/models/character/spellcasting.py                           69     15     28      6    70%   28, 71, 77, 81, 83-86, 89, 93-94, 97-100
+app/models/conditions.py                                       21      2     14      2    89%   7, 17
+app/models/encounter.py                                        64      2     20      2    95%   66, 83
+app/models/inventory/__init__.py                               10      0      0      0   100%
+app/models/inventory/base.py                                   24      1      0      0    96%   42
+app/models/inventory/consumables.py                            17      2      4      2    81%   30, 32
+app/models/inventory/containers.py                             62      9     22      7    76%   54, 56->69, 59, 65, 86, 96, 98-101
+app/models/inventory/crafting.py                               30     10      6      0    56%   31, 34-42
+app/models/inventory/equipment.py                             133      5     46      4    95%   48, 52, 116->115, 139, 147, 181
+app/models/inventory/mounts_veh.py                             30      9      4      0    62%   30-33, 36-40
+app/models/inventory/quest_items.py                            13      3      2      0    67%   18-20
+app/models/inventory/stronghold_assets.py                      31      1      0      0    97%   42
+app/models/inventory/treasure.py                              130      6     20      2    95%   84, 87, 90-91, 96, 167
+app/models/party/__init__.py                                    2      0      0      0   100%
+app/models/party/party.py                                      40     10      8      3    69%   39, 40->49, 49->51, 54-56, 59-66
+app/reference/action_economy.py                                50      4      2      0    92%   75, 78, 81, 89
+app/reference/creatures.py                                     52      0      0      0   100%
+app/reference/loader.py                                        37      1      6      0    98%   35
+app/reference/rules.py                                         15      0      0      0   100%
+app/reference/species.py                                       20      0      0      0   100%
+app/reference/weapons.py                                       21      0      0      0   100%
+app/repos/__init__.py                                         106      3      4      0    97%   133, 149, 209
+app/repos/characters.py                                        37      2     10      2    91%   82, 88
+app/repos/db.py                                               113      5     34      3    95%   131, 182-183, 270, 273
+app/repos/messages.py                                          57      0     10      0   100%
+app/repos/repo_helpers.py                                     213      2    108      3    98%   389, 394->387, 442
+app/repos/sessions.py                                         136      5     44      5    94%   46, 48, 89, 122, 234
+app/repos/turns.py                                            266     24     96     27    86%   69, 80, 82, 94, 99, 113, 120, 122, 133, 135, 137, 139, 147, 150, 154, 201, 242, 248, 266->272, 270->272, 278->280, 355, 365, 379, 395, 456, 652
+app/repos/world.py                                             86      0     16      0   100%
+app/rules/abilities.py                                          2      0      0      0   100%
+app/rules/proficiencies.py                                     17      0      2      0   100%
+app/rules/skills.py                                            10      0      0      0   100%
+app/rules/spellcasting.py                                       4      0      0      0   100%
+app/schemas/action_economy.py                                  66      1      8      1    97%   104
+app/schemas/adjudication.py                                    46      2      4      2    92%   38, 49
+app/schemas/character.py                                        5      0      0      0   100%
+app/schemas/mutations.py                                       63      2      8      2    94%   28, 30
+app/schemas/turn.py                                           236      5     30      4    97%   24, 57, 280, 282, 306
+app/schemas/turn_plan.py                                       31      5      6      3    78%   32, 34, 36, 41, 45
+app/schemas/v1.py                                             139      3      6      0    97%   67-69
+app/schemas/world.py                                           77      0      4      0   100%
+app/services/action_economy/action_economy_effects.py         105      8     38      9    88%   74, 79, 103->105, 115, 133, 135, 140, 142, 169
+app/services/action_economy/action_economy_executor.py        173     15     64     15    86%   95, 116, 118, 120, 122, 231, 234, 243, 259-260, 356, 358, 373->exit, 385, 406, 411
+app/services/action_economy/action_economy_resolutions.py     157     19     66     15    83%   29, 50, 90, 92, 130, 132, 170, 183, 208, 213-226, 281, 301, 327, 329, 340
+app/services/action_economy/action_economy_service.py          98     10     32      9    85%   46, 87, 97, 107, 119, 121, 272, 275, 338, 353
+app/services/action_economy/action_economy_transitions.py      31      1     14      2    93%   19, 51->exit
+app/services/adjudication_pipeline.py                         106     14     42     13    82%   59-60, 74, 76, 84, 88, 90, 92, 114, 141, 143, 155, 184, 203
+app/services/build_services.py                                 38      0      0      0   100%
+app/services/campaign_setup.py                                 16      2      8      2    83%   9, 11
+app/services/character_mutations.py                            61      2      8      2    94%   82, 90
+app/services/encounter_service.py                             112      6     24      5    92%   65, 80-81, 106, 139->144, 155, 171
+app/services/encounter_transitions.py                          82     11     30      3    80%   51, 159, 164-172
+app/services/game_mutation_service.py                         133     19     44      9    84%   87->89, 93, 95, 97, 131, 136, 154, 157, 206, 228, 232, 241, 258-264, 274
+app/services/game_mutation_workflow.py                         69     22     32      9    59%   46-48, 57, 59, 61, 69, 71, 78->92, 84, 95-101, 109-118
+app/services/inference_lifecycle.py                            12      0      0      0   100%
+app/services/inference_service.py                             479     55    114     18    87%   50, 53, 66, 76->exit, 93, 107, 225->229, 227->229, 245, 276-278, 332, 398, 441, 447-462, 467-481, 563-568, 636, 642, 653->650, 672-673, 814, 822, 825, 830-832, 861-870, 892->900, 895-896, 902-904, 911, 932-933, 935->939, 937-938, 941-942
+app/services/logger.py                                         38     25      6      1    32%   32-45, 65-83, 103-135, 158-160
+app/services/messages.py                                       87      0     38      0   100%
+app/services/opening_narration.py                               9      0      0      0   100%
+app/services/tool_service.py                                  151     39     42      6    75%   162, 213, 216-217, 221, 234-237, 258-269, 295->297, 317-319, 326-329, 332-335, 338, 341-344, 357-358
+app/services/turn/turn_draft_service.py                       239     32     84     15    84%   61, 114, 146-147, 149, 162->168, 178->189, 192, 239->247, 250-251, 279, 423, 430, 476-487, 497-498, 513, 523, 530, 536, 538, 540, 556-557, 562-567
+app/services/turn/turn_plan_guide.py                           78      7     24      6    87%   74, 103, 108, 112-113, 120, 122
+app/services/turn/turn_workflow_commit.py                     182     43     62     18    73%   44, 46, 56, 60-63, 73-78, 85-86, 88, 111, 124, 138, 141-142, 144, 155, 171, 185-186, 276->286, 278, 305-306, 310, 317, 324, 328->337, 375-387, 389
+app/services/turn/turn_workflow_display.py                     38      2     18      5    88%   25, 59, 60->62, 62->64, 64->66
+app/services/turn/turn_workflow_projection.py                  61     21     28      2    58%   21, 25-46, 60
+app/services/turn/turn_workflow_service.py                     34      0      2      0   100%
+app/services/world_mining.py                                   28      0      8      0   100%
+app/type_defs.py                                               63      0      0      0   100%
+-------------------------------------------------------------------------------------------------------
+TOTAL                                                        9246    911   2624    431    87%
+
+3 empty files skipped.
+Coverage HTML written to dir htmlcov
+============================= slowest 20 durations =============================
+12.28s call     tests/test_turn_api.py::test_turn_workflow_dispatches_closed_lifecycle_actions
+6.57s call     tests/test_turn_api.py::test_turn_workflow_autosave_preserves_slash_command_separator
+5.78s call     tests/test_turn_api.py::test_turn_workflow_never_exposes_or_mutates_foreign_session_draft
+5.27s call     tests/test_turn_api.py::test_turn_workflow_stale_revision_is_409_and_extra_field_is_422
+4.55s call     tests/test_turn_api.py::test_commit_rejects_invalid_planner_fallback_without_calling_narrator
+3.98s call     tests/test_turn_api.py::test_turn_workflow_records_admin_interview_and_reload_is_server_owned
+3.93s call     tests/test_campaign_explorer.py::test_campaign_explorer_frontend_build
+3.89s call     tests/test_playboard_zones.py::test_playboard_frontend_build
+3.63s call     tests/test_turn_api.py::test_turn_workflow_uses_direct_draft_and_commit_service_owners
+2.99s call     tests/test_patterns.py::test_pat_code_001_no_stdlib_logging_or_print_in_app
+2.98s call     tests/test_agent_configuration.py::test_partial_gate_remains_pytest_only
+2.65s call     tests/test_patterns.py::test_pat_arch_003_004_model_transport_is_service_owned
+1.58s call     tests/test_character_persistence_integration.py::test_canonical_character_survives_api_mutation_and_file_reopen
+1.47s call     tests/test_main_wiring.py::test_main_honours_database_url_and_seed_persists
+1.34s call     tests/test_reference_weapons_route.py::test_t28_services_reference_holds_the_weapons_catalog
+1.26s teardown tests/test_world_detection_worker.py::test_skipped_cases
+1.24s teardown tests/test_session_rest.py::test_rest_post_message_too_long_is_400
+1.23s teardown tests/test_inference_audit_characterization.py::test_inference_queue_stream_completion_and_error_contract_is_stable
+1.08s call     tests/test_tool_descriptions.py::test_openapi_tool_info_has_optional_description
+1.04s call     tests/test_cleanup_surfaces.py::test_proven_local_runtime_aliases_have_no_internal_identifier_uses
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_tool_service.py:66: attack defines no INVALID constant
+SKIPPED [1] tests/test_tool_service.py:66: encounter defines no INVALID constant
+SKIPPED [1] tests/test_tool_service.py:66: monster defines no INVALID constant
+SKIPPED [1] tests/test_tool_service.py:66: narrate defines no INVALID constant
+FAILED tests/test_playboard_zones.py::test_playboard_persistent_zone_contract
+1 failed, 2096 passed, 4 skipped, 58 warnings in 263.78s (0:04:23)
+
+=== 2. MYPY WITH VENV DEPENDENCIES ===
+app/services/turn/turn_workflow_display.py:79: error: Unpacked dict entry 0 has incompatible type "Any | None"; expected "SupportsKeysAndGetItem[Any, Any]"  [dict-item]
+app/services/turn/turn_workflow_display.py:81: error: Unpacked dict entry 0 has incompatible type "Any | None"; expected "SupportsKeysAndGetItem[Any, Any]"  [dict-item]
+app/services/turn/turn_workflow_display.py:93: error: Unpacked dict entry 0 has incompatible type "Any | None"; expected "SupportsKeysAndGetItem[Any, Any]"  [dict-item]
+app/services/turn/turn_workflow_display.py:95: error: Unpacked dict entry 0 has incompatible type "Any | None"; expected "SupportsKeysAndGetItem[Any, Any]"  [dict-item]
+app/intelligence/encounter_schema.py:72: error: Argument 1 to "get" of "dict" has incompatible type "str | None"; expected "str"  [arg-type]
+app/intelligence/encounter_schema.py:83: error: Incompatible types in assignment (expression has type "float | None", variable has type "float")  [assignment]
+app/intelligence/intent_normalizer.py:21: error: Argument "family" to "IntentResult" has incompatible type "object"; expected "str | None"  [arg-type]
+app/intelligence/intent_normalizer.py:22: error: Argument "theme" to "IntentResult" has incompatible type "object"; expected "str | None"  [arg-type]
+app/intelligence/intent_normalizer.py:23: error: Argument "role" to "IntentResult" has incompatible type "object"; expected "str | None"  [arg-type]
+app/intelligence/intent_normalizer.py:27: error: Argument 1 to "float" has incompatible type "object"; expected "str | Buffer | SupportsFloat | SupportsIndex"  [arg-type]
+app/intelligence/encounter_mapper.py:67: error: No overload variant of "int" matches argument type "object"  [call-overload]
+app/intelligence/encounter_mapper.py:67: note: Possible overload variants:
+app/intelligence/encounter_mapper.py:67: note:     def int(str | Buffer | SupportsInt | SupportsIndex | SupportsTrunc = ..., /) -> int
+app/intelligence/encounter_mapper.py:67: note:     def int(str | bytes | bytearray, /, base: SupportsIndex) -> int
+app/config.py:207: error: Incompatible types in assignment (expression has type "Any | None", variable has type "Settings")  [assignment]
+app/schemas/adjudication.py:61: error: Argument "default_factory" to "Field" has incompatible type "type[dict[Any, Any]]"; expected "Callable[[], Never] | Callable[[dict[str, Any]], Never]"  [arg-type]
+app/reference/loader.py:58: error: "T" has no attribute "id"  [attr-defined]
+app/reference/loader.py:64: error: "T" has no attribute "id"  [attr-defined]
+app/intelligence/adjudication.py:25: error: Incompatible return value type (got "AdjudicationOutcome", expected "_ContractModel")  [return-value]
+app/intelligence/adjudication.py:144: error: Item "None" of "dict[Any, Any] | Any | None" has no attribute "get"  [union-attr]
+app/models/inventory/equipment.py:178: error: "object" has no attribute "__iter__"; maybe "__dir__" or "__str__"? (not iterable)  [attr-defined]
+app/models/character/character.py:29: error: Argument "default_factory" to "Field" has incompatible type "type[CharacterIdentity]"; expected "Callable[[], Never] | Callable[[dict[str, Any]], Never]"  [arg-type]
+app/intelligence/prompts/chat.py:118: error: Dict entry 0 has incompatible type "str": "object"; expected "str": "str"  [dict-item]
+app/intelligence/prompts/chat.py:186: error: Argument 1 to "score" of "AbilityScores" has incompatible type "str"; expected "Literal['strength', 'dexterity', 'constitution', 'intelligence', 'wisdom', 'charisma']"  [arg-type]
+app/intelligence/prompts/chat.py:213: error: "object" has no attribute "get"  [attr-defined]
+app/intelligence/prompts/chat.py:239: error: "object" has no attribute "get"  [attr-defined]
+app/intelligence/prompts/chat.py:246: error: "object" has no attribute "get"  [attr-defined]
+app/intelligence/prompts/chat.py:249: error: "object" has no attribute "get"  [attr-defined]
+app/intelligence/prompts/chat.py:352: error: List item 1 has incompatible type "Generator[dict[str, object], None, None]"; expected "dict[str, str]"  [list-item]
+app/intelligence/prompts/chat.py:353: error: Argument 1 to "_truncate" has incompatible type "object"; expected "str | None"  [arg-type]
+app/intelligence/prompts/chat.py:372: error: "object" has no attribute "__iter__"; maybe "__dir__" or "__str__"? (not iterable)  [attr-defined]
+app/intelligence/prompts/chat.py:396: error: "object" has no attribute "__iter__"; maybe "__dir__" or "__str__"? (not iterable)  [attr-defined]
+app/intelligence/prompts/chat.py:401: error: Argument "key" to "sort" of "list" has incompatible type "Callable[[tuple[int, dict[str, object]]], object]"; expected "Callable[[tuple[int, dict[str, object]]], SupportsDunderLT[Any] | SupportsDunderGT[Any]]"  [arg-type]
+app/intelligence/prompts/chat.py:401: error: Incompatible return value type (got "object", expected "SupportsDunderLT[Any] | SupportsDunderGT[Any]")  [return-value]
+app/intelligence/prompts/chat.py:402: error: Argument "key" to "sort" of "list" has incompatible type "Callable[[tuple[int, dict[str, object]]], object]"; expected "Callable[[tuple[int, dict[str, object]]], SupportsDunderLT[Any] | SupportsDunderGT[Any]]"  [arg-type]
+app/intelligence/prompts/chat.py:402: error: Incompatible return value type (got "object", expected "SupportsDunderLT[Any] | SupportsDunderGT[Any]")  [return-value]
+app/intelligence/prompts/one_shot.py:21: error: Incompatible types in assignment (expression has type "Mapping[Any, Any]", variable has type "dict[str, Any]")  [assignment]
+app/intelligence/prompts/one_shot.py:25: error: No overload variant of "dict" matches argument type "object"  [call-overload]
+app/intelligence/prompts/one_shot.py:25: note: Error code "call-overload" not covered by "type: ignore" comment
+app/intelligence/prompts/one_shot.py:25: note: Possible overload variants:
+app/intelligence/prompts/one_shot.py:25: note:     def [_KT, _VT] dict(self) -> dict[_KT, _VT]
+app/intelligence/prompts/one_shot.py:25: note:     def [_KT, _VT] dict(self, **kwargs: _VT) -> dict[str, _VT]
+app/intelligence/prompts/one_shot.py:25: note:     def [_KT, _VT] dict(self, SupportsKeysAndGetItem[_KT, _VT], /) -> dict[_KT, _VT]
+app/intelligence/prompts/one_shot.py:25: note:     def [_KT, _VT] dict(self, SupportsKeysAndGetItem[str, _VT], /, **kwargs: _VT) -> dict[str, _VT]
+app/intelligence/prompts/one_shot.py:25: note:     def [_KT, _VT] dict(self, Iterable[tuple[_KT, _VT]], /) -> dict[_KT, _VT]
+app/intelligence/prompts/one_shot.py:25: note:     def [_KT, _VT] dict(self, Iterable[tuple[str, _VT]], /, **kwargs: _VT) -> dict[str, _VT]
+app/intelligence/prompts/one_shot.py:25: note:     def [_KT, _VT] dict(self, Iterable[list[str]], /) -> dict[str, str]
+app/intelligence/prompts/one_shot.py:25: note:     def [_KT, _VT] dict(self, Iterable[list[bytes]], /) -> dict[bytes, bytes]
+app/intelligence/prompts/one_shot.py:26: error: Incompatible return value type (got "dict[str, Any]", expected "Mapping[object, object]")  [return-value]
+app/intelligence/prompts/workflow.py:60: error: "object" has no attribute "__iter__"; maybe "__dir__" or "__str__"? (not iterable)  [attr-defined]
+app/deps.py:19: error: Incompatible default for argument "connection" (default has type "None", argument has type "HTTPConnection[State]")  [assignment]
+app/deps.py:19: note: PEP 484 prohibits implicit Optional. Accordingly, mypy has changed its default to no_implicit_optional=True
+app/deps.py:19: note: Use https://github.com/hauntsaninja/no_implicit_optional to automatically upgrade your codebase
+app/deps.py:27: error: Incompatible default for argument "connection" (default has type "None", argument has type "HTTPConnection[State]")  [assignment]
+app/deps.py:27: note: PEP 484 prohibits implicit Optional. Accordingly, mypy has changed its default to no_implicit_optional=True
+app/deps.py:27: note: Use https://github.com/hauntsaninja/no_implicit_optional to automatically upgrade your codebase
+app/deps.py:31: error: Incompatible default for argument "connection" (default has type "None", argument has type "HTTPConnection[State]")  [assignment]
+app/deps.py:31: note: PEP 484 prohibits implicit Optional. Accordingly, mypy has changed its default to no_implicit_optional=True
+app/deps.py:31: note: Use https://github.com/hauntsaninja/no_implicit_optional to automatically upgrade your codebase
+app/deps.py:35: error: Incompatible default for argument "connection" (default has type "None", argument has type "HTTPConnection[State]")  [assignment]
+app/deps.py:35: note: PEP 484 prohibits implicit Optional. Accordingly, mypy has changed its default to no_implicit_optional=True
+app/deps.py:35: note: Use https://github.com/hauntsaninja/no_implicit_optional to automatically upgrade your codebase
+app/deps.py:39: error: Incompatible default for argument "connection" (default has type "None", argument has type "HTTPConnection[State]")  [assignment]
+app/deps.py:39: note: PEP 484 prohibits implicit Optional. Accordingly, mypy has changed its default to no_implicit_optional=True
+app/deps.py:39: note: Use https://github.com/hauntsaninja/no_implicit_optional to automatically upgrade your codebase
+app/deps.py:43: error: Incompatible default for argument "connection" (default has type "None", argument has type "HTTPConnection[State]")  [assignment]
+app/deps.py:43: note: PEP 484 prohibits implicit Optional. Accordingly, mypy has changed its default to no_implicit_optional=True
+app/deps.py:43: note: Use https://github.com/hauntsaninja/no_implicit_optional to automatically upgrade your codebase
+app/deps.py:47: error: Incompatible default for argument "connection" (default has type "None", argument has type "HTTPConnection[State]")  [assignment]
+app/deps.py:47: note: PEP 484 prohibits implicit Optional. Accordingly, mypy has changed its default to no_implicit_optional=True
+app/deps.py:47: note: Use https://github.com/hauntsaninja/no_implicit_optional to automatically upgrade your codebase
+app/deps.py:51: error: Incompatible default for argument "connection" (default has type "None", argument has type "HTTPConnection[State]")  [assignment]
+app/deps.py:51: note: PEP 484 prohibits implicit Optional. Accordingly, mypy has changed its default to no_implicit_optional=True
+app/deps.py:51: note: Use https://github.com/hauntsaninja/no_implicit_optional to automatically upgrade your codebase
+app/deps.py:55: error: Incompatible default for argument "connection" (default has type "None", argument has type "HTTPConnection[State]")  [assignment]
+app/deps.py:55: note: PEP 484 prohibits implicit Optional. Accordingly, mypy has changed its default to no_implicit_optional=True
+app/deps.py:55: note: Use https://github.com/hauntsaninja/no_implicit_optional to automatically upgrade your codebase
+app/deps.py:64: error: Incompatible default for argument "connection" (default has type "None", argument has type "HTTPConnection[State]")  [assignment]
+app/deps.py:64: note: PEP 484 prohibits implicit Optional. Accordingly, mypy has changed its default to no_implicit_optional=True
+app/deps.py:64: note: Use https://github.com/hauntsaninja/no_implicit_optional to automatically upgrade your codebase
+app/deps.py:68: error: Incompatible default for argument "connection" (default has type "None", argument has type "HTTPConnection[State]")  [assignment]
+app/deps.py:68: note: PEP 484 prohibits implicit Optional. Accordingly, mypy has changed its default to no_implicit_optional=True
+app/deps.py:68: note: Use https://github.com/hauntsaninja/no_implicit_optional to automatically upgrade your codebase
+app/type_defs.py:241: error: "AsyncGenerator" expects 2 type arguments, but 1 given  [type-arg]
+app/services/action_economy/action_economy_resolutions.py:31: error: Incompatible return value type (got "Character | NPCProfile | None", expected "Character | NPCProfile")  [return-value]
+app/services/action_economy/action_economy_resolutions.py:101: error: Argument 1 to "miscellaneous_save_bonus" of "CharacterSkills" has incompatible type "str"; expected "Literal['strength', 'dexterity', 'constitution', 'intelligence', 'wisdom', 'charisma']"  [arg-type]
+app/services/encounter_transitions.py:54: error: Argument 1 to "index" of "list" has incompatible type "str | None"; expected "str"  [arg-type]
+app/services/encounter_transitions.py:124: error: Incompatible types in assignment (expression has type "str | None", variable has type "str")  [assignment]
+app/services/encounter_transitions.py:168: error: Argument 1 to "len" has incompatible type "object"; expected "Sized"  [arg-type]
+app/services/action_economy/action_economy_executor.py:177: error: Item "None" of "Character | None" has no attribute "model_copy"  [union-attr]
+app/services/tool_service.py:225: error: List item 0 has incompatible type "dict[str, str]"; expected "MoveStep | ActionStep | BonusStep | ReactionStep | CheckStep | SaveStep | CastStep | ResourceStep | EndTurnStep"  [list-item]
+app/services/game_mutation_service.py:155: error: Too few arguments  [call-arg]
+app/services/game_mutation_service.py:155: error: Argument 2 has incompatible type "DamageCommand | HealCommand | AddConditionCommand | RemoveConditionCommand"; expected "DamageCommand"  [arg-type]
+app/services/game_mutation_service.py:155: error: Argument 2 has incompatible type "DamageCommand | HealCommand | AddConditionCommand | RemoveConditionCommand"; expected "HealCommand"  [arg-type]
+app/services/game_mutation_service.py:155: error: Argument 2 has incompatible type "DamageCommand | HealCommand | AddConditionCommand | RemoveConditionCommand"; expected "TempHpCommand"  [arg-type]
+app/services/game_mutation_service.py:155: error: Argument 2 has incompatible type "DamageCommand | HealCommand | AddConditionCommand | RemoveConditionCommand"; expected "AddConditionCommand"  [arg-type]
+app/services/game_mutation_service.py:155: error: Argument 2 has incompatible type "DamageCommand | HealCommand | AddConditionCommand | RemoveConditionCommand"; expected "RemoveConditionCommand"  [arg-type]
+app/services/game_mutation_service.py:155: error: Argument 2 has incompatible type "DamageCommand | HealCommand | AddConditionCommand | RemoveConditionCommand"; expected "CharacterProgression"  [arg-type]
+app/services/game_mutation_service.py:163: error: Item "tuple[MutableDomainModel, ...]" of "Character | tuple[Character, CharacterProgression]" has no attribute "hit_points"  [union-attr]
+app/services/game_mutation_service.py:164: error: Item "tuple[MutableDomainModel, ...]" of "Character | tuple[Character, CharacterProgression]" has no attribute "hit_points"  [union-attr]
+app/services/game_mutation_service.py:165: error: Item "tuple[MutableDomainModel, ...]" of "Character | tuple[Character, CharacterProgression]" has no attribute "conditions"  [union-attr]
+app/services/game_mutation_service.py:191: error: Item "tuple[MutableDomainModel, ...]" of "Character | tuple[Character, CharacterProgression]" has no attribute "model_dump"  [union-attr]
+app/services/game_mutation_service.py:236: error: Too many arguments  [call-arg]
+app/services/game_mutation_service.py:236: error: Incompatible types in assignment (expression has type "tuple[str, Any]", variable has type "Character | tuple[Character, CharacterProgression]")  [assignment]
+app/services/game_mutation_service.py:236: error: Argument 2 has incompatible type "CharacterProgression"; expected "DamageCommand"  [arg-type]
+app/services/game_mutation_service.py:236: error: Argument 2 has incompatible type "CharacterProgression"; expected "HealCommand"  [arg-type]
+app/services/game_mutation_service.py:236: error: Argument 2 has incompatible type "CharacterProgression"; expected "TempHpCommand"  [arg-type]
+app/services/game_mutation_service.py:236: error: Argument 2 has incompatible type "CharacterProgression"; expected "AddConditionCommand"  [arg-type]
+app/services/game_mutation_service.py:236: error: Argument 2 has incompatible type "CharacterProgression"; expected "RemoveConditionCommand"  [arg-type]
+app/services/game_mutation_service.py:238: error: Too few arguments  [call-arg]
+app/services/game_mutation_service.py:238: error: Argument 2 has incompatible type "DamageCommand | HealCommand | TempHpCommand | AddConditionCommand | RemoveConditionCommand"; expected "DamageCommand"  [arg-type]
+app/services/game_mutation_service.py:238: error: Argument 2 has incompatible type "DamageCommand | HealCommand | TempHpCommand | AddConditionCommand | RemoveConditionCommand"; expected "HealCommand"  [arg-type]
+app/services/game_mutation_service.py:238: error: Argument 2 has incompatible type "DamageCommand | HealCommand | TempHpCommand | AddConditionCommand | RemoveConditionCommand"; expected "TempHpCommand"  [arg-type]
+app/services/game_mutation_service.py:238: error: Argument 2 has incompatible type "DamageCommand | HealCommand | TempHpCommand | AddConditionCommand | RemoveConditionCommand"; expected "AddConditionCommand"  [arg-type]
+app/services/game_mutation_service.py:238: error: Argument 2 has incompatible type "DamageCommand | HealCommand | TempHpCommand | AddConditionCommand | RemoveConditionCommand"; expected "RemoveConditionCommand"  [arg-type]
+app/services/game_mutation_service.py:238: error: Argument 2 has incompatible type "DamageCommand | HealCommand | TempHpCommand | AddConditionCommand | RemoveConditionCommand"; expected "CharacterProgression"  [arg-type]
+app/services/game_mutation_service.py:240: error: Item "tuple[MutableDomainModel, ...]" of "Character | tuple[Character, CharacterProgression]" has no attribute "id"  [union-attr]
+app/services/game_mutation_service.py:252: error: Item "tuple[MutableDomainModel, ...]" of "Character | tuple[Character, CharacterProgression]" has no attribute "model_dump"  [union-attr]
+app/services/turn/turn_draft_service.py:114: error: Incompatible types in assignment (expression has type "dict[Never, Never]", variable has type "TurnDraftPlan | None")  [assignment]
+app/services/turn/turn_draft_service.py:131: error: Argument "plan" to "TurnDraft" has incompatible type "TurnDraftPlan | dict[Never, Never]"; expected "TurnDraftPlan"  [arg-type]
+app/repos/repo_helpers.py:251: error: Incompatible return value type (got "tuple[str | None, int | None, str]", expected "tuple[str | None, int, str]")  [return-value]
+app/repos/repo_helpers.py:366: error: Incompatible types in assignment (expression has type "Any | None", variable has type "str")  [assignment]
+app/repos/repo_helpers.py:379: error: Incompatible types in assignment (expression has type "Any | None", variable has type "str")  [assignment]
+app/repos/repo_helpers.py:380: error: Incompatible types in assignment (expression has type "Any | None", variable has type "dict[str, Any | None]")  [assignment]
+app/repos/repo_helpers.py:441: error: Argument 1 to "len" has incompatible type "str | Any | None"; expected "Sized"  [arg-type]
+app/intelligence/tool_handler.py:57: error: Incompatible return value type (got "dict[str, Never] | dict[str, Callable[[str, dict[str, Any]], Any]]", expected "dict[str, Callable[..., Any]]")  [return-value]
+app/intelligence/tools/rules.py:122: error: Value of type variable "SupportsRichComparisonT" of "max" cannot be "object"  [type-var]
+app/intelligence/tools/rules.py:123: error: Value of type variable "SupportsRichComparisonT" of "min" cannot be "object"  [type-var]
+app/intelligence/tools/rules.py:124: error: Unsupported left operand type for - ("object")  [operator]
+app/intelligence/tools/rules.py:126: error: Value of type variable "SupportsRichComparisonT" of "max" cannot be "object"  [type-var]
+app/intelligence/tools/rules.py:127: error: Value of type variable "SupportsRichComparisonT" of "min" cannot be "object"  [type-var]
+app/intelligence/tools/rules.py:128: error: Unsupported left operand type for - ("object")  [operator]
+app/intelligence/tools/rules.py:135: error: Unsupported operand types for <= ("int" and "object")  [operator]
+app/intelligence/tools/rules.py:141: error: Unsupported left operand type for - ("object")  [operator]
+app/intelligence/tools/rules.py:143: error: Unsupported operand types for < ("int" and "object")  [operator]
+app/intelligence/tools/rules.py:146: error: Unsupported left operand type for - ("object")  [operator]
+app/intelligence/tools/rules.py:148: error: Unsupported operand types for < ("int" and "object")  [operator]
+app/intelligence/tools/rules.py:151: error: Unsupported operand types for <= ("int" and "object")  [operator]
+app/intelligence/tools/rules.py:156: error: Unsupported operand type for unary - ("object")  [operator]
+app/intelligence/tools/rules.py:156: error: "object" has no attribute "edition"  [attr-defined]
+app/intelligence/tools/rules.py:156: error: "object" has no attribute "id"  [attr-defined]
+app/intelligence/tools/rules.py:161: error: Incompatible types in assignment (expression has type "object", variable has type "Rule")  [assignment]
+app/intelligence/tools/attack.py:254: error: List item 0 has incompatible type "dict[str, str]"; expected "MoveStep | ActionStep | BonusStep | ReactionStep | CheckStep | SaveStep | CastStep | ResourceStep | EndTurnStep"  [list-item]
+app/api/v1/characters.py:29: error: Argument "characters" to "CharacterListResp" has incompatible type "list[dict[str, Any]]"; expected "list[CharacterResp]"  [arg-type]
+app/intelligence/tools/narrate.py:64: error: Argument 2 to "_build_adjudication_state" has incompatible type "NarrateToolContext"; expected "dict[Any, Any]"  [arg-type]
+app/intelligence/tools/narrate.py:74: error: Argument "encounter" to "assemble_adjudication_state" has incompatible type "object"; expected "dict[str, Any] | None"  [arg-type]
+app/intelligence/tools/narrate.py:75: error: Argument "character" to "assemble_adjudication_state" has incompatible type "object"; expected "dict[str, Any] | None"  [arg-type]
+app/intelligence/tools/narrate.py:85: error: Incompatible types in assignment (expression has type "AdjudicationPipeline", variable has type "AdjudicationPipelineProtocol | None")  [assignment]
+app/intelligence/tools/narrate.py:92: error: Incompatible types in assignment (expression has type "AdjudicationPipeline", variable has type "AdjudicationPipelineProtocol | None")  [assignment]
+app/intelligence/tools/narrate.py:98: error: Incompatible types in assignment (expression has type "AdjudicationPipeline", variable has type "AdjudicationPipelineProtocol | None")  [assignment]
+app/intelligence/tools/narrate.py:101: error: Item "None" of "AdjudicationPipelineProtocol | None" has no attribute "run"  [union-attr]
+app/intelligence/tools/narrate.py:161: error: Value of type "list[Any] | Any | None" is not indexable  [index]
+app/intelligence/tools/narrate.py:172: error: No overload variant of "dict" matches argument type "object"  [call-overload]
+app/intelligence/tools/narrate.py:172: note: Possible overload variants:
+app/intelligence/tools/narrate.py:172: note:     def [_KT, _VT] dict(self) -> dict[_KT, _VT]
+app/intelligence/tools/narrate.py:172: note:     def [_KT, _VT] dict(self, **kwargs: _VT) -> dict[str, _VT]
+app/intelligence/tools/narrate.py:172: note:     def [_KT, _VT] dict(self, SupportsKeysAndGetItem[_KT, _VT], /) -> dict[_KT, _VT]
+app/intelligence/tools/narrate.py:172: note:     def [_KT, _VT] dict(self, SupportsKeysAndGetItem[str, _VT], /, **kwargs: _VT) -> dict[str, _VT]
+app/intelligence/tools/narrate.py:172: note:     def [_KT, _VT] dict(self, Iterable[tuple[_KT, _VT]], /) -> dict[_KT, _VT]
+app/intelligence/tools/narrate.py:172: note:     def [_KT, _VT] dict(self, Iterable[tuple[str, _VT]], /, **kwargs: _VT) -> dict[str, _VT]
+app/intelligence/tools/narrate.py:172: note:     def [_KT, _VT] dict(self, Iterable[list[str]], /) -> dict[str, str]
+app/intelligence/tools/narrate.py:172: note:     def [_KT, _VT] dict(self, Iterable[list[bytes]], /) -> dict[bytes, bytes]
+app/intelligence/tools/narrate.py:179: error: Incompatible types in assignment (expression has type "AdjudicationPipeline", variable has type "AdjudicationPipelineProtocol | None")  [assignment]
+app/intelligence/tools/narrate.py:186: error: Item "None" of "AdjudicationPipelineProtocol | None" has no attribute "run"  [union-attr]
+app/api/v1/world.py:40: error: Argument "entities" to "WorldEntityListResp" has incompatible type "list[dict[str, Any]]"; expected "list[WorldEntityResp]"  [arg-type]
+app/api/v1/world.py:89: error: Argument "notes" to "CampaignNoteListResp" has incompatible type "list[dict[str, Any]]"; expected "list[CampaignNoteResp]"  [arg-type]
+app/api/v1/campaign.py:44: error: Argument 2 to "build_campaign_prompt_suggestion_prompt" has incompatible type "dict[str, Any] | None"; expected "Character | None"  [arg-type]
+app/services/inference_service.py:58: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]
+app/services/inference_service.py:60: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]
+app/api/v1/ws.py:72: error: Return value expected  [return-value]
+app/api/v1/ws.py:76: error: Return value expected  [return-value]
+app/api/v1/ws.py:79: error: Return value expected  [return-value]
+app/api/v1/ws.py:83: error: Return value expected  [return-value]
+app/api/v1/ws.py:87: error: Return value expected  [return-value]
+app/api/v1/ws.py:105: error: Return value expected  [return-value]
+app/api/v1/ws.py:116: error: Return value expected  [return-value]
+app/api/v1/ws.py:120: error: Return value expected  [return-value]
+app/api/v1/ws.py:128: error: Return value expected  [return-value]
+app/api/v1/ws.py:132: error: Return value expected  [return-value]
+app/api/v1/ws.py:270: error: Unpacked dict entry 1 has incompatible type "dict[str, Any] | None"; expected "SupportsKeysAndGetItem[str, Any]"  [dict-item]
+app/services/build_services.py:53: error: Argument "species" to "OllamaInferenceService" has incompatible type "object"; expected "list[Species] | None"  [arg-type]
+app/services/build_services.py:59: error: Argument 1 to "GameMutationService" has incompatible type "Any | None"; expected "SessionStore"  [arg-type]
+app/services/build_services.py:60: error: Argument 2 to "GameMutationWorkflow" has incompatible type "Any | None"; expected "SessionStore"  [arg-type]
+app/services/build_services.py:67: error: Argument 1 to "EncounterService" has incompatible type "Any | None"; expected "SessionStore"  [arg-type]
+app/services/build_services.py:70: error: Argument "store" to "TurnDraftService" has incompatible type "Any | None"; expected "SessionStore"  [arg-type]
+app/services/build_services.py:77: error: Argument 2 to "TurnWorkflowService" has incompatible type "Any | None"; expected "SessionStore"  [arg-type]
+app/repos/turns.py:75: error: Argument "plan" to "TurnDraft" has incompatible type "dict[str, Any]"; expected "TurnDraftPlan"  [arg-type]
+app/repos/turns.py:206: error: Argument "draft_id" to "_PreparedTurnCommit" has incompatible type "str | None"; expected "str"  [arg-type]
+app/repos/turns.py:207: error: Argument "revision" to "_PreparedTurnCommit" has incompatible type "int | None"; expected "int"  [arg-type]
+app/repos/turns.py:235: error: Value of type "dict[str, Any] | None" is not indexable  [index]
+app/repos/turns.py:240: error: Value of type "dict[str, Any] | None" is not indexable  [index]
+app/repos/turns.py:657: error: Argument 3 to "update_session_character" of "SqliteCharacterRepo" has incompatible type "dict[str, Any] | None"; expected "dict[str, object]"  [arg-type]
+app/repos/turns.py:658: error: Argument 4 to "update_session_character" of "SqliteCharacterRepo" has incompatible type "str | None"; expected "str"  [arg-type]
+app/repos/sessions.py:81: error: Value of type "dict[str, Any] | None" is not indexable  [index]
+app/repos/sessions.py:270: error: Argument 3 to "update_session_character" of "SqliteCharacterRepo" has incompatible type "dict[str, Any] | None"; expected "dict[str, object]"  [arg-type]
+app/repos/sessions.py:271: error: Argument 4 to "update_session_character" of "SqliteCharacterRepo" has incompatible type "str | None"; expected "str"  [arg-type]
+app/api/v1/turn.py:221: error: Item "PreviewDraftAction" of "StartTurnAction | UpdateDraftAction | PreviewDraftAction | CancelTurnAction | RestartTurnAction | CommitTurnAction" has no attribute "prompt"  [union-attr]
+app/api/v1/turn.py:221: error: Item "CancelTurnAction" of "StartTurnAction | UpdateDraftAction | PreviewDraftAction | CancelTurnAction | RestartTurnAction | CommitTurnAction" has no attribute "prompt"  [union-attr]
+app/api/v1/turn.py:221: error: Item "RestartTurnAction" of "StartTurnAction | UpdateDraftAction | PreviewDraftAction | CancelTurnAction | RestartTurnAction | CommitTurnAction" has no attribute "prompt"  [union-attr]
+app/api/v1/turn.py:221: error: Item "CommitTurnAction" of "StartTurnAction | UpdateDraftAction | PreviewDraftAction | CancelTurnAction | RestartTurnAction | CommitTurnAction" has no attribute "prompt"  [union-attr]
+app/api/v1/turn.py:221: error: Argument 2 to "start_turn" of "TurnDraftLifecycleProtocol" has incompatible type "str | Any | None"; expected "str"  [arg-type]
+app/api/v1/turn.py:221: error: Item "PreviewDraftAction" of "StartTurnAction | UpdateDraftAction | PreviewDraftAction | CancelTurnAction | RestartTurnAction | CommitTurnAction" has no attribute "plan"  [union-attr]
+app/api/v1/turn.py:221: error: Item "CancelTurnAction" of "StartTurnAction | UpdateDraftAction | PreviewDraftAction | CancelTurnAction | RestartTurnAction | CommitTurnAction" has no attribute "plan"  [union-attr]
+app/api/v1/turn.py:221: error: Item "RestartTurnAction" of "StartTurnAction | UpdateDraftAction | PreviewDraftAction | CancelTurnAction | RestartTurnAction | CommitTurnAction" has no attribute "plan"  [union-attr]
+app/api/v1/turn.py:221: error: Item "CommitTurnAction" of "StartTurnAction | UpdateDraftAction | PreviewDraftAction | CancelTurnAction | RestartTurnAction | CommitTurnAction" has no attribute "plan"  [union-attr]
+app/api/v1/turn.py:227: error: Item "StartTurnAction" of "StartTurnAction | UpdateDraftAction | PreviewDraftAction | CancelTurnAction | RestartTurnAction | CommitTurnAction" has no attribute "draft_id"  [union-attr]
+app/api/v1/turn.py:228: error: Item "StartTurnAction" of "StartTurnAction | UpdateDraftAction | PreviewDraftAction | CancelTurnAction | RestartTurnAction | CommitTurnAction" has no attribute "revision"  [union-attr]
+app/api/v1/turn.py:229: error: Item "PreviewDraftAction" of "StartTurnAction | UpdateDraftAction | PreviewDraftAction | CancelTurnAction | RestartTurnAction | CommitTurnAction" has no attribute "prompt"  [union-attr]
+app/api/v1/turn.py:229: error: Item "CancelTurnAction" of "StartTurnAction | UpdateDraftAction | PreviewDraftAction | CancelTurnAction | RestartTurnAction | CommitTurnAction" has no attribute "prompt"  [union-attr]
+app/api/v1/turn.py:229: error: Item "RestartTurnAction" of "StartTurnAction | UpdateDraftAction | PreviewDraftAction | CancelTurnAction | RestartTurnAction | CommitTurnAction" has no attribute "prompt"  [union-attr]
+app/api/v1/turn.py:229: error: Item "CommitTurnAction" of "StartTurnAction | UpdateDraftAction | PreviewDraftAction | CancelTurnAction | RestartTurnAction | CommitTurnAction" has no attribute "prompt"  [union-attr]
+app/api/v1/turn.py:230: error: Item "PreviewDraftAction" of "StartTurnAction | UpdateDraftAction | PreviewDraftAction | CancelTurnAction | RestartTurnAction | CommitTurnAction" has no attribute "plan"  [union-attr]
+app/api/v1/turn.py:230: error: Item "CancelTurnAction" of "StartTurnAction | UpdateDraftAction | PreviewDraftAction | CancelTurnAction | RestartTurnAction | CommitTurnAction" has no attribute "plan"  [union-attr]
+app/api/v1/turn.py:230: error: Item "RestartTurnAction" of "StartTurnAction | UpdateDraftAction | PreviewDraftAction | CancelTurnAction | RestartTurnAction | CommitTurnAction" has no attribute "plan"  [union-attr]
+app/api/v1/turn.py:230: error: Item "CommitTurnAction" of "StartTurnAction | UpdateDraftAction | PreviewDraftAction | CancelTurnAction | RestartTurnAction | CommitTurnAction" has no attribute "plan"  [union-attr]
+app/api/v1/turn.py:235: error: Item "StartTurnAction" of "StartTurnAction | UpdateDraftAction | PreviewDraftAction | CancelTurnAction | RestartTurnAction | CommitTurnAction" has no attribute "draft_id"  [union-attr]
+app/api/v1/turn.py:235: error: Item "StartTurnAction" of "StartTurnAction | UpdateDraftAction | PreviewDraftAction | CancelTurnAction | RestartTurnAction | CommitTurnAction" has no attribute "revision"  [union-attr]
+app/api/v1/turn.py:238: error: Item "StartTurnAction" of "StartTurnAction | UpdateDraftAction | PreviewDraftAction | CancelTurnAction | RestartTurnAction | CommitTurnAction" has no attribute "draft_id"  [union-attr]
+app/api/v1/turn.py:238: error: Item "StartTurnAction" of "StartTurnAction | UpdateDraftAction | PreviewDraftAction | CancelTurnAction | RestartTurnAction | CommitTurnAction" has no attribute "revision"  [union-attr]
+app/api/v1/turn.py:242: error: Item "StartTurnAction" of "StartTurnAction | UpdateDraftAction | PreviewDraftAction | CancelTurnAction | RestartTurnAction | CommitTurnAction" has no attribute "draft_id"  [union-attr]
+app/api/v1/turn.py:242: error: Item "StartTurnAction" of "StartTurnAction | UpdateDraftAction | PreviewDraftAction | CancelTurnAction | RestartTurnAction | CommitTurnAction" has no attribute "revision"  [union-attr]
+app/api/v1/turn.py:245: error: Item "StartTurnAction" of "StartTurnAction | UpdateDraftAction | PreviewDraftAction | CancelTurnAction | RestartTurnAction | CommitTurnAction" has no attribute "draft_id"  [union-attr]
+app/api/v1/turn.py:245: error: Item "StartTurnAction" of "StartTurnAction | UpdateDraftAction | PreviewDraftAction | CancelTurnAction | RestartTurnAction | CommitTurnAction" has no attribute "revision"  [union-attr]
+Found 177 errors in 34 files (checked 137 source files)
+
+=== 3. FRONTEND TYPESCRIPT BUILD CHECK ===
+
+=== 4. VULTURE & BANDIT (FROM VENV) ===
+]633;D;0]633;P;Cwd=/home/johnro/vox-magistri-be;97fbda50-59bd-41e1-8ce5-982061eb1255[?2004h]633;A(base) ]0;johnro@ROBINSPC: ~/vox-magistri-be[01;32mjohnro@ROBINSPC[00m:[01;34m~/vox-magistri-be[00m$ ]633;B[K]633;A(base) ]0;johnro@ROBINSPC: ~/vox-magistri-be[01;32mjohnro@ROBINSPC[00m:[01;34m~/vox-magistri-be[00m$ ]633;B[K]633;A(base) ]0;johnro@ROBINSPC: ~/vox-magistri-be[01;32mjohnro@ROBINSPC[00m:[01;34m~/vox-magistri-be[00m$ ]633;B[K]633;A(base) ]0;johnro@ROBINSPC: ~/vox-magistri-be[01;32mjohnro@ROBINSPC[00m:[01;34m~/vox-magistri-be[00m$ ]633;B[K]633;A(base) ]0;johnro@ROBINSPC: ~/vox-magistri-be[01;32mjohnro@ROBINSPC[00m:[01;34m~/vox-magistri-be[00m$ ]633;B[K]633;A(base) ]0;johnro@ROBINSPC: ~/vox-magistri-be[01;32mjohnro@ROBINSPC[00m:[01;34m~/vox-magistri-be[00m$ ]633;B[K]633;A(base) ]0;johnro@ROBINSPC: ~/vox-magistri-be[01;32mjohnro@ROBINSPC[00m:[01;34m~/vox-magistri-be[00m$ ]633;B[K]633;A(base) ]0;johnro@ROBINSPC: ~/vox-magistri-be[01;32mjohnro@ROBINSPC[00m:[01;34m~/vox-magistri-be[00m$ ]633;B./restart.sh
+[?2004l]633;E;./restart.sh;97fbda50-59bd-41e1-8ce5-982061eb1255]633;CStarting backend on http://127.0.0.1:5000...
+Starting frontend on http://127.0.0.1:5173...
+Both servers are running. Press Ctrl+C to stop them.
+
+> frontend@0.0.0 dev
+> vite
+
+Port 5173 is in use, trying another one...
+
+  VITE v5.4.21  ready in 158 ms
+
+  ➜  Local:   http://localhost:5174/
+  ➜  Network: use --host to expose
+14:24:08 | INFO | dnd_app | Starting DnD server
+14:24:08 | DEBUG | asyncio | Using selector: EpollSelector
+14:24:08 | INFO | app.services.inference_service | Inference worker loop started
+14:24:08 | INFO | app.services.inference_service | OllamaInferenceService worker started
+14:24:08 | DEBUG | asyncio | Using selector: EpollSelector
+INFO:     Started server process [721764]
+INFO:     Waiting for application startup.
+14:24:08 | INFO | app.factory | App startup: checking services
+14:24:08 | INFO | app.factory | Inference model not loaded or not provided
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:5000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:44892 - "OPTIONS /api/v1/intel/status HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:44894 - "OPTIONS /api/v1/intel/status HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:34366 - "OPTIONS /api/v1/intel/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34378 - "OPTIONS /api/v1/intel/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34388 - "OPTIONS /api/v1/intel/status HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:34396 - "OPTIONS /api/v1/intel/status HTTP/1.1" 400 Bad Request

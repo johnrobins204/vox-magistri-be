@@ -1,7 +1,7 @@
 # Deterministic Codebase Audit Report
-- **Generated:** 2026-12-13 00:36:03 UTC
+- **Generated:** 2026-12-13 17:41:13 UTC
 - **Root:** vox-magistri-be
-- **Owned files:** 415
+- **Owned files:** 427
 - **Scope contract:** docs/audit/audit-scope.json
 
 Only analyzer-complete sections may be treated as findings. TOOL-ERROR sections are inventory evidence, not code defects.
@@ -33,13 +33,14 @@ app/api/v1/ws.py:252:11: PLR0912 Too many branches (21 > 12)
 app/api/v1/ws.py:252:11: PLR0915 Too many statements (54 > 50)
 app/api/v1/ws.py:256:19: B008 Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
 app/api/v1/ws.py:257:15: B008 Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
-app/factory.py:26:5: C901 `create_app` is too complex (18 > 10)
-app/factory.py:26:5: PLR0915 Too many statements (62 > 50)
+app/factory.py:28:5: C901 `create_app` is too complex (17 > 10)
+app/factory.py:28:5: PLR0915 Too many statements (65 > 50)
 app/intelligence/adjudication.py:68:5: C901 `assemble_adjudication_state` is too complex (13 > 10)
 app/intelligence/adjudication.py:68:5: PLR0913 Too many arguments in function definition (6 > 5)
 app/intelligence/adjudication.py:68:5: PLR0912 Too many branches (15 > 12)
 app/intelligence/adjudication.py:118:29: PLR2004 Magic value used in comparison, consider replacing `20` with a constant variable
 app/intelligence/client.py:205:44: PLR2004 Magic value used in comparison, consider replacing `404` with a constant variable
+app/intelligence/encounter_mapper.py:71:26: PLR2004 Magic value used in comparison, consider replacing `20` with a constant variable
 app/intelligence/monster_blocks.py:33:5: C901 `render_stat_block` is too complex (13 > 10)
 app/intelligence/prompts/chat.py:85:5: C901 `build_bounded_canon_narrative_context` is too complex (12 > 10)
 app/intelligence/prompts/chat.py:267:25: PLR2004 Magic value used in comparison, consider replacing `2` with a constant variable
@@ -53,9 +54,8 @@ app/intelligence/tools/attack.py:61:23: PLR2004 Magic value used in comparison, 
 app/intelligence/tools/attack.py:165:23: PLR2004 Magic value used in comparison, consider replacing `40` with a constant variable
 app/intelligence/tools/attack.py:215:5: C901 `_preflight_combat` is too complex (13 > 10)
 app/intelligence/tools/attack.py:268:15: PLR2004 Magic value used in comparison, consider replacing `20` with a constant variable
-app/intelligence/tools/encounter.py:189:5: C901 `_parse_args` is too complex (20 > 10)
-app/intelligence/tools/encounter.py:189:5: PLR0912 Too many branches (21 > 12)
-app/intelligence/tools/encounter.py:261:26: PLR2004 Magic value used in comparison, consider replacing `20` with a constant variable
+app/intelligence/tools/encounter.py:120:5: C901 `_parse_args` is too complex (13 > 10)
+app/intelligence/tools/encounter.py:120:5: PLR0912 Too many branches (13 > 12)
 app/intelligence/tools/narrate.py:50:5: C901 `run` is too complex (11 > 10)
 app/intelligence/tools/narrate.py:113:5: C901 `_run_last_turn` is too complex (18 > 10)
 app/intelligence/tools/narrate.py:113:5: PLR0912 Too many branches (15 > 12)
@@ -68,7 +68,7 @@ app/intelligence/tools/rules.py:78:5: C901 `select_rules` is too complex (15 > 1
 app/intelligence/tools/rules.py:78:5: PLR0912 Too many branches (14 > 12)
 app/intelligence/tools/rules.py:151:28: PLR2004 Magic value used in comparison, consider replacing `0.3` with a constant variable
 app/intelligence/tools/rules.py:185:5: C901 `run` is too complex (12 > 10)
-app/intelligence/turn_plan.py:49:24: PLR2004 Magic value used in comparison, consider replacing `2` with a constant variable
+app/intelligence/turn_plan.py:38:24: PLR2004 Magic value used in comparison, consider replacing `2` with a constant variable
 app/intelligence/world_mentions.py:219:5: C901 `detect_mentions` is too complex (14 > 10)
 app/intelligence/world_mentions.py:219:5: PLR0912 Too many branches (13 > 12)
 app/models/character/character.py:53:9: PLR1730 [*] Replace `if` statement with `min` call
@@ -85,15 +85,16 @@ app/repos/messages.py:126:9: PLR0913 Too many arguments in function definition (
 app/repos/repo_helpers.py:175:33: PLR2004 Magic value used in comparison, consider replacing `65536` with a constant variable
 app/repos/repo_helpers.py:231:5: PLR0913 Too many arguments in function definition (8 > 5)
 app/repos/repo_helpers.py:272:5: PLR0913 Too many arguments in function definition (9 > 5)
-app/repos/repo_helpers.py:338:5: C901 `prepare_commit_message_bundle` is too complex (18 > 10)
-app/repos/repo_helpers.py:338:5: PLR0913 Too many arguments in function definition (14 > 5)
-app/repos/repo_helpers.py:338:5: PLR0912 Too many branches (19 > 12)
-app/repos/repo_helpers.py:369:70: PLR2004 Magic value used in comparison, consider replacing `65536` with a constant variable
-app/repos/repo_helpers.py:383:97: PLR2004 Magic value used in comparison, consider replacing `128` with a constant variable
-app/repos/repo_helpers.py:434:28: PLR2004 Magic value used in comparison, consider replacing `65536` with a constant variable
-app/repos/repo_helpers.py:442:31: PLR2004 Magic value used in comparison, consider replacing `65536` with a constant variable
-app/repos/repo_helpers.py:483:86: PLR2004 Magic value used in comparison, consider replacing `65536` with a constant variable
-app/repos/repo_helpers.py:486:68: PLR2004 Magic value used in comparison, consider replacing `2000` with a constant variable
+app/repos/repo_helpers.py:336:5: C901 `prepare_commit_message_bundle` is too complex (18 > 10)
+app/repos/repo_helpers.py:336:5: PLR0913 Too many arguments in function definition (14 > 5)
+app/repos/repo_helpers.py:336:5: PLR0912 Too many branches (19 > 12)
+app/repos/repo_helpers.py:336:5: PLR0915 Too many statements (51 > 50)
+app/repos/repo_helpers.py:367:70: PLR2004 Magic value used in comparison, consider replacing `65536` with a constant variable
+app/repos/repo_helpers.py:381:97: PLR2004 Magic value used in comparison, consider replacing `128` with a constant variable
+app/repos/repo_helpers.py:433:28: PLR2004 Magic value used in comparison, consider replacing `65536` with a constant variable
+app/repos/repo_helpers.py:441:31: PLR2004 Magic value used in comparison, consider replacing `65536` with a constant variable
+app/repos/repo_helpers.py:482:86: PLR2004 Magic value used in comparison, consider replacing `65536` with a constant variable
+app/repos/repo_helpers.py:485:68: PLR2004 Magic value used in comparison, consider replacing `2000` with a constant variable
 app/repos/sessions.py:45:79: PLR2004 Magic value used in comparison, consider replacing `64` with a constant variable
 app/repos/sessions.py:331:87: PLR2004 Magic value used in comparison, consider replacing `1000` with a constant variable
 app/repos/turns.py:132:79: PLR2004 Magic value used in comparison, consider replacing `64` with a constant variable
@@ -143,10 +144,10 @@ app/services/game_mutation_workflow.py:109:35: PLR2004 Magic value used in compa
 app/services/game_mutation_workflow.py:114:35: PLR2004 Magic value used in comparison, consider replacing `400` with a constant variable
 app/services/game_mutation_workflow.py:116:35: PLR2004 Magic value used in comparison, consider replacing `409` with a constant variable
 app/services/inference_service.py:594:9: PLR0913 Too many arguments in function definition (8 > 5)
-app/services/turn/turn_draft_service.py:346:9: PLR0913 Too many arguments in function definition (9 > 5)
+app/services/turn/turn_draft_service.py:347:9: PLR0913 Too many arguments in function definition (9 > 5)
 app/services/turn/turn_plan_guide.py:29:9: PLR0911 Too many return statements (9 > 6)
 app/services/turn/turn_workflow_commit.py:189:5: PLR0913 Too many arguments in function definition (9 > 5)
-app/services/turn/turn_workflow_commit.py:228:5: PLR0913 Too many arguments in function definition (6 > 5)
+app/services/turn/turn_workflow_commit.py:229:5: PLR0913 Too many arguments in function definition (6 > 5)
 app/services/turn/turn_workflow_display.py:7:5: PLR0913 Too many arguments in function definition (12 > 5)
 app/services/turn/turn_workflow_display.py:103:5: PLR0913 Too many arguments in function definition (6 > 5)
 app/services/turn/turn_workflow_projection.py:49:5: PLR0913 Too many arguments in function definition (6 > 5)
@@ -226,8 +227,8 @@ tests/test_attack_tool.py:242:42: PLR2004 Magic value used in comparison, consid
 tests/test_attack_tool.py:251:36: PLR2004 Magic value used in comparison, consider replacing `15` with a constant variable
 tests/test_audit_dependency_remediation.py:84:36: PLR2004 Magic value used in comparison, consider replacing `404` with a constant variable
 tests/test_backlog_cli.py:185:35: PLR2004 Magic value used in comparison, consider replacing `2` with a constant variable
-tests/test_backlog_schema.py:95:26: PLR2004 Magic value used in comparison, consider replacing `77` with a constant variable
-tests/test_backlog_schema.py:116:34: PLR2004 Magic value used in comparison, consider replacing `6` with a constant variable
+tests/test_backlog_schema.py:96:26: PLR2004 Magic value used in comparison, consider replacing `77` with a constant variable
+tests/test_backlog_schema.py:117:34: PLR2004 Magic value used in comparison, consider replacing `6` with a constant variable
 tests/test_campaign_model.py:15:29: PLR2004 Magic value used in comparison, consider replacing `64` with a constant variable
 tests/test_campaign_model.py:16:36: PLR2004 Magic value used in comparison, consider replacing `120` with a constant variable
 tests/test_campaign_model.py:73:65: PLR2004 Magic value used in comparison, consider replacing `27` with a constant variable
@@ -294,7 +295,7 @@ tests/test_character_section.py:218:28: PLR2004 Magic value used in comparison, 
 tests/test_character_section.py:219:28: PLR2004 Magic value used in comparison, consider replacing `968` with a constant variable
 tests/test_character_wiring.py:83:90: PLR2004 Magic value used in comparison, consider replacing `68` with a constant variable
 tests/test_character_wiring.py:217:30: PLR2004 Magic value used in comparison, consider replacing `2` with a constant variable
-tests/test_cleanup_surfaces.py:328:39: PLR2004 Magic value used in comparison, consider replacing `2` with a constant variable
+tests/test_cleanup_surfaces.py:411:39: PLR2004 Magic value used in comparison, consider replacing `2` with a constant variable
 tests/test_code_habits_inventory.py:224:5: C901 `test_t02_t04_consultant_candidate_counts` is too complex (12 > 10)
 tests/test_code_habits_inventory.py:296:43: PLR2004 Magic value used in comparison, consider replacing `5` with a constant variable
 tests/test_combat_mutation.py:51:60: PLR2004 Magic value used in comparison, consider replacing `7` with a constant variable
@@ -335,6 +336,10 @@ tests/test_encounter_service.py:97:39: PLR2004 Magic value used in comparison, c
 tests/test_encounter_service.py:107:74: PLR2004 Magic value used in comparison, consider replacing `9` with a constant variable
 tests/test_encounter_service.py:115:39: PLR2004 Magic value used in comparison, consider replacing `404` with a constant variable
 tests/test_encounter_store.py:42:74: PLR2004 Magic value used in comparison, consider replacing `10` with a constant variable
+tests/test_factory_lifespan.py:6:8: PLR0402 [*] Use `from app import factory` in lieu of alias
+tests/test_factory_lifespan.py:129:39: PLR2004 Magic value used in comparison, consider replacing `201` with a constant variable
+tests/test_factory_lifespan.py:132:38: PLR2004 Magic value used in comparison, consider replacing `200` with a constant variable
+tests/test_factory_lifespan.py:134:44: PLR2004 Magic value used in comparison, consider replacing `200` with a constant variable
 tests/test_game_mutation_api.py:30:82: PLR2004 Magic value used in comparison, consider replacing `401` with a constant variable
 tests/test_game_mutation_api.py:37:12: PLR2004 Magic value used in comparison, consider replacing `404` with a constant variable
 tests/test_game_mutation_api.py:48:12: PLR2004 Magic value used in comparison, consider replacing `404` with a constant variable
@@ -382,6 +387,8 @@ tests/test_local_auth_boundaries.py:141:39: PLR2004 Magic value used in comparis
 tests/test_local_auth_boundaries.py:143:80: PLR2004 Magic value used in comparison, consider replacing `200` with a constant variable
 tests/test_local_auth_boundaries.py:148:40: PLR2004 Magic value used in comparison, consider replacing `200` with a constant variable
 tests/test_local_auth_boundaries.py:176:30: PLR2004 Magic value used in comparison, consider replacing `1008` with a constant variable
+tests/test_main_wiring.py:90:29: PLR2004 Magic value used in comparison, consider replacing `6100` with a constant variable
+tests/test_main_wiring.py:92:29: PLR2004 Magic value used in comparison, consider replacing `6300` with a constant variable
 tests/test_message_corrections_api.py:47:76: PLR2004 Magic value used in comparison, consider replacing `401` with a constant variable
 tests/test_message_corrections_api.py:48:63: PLR2004 Magic value used in comparison, consider replacing `401` with a constant variable
 tests/test_message_corrections_api.py:57:32: PLR2004 Magic value used in comparison, consider replacing `200` with a constant variable
@@ -402,28 +409,28 @@ tests/test_message_corrections_api.py:198:32: PLR2004 Magic value used in compar
 tests/test_message_corrections_api.py:237:36: PLR2004 Magic value used in comparison, consider replacing `429` with a constant variable
 tests/test_message_corrections_api.py:242:36: PLR2004 Magic value used in comparison, consider replacing `202` with a constant variable
 tests/test_message_kind.py:192:32: PLR2004 Magic value used in comparison, consider replacing `202` with a constant variable
-tests/test_models_phase1_foundation.py:24:35: PLR2004 Magic value used in comparison, consider replacing `-5` with a constant variable
-tests/test_models_phase1_foundation.py:25:36: PLR2004 Magic value used in comparison, consider replacing `4` with a constant variable
-tests/test_models_phase1_foundation.py:27:43: PLR2004 Magic value used in comparison, consider replacing `3` with a constant variable
-tests/test_models_phase1_foundation.py:39:23: PLR2004 Magic value used in comparison, consider replacing `16` with a constant variable
-tests/test_models_phase1_foundation.py:56:37: PLR2004 Magic value used in comparison, consider replacing `5` with a constant variable
-tests/test_models_phase1_foundation.py:57:37: PLR2004 Magic value used in comparison, consider replacing `5` with a constant variable
-tests/test_models_phase1_foundation.py:58:41: PLR2004 Magic value used in comparison, consider replacing `5` with a constant variable
-tests/test_models_phase1_foundation.py:62:27: PLR2004 Magic value used in comparison, consider replacing `3` with a constant variable
-tests/test_models_phase1_foundation.py:63:39: PLR2004 Magic value used in comparison, consider replacing `21` with a constant variable
-tests/test_models_phase1_foundation.py:66:22: PLR2004 Magic value used in comparison, consider replacing `7` with a constant variable
-tests/test_models_phase1_foundation.py:67:39: PLR2004 Magic value used in comparison, consider replacing `28` with a constant variable
-tests/test_models_phase1_foundation.py:72:30: PLR2004 Magic value used in comparison, consider replacing `200` with a constant variable
-tests/test_models_phase1_foundation.py:77:30: PLR2004 Magic value used in comparison, consider replacing `175` with a constant variable
-tests/test_models_phase1_foundation.py:96:38: PLR2004 Magic value used in comparison, consider replacing `55` with a constant variable
-tests/test_models_phase1_foundation.py:118:47: PLR2004 Magic value used in comparison, consider replacing `18` with a constant variable
-tests/test_models_phase1_foundation.py:119:42: PLR2004 Magic value used in comparison, consider replacing `15` with a constant variable
-tests/test_models_phase1_foundation.py:123:56: PLR2004 Magic value used in comparison, consider replacing `22` with a constant variable
-tests/test_models_phase1_foundation.py:124:70: PLR2004 Magic value used in comparison, consider replacing `5` with a constant variable
-tests/test_models_phase1_foundation.py:128:43: PLR2004 Magic value used in comparison, consider replacing `22` with a constant variable
-tests/test_models_phase1_foundation.py:129:48: PLR2004 Magic value used in comparison, consider replacing `5` with a constant variable
-tests/test_models_phase1_foundation.py:130:42: PLR2004 Magic value used in comparison, consider replacing `15` with a constant variable
-tests/test_models_phase1_foundation.py:137:48: PLR2004 Magic value used in comparison, consider replacing `10` with a constant variable
+tests/test_models_phase1_foundation.py:32:35: PLR2004 Magic value used in comparison, consider replacing `-5` with a constant variable
+tests/test_models_phase1_foundation.py:33:36: PLR2004 Magic value used in comparison, consider replacing `4` with a constant variable
+tests/test_models_phase1_foundation.py:35:43: PLR2004 Magic value used in comparison, consider replacing `3` with a constant variable
+tests/test_models_phase1_foundation.py:97:23: PLR2004 Magic value used in comparison, consider replacing `16` with a constant variable
+tests/test_models_phase1_foundation.py:114:37: PLR2004 Magic value used in comparison, consider replacing `5` with a constant variable
+tests/test_models_phase1_foundation.py:115:37: PLR2004 Magic value used in comparison, consider replacing `5` with a constant variable
+tests/test_models_phase1_foundation.py:116:41: PLR2004 Magic value used in comparison, consider replacing `5` with a constant variable
+tests/test_models_phase1_foundation.py:120:27: PLR2004 Magic value used in comparison, consider replacing `3` with a constant variable
+tests/test_models_phase1_foundation.py:121:39: PLR2004 Magic value used in comparison, consider replacing `21` with a constant variable
+tests/test_models_phase1_foundation.py:124:22: PLR2004 Magic value used in comparison, consider replacing `7` with a constant variable
+tests/test_models_phase1_foundation.py:125:39: PLR2004 Magic value used in comparison, consider replacing `28` with a constant variable
+tests/test_models_phase1_foundation.py:130:30: PLR2004 Magic value used in comparison, consider replacing `200` with a constant variable
+tests/test_models_phase1_foundation.py:135:30: PLR2004 Magic value used in comparison, consider replacing `175` with a constant variable
+tests/test_models_phase1_foundation.py:154:38: PLR2004 Magic value used in comparison, consider replacing `55` with a constant variable
+tests/test_models_phase1_foundation.py:176:47: PLR2004 Magic value used in comparison, consider replacing `18` with a constant variable
+tests/test_models_phase1_foundation.py:177:42: PLR2004 Magic value used in comparison, consider replacing `15` with a constant variable
+tests/test_models_phase1_foundation.py:181:56: PLR2004 Magic value used in comparison, consider replacing `22` with a constant variable
+tests/test_models_phase1_foundation.py:182:70: PLR2004 Magic value used in comparison, consider replacing `5` with a constant variable
+tests/test_models_phase1_foundation.py:186:43: PLR2004 Magic value used in comparison, consider replacing `22` with a constant variable
+tests/test_models_phase1_foundation.py:187:48: PLR2004 Magic value used in comparison, consider replacing `5` with a constant variable
+tests/test_models_phase1_foundation.py:188:42: PLR2004 Magic value used in comparison, consider replacing `15` with a constant variable
+tests/test_models_phase1_foundation.py:195:48: PLR2004 Magic value used in comparison, consider replacing `10` with a constant variable
 tests/test_models_phase3_inventory.py:19:69: PLR2004 Magic value used in comparison, consider replacing `13` with a constant variable
 tests/test_models_phase3_inventory.py:38:69: PLR2004 Magic value used in comparison, consider replacing `18` with a constant variable
 tests/test_models_phase3_inventory.py:71:54: PLR2004 Magic value used in comparison, consider replacing `15.0` with a constant variable
@@ -495,6 +502,11 @@ tests/test_regenerate_worker.py:152:42: PLR2004 Magic value used in comparison, 
 tests/test_regenerate_worker.py:156:58: PLR2004 Magic value used in comparison, consider replacing `2` with a constant variable
 tests/test_regenerate_worker.py:160:44: PLR2004 Magic value used in comparison, consider replacing `4` with a constant variable
 tests/test_regenerate_worker.py:187:50: PLR2004 Magic value used in comparison, consider replacing `2` with a constant variable
+tests/test_repo_helpers.py:258:32: PLR2004 Magic value used in comparison, consider replacing `4` with a constant variable
+tests/test_repo_helpers.py:259:33: PLR2004 Magic value used in comparison, consider replacing `3` with a constant variable
+tests/test_repo_helpers.py:269:33: PLR2004 Magic value used in comparison, consider replacing `4` with a constant variable
+tests/test_repo_helpers.py:324:43: PLR2004 Magic value used in comparison, consider replacing `12` with a constant variable
+tests/test_repo_helpers.py:621:44: PLR2004 Magic value used in comparison, consider replacing `20` with a constant variable
 tests/test_repos_db.py:130:68: PLR2004 Magic value used in comparison, consider replacing `15` with a constant variable
 tests/test_repos_sessions_messages.py:204:68: PLR2004 Magic value used in comparison, consider replacing `7` with a constant variable
 tests/test_repos_sessions_messages.py:216:65: PLR2004 Magic value used in comparison, consider replacing `6` with a constant variable
@@ -509,6 +521,15 @@ tests/test_repos_turns_world.py:191:54: PLR2004 Magic value used in comparison, 
 tests/test_repos_turns_world.py:204:64: PLR2004 Magic value used in comparison, consider replacing `7` with a constant variable
 tests/test_repos_turns_world.py:205:48: PLR2004 Magic value used in comparison, consider replacing `3` with a constant variable
 tests/test_repos_turns_world.py:293:70: PLR2004 Magic value used in comparison, consider replacing `10` with a constant variable
+tests/test_req0079_domain_boundaries.py:57:44: PLR2004 Magic value used in comparison, consider replacing `7` with a constant variable
+tests/test_req0079_domain_boundaries.py:136:46: PLR2004 Magic value used in comparison, consider replacing `2` with a constant variable
+tests/test_req0079_domain_boundaries.py:318:33: PLR2004 Magic value used in comparison, consider replacing `4` with a constant variable
+tests/test_req0079_domain_boundaries.py:886:54: PLR2004 Magic value used in comparison, consider replacing `24` with a constant variable
+tests/test_req0079_sqlite_turn_characterization.py:343:32: PLR2004 Magic value used in comparison, consider replacing `15` with a constant variable
+tests/test_req0079_sqlite_turn_characterization.py:360:64: PLR2004 Magic value used in comparison, consider replacing `4` with a constant variable
+tests/test_req0079_sqlite_turn_characterization.py:371:40: PLR2004 Magic value used in comparison, consider replacing `4` with a constant variable
+tests/test_req0079_sqlite_turn_characterization.py:547:42: PLR2004 Magic value used in comparison, consider replacing `2` with a constant variable
+tests/test_req0079_sqlite_turn_characterization.py:552:64: PLR2004 Magic value used in comparison, consider replacing `4` with a constant variable
 tests/test_rest_streaming.py:51:43: PLR2004 Magic value used in comparison, consider replacing `404` with a constant variable
 tests/test_rest_streaming.py:56:44: PLR2004 Magic value used in comparison, consider replacing `200` with a constant variable
 tests/test_rest_streaming.py:99:44: PLR2004 Magic value used in comparison, consider replacing `200` with a constant variable
@@ -571,6 +592,7 @@ tests/test_session_character_store.py:133:93: PLR2004 Magic value used in compar
 tests/test_session_character_store.py:154:51: PLR2004 Magic value used in comparison, consider replacing `24` with a constant variable
 tests/test_session_character_store.py:194:69: PLR2004 Magic value used in comparison, consider replacing `24` with a constant variable
 tests/test_session_character_store.py:277:76: PLR2004 Magic value used in comparison, consider replacing `12` with a constant variable
+tests/test_session_messages.py:26:36: PLR2004 Magic value used in comparison, consider replacing `202` with a constant variable
 tests/test_session_rest.py:15:32: PLR2004 Magic value used in comparison, consider replacing `201` with a constant variable
 tests/test_session_rest.py:26:32: PLR2004 Magic value used in comparison, consider replacing `202` with a constant variable
 tests/test_session_rest.py:41:33: PLR2004 Magic value used in comparison, consider replacing `202` with a constant variable
@@ -581,8 +603,9 @@ tests/test_session_rest.py:64:34: PLR2004 Magic value used in comparison, consid
 tests/test_session_rest.py:65:34: PLR2004 Magic value used in comparison, consider replacing `2` with a constant variable
 tests/test_session_rest.py:78:36: PLR2004 Magic value used in comparison, consider replacing `429` with a constant variable
 tests/test_session_rest.py:82:39: PLR2004 Magic value used in comparison, consider replacing `5` with a constant variable
-tests/test_session_rest.py:96:32: PLR2004 Magic value used in comparison, consider replacing `400` with a constant variable
-tests/test_session_rest.py:103:32: PLR2004 Magic value used in comparison, consider replacing `404` with a constant variable
+tests/test_session_rest.py:96:40: PLR2004 Magic value used in comparison, consider replacing `200` with a constant variable
+tests/test_session_rest.py:107:32: PLR2004 Magic value used in comparison, consider replacing `400` with a constant variable
+tests/test_session_rest.py:114:32: PLR2004 Magic value used in comparison, consider replacing `404` with a constant variable
 tests/test_slash_dispatch.py:72:32: PLR2004 Magic value used in comparison, consider replacing `202` with a constant variable
 tests/test_slash_dispatch.py:268:32: PLR2004 Magic value used in comparison, consider replacing `202` with a constant variable
 tests/test_slash_dispatch.py:292:38: PLR2004 Magic value used in comparison, consider replacing `7` with a constant variable
@@ -680,11 +703,11 @@ tests/test_turn_api.py:624:35: PLR2004 Magic value used in comparison, consider 
 tests/test_turn_api.py:636:36: PLR2004 Magic value used in comparison, consider replacing `404` with a constant variable
 tests/test_turn_api.py:693:34: PLR2004 Magic value used in comparison, consider replacing `200` with a constant variable
 tests/test_turn_api.py:725:36: PLR2004 Magic value used in comparison, consider replacing `400` with a constant variable
-tests/test_turn_commit_workflow.py:89:9: PLR0913 Too many arguments in function definition (8 > 5)
-tests/test_turn_draft_contract.py:93:35: PLR2004 Magic value used in comparison, consider replacing `2` with a constant variable
-tests/test_turn_draft_service.py:52:32: PLR2004 Magic value used in comparison, consider replacing `2` with a constant variable
-tests/test_turn_draft_service.py:60:42: PLR2004 Magic value used in comparison, consider replacing `2` with a constant variable
-tests/test_turn_draft_service.py:121:51: PLR2004 Magic value used in comparison, consider replacing `40` with a constant variable
+tests/test_turn_commit_workflow.py:90:9: PLR0913 Too many arguments in function definition (8 > 5)
+tests/test_turn_draft_contract.py:166:35: PLR2004 Magic value used in comparison, consider replacing `2` with a constant variable
+tests/test_turn_draft_service.py:53:32: PLR2004 Magic value used in comparison, consider replacing `2` with a constant variable
+tests/test_turn_draft_service.py:61:42: PLR2004 Magic value used in comparison, consider replacing `2` with a constant variable
+tests/test_turn_draft_service.py:122:51: PLR2004 Magic value used in comparison, consider replacing `40` with a constant variable
 tests/test_turn_interview.py:15:25: PLR2004 Magic value used in comparison, consider replacing `2` with a constant variable
 tests/test_turn_plan_guide.py:167:38: PLR2004 Magic value used in comparison, consider replacing `4000` with a constant variable
 tests/test_turn_plan_guide.py:168:44: PLR2004 Magic value used in comparison, consider replacing `2000` with a constant variable
@@ -744,8 +767,8 @@ tests/test_ws_session.py:127:53: PLR2004 Magic value used in comparison, conside
 tests/test_ws_session.py:164:30: PLR2004 Magic value used in comparison, consider replacing `1008` with a constant variable
 tests/test_ws_session.py:516:9: PLR1711 [*] Useless `return` statement at end of function
 tests/test_ws_session.py:738:32: PLR2004 Magic value used in comparison, consider replacing `200` with a constant variable
-Found 735 errors.
-[*] 5 fixable with the `--fix` option.
+Found 758 errors.
+[*] 6 fixable with the `--fix` option.
 Classification: analyzer-complete
 ```
 
@@ -775,12 +798,10 @@ Classification: analyzer-complete
     C 45:0 EncounterState - C (15)
     M 57:4 EncounterState._validate_participants - C (14)
 /home/johnro/vox-magistri-be/app/repos/repo_helpers.py
-    F 338:0 prepare_commit_message_bundle - E (35)
-    F 272:0 validate_audit_target - C (14)
+    F 336:0 prepare_commit_message_bundle - E (34)
+    F 272:0 validate_audit_target - C (11)
 /home/johnro/vox-magistri-be/app/repos/db.py
     M 179:4 SqliteDatabase._migrate - C (11)
-/home/johnro/vox-magistri-be/app/schemas/action_economy.py
-    F 95:0 adapt_draft_plan - C (12)
 /home/johnro/vox-magistri-be/app/intelligence/embeddings.py
     F 4:0 cosine_similarity - C (11)
 /home/johnro/vox-magistri-be/app/intelligence/world_mentions.py
@@ -795,9 +816,7 @@ Classification: analyzer-complete
     F 33:0 render_stat_block - D (25)
     F 135:0 find_creature - C (14)
 /home/johnro/vox-magistri-be/app/intelligence/tools/encounter.py
-    F 189:0 _parse_args - D (23)
-    F 161:0 _spec_from_mapped - C (12)
-    F 321:0 _match_region - C (11)
+    F 120:0 _parse_args - C (14)
 /home/johnro/vox-magistri-be/app/intelligence/tools/attack.py
     F 215:0 _preflight_combat - D (21)
     F 45:0 run - C (15)
@@ -829,9 +848,9 @@ Classification: analyzer-complete
 /home/johnro/vox-magistri-be/app/services/turn/turn_workflow_display.py
     F 7:0 build_commit_payload - C (11)
 /home/johnro/vox-magistri-be/app/services/turn/turn_draft_service.py
-    M 66:4 TurnDraftService.start_turn - C (19)
-    M 517:4 TurnDraftService._preview_whole_plan - C (14)
-    M 346:4 TurnDraftService._record_interview - C (12)
+    M 67:4 TurnDraftService.start_turn - C (19)
+    M 516:4 TurnDraftService._preview_whole_plan - C (14)
+    M 347:4 TurnDraftService._record_interview - C (12)
 /home/johnro/vox-magistri-be/app/services/turn/turn_workflow_projection.py
     F 49:0 committed_display_result - C (15)
     F 102:0 replay_committed_result - C (12)
@@ -872,6 +891,8 @@ Classification: analyzer-complete
     F 125:0 test_single_word_rules - C (12)
     F 164:0 test_cap_rank_and_kind - C (11)
     F 184:0 test_snippet_and_purity - C (11)
+/home/johnro/vox-magistri-be/tests/test_encounter_tool.py
+    F 119:0 test_encounter_declaration_has_exact_nine_field_structural_parity - C (11)
 /home/johnro/vox-magistri-be/tests/test_campaign_explorer.py
     F 140:0 test_wp4_accessibility_and_status_contract - C (16)
     F 58:0 test_campaign_explorer_notes_and_reference_contract - C (11)
@@ -886,12 +907,14 @@ Classification: analyzer-complete
     F 120:0 test_opening_model_failure_is_502_and_retry_creates_one - C (13)
     F 15:0 test_opening_is_grounded_persisted_and_idempotent - C (12)
     F 63:0 test_opening_uses_exact_fresh_setup_entities_in_order - C (12)
+/home/johnro/vox-magistri-be/tests/test_factory_lifespan.py
+    F 57:0 test_factory_has_one_fastapi_lifespan_and_no_event_hooks - C (11)
 /home/johnro/vox-magistri-be/tests/test_prompt_canonical_package.py
     F 333:0 test_adjudication_serialization_is_cycle_depth_finite_and_address_safe - D (23)
 /home/johnro/vox-magistri-be/tests/test_local_auth_boundaries.py
     F 107:0 test_named_http_routes_reject_before_collaborator_use_and_keep_valid_behavior - C (15)
 /home/johnro/vox-magistri-be/tests/test_backlog_schema.py
-    F 92:0 test_backlog_items_match_schema - C (16)
+    F 93:0 test_backlog_items_match_schema - C (16)
 /home/johnro/vox-magistri-be/tests/test_action_economy_compat_cutover.py
     F 145:0 test_wp5_fixtures_use_explicit_canonical_nested_json - E (33)
 /home/johnro/vox-magistri-be/tests/test_sync_open5e.py
@@ -919,17 +942,18 @@ Classification: analyzer-complete
 /home/johnro/vox-magistri-be/tests/test_rules_tool.py
     F 236:0 test_logs_counts_only - C (19)
 /home/johnro/vox-magistri-be/tests/test_cleanup_surfaces.py
-    F 119:0 test_workflow_and_draft_have_separate_direct_registry_owners - D (25)
-    F 230:0 test_store_delegation_inventory_keeps_only_proven_compatibility_surface - D (24)
-    F 85:0 test_removed_aliases_are_not_reexported_and_canonical_names_remain - C (18)
-    F 159:0 test_turn_workflow_is_commit_only_with_atomic_collaborators - C (16)
-    F 192:0 test_turn_route_resolves_draft_and_commit_owners_without_capability_probe - C (16)
-    F 270:0 test_proven_aliases_are_removed_without_removing_typing_constructs - C (15)
-    F 362:0 test_mutation_workflow_keeps_one_failure_protocol - C (13)
-    F 69:0 test_proven_local_runtime_aliases_have_no_internal_identifier_uses - C (12)
-    F 346:0 test_s110_surface_has_no_silent_exception_swallow - C (12)
+    F 202:0 test_workflow_and_draft_have_separate_direct_registry_owners - D (25)
+    F 313:0 test_store_delegation_inventory_keeps_only_proven_compatibility_surface - D (24)
+    F 168:0 test_removed_aliases_are_not_reexported_and_canonical_names_remain - C (18)
+    F 242:0 test_turn_workflow_is_commit_only_with_atomic_collaborators - C (16)
+    F 275:0 test_turn_route_resolves_draft_and_commit_owners_without_capability_probe - C (16)
+    F 353:0 test_proven_aliases_are_removed_without_removing_typing_constructs - C (15)
+    F 445:0 test_mutation_workflow_keeps_one_failure_protocol - C (13)
+    F 152:0 test_proven_local_runtime_aliases_have_no_internal_identifier_uses - C (12)
+    F 429:0 test_s110_surface_has_no_silent_exception_swallow - C (12)
 /home/johnro/vox-magistri-be/tests/test_models_phase1_foundation.py
-    F 104:0 test_character_and_party_storage_roundtrip - C (13)
+    F 39:0 test_canonical_character_model_ownership_surfaces_are_structurally_stable - C (15)
+    F 162:0 test_character_and_party_storage_roundtrip - C (13)
 /home/johnro/vox-magistri-be/tests/test_sqlite_store.py
     F 421:0 test_restart_marks_interrupted_messages_as_error - C (14)
     F 318:0 test_restart_round_trip_file - C (13)
@@ -990,6 +1014,12 @@ Classification: analyzer-complete
     F 428:0 test_worker_passes_server_context_to_tool - C (13)
     F 370:0 test_non_slash_messages_use_chat_path - C (12)
     F 525:0 test_ws_slash_roll_creates_tool_reply - C (11)
+/home/johnro/vox-magistri-be/tests/test_repo_helpers.py
+    F 515:0 test_committed_turn_bundle_defaults_explicit_values_and_isolated_effects - C (17)
+    F 487:0 test_sql_query_construction_matches_optional_filters_and_parameter_order - C (13)
+    F 234:0 test_validated_draft_identity_and_draft_update_boundaries - C (12)
+    F 433:0 test_update_preparation_merges_metadata_and_preserves_supplied_fields - C (12)
+    F 311:0 test_character_encounter_and_economy_preparation_and_rejections - C (11)
 /home/johnro/vox-magistri-be/tests/test_combat_mutation.py
     F 71:0 test_missing_inactive_stale_and_wrong_link_fail_without_writes - C (13)
 /home/johnro/vox-magistri-be/tests/test_character_persistence_integration.py
@@ -1018,32 +1048,38 @@ Classification: analyzer-complete
     F 130:0 test_existing_read_task_and_followup_commands_remain_compatible - C (17)
     F 32:0 test_add_creates_item_and_log_row - C (13)
     F 216:0 test_sync_writes_full_log_and_check_never_writes - C (11)
+/home/johnro/vox-magistri-be/tests/test_pydantic_v2_surfaces.py
+    F 23:0 test_t31_target_files_use_only_pydantic_v2_syntax - C (11)
 /home/johnro/vox-magistri-be/tests/test_adjudication_contracts.py
     F 73:0 test_state_assembly_is_complete_copied_and_deterministic - C (14)
 /home/johnro/vox-magistri-be/tests/test_roll.py
     F 155:0 test_run_returns_structured_text_and_meta - C (20)
+/home/johnro/vox-magistri-be/tests/test_turn_draft_contract.py
+    F 68:0 test_shared_steps_keep_workflow_metadata_but_economy_serialization_is_mechanics_only - C (13)
 /home/johnro/vox-magistri-be/tests/test_repos_turns_world.py
     F 122:0 test_direct_turn_lifecycle_commit_replay_and_display_are_isolated - C (19)
     F 305:0 test_direct_world_entity_and_note_scope_roundtrip_and_copy_isolation - C (14)
 /home/johnro/vox-magistri-be/tests/test_turn_commit_workflow.py
-    F 210:0 test_commit_draft_prepares_then_submits_one_store_commit - C (11)
+    F 215:0 test_commit_draft_prepares_then_submits_one_store_commit - C (11)
 /home/johnro/vox-magistri-be/tests/test_world_detection_worker.py
     F 124:0 test_narrate_reply_creates_pending_candidates - C (18)
     F 179:0 test_skipped_cases - C (12)
+/home/johnro/vox-magistri-be/tests/test_req0079_sqlite_turn_characterization.py
+    F 309:0 test_file_backed_commit_persists_exact_current_rows_and_receipt_resolution - D (28)
 /home/johnro/vox-magistri-be/tests/test_campaign_model.py
     F 10:0 test_campaign_defaults_are_typed_bounded_and_independent - C (15)
 /home/johnro/vox-magistri-be/tests/test_world_injection.py
     F 222:0 test_log_counts_only - C (14)
 
-187 blocks (classes, functions, methods) analyzed.
-Average complexity: C (16.09090909090909)
+195 blocks (classes, functions, methods) analyzed.
+Average complexity: C (15.974358974358974)
 Classification: analyzer-complete
 ```
 
 ## Vulture dead code
 
 ```text
-app/services/turn/turn_draft_service.py:199: unused variable 'collaborator' (100% confidence)
+app/services/turn/turn_draft_service.py:200: unused variable 'collaborator' (100% confidence)
 tests/conftest.py:29: unused variable 'kw' (100% confidence)
 tests/test_canon_prompt.py:26: unused variable 'kw' (100% confidence)
 tests/test_character_dice_dispatch.py:56: unused variable 'kw' (100% confidence)
@@ -1096,17 +1132,25 @@ Classification: analyzer-complete
 ## Biome frontend diagnostics
 
 ```text
-src/components/AdminCard.tsx:79:17 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━━━━━━━━━
+src/components/CharacterRosterModal.tsx:43:3 lint/correctness/useExhaustiveDependencies ━━━━━━━━━━━━
 
-  ! Excessive complexity of 67 detected (max: 15).
+  ! This hook does not specify all of its dependencies: loadCharacters
   
-    78 │ /** One collapsible card per admin command: header = command, body = reply (ADR-0015). */
-  > 79 │ export function AdminCard({ command, reply, onToggleCanon, commitResult = null }: AdminCardProps) {
-       │                 ^^^^^^^^^
-    80 │   const [collapsed, setCollapsed] = useState(false)
-    81 │   const primary = command ?? reply
+    41 │   }
+    42 │ 
+  > 43 │   useEffect(() => {
+       │   ^^^^^^^^^
+    44 │     if (!open) {
+    45 │       loadedForOpen.current = false
   
-  i Please refactor this function to reduce its complexity score from 67 to the max allowed complexity 15.
+  i This dependency is not specified in the hook dependency list.
+  
+    55 │     if (loadedForOpen.current) return
+    56 │     loadedForOpen.current = true
+  > 57 │     void loadCharacters()
+       │          ^^^^^^^^^^^^^^
+    58 │     // The closed-to-open transition is the only automatic reload trigger.
+    59 │     // eslint-disable-next-line react-hooks/exhaustive-deps
   
 
 src/components/CampaignExplorer.tsx:28:4 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━━━
@@ -1163,6 +1207,107 @@ src/components/CampaignExplorer.tsx:71:3 lint/correctness/useExhaustiveDependenc
        │       ^^^^^^^^^
     78 │ 
     79 │   const nodes = useMemo(
+  
+
+src/components/CombatTracker.tsx:308:33 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━━━━
+
+  ! Excessive complexity of 17 detected (max: 15).
+  
+    306 │               type="button"
+    307 │               className="ghost"
+  > 308 │               onClick={async () => {
+        │                                 ^^^
+    309 │                 setBusy(true)
+    310 │                 try {
+  
+  i Please refactor this function to reduce its complexity score from 17 to the max allowed complexity 15.
+  
+
+src/components/CombatTracker.tsx:43:3 lint/correctness/useExhaustiveDependencies ━━━━━━━━━━━━━━━━━━━
+
+  ! This hook does not specify all of its dependencies: onActiveChange
+  
+    41 │   const [loadVersion, setLoadVersion] = useState(0)
+    42 │ 
+  > 43 │   useEffect(() => {
+       │   ^^^^^^^^^
+    44 │     if (!sessionId) {
+    45 │       if (onActiveChange) onActiveChange(false)
+  
+  i This dependency is not specified in the hook dependency list.
+  
+    51 │     setEncounter(null)
+    52 │     setSetup([])
+  > 53 │     if (onActiveChange) onActiveChange(false)
+       │                         ^^^^^^^^^^^^^^
+    54 │     void getEncounter(sessionId)
+    55 │       .then((value) => {
+  
+  i This dependency is not specified in the hook dependency list.
+  
+    51 │     setEncounter(null)
+    52 │     setSetup([])
+  > 53 │     if (onActiveChange) onActiveChange(false)
+       │         ^^^^^^^^^^^^^^
+    54 │     void getEncounter(sessionId)
+    55 │       .then((value) => {
+  
+  i This dependency is not specified in the hook dependency list.
+  
+    43 │   useEffect(() => {
+    44 │     if (!sessionId) {
+  > 45 │       if (onActiveChange) onActiveChange(false)
+       │                           ^^^^^^^^^^^^^^
+    46 │       return
+    47 │     }
+  
+  i This dependency is not specified in the hook dependency list.
+  
+    43 │   useEffect(() => {
+    44 │     if (!sessionId) {
+  > 45 │       if (onActiveChange) onActiveChange(false)
+       │           ^^^^^^^^^^^^^^
+    46 │       return
+    47 │     }
+  
+  i This dependency is not specified in the hook dependency list.
+  
+    62 │         if (mounted) {
+    63 │           setEncounter(null)
+  > 64 │           if (onActiveChange) onActiveChange(false)
+       │                               ^^^^^^^^^^^^^^
+    65 │           setLoadError(error instanceof Error ? error.message : 'Failed to load encounter')
+    66 │           setLoadState('error')
+  
+  i This dependency is not specified in the hook dependency list.
+  
+    62 │         if (mounted) {
+    63 │           setEncounter(null)
+  > 64 │           if (onActiveChange) onActiveChange(false)
+       │               ^^^^^^^^^^^^^^
+    65 │           setLoadError(error instanceof Error ? error.message : 'Failed to load encounter')
+    66 │           setLoadState('error')
+  
+
+src/components/CombatTracker.tsx:43:3 lint/correctness/useExhaustiveDependencies ━━━━━━━━━━━━━━━━━━━
+
+  ! This hook specifies more dependencies than necessary: loadVersion
+  
+    41 │   const [loadVersion, setLoadVersion] = useState(0)
+    42 │ 
+  > 43 │   useEffect(() => {
+       │   ^^^^^^^^^
+    44 │     if (!sessionId) {
+    45 │       if (onActiveChange) onActiveChange(false)
+  
+  i This dependency can be removed from the list.
+  
+    70 │       mounted = false
+    71 │     }
+  > 72 │   }, [sessionId, loadVersion])
+       │                  ^^^^^^^^^^^
+    73 │ 
+    74 │   useEffect(() => {
   
 
 src/components/CharacterCreator.tsx:27:17 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━━
@@ -1268,226 +1413,6 @@ src/components/CharacterCreator.tsx:84:3 lint/correctness/useExhaustiveDependenc
     87 │     const matches = species.filter((s) => s.edition === '5.5e' && s.name.toLowerCase() === lineage)
   
 
-src/components/CombatTracker.tsx:308:33 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━━━━
-
-  ! Excessive complexity of 17 detected (max: 15).
-  
-    306 │               type="button"
-    307 │               className="ghost"
-  > 308 │               onClick={async () => {
-        │                                 ^^^
-    309 │                 setBusy(true)
-    310 │                 try {
-  
-  i Please refactor this function to reduce its complexity score from 17 to the max allowed complexity 15.
-  
-
-src/components/CombatTracker.tsx:43:3 lint/correctness/useExhaustiveDependencies ━━━━━━━━━━━━━━━━━━━
-
-  ! This hook does not specify all of its dependencies: onActiveChange
-  
-    41 │   const [loadVersion, setLoadVersion] = useState(0)
-    42 │ 
-  > 43 │   useEffect(() => {
-       │   ^^^^^^^^^
-    44 │     if (!sessionId) {
-    45 │       if (onActiveChange) onActiveChange(false)
-  
-  i This dependency is not specified in the hook dependency list.
-  
-    51 │     setEncounter(null)
-    52 │     setSetup([])
-  > 53 │     if (onActiveChange) onActiveChange(false)
-       │                         ^^^^^^^^^^^^^^
-    54 │     void getEncounter(sessionId)
-    55 │       .then((value) => {
-  
-  i This dependency is not specified in the hook dependency list.
-  
-    51 │     setEncounter(null)
-    52 │     setSetup([])
-  > 53 │     if (onActiveChange) onActiveChange(false)
-       │         ^^^^^^^^^^^^^^
-    54 │     void getEncounter(sessionId)
-    55 │       .then((value) => {
-  
-  i This dependency is not specified in the hook dependency list.
-  
-    43 │   useEffect(() => {
-    44 │     if (!sessionId) {
-  > 45 │       if (onActiveChange) onActiveChange(false)
-       │                           ^^^^^^^^^^^^^^
-    46 │       return
-    47 │     }
-  
-  i This dependency is not specified in the hook dependency list.
-  
-    43 │   useEffect(() => {
-    44 │     if (!sessionId) {
-  > 45 │       if (onActiveChange) onActiveChange(false)
-       │           ^^^^^^^^^^^^^^
-    46 │       return
-    47 │     }
-  
-  i This dependency is not specified in the hook dependency list.
-  
-    62 │         if (mounted) {
-    63 │           setEncounter(null)
-  > 64 │           if (onActiveChange) onActiveChange(false)
-       │                               ^^^^^^^^^^^^^^
-    65 │           setLoadError(error instanceof Error ? error.message : 'Failed to load encounter')
-    66 │           setLoadState('error')
-  
-  i This dependency is not specified in the hook dependency list.
-  
-    62 │         if (mounted) {
-    63 │           setEncounter(null)
-  > 64 │           if (onActiveChange) onActiveChange(false)
-       │               ^^^^^^^^^^^^^^
-    65 │           setLoadError(error instanceof Error ? error.message : 'Failed to load encounter')
-    66 │           setLoadState('error')
-  
-
-src/components/CombatTracker.tsx:43:3 lint/correctness/useExhaustiveDependencies ━━━━━━━━━━━━━━━━━━━
-
-  ! This hook specifies more dependencies than necessary: loadVersion
-  
-    41 │   const [loadVersion, setLoadVersion] = useState(0)
-    42 │ 
-  > 43 │   useEffect(() => {
-       │   ^^^^^^^^^
-    44 │     if (!sessionId) {
-    45 │       if (onActiveChange) onActiveChange(false)
-  
-  i This dependency can be removed from the list.
-  
-    70 │       mounted = false
-    71 │     }
-  > 72 │   }, [sessionId, loadVersion])
-       │                  ^^^^^^^^^^^
-    73 │ 
-    74 │   useEffect(() => {
-  
-
-src/components/Composer.tsx:152:36 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━━━━━━━━━
-
-  ! Excessive complexity of 26 detected (max: 15).
-  
-    150 │         </p>
-    151 │         <ol className="plan-steps">
-  > 152 │           {steps.map((step, index) => (
-        │                                    ^^^
-    153 │             <li key={`${step.kind}-${index}`} className="plan-step">
-    154 │               <div className="plan-step-heading">
-  
-  i Please refactor this function to reduce its complexity score from 26 to the max allowed complexity 15.
-  
-
-src/components/Composer.tsx:305:69 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━━━━━━━━━
-
-  ! Excessive complexity of 24 detected (max: 15).
-  
-    303 │   }
-    304 │ 
-  > 305 │   const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-        │                                                                     ^^^
-    306 │     if (mode !== 'chat') return
-    307 │     if (open) {
-  
-  i Please refactor this function to reduce its complexity score from 24 to the max allowed complexity 15.
-  
-
-src/components/Composer.tsx:236:17 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━━━━━━━━━
-
-  ! Excessive complexity of 50 detected (max: 15).
-  
-    234 │ }
-    235 │ 
-  > 236 │ export function Composer({
-        │                 ^^^^^^^^
-    237 │   mode,
-    238 │   draft,
-  
-  i Please refactor this function to reduce its complexity score from 50 to the max allowed complexity 15.
-  
-
-src/components/Composer.tsx:279:3 lint/correctness/useExhaustiveDependencies ━━━━━━━━━━━━━━━━━━━━━━━
-
-  ! This hook specifies more dependencies than necessary: query
-  
-    277 │   }, [mode, query, tools])
-    278 │ 
-  > 279 │   useEffect(() => setActiveIndex(0), [query])
-        │   ^^^^^^^^^
-    280 │   useEffect(() => {
-    281 │     if (dismissedFor !== null && draft !== dismissedFor) setDismissedFor(null)
-  
-  i This dependency can be removed from the list.
-  
-    277 │   }, [mode, query, tools])
-    278 │ 
-  > 279 │   useEffect(() => setActiveIndex(0), [query])
-        │                                       ^^^^^
-    280 │   useEffect(() => {
-    281 │     if (dismissedFor !== null && draft !== dismissedFor) setDismissedFor(null)
-  
-
-src/components/ReferenceBrowser.tsx:10:89 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━━
-
-  ! Excessive complexity of 19 detected (max: 15).
-  
-     8 │ }
-     9 │ 
-  > 10 │ export const ReferenceBrowser: React.FC<ReferenceBrowserProps> = ({ catalog, onClose }) => {
-       │                                                                                         ^^^
-    11 │   const [rules, setRules] = useState<Rule[]>([])
-    12 │   const [creatures, setCreatures] = useState<Creature[]>([])
-  
-  i Please refactor this function to reduce its complexity score from 19 to the max allowed complexity 15.
-  
-
-src/components/ReferenceBrowser.tsx:30:3 lint/correctness/useExhaustiveDependencies ━━━━━━━━━━━━━━━━
-
-  ! This hook does not specify all of its dependencies: reload
-  
-    28 │   }
-    29 │ 
-  > 30 │   useEffect(() => {
-       │   ^^^^^^^^^
-    31 │     setQuery('')
-    32 │     reload()
-  
-  i This dependency is not specified in the hook dependency list.
-  
-    30 │   useEffect(() => {
-    31 │     setQuery('')
-  > 32 │     reload()
-       │     ^^^^^^
-    33 │   }, [catalog])
-    34 │ 
-  
-
-src/components/ReferenceBrowser.tsx:30:3 lint/correctness/useExhaustiveDependencies ━━━━━━━━━━━━━━━━
-
-  ! This hook specifies more dependencies than necessary: catalog
-  
-    28 │   }
-    29 │ 
-  > 30 │   useEffect(() => {
-       │   ^^^^^^^^^
-    31 │     setQuery('')
-    32 │     reload()
-  
-  i Outer scope values aren't valid dependencies because mutating them doesn't re-render the component.
-  
-    31 │     setQuery('')
-    32 │     reload()
-  > 33 │   }, [catalog])
-       │       ^^^^^^^
-    34 │ 
-    35 │   const entries = useMemo(() => {
-  
-
 src/components/NewCampaignModal.tsx:74:35 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━━
 
   ! Excessive complexity of 20 detected (max: 15).
@@ -1537,186 +1462,17 @@ src/components/NewCampaignModal.tsx:43:3 lint/correctness/useExhaustiveDependenc
     52 │   if (!open) return null
   
 
-src/App.tsx:229:27 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+src/components/AdminCard.tsx:79:17 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━━━━━━━━━
 
-  ! Excessive complexity of 37 detected (max: 15).
+  ! Excessive complexity of 67 detected (max: 15).
   
-    227 │     }
-    228 │     const operationSession = sessionId;
-  > 229 │     const run = (async () => {
-        │                           ^^^
-    230 │       while (true) {
-    231 │         const server = turnDraftRef.current;
+    78 │ /** One collapsible card per admin command: header = command, body = reply (ADR-0015). */
+  > 79 │ export function AdminCard({ command, reply, onToggleCanon, commitResult = null }: AdminCardProps) {
+       │                 ^^^^^^^^^
+    80 │   const [collapsed, setCollapsed] = useState(false)
+    81 │   const primary = command ?? reply
   
-  i Please refactor this function to reduce its complexity score from 37 to the max allowed complexity 15.
-  
-
-src/App.tsx:290:28 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  ! Excessive complexity of 28 detected (max: 15).
-  
-    288 │     let mounted = true;
-    289 │ 
-  > 290 │     const start = async () => {
-        │                            ^^^
-    291 │       try {
-    292 │         const intel = await getIntelStatus();
-  
-  i Please refactor this function to reduce its complexity score from 28 to the max allowed complexity 15.
-  
-
-src/App.tsx:382:33 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  ! Excessive complexity of 42 detected (max: 15).
-  
-    380 │         if (narrationIdentityRef.current) setNarrationUnavailable(true);
-    381 │       },
-  > 382 │       onEvent: (event: WsEvent) => {
-        │                                 ^^^
-    383 │         if (!mounted) return;
-    384 │         if (event.type === "snapshot") {
-  
-  i Please refactor this function to reduce its complexity score from 42 to the max allowed complexity 15.
-  
-
-src/App.tsx:527:44 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  ! Excessive complexity of 23 detected (max: 15).
-  
-    525 │   }, [enqueueNarration]);
-    526 │ 
-  > 527 │   const submitDraft = useCallback(async () => {
-        │                                            ^^^
-    528 │     if (!sessionId || !turnDraftRef.current || actionInFlightRef.current) return;
-    529 │     actionInFlightRef.current = true;
-  
-  i Please refactor this function to reduce its complexity score from 23 to the max allowed complexity 15.
-  
-
-src/App.tsx:617:44 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  ! Excessive complexity of 18 detected (max: 15).
-  
-    615 │   }, [adoptTurnDraft, saveDraftNow, sessionId]);
-    616 │ 
-  > 617 │   const previewTurn = useCallback(async () => {
-        │                                            ^^^
-    618 │     if (!sessionId || !turnDraftRef.current || actionInFlightRef.current) return;
-    619 │     actionInFlightRef.current = true;
-  
-  i Please refactor this function to reduce its complexity score from 18 to the max allowed complexity 15.
-  
-
-src/App.tsx:645:43 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  ! Excessive complexity of 18 detected (max: 15).
-  
-    643 │   }, [adoptTurnDraft, saveDraftNow, sessionId]);
-    644 │ 
-  > 645 │   const cancelTurn = useCallback(async () => {
-        │                                           ^^^
-    646 │     if (!sessionId || !turnDraftRef.current || actionInFlightRef.current) return;
-    647 │     actionInFlightRef.current = true;
-  
-  i Please refactor this function to reduce its complexity score from 18 to the max allowed complexity 15.
-  
-
-src/App.tsx:684:44 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  ! Excessive complexity of 18 detected (max: 15).
-  
-    682 │   }, [adoptTurnDraft, saveDraftNow, sessionId]);
-    683 │ 
-  > 684 │   const restartTurn = useCallback(async () => {
-        │                                            ^^^
-    685 │     if (!sessionId || !turnDraftRef.current || actionInFlightRef.current) return;
-    686 │     actionInFlightRef.current = true;
-  
-  i Please refactor this function to reduce its complexity score from 18 to the max allowed complexity 15.
-  
-
-src/App.tsx:287:3 lint/correctness/useExhaustiveDependencies ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  ! This hook does not specify all of its dependencies: activeCharacterId
-  
-    286 │   // Bootstrap: intel status, then restore the stored session or create a new one.
-  > 287 │   useEffect(() => {
-        │   ^^^^^^^^^
-    288 │     let mounted = true;
-    289 │ 
-  
-  i This dependency is not specified in the hook dependency list.
-  
-    310 │         const session = await createSession(
-  > 311 │           sendableHero(roster, activeCharacterId),
-        │                                ^^^^^^^^^^^^^^^^^
-    312 │         );
-    313 │         if (!mounted) return;
-  
-  i Either include it or remove the dependency array
-  
-
-src/App.tsx:287:3 lint/correctness/useExhaustiveDependencies ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  ! This hook does not specify all of its dependencies: roster
-  
-    286 │   // Bootstrap: intel status, then restore the stored session or create a new one.
-  > 287 │   useEffect(() => {
-        │   ^^^^^^^^^
-    288 │     let mounted = true;
-    289 │ 
-  
-  i This dependency is not specified in the hook dependency list.
-  
-    310 │         const session = await createSession(
-  > 311 │           sendableHero(roster, activeCharacterId),
-        │                        ^^^^^^
-    312 │         );
-    313 │         if (!mounted) return;
-  
-  i Either include it or remove the dependency array
-  
-
-src/App.tsx:527:23 lint/correctness/useExhaustiveDependencies ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  ! This hook specifies more dependencies than necessary: adoptTurnDraft
-  
-    525 │   }, [enqueueNarration]);
-    526 │ 
-  > 527 │   const submitDraft = useCallback(async () => {
-        │                       ^^^^^^^^^^^
-    528 │     if (!sessionId || !turnDraftRef.current || actionInFlightRef.current) return;
-    529 │     actionInFlightRef.current = true;
-  
-  i This dependency can be removed from the list.
-  
-    573 │       setTurnInFlight(false);
-    574 │     }
-  > 575 │   }, [adoptTurnDraft, saveDraftNow, sessionId, enqueueNarration]);
-        │       ^^^^^^^^^^^^^^
-    576 │ 
-    577 │   const changeComposerDraft = useCallback((value: string) => {
-  
-
-src/App.tsx:606:26 lint/correctness/useExhaustiveDependencies ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  ! This hook specifies more dependencies than necessary: adoptTurnDraft
-  
-    604 │   }, [saveDraftNow, sessionId, turnLocked]);
-    605 │ 
-  > 606 │   const retryDraftSave = useCallback(async () => {
-        │                          ^^^^^^^^^^^
-    607 │     if (!sessionId) return;
-    608 │     setErrorText("");
-  
-  i This dependency can be removed from the list.
-  
-    613 │       setErrorText(error instanceof Error ? error.message : "Draft retry failed");
-    614 │     }
-  > 615 │   }, [adoptTurnDraft, saveDraftNow, sessionId]);
-        │       ^^^^^^^^^^^^^^
-    616 │ 
-    617 │   const previewTurn = useCallback(async () => {
+  i Please refactor this function to reduce its complexity score from 67 to the max allowed complexity 15.
   
 
 src/components/NarrativeLog.tsx:92:10 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━━━━━━
@@ -1847,6 +1603,244 @@ src/components/NarrativeLog.tsx:532:3 lint/correctness/useExhaustiveDependencies
         │                ^^^^^^^^^
     537 │ 
     538 │   return (
+  
+
+src/components/ReferenceBrowser.tsx:10:89 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━━
+
+  ! Excessive complexity of 19 detected (max: 15).
+  
+     8 │ }
+     9 │ 
+  > 10 │ export const ReferenceBrowser: React.FC<ReferenceBrowserProps> = ({ catalog, onClose }) => {
+       │                                                                                         ^^^
+    11 │   const [rules, setRules] = useState<Rule[]>([])
+    12 │   const [creatures, setCreatures] = useState<Creature[]>([])
+  
+  i Please refactor this function to reduce its complexity score from 19 to the max allowed complexity 15.
+  
+
+src/components/ReferenceBrowser.tsx:30:3 lint/correctness/useExhaustiveDependencies ━━━━━━━━━━━━━━━━
+
+  ! This hook does not specify all of its dependencies: reload
+  
+    28 │   }
+    29 │ 
+  > 30 │   useEffect(() => {
+       │   ^^^^^^^^^
+    31 │     setQuery('')
+    32 │     reload()
+  
+  i This dependency is not specified in the hook dependency list.
+  
+    30 │   useEffect(() => {
+    31 │     setQuery('')
+  > 32 │     reload()
+       │     ^^^^^^
+    33 │   }, [catalog])
+    34 │ 
+  
+
+src/components/ReferenceBrowser.tsx:30:3 lint/correctness/useExhaustiveDependencies ━━━━━━━━━━━━━━━━
+
+  ! This hook specifies more dependencies than necessary: catalog
+  
+    28 │   }
+    29 │ 
+  > 30 │   useEffect(() => {
+       │   ^^^^^^^^^
+    31 │     setQuery('')
+    32 │     reload()
+  
+  i Outer scope values aren't valid dependencies because mutating them doesn't re-render the component.
+  
+    31 │     setQuery('')
+    32 │     reload()
+  > 33 │   }, [catalog])
+       │       ^^^^^^^
+    34 │ 
+    35 │   const entries = useMemo(() => {
+  
+
+src/App.tsx:231:27 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Excessive complexity of 37 detected (max: 15).
+  
+    229 │     }
+    230 │     const operationSession = sessionId;
+  > 231 │     const run = (async () => {
+        │                           ^^^
+    232 │       while (true) {
+    233 │         const server = turnDraftRef.current;
+  
+  i Please refactor this function to reduce its complexity score from 37 to the max allowed complexity 15.
+  
+
+src/App.tsx:292:28 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Excessive complexity of 28 detected (max: 15).
+  
+    290 │     let mounted = true;
+    291 │ 
+  > 292 │     const start = async () => {
+        │                            ^^^
+    293 │       try {
+    294 │         const intel = await getIntelStatus();
+  
+  i Please refactor this function to reduce its complexity score from 28 to the max allowed complexity 15.
+  
+
+src/App.tsx:384:33 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Excessive complexity of 42 detected (max: 15).
+  
+    382 │         if (narrationIdentityRef.current) setNarrationUnavailable(true);
+    383 │       },
+  > 384 │       onEvent: (event: WsEvent) => {
+        │                                 ^^^
+    385 │         if (!mounted) return;
+    386 │         if (event.type === "snapshot") {
+  
+  i Please refactor this function to reduce its complexity score from 42 to the max allowed complexity 15.
+  
+
+src/App.tsx:529:44 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Excessive complexity of 23 detected (max: 15).
+  
+    527 │   }, [enqueueNarration]);
+    528 │ 
+  > 529 │   const submitDraft = useCallback(async () => {
+        │                                            ^^^
+    530 │     if (!sessionId || !turnDraftRef.current || actionInFlightRef.current) return;
+    531 │     actionInFlightRef.current = true;
+  
+  i Please refactor this function to reduce its complexity score from 23 to the max allowed complexity 15.
+  
+
+src/App.tsx:619:44 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Excessive complexity of 18 detected (max: 15).
+  
+    617 │   }, [adoptTurnDraft, saveDraftNow, sessionId]);
+    618 │ 
+  > 619 │   const previewTurn = useCallback(async () => {
+        │                                            ^^^
+    620 │     if (!sessionId || !turnDraftRef.current || actionInFlightRef.current) return;
+    621 │     actionInFlightRef.current = true;
+  
+  i Please refactor this function to reduce its complexity score from 18 to the max allowed complexity 15.
+  
+
+src/App.tsx:647:43 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Excessive complexity of 18 detected (max: 15).
+  
+    645 │   }, [adoptTurnDraft, saveDraftNow, sessionId]);
+    646 │ 
+  > 647 │   const cancelTurn = useCallback(async () => {
+        │                                           ^^^
+    648 │     if (!sessionId || !turnDraftRef.current || actionInFlightRef.current) return;
+    649 │     actionInFlightRef.current = true;
+  
+  i Please refactor this function to reduce its complexity score from 18 to the max allowed complexity 15.
+  
+
+src/App.tsx:686:44 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Excessive complexity of 18 detected (max: 15).
+  
+    684 │   }, [adoptTurnDraft, saveDraftNow, sessionId]);
+    685 │ 
+  > 686 │   const restartTurn = useCallback(async () => {
+        │                                            ^^^
+    687 │     if (!sessionId || !turnDraftRef.current || actionInFlightRef.current) return;
+    688 │     actionInFlightRef.current = true;
+  
+  i Please refactor this function to reduce its complexity score from 18 to the max allowed complexity 15.
+  
+
+src/App.tsx:289:3 lint/correctness/useExhaustiveDependencies ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! This hook does not specify all of its dependencies: activeCharacterId
+  
+    288 │   // Bootstrap: intel status, then restore the stored session or create a new one.
+  > 289 │   useEffect(() => {
+        │   ^^^^^^^^^
+    290 │     let mounted = true;
+    291 │ 
+  
+  i This dependency is not specified in the hook dependency list.
+  
+    312 │         const session = await createSession(
+  > 313 │           sendableHero(roster, activeCharacterId),
+        │                                ^^^^^^^^^^^^^^^^^
+    314 │         );
+    315 │         if (!mounted) return;
+  
+  i Either include it or remove the dependency array
+  
+
+src/App.tsx:289:3 lint/correctness/useExhaustiveDependencies ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! This hook does not specify all of its dependencies: roster
+  
+    288 │   // Bootstrap: intel status, then restore the stored session or create a new one.
+  > 289 │   useEffect(() => {
+        │   ^^^^^^^^^
+    290 │     let mounted = true;
+    291 │ 
+  
+  i This dependency is not specified in the hook dependency list.
+  
+    312 │         const session = await createSession(
+  > 313 │           sendableHero(roster, activeCharacterId),
+        │                        ^^^^^^
+    314 │         );
+    315 │         if (!mounted) return;
+  
+  i Either include it or remove the dependency array
+  
+
+src/App.tsx:529:23 lint/correctness/useExhaustiveDependencies ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! This hook specifies more dependencies than necessary: adoptTurnDraft
+  
+    527 │   }, [enqueueNarration]);
+    528 │ 
+  > 529 │   const submitDraft = useCallback(async () => {
+        │                       ^^^^^^^^^^^
+    530 │     if (!sessionId || !turnDraftRef.current || actionInFlightRef.current) return;
+    531 │     actionInFlightRef.current = true;
+  
+  i This dependency can be removed from the list.
+  
+    575 │       setTurnInFlight(false);
+    576 │     }
+  > 577 │   }, [adoptTurnDraft, saveDraftNow, sessionId, enqueueNarration]);
+        │       ^^^^^^^^^^^^^^
+    578 │ 
+    579 │   const changeComposerDraft = useCallback((value: string) => {
+  
+
+src/App.tsx:608:26 lint/correctness/useExhaustiveDependencies ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! This hook specifies more dependencies than necessary: adoptTurnDraft
+  
+    606 │   }, [saveDraftNow, sessionId, turnLocked]);
+    607 │ 
+  > 608 │   const retryDraftSave = useCallback(async () => {
+        │                          ^^^^^^^^^^^
+    609 │     if (!sessionId) return;
+    610 │     setErrorText("");
+  
+  i This dependency can be removed from the list.
+  
+    615 │       setErrorText(error instanceof Error ? error.message : "Draft retry failed");
+    616 │     }
+  > 617 │   }, [adoptTurnDraft, saveDraftNow, sessionId]);
+        │       ^^^^^^^^^^^^^^
+    618 │ 
+    619 │   const previewTurn = useCallback(async () => {
   
 
 src/lib/manualWorldPin.ts:45:10 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━━━━━━━━━━━━
@@ -2010,8 +2004,71 @@ src/components/WorldBuilderModal.tsx:153:3 lint/correctness/useExhaustiveDepende
     168 │ 
   
 
-Checked 85 files in 11ms. No fixes applied.
-Found 49 warnings.
+src/components/Composer.tsx:152:36 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━━━━━━━━━
+
+  ! Excessive complexity of 26 detected (max: 15).
+  
+    150 │         </p>
+    151 │         <ol className="plan-steps">
+  > 152 │           {steps.map((step, index) => (
+        │                                    ^^^
+    153 │             <li key={`${step.kind}-${index}`} className="plan-step">
+    154 │               <div className="plan-step-heading">
+  
+  i Please refactor this function to reduce its complexity score from 26 to the max allowed complexity 15.
+  
+
+src/components/Composer.tsx:305:69 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━━━━━━━━━
+
+  ! Excessive complexity of 24 detected (max: 15).
+  
+    303 │   }
+    304 │ 
+  > 305 │   const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+        │                                                                     ^^^
+    306 │     if (mode !== 'chat') return
+    307 │     if (open) {
+  
+  i Please refactor this function to reduce its complexity score from 24 to the max allowed complexity 15.
+  
+
+src/components/Composer.tsx:236:17 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━━━━━━━━━
+
+  ! Excessive complexity of 50 detected (max: 15).
+  
+    234 │ }
+    235 │ 
+  > 236 │ export function Composer({
+        │                 ^^^^^^^^
+    237 │   mode,
+    238 │   draft,
+  
+  i Please refactor this function to reduce its complexity score from 50 to the max allowed complexity 15.
+  
+
+src/components/Composer.tsx:279:3 lint/correctness/useExhaustiveDependencies ━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! This hook specifies more dependencies than necessary: query
+  
+    277 │   }, [mode, query, tools])
+    278 │ 
+  > 279 │   useEffect(() => setActiveIndex(0), [query])
+        │   ^^^^^^^^^
+    280 │   useEffect(() => {
+    281 │     if (dismissedFor !== null && draft !== dismissedFor) setDismissedFor(null)
+  
+  i This dependency can be removed from the list.
+  
+    277 │   }, [mode, query, tools])
+    278 │ 
+  > 279 │   useEffect(() => setActiveIndex(0), [query])
+        │                                       ^^^^^
+    280 │   useEffect(() => {
+    281 │     if (dismissedFor !== null && draft !== dismissedFor) setDismissedFor(null)
+  
+
+Checked 88 files in 26ms. No fixes applied.
+Found 50 warnings.
 Classification: analyzer-complete
 ```
 
@@ -2032,7 +2089,7 @@ Classification: analyzer-complete
     -
 
 
-x 4 dependency violations (0 errors, 4 warnings). 111 modules, 174 dependencies cruised.
+x 4 dependency violations (0 errors, 4 warnings). 116 modules, 192 dependencies cruised.
 
 Classification: analyzer-complete
 ```
@@ -2139,6 +2196,14 @@ Clone found (tsx):
    [1m[32mfrontend/src/components/NewCampaignModal.test.tsx[39m[22m [111:2 - 128:9]
 
 Clone found (tsx):
+ - [1m[32mfrontend/src/App.characterRoster.test.tsx[39m[22m [101:6 - 127:3] (26 lines, 188 tokens)
+   [1m[32mfrontend/src/components/CharacterRosterModal.test.tsx[39m[22m [44:4 - 70:2]
+
+Clone found (tsx):
+ - [1m[32mfrontend/src/App.characterRoster.test.tsx[39m[22m [185:2 - 212:6] (27 lines, 162 tokens)
+   [1m[32mfrontend/src/components/CharacterRosterModal.test.tsx[39m[22m [170:7 - 197:9]
+
+Clone found (tsx):
  - [1m[32mfrontend/src/App.turnLifecycle.test.tsx[39m[22m [152:2 - 164:6] (12 lines, 122 tokens)
    [1m[32mfrontend/src/App.turnLifecycle.test.tsx[39m[22m [133:2 - 145:5]
 
@@ -2147,16 +2212,20 @@ Clone found (tsx):
    [1m[32mfrontend/src/App.turnLifecycle.test.tsx[39m[22m [383:12 - 198:18]
 
 Clone found (tsx):
+ - [1m[32mfrontend/src/App.newCampaign.test.tsx[39m[22m [24:2 - 42:28] (18 lines, 164 tokens)
+   [1m[32mfrontend/src/App.characterRoster.test.tsx[39m[22m [32:2 - 50:32]
+
+Clone found (tsx):
  - [1m[32mfrontend/src/App.newCampaign.test.tsx[39m[22m [51:1 - 61:6] (10 lines, 237 tokens)
-   [1m[32mfrontend/src/App.turnLifecycle.test.tsx[39m[22m [36:2 - 45:3]
+   [1m[32mfrontend/src/App.turnLifecycle.test.tsx[39m[22m [36:2 - 69:3]
 
 Clone found (python):
  - [1m[32mtests/test_session_character_api.py[39m[22m [16:6 - 28:15] (12 lines, 90 tokens)
    [1m[32mtests/test_character_section.py[39m[22m [18:2 - 30:2]
 
 Clone found (python):
- - [1m[32mtests/test_turn_commit_workflow.py[39m[22m [372:12 - 383:15] (11 lines, 83 tokens)
-   [1m[32mtests/test_turn_commit_workflow.py[39m[22m [317:13 - 328:14]
+ - [1m[32mtests/test_turn_commit_workflow.py[39m[22m [405:12 - 416:15] (11 lines, 83 tokens)
+   [1m[32mtests/test_turn_commit_workflow.py[39m[22m [350:13 - 361:14]
 
 Clone found (python):
  - [1m[32mtests/test_session_character_store.py[39m[22m [12:1 - 29:7] (17 lines, 151 tokens)
@@ -2164,7 +2233,7 @@ Clone found (python):
 
 Clone found (python):
  - [1m[32mtests/test_turn_audit_characterization.py[39m[22m [37:14 - 72:2] (35 lines, 234 tokens)
-   [1m[32mtests/test_turn_commit_workflow.py[39m[22m [127:6 - 164:2]
+   [1m[32mtests/test_turn_commit_workflow.py[39m[22m [128:6 - 165:2]
 
 Clone found (python):
  - [1m[32mtests/test_turn_store.py[39m[22m [240:9 - 254:30] (14 lines, 108 tokens)
@@ -2241,6 +2310,10 @@ Clone found (python):
 Clone found (python):
  - [1m[32mtests/test_open5e_attribution.py[39m[22m [53:4 - 66:4] (13 lines, 108 tokens)
    [1m[32mtests/test_ingest_open5e.py[39m[22m [39:2 - 51:2]
+
+Clone found (python):
+ - [1m[32mtests/test_repo_helpers.py[39m[22m [686:2 - 702:5] (16 lines, 119 tokens)
+   [1m[32mtests/test_repo_helpers.py[39m[22m [664:2 - 680:9]
 
 Clone found (python):
  - [1m[32mtests/test_narrative_only_prompt.py[39m[22m [84:6 - 94:15] (10 lines, 88 tokens)
@@ -2387,6 +2460,10 @@ Clone found (python):
    [1m[32mtests/test_slash_dispatch.py[39m[22m [51:5 - 70:4]
 
 Clone found (python):
+ - [1m[32mtests/test_turn_draft_service.py[39m[22m [191:8 - 209:9] (18 lines, 96 tokens)
+   [1m[32mtests/test_turn_draft_service.py[39m[22m [150:2 - 168:7]
+
+Clone found (python):
  - [1m[32mtests/test_prompt_pipeline.py[39m[22m [34:5 - 44:15] (10 lines, 75 tokens)
    [1m[32mtests/test_narrative_only_prompt.py[39m[22m [132:5 - 142:32]
 
@@ -2455,6 +2532,14 @@ Clone found (python):
    [1m[32mtests/test_action_economy_attack.py[39m[22m [52:5 - 66:3]
 
 Clone found (python):
+ - [1m[32mtests/test_req0079_ws_generation_fence.py[39m[22m [89:14 - 101:20] (12 lines, 114 tokens)
+   [1m[32mtests/test_req0079_ws_generation_fence.py[39m[22m [62:14 - 74:13]
+
+Clone found (python):
+ - [1m[32mtests/test_encounter_tool_service.py[39m[22m [8:1 - 18:70] (10 lines, 97 tokens)
+   [1m[32mtests/test_encounter_tool.py[39m[22m [32:1 - 42:20]
+
+Clone found (python):
  - [1m[32mapp/services/action_economy/action_economy_executor.py[39m[22m [418:5 - 429:77] (11 lines, 135 tokens)
    [1m[32mapp/services/action_economy/action_economy_executor.py[39m[22m [101:2 - 112:79]
 
@@ -2475,8 +2560,12 @@ Clone found (python):
    [1m[32mapp/api/v1/session.py[39m[22m [231:15 - 243:6]
 
 Clone found (python):
- - [1m[32mapp/intelligence/tools/encounter.py[39m[22m [235:29 - 249:7] (14 lines, 117 tokens)
-   [1m[32mapp/intelligence/tools/encounter.py[39m[22m [170:2 - 181:18]
+ - [1m[32mapp/intelligence/encounter_mapper.py[39m[22m [6:1 - 30:4] (24 lines, 99 tokens)
+   [1m[32mapp/intelligence/tools/encounter.py[39m[22m [38:1 - 60:17]
+
+Clone found (python):
+ - [1m[32mapp/intelligence/intent_models.py[39m[22m [8:5 - 19:5] (11 lines, 128 tokens)
+   [1m[32mapp/intelligence/encounter_schema.py[39m[22m [38:5 - 49:4]
 
 Clone found (python):
  - [1m[32mapp/repos/__init__.py[39m[22m [67:9 - 77:7] (10 lines, 97 tokens)
@@ -2539,17 +2628,17 @@ Clone found (python):
 [90m├────────────[39m[90m┼────────────────[39m[90m┼─────────────[39m[90m┼──────────────[39m[90m┼──────────────[39m[90m┼──────────────────[39m[90m┼───────────────────┤[39m
 [90m│[39m css        [90m│[39m 31             [90m│[39m 3001        [90m│[39m 17863        [90m│[39m 1            [90m│[39m 11 (0.37%)       [90m│[39m 95 (0.53%)        [90m│[39m
 [90m├────────────[39m[90m┼────────────────[39m[90m┼─────────────[39m[90m┼──────────────[39m[90m┼──────────────[39m[90m┼──────────────────[39m[90m┼───────────────────┤[39m
-[90m│[39m javascript [90m│[39m 27             [90m│[39m 3148        [90m│[39m 33728        [90m│[39m 3            [90m│[39m 218 (6.93%)      [90m│[39m 2438 (7.23%)      [90m│[39m
+[90m│[39m javascript [90m│[39m 30             [90m│[39m 3311        [90m│[39m 35789        [90m│[39m 3            [90m│[39m 218 (6.58%)      [90m│[39m 2438 (6.81%)      [90m│[39m
 [90m├────────────[39m[90m┼────────────────[39m[90m┼─────────────[39m[90m┼──────────────[39m[90m┼──────────────[39m[90m┼──────────────────[39m[90m┼───────────────────┤[39m
-[90m│[39m tsx        [90m│[39m 29             [90m│[39m 6258        [90m│[39m 67974        [90m│[39m 7            [90m│[39m 109 (1.74%)      [90m│[39m 1048 (1.54%)      [90m│[39m
+[90m│[39m tsx        [90m│[39m 32             [90m│[39m 7110        [90m│[39m 76429        [90m│[39m 10           [90m│[39m 180 (2.53%)      [90m│[39m 1562 (2.04%)      [90m│[39m
 [90m├────────────[39m[90m┼────────────────[39m[90m┼─────────────[39m[90m┼──────────────[39m[90m┼──────────────[39m[90m┼──────────────────[39m[90m┼───────────────────┤[39m
-[90m│[39m typescript [90m│[39m 24             [90m│[39m 2517        [90m│[39m 22180        [90m│[39m 0            [90m│[39m 0 (0%)           [90m│[39m 0 (0%)            [90m│[39m
+[90m│[39m typescript [90m│[39m 24             [90m│[39m 2945        [90m│[39m 25315        [90m│[39m 0            [90m│[39m 0 (0%)           [90m│[39m 0 (0%)            [90m│[39m
 [90m├────────────[39m[90m┼────────────────[39m[90m┼─────────────[39m[90m┼──────────────[39m[90m┼──────────────[39m[90m┼──────────────────[39m[90m┼───────────────────┤[39m
-[90m│[39m python     [90m│[39m 321            [90m│[39m 53946       [90m│[39m 475988       [90m│[39m 96           [90m│[39m 1660 (3.08%)     [90m│[39m 12722 (2.67%)     [90m│[39m
+[90m│[39m python     [90m│[39m 331            [90m│[39m 57204       [90m│[39m 503292       [90m│[39m 101          [90m│[39m 1737 (3.04%)     [90m│[39m 13258 (2.63%)     [90m│[39m
 [90m├────────────[39m[90m┼────────────────[39m[90m┼─────────────[39m[90m┼──────────────[39m[90m┼──────────────[39m[90m┼──────────────────[39m[90m┼───────────────────┤[39m
-[90m│[39m [1mTotal:[22m     [90m│[39m 432            [90m│[39m 68870       [90m│[39m 617733       [90m│[39m 107          [90m│[39m 1998 (2.9%)      [90m│[39m 16303 (2.64%)     [90m│[39m
+[90m│[39m [1mTotal:[22m     [90m│[39m 448            [90m│[39m 73571       [90m│[39m 658688       [90m│[39m 115          [90m│[39m 2146 (2.92%)     [90m│[39m 17353 (2.63%)     [90m│[39m
 [90m└────────────[39m[90m┴────────────────[39m[90m┴─────────────[39m[90m┴──────────────[39m[90m┴──────────────[39m[90m┴──────────────────[39m[90m┴───────────────────┘[39m
-[90mFound 107 clones.[39m
-[3m[90mDetection time:[39m[23m: 4.681s
+[90mFound 115 clones.[39m
+[3m[90mDetection time:[39m[23m: 6.228s
 Classification: analyzer-complete
 ```

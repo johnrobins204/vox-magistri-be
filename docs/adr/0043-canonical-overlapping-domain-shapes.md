@@ -121,7 +121,7 @@ Choose option 1 (91 points).
 
 ## Pattern Impact
 
-Apply PAT-ARCH-026 (accepted) to the turn and encounter shapes and retain its
+Apply PAT-ARCH-026 (proposed) to the turn and encounter shapes and retain its
 explicit-boundary rule. Apply PAT-SPEC-001 (proposed) for characterization,
 PAT-ARCH-006 (accepted) at the reference boundary and PAT-ARCH-022 (accepted)
 for draft lifecycle preservation. No pattern status or semantics change; the

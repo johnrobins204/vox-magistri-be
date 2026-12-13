@@ -47,7 +47,7 @@ vi.mock('./lib/ws', () => ({
   })),
 }))
 
-vi.mock('./components/CharacterCreator', () => ({
+vi.mock('./components/character/CharacterCreator', () => ({
   CharacterCreator: ({ open }: { open: boolean }) => (
     open ? <div role="dialog" aria-label="Character Builder">Builder</div> : null
   ),

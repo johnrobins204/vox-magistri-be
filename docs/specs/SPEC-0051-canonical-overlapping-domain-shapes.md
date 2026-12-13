@@ -65,5 +65,5 @@ Run the focused pytest targets while each package is in progress. Tighten or add
 ## 4. Other Details (at most ten lines)
 - **Risks:** Step metadata could leak into mechanics serialization; encounter input paths currently use different CR rules and must remain distinguishable.
 - **Rollback plan:** Revert one package's focused commit independently; restore only its previous step classes/adapter or encounter models and tests, without backlog mutation.
-- **Patterns applied/created:** PAT-SPEC-001 (proposed), PAT-ARCH-006 (accepted), PAT-ARCH-011 (accepted), PAT-ARCH-021 (proposed), PAT-ARCH-022/PAT-ARCH-026 (accepted); no new pattern.
+- **Patterns applied/created:** PAT-SPEC-001 (proposed), PAT-ARCH-006 (accepted), PAT-ARCH-011 (accepted), PAT-ARCH-021/PAT-ARCH-026 (proposed), PAT-ARCH-022 (accepted); no new pattern.
 - **Non-goals:** Character/ability refactoring, creature/reference ability-score unification, data migrations, encounter balancing, draft lifecycle changes, action-economy semantic changes and frontend behavior.

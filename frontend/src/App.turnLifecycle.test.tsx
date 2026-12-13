@@ -34,8 +34,8 @@ vi.mock('./lib/ws', () => ({ openSessionSocket: vi.fn((_session, handlers) => {
   queueMicrotask(() => handlers.onOpen())
   return { handlers, close: vi.fn(), sendUserMessage: vi.fn(), sendRegenerate: vi.fn(), sendStatus: vi.fn(), sendCancel: vi.fn() }
 }) }))
-vi.mock('./components/CharacterPanel', () => ({ CharacterPanel: () => null }))
-vi.mock('./components/CharacterCreator', () => ({ CharacterCreator: () => null }))
+vi.mock('./components/character/CharacterPanel', () => ({ CharacterPanel: () => null }))
+vi.mock('./components/character/CharacterCreator', () => ({ CharacterCreator: () => null }))
 vi.mock('./components/CombatTracker', () => ({ CombatTracker: () => null }))
 vi.mock('./components/CampaignExplorer', () => ({ CampaignExplorer: () => null }))
 vi.mock('./components/DiaryModal', () => ({ DiaryModal: () => null }))

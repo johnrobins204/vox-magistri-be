@@ -22,9 +22,9 @@ import {
 import { openSessionSocket, type SessionSocket } from "./lib/ws";
 import { appendToken } from "./lib/streaming";
 import { isCanon } from "./lib/corrections";
-import { CharacterCreator } from "./components/CharacterCreator";
-import { CharacterPanel } from "./components/CharacterPanel";
-import { CharacterRosterModal } from "./components/CharacterRosterModal";
+import { CharacterCreator } from "./components/character/CharacterCreator";
+import { CharacterPanel } from "./components/character/CharacterPanel";
+import { CharacterRosterModal } from "./components/character/CharacterRosterModal";
 import { Composer } from "./components/Composer";
 import { CombatTracker } from "./components/CombatTracker";
 import { CampaignExplorer } from "./components/CampaignExplorer";

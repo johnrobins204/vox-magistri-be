@@ -1922,6 +1922,42 @@
         "Human-corrected restatement: The schema v15 runtime migration MUST NOT accept or convert obsolete legacy flat sessions.character payloads and MUST NOT introduce a backward-compatibility shim. It MUST preserve canonical Character input behavior, and obsolete/incompatible v14 data MUST cause a precise, actionable migration/data-repair error that avoids silent degradation and remains transactional. The smallest forward-only fix SHOULD be implemented as focused runtime error reporting, with any one-time data repair provided only as dedicated tooling or an explicit DB repair action outside runtime compatibility. Scope MUST remain limited to schema v15 migration behavior and focused migration tests, with no frontend changes.",
         "Closed by rebuilding the local test database from the canonical schema. No legacy conversion, compatibility shim, or runtime code change was added; obsolete test data was discarded."
       ]
+    },
+    {
+      "id": "REQ-0084",
+      "title": "Define measurable LLM sprawl requirements",
+      "restatement": "The interview SHALL request 2-3 specific recent situations in which adding or changing a prompt, tool, or workflow was difficult, including concrete evidence of duplicated files or logic, unclear ownership, difficult tests, or inconsistent errors or logging. It SHALL also request measurable criteria for judging improvement, such as time to add a workflow, number of files touched, duplicate provider calls, and architectural-test constraints. It MUST NOT propose solutions during this question.",
+      "status": "in_progress",
+      "created_at": "2026-12-13",
+      "updated_at": "2026-12-13",
+      "adr_id": null,
+      "spec_path": "docs/specs/SPEC-0075-evidence-first-priority-interview-question.md",
+      "tasks": [
+        "[COMPLETE] Restate requirement",
+        "[COMPLETE] Architecture review",
+        "[COMPLETE] Spec drafting",
+        "[PENDING] Implementation"
+      ],
+      "follow_ups": [
+        "Normative restatement (completed interview): The backend MUST use one fixed Ollama provider configured for llama3:8b and MUST expose exactly one public inference boundary. It MUST support hybrid declarative composition only through registered, coded, typed steps, with 1-3 sequential generations (default 1), 0-3 retries per LLM step (default 0), and a common per-step trace. Intermediate state MUST remain ephemeral until an atomic commit, MUST NOT support resume, and MUST execute FIFO with at most one active item and up to three queued items. The implementation MUST provide debug streaming, retain logs for 7 days or 1 GB, migrate call-response workflows first, complex workflows second, and rules lookup last, and MUST enforce architectural constraints mechanically."
+      ]
+    },
+    {
+      "id": "REQ-0085",
+      "title": "Use same-origin API paths by default in frontend",
+      "restatement": "The frontend MUST use same-origin relative /api HTTP and WebSocket URLs by default so browser requests pass through the Vite /api proxy and avoid CORS preflight failures in preview and VS Code origins; it MUST preserve explicit VITE_API_BASE_URL behavior for deployments that configure it, MUST NOT require backend changes, and its tests MUST verify default same-origin URL resolution, WebSocket handling, and explicit base URL overrides.",
+      "status": "in_progress",
+      "created_at": "2026-12-13",
+      "updated_at": "2026-12-13",
+      "adr_id": null,
+      "spec_path": null,
+      "tasks": [
+        "[COMPLETE] Restate requirement",
+        "[IN_PROGRESS] Architecture review",
+        "[PENDING] Spec drafting",
+        "[PENDING] Implementation"
+      ],
+      "follow_ups": []
     }
   ]
 }
