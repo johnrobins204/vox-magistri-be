@@ -8,8 +8,8 @@ from typing import Any
 from pydantic import BaseModel, ValidationError
 
 from app.intelligence.tools import ToolError
-from app.schemas.action_economy import adapt_draft_plan
-from app.schemas.turn import DraftActionStep, TurnDraft, TurnDraftCommitReq
+from app.schemas.action_economy import ActionEconomyPlan, ActionStep
+from app.schemas.turn import TurnDraft, TurnDraftCommitReq
 from app.services.action_economy.action_economy_transitions import ActionEconomyError
 from app.services.tool_service import UnknownToolError
 from app.services.turn.turn_workflow_display import (
@@ -137,7 +137,7 @@ def prepare_action_plan(
     if not plan_data["steps"]:
         return None, None
     try:
-        action_plan = adapt_draft_plan(plan_data)
+        action_plan = ActionEconomyPlan.model_validate(plan_data)
     except (ValidationError, ValueError) as exc:
         raise TurnWorkflowError(str(exc)) from exc
     if prepare_plan is None:
@@ -149,9 +149,9 @@ def prepare_action_plan(
     return action_plan, prepared
 
 
-def _tool_name(step: DraftActionStep | Any) -> str | None:
+def _tool_name(step: ActionStep | Any) -> str | None:
     tool_name = step.tool
-    if tool_name is None and isinstance(step, DraftActionStep) and step.action_id == "attack":
+    if tool_name is None and isinstance(step, ActionStep) and step.action_id == "attack":
         return "attack"
     return tool_name
 
@@ -189,7 +189,7 @@ def preflight_steps(
 def _execute_tool_step(
     tool_name: str,
     step_id: str,
-    step: DraftActionStep | Any,
+    step: ActionStep | Any,
     *,
     session_id: str,
     live: TurnDraft,
@@ -205,6 +205,7 @@ def _execute_tool_step(
             context={
                 "session_id": session_id,
                 "target_id": step.target_id,
+                "target_ids": step.target_ids,
                 "actor_id": live.plan.actor_id,
                 "action_economy": action_economy,
                 "store": store,

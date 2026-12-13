@@ -5,8 +5,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from app.intelligence.encounter_mapper import EncounterSearch
+from app.intelligence.encounter_mapper import build_search
+from app.intelligence.encounter_schema import TOOL_SCHEMA, EncounterSpec
+from app.intelligence.intent_models import IntentResult
 from app.intelligence.tools import ToolError, encounter
+from app.services.tool_service import ToolService
 
 
 class RecordingRng:
@@ -17,6 +20,11 @@ class RecordingRng:
     def choice(self, candidates: list[object]) -> object:
         self.candidates = candidates
         return self.selection
+
+
+def test_tool_exports_canonical_schema_for_discovery() -> None:
+    assert encounter.TOOL_SCHEMA is TOOL_SCHEMA
+    assert ToolService(discover_on_init=True).get_tool_schema("encounter") is TOOL_SCHEMA
 
 
 def test_cr_bounds_are_inclusive_and_render_selected_creature() -> None:
@@ -236,19 +244,18 @@ def test_mapped_intent_overrides_text_and_applies_difficulty() -> None:
     assert result["meta"]["region"] == "forest"
 
 
-def test_encounter_search_and_spec_intents_filter_candidates() -> None:
+def test_canonical_spec_intent_filters_candidates() -> None:
     weak = {"id": "weak", "name": "Weak", "cr": 0.25, "regions": ["forest"], "edition": "5e"}
     strong = {"id": "strong", "name": "Strong", "cr": 2, "regions": ["forest"], "edition": "5e"}
     rng = RecordingRng(weak)
     context = {"reference": {"creatures": [weak, strong]}, "rng": rng}
 
-    for intent in (
-        EncounterSearch(cr_min=0.25, cr_max=1, region="forest"),
-        encounter.EncounterSpec(region="forest", edition="2014", cr_min=0.25, cr_max=1),
-    ):
-        result = encounter.run("", {**context, "intent": intent})
-        assert rng.candidates == [weak]
-        assert result["meta"]["monster_id"] == "weak"
+    intent = EncounterSpec(region="forest", edition="2014", cr_min=0.25, cr_max=1)
+
+    result = encounter.run("", {**context, "intent": intent})
+
+    assert rng.candidates == [weak]
+    assert result["meta"]["monster_id"] == "weak"
 
 
 def test_invalid_intent_and_inverted_search_bounds_raise_before_selection() -> None:
@@ -257,7 +264,132 @@ def test_invalid_intent_and_inverted_search_bounds_raise_before_selection() -> N
     with pytest.raises(ToolError, match=f"^{re.escape(encounter.HELP)}$"):
         encounter.run("", {**context, "intent": object()})
     with pytest.raises(ToolError, match=r"^cr_min cannot be greater than cr_max\.$"):
-        encounter.run("", {**context, "intent": EncounterSearch(cr_min=2, cr_max=1)})
+        encounter.run("", {**context, "intent": EncounterSpec(cr_min=2, cr_max=1)})
+    assert rng.candidates is None
+
+
+def test_mapper_returns_canonical_spec_with_mapped_difficulty_and_explicit_bounds() -> None:
+    intent = IntentResult(
+        tool="encounter",
+        level=4,
+        region="FOREST",
+        difficulty="hard",
+        family="beast",
+        theme="hunting",
+        role="skirmisher",
+    )
+
+    mapped = build_search(intent)
+
+    assert mapped == EncounterSpec(
+        level=4,
+        region="forest",
+        difficulty="hard",
+        family="beast",
+        theme="hunting",
+        role="skirmisher",
+        cr_min=2,
+        cr_max=7,
+    )
+    assert mapped.__class__.__module__ == "app.intelligence.encounter_schema"
+    assert TOOL_SCHEMA.name == "encounter"
+    assert build_search(
+        {
+            "level": 10,
+            "region": "FOREST",
+            "edition": "2014",
+            "difficulty": "deadly",
+            "family": "dragon",
+            "theme": "siege",
+            "role": "leader",
+            "cr_min": "1/2",
+            "cr_max": 12,
+        }
+    ) == EncounterSpec(
+        level=10,
+        region="forest",
+        edition="2014",
+        difficulty="deadly",
+        family="dragon",
+        theme="siege",
+        role="leader",
+        cr_min=0.5,
+        cr_max=12,
+    )
+
+
+@pytest.mark.parametrize(
+    ("difficulty", "cr_max"),
+    [
+        (None, 5),
+        ("easy", 3),
+        ("hard", 7),
+        ("deadly", 9),
+    ],
+)
+def test_mapper_applies_all_difficulty_cr_bounds(difficulty: str | None, cr_max: float) -> None:
+    mapped = build_search({"level": 4, "difficulty": difficulty})
+
+    assert mapped.cr_min == 2
+    assert mapped.cr_max == cr_max
+
+
+@pytest.mark.parametrize("level", [0, 21, "zero"])
+def test_mapped_level_rejects_direct_boundary_violations(level: object) -> None:
+    message = "Level must be numeric." if level == "zero" else "Level must be between 1 and 20."
+
+    with pytest.raises(ToolError, match=f"^{re.escape(message)}$"):
+        encounter.run(
+            "",
+            {
+                "intent": {"level": level},
+                "reference": {"creatures": [{"id": "valid", "cr": 1}]},
+            },
+        )
+
+
+def test_direct_spec_parser_preserves_declared_encounter_fields() -> None:
+    spec = encounter._parse_args(
+        "level=5 region=FOREST edition=2014 difficulty=hard "
+        "family=beast theme=hunting role=skirmisher cr_max=6"
+    )
+
+    assert spec == EncounterSpec(
+        level=5,
+        region="forest",
+        edition="2014",
+        difficulty="hard",
+        family="beast",
+        theme="hunting",
+        role="skirmisher",
+        cr_min=2,
+        cr_max=6,
+    )
+    assert not hasattr(encounter, "_spec_from_mapped")
+
+
+@pytest.mark.parametrize(
+    ("intent", "message"),
+    [
+        ({"region": "Atlantis"}, "Unknown region 'atlantis'."),
+        ({"edition": "2025"}, "Edition must be 2014 or 2024."),
+        ({"level": "many"}, "Level must be numeric."),
+        ({"cr_min": -1}, "cr_min must be a non-negative number."),
+    ],
+)
+def test_mapped_spec_preserves_validation_errors(intent: dict[str, object], message: str) -> None:
+    rng = RecordingRng({"id": "unused", "cr": 1})
+
+    with pytest.raises(ToolError, match=f"^{re.escape(message)}$"):
+        encounter.run(
+            "",
+            {
+                "intent": intent,
+                "reference": {"creatures": [{"id": "valid", "cr": 1}]},
+                "rng": rng,
+            },
+        )
+
     assert rng.candidates is None
 
 

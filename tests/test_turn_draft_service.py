@@ -1,6 +1,7 @@
 import pytest
 
 from app.repos import SqliteSessionStore
+from app.schemas.action_economy import ActionEconomyPlan
 from app.schemas.turn import TurnDraftPlan
 from app.schemas.turn_plan import TurnPlanProposal
 from app.services.turn.turn_draft_service import (
@@ -134,6 +135,86 @@ def test_model_plan_that_overspends_is_saved_invalid_and_commit_rejects():
     assert "movement budget exceeded" in draft.validation.errors
     with pytest.raises(TurnDraftServiceError, match="Draft validation failed"):
         TurnDraftService(store=store).lock_commit("s1", draft.draft_id, draft.revision)
+
+
+def test_preview_receives_shared_step_metadata_and_targets():
+    class Preview:
+        def __init__(self):
+            self.plan = None
+
+        def prepare_plan(self, session_id, plan):
+            assert session_id == "s1"
+            self.plan = plan
+
+    preview = Preview()
+    draft = service_for_unit(preview).start_turn(
+        "s1",
+        "Attack both goblins",
+        plan={
+            "actor_id": "hero",
+            "steps": [
+                {
+                    "kind": "action",
+                    "action_id": "attack",
+                    "tool": "attack",
+                    "args": "sword vs 12",
+                    "target_id": "goblin-1",
+                    "target_ids": ["goblin-1", "goblin-2"],
+                }
+            ],
+        },
+    )
+
+    assert draft.validation.valid is True
+    assert isinstance(preview.plan, ActionEconomyPlan)
+    step = preview.plan.steps[0]
+    assert step.tool == "attack"
+    assert step.args == "sword vs 12"
+    assert step.target_id == "goblin-1"
+    assert step.target_ids == ["goblin-1", "goblin-2"]
+
+
+def test_preview_preflight_receives_shared_step_metadata_and_targets():
+    store = SqliteSessionStore(":memory:")
+    store.create_session("s1")
+
+    class Tools:
+        def __init__(self):
+            self.calls = []
+
+        def preflight(self, name, args, context):
+            self.calls.append((name, args, context))
+            return {"text": "valid", "meta": {"tool": name}}
+
+    tools = Tools()
+    service = TurnDraftService(store=store, tool_service=tools)
+    draft = service.start_turn(
+        "s1",
+        "Attack both goblins",
+        plan={
+            "actor_id": "hero",
+            "steps": [
+                {
+                    "kind": "action",
+                    "action_id": "attack",
+                    "tool": "attack",
+                    "args": "sword vs 12",
+                    "target_id": "goblin-1",
+                    "target_ids": ["goblin-1", "goblin-2"],
+                }
+            ],
+        },
+    )
+
+    response = service.preview("s1", draft.draft_id, draft.revision)
+
+    assert response.validation.valid is True
+    name, args, context = tools.calls[0]
+    assert name == "attack"
+    assert args == "sword vs 12"
+    assert context["target_id"] == "goblin-1"
+    assert context["target_ids"] == ["goblin-1", "goblin-2"]
+    assert context["actor_id"] == "hero"
 
 
 def test_planner_without_a_plan_saves_invalid_fallback_with_guidance():

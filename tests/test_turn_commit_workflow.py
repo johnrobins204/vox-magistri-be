@@ -1,5 +1,6 @@
 import pytest
 
+from app.schemas.action_economy import ActionEconomyPlan
 from app.schemas.turn import TurnDraftCommitReq
 from app.services.turn.turn_workflow_service import TurnWorkflowError, TurnWorkflowService
 
@@ -168,6 +169,8 @@ class Economy:
         }
 
     def prepare_plan(self, session_id, plan, **kwargs):
+        self.prepared_plan = plan
+
         class Prepared:
             pass
 
@@ -192,12 +195,14 @@ class Economy:
 class Tools:
     def __init__(self, narration_error=None):
         self.calls = []
+        self.preflight_calls = []
         self.narration_error = narration_error
 
     def list_tools(self):
         return {"narrate": "app.intelligence.tools.narrate"}
 
     def preflight(self, name, args="", context=None):
+        self.preflight_calls.append((name, args, context))
         return {"text": "valid", "meta": {"tool": name, "preflight": True}}
 
     def invoke(self, name, args="", context=None):
@@ -226,6 +231,34 @@ def test_commit_draft_prepares_then_submits_one_store_commit(monkeypatch):
     assert evidence["identity"] == "d-1:1"
     assert evidence["draft_id"] == "d-1"
     assert evidence["revision"] == 1
+
+
+def test_commit_preserves_shared_step_metadata_for_preflight_and_execution():
+    store = DraftStore()
+    store.draft["plan"]["steps"] = [
+        {
+            "kind": "action",
+            "action_id": "attack",
+            "tool": "attack",
+            "args": "sword vs 12",
+            "target_id": "goblin-1",
+            "target_ids": ["goblin-1", "goblin-2"],
+        }
+    ]
+    economy = Economy()
+    tools = Tools()
+    service = TurnWorkflowService(tools, store, action_economy=economy)
+
+    service.commit_draft("s-1", TurnDraftCommitReq(draft_id="d-1", revision=1))
+
+    assert isinstance(economy.prepared_plan, ActionEconomyPlan)
+    step = economy.prepared_plan.steps[0]
+    assert step.tool == "attack"
+    assert step.args == "sword vs 12"
+    assert step.target_id == "goblin-1"
+    assert step.target_ids == ["goblin-1", "goblin-2"]
+    assert tools.preflight_calls[0][2]["target_ids"] == ["goblin-1", "goblin-2"]
+    assert tools.calls[0][2]["target_ids"] == ["goblin-1", "goblin-2"]
 
 
 def test_commit_programmer_error_is_not_treated_as_missing_capability():

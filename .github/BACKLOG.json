@@ -1507,19 +1507,39 @@
       "id": "REQ-0064",
       "title": "Consolidate overlapping gameplay domain models",
       "restatement": "The codebase MUST define one canonical shape for overlapping ability-score and character models across app/models/character/, app/reference/creatures.py, and app/intelligence/character_mods.py; Character concrete submodels MUST be typed instead of Any; action-economy and turn-step schemas MUST be unified with adapt_draft_plan removed; and encounter specifications MUST be reconciled across encounter_schema.py, encounter_mapper.py, and tools/encounter.py without changing delivered behavior.",
-      "status": "in_progress",
+      "status": "completed",
       "created_at": "2026-12-11",
-      "updated_at": "2026-12-11",
+      "updated_at": "2026-12-13",
       "adr_id": "ADR-0043",
       "spec_path": "docs/specs/SPEC-0051-canonical-overlapping-domain-shapes.md",
       "tasks": [
         "[COMPLETE] Restate requirement",
         "[COMPLETE] Architecture review",
         "[COMPLETE] Spec drafting",
-        "[PENDING] Implementation"
+        "[COMPLETE] SPEC-0051 WP-1/WP-2/WP-3 delivered and fully verified; creature/reference ability-score reconciliation explicitly deferred."
       ],
       "follow_ups": [
-        "Dependency/reconciliation: refactors the character, turn-step, action-economy and encounter shapes already delivered by REQ-0020/0022/0032/0049/0052/0056; no completed behavior is reopened. Depends on human acceptance of ADR-0043 and PAT-ARCH-026."
+        "Dependency/reconciliation: refactors the character, turn-step, action-economy and encounter shapes already delivered by REQ-0020/0022/0032/0049/0052/0056; no completed behavior is reopened. Depends on human acceptance of ADR-0043 and PAT-ARCH-026.",
+        "WP-3 blocker: re-export the encounter TOOL_SCHEMA from the registered tool module and add a ToolService schema-discovery regression test.",
+        "WP-3 follow-up: preserve mapped explicit-level validation parity (including level 0 and out-of-range values) with direct inputs and add boundary tests.",
+        "WP-3 follow-up: cover easy, default and adjusted difficulty matrices plus explicit-CR precedence across mapped/direct inputs.",
+        "Resolved WP-3 blocker: encounter tool re-exports canonical TOOL_SCHEMA and schema-discovery regression coverage passes.",
+        "Resolved WP-3 follow-up: mapped explicit-level parity now rejects 0 and out-of-range values and boundary tests pass.",
+        "Resolved WP-3 follow-up: easy/default/hard/deadly mapped difficulty matrices and explicit-CR precedence are covered and passing.",
+        "Remaining WP-1 acceptance gap: add explicit ownership/source guards proving the completed Character baseline and forbidden-surface absence in its named characterization tests.",
+        "Remaining WP-2 acceptance gap: strengthen preview/commit characterization for shared metadata target handling and workflow-visible behavior, or explicitly prove existing coverage satisfies T-2.3.",
+        "Resolved cleanup evidence: WP-1 explicitly guards canonical AbilityScores ownership and selected Character/action-economy consumers; WP-2 verifies ActionEconomyPlan target_ids metadata through commit preflight/execution and production commit now forwards target_ids.",
+        "Remaining WP-1 acceptance gap: add a guard proving every concrete Character submodel annotation is not Any.",
+        "Remaining WP-2 acceptance gap: add focused preview workflow evidence that metadata and target_ids reach canonical plan preparation and tool preflight.",
+        "Remaining WP-3 acceptance gap: replace the export-only schema assertion with a ToolService.get_tool_schema encounter discovery regression test.",
+        "Resolved WP-1 verification: concrete Character submodel annotations are guarded against Any, canonical AbilityScores ownership is asserted, and named character/action-economy consumers have structural checks; full gate passes.",
+        "Resolved WP-3 verification: encounter schema export is discovered through ToolService.get_tool_schema and mapped direct-boundary validation, CR precedence, difficulty matrices, rendering, filtering and metadata coverage passes.",
+        "Closeout evidence: SPEC-0051 and ADR-0043 reviewed; scripts/gate.sh passes with pytest 1991 passed/4 skipped, Ruff, Black, and frontend install/test/build. Creature/reference score reconciliation remains explicitly deferred and non-blocking per ADR-0043.",
+        "Blocking closeout gap superseding prior WP-2 evidence claim: production preview forwards metadata and target_ids to tool preflight, but tests/test_turn_draft_service.py only proves ActionEconomyPlan preparation; add a preview() workflow assertion that records the tool preflight context.",
+        "Final verification supersedes prior WP gaps: WP-1 canonical Character ownership guards, WP-2 start/preview/commit metadata and target_ids evidence, and WP-3 canonical encounter schema/tool discovery evidence all pass. scripts/gate.sh: pytest 1992 passed, 4 skipped; Ruff, Black, frontend tests, and build green.",
+        "Resolution: creature/reference ability-score reconciliation remains explicitly deferred and non-blocking under ADR-0043/SPEC-0051; no requirement change or production reconciliation is required for REQ-0064 closeout.",
+        "Closeout blocker: SPEC-0051 front matter still declares status draft; align it to accepted per repository convention before final REQ-0064 completion.",
+        "Resolved closeout: SPEC-0051 is accepted; final gate passes with pytest 1992 passed/4 skipped, Ruff, Black, frontend install/test/build, and deferred creature/reference ability work remains non-blocking."
       ]
     },
     {

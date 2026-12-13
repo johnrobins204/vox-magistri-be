@@ -1,7 +1,10 @@
+import ast
 from decimal import Decimal
+from pathlib import Path
+from typing import Any
 
 import pytest
-from pydantic import ValidationError
+from pydantic import BaseModel, ValidationError
 
 from app.models import (
     AbilityScores,
@@ -15,6 +18,11 @@ from app.models import (
     ValuablesEntry,
     ability_modifier,
 )
+from app.models.action_economy.actors import NPCProfile
+from app.models.character.proficiencies import CharacterProficiencies
+from app.models.character.progression import CharacterProgression
+from app.models.character.skills import CharacterSkills
+from app.models.character.spellcasting import SpellcastingProfile
 
 
 def test_ability_modifier_math():
@@ -26,6 +34,56 @@ def test_ability_modifier_math():
     scores = AbilityScores(strength=16, dexterity=8)
     assert scores.modifier("strength") == 3
     assert scores.modifier("dexterity") == -1
+
+
+def test_canonical_character_model_ownership_surfaces_are_structurally_stable():
+    concrete_submodels = {
+        "identity",
+        "proficiencies",
+        "hit_points",
+        "abilities",
+        "treasure",
+        "inventory",
+        "economy_profile",
+        "spellcasting",
+        "progression",
+        "skills",
+    }
+    annotations = {name: Character.model_fields[name].annotation for name in concrete_submodels}
+    assert all(annotation is not Any for annotation in annotations.values())
+    assert all(
+        isinstance(annotation, type) and issubclass(annotation, BaseModel)
+        for annotation in annotations.values()
+    )
+    assert annotations["abilities"] is AbilityScores
+    assert NPCProfile.model_fields["abilities"].annotation is AbilityScores
+    assert annotations["spellcasting"] is SpellcastingProfile
+    assert annotations["progression"] is CharacterProgression
+    assert annotations["proficiencies"] is CharacterProficiencies
+    assert annotations["skills"] is CharacterSkills
+    assert AbilityScores.__module__ == "app.models.character.ability"
+
+    root = Path(__file__).parents[1]
+    consumers = (
+        root / "app/models/character/character.py",
+        root / "app/models/action_economy/actors.py",
+        root / "app/intelligence/character_mods.py",
+    )
+    for path in consumers:
+        tree = ast.parse(path.read_text())
+        assert not any(
+            isinstance(node, ast.ClassDef) and node.name == "AbilityScores"
+            for node in ast.walk(tree)
+        )
+        assert not any(
+            isinstance(node, ast.ImportFrom) and node.module == "app.reference.creatures"
+            for node in ast.walk(tree)
+        )
+        assert not any(
+            isinstance(node, ast.ImportFrom)
+            and any(alias.name == "AbilityScores" and alias.asname for alias in node.names)
+            for node in ast.walk(tree)
+        )
 
 
 def test_mutable_assignment_validation_enforced():

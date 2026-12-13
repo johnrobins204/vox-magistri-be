@@ -5,84 +5,10 @@ from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
-from app.schemas.action_economy import ActionEconomyPlan
+from app.schemas.action_economy import ActionEconomyPlan, EndTurnStep, PlanStep
 from app.type_defs import MAX_INPUT_CHARS
 
 PreservedPrompt = Annotated[str, StringConstraints(strip_whitespace=False)]
-
-
-class _ClosedDraftStep(BaseModel):
-    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True, frozen=True)
-
-    ruleset: Literal["5.5e"] = "5.5e"
-    tool: str | None = Field(default=None, min_length=1, max_length=64)
-    args: str | None = Field(default=None, max_length=200)
-    target_id: str | None = Field(default=None, min_length=1, max_length=64)
-    target_ids: list[str] = Field(default_factory=list, max_length=20)
-
-
-class DraftMoveStep(_ClosedDraftStep):
-    kind: Literal["move"] = "move"
-    distance_feet: int = Field(..., ge=0, le=300)
-
-
-class DraftActionStep(_ClosedDraftStep):
-    kind: Literal["action"] = "action"
-    action_id: str = Field(..., min_length=1, max_length=64, pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
-
-
-class DraftBonusStep(_ClosedDraftStep):
-    kind: Literal["bonus"] = "bonus"
-    action_id: str = Field(..., min_length=1, max_length=64, pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
-
-
-class DraftReactionStep(_ClosedDraftStep):
-    kind: Literal["reaction"] = "reaction"
-    action_id: str = Field(..., min_length=1, max_length=64, pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
-
-
-class DraftCheckStep(_ClosedDraftStep):
-    kind: Literal["check"] = "check"
-    ability: Literal["strength", "dexterity", "constitution", "intelligence", "wisdom", "charisma"]
-    skill: str | None = Field(default=None, min_length=1, max_length=40)
-    dc: int = Field(..., ge=1, le=30)
-
-
-class DraftSaveStep(_ClosedDraftStep):
-    kind: Literal["save"] = "save"
-    ability: Literal["strength", "dexterity", "constitution", "intelligence", "wisdom", "charisma"]
-    dc: int = Field(..., ge=1, le=30)
-
-
-class DraftCastStep(_ClosedDraftStep):
-    kind: Literal["cast"] = "cast"
-    spell_id: str = Field(..., min_length=1, max_length=64, pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
-    target_ids: list[str] = Field(default_factory=list, max_length=20)
-
-
-class DraftResourceStep(_ClosedDraftStep):
-    kind: Literal["resource"] = "resource"
-    resource_id: str = Field(
-        ..., min_length=1, max_length=64, pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$"
-    )
-
-
-class DraftEndTurnStep(_ClosedDraftStep):
-    kind: Literal["end-turn"] = "end-turn"
-
-
-DraftPlanStep = Annotated[
-    DraftMoveStep
-    | DraftActionStep
-    | DraftBonusStep
-    | DraftReactionStep
-    | DraftCheckStep
-    | DraftSaveStep
-    | DraftCastStep
-    | DraftResourceStep
-    | DraftEndTurnStep,
-    Field(discriminator="kind"),
-]
 
 
 class TurnDraftPlan(BaseModel):
@@ -90,13 +16,13 @@ class TurnDraftPlan(BaseModel):
 
     actor_id: str = Field(default="player", min_length=1, max_length=64)
     ruleset: Literal["5.5e"] = "5.5e"
-    steps: list[DraftPlanStep] = Field(default_factory=list, max_length=20)
+    steps: list[PlanStep] = Field(default_factory=list, max_length=20)
 
     @model_validator(mode="after")
     def validate_plan_rules(self) -> TurnDraftPlan:
         if any(step.ruleset != self.ruleset for step in self.steps):
             raise ValueError("mixed or mismatched ruleset")
-        if sum(isinstance(step, DraftEndTurnStep) for step in self.steps) > 1:
+        if sum(isinstance(step, EndTurnStep) for step in self.steps) > 1:
             raise ValueError("duplicate end-turn step")
         return self
 
@@ -424,16 +350,6 @@ __all__ = [
     "TurnDeclarationReq",
     "OpeningNarrationResp",
     "TurnResultResp",
-    "DraftActionStep",
-    "DraftBonusStep",
-    "DraftCastStep",
-    "DraftCheckStep",
-    "DraftEndTurnStep",
-    "DraftMoveStep",
-    "DraftReactionStep",
-    "DraftResourceStep",
-    "DraftSaveStep",
-    "DraftPlanStep",
     "TurnDraft",
     "TurnDraftCancelReq",
     "TurnDraftCommitReq",

@@ -1,115 +1,128 @@
 ---
 id: ADR-0043
-status: proposed
+status: accepted
 date: 2026-12-11
 requirement: REQ-0064
 supersedes: null
 superseded_by: null
 ---
 
-# Canonicalize overlapping character, turn and encounter shapes
+# Canonicalize overlapping turn and encounter shapes
 
 ## Context
 
-REQ-0064 combines three verified duplication surfaces. `Character` in
-`app/models/character/character.py` defines ability, identity, skill,
-proficiency, spellcasting and progression variants locally while separate
-`identity.py`, `skills.py`, `proficiencies.py`, `spellcasting.py` and
-`progression.py` define richer versions; four concrete `Character` fields are
-`Any`. `app/reference/creatures.py` defines a third ability model, and
-`app/intelligence/character_mods.py` dynamically accepts short/long and
-upper/lower spellings.
+REQ-0064 identified several overlapping model surfaces. Human review now
+authorizes the draft/action-step and encounter reconciliation and explicitly
+defers creature/reference ability-score reconciliation from this requirement.
+`app/reference/creatures.py` may therefore retain its boundary-specific score
+shape; it is not a prerequisite or blocker for the authorized work.
 
-`app/schemas/action_economy.py` and `app/schemas/turn.py` independently define
-the same nine discriminated steps, forcing `adapt_draft_plan`; tests currently
-characterize that projection. Encounter intent is described by
-`encounter_schema.py` and `intent_models.py`, converted to
-`encounter_mapper.py::EncounterSearch`, then converted again to
+`app/models/character/ability.py::AbilityScores` and the `Character` submodels
+are already canonical and complete from prior refactors. `Character` and its
+ability consumers use those concrete models, including
+`app/models/action_economy/actors.py` and
+`app/intelligence/character_mods.py`. This ADR does not reopen that ownership,
+move `AbilityScores`, unify it with `Creature`, or alter character/reference
+serialization.
+
+The remaining duplication is concrete. `app/schemas/action_economy.py` and
+`app/schemas/turn.py` define the same nine discriminated steps, requiring
+`adapt_draft_plan` between draft and execution. Encounter intent is converted
+from `encounter_schema.py` inputs through
+`encounter_mapper.py::EncounterSearch`, then through
 `tools/encounter.py::EncounterSpec`.
 
-PAT-ARCH-006 governs reference-data contracts, PAT-ARCH-022 governs the
-accepted draft lifecycle, and PAT-SPEC-001 requires targeted characterization
-before cleanup. Neither is changed by this decision.
+PAT-ARCH-006 governs reference-data boundaries, PAT-ARCH-022 governs the
+draft lifecycle, and PAT-SPEC-001 requires characterization before cleanup.
+No character or creature boundary change is part of this decision.
 
 ## Decision Drivers
 
 | Dimension | Weight | Why it matters here |
 |---|---:|---|
-| Simplicity / smallest-edit fit | 3 | The requirement is a multi-surface reconciliation, not a domain rewrite. |
-| Reversibility | 3 | Persisted character JSON and draft receipts already exist. |
-| Maintainability for one part-time person | 3 | Duplicate validators currently make each schema change multi-location work. |
-| Reuse of existing patterns/dependencies | 2 | Pydantic v2 and current character/domain modules already provide the needed types. |
-| Fun / learning value | 2 | Direct typing and discriminated unions are bounded, useful work. |
-| Performance / scalability | 1 | The models are local and no scale target is present. |
+| Simplicity / smallest-edit fit | 3 | Complete two bounded reconciliations without reopening character/reference models. |
+| Reversibility | 3 | Draft receipts and encounter selection are observable today. |
+| Maintainability for one part-time person | 3 | Duplicate validators and adapters require parallel edits. |
+| Reuse of existing patterns/dependencies | 2 | Existing Pydantic discriminated unions are sufficient. |
+| Fun / learning value | 2 | Direct typing and canonical schema ownership are bounded work. |
+| Performance / scalability | 1 | No scale target is present. |
 | Security hardening | 1 | No new trust boundary is requested. |
-| Delivered behavior preservation | 3 | Character payloads, draft lifecycle and encounter selection are observable today. |
-| Canonical-shape integrity | 3 | The purpose of REQ-0064 is to remove competing definitions and `Any`/adapter seams. |
+| Delivered behavior preservation | 3 | Draft lifecycle and encounter selection must remain observable. |
+| Canonical-shape integrity | 3 | REQ-0064 must remove the authorized duplicate shapes and adapters. |
 
 ## Considered Options
 
-1. **Domain-owned canonical models:** consolidate character and ability
-   definitions in `app/models/character/`; use one step union in
-   `app.schemas.action_economy` for draft and execution plans; put one
-   `EncounterSpec` in `encounter_schema.py` and make the mapper and tool consume
-   it. Preserve public serialized forms with explicit boundary projections.
-2. **Neutral shared-schema package:** create new shared DTOs for all three
-   areas and keep domain-specific models as mappings into those DTOs.
-3. **Status quo with guarded adapters:** retain parallel models, the `Any`
-   fields and `adapt_draft_plan`, adding only structural tests and comments.
+1. **Domain-owned canonical models for authorized surfaces:** keep the
+   completed character models unchanged, share the action-economy step union
+   with drafts, and own one complete encounter specification in
+   `encounter_schema.py`. Preserve behavior through explicit input and output
+   boundaries.
+2. **Original broad reconciliation:** also unify `Character` and `Creature`
+   ability-score models and broaden the requirement into reference-data
+   projection. This is deferred by human decision.
+3. **Neutral shared-schema package:** introduce a DTO layer for turn and
+   encounter data, retaining mappings into domain-specific models.
+4. **Status quo with guarded adapters:** retain duplicate step classes,
+   `adapt_draft_plan`, `EncounterSearch`, and the tool-local `EncounterSpec`,
+   adding only characterization tests.
 
 ## Rubric Scoring
 
-Scores are 1 (poor) to 5 (strong); weighted total uses 3/2/1 weights above.
+Scores are 1 (poor) to 5 (strong); weighted total uses the 3/2/1 weights above.
 
 | Option | Simplicity | Reversibility | Maintainability | Reuse | Fun | Perf | Security | Behavior | Canonical shape | Weighted total |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 1. Domain-owned | 5 — edits current owner modules | 4 — boundary projections can retain old formats | 5 — one definition per concept | 5 — existing Pydantic models are reused | 3 — focused typing work | 3 — no material path change | 3 — no new boundary | 4 — current tests can lock each projection | 5 — removes duplicate unions and local specs | **91** |
-| 2. Neutral DTO package | 3 — adds a layer and four migration directions | 3 — projections and imports are harder to unwind | 4 — one type, but ownership is less local | 3 — existing models become wrappers | 4 — new modeling exercise | 3 — extra validation only if misused | 3 — no security change | 4 — can retain formats with mappings | 4 — canonical DTO, but local models may drift | **74** |
-| 3. Guarded adapters | 5 — no consolidation | 5 — only tests/comments added | 1 — schema changes still cross duplicates | 4 — uses current code unchanged | 1 — mostly preserves debt | 3 — no runtime change | 3 — no security change | 5 — behavior is untouched | 1 — retains competing shapes | **67** |
+| 1. Authorized domain-owned | 5 | 4 | 5 | 5 | 3 | 3 | 3 | 4 | 5 | **91** |
+| 2. Broad reconciliation | 2 | 3 | 4 | 3 | 3 | 3 | 3 | 3 | 4 | **66** |
+| 3. Neutral DTO package | 3 | 3 | 4 | 3 | 4 | 3 | 3 | 4 | 4 | **74** |
+| 4. Guarded adapters | 5 | 5 | 1 | 4 | 1 | 3 | 3 | 5 | 1 | **67** |
 
 ## Decision Outcome
 
-Choose option 1 (91 points). The current domain modules already provide the
-correct ownership seams, so a new DTO layer would add indirection without a
-second use case.
+Choose option 1 (91 points).
 
-- `app/models/character/identity.py` owns the canonical ability-score shape;
-  `Character.abilities` and creature ability data consume it. Internal consumers
-  use that shape, while character/reference serialization projections preserve
-  today's externally delivered field spellings.
-- `Character` uses the concrete types from the existing character submodel
-  modules for `spellcasting`, `progression`, `proficiencies` and `skills`; no
-  duplicate class with the same meaning remains in `character.py`.
-- The action-economy step union is the one mechanics union. Draft and execution
-  plan containers may differ in empty/non-empty lifecycle rules, but share those
-  exact step types and can be validated directly without `adapt_draft_plan`.
-  Optional draft/tool metadata remains closed and server-owned on the shared
-  steps so commit behavior is unchanged.
-- `encounter_schema.py` owns the complete encounter specification and the tool
-  declaration schema. `build_search` returns that specification, preserving
-  its existing difficulty-to-CR behavior, and `tools/encounter.py` consumes it
-  without a local dataclass or mapping adapter. Level/region/edition and direct
-  argument behavior remain characterized by tests.
-
-The trade-off is that accepted formats require a few explicit boundary
-projections instead of letting each internal caller infer names dynamically.
+- Preserve `app/models/character/ability.py::AbilityScores` and its current
+  `Character`, action-economy and character-modifier consumers as the completed
+  canonical character implementation. Do not modify them for REQ-0064.
+- Keep the creature/reference ability-score model and its serialization
+  deferred. No new alias, direct import, compatibility shim or projection
+  between `Character` and `Creature` is authorized here.
+- `app.schemas.action_economy` owns the one mechanics step union. Draft and
+  execution plan containers may retain different empty/non-empty lifecycle
+  rules but MUST use those same step types. Closed server/tool metadata needed
+  by drafts remains explicit on the shared step types. Callers validate a
+  draft directly as `ActionEconomyPlan`; `adapt_draft_plan` is removed.
+- `app/intelligence/encounter_schema.py` owns the complete closed encounter
+  specification and its tool declaration. Direct tool arguments and
+  `IntentResult` mapping are explicit boundaries that produce that shape;
+  `EncounterSearch`, the tool-local `EncounterSpec`, and `_spec_from_mapped`
+  are removed. Existing normalization, CR/default/override behavior, errors,
+  filtering and output remain unchanged.
+- Store and wire forms remain explicit boundaries under REQ-0062: reshape
+  internal callers directly and do not add compatibility aliases or adapters.
 
 ## Consequences
 
-- Positive: validation and type checking identify one definition for each
-  overlapping concept.
-- Positive: `adapt_draft_plan` and the encounter dataclass/mapping chain
-  disappear rather than becoming another supported compatibility path.
-- Negative: the first implementation package must lock character, draft and
-  encounter serialization before moving types.
-- Risk: richer character submodels may reject legacy stored values that old
-  `Any` fields accepted; implementation must normalize known stored forms at
-  the persistence boundary and fail tests if normalization changes output.
-- Follow-up: PAT-SPEC-001 should drive named-scope lints/characterization tests
-  for duplicate class names, `Any` annotations and the removed adapter.
+- Positive: authorized turn and encounter consumers validate against one
+  definition, while completed character ownership remains stable.
+- Positive: `adapt_draft_plan` and the encounter mapping chain disappear rather
+  than becoming supported compatibility paths.
+- Positive: deferred creature data cannot block preview, commit or encounter
+  implementation.
+- Negative: shared step models must carry the smallest closed set of draft/tool
+  metadata without leaking it from mechanics serialization.
+- Risk: encounter intent currently lacks fields such as edition and explicit CR
+  bounds that direct arguments support. The canonical schema and boundary
+  validators must preserve every current accepted route without making one
+  input mode silently acquire another's behavior.
+- Follow-up: implement the two authorized package scopes in SPEC-0051 with
+  characterization tests first; pursue creature/reference reconciliation only
+  under separate human-approved work.
 
 ## Pattern Impact
 
-Create PAT-ARCH-026 as `proposed`. Use accepted PAT-ARCH-006, PAT-ARCH-022 and
-PAT-SPEC-001 (frontmatter status accepted) and proposed PAT-ARCH-020/021 without
-modifying them. No accepted pattern status or semantics changes.
+Apply PAT-ARCH-026 (accepted) to the turn and encounter shapes and retain its
+explicit-boundary rule. Apply PAT-SPEC-001 (proposed) for characterization,
+PAT-ARCH-006 (accepted) at the reference boundary and PAT-ARCH-022 (accepted)
+for draft lifecycle preservation. No pattern status or semantics change; the
+deferred creature/Character decision is scope-specific.

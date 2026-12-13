@@ -5,18 +5,7 @@ from typing import Any
 
 from pydantic import ValidationError
 
-from app.schemas.turn import (
-    DraftActionStep,
-    DraftBonusStep,
-    DraftCastStep,
-    DraftCheckStep,
-    DraftEndTurnStep,
-    DraftMoveStep,
-    DraftReactionStep,
-    DraftResourceStep,
-    DraftSaveStep,
-    TurnDraftPlan,
-)
+from app.schemas.turn import TurnDraftPlan
 from app.schemas.turn_plan import TurnPlanProposal
 
 
@@ -76,18 +65,6 @@ def normalize_turn_plan(plan: TurnDraftPlan | dict[str, Any]) -> TurnDraftPlan:
     except ValidationError as exc:
         raise PlanningError("proposal plan failed strict draft-plan validation") from exc
 
-    step_classes = (
-        DraftMoveStep,
-        DraftActionStep,
-        DraftBonusStep,
-        DraftReactionStep,
-        DraftCheckStep,
-        DraftSaveStep,
-        DraftCastStep,
-        DraftResourceStep,
-        DraftEndTurnStep,
-    )
-    del step_classes  # types are intentionally retained by TurnDraftPlan validation
     steps = sorted(copied.steps, key=lambda step: _STEP_ORDER.get(step.kind, 99))
     return TurnDraftPlan(
         actor_id=copied.actor_id,

@@ -12,11 +12,12 @@ from __future__ import annotations
 import random
 import re
 from collections.abc import Mapping
-from dataclasses import dataclass
-from types import SimpleNamespace
 from typing import Any
 
-from app.intelligence.encounter_mapper import EncounterSearch, build_search
+from app.intelligence.encounter_mapper import build_search
+from app.intelligence.encounter_schema import TOOL_SCHEMA as TOOL_SCHEMA
+from app.intelligence.encounter_schema import EncounterSpec
+from app.intelligence.intent_models import IntentResult
 from app.intelligence.tools import ToolError
 
 NAME = "encounter"
@@ -104,15 +105,6 @@ _FRACTION_MAP: dict[str, float] = {
 }
 
 
-@dataclass(frozen=True)
-class EncounterSpec:
-    level: int | None = None
-    region: str | None = None
-    edition: str | None = None
-    cr_min: float | None = None
-    cr_max: float | None = None
-
-
 def run(args: str, context: dict) -> dict[str, Any]:
     cleaned_args = (args or "").strip()
     if cleaned_args.lower() == "help":
@@ -149,41 +141,26 @@ def run(args: str, context: dict) -> dict[str, Any]:
 def _resolve_spec(args: str, context: dict) -> EncounterSpec:
     intent = context.get("intent")
     if intent is not None:
-        if isinstance(intent, EncounterSpec | EncounterSearch):
-            return _spec_from_mapped(intent)
+        if isinstance(intent, EncounterSpec):
+            if (
+                intent.cr_min is not None
+                and intent.cr_max is not None
+                and intent.cr_min > intent.cr_max
+            ):
+                raise ToolError("cr_min cannot be greater than cr_max.")
+            return intent
+        if isinstance(intent, IntentResult):
+            try:
+                return build_search(intent)
+            except ValueError as exc:
+                raise ToolError(str(exc)) from None
         if isinstance(intent, Mapping):
-            mapped = build_search(SimpleNamespace(**intent))
-            return _spec_from_mapped(mapped)
+            try:
+                return build_search(intent)
+            except ValueError as exc:
+                raise ToolError(str(exc)) from None
         raise ToolError(HELP)
     return _parse_args(args)
-
-
-def _spec_from_mapped(mapped: Any) -> EncounterSpec:
-    if isinstance(mapped, EncounterSpec):
-        return mapped
-    if isinstance(mapped, EncounterSearch | Mapping):
-        raw_region = _get(mapped, "region")
-        raw_edition = _get(mapped, "edition")
-        raw_level = _get(mapped, "level")
-        level = _parse_level(str(raw_level)) if raw_level is not None else None
-        cr_min = _to_float_or_none(_get(mapped, "cr_min"))
-        cr_max = _to_float_or_none(_get(mapped, "cr_max"))
-        if level is not None:
-            default_min, default_max = LEVEL_CR_TABLE[level]
-            if cr_min is None:
-                cr_min = default_min
-            if cr_max is None:
-                cr_max = default_max
-        if cr_min is not None and cr_max is not None and cr_min > cr_max:
-            raise ToolError("cr_min cannot be greater than cr_max.")
-        return EncounterSpec(
-            level=level,
-            region=_normalize_region(str(raw_region)) if raw_region else None,
-            edition=_normalize_edition(str(raw_edition)) if raw_edition else None,
-            cr_min=cr_min,
-            cr_max=cr_max,
-        )
-    raise ToolError(HELP)
 
 
 def _parse_args(args: str) -> EncounterSpec:
@@ -193,6 +170,10 @@ def _parse_args(args: str) -> EncounterSpec:
     level: int | None = None
     region: str | None = None
     edition: str | None = None
+    difficulty: str | None = None
+    family: str | None = None
+    theme: str | None = None
+    role: str | None = None
     cr_min: float | None = None
     cr_max: float | None = None
 
@@ -227,6 +208,14 @@ def _parse_args(args: str) -> EncounterSpec:
             region = _normalize_region(value)
         elif key == "edition":
             edition = _normalize_edition(value)
+        elif key == "difficulty":
+            difficulty = value
+        elif key == "family":
+            family = value
+        elif key == "theme":
+            theme = value
+        elif key == "role":
+            role = value
         elif key == "cr_min":
             cr_min = _parse_cr_bound(value, "cr_min")
         elif key == "cr_max":
@@ -248,6 +237,10 @@ def _parse_args(args: str) -> EncounterSpec:
         level=level,
         region=region,
         edition=edition,
+        difficulty=difficulty,
+        family=family,
+        theme=theme,
+        role=role,
         cr_min=cr_min,
         cr_max=cr_max,
     )
@@ -270,26 +263,18 @@ def _parse_cr_bound(raw: str, label: str) -> float:
     return value
 
 
-def _normalize_region(raw: str) -> str:
+def _normalize_region(raw: Any) -> str:
     region = raw.strip().lower()
     if region not in REGIONS:
         raise ToolError(f"Unknown region '{region}'.")
     return region
 
 
-def _normalize_edition(raw: str) -> str:
+def _normalize_edition(raw: Any) -> str:
     edition = raw.strip()
     if edition not in EDITIONS:
         raise ToolError("Edition must be 2014 or 2024.")
     return edition
-
-
-def _to_float_or_none(value: Any) -> float | None:
-    if value is None:
-        return None
-    if isinstance(value, int | float):
-        return float(value)
-    return _extract_cr_value(str(value))
 
 
 def _catalog(context: dict) -> list[Any]:

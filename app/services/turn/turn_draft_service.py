@@ -7,6 +7,7 @@ from uuid import uuid4
 
 from pydantic import ValidationError
 
+from app.schemas.action_economy import ActionEconomyPlan
 from app.schemas.turn import (
     TurnDraft,
     TurnDraftPlan,
@@ -99,9 +100,9 @@ class TurnDraftService:
                 normalized = TurnDraftPlan.model_validate(proposed_plan)
                 normalized_plan = normalized
                 if normalized.steps and validation.valid and self.preview_collaborator is not None:
-                    from app.schemas.action_economy import adapt_draft_plan
-
-                    action_plan = adapt_draft_plan(normalized.model_dump(mode="json"))
+                    action_plan = ActionEconomyPlan.model_validate(
+                        normalized.model_dump(mode="json")
+                    )
                     self.preview_collaborator.prepare_plan(request.session_id, action_plan)
             except (ActionEconomyError, ValidationError, ValueError) as exc:
                 validation = TurnDraftValidation(
@@ -508,11 +509,9 @@ class TurnDraftService:
 
     @staticmethod
     def _action_plan(draft: TurnDraft):
-        from app.schemas.action_economy import adapt_draft_plan
-
         if not draft.plan.steps:
             return None
-        return adapt_draft_plan(draft.plan.model_dump(mode="json"))
+        return ActionEconomyPlan.model_validate(draft.plan.model_dump(mode="json"))
 
     def _preview_whole_plan(self, session_id: str, draft: TurnDraft) -> None:
         if not draft.plan.steps:
