@@ -4,6 +4,7 @@ export type MenuAction =
   | "world-builder"
   | "campaign-builder"
   | "character-builder"
+  | "character-roster"
   | "game-diary"
   | "dice-log"
   | "settings"
@@ -39,6 +40,12 @@ const ITEMS: {
     icon: "⚔",
     label: "Character Builder",
     hint: "Your roster of heroes",
+  },
+  {
+    action: "character-roster",
+    icon: "♟",
+    label: "Character Roster",
+    hint: "Inspect your saved heroes",
   },
   {
     action: "game-diary",

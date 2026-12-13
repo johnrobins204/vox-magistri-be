@@ -111,3 +111,42 @@ def test_linked_character_uses_only_canonical_hit_points(client):
     assert participant["hp_current"] == 10
     assert participant["hp_max"] == 10
     assert participant["npc_profile"] is None
+
+
+def test_delete_existing_and_final_encounter_participants(client):
+    session_id = _new_session(client)
+    encounter_url = f"{BASE}/{session_id}/encounter"
+    started = client.post(
+        encounter_url,
+        json={"participants": [_participant("Goblin", 12), _participant("Aria", 18)]},
+        headers=AUTH,
+    )
+    assert started.status_code == 201
+    participants = started.json()["participants"]
+    goblin_id = next(item["id"] for item in participants if item["name"] == "Goblin")
+    aria_id = next(item["id"] for item in participants if item["name"] == "Aria")
+
+    remaining_response = client.delete(
+        f"{encounter_url}/participants/{goblin_id}",
+        headers=AUTH,
+    )
+    assert remaining_response.status_code == 200
+    remaining = remaining_response.json()
+    assert [item["id"] for item in remaining["participants"]] == [aria_id]
+    assert set(remaining["actor_economies"]) == {aria_id}
+    assert client.get(encounter_url, headers=AUTH).json() == remaining
+
+    final_response = client.delete(
+        f"{encounter_url}/participants/{aria_id}",
+        headers=AUTH,
+    )
+    assert final_response.status_code == 200
+    assert final_response.json() is None
+    assert client.get(encounter_url, headers=AUTH).status_code == 404
+    assert (
+        client.delete(
+            f"{encounter_url}/participants/{aria_id}",
+            headers=AUTH,
+        ).status_code
+        == 404
+    )

@@ -30,6 +30,7 @@ import type {
   CampaignPromptSuggestionReq,
   CampaignPromptSuggestionResp,
   OpeningNarrationResp,
+  CharacterListResp,
 } from '../types'
 
 function authHeaders(): HeadersInit {
@@ -60,6 +61,15 @@ export async function getAboutMetadata(): Promise<AboutMetadata> {
   const url = `${getApiBaseUrl()}/api/v1/about`
   const response = await fetch(url)
   return parseJson<AboutMetadata>(response)
+}
+
+export async function listCharacters(): Promise<CharacterListResp> {
+  const url = `${getApiBaseUrl()}/api/v1/characters`
+  const response = await fetch(url, {
+    method: 'GET',
+    headers: authHeaders(),
+  })
+  return parseJson<CharacterListResp>(response)
 }
 
 export async function createSession(

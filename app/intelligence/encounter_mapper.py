@@ -1,14 +1,7 @@
 from collections.abc import Mapping
 
-from app.intelligence.encounter_schema import EncounterSpec
+from app.intelligence.encounter_schema import EncounterSpec, parse_cr, project_level_cr
 from app.intelligence.intent_models import IntentResult
-
-_FRACTION_MAP: dict[str, float] = {
-    "0": 0.0,
-    "1/8": 0.125,
-    "1/4": 0.25,
-    "1/2": 0.5,
-}
 
 REGIONS = frozenset(
     {
@@ -36,23 +29,18 @@ EDITIONS = frozenset({"2014", "2024"})
 
 def build_search(intent: IntentResult | Mapping[str, object]) -> EncounterSpec:
     raw_level = _get(intent, "level")
-    level = _parse_level(raw_level) if raw_level is not None else 1
-    difficulty = _get(intent, "difficulty")
+    level = _parse_level(raw_level) if raw_level is not None else None
+    difficulty = _normalize_difficulty(_get(intent, "difficulty"))
 
-    cr_min = _parse_cr(_get(intent, "cr_min"), "cr_min")
-    cr_max = _parse_cr(_get(intent, "cr_max"), "cr_max")
+    generated_min, generated_max = project_level_cr(level, difficulty)
+    cr_min = parse_cr(_get(intent, "cr_min"), "cr_min")
+    cr_max = parse_cr(_get(intent, "cr_max"), "cr_max")
     if cr_min is None:
-        cr_min = max(0, level - 2)
+        cr_min = generated_min
     if cr_max is None:
-        cr_max = level + 1
-        if difficulty == "easy":
-            cr_max -= 2
-        elif difficulty == "hard":
-            cr_max += 2
-        elif difficulty == "deadly":
-            cr_max += 4
+        cr_max = generated_max
 
-    if cr_min > cr_max:
+    if cr_min is not None and cr_max is not None and cr_min > cr_max:
         raise ValueError("cr_min cannot be greater than cr_max.")
 
     return EncounterSpec(
@@ -60,11 +48,11 @@ def build_search(intent: IntentResult | Mapping[str, object]) -> EncounterSpec:
         region=_normalize_region(_get(intent, "region")),
         edition=_normalize_edition(_get(intent, "edition")),
         difficulty=difficulty,
-        family=_get(intent, "family"),
-        theme=_get(intent, "theme"),
-        role=_get(intent, "role"),
-        cr_min=float(cr_min),
-        cr_max=float(cr_max),
+        family=_optional_string(_get(intent, "family")),
+        theme=_optional_string(_get(intent, "theme")),
+        role=_optional_string(_get(intent, "role")),
+        cr_min=cr_min,
+        cr_max=cr_max,
     )
 
 
@@ -84,24 +72,6 @@ def _parse_level(raw: object) -> int:
     return level
 
 
-def _parse_cr(raw: object, label: str) -> float | None:
-    if raw is None:
-        return None
-    if isinstance(raw, int | float):
-        value = float(raw)
-    else:
-        cleaned = str(raw).strip()
-        value = _FRACTION_MAP.get(cleaned)
-        if value is None:
-            try:
-                value = float(cleaned)
-            except ValueError:
-                value = None
-    if value is None or value < 0:
-        raise ValueError(f"{label} must be a non-negative number.")
-    return value
-
-
 def _normalize_region(raw: object) -> str | None:
     if not raw:
         return None
@@ -118,3 +88,16 @@ def _normalize_edition(raw: object) -> str | None:
     if edition not in EDITIONS:
         raise ValueError("Edition must be 2014 or 2024.")
     return edition
+
+
+def _normalize_difficulty(raw: object) -> str | None:
+    if raw is None:
+        return None
+    difficulty = str(raw).strip().lower()
+    if difficulty not in {"easy", "normal", "hard", "deadly"}:
+        raise ValueError(f"Unknown difficulty '{difficulty}'.")
+    return difficulty
+
+
+def _optional_string(raw: object) -> str | None:
+    return None if raw is None else str(raw)

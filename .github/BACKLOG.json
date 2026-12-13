@@ -1866,6 +1866,62 @@
         "Re-run the full gate after the unrelated audit-scope failure and REQ-0079 Black formatting failure are resolved.",
         "Resolved: full gate passed after audit-scope and formatting fixes."
       ]
+    },
+    {
+      "id": "REQ-0081",
+      "title": "Align encounter modules with accepted repository patterns",
+      "restatement": "The encounter modules MUST be inspected against recent git commits, docs/patterns/INDEX.md, and current accepted repository patterns and constraints; aligned maintainability and correctness defects MAY be addressed, but work MUST remain limited to: eliminating stale actor_economies and EncounterState revalidation failures after participant removal, reconciling level-to-CR parsing between direct /encounter and intent mapping, rejecting mismatches among encounter-tool declared and used fields, replacing untyped recursive reference-creature fallbacks with accepted typed handling, removing duplicated EncounterService normalization and broad exception handling in advance, and adding focused regression coverage including successful removal of an existing participant. This phase MUST produce architecture review and a test-first spec only and MUST NOT implement changes.",
+      "status": "completed",
+      "created_at": "2026-12-13",
+      "updated_at": "2026-12-13",
+      "adr_id": "ADR-0055",
+      "spec_path": "docs/specs/SPEC-0074-encounter-reconciliation-and-correctness.md",
+      "tasks": [
+        "[COMPLETE] Restate requirement",
+        "[COMPLETE] Architecture review",
+        "[COMPLETE] Spec drafting",
+        "[COMPLETE] Implementation"
+      ],
+      "follow_ups": []
+    },
+    {
+      "id": "REQ-0082",
+      "title": "Frontend read-only full character roster",
+      "restatement": "REQ-0082 MUST provide a frontend read-only roster that displays the full roster, MUST allow selection of any character, and MUST allow inspection of that character\u2019s complete data. The frontend MUST NOT provide character edits, drafts, local or remote persistence, or mutation flows, and the implementation MUST NOT change backend or live-play behavior.",
+      "status": "completed",
+      "created_at": "2026-12-13",
+      "updated_at": "2026-12-13",
+      "adr_id": "ADR-0056",
+      "spec_path": "docs/specs/SPEC-0073-frontend-read-only-character-roster.md",
+      "tasks": [
+        "[COMPLETE] Restate requirement",
+        "[COMPLETE] Architecture review",
+        "[COMPLETE] Spec drafting",
+        "[COMPLETE] Implementation"
+      ],
+      "follow_ups": [
+        "Explicit human scope revision: backend character mutation is unavailable; frontend character mutation, editing, drafts, and persistence are out of scope. Revise architecture and spec for a strictly read-only roster and character inspection experience."
+      ]
+    },
+    {
+      "id": "REQ-0083",
+      "title": "Preserve legacy sessions during schema v15 backfill",
+      "restatement": "The schema v15 session-character migration MUST convert the actual legacy flat session payload shape (including name, lineage, species_id, char_class, level, hp_current, hp_max, uppercase abilities, conditions, ac, and id) into a canonical Character before validation, MUST continue to accept already-canonical Character inputs, and MUST fail the migration transactionally for invalid or conflicting data rather than silently degrade. The change MUST remain limited to schema v15 backfill behavior and focused migration tests, and MUST NOT modify frontend code.",
+      "status": "completed",
+      "created_at": "2026-12-13",
+      "updated_at": "2026-12-13",
+      "adr_id": null,
+      "spec_path": null,
+      "tasks": [
+        "[COMPLETE] Restate requirement",
+        "[COMPLETE] Architecture review",
+        "[COMPLETE] Spec drafting",
+        "[COMPLETE] Implementation"
+      ],
+      "follow_ups": [
+        "Human-corrected restatement: The schema v15 runtime migration MUST NOT accept or convert obsolete legacy flat sessions.character payloads and MUST NOT introduce a backward-compatibility shim. It MUST preserve canonical Character input behavior, and obsolete/incompatible v14 data MUST cause a precise, actionable migration/data-repair error that avoids silent degradation and remains transactional. The smallest forward-only fix SHOULD be implemented as focused runtime error reporting, with any one-time data repair provided only as dedicated tooling or an explicit DB repair action outside runtime compatibility. Scope MUST remain limited to schema v15 migration behavior and focused migration tests, with no frontend changes.",
+        "Closed by rebuilding the local test database from the canonical schema. No legacy conversion, compatibility shim, or runtime code change was added; obsolete test data was discarded."
+      ]
     }
   ]
 }

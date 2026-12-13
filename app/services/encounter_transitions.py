@@ -98,13 +98,14 @@ def remove_participant(
     if participant_id not in {participant.id for participant in ordered}:
         raise KeyError(participant_id)
     if len(ordered) == 1:
-        return encounter.model_copy(
-            deep=True,
-            update={
+        return EncounterState.model_validate(
+            {
+                **encounter.model_dump(mode="json"),
                 "active": False,
                 "active_participant_id": None,
                 "participants": [],
-            },
+                "actor_economies": {},
+            }
         )
     active_index = next(
         index
@@ -121,9 +122,11 @@ def remove_participant(
         next_active = ordered[active_index].id
     else:
         next_active = encounter.active_participant_id
-    return encounter.model_copy(
-        deep=True,
-        update={
+    reordered = order_participants(remaining)
+    remaining_ids = {participant.id for participant in reordered}
+    return EncounterState.model_validate(
+        {
+            **encounter.model_dump(mode="json"),
             "round": encounter.round
             + (
                 1
@@ -132,8 +135,13 @@ def remove_participant(
                 else 0
             ),
             "active_participant_id": next_active,
-            "participants": order_participants(remaining),
-        },
+            "participants": [participant.model_dump(mode="json") for participant in reordered],
+            "actor_economies": {
+                actor_id: economy.model_dump(mode="json")
+                for actor_id, economy in encounter.actor_economies.items()
+                if actor_id in remaining_ids
+            },
+        }
     )
 
 

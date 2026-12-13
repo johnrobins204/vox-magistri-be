@@ -24,6 +24,7 @@ import { appendToken } from "./lib/streaming";
 import { isCanon } from "./lib/corrections";
 import { CharacterCreator } from "./components/CharacterCreator";
 import { CharacterPanel } from "./components/CharacterPanel";
+import { CharacterRosterModal } from "./components/CharacterRosterModal";
 import { Composer } from "./components/Composer";
 import { CombatTracker } from "./components/CombatTracker";
 import { CampaignExplorer } from "./components/CampaignExplorer";
@@ -95,6 +96,7 @@ function App() {
   const [selectedEntityId, setSelectedEntityId] = useState<string | null>(null);
   const [diaryOpen, setDiaryOpen] = useState<boolean>(false);
   const [creatorOpen, setCreatorOpen] = useState<boolean>(false);
+  const [rosterOpen, setRosterOpen] = useState<boolean>(false);
   const [roster, setRoster] = useState<Character[]>(() => loadRoster());
   const [activeCharacterId, setActiveCharacterId] = useState<string | null>(
     () => loadActiveId(),
@@ -842,6 +844,10 @@ function App() {
       setCreatorOpen(true);
       return;
     }
+    if (action === "character-roster") {
+      setRosterOpen(true);
+      return;
+    }
     if (action === "world-builder") {
       setWorldBuilderOpen(true);
       return;
@@ -1067,6 +1073,10 @@ function App() {
         onSelect={handleSelectCharacter}
         onDelete={handleDeleteCharacter}
         onClose={() => setCreatorOpen(false)}
+      />
+      <CharacterRosterModal
+        open={rosterOpen}
+        onClose={() => setRosterOpen(false)}
       />
       <NewCampaignModal
         open={newCampaignOpen}

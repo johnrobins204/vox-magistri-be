@@ -28,6 +28,367 @@ export interface CharacterIn {
   conditions: string[]
 }
 
+export type CharacterItemRarity =
+  | 'common'
+  | 'uncommon'
+  | 'rare'
+  | 'very_rare'
+  | 'legendary'
+  | 'artifact'
+  | 'unique'
+
+export type CharacterEquipSlot =
+  | 'main_hand'
+  | 'off_hand'
+  | 'two_hand'
+  | 'armor'
+  | 'shield'
+  | 'head'
+  | 'neck'
+  | 'cloak'
+  | 'hands'
+  | 'ring_1'
+  | 'ring_2'
+  | 'waist'
+  | 'feet'
+  | 'none'
+
+export interface CharacterIdentity {
+  updated_at: string
+  species_slug: string
+  subspecies_slug: string
+  background_slug: string
+  alignment: string | null
+  pronouns: string
+  name: string
+  age: string
+  height: string
+  weight: string
+  eyes: string
+  skin: string
+  hair: string
+  appearance: string
+  personality_traits: string[]
+  ideals: string[]
+  bonds: string[]
+  flaws: string[]
+  backstory: string
+}
+
+export interface CharacterProficiencies {
+  updated_at: string
+  saving_throws: string[]
+  half_skills: string[]
+  skills: string[]
+  expertise: string[]
+  armor: string[]
+  weapons: string[]
+  tools: string[]
+  languages: string[]
+}
+
+export interface CharacterHitPoints {
+  updated_at: string
+  current: number
+  maximum: number
+  temporary: number
+  hit_dice_current: Record<string, number>
+  hit_dice_max: Record<string, number>
+  death_successes: number
+  death_failures: number
+}
+
+export interface CharacterAbilityScores {
+  updated_at: string
+  strength: number
+  dexterity: number
+  constitution: number
+  intelligence: number
+  wisdom: number
+  charisma: number
+}
+
+export interface CharacterCurrencyPurse {
+  updated_at: string
+  cp: number
+  sp: number
+  ep: number
+  gp: number
+  pp: number
+}
+
+export interface CharacterValuablesEntry {
+  updated_at: string
+  name: string
+  category: 'gem' | 'art_object' | 'trade_good' | 'bullion' | 'other'
+  unit_value_gp: number | string
+  quantity: number
+  unit_weight_lb: number | string
+  appraised: boolean
+  notes: string
+  location: string
+}
+
+export interface CharacterTreasure {
+  updated_at: string
+  purse: CharacterCurrencyPurse
+  valuables: CharacterValuablesEntry[]
+  coin_weight_divisor: number
+}
+
+export interface CharacterInventoryItemBase {
+  updated_at: string
+  id: string
+  item_slug: string
+  name: string
+  quantity: number
+  unit_weight_lb: number
+  unit_value_gp: number
+  rarity: CharacterItemRarity
+  magical: boolean
+  requires_attunement: boolean
+  attuned: boolean
+  container_id: string | null
+  notes: string
+}
+
+export interface CharacterWeaponItem extends CharacterInventoryItemBase {
+  weapon_slug: string
+  equipped_slot: CharacterEquipSlot
+  damage_dice: string
+  damage_type: string
+  versatile_dice: string
+  weapon_properties: string[]
+  range_normal: number
+  range_long: number
+  attack_bonus: number
+  damage_bonus: number
+}
+
+export interface CharacterArmorItem extends CharacterInventoryItemBase {
+  armor_slug: string
+  armor_category: 'light' | 'medium' | 'heavy' | 'shield'
+  equipped: boolean
+  base_ac: number
+  ac_bonus: number
+  min_strength: number
+  stealth_disadvantage: boolean
+}
+
+export interface CharacterWondrousItem extends CharacterInventoryItemBase {
+  equipped_slot: CharacterEquipSlot
+  max_charges: number | null
+  charges_remaining: number | null
+  recharge_formula: string
+  ac_bonus: number
+}
+
+export interface CharacterEquipmentLoadout {
+  updated_at: string
+  weapons: CharacterWeaponItem[]
+  armor: CharacterArmorItem[]
+  wondrous_items: CharacterWondrousItem[]
+  max_attuned_items: number
+}
+
+export interface CharacterConsumableItem extends CharacterInventoryItemBase {
+  consumable_category:
+    | 'potion'
+    | 'scroll'
+    | 'ammunition'
+    | 'ration'
+    | 'poison'
+    | 'kit_supply'
+    | 'other'
+  effect_summary: string
+  heal_dice: string
+  spell_slug: string
+}
+
+export interface CharacterQuestItem extends CharacterInventoryItemBase {
+  quest_slug: string
+  origin_location: string
+  is_key_item: boolean
+  revealed_lore: string[]
+  handed_over_to: string
+}
+
+export interface CharacterContainerItem {
+  updated_at: string
+  id: string
+  item_slug: string
+  name: string
+  tare_weight_lb: number
+  capacity_lb: number
+  weight_reduction_factor: number
+  notes: string
+}
+
+export interface CharacterInventoryLedger {
+  updated_at: string
+  equipment: CharacterEquipmentLoadout
+  consumables: CharacterConsumableItem[]
+  general_items: CharacterInventoryItemBase[]
+  quest_items: CharacterQuestItem[]
+  containers: CharacterContainerItem[]
+}
+
+export interface CharacterMountOrVehicle {
+  updated_at: string
+  id: string
+  name: string
+  kind: 'mount' | 'land_vehicle' | 'water_vehicle' | 'air_vehicle'
+  creature_slug: string
+  armor_class: number
+  max_hp: number
+  current_hp: number
+  speed_ft: number
+  carrying_capacity_lb: number
+  crew_required: number
+  passenger_capacity: number
+  stabled_location: string
+  notes: string
+}
+
+export interface CharacterStrongholdFacility {
+  updated_at: string
+  id: string
+  name: string
+  facility_type: string
+  tier: number
+  operational: boolean
+  notes: string
+}
+
+export interface CharacterHirelingRetainer {
+  updated_at: string
+  id: string
+  name: string
+  role: string
+  wage_gp_per_day: number
+  loyalty: number
+  notes: string
+}
+
+export interface CharacterStrongholdAsset {
+  updated_at: string
+  id: string
+  name: string
+  asset_type: string
+  location: string
+  treasury: CharacterTreasure
+  upkeep_gp_per_tenday: number
+  facilities: CharacterStrongholdFacility[]
+  retainers: CharacterHirelingRetainer[]
+  notes: string
+}
+
+export interface CharacterEconomyCombatStats {
+  updated_at: string
+  speed_walk: number
+  speed_fly: number
+  speed_swim: number
+  speed_climb: number
+  speed_burrow: number
+  armor_class: number
+  initiative_bonus: number
+  passive_perception: number
+  passive_investigation: number
+  passive_insight: number
+}
+
+export interface CharacterPersistentResource {
+  updated_at: string
+  remaining: number
+  maximum: number
+  recharge_on: 'none' | 'turn' | 'dawn' | 'short_rest' | 'long_rest'
+}
+
+export interface CharacterPersistentResourceState {
+  updated_at: string
+  features: Record<string, CharacterPersistentResource>
+  inventory_charges: Record<string, CharacterPersistentResource>
+}
+
+export interface CharacterEconomyProfile {
+  updated_at: string
+  combat_stats: CharacterEconomyCombatStats
+  resources: CharacterPersistentResourceState
+}
+
+export interface CharacterKnownSpell {
+  updated_at: string
+  spell_slug: string
+  prepared: boolean
+  always_prepared: boolean
+}
+
+export interface CharacterSpellSlotPool {
+  updated_at: string
+  slot_level: number
+  max_slots: number
+  used_slots: number
+}
+
+export interface CharacterSpellcastingProfile {
+  updated_at: string
+  spellcasting_ability: string | null
+  slots: Record<string, CharacterSpellSlotPool>
+  pact_slots: CharacterSpellSlotPool | null
+  spells: CharacterKnownSpell[]
+  dc_bonus: number
+  attack_bonus: number
+}
+
+export interface CharacterClassLevel {
+  updated_at: string
+  class_slug: string
+  subclass_slug: string
+  level: number
+  hit_die_sides: number
+  hit_dice_used: number
+}
+
+export interface CharacterProgression {
+  updated_at: string
+  classes: CharacterClassLevel[]
+  xp: number
+  milestone_leveling: boolean
+  feats: string[]
+}
+
+export interface CharacterSkills {
+  updated_at: string
+  misc_skill_bonuses: Record<string, number>
+  misc_save_bonuses: Record<string, number>
+  passive_bonuses: Record<string, number>
+}
+
+export interface CharacterResp {
+  updated_at: string
+  id: string
+  identity: CharacterIdentity
+  proficiencies: CharacterProficiencies
+  hit_points: CharacterHitPoints
+  ac: number
+  abilities: CharacterAbilityScores
+  conditions: string[]
+  treasure: CharacterTreasure
+  notes: string
+  inventory: CharacterInventoryLedger
+  mounts_and_vehicles: CharacterMountOrVehicle[]
+  strongholds: CharacterStrongholdAsset[]
+  ruleset: '5.5e'
+  economy_profile: CharacterEconomyProfile
+  spellcasting: CharacterSpellcastingProfile
+  progression: CharacterProgression
+  skills: CharacterSkills
+}
+
+export interface CharacterListResp {
+  characters: CharacterResp[]
+}
+
 export type Role = 'user' | 'assistant' | 'system'
 
 /** Server-owned classification in `meta.kind` (ADR-0015); absent means narrative. */

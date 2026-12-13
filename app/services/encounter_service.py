@@ -36,22 +36,11 @@ class EncounterService:
             raise EncounterError(400, "Encounter is already active")
         character = self.store.get_character(session_id)
         typed_character = Character.model_validate(character) if character is not None else None
-        normalized = []
-        for index, values in enumerate(participants):
-            data = dict(values)
-            if data.get("character_link"):
-                if typed_character is None:
-                    raise EncounterError(
-                        400,
-                        "A linked participant requires a session character",
-                    )
-                data["hp_current"], data["hp_max"] = self._character_hp(typed_character)
-                data["conditions"] = list(typed_character.conditions)
-            elif data.get("npc_profile") is None:
-                data["npc_profile"] = NPCProfile()
-            data["order"] = index
-            normalized.append(CombatParticipant.model_validate(data))
         try:
+            normalized = [
+                self._normalize_participant(values, index, typed_character)
+                for index, values in enumerate(participants)
+            ]
             encounter = start_encounter(normalized)
         except ValidationError as exc:
             raise EncounterError(400, "Invalid encounter participants") from exc
@@ -74,19 +63,15 @@ class EncounterService:
         encounter = EncounterState.model_validate(self.get(session_id))
         if not encounter.active:
             raise EncounterError(400, "Encounter is not active")
-        values = dict(participant)
-        values["order"] = len(encounter.participants)
-        if values.get("character_link"):
-            raw_character = self.store.get_character(session_id)
-            if raw_character is None:
-                raise EncounterError(400, "A linked participant requires a session character")
-            character = Character.model_validate(raw_character)
-            values["hp_current"], values["hp_max"] = self._character_hp(character)
-            values["conditions"] = list(character.conditions)
-        elif values.get("npc_profile") is None:
-            values["npc_profile"] = NPCProfile()
+        raw_character = self.store.get_character(session_id)
+        character = Character.model_validate(raw_character) if raw_character is not None else None
         try:
-            participants = [*encounter.participants, CombatParticipant.model_validate(values)]
+            normalized = self._normalize_participant(
+                participant,
+                len(encounter.participants),
+                character,
+            )
+            participants = [*encounter.participants, normalized]
             updated = EncounterState.model_validate(
                 encounter.model_copy(
                     update={"participants": order_participants(participants)}
@@ -123,16 +108,16 @@ class EncounterService:
         raw_character = self.store.get_character(session_id)
         if raw_character is not None:
             character = Character.model_validate(raw_character)
-        changed = advance_turn(encounter, character=character)
-        audit = {
-            "source": "server",
-            "command": "end-turn",
-            "target_type": "encounter",
-            "target_id": encounter.id,
-            "outcome": "success",
-            "reason": "encounter turn advanced",
-        }
         try:
+            changed = advance_turn(encounter, character=character)
+            audit = {
+                "source": "server",
+                "command": "end-turn",
+                "target_type": "encounter",
+                "target_id": encounter.id,
+                "outcome": "success",
+                "reason": "encounter turn advanced",
+            }
             kwargs: dict[str, Any] = {
                 "encounter": changed.model_dump(mode="json"),
                 "audit": audit,
@@ -157,11 +142,9 @@ class EncounterService:
                         mode="json"
                     )
             saved = self.store.commit_mutation(session_id, **kwargs)
+            return self._in_order(saved["encounter"])
         except (KeyError, ValueError) as exc:
             raise EncounterError(409, "Encounter turn could not be advanced") from exc
-        except Exception as exc:
-            raise EncounterError(500, "Encounter turn could not be committed") from exc
-        return self._in_order(saved["encounter"])
 
     def end(self, session_id: str) -> None:
         self.get(session_id)
@@ -174,6 +157,27 @@ class EncounterService:
     @staticmethod
     def _character_hp(character: Character) -> tuple[int, int]:
         return character.hit_points.current, character.hit_points.maximum
+
+    @classmethod
+    def _normalize_participant(
+        cls,
+        values: dict[str, object],
+        order: int,
+        character: Character | None,
+    ) -> CombatParticipant:
+        data = dict(values)
+        if data.get("character_link"):
+            if character is None:
+                raise EncounterError(
+                    400,
+                    "A linked participant requires a session character",
+                )
+            data["hp_current"], data["hp_max"] = cls._character_hp(character)
+            data["conditions"] = list(character.conditions)
+        elif data.get("npc_profile") is None:
+            data["npc_profile"] = NPCProfile()
+        data["order"] = order
+        return CombatParticipant.model_validate(data)
 
     @staticmethod
     def _in_order(encounter: dict[str, Any]) -> dict[str, Any]:
