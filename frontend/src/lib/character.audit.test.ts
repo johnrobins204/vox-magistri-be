@@ -1,169 +1,163 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 
-import typesSource from '../types.ts?raw'
-import { createSession } from './api'
-import { toCharacterIn, type Character } from './character'
 import {
+  ABILITY_KEYS,
+  isCharacter,
+  newCharacter,
+  normalizeCharacter,
+  type Character,
+} from './character'
+import {
+  createCharacterDocument,
   InvalidDocumentError,
   parseCharacterDocumentJson,
+  reviseCharacterDocument,
+  serializeCharacterDocument,
+  toLibraryEntry,
 } from './characterDocument'
+import { createSessionCharacterSnapshot } from './sessionCharacter'
 
-afterEach(() => {
-  vi.unstubAllGlobals()
+const completeCharacter = (): Character => {
+  const character = newCharacter()
+  return {
+    ...character,
+    id: 'hero-1',
+    identity: {
+      ...character.identity,
+      name: '  Rowan  ',
+      species_slug: 'wood-elf',
+      personality_traits: ['Curious'],
+      backstory: 'A complete preserved biography.',
+    },
+    progression: {
+      ...character.progression,
+      classes: [
+        {
+          updated_at: '2026-01-01T00:00:00.000Z',
+          class_slug: 'ranger',
+          subclass_slug: 'gloom-stalker',
+          level: 3,
+          hit_die_sides: 10,
+          hit_dice_used: 1,
+        },
+      ],
+      xp: 900,
+      feats: ['observant'],
+    },
+    hit_points: {
+      ...character.hit_points,
+      current: 99,
+      maximum: 24,
+      temporary: 3,
+    },
+    abilities: {
+      ...character.abilities,
+      strength: 12,
+      dexterity: 18,
+      constitution: 2,
+    },
+    notes: 'Keep this field through every round trip.',
+  }
+}
+
+describe('canonical character shape', () => {
+  it('creates, validates, and normalizes a complete nested character without losing fields', () => {
+    const original = completeCharacter()
+    const normalized = normalizeCharacter(original)
+
+    expect(ABILITY_KEYS).toEqual([
+      'strength',
+      'dexterity',
+      'constitution',
+      'intelligence',
+      'wisdom',
+      'charisma',
+    ])
+    expect(isCharacter(normalized)).toBe(true)
+    expect(normalized).toMatchObject({
+      id: 'hero-1',
+      identity: {
+        name: 'Rowan',
+        species_slug: 'wood-elf',
+        personality_traits: ['Curious'],
+        backstory: 'A complete preserved biography.',
+      },
+      hit_points: { current: 24, maximum: 24, temporary: 3 },
+      progression: {
+        classes: [{ class_slug: 'ranger', level: 3 }],
+        xp: 900,
+        feats: ['observant'],
+      },
+      abilities: { strength: 12, dexterity: 18, constitution: 2 },
+      notes: 'Keep this field through every round trip.',
+    })
+    expect(normalized).not.toHaveProperty('name')
+    expect(normalized).not.toHaveProperty('lineage')
+    expect(normalized).not.toHaveProperty('charClass')
+    expect(normalized).not.toHaveProperty('level')
+    expect(normalized).not.toHaveProperty('hpCurrent')
+    expect(normalized).not.toHaveProperty('hpMax')
+    expect(normalized.abilities).not.toHaveProperty('STR')
+  })
+
+  it('rejects flat and incomplete records', () => {
+    expect(
+      isCharacter({
+        id: 'flat',
+        name: 'Flat Hero',
+        charClass: 'Ranger',
+        level: 1,
+        hpCurrent: 10,
+        hpMax: 10,
+        abilities: { STR: 10, DEX: 10, CON: 10, INT: 10, WIS: 10, CHA: 10 },
+      }),
+    ).toBe(false)
+    expect(isCharacter({ ...newCharacter(), progression: {} })).toBe(false)
+    expect(isCharacter({ ...newCharacter(), name: 'Legacy duplicate' })).toBe(false)
+  })
 })
 
-describe('character type ownership', () => {
-  it('keeps character application code out of the shared wire type module', () => {
-    expect(typesSource).not.toMatch(
-      /from\s+['"]\.\/lib\/character['"]/,
-    )
-  })
-
-  it('preserves the normalized character wire projection', () => {
-    const character: Character = {
-      id: 'x'.repeat(70),
-      name: '  Rowan  ',
-      lineage: '  Moon Elf  ',
-      charClass: '  Ranger  ',
-      speciesId: 'Moon Elf',
-      level: 24,
-      hpCurrent: 400,
-      hpMax: 1000,
-      ac: -2,
-      abilities: {
-        STR: 2,
-        DEX: 21,
-        CON: Number.NaN,
-        INT: 11,
-        WIS: 14,
-        CHA: 10,
-      },
-      conditions: ['  Blessed  ', '', 'x'.repeat(45)],
-    }
-
-    expect(toCharacterIn(character)).toEqual({
-      id: 'x'.repeat(64),
-      name: 'Rowan',
-      lineage: 'Moon Elf',
-      species_id: null,
-      char_class: 'Ranger',
-      level: 20,
-      hp_current: 400,
-      hp_max: 999,
-      ac: 0,
-      abilities: {
-        STR: 3,
-        DEX: 20,
-        CON: 10,
-        INT: 11,
-        WIS: 14,
-        CHA: 10,
-      },
-      conditions: ['Blessed', 'x'.repeat(40)],
+describe('canonical character documents', () => {
+  it('creates, revises, serializes, parses, and derives library data from nested paths', () => {
+    const character = normalizeCharacter(completeCharacter())
+    const created = createCharacterDocument(character)
+    const revised = reviseCharacterDocument(created, {
+      ...character,
+      notes: 'A revised note.',
     })
-  })
+    const parsed = parseCharacterDocumentJson(serializeCharacterDocument(revised))
 
-  it('preserves character document parsing and invalid-data behavior', () => {
-    const document = {
-      format: 'vox-character',
-      formatVersion: 1,
+    expect(parsed).toEqual(revised)
+    expect(parsed.character).toEqual(revised.character)
+    expect(createSessionCharacterSnapshot(parsed)).toBe(parsed.character)
+    expect(toLibraryEntry(parsed, 'roster/hero-1.json')).toEqual({
       characterId: 'hero-1',
-      revision: {
-        revision: 1,
-        createdAt: '2026-01-01T00:00:00.000Z',
-        modifiedAt: '2026-01-01T00:00:00.000Z',
-      },
+      name: 'Rowan',
+      lineage: 'wood-elf',
+      level: 3,
+      charClass: 'ranger',
+      modifiedAt: revised.revision.modifiedAt,
+      storageRef: 'roster/hero-1.json',
+    })
+  })
+
+  it('rejects malformed and flat documents without coercion', () => {
+    const valid = createCharacterDocument(newCharacter())
+    const flat = {
+      ...valid,
       character: {
-        id: 'hero-1',
-        name: 'Rowan',
-        lineage: 'Moon Elf',
-        charClass: 'Ranger',
-        level: 3,
-        hpCurrent: 12,
-        hpMax: 12,
-        ac: 15,
-        abilities: { STR: 10, DEX: 16, CON: 12, INT: 11, WIS: 14, CHA: 9 },
-        conditions: [],
+        id: 'flat',
+        name: 'Flat Hero',
+        level: 1,
+        hpCurrent: 10,
+        hpMax: 10,
+        abilities: { STR: 10, DEX: 10, CON: 10, INT: 10, WIS: 10, CHA: 10 },
       },
     }
 
-    expect(parseCharacterDocumentJson(JSON.stringify(document))).toEqual(document)
-    expect(() => parseCharacterDocumentJson('not json')).toThrow(InvalidDocumentError)
-    expect(() =>
-      parseCharacterDocumentJson(
-        JSON.stringify({
-          ...document,
-          character: { ...document.character, abilities: {} },
-        }),
-      ),
-    ).toThrow(InvalidDocumentError)
-  })
-
-  it('emits the unchanged API character JSON', async () => {
-    const fetchMock = vi.fn().mockResolvedValue(
-      new Response(JSON.stringify({ session_id: 'session-1', capabilities: {} }), {
-        status: 200,
-      }),
+    expect(() => parseCharacterDocumentJson(JSON.stringify(flat))).toThrow(
+      InvalidDocumentError,
     )
-    vi.stubGlobal('fetch', fetchMock)
-
-    await createSession({
-      ...parseCharacterDocumentJson(
-        JSON.stringify({
-          format: 'vox-character',
-          formatVersion: 1,
-          characterId: 'hero-1',
-          revision: {
-            revision: 1,
-            createdAt: '2026-01-01T00:00:00.000Z',
-            modifiedAt: '2026-01-01T00:00:00.000Z',
-          },
-          character: {
-            id: 'hero-1',
-            name: 'Rowan',
-            lineage: 'Moon Elf',
-            speciesId: 'elf',
-            charClass: 'Ranger',
-            level: 3,
-            hpCurrent: 12,
-            hpMax: 12,
-            ac: 15,
-            abilities: {
-              STR: 10,
-              DEX: 16,
-              CON: 12,
-              INT: 11,
-              WIS: 14,
-              CHA: 9,
-            },
-            conditions: [],
-          },
-        }),
-      ).character,
-    })
-
-    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit]
-    expect(JSON.parse(String(init?.body))).toEqual({
-      character: {
-        id: 'hero-1',
-        name: 'Rowan',
-        lineage: 'Moon Elf',
-        species_id: 'elf',
-        char_class: 'Ranger',
-        level: 3,
-        hp_current: 12,
-        hp_max: 12,
-        ac: 15,
-        abilities: {
-          STR: 10,
-          DEX: 16,
-          CON: 12,
-          INT: 11,
-          WIS: 14,
-          CHA: 9,
-        },
-        conditions: [],
-      },
-    })
+    expect(() => parseCharacterDocumentJson('not json')).toThrow(InvalidDocumentError)
   })
 })

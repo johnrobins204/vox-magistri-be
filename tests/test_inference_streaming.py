@@ -5,10 +5,12 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.factory import create_app
-from app.repos import SqliteSessionStore
+from app.intelligence.tools import monster
+from app.repos import SqliteSessionStore, make_default_repos
+from app.services.build_services import build_services
 from app.services.inference_service import InferenceCancelled, InferenceEvent
 from app.type_defs import InferenceEventKind
-from tests.session_helpers import make_stub_service, wait_idle
+from tests.session_helpers import AUTH, make_stub_service, wait_idle
 
 
 @pytest.fixture
@@ -147,13 +149,23 @@ def test_multiple_subscribers_share_order_and_terminal_is_final(service, store, 
     assert first.drain() == []
 
 
-def test_late_subscriber_replays_tokens_before_terminal(service):
+def test_late_subscriber_does_not_replay_debug_events(service):
     service._publish(InferenceEvent(InferenceEventKind.TOKEN, "late", text="partial"))
+    service._publish(
+        InferenceEvent(
+            InferenceEventKind.TRACE,
+            "late",
+            trace={"state": "running"},
+        )
+    )
     service._publish(InferenceEvent(InferenceEventKind.CANCELLED, "late"), terminal=True)
 
     events = service.subscribe("late").drain()
 
-    assert [event.kind for event in events] == ["token", "cancelled"]
+    assert [event.kind for event in events] == ["cancelled"]
+    assert not hasattr(service, "_pending_events")
+    assert not hasattr(service, "_workflow_events")
+    assert not hasattr(service, "workflow_traces")
 
 
 async def test_subscription_waits_are_woken_by_worker_publication_in_order(service):
@@ -192,7 +204,7 @@ async def test_late_wait_and_unsubscribe_release_wakeup(service):
     subscriber = service.subscribe("replay")
 
     events = await subscriber.wait()
-    assert [event.kind for event in events] == ["token", "error"]
+    assert [event.kind for event in events] == ["error"]
 
     waiter = asyncio.create_task(subscriber.wait())
     await asyncio.sleep(0)
@@ -200,6 +212,24 @@ async def test_late_wait_and_unsubscribe_release_wakeup(service):
 
     assert await asyncio.wait_for(waiter, 1) == []
     assert subscriber not in service._subscribers.get("replay", ())
+
+
+def test_debug_events_are_delivered_only_to_current_subscribers(service):
+    before = service.subscribe("live", include_traces=True)
+    service._publish(InferenceEvent(InferenceEventKind.TOKEN, "live", text="one"))
+    service._publish(
+        InferenceEvent(
+            InferenceEventKind.TRACE,
+            "live",
+            trace={"workflow": "plain_chat", "state": "running"},
+        )
+    )
+
+    assert [(event.kind, event.text, event.trace) for event in before.drain()] == [
+        ("token", "one", None),
+        ("trace", None, {"workflow": "plain_chat", "state": "running"}),
+    ]
+    assert service.subscribe("live", include_traces=True).drain() == []
 
 
 def test_cancellation_at_reply_append_boundary_never_persists_done(service, store, monkeypatch):
@@ -294,6 +324,118 @@ def test_plain_chat_websocket_sends_trace_before_committed_terminal(service, sto
         assert reply["content"] == "ws reply"
         assert reply["meta"] == {"reply_to": user_id, "kind": "admin"}
     timer.cancel()
+
+
+def test_production_rest_sse_delivers_live_trace_for_migrated_tool(monkeypatch):
+    repos = make_default_repos()
+    store = repos["session"]
+    store.create_session("s1")
+    services = build_services(repos, enable_tool_discovery=True)
+    service = services["inference"]
+    prompt_started = threading.Event()
+    release_prompt = threading.Event()
+    subscribed = threading.Event()
+    original_build_prompt = monster.build_monster_prompt
+    original_subscribe = service.subscribe
+
+    def blocked_prompt(text):
+        prompt_started.set()
+        assert release_prompt.wait(timeout=2)
+        return original_build_prompt(text)
+
+    def recording_subscribe(message_id, *, include_traces=False):
+        subscription = original_subscribe(message_id, include_traces=include_traces)
+        subscribed.set()
+        return subscription
+
+    monkeypatch.setattr(monster, "build_monster_prompt", blocked_prompt)
+    monkeypatch.setattr(service, "subscribe", recording_subscribe)
+    monkeypatch.setattr(service._client, "chat", lambda messages, **kwargs: "tool reply")
+    app = create_app(services=services)
+
+    def release_after_subscribe():
+        if subscribed.wait(timeout=2):
+            release_prompt.set()
+
+    releaser = threading.Thread(target=release_after_subscribe)
+    with TestClient(app) as client:
+        submitted = client.post(
+            "/api/v1/sessions/s1/messages",
+            headers=AUTH,
+            json={"content": "/monster Zorbax"},
+        )
+        message_id = submitted.json()["message_id"]
+        assert prompt_started.wait(timeout=2)
+        releaser.start()
+
+        with client.stream(
+            "GET",
+            f"/api/v1/sessions/s1/messages/{message_id}/stream",
+            headers=AUTH,
+        ) as response:
+            frames = list(response.iter_lines())
+        completed_status = store.get_message("s1", message_id)["status"]
+
+    releaser.join(timeout=2)
+    assert subscribed.is_set()
+    events = [line.removeprefix("event: ") for line in frames if line.startswith("event: ")]
+    assert events == ["trace", "token", "trace", "done"]
+    assert completed_status == "completed"
+
+
+def test_production_websocket_delivers_live_trace_for_migrated_tool(monkeypatch):
+    repos = make_default_repos()
+    store = repos["session"]
+    store.create_session("s1")
+    services = build_services(repos, enable_tool_discovery=True)
+    service = services["inference"]
+    prompt_started = threading.Event()
+    release_prompt = threading.Event()
+    subscribed = threading.Event()
+    original_build_prompt = monster.build_monster_prompt
+    original_subscribe = service.subscribe
+
+    def blocked_prompt(text):
+        prompt_started.set()
+        assert release_prompt.wait(timeout=2)
+        return original_build_prompt(text)
+
+    def recording_subscribe(message_id, *, include_traces=False):
+        subscription = original_subscribe(message_id, include_traces=include_traces)
+        subscribed.set()
+        return subscription
+
+    monkeypatch.setattr(monster, "build_monster_prompt", blocked_prompt)
+    monkeypatch.setattr(service, "subscribe", recording_subscribe)
+    monkeypatch.setattr(service._client, "chat", lambda messages, **kwargs: "tool reply")
+    app = create_app(services=services)
+
+    def release_after_subscribe():
+        if subscribed.wait(timeout=2):
+            release_prompt.set()
+
+    releaser = threading.Thread(target=release_after_subscribe)
+    with (
+        TestClient(app) as client,
+        client.websocket_connect("/api/v1/ws/sessions/s1?token=dev") as websocket,
+    ):
+        websocket.receive_json()
+        websocket.send_json({"action": "user_message", "text": "/monster Zorbax"})
+        user = websocket.receive_json()["entry"]
+        assert prompt_started.wait(timeout=2)
+        releaser.start()
+        token = websocket.receive_json()
+        reply = websocket.receive_json()
+        done = websocket.receive_json()
+        completed_status = store.get_message("s1", user["id"])["status"]
+
+    releaser.join(timeout=2)
+    assert subscribed.is_set()
+    assert token == {"type": "token", "message_id": user["id"], "content": "tool reply"}
+    assert [trace["state"] for trace in reply["traces"]] == ["running", "succeeded"]
+    assert reply["entry"]["content"] == "tool reply"
+    assert done["type"] == "done"
+    assert completed_status == "completed"
 
 
 def test_cancellation_terminal_waits_for_durable_cancelled_status(service, store, monkeypatch):

@@ -15,6 +15,7 @@ from app.intelligence.client import IntelligenceError
 from app.intelligence.tool_handler import get_registry
 from app.intelligence.tools import ToolError
 from app.intelligence.tools import narrate as narrate_tool
+from app.intelligence.workflows import PlainChatOutput
 from app.models.character import Character
 from app.models.encounter import EncounterState
 from app.reference.rules import Rule
@@ -462,6 +463,10 @@ class FakeInference:
     def generate(self, prompt):
         self.prompts.append(prompt)
         return self._reply
+
+    def submit_workflow(self, submission, *, message_id=None):
+        self.prompts.append(submission.input["messages"][0]["content"])
+        return PlainChatOutput(text=self._reply)
 
 
 def test_narrate_empty_args_raises_tool_error():

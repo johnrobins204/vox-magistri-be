@@ -213,7 +213,28 @@ describe('CharacterRosterModal', () => {
 
   it('keeps response order and IDs while inspecting the complete nested record without rereading', async () => {
     const records = [
-      character('hero-1', 'Mira'),
+      {
+        ...character('hero-1', 'Mira'),
+        conditions: ['Prone'],
+        progression: {
+          ...character('hero-1').progression,
+          classes: [{
+            updated_at: timestamp,
+            class_slug: 'wizard',
+            subclass_slug: '',
+            level: 4,
+            hit_die_sides: 6,
+            hit_dice_used: 0,
+          }, {
+            updated_at: timestamp,
+            class_slug: 'fighter',
+            subclass_slug: '',
+            level: 2,
+            hit_die_sides: 10,
+            hit_dice_used: 0,
+          }],
+        },
+      },
       {
         ...character('hero-2', 'Mira'),
         metadata: { visible: false, attempts: 0, missing: null, entries: [] },
@@ -251,6 +272,16 @@ describe('CharacterRosterModal', () => {
     expect(details?.textContent).toContain('"entries": []')
     expect(details?.textContent).toContain('"ruleset": "5.5e"')
     expect(details?.textContent).toContain(`"updated_at": "${timestamp}"`)
+    const first = records[0]
+    await act(async () => rows[0].click())
+    const inspected = container.querySelector('[data-character-summary]')
+    expect(inspected?.textContent).toContain(first.identity.name)
+    expect(inspected?.textContent).toContain('Level 6')
+    expect(inspected?.textContent).toContain('elf wizard')
+    expect(inspected?.textContent).toContain('HP 0 / 9')
+    expect(inspected?.textContent).toContain('AC 14')
+    expect(inspected?.textContent).toContain('STR 8')
+    expect(inspected?.textContent).toContain('Prone')
   })
 
   it('distinguishes loading, failure, retry, and a successfully empty roster', async () => {

@@ -4,6 +4,7 @@ from typing import TYPE_CHECKING, Any, Protocol, TypedDict, runtime_checkable
 
 if TYPE_CHECKING:
     from app.intelligence.prompts import NarratorVoiceParams
+    from app.intelligence.workflows import PlainChatOutput, WorkflowSubmission
     from app.models.action_economy import NPCProfile
     from app.models.character.character import Character
     from app.models.encounter import EncounterState
@@ -235,6 +236,12 @@ class InferenceService(Protocol):
     def queue_position(self, message_id: str) -> int | None: ...
     def estimate_wait(self, message_id: str) -> float | None: ...
     def generate(self, prompt: str) -> str: ...
+    def submit_workflow(
+        self,
+        submission: "WorkflowSubmission",
+        *,
+        message_id: str | None = None,
+    ) -> "PlainChatOutput": ...
     def embed(self, text: str, *, model: str | None = None) -> list[float]: ...
     def probe_health(self) -> bool: ...
     async def generate_tokens(
@@ -281,7 +288,7 @@ class TurnPreviewCollaboratorProtocol(Protocol):
 
 @runtime_checkable
 class TurnPlanGuideProtocol(Protocol):
-    def plan(self, intent: str) -> "TurnPlanProposal": ...
+    def plan(self, intent: str, *, message_id: str | None = None) -> "TurnPlanProposal": ...
 
 
 @runtime_checkable

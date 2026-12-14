@@ -19,6 +19,7 @@ from app.intelligence.prompts import (
 )
 from app.intelligence.tools import ToolError
 from app.intelligence.tools import monster as monster_tool
+from app.intelligence.workflows import PlainChatOutput
 from tests.creature_fixtures import make_creature
 
 TOOL_LOGGER = "app.intelligence.tools.monster"
@@ -34,9 +35,9 @@ class FakeInference:
     def __init__(self):
         self.prompts = []
 
-    def generate(self, prompt):
-        self.prompts.append(prompt)
-        return "MODEL REPLY"
+    def submit_workflow(self, submission, *, message_id=None):
+        self.prompts.append(submission.input["messages"][0]["content"])
+        return PlainChatOutput(text="MODEL REPLY")
 
 
 class _StoreThatMustNotBeTouched:
@@ -125,7 +126,7 @@ def test_builder_has_no_narrator_voice():
 
 def test_builder_inference_errors_propagate():
     class FailingInference:
-        def generate(self, prompt):
+        def submit_workflow(self, submission, *, message_id=None):
             raise IntelligenceError("model unavailable")
 
     with pytest.raises(IntelligenceError, match="model unavailable"):

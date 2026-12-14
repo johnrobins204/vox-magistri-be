@@ -1,19 +1,4 @@
-import type { AbilityKey } from '../types'
-
-export interface CharacterData {
-  id: string
-  name: string
-  lineage: string
-  speciesId?: string | null
-  charClass: string
-  level: number
-  hpCurrent: number
-  hpMax: number
-  ac: number
-  abilities: Record<AbilityKey, number>
-  conditions: string[]
-  notes?: string
-}
+import { isCharacter, type Character } from './character'
 
 export interface CharacterRevision {
   revision: number
@@ -29,7 +14,7 @@ export interface CharacterDocumentV1 {
 
   revision: CharacterRevision
 
-  character: CharacterData
+  character: Character
 
   extensions?: Record<string, unknown>
 }
@@ -58,18 +43,6 @@ function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
 }
 
-function validateAbilities(
-  abilities: unknown,
-): abilities is Record<AbilityKey, number> {
-  if (!isObject(abilities)) return false
-
-  const keys = ['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA']
-
-  return keys.every(
-    (key) => typeof (abilities as Record<string, unknown>)[key] === 'number',
-  )
-}
-
 export function isCharacterDocumentV1(
   value: unknown,
 ): value is CharacterDocumentV1 {
@@ -78,19 +51,18 @@ export function isCharacterDocumentV1(
   if (value.format !== 'vox-character') return false
   if (value.formatVersion !== 1) return false
 
-  const character = value.character
-
-  if (!isObject(character)) return false
-
   if (typeof value.characterId !== 'string') return false
-
-  if (!validateAbilities(character.abilities)) return false
-
-  return true
+  if (!isObject(value.revision)) return false
+  if (typeof value.revision.revision !== 'number') return false
+  if (typeof value.revision.createdAt !== 'string') return false
+  if (typeof value.revision.modifiedAt !== 'string') return false
+  if (value.extensions !== undefined && !isObject(value.extensions)) return false
+  if (!isCharacter(value.character)) return false
+  return value.characterId === value.character.id
 }
 
 export function createCharacterDocument(
-  character: CharacterData,
+  character: Character,
 ): CharacterDocumentV1 {
   const now = new Date().toISOString()
 
@@ -109,7 +81,7 @@ export function createCharacterDocument(
 
 export function reviseCharacterDocument(
   existing: CharacterDocumentV1,
-  nextCharacter: CharacterData,
+  nextCharacter: Character,
 ): CharacterDocumentV1 {
   return {
     ...existing,
@@ -166,10 +138,13 @@ export function toLibraryEntry(
 ): CharacterLibraryEntry {
   return {
     characterId: document.characterId,
-    name: document.character.name,
-    lineage: document.character.lineage,
-    level: document.character.level,
-    charClass: document.character.charClass,
+    name: document.character.identity.name,
+    lineage: document.character.identity.species_slug,
+    level: document.character.progression.classes.reduce(
+      (total, entry) => total + entry.level,
+      0,
+    ) || 1,
+    charClass: document.character.progression.classes[0]?.class_slug ?? '',
     modifiedAt: document.revision.modifiedAt,
     storageRef,
   }

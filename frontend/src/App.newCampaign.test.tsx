@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Message } from './types'
 import App from './App'
 import { createSession, generateCampaignPrompt, listMessages, openSession } from './lib/api'
+import { newCharacter } from './lib/character'
 
 vi.mock('./lib/api', () => ({
   createSession: vi.fn(),
@@ -144,6 +145,57 @@ describe('App new campaign integration', () => {
     expect(container.querySelector('[role="dialog"]')).toBeNull()
     expect(localStorage.getItem('vox.session_id')).toBe('session-new')
     expect(container.querySelector<HTMLTextAreaElement>('[aria-label="Campaign workspace draft"]')?.value).toBe('Keep this draft')
+  })
+
+  it('sends the exact canonical active character on bootstrap and new campaign creation', async () => {
+    const hero = {
+      ...newCharacter(),
+      id: 'canonical-hero',
+      identity: { ...newCharacter().identity, name: 'Canonical Hero' },
+      notes: 'retain unrelated fields',
+    }
+    localStorage.setItem('vox.characters', JSON.stringify([hero]))
+    localStorage.setItem('vox.active_character', hero.id)
+    localStorage.removeItem('vox.session_id')
+    vi.mocked(createSession)
+      .mockResolvedValueOnce({ session_id: 'session-bootstrap', capabilities: {} })
+      .mockResolvedValueOnce({ session_id: 'session-new', capabilities: {} })
+    vi.mocked(openSession).mockResolvedValue({
+      id: 'opening',
+      role: 'assistant',
+      content: 'Opening',
+      status: 'completed',
+      meta: {},
+    })
+
+    await act(async () => { root.render(<App />) })
+    await act(async () => undefined)
+
+    expect(vi.mocked(createSession).mock.calls[0]).toEqual([hero])
+    await openMenu(container)
+    const prompt = container.querySelector<HTMLTextAreaElement>('[aria-label="Campaign prompt"]')!
+    setTextareaValue(prompt, 'Canonical campaign')
+    await act(async () => {
+      container.querySelector<HTMLButtonElement>('button[type="submit"]')?.click()
+    })
+
+    expect(vi.mocked(createSession).mock.calls[1]).toEqual([
+      hero,
+      { prompt: 'Canonical campaign', selected_entity_ids: [] },
+    ])
+    expect(JSON.parse(localStorage.getItem('vox.characters')!)).toEqual([hero])
+  })
+
+  it('never sends a placeholder or missing active record to session creation', async () => {
+    localStorage.removeItem('vox.session_id')
+    localStorage.setItem('vox.characters', JSON.stringify([]))
+    localStorage.setItem('vox.active_character', 'missing')
+    vi.mocked(createSession).mockResolvedValue({ session_id: 'session-empty', capabilities: {} })
+
+    await act(async () => { root.render(<App />) })
+    await act(async () => undefined)
+
+    expect(vi.mocked(createSession).mock.calls[0]).toEqual([null])
   })
 
   it('retains old state and modal draft on create/open/list failure and retries opening without create', async () => {

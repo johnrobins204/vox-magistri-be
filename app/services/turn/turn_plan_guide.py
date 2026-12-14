@@ -5,6 +5,7 @@ from typing import Any
 
 from app.intelligence.prompts import build_turn_plan_prompt
 from app.intelligence.turn_plan import PlanningError, parse_turn_plan_output
+from app.intelligence.workflows import WorkflowSubmission
 from app.schemas.turn_plan import TurnPlanLookup, TurnPlanProposal
 from app.services.logger import get_logger
 from app.type_defs import InferenceService, ToolServiceProtocol
@@ -13,6 +14,16 @@ MAX_INTENT_CHARS = 4000
 MAX_LOOKUP_CHARS = 2000
 MAX_LOOKUP_QUERY_CHARS = 200
 logger = get_logger(__name__)
+
+
+def _submit_workflow(inference, prompt: str, message_id: str | None) -> str:
+    return inference.submit_workflow(
+        WorkflowSubmission(
+            workflow="plain_chat",
+            input={"messages": [{"role": "user", "content": prompt}]},
+        ),
+        message_id=message_id,
+    ).text
 
 
 class TurnPlanGuide:
@@ -26,7 +37,7 @@ class TurnPlanGuide:
         self.inference = inference
         self.rules_lookup = rules_lookup
 
-    def plan(self, intent: str) -> TurnPlanProposal:
+    def plan(self, intent: str, *, message_id: str | None = None) -> TurnPlanProposal:
         if not isinstance(intent, str) or not intent.strip():
             return self._fallback("Intent is empty. Retry with a clear, bounded intent.")
         intent = intent.strip()
@@ -63,7 +74,7 @@ class TurnPlanGuide:
             max_lookup_chars=MAX_LOOKUP_CHARS,
         )
         try:
-            output = self.inference.generate(prompt)
+            output = _submit_workflow(self.inference, prompt, message_id)
         except Exception:
             logger.exception("turn planner model failed")
             return self._fallback(

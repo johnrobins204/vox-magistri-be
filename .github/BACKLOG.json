@@ -1936,7 +1936,9 @@
         "[COMPLETE] Restate requirement",
         "[COMPLETE] Architecture review",
         "[COMPLETE] Spec drafting",
-        "[COMPLETE] Implementation milestone complete for SPEC-0075 WP-1 (T-1.1 through T-1.9 proven); WP-2 and later packages remain in progress"
+        "[COMPLETE] Implementation milestone complete for SPEC-0075 WP-1 (T-1.1 through T-1.9 proven); WP-2 and later packages remain in progress",
+        "[COMPLETE] Complete SPEC-0075 WP-2 (T-2.1 through T-2.5) and reconcile legacy trace tests",
+        "[IN_PROGRESS] Implement and verify SPEC-0075 WP-3 (T-3.1 through T-3.5)"
       ],
       "follow_ups": [
         "Normative restatement (completed interview): The backend MUST use one fixed Ollama provider configured for llama3:8b and MUST expose exactly one public inference boundary. It MUST support hybrid declarative composition only through registered, coded, typed steps, with 1-3 sequential generations (default 1), 0-3 retries per LLM step (default 0), and a common per-step trace. Intermediate state MUST remain ephemeral until an atomic commit, MUST NOT support resume, and MUST execute FIFO with at most one active item and up to three queued items. The implementation MUST provide debug streaming, retain logs for 7 days or 1 GB, migrate call-response workflows first, complex workflows second, and rules lookup last, and MUST enforce architectural constraints mechanically.",
@@ -1947,7 +1949,9 @@
         "WP-1 remains blocked: cancellation terminal publication must be ordered after durable status synchronization and covered by a race test.",
         "WP-1 cleanup 2026-12-13: four prior blocker fixes are present and 66 focused tests plus 2124 full tests pass, but completion remains blocked: T-1.6 needs cancellation store-failure durability coverage, T-1.9 needs rollback for queue insertion followed by raise, T-1.7 lacks exact structural guards for trace/bounds/cancellation/atomic races, and T-1.8 lacks a production-wired late-subscriber assertion against committed state. WP-2 remains the next implementation package.",
         "WP-1 final verification 2026-12-13: T-1.1 through T-1.6 and T-1.8/T-1.9 pass, with focused 77 and full 2129 passed (4 skipped), but T-1.7 remains blocked because the architecture guard does not structurally enforce the full transactional reply-plus-source completion, complete transport trace shape, and app-wide workflow persistence/resume absence requirements. Full Black is blocked only by unrelated tests/test_playboard_zones.py; changed WP-1 Python passes Black.",
-        "All prior WP-1 blocker follow-ups are resolved by the final 2026-12-13 verification: T-1.1 through T-1.9 pass, 2132 tests passed with 4 skipped, ruff and changed-file black pass; only unrelated tests/test_playboard_zones.py fails full black. WP-1 implementation milestone is COMPLETE; WP-2 and later work remains pending, and REQ-0084 stays in_progress."
+        "All prior WP-1 blocker follow-ups are resolved by the final 2026-12-13 verification: T-1.1 through T-1.9 pass, 2132 tests passed with 4 skipped, ruff and changed-file black pass; only unrelated tests/test_playboard_zones.py fails full black. WP-1 implementation milestone is COMPLETE; WP-2 and later work remains pending, and REQ-0084 stays in_progress.",
+        "WP-2 cleanup 2026-12-13: not complete. Focused 46 tests pass, but full gate has five pytest failures; three legacy trace tests in tests/test_inference_reply.py need minimal subscribe-only reconciliation. T-2.5 is bypassed by .generate aliases in migrated callers, T-2.1 lacks message_id propagation for tool workflow debug events, and T-2.4 lacks no-state narration failure coverage. The frontend roster and store migration failures are unrelated.",
+        "WP-2 cleanup 2026-12-13: T-2.1 through T-2.5 pass (49 focused; 159 with legacy reconciliation), and changed-file Ruff/Black pass. Legacy test doubles now use submit_workflow and the WS narrate expectation includes the intentional token event. Full gate remains blocked by unrelated oversized SPEC-0078 and store-migration log failures, so the WP-2 task remains IN_PROGRESS and REQ-0084 remains blocked."
       ]
     },
     {
@@ -1973,7 +1977,7 @@
       "id": "REQ-0086",
       "title": "Polish character creation frontend for canonical backend shape",
       "restatement": "The character creation frontend MUST use the backend's current canonical nested Character read/request shape for identity, progression, hit_points, and abilities, and MUST be polished narrowly across UX, layout, and catalog-assisted species/class selection using only existing frontend surfaces and APIs; the work MUST investigate and align the CharacterCreator, character storage, roster, and session-creation callers, MUST define test-first React behavior/state and CSS work packages with existing CSS styles taking precedence, MUST NOT add frontend-only compatibility shims or legacy-shape support, and MUST remain frontend-only unless architecture identifies a missing backend read contract that is explicitly raised as a separate requirement.",
-      "status": "in_progress",
+      "status": "blocked",
       "created_at": "2026-12-13",
       "updated_at": "2026-12-13",
       "adr_id": "ADR-0058",
@@ -1982,9 +1986,42 @@
         "[COMPLETE] Restate requirement",
         "[COMPLETE] Architecture review",
         "[COMPLETE] Spec drafting",
-        "[PENDING] Implementation"
+        "[COMPLETE] Implementation"
       ],
-      "follow_ups": []
+      "follow_ups": [
+        "Full scripts/gate.sh is not green because concurrent backend work has four unrelated failures: three inference reply workflow-trace tests and test_store_migration::test_t02_reopen_migrated_file_is_a_noop. Frontend full Vitest (131 tests) and production build pass; rerun the full gate after backend work is reconciled.",
+        "SPEC-0077 WP-1 still needs malformed canonical-value coverage: isCharacter validates shape/type but not all backend nested bounds/content constraints, so a future follow-up should reject out-of-range canonical-shaped roster records rather than relying only on normalization of edited values."
+      ]
+    },
+    {
+      "id": "REQ-0087",
+      "title": "Guided complete character creator workflow",
+      "restatement": "The frontend character creation experience MUST use a guided multi-step flow; every field in the current canonical backend Character data model MUST be editable within that flow; and its layout and progression MUST follow the organization of a real-life D&D character sheet. Every selectable catalog/domain choice represented by the flow\u2014including species/race and lineage, class and subclass, background, alignment, feats, equipment, spells, and any other represented catalog choice\u2014MUST be presented as selectable tiles that state the choice's mechanical or narrative consequences, consistent with the current species browser. The work MUST remain frontend-only unless a human explicitly accepts a separate backend catalog requirement. The frontend MUST use existing APIs, catalogs, and data where available and MUST NOT fabricate backend consequences; any missing backend data or catalog dependency MUST be documented as a separate backlog task. The solution MUST evaluate and define the wizard architecture and React/CSS package split with a test-first specification, and no prior ADR-0058 decision SHALL be treated as sufficient for this UX scope. No implementation is part of this requirement.",
+      "status": "blocked",
+      "created_at": "2026-12-13",
+      "updated_at": "2026-12-13",
+      "adr_id": "ADR-0059",
+      "spec_path": "docs/specs/SPEC-0078-guided-full-character-wizard.md",
+      "tasks": [
+        "[COMPLETE] Restate requirement",
+        "[COMPLETE] Architecture review",
+        "[COMPLETE] Spec drafting",
+        "[IN_PROGRESS] Implementation: all four SPEC-0078 WPs present; verification blocked by compliance gaps",
+        "[PENDING] Missing backend/catalog dependency: lineage and subspecies relationships plus mechanical/narrative consequences",
+        "[PENDING] Missing backend/catalog dependency: classes, subclasses, level features, hit-die choices, and consequences",
+        "[PENDING] Missing backend/catalog dependency: backgrounds, alignments, feats, and consequences",
+        "[PENDING] Missing backend/catalog dependency: skill, save, tool, language, and proficiency option catalogs",
+        "[PENDING] Missing backend/catalog dependency: spell catalog plus preparation, slot, and usage consequences",
+        "[PENDING] Missing backend/catalog dependency: complete armor, wondrous, consumable, general, quest, container, and weapon item defaults",
+        "[PENDING] Missing backend/catalog dependency: mount, vehicle, stronghold, facility, and retainer catalogs",
+        "[PENDING] Missing backend/catalog dependency: limited-use feature/resource catalogs and economy constraints"
+      ],
+      "follow_ups": [
+        "Follow-up: reconcile requested eight-step wording with SPEC-0078's nine ordered headings before final acceptance.",
+        "Follow-up: add one unmocked Menu > Character Builder > Forge New Hero DOM integration path asserting every ordered step and canonical navigation.",
+        "Follow-up: expand tests to derive exhaustive canonical leaf ownership, validation, list/map add-remove, and non-default round trips from CharacterResp/backend models.",
+        "Follow-up: add unavailable catalog state for containers, type all emitted weapon fields, and cover tile disabled/keyboard states."
+      ]
     }
   ]
 }

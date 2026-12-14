@@ -1,21 +1,14 @@
 import {
+  isCharacter,
   PLACEHOLDER_CHARACTER,
   normalizeCharacter,
   type Character,
 } from './character'
 
-// Roster persistence: all of the player's characters plus a pointer to the one
-// currently at the table. Legacy single-character saves (vox.character) are
-// migrated on first load.
+// Roster persistence: all canonical characters plus the active character id.
 
 const ROSTER_KEY = 'vox.characters'
 const ACTIVE_KEY = 'vox.active_character'
-const LEGACY_KEY = 'vox.character'
-
-function isValidCharacter(value: unknown): value is Character {
-  const c = value as Character
-  return !!c && typeof c.id === 'string' && typeof c.name === 'string' && !!c.abilities
-}
 
 export function loadRoster(): Character[] {
   try {
@@ -23,21 +16,8 @@ export function loadRoster(): Character[] {
     if (raw) {
       const parsed = JSON.parse(raw) as Character[]
       if (Array.isArray(parsed)) {
-        return parsed.filter(isValidCharacter)
+        return parsed.filter(isCharacter)
       }
-    }
-    // Legacy migration: a single character saved by the first builder version.
-    const legacy = localStorage.getItem(LEGACY_KEY)
-    if (legacy) {
-      const parsed = JSON.parse(legacy) as Partial<Character>
-      if (parsed && typeof parsed.name === 'string' && parsed.abilities) {
-        const migrated = { ...parsed, id: crypto.randomUUID() } as Character
-        localStorage.setItem(ROSTER_KEY, JSON.stringify([migrated]))
-        localStorage.setItem(ACTIVE_KEY, migrated.id)
-        localStorage.removeItem(LEGACY_KEY)
-        return [migrated]
-      }
-      localStorage.removeItem(LEGACY_KEY)
     }
     return []
   } catch {
@@ -46,7 +26,7 @@ export function loadRoster(): Character[] {
 }
 
 export function saveRoster(roster: Character[]): void {
-  localStorage.setItem(ROSTER_KEY, JSON.stringify(roster))
+  localStorage.setItem(ROSTER_KEY, JSON.stringify(roster.filter(isCharacter)))
 }
 
 export function loadActiveId(): string | null {
@@ -63,6 +43,7 @@ export function saveActiveId(id: string | null): void {
 
 /** The hero shown on the rail: only an exact active-ID match, otherwise the placeholder. */
 export function resolveActive(roster: Character[], activeId: string | null): Character {
+  roster = roster.filter(isCharacter)
   const found = roster.find((c) => c.id === activeId)
   return found ?? PLACEHOLDER_CHARACTER
 }
@@ -70,20 +51,23 @@ export function resolveActive(roster: Character[], activeId: string | null): Cha
 /** The hero to send on session create, or null for the placeholder (never sent). */
 export function sendableHero(roster: Character[], activeId: string | null): Character | null {
   if (!activeId) return null
+  roster = roster.filter(isCharacter)
   return roster.find((c) => c.id === activeId) ?? null
 }
 
 export function upsertCharacter(roster: Character[], character: Character): Character[] {
+  if (!isCharacter(character)) return roster.filter(isCharacter)
   const normalized = normalizeCharacter(character)
-  const index = roster.findIndex((c) => c.id === normalized.id)
+  const canonicalRoster = roster.filter(isCharacter)
+  const index = canonicalRoster.findIndex((c) => c.id === normalized.id)
   if (index === -1) {
-    return [...roster, normalized]
+    return [...canonicalRoster, normalized]
   }
-  const clone = [...roster]
+  const clone = [...canonicalRoster]
   clone[index] = normalized
   return clone
 }
 
 export function removeCharacter(roster: Character[], id: string): Character[] {
-  return roster.filter((c) => c.id !== id)
+  return roster.filter((c) => isCharacter(c) && c.id !== id)
 }

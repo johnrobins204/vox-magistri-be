@@ -1,5 +1,5 @@
 import { getApiBaseUrl, getApiToken } from './config'
-import { toCharacterIn, type Character } from './character'
+import type { Character } from './character'
 import type {
   AboutMetadata,
   EntityKind,
@@ -26,7 +26,6 @@ import type {
   Creature,
   CreatureListResp,
   CampaignSetup,
-  CharacterIn,
   CampaignPromptSuggestionReq,
   CampaignPromptSuggestionResp,
   OpeningNarrationResp,
@@ -77,8 +76,8 @@ export async function createSession(
   campaignSetup?: CampaignSetup | null,
 ): Promise<SessionCreateResp> {
   const url = `${getApiBaseUrl()}/api/v1/sessions`
-  const body: { character?: CharacterIn; campaign_setup?: CampaignSetup } = {}
-  if (character) body.character = toCharacterIn(character)
+  const body: { character?: Character; campaign_setup?: CampaignSetup } = {}
+  if (character) body.character = character
   if (campaignSetup) body.campaign_setup = campaignSetup
   const init: RequestInit =
     character || campaignSetup

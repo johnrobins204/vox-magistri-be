@@ -14,8 +14,13 @@ import json
 import logging
 import logging.handlers
 import os
+import time
 from datetime import UTC, datetime
+from pathlib import Path
 from typing import Any
+
+MAX_RETAINED_LOG_AGE_SECONDS = 7 * 24 * 60 * 60
+MAX_RETAINED_LOG_BYTES = 1024**3
 
 # ---------------------------------------------------------------------------
 # JSON Formatter
@@ -83,6 +88,62 @@ def _build_handler(
     return handler
 
 
+def _retained_log_paths(log_dir: str) -> list[Path]:
+    directory = Path(log_dir)
+    paths: list[Path] = []
+    for prefix in ("debug.log", "operations.jsonl"):
+        try:
+            paths.extend(
+                path
+                for path in directory.iterdir()
+                if path.is_file()
+                and (
+                    path.name == prefix
+                    or (
+                        path.name.startswith(f"{prefix}.")
+                        and path.name.removeprefix(f"{prefix}.").isdigit()
+                    )
+                )
+            )
+        except OSError:
+            logging.getLogger(__name__).exception(
+                "log retention scan failed",
+                extra={"log_dir": log_dir},
+            )
+            return []
+    return paths
+
+
+def _prune_retained_logs(log_dir: str) -> None:
+    now = time.time()
+    retained = []
+    for path in _retained_log_paths(log_dir):
+        try:
+            stat = path.stat()
+            if now - stat.st_mtime > MAX_RETAINED_LOG_AGE_SECONDS:
+                path.unlink()
+                continue
+            retained.append((stat.st_mtime, path, stat.st_size))
+        except OSError:
+            logging.getLogger(__name__).exception(
+                "log retention file inspection failed",
+                extra={"path": str(path)},
+            )
+
+    total_bytes = sum(size for _mtime, _path, size in retained)
+    for _mtime, path, size in sorted(retained):
+        if total_bytes <= MAX_RETAINED_LOG_BYTES:
+            break
+        try:
+            path.unlink()
+            total_bytes -= size
+        except OSError:
+            logging.getLogger(__name__).exception(
+                "log retention pruning failed",
+                extra={"path": str(path)},
+            )
+
+
 # ---------------------------------------------------------------------------
 # Initialization
 # ---------------------------------------------------------------------------
@@ -101,6 +162,7 @@ def init_logging(
     """
 
     os.makedirs(log_dir, exist_ok=True)
+    _prune_retained_logs(log_dir)
 
     root = logging.getLogger()
     root.setLevel(logging.DEBUG)

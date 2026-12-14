@@ -541,9 +541,16 @@ def test_ws_slash_roll_creates_tool_reply(slash_env):
 
 # WP-8 (requested): /narrate over WS, same contract as T-38.
 def test_ws_slash_narrate_creates_tool_reply(slash_env):
-    user_evt, reply_evt, done = _ws_send_and_collect(slash_env.client, "/narrate a storm", 3)
+    user_evt, token_evt, reply_evt, done = _ws_send_and_collect(
+        slash_env.client, "/narrate a storm", 4
+    )
 
     user = user_evt["entry"]
+    assert token_evt == {
+        "type": "token",
+        "message_id": user["id"],
+        "content": "stub reply",
+    }
     reply = reply_evt["entry"]
     assert reply["role"] == "assistant"
     assert reply["content"] == "stub reply"

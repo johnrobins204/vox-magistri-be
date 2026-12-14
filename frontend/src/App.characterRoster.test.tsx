@@ -2,7 +2,7 @@
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { Character } from './lib/character'
+import { newCharacter, type Character } from './lib/character'
 import type { CharacterResp } from './types'
 import App from './App'
 import {
@@ -53,7 +53,19 @@ vi.mock('./components/character/CharacterCreator', () => ({
   ),
 }))
 vi.mock('./components/CombatTracker', () => ({
-  CombatTracker: () => <div data-combat-tracker />,
+  CombatTracker: ({
+    onCharacterUpdate,
+  }: {
+    onCharacterUpdate: (hp: number, conditions: string[]) => void
+  }) => (
+    <button
+      type="button"
+      data-combat-tracker
+      onClick={() => onCharacterUpdate(7, ['Prone'])}
+    >
+      Patch combat
+    </button>
+  ),
 }))
 vi.mock('./components/CampaignExplorer', () => ({
   CampaignExplorer: ({ onCombatOpen }: { onCombatOpen: () => void }) => (
@@ -73,15 +85,35 @@ vi.mock('./components/NewCampaignModal', () => ({
 }))
 
 const activeHero: Character = {
+  ...newCharacter(),
   id: 'active-hero',
-  name: 'Mira the Steady',
-  lineage: 'Wood Elf',
-  charClass: 'Ranger',
-  level: 4,
-  hpCurrent: 21,
-  hpMax: 28,
+  identity: {
+    ...newCharacter().identity,
+    name: 'Mira the Steady',
+    species_slug: 'wood-elf',
+  },
+  progression: {
+    ...newCharacter().progression,
+    classes: [{
+      updated_at: '2026-12-13T12:00:00Z',
+      class_slug: 'ranger',
+      subclass_slug: 'hunter',
+      level: 4,
+      hit_die_sides: 10,
+      hit_dice_used: 1,
+    }],
+  },
+  hit_points: { ...newCharacter().hit_points, current: 21, maximum: 28 },
   ac: 16,
-  abilities: { STR: 12, DEX: 18, CON: 14, INT: 11, WIS: 16, CHA: 10 },
+  abilities: {
+    ...newCharacter().abilities,
+    strength: 12,
+    dexterity: 18,
+    constitution: 14,
+    intelligence: 11,
+    wisdom: 16,
+    charisma: 10,
+  },
   conditions: ['Blessed'],
 }
 
@@ -271,7 +303,7 @@ describe('App character roster integration', () => {
     expect(container.querySelectorAll('[role="dialog"]')).toHaveLength(1)
     expect(container.querySelector('[aria-label="Character Roster"]')).not.toBeNull()
     expect(container.querySelector('[aria-label="Character Builder"]')).toBeNull()
-    expect(container.querySelector('#hero-party')?.textContent).toContain(activeHero.name)
+    expect(container.querySelector('#hero-party')?.textContent).toContain(activeHero.identity.name)
     expect(localStorage.getItem('vox.active_character')).toBe(activeHero.id)
     expect(Array.from(container.querySelectorAll('#game-table, #hero-party, #game-tools'))
       .map((element) => element.id)).toEqual(zonesBefore)
@@ -280,7 +312,7 @@ describe('App character roster integration', () => {
 
     await act(async () => container.querySelector<HTMLButtonElement>('[aria-label="Close"]')!.click())
     expect(container.querySelector('[aria-label="Character Roster"]')).toBeNull()
-    expect(container.querySelector('#hero-party')?.textContent).toContain(activeHero.name)
+    expect(container.querySelector('#hero-party')?.textContent).toContain(activeHero.identity.name)
 
     await chooseMenuItem(container, 'Character Builder')
     expect(container.querySelector('[aria-label="Character Builder"]')).not.toBeNull()
@@ -342,6 +374,21 @@ describe('App character roster integration', () => {
     expect(confirm).not.toHaveBeenCalled()
     expect(container.querySelector('[data-new-campaign-open]')).toBeNull()
     expect(container.querySelector('[aria-label="Character Builder"]')).toBeNull()
-    expect(container.querySelector('#hero-party')?.textContent).toContain(activeHero.name)
+    expect(container.querySelector('#hero-party')?.textContent).toContain(activeHero.identity.name)
+  })
+
+  it('patches only nested combat HP and conditions while retaining the canonical record', async () => {
+    ;({ container, root } = await renderApp())
+
+    await act(async () => {
+      container.querySelector<HTMLButtonElement>('[data-combat-tracker]')?.click()
+    })
+
+    const stored = JSON.parse(localStorage.getItem('vox.characters')!)
+    expect(stored).toHaveLength(1)
+    expect(stored[0].hit_points).toEqual({ ...activeHero.hit_points, current: 7 })
+    expect(stored[0].conditions).toEqual(['Prone'])
+    expect(stored[0].identity).toEqual(activeHero.identity)
+    expect(stored[0].progression).toEqual(activeHero.progression)
   })
 })

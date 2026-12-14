@@ -24,8 +24,23 @@ export function NewCampaignModal({
   onGenerate,
   onStart,
 }: NewCampaignModalProps) {
+  const characterLevel = character?.progression.classes.reduce(
+    (total, entry) => total + entry.level,
+    0,
+  ) ?? 0
+  const primaryClass = character?.progression.classes[0]?.class_slug ?? ''
+  const characterDescriptor = character
+    ? [character.identity.species_slug, primaryClass].filter(Boolean).join(' ')
+    : ''
+  const characterSummary = character
+    ? [
+        `Level ${characterLevel}`,
+        character.identity.species_slug,
+        primaryClass,
+      ].filter(Boolean).join(' ')
+    : ''
   const initialBrief = character
-    ? `A new adventure for ${character.name}, level ${character.level} ${character.lineage} ${character.charClass}.`
+    ? `A new adventure for ${character.identity.name}, level ${characterLevel}${characterDescriptor ? ` ${characterDescriptor}` : ''}.`
     : ''
   const [prompt, setPrompt] = useState(initialBrief)
   const [selectedIds, setSelectedIds] = useState<string[]>([])
@@ -146,8 +161,8 @@ export function NewCampaignModal({
 
         {character && (
           <p className="new-campaign-character" aria-label="Current character">
-            <strong>{character.name}</strong>
-            {' · '}Level {character.level} {character.lineage} {character.charClass}
+            <strong>{character.identity.name}</strong>
+            {' · '}{characterSummary}
           </p>
         )}
 

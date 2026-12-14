@@ -5,6 +5,7 @@ from pydantic import ValidationError
 
 from app.intelligence.prompts import build_turn_plan_prompt
 from app.intelligence.turn_plan import PlanningError, parse_turn_plan_output
+from app.intelligence.workflows import PlainChatOutput
 from app.schemas.turn import TurnDraftPlan
 from app.schemas.turn_plan import TurnPlanProposal
 from app.services.turn.turn_plan_guide import TurnPlanGuide
@@ -16,14 +17,14 @@ class FakeInference:
         self.replies = list(replies)
         self.prompts = []
 
-    def generate(self, prompt):
-        self.prompts.append(prompt)
+    def submit_workflow(self, submission, *, message_id=None):
+        self.prompts.append(submission.input["messages"][0]["content"])
         if not self.replies:
             raise RuntimeError("model unavailable")
         reply = self.replies.pop(0)
         if isinstance(reply, Exception):
             raise reply
-        return reply
+        return PlainChatOutput(text=reply)
 
 
 def test_valid_fenced_output_returns_one_strict_normalized_proposal():

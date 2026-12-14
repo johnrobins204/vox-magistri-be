@@ -44,7 +44,7 @@
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
   gap: 0.6rem;
 }
 
@@ -114,4 +114,31 @@
   display: flex;
   justify-content: flex-end;
   margin-top: 0.2rem;
+}
+
+@media (max-width: 640px) {
+  .modal-backdrop:has(> .modal.species-browser) {
+    padding: var(--space-3);
+  }
+
+  .modal.species-browser {
+    max-height: calc(100dvh - 1.5rem);
+    padding: var(--space-4);
+  }
+
+  .species-browser .modal-header {
+    flex-wrap: wrap;
+  }
+
+  .species-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .species-scroll {
+    padding-right: 0;
+  }
+
+  .species-card-actions .button {
+    width: 100%;
+  }
 }

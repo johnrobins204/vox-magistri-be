@@ -38,7 +38,7 @@ describe('campaign API helpers', () => {
     const [, init] = fetchMock.mock.calls[0] as [string, RequestInit]
     expect(init.method).toBe('POST')
     expect(JSON.parse(String(init.body))).toMatchObject({
-      character: { id: 'placeholder-hero', name: 'Kaelen' },
+      character: { id: 'placeholder-hero', identity: { name: 'Kaelen' } },
       campaign_setup: setup,
     })
 

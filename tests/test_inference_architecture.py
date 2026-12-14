@@ -7,6 +7,16 @@ from app.config import OllamaSettings
 from app.intelligence.workflows import registry
 from app.services.inference_service import MAX_QUEUE_SIZE, OllamaInferenceService
 
+MIGRATED_CALL_RESPONSE_PATHS = {
+    "app/intelligence/tools/monster.py",
+    "app/intelligence/tools/narrate.py",
+    "app/services/turn/turn_plan_guide.py",
+}
+DATED_EXCLUSIONS = {
+    "app/services/adjudication_pipeline.py": ("WP-3", "2026-12-13"),
+    "app/intelligence/tools/rules.py": ("WP-4", "2026-12-13"),
+}
+
 
 def _source(path: str) -> str:
     return Path(path).read_text(encoding="utf-8")
@@ -277,3 +287,36 @@ def test_trace_bounds_cancellation_and_queue_race_contracts_are_structural():
     queue_insertion = service.index("self._queue.put_nowait(job)", enqueue, worker)
     queue_rollback = service.index("self._remove_queued_job(job)", enqueue, worker)
     assert queue_insertion < queue_rollback
+
+
+def test_remaining_call_response_paths_use_one_registered_boundary():
+    for path in sorted(MIGRATED_CALL_RESPONSE_PATHS):
+        tree = ast.parse(_source(path))
+        assert not any(
+            isinstance(node, ast.Attribute) and node.attr == "generate" for node in ast.walk(tree)
+        ), path
+        source = _source(path)
+        assert "_submit_workflow" in source or "_RegisteredNarrationInference" in source, path
+        assert "submit_workflow" in source, path
+        assert "message_id" in source, path
+        assert "OllamaClient" not in _source(path)
+
+
+def test_direct_generation_exclusions_are_named_dated_and_bounded():
+    assert DATED_EXCLUSIONS == {
+        "app/services/adjudication_pipeline.py": ("WP-3", "2026-12-13"),
+        "app/intelligence/tools/rules.py": ("WP-4", "2026-12-13"),
+    }
+    direct_paths = set()
+    for path in sorted(Path("app").rglob("*.py")):
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        if any(
+            isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Attribute)
+            and node.func.attr == "generate"
+            for node in ast.walk(tree)
+        ):
+            direct_paths.add(path.as_posix())
+
+    assert direct_paths - {"app/services/inference_service.py"} == set(DATED_EXCLUSIONS)
+    assert all(_calls(ast.parse(_source(path)), "generate") for path in DATED_EXCLUSIONS)

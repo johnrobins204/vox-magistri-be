@@ -13,6 +13,7 @@ from typing import Any
 from app.intelligence.monster_blocks import find_creature, render_stat_block
 from app.intelligence.prompts import build_monster_prompt
 from app.intelligence.tools import ToolError
+from app.intelligence.workflows import WorkflowSubmission
 from app.services.logger import get_logger
 
 logger = get_logger(__name__)
@@ -31,6 +32,16 @@ HELP = (
     f"{USAGE} — look up an SRD monster stat block (optional 2014 or 2024 edition), "
     "or fall back to general D&D knowledge if not in the catalog."
 )
+
+
+def _submit_workflow(inference, prompt: str, message_id: str | None) -> str:
+    return inference.submit_workflow(
+        WorkflowSubmission(
+            workflow="plain_chat",
+            input={"messages": [{"role": "user", "content": prompt}]},
+        ),
+        message_id=message_id,
+    ).text
 
 
 def run(args: str, context: dict) -> dict[str, Any]:
@@ -53,7 +64,12 @@ def run(args: str, context: dict) -> dict[str, Any]:
             "meta": {"tool": NAME, "source": "creatures", "creature_ids": [creature.id]},
         }
 
-    reply = context["inference"].generate(build_monster_prompt(text))
+    message_id = context.get("message_id")
+    reply = _submit_workflow(
+        context["inference"],
+        build_monster_prompt(text),
+        message_id if isinstance(message_id, str) else None,
+    )
     logger.info(
         "monster.lookup",
         extra={"source": "training", "creature_count": 0, "rendered_chars": 0},

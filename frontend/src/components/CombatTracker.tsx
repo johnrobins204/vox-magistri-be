@@ -115,11 +115,11 @@ export function CombatTracker({
       const withoutExisting = current.filter((participant) => !participant.character_link)
       return [
         {
-          name: character.name,
+          name: character.identity.name,
           side: 'player',
           initiative: 10,
-          hp_current: character.hpCurrent,
-          hp_max: character.hpMax,
+          hp_current: character.hit_points.current,
+          hp_max: character.hit_points.maximum,
           conditions: character.conditions,
           character_link: true,
         },
@@ -132,11 +132,11 @@ export function CombatTracker({
     const participants = [...setup]
     if (hasCharacter && !participants.some((participant) => participant.character_link)) {
       participants.unshift({
-        name: character.name,
+        name: character.identity.name,
         side: 'player',
         initiative: 10,
-        hp_current: character.hpCurrent,
-        hp_max: character.hpMax,
+        hp_current: character.hit_points.current,
+        hp_max: character.hit_points.maximum,
         conditions: character.conditions,
         character_link: true,
       })

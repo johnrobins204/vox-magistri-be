@@ -866,14 +866,14 @@ function App() {
       setActiveCharacterId(saved.id);
       return;
     }
-    if (!window.confirm(`Start a new tale with ${saved.name}?`)) return;
+    if (!window.confirm(`Start a new tale with ${saved.identity.name}?`)) return;
     startNewSession(saved);
   };
 
   const handleSelectCharacter = (id: string) => {
     if (id === character.id) return;
     const target = roster.find((c) => c.id === id);
-    if (!target || !window.confirm(`Start a new tale with ${target.name}?`))
+    if (!target || !window.confirm(`Start a new tale with ${target.identity.name}?`))
       return;
     startNewSession(target);
   };
@@ -915,7 +915,16 @@ function App() {
   ) => {
     setRoster((current) => {
       const next = current.map((entry) =>
-        entry.id === character.id ? { ...entry, hpCurrent, conditions } : entry,
+        entry.id === character.id
+          ? {
+              ...entry,
+              hit_points: {
+                ...entry.hit_points,
+                current: hpCurrent,
+              },
+              conditions: [...conditions],
+            }
+          : entry,
       );
       saveRoster(next);
       return next;

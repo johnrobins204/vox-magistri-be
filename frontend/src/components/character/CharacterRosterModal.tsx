@@ -85,6 +85,11 @@ export function CharacterRosterModal({ open, onClose }: CharacterRosterModalProp
   const selected = selectedId === null
     ? undefined
     : characters?.find((candidate) => candidate.id === selectedId)
+  const selectedLevel = selected?.progression.classes.reduce(
+    (total, entry) => total + entry.level,
+    0,
+  ) ?? 0
+  const selectedPrimaryClass = selected?.progression.classes[0]?.class_slug ?? ''
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
@@ -159,6 +164,21 @@ export function CharacterRosterModal({ open, onClose }: CharacterRosterModalProp
                   >
                     Back to roster
                   </button>
+                  <section data-character-summary>
+                    <h3>{selected.identity.name}</h3>
+                    <p>
+                      Level {selectedLevel}
+                      {selected.identity.species_slug ? ` · ${selected.identity.species_slug}` : ''}
+                      {selectedPrimaryClass ? ` ${selectedPrimaryClass}` : ''}
+                    </p>
+                    <p>HP {selected.hit_points.current} / {selected.hit_points.maximum} · AC {selected.ac}</p>
+                    <p>
+                      STR {selected.abilities.strength} · DEX {selected.abilities.dexterity} ·
+                      {' '}CON {selected.abilities.constitution} · INT {selected.abilities.intelligence} ·
+                      {' '}WIS {selected.abilities.wisdom} · CHA {selected.abilities.charisma}
+                    </p>
+                    <p>{selected.conditions.join(', ')}</p>
+                  </section>
                   <pre data-character-details>{JSON.stringify(selected, null, 2)}</pre>
                 </section>
               ) : null}

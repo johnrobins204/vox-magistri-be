@@ -254,14 +254,23 @@ def test_unknown_message_write_is_logged_and_worker_survives(svc, store, monkeyp
     assert user["status"] == "completed"
 
 
-def test_plain_chat_rest_path_uses_workflow_once_and_exposes_common_traces(svc, store, monkeypatch):
+def test_plain_chat_rest_path_uses_workflow_once_and_publishes_live_traces(svc, store, monkeypatch):
     calls = []
+    prompt_started = threading.Event()
+    release_prompt = threading.Event()
+    original_build_messages = svc._build_chat_job_messages
 
     def stream(messages, **kwargs):
         calls.append(messages)
         yield "workflow reply"
 
+    def blocked_build_messages(job, dispatch):
+        prompt_started.set()
+        assert release_prompt.wait(timeout=2)
+        return original_build_messages(job, dispatch)
+
     monkeypatch.setattr(svc._client, "chat_stream", stream)
+    monkeypatch.setattr(svc, "_build_chat_job_messages", blocked_build_messages)
     app = create_app(services={"inference": svc, "session": store})
 
     with TestClient(app) as c:
@@ -272,29 +281,50 @@ def test_plain_chat_rest_path_uses_workflow_once_and_exposes_common_traces(svc, 
         )
         assert response.status_code == 202
         user_id = response.json()["message_id"]
+        assert prompt_started.wait(timeout=1)
+        subscription = svc.subscribe(user_id, include_traces=True)
+        release_prompt.set()
         wait_idle(svc)
         assert len(calls) == 1
         reply = next(m for m in store.list_messages("s1") if m.get("role") == "assistant")
         assert reply["content"] == "workflow reply"
         assert reply["meta"]["reply_to"] == user_id
-        traces = svc.workflow_traces(user_id)
-        assert [trace.state for trace in traces] == ["running", "succeeded"]
-        assert all(trace.workflow == "plain_chat" for trace in traces)
-        assert all("hello" not in str(trace.model_dump()) for trace in traces)
+        events = subscription.drain()
+        assert [event.kind for event in events] == ["trace", "token", "trace", "done"]
+        assert all(event.trace["workflow"] == "plain_chat" for event in events if event.trace)
+        assert all("hello" not in str(event.trace) for event in events if event.trace)
 
 
 def test_plain_chat_rest_sse_proves_trace_then_committed_terminal(svc, store, monkeypatch):
-    release = threading.Event()
     calls = []
+    build_started = threading.Event()
+    release_build = threading.Event()
+    subscribed = threading.Event()
+    original_build_messages = svc._build_chat_job_messages
+    original_subscribe = svc.subscribe
 
     def stream(messages, **kwargs):
         calls.append(messages)
-        assert release.wait(timeout=2)
         yield "sse reply"
 
+    def blocked_build_messages(job, dispatch):
+        build_started.set()
+        assert release_build.wait(timeout=2)
+        return original_build_messages(job, dispatch)
+
+    def recording_subscribe(message_id, *, include_traces=False):
+        subscription = original_subscribe(message_id, include_traces=include_traces)
+        subscribed.set()
+        return subscription
+
     monkeypatch.setattr(svc._client, "chat_stream", stream)
+    monkeypatch.setattr(svc, "_build_chat_job_messages", blocked_build_messages)
+    monkeypatch.setattr(svc, "subscribe", recording_subscribe)
     app = create_app(services={"inference": svc, "session": store})
-    timer = threading.Timer(0.1, release.set)
+
+    def release_after_subscribe():
+        if subscribed.wait(timeout=2):
+            release_build.set()
 
     with TestClient(app) as c:
         submitted = c.post(
@@ -304,7 +334,9 @@ def test_plain_chat_rest_sse_proves_trace_then_committed_terminal(svc, store, mo
         )
         assert submitted.status_code == 202
         user_id = submitted.json()["message_id"]
-        timer.start()
+        assert build_started.wait(timeout=2)
+        releaser = threading.Thread(target=release_after_subscribe)
+        releaser.start()
 
         with c.stream(
             "GET",
@@ -339,10 +371,10 @@ def test_plain_chat_rest_sse_proves_trace_then_committed_terminal(svc, store, mo
         assert user["status"] == "completed"
         assert reply["id"] == frames[-1]["data"]["reply_id"]
         assert reply["meta"] == {"reply_to": user_id, "kind": "admin"}
-    timer.cancel()
+    releaser.join(timeout=2)
 
 
-def test_plain_chat_rest_late_subscriber_replays_trace_after_commit(svc, store, monkeypatch):
+def test_plain_chat_rest_late_subscriber_receives_only_terminal_state(svc, store, monkeypatch):
     monkeypatch.setattr(
         svc._client,
         "chat_stream",
@@ -373,5 +405,5 @@ def test_plain_chat_rest_late_subscriber_replays_trace_after_commit(svc, store, 
     assert committed["status"] == "completed"
     assert reply["meta"]["reply_to"] == user_id
     events = [line.removeprefix("event: ") for line in frames if line.startswith("event: ")]
-    assert events == ["trace", "token", "trace", "done"]
+    assert events == ["done"]
     assert events[-1] == "done"

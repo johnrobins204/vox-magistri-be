@@ -10,7 +10,7 @@
 
 .roster-row {
   display: grid;
-  grid-template-columns: 1fr auto auto;
+  grid-template-columns: minmax(0, 1fr) auto auto;
   gap: 0.4rem;
   align-items: stretch;
 }
@@ -56,12 +56,14 @@
   font-family: var(--display);
   font-size: 0.92rem;
   color: var(--ink);
+  overflow-wrap: anywhere;
 }
 
 .roster-sub {
   font-size: var(--text-caption);
   color: var(--muted);
   font-weight: 400;
+  overflow-wrap: anywhere;
 }
 
 .roster-active-tag {
@@ -89,4 +91,24 @@
   font-family: var(--mono);
   font-size: 0.74rem;
   color: var(--faint);
+}
+
+@media (max-width: 640px) {
+  .roster-row {
+    gap: 0.35rem;
+  }
+
+  .roster-main {
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    padding: var(--space-2) 0.6rem;
+  }
+
+  .roster-text {
+    flex: 1 1 7rem;
+  }
+
+  .roster-active-tag {
+    margin-left: 2.7rem;
+  }
 }

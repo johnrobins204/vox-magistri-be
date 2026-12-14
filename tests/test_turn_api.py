@@ -1,3 +1,4 @@
+from app.intelligence.workflows import PlainChatOutput
 from app.models.character import Character
 
 AUTH = {"Authorization": "Bearer dev"}
@@ -486,13 +487,15 @@ def test_missing_client_plan_uses_production_wiring_for_one_server_proposal(
     inference = app.state.services["inference"]
     calls = []
 
-    def propose(prompt):
-        calls.append(prompt)
-        return """```json
+    def propose(submission, *, message_id=None):
+        calls.append(submission.input["messages"][0]["content"])
+        return PlainChatOutput(
+            text="""```json
 {"explanation":"Move into cover.","plan":{"actor_id":"player","ruleset":"5.5e","steps":[{"kind":"move","ruleset":"5.5e","distance_feet":15}]}}
 ```"""
+        )
 
-    monkeypatch.setattr(inference, "generate", propose)
+    monkeypatch.setattr(inference, "submit_workflow", propose)
     created = client.post("/api/v1/sessions", json={}, headers=AUTH)
     assert created.status_code == 201
     session_id = created.json()["session_id"]

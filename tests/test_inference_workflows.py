@@ -5,6 +5,7 @@ from dataclasses import replace
 import pytest
 from pydantic import ValidationError
 
+from app.intelligence.tools import monster, narrate
 from app.intelligence.workflows.contracts import (
     PlainChatInput,
     PlainChatOutput,
@@ -14,6 +15,8 @@ from app.intelligence.workflows.contracts import (
 from app.intelligence.workflows.executor import WorkflowExecutor
 from app.intelligence.workflows.registry import RegisteredStep, resolve_workflow
 from app.repos import SqliteSessionStore
+from app.services import inference_service as inference_service_module
+from app.services.turn.turn_plan_guide import TurnPlanGuide
 from tests.session_helpers import make_stub_service, wait_idle
 
 
@@ -248,3 +251,109 @@ def test_queue_can_hold_three_waiting_jobs_in_fifo_order():
         )
 
     assert [queue.get_nowait().message_id for _ in range(3)] == ["m0", "m1", "m2"]
+
+
+def test_remaining_one_generation_paths_use_registered_submission(monkeypatch):
+    service = make_stub_service()
+    replies = [
+        "monster reply",
+        """```json
+{"explanation":"Take the bounded action.","plan":{"actor_id":"hero","ruleset":"5.5e","steps":[{"kind":"action","action_id":"attack"}]}}
+```""",
+        '```json\n{"narration":"The lantern gutters."}\n```',
+    ]
+    monkeypatch.setattr(service._client, "chat", lambda messages, **kwargs: replies.pop(0))
+    original_resolve = inference_service_module.resolve_workflow
+    resolved = []
+
+    def recording_resolve(submission):
+        resolved.append(submission.workflow)
+        return original_resolve(submission)
+
+    monkeypatch.setattr(inference_service_module, "resolve_workflow", recording_resolve)
+    subscriptions = {
+        message_id: service.subscribe(message_id, include_traces=True)
+        for message_id in ("monster-message", "planner-message", "narrate-message")
+    }
+    try:
+        monster_result = monster.run(
+            "Unknown horror",
+            {
+                "inference": service,
+                "reference": {"creatures": []},
+                "message_id": "monster-message",
+            },
+        )
+        planner_result = TurnPlanGuide(inference=service).plan(
+            "I attack", message_id="planner-message"
+        )
+        narration_result = narrate.run(
+            "the lantern gutters",
+            {"inference": service, "message_id": "narrate-message"},
+        )
+    finally:
+        asyncio.run(service.shutdown())
+
+    assert resolved == ["plain_chat", "plain_chat", "plain_chat"]
+    assert monster_result == {
+        "text": "monster reply",
+        "meta": {"tool": "monster", "source": "training", "creature_ids": []},
+    }
+    assert planner_result.plan is not None
+    assert narration_result == {
+        "text": "The lantern gutters.",
+        "meta": {"tool": "narrate"},
+    }
+    for subscription in subscriptions.values():
+        assert [event.kind for event in subscription.drain()] == [
+            "trace",
+            "token",
+            "trace",
+        ]
+
+
+def test_remaining_one_generation_paths_preserve_failure_contracts(monkeypatch):
+    service = make_stub_service()
+    monkeypatch.setattr(
+        service._client,
+        "chat",
+        lambda messages, **kwargs: (_ for _ in ()).throw(RuntimeError("model unavailable")),
+    )
+    try:
+        with pytest.raises(RuntimeError, match="model unavailable"):
+            monster.run(
+                "Unknown horror",
+                {"inference": service, "reference": {"creatures": []}},
+            )
+
+        fallback = TurnPlanGuide(inference=service).plan("I attack")
+        assert fallback.plan is None
+        assert fallback.retryable is True
+    finally:
+        asyncio.run(service.shutdown())
+
+
+def test_no_state_narration_failure_uses_legacy_fallback_and_live_trace(monkeypatch):
+    service = make_stub_service()
+    subscriber = service.subscribe("narrate-fallback", include_traces=True)
+    monkeypatch.setattr(
+        service._client,
+        "chat",
+        lambda messages, **kwargs: (_ for _ in ()).throw(RuntimeError("model unavailable")),
+    )
+
+    try:
+        result = narrate.run(
+            "the lantern gutters",
+            {"inference": service, "message_id": "narrate-fallback"},
+        )
+    finally:
+        asyncio.run(service.shutdown())
+
+    assert result == {
+        "text": "Partial: No bounded action evidence is available.",
+        "meta": {"tool": "narrate"},
+    }
+    events = subscriber.drain()
+    assert [event.kind for event in events] == ["trace", "trace"]
+    assert [event.trace["state"] for event in events] == ["running", "failed"]

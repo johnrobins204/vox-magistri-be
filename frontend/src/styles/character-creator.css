@@ -8,8 +8,8 @@
 
 .creator-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 0.7rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
 }
 
 .creator-section {
@@ -25,7 +25,7 @@
 
 .creator-abilities {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.55rem;
 }
 
@@ -38,6 +38,19 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-control);
   background: var(--surface-inset);
+}
+
+.creator-ability .stepper {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: auto minmax(2ch, 1fr) auto;
+  align-items: center;
+  gap: var(--space-1);
+  text-align: center;
+}
+
+.creator-ability .stepper .button {
+  padding: 0.3rem 0.5rem;
 }
 
 .creator-ability .ability-key {
@@ -68,7 +81,7 @@
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
   gap: 0.55rem;
 }
 
@@ -110,4 +123,39 @@
 .species-footer {
   display: flex;
   justify-content: flex-end;
+}
+
+@media (max-width: 640px) {
+  .modal-backdrop:has(> .modal.creator) {
+    padding: var(--space-3);
+  }
+
+  .modal.creator {
+    max-height: calc(100dvh - 1.5rem);
+    padding: var(--space-4);
+  }
+
+  .creator-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .creator-grid > .form-field--span-2 {
+    grid-column: auto;
+  }
+
+  .creator-abilities {
+    grid-template-columns: 1fr;
+  }
+
+  .species-list {
+    grid-template-columns: 1fr;
+  }
+
+  .modal.creator .modal-actions {
+    flex-wrap: wrap;
+  }
+
+  .species-footer .ghost {
+    width: 100%;
+  }
 }

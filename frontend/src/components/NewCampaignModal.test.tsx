@@ -3,7 +3,7 @@ import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { NewCampaignModal } from './NewCampaignModal'
-import { PLACEHOLDER_CHARACTER } from '../lib/character'
+import { newCharacter, PLACEHOLDER_CHARACTER } from '../lib/character'
 import type { WorldEntity } from '../types'
 
 function setValue(element: HTMLTextAreaElement, value: string) {
@@ -234,5 +234,56 @@ describe('NewCampaignModal', () => {
     expect(container.querySelector<HTMLButtonElement>('button[type="submit"]')?.disabled).toBe(true)
     await act(async () => resolveStart())
     expect(container.querySelector<HTMLButtonElement>('button[type="submit"]')?.disabled).toBe(false)
+  })
+
+  it('renders canonical name, species, primary class, and summed level without legacy aliases', async () => {
+    const hero = {
+      ...newCharacter(),
+      identity: {
+        ...newCharacter().identity,
+        name: 'Ilyra',
+        species_slug: 'high-elf',
+      },
+      progression: {
+        ...newCharacter().progression,
+        classes: [
+          {
+            updated_at: '2026-12-13T12:00:00Z',
+            class_slug: 'wizard',
+            subclass_slug: '',
+            level: 3,
+            hit_die_sides: 6,
+            hit_dice_used: 0,
+          },
+          {
+            updated_at: '2026-12-13T12:00:00Z',
+            class_slug: 'fighter',
+            subclass_slug: '',
+            level: 2,
+            hit_die_sides: 10,
+            hit_dice_used: 0,
+          },
+        ],
+      },
+    }
+
+    await act(async () => {
+      root.render(
+        <NewCampaignModal
+          open
+          character={hero}
+          entities={[]}
+          pendingSessionId={null}
+          onClose={vi.fn()}
+          onGenerate={vi.fn(async () => 'generated')}
+          onStart={vi.fn(async () => {})}
+        />,
+      )
+    })
+
+    expect(container.querySelector('[aria-label="Current character"]')?.textContent)
+      .toContain('Ilyra · Level 5 high-elf wizard')
+    expect(container.querySelector<HTMLTextAreaElement>('[aria-label="Campaign prompt"]')?.value)
+      .toContain('Ilyra, level 5 high-elf wizard')
   })
 })

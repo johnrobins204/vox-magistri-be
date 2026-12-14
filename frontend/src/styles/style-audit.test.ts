@@ -91,4 +91,92 @@ describe('confirmed CSS cascade repairs', () => {
       ),
     ).toHaveLength(4)
   })
+
+  it('keeps creator polish in the existing component owners and cascade order', () => {
+    const indexCss = css('../index.css')
+    const rosterCss = css('components/roster.css')
+    const creatorCss = css('character-creator.css')
+    const speciesCss = css('species-browser.css')
+    const responsiveCss = css('responsive.css')
+
+    for (const path of [
+      './styles/components/roster.css',
+      './styles/character-creator.css',
+      './styles/species-browser.css',
+      './styles/responsive.css',
+    ]) {
+      expect(indexCss.match(new RegExp(path.replaceAll('.', '\\.'), 'g'))).toHaveLength(1)
+    }
+    expectBefore(indexCss, './styles/modal.css', './styles/character-creator.css')
+    expectBefore(indexCss, './styles/character-creator.css', './styles/responsive.css')
+    expectBefore(indexCss, './styles/species-browser.css', './styles/responsive.css')
+
+    for (const source of [rosterCss, creatorCss, speciesCss, responsiveCss]) {
+      expect(source).not.toContain('@import')
+      expect(source).not.toMatch(/!important/)
+    }
+    expect(creatorCss).not.toMatch(/(?:^|\n)\s*\.button\s*[{,]/)
+    expect(speciesCss).not.toMatch(/(?:^|\n)\s*\.button\s*[{,]/)
+  })
+
+  it('owns creator and catalog narrow-width reflow in feature styles', () => {
+    const creatorCss = css('character-creator.css')
+    const rosterCss = css('components/roster.css')
+    const speciesCss = css('species-browser.css')
+    const responsiveCss = css('responsive.css')
+
+    expect(creatorCss).toMatch(
+      /@media \(max-width: 640px\)[\s\S]*\.creator-grid\s*\{[^}]*grid-template-columns:\s*1fr/,
+    )
+    expect(creatorCss).toMatch(
+      /@media \(max-width: 640px\)[\s\S]*\.creator-abilities\s*\{[^}]*grid-template-columns:\s*1fr/,
+    )
+    expect(creatorCss).toMatch(
+      /@media \(max-width: 640px\)[\s\S]*\.modal-actions\s*\{[^}]*flex-wrap:\s*wrap/,
+    )
+    expect(rosterCss).toMatch(
+      /@media \(max-width: 640px\)[\s\S]*\.roster-row/,
+    )
+    expect(speciesCss).toMatch(
+      /@media \(max-width: 640px\)[\s\S]*\.species-cards/,
+    )
+    expect(responsiveCss).not.toMatch(
+      /\.(?:creator-grid|creator-abilities|roster-row|species-cards)/,
+    )
+  })
+
+  it('imports wizard styling once as a component after modal ownership', () => {
+    const indexCss = css('../index.css')
+    const wizardCss = css('character-wizard.css')
+
+    expect(indexCss.match(/\.\/styles\/character-wizard\.css/g)).toHaveLength(1)
+    expectBefore(indexCss, './styles/modal.css', './styles/character-wizard.css')
+    expectBefore(indexCss, './styles/character-wizard.css', './styles/responsive.css')
+    expect(wizardCss).not.toContain('@import')
+    expect(wizardCss).not.toMatch(/!important/)
+    expect(wizardCss).not.toMatch(
+      /(?:^|\n)\s*\.(?:button|form-field|modal)(?:\s|[{,])/,
+    )
+  })
+
+  it('imports consequence tiles once after wizard chrome and before responsive rules', () => {
+    const indexCss = css('../index.css')
+    const wizardCss = css('character-wizard.css')
+    const tileCss = css('consequence-tiles.css')
+    const speciesCss = css('species-browser.css')
+    const primitivesCss = css('primitives.css')
+
+    expect(indexCss.match(/\.\/styles\/consequence-tiles\.css/g)).toHaveLength(1)
+    expectBefore(
+      indexCss,
+      './styles/character-wizard.css',
+      './styles/consequence-tiles.css',
+    )
+    expectBefore(indexCss, './styles/consequence-tiles.css', './styles/responsive.css')
+    expect(tileCss).not.toContain('@import')
+    expect(tileCss).not.toMatch(/!important/)
+    expect(wizardCss).not.toMatch(/\.consequence-(?:selector|tile)/)
+    expect(speciesCss).not.toMatch(/\.consequence-(?:selector|tile)/)
+    expect(primitivesCss).not.toMatch(/\.consequence-(?:selector|tile)/)
+  })
 })

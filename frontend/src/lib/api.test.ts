@@ -4,6 +4,7 @@ import {
   cancelTurnDraft,
   commitTurnDraft,
   createSession,
+  generateCampaignPrompt,
   getAboutMetadata,
   getIntelStatus,
   getTools,
@@ -14,6 +15,7 @@ import {
   updateTurnDraft,
   type TurnDraftPlan,
 } from './api'
+import { newCharacter } from './character'
 
 afterEach(() => {
   vi.restoreAllMocks()
@@ -75,6 +77,43 @@ describe('authenticated API calls', () => {
 })
 
 describe('character roster API', () => {
+  it('posts canonical character objects unchanged to session and campaign prompt APIs', async () => {
+    const fetchMock = vi.fn(async (url: string, _init?: RequestInit) =>
+      new Response(
+        JSON.stringify(
+          url.endsWith('/campaigns/prompt-suggestion')
+            ? { prompt: 'Begin here' }
+            : { session_id: 'session-1', capabilities: {} },
+        ),
+        { status: 200 },
+      ),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    const character = {
+      ...newCharacter(),
+      identity: {
+        ...newCharacter().identity,
+        name: 'Canonical Hero',
+        species_slug: 'elf',
+      },
+    }
+
+    await createSession(character)
+    await generateCampaignPrompt({
+      brief: 'Begin',
+      character,
+      selected_entity_ids: [],
+    })
+
+    const calls = fetchMock.mock.calls as [string, RequestInit][]
+    expect(JSON.parse(String(calls[0][1]?.body))).toEqual({ character })
+    expect(JSON.parse(String(calls[1][1]?.body))).toEqual({
+      brief: 'Begin',
+      character,
+      selected_entity_ids: [],
+    })
+  })
+
   it('returns the complete character-list envelope unchanged from one authenticated GET', async () => {
     vi.stubEnv('VITE_API_BASE_URL', 'https://example.test')
     vi.stubEnv('VITE_API_TOKEN', 'roster-token')

@@ -35,6 +35,8 @@
 @import "./styles/about-modal.css" layer(components);
 @import "./styles/diary-modal.css" layer(components);
 @import "./styles/character-creator.css" layer(components);
+@import "./styles/character-wizard.css" layer(components);
+@import "./styles/consequence-tiles.css" layer(components);
 @import "./styles/species-browser.css" layer(components);
 @import "./styles/world-builder.css" layer(components);
 @import "./styles/new-campaign-modal.css" layer(components);

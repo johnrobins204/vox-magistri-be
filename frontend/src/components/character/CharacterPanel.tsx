@@ -5,7 +5,16 @@ interface CharacterPanelProps {
 }
 
 export function CharacterPanel({ character }: CharacterPanelProps) {
-  const hpPct = character.hpMax > 0 ? Math.round((character.hpCurrent / character.hpMax) * 100) : 0
+  const hpPct = character.hit_points.maximum > 0
+    ? Math.round((character.hit_points.current / character.hit_points.maximum) * 100)
+    : 0
+  const level = character.progression.classes.reduce((total, entry) => total + entry.level, 0)
+  const primaryClass = character.progression.classes[0]?.class_slug ?? ''
+  const summary = [
+    `Level ${level}`,
+    character.identity.species_slug,
+    primaryClass,
+  ].filter(Boolean).join(' · ')
 
   return (
     <aside
@@ -15,18 +24,16 @@ export function CharacterPanel({ character }: CharacterPanelProps) {
     >
       <h2 className="zone-heading">Hero & Party</h2>
       <div className="portrait" aria-hidden="true">
-        <span>{character.name.charAt(0).toUpperCase() || '?'}</span>
+        <span>{character.identity.name.charAt(0).toUpperCase() || '?'}</span>
       </div>
-      <h2 className="char-name">{character.name}</h2>
-      <p className="char-lineage">
-        Level {character.level} · {character.lineage} {character.charClass}
-      </p>
+      <h2 className="char-name">{character.identity.name}</h2>
+      <p className="char-lineage">{summary}</p>
 
       <div className="hp-block">
         <div className="hp-labels">
           <span>HP</span>
           <span>
-            {character.hpCurrent} / {character.hpMax}
+            {character.hit_points.current} / {character.hit_points.maximum}
           </span>
         </div>
         <div className="hp-bar" role="meter" aria-valuenow={hpPct} aria-valuemin={0} aria-valuemax={100}>

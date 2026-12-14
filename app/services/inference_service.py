@@ -25,6 +25,7 @@ from app.intelligence.prompts import (
 from app.intelligence.tool_handler import detect_tool, message_kind
 from app.intelligence.voice_config import load_voice_configs
 from app.intelligence.workflows import (
+    PlainChatOutput,
     WorkflowExecutor,
     WorkflowSubmission,
     WorkflowTrace,
@@ -136,15 +137,18 @@ class InferenceJob:
 
 
 class _ServiceWorkflowProvider:
-    def __init__(self, call: Callable[[list[dict[str, str]]], str]) -> None:
+    def __init__(
+        self,
+        call: Callable[[list[dict[str, str]], Callable[[str], None]], str],
+    ) -> None:
         self._call = call
 
     def chat(
         self,
         messages: list[dict[str, str]],
-        _emit_token: Callable[[str], None],
+        emit_token: Callable[[str], None],
     ) -> str:
-        return self._call(messages)
+        return self._call(messages, emit_token)
 
 
 class OllamaInferenceService:
@@ -214,9 +218,7 @@ class OllamaInferenceService:
         self._cancelled: set[str] = set()
         self._active_streams: dict[str, Any] = {}
         self._subscribers: dict[str, set[InferenceSubscription]] = {}
-        self._pending_events: OrderedDict[str, list[InferenceEvent]] = OrderedDict()
         self._terminal_events: OrderedDict[str, InferenceEvent] = OrderedDict()
-        self._workflow_events: dict[str, list[WorkflowTrace]] = {}
         self._queue_lock = threading.Lock()
         self._commit_lock = threading.Lock()
         self._tracked_messages: set[str] = set()
@@ -237,16 +239,10 @@ class OllamaInferenceService:
         subscription = InferenceSubscription(include_traces=include_traces)
         with self._events_lock:
             self._subscribers.setdefault(message_id, set()).add(subscription)
-            pending = self._pending_events.get(message_id, [])
             terminal = self._terminal_events.get(message_id)
-            delivered = [
-                event
-                for event in pending
-                if event.kind != InferenceEventKind.TRACE or include_traces
-            ]
-            for event in delivered:
-                subscription.put(event)
-            if terminal is not None:
+            if terminal is not None and (
+                terminal.kind != InferenceEventKind.TRACE or include_traces
+            ):
                 subscription.put(terminal)
         return subscription
 
@@ -269,14 +265,6 @@ class OllamaInferenceService:
                 while len(self._terminal_events) > self.MAX_TERMINAL_EVENTS:
                     self._terminal_events.popitem(last=False)
             subscribers = tuple(self._subscribers.get(event.message_id, ()))
-            if not terminal and event.kind in {
-                InferenceEventKind.TRACE,
-                InferenceEventKind.TOKEN,
-            }:
-                self._pending_events.setdefault(event.message_id, []).append(event)
-                self._pending_events.move_to_end(event.message_id)
-                while len(self._pending_events) > self.MAX_TERMINAL_EVENTS:
-                    self._pending_events.popitem(last=False)
             for subscription in subscribers:
                 if event.kind == InferenceEventKind.TRACE and not subscription.include_traces:
                     continue
@@ -297,8 +285,6 @@ class OllamaInferenceService:
                 return False
             with self._events_lock:
                 self._terminal_events.pop(message_id, None)
-                self._pending_events.pop(message_id, None)
-                self._workflow_events.pop(message_id, None)
             job = InferenceJob(
                 session_id=session_id,
                 message_id=message_id,
@@ -363,13 +349,6 @@ class OllamaInferenceService:
             self._queue.unfinished_tasks -= 1
             self._queue.not_full.notify()
             return True
-
-    def workflow_traces(self, message_id: str) -> list[WorkflowTrace]:
-        """Return redacted, in-memory traces for one ephemeral workflow."""
-        with self._events_lock:
-            return [
-                trace.model_copy(deep=True) for trace in self._workflow_events.get(message_id, ())
-            ]
 
     def queue_position(self, message_id: str | None) -> int | None:
         """
@@ -619,18 +598,18 @@ class OllamaInferenceService:
                 meta=meta,
             )
 
-        executor = WorkflowExecutor(
-            _ServiceWorkflowProvider(lambda chat_messages: self._stream_chat(job, chat_messages)),
-            trace=lambda trace: self._record_workflow_trace(job.message_id, trace),
+        output = self._execute_registered_workflow(
+            workflow,
+            submission,
+            provider_call=lambda chat_messages, _emit_token: self._stream_chat(job, chat_messages),
+            message_id=job.message_id,
+            commit=commit,
         )
-        output = executor.execute(workflow, submission, commit=commit)
         if reply_id is None:
             raise RuntimeError("workflow commit did not produce a reply")
         return reply_id, output.text
 
     def _record_workflow_trace(self, message_id: str, trace: WorkflowTrace) -> None:
-        with self._events_lock:
-            self._workflow_events.setdefault(message_id, []).append(trace)
         self._publish(
             InferenceEvent(
                 InferenceEventKind.TRACE,
@@ -942,8 +921,78 @@ class OllamaInferenceService:
     # Single-prompt generation (tools, e.g. narrate)
     # ------------------------------------------------------------
     def generate(self, prompt: str) -> str:
-        """Run one prompt through Ollama under the shared lock and return the reply text."""
-        return self._call_locked(self._client.generate, prompt)
+        """Run one prompt through the registered workflow boundary."""
+        return self.submit_workflow(
+            WorkflowSubmission(
+                workflow="plain_chat",
+                input={"messages": [{"role": "user", "content": prompt}]},
+            )
+        ).text
+
+    def submit_workflow(
+        self,
+        submission: WorkflowSubmission,
+        *,
+        message_id: str | None = None,
+    ) -> PlainChatOutput:
+        """Execute one registered, ephemeral call-response workflow."""
+        workflow = resolve_workflow(submission)
+        committed: PlainChatOutput | None = None
+
+        def provider_call(
+            messages: list[dict[str, str]],
+            emit_token: Callable[[str], None],
+        ) -> str:
+            text = self._call_locked(self._client.chat, messages)
+            emit_token(text)
+            return text
+
+        def commit(output) -> None:
+            nonlocal committed
+            committed = PlainChatOutput.model_validate(output)
+
+        def emit_token(token: str) -> None:
+            if message_id is not None:
+                self._publish(
+                    InferenceEvent(
+                        kind=InferenceEventKind.TOKEN,
+                        message_id=message_id,
+                        text=token,
+                    )
+                )
+
+        result = self._execute_registered_workflow(
+            workflow,
+            submission,
+            provider_call=provider_call,
+            message_id=message_id,
+            commit=commit,
+            emit_token=emit_token,
+        )
+        if committed is None or result != committed:
+            raise RuntimeError("workflow commit did not complete")
+        return committed
+
+    def _execute_registered_workflow(
+        self,
+        workflow,
+        submission: WorkflowSubmission,
+        *,
+        provider_call: Callable[[list[dict[str, str]], Callable[[str], None]], str],
+        message_id: str | None,
+        commit: Callable[[object], None],
+        emit_token: Callable[[str], None] | None = None,
+    ) -> PlainChatOutput:
+        def trace_event(trace: WorkflowTrace) -> None:
+            if message_id is not None:
+                self._record_workflow_trace(message_id, trace)
+
+        executor = WorkflowExecutor(
+            _ServiceWorkflowProvider(provider_call),
+            trace=trace_event,
+            emit_token=emit_token,
+        )
+        return PlainChatOutput.model_validate(executor.execute(workflow, submission, commit=commit))
 
     def embed(self, text: str, *, model: str | None = None) -> list[float]:
         """Embed text through the Ollama client under the shared inference lock."""
