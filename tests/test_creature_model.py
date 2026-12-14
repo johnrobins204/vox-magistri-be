@@ -1,19 +1,18 @@
 """SPEC-0018 WP-2: Creature model, CREATURES_PATH and make_creature (T-7, T-8).
 
-Reads no dataset file. The projection key list comes from scripts/ingest_open5e.py.
+Reads no dataset file. The projection key list comes from scripts/ingestion/open5e.py.
 """
 
-import importlib.util
 from pathlib import Path
 
 import pytest
 from pydantic import ValidationError
 
 from app.reference.creatures import CREATURES_PATH, AbilityScores, Creature, StatEntry
+from scripts.ingestion import creatures
 from tests.creature_fixtures import make_creature
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPT = ROOT / "scripts" / "ingest_open5e.py"
 
 FULL_ENTRY = {
     "id": "sewer-warden-5e",
@@ -145,8 +144,4 @@ def test_t8_creatures_path_is_the_reference_json():
 
 # SPEC-0018 WP-2 acceptance: model field names equal the WP-1 projection keys.
 def test_model_fields_equal_the_wp1_projection_keys():
-    spec = importlib.util.spec_from_file_location("ingest_open5e", SCRIPT)
-    ingest = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(ingest)
-
-    assert list(Creature.model_fields) == list(ingest.PROJECTION["creatures"])
+    assert list(Creature.model_fields) == list(creatures.PROJECTION)

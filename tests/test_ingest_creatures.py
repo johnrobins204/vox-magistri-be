@@ -4,18 +4,14 @@ T-1..T-5: projection keys, scalar mapping, action split, allowlist and ids, meas
 Fixtures are small and built inline under tmp_path. No network, no dnd_data/.
 """
 
-import importlib.util
 import json
 from pathlib import Path
 
 import pytest
 
-ROOT = Path(__file__).resolve().parents[1]
-SCRIPT = ROOT / "scripts" / "ingest_open5e.py"
+from scripts.ingestion import config, core, creatures
 
-_spec = importlib.util.spec_from_file_location("ingest_open5e", SCRIPT)
-ingest_open5e = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(ingest_open5e)
+ROOT = Path(__file__).resolve().parents[1]
 
 SRD_2014 = "srd-2014"
 SRD_2024 = "srd-2024"
@@ -118,25 +114,25 @@ def _goblin(document_key):
 
 @pytest.fixture(autouse=True)
 def isolated_paths(monkeypatch, tmp_path):
-    monkeypatch.setattr(ingest_open5e, "OVERLAY_DIR", tmp_path / "no-overlays")
-    monkeypatch.setattr(ingest_open5e, "OGL_LICENSE_SOURCE", tmp_path / "licenses" / "OGL.txt")
+    monkeypatch.setattr(config, "OVERLAY_DIR", tmp_path / "no-overlays")
+    monkeypatch.setattr(config, "OGL_LICENSE_SOURCE", tmp_path / "licenses" / "OGL.txt")
 
 
 def _project_one(raw):
-    records = ingest_open5e.build_records("creatures", [raw])
+    records = creatures.build_records([raw])
     assert len(records) == 1
     return records[0]
 
 
 # T-1
 def test_t1_records_have_exactly_the_projection_keys():
-    records = ingest_open5e.build_records(
-        "creatures", [_goblin(SRD_2024), _goblin(SRD_2014), _raw_creature("Ogre", SRD_2024)]
+    records = creatures.build_records(
+        [_goblin(SRD_2024), _goblin(SRD_2014), _raw_creature("Ogre", SRD_2024)]
     )
 
     assert len(records) == 3
     for record in records:
-        assert set(record) == set(ingest_open5e.PROJECTION["creatures"])
+        assert set(record) == set(creatures.PROJECTION)
 
 
 # T-1
@@ -144,7 +140,7 @@ def test_t1_dropped_upstream_keys_appear_nowhere():
     raw = _goblin(SRD_2024)
     assert all(key in raw for key in ["speed_all", "proficiency_bonus", "modifiers"])
 
-    records = ingest_open5e.build_records("creatures", [raw])
+    records = creatures.build_records([raw])
     dumped = json.dumps(records)
 
     for key in DROPPED_UPSTREAM_KEYS:
@@ -292,30 +288,30 @@ def test_t3_unknown_action_type_raises_naming_it():
     raw = _raw_creature("Odd", SRD_2024, actions=[_action("Weird", "MYSTERY", 1)])
 
     with pytest.raises(ValueError) as excinfo:
-        ingest_open5e.build_records("creatures", [raw])
+        creatures.build_records([raw])
 
     assert "MYSTERY" in str(excinfo.value)
 
 
 # T-4
 def test_t4_allowlist_is_srd_only_and_consumer_is_named():
-    allowed = ingest_open5e.DOCUMENT_ALLOWLIST["creatures"]
+    allowed = config.DOCUMENT_ALLOWLIST["creatures"]
 
     assert set(allowed) <= {SRD_2014, SRD_2024}
     assert SRD_2024 in allowed
-    assert "/monster" in ingest_open5e.CONSUMERS["creatures"]
+    assert "/monster" in config.CONSUMERS["creatures"]
 
 
 # T-4
 def test_t4_third_party_entries_are_dropped():
     raw = _raw_creature("Aboleth", "a5e-mm")
 
-    assert ingest_open5e.build_records("creatures", [raw]) == []
+    assert creatures.build_records([raw]) == []
 
 
 # T-4
 def test_t4_same_name_in_both_srds_gets_bare_and_5e_ids():
-    records = ingest_open5e.build_records("creatures", [_goblin(SRD_2014), _goblin(SRD_2024)])
+    records = creatures.build_records([_goblin(SRD_2014), _goblin(SRD_2024)])
     by_edition = {r["edition"]: r["id"] for r in records}
 
     assert by_edition == {"5.5e": "goblin", "5e": "goblin-5e"}
@@ -325,7 +321,7 @@ def test_t4_same_name_in_both_srds_gets_bare_and_5e_ids():
 def test_t5_measure_projection_reports_both_and_single_srd_sizes():
     entries = [_goblin(SRD_2014), _goblin(SRD_2024), _raw_creature("Aboleth", "a5e-mm")]
 
-    result = ingest_open5e.measure_projection("creatures", entries)
+    result = creatures.measure_projection(entries)
 
     assert set(result) == {"both", SRD_2014, SRD_2024, "fits_both", "allowlist"}
     for key in ("both", SRD_2014, SRD_2024):
@@ -334,18 +330,16 @@ def test_t5_measure_projection_reports_both_and_single_srd_sizes():
     assert result[SRD_2014]["entries"] == 1
     assert result[SRD_2024]["entries"] == 1
 
-    both_records = ingest_open5e.build_records(
-        "creatures", entries, allowlist=ingest_open5e.DEFAULT_DOCUMENTS
-    )
-    assert result["both"]["bytes"] == len(ingest_open5e.render(both_records).encode())
+    both_records = creatures.build_records(entries, allowlist=config.DEFAULT_DOCUMENTS)
+    assert result["both"]["bytes"] == len(core.render(both_records).encode())
 
 
 # T-5
 def test_t5_both_srds_allowlist_when_both_fit(monkeypatch):
     entries = [_goblin(SRD_2014), _goblin(SRD_2024)]
-    monkeypatch.setattr(ingest_open5e, "MAX_BYTES", 10_000_000)
+    monkeypatch.setattr(config, "MAX_BYTES", 10_000_000)
 
-    result = ingest_open5e.measure_projection("creatures", entries)
+    result = creatures.measure_projection(entries)
 
     assert result["fits_both"] is True
     assert result["allowlist"] == [SRD_2014, SRD_2024]
@@ -354,11 +348,11 @@ def test_t5_both_srds_allowlist_when_both_fit(monkeypatch):
 # T-5
 def test_t5_falls_back_to_srd_2024_between_single_and_both(monkeypatch):
     entries = [_goblin(SRD_2014), _goblin(SRD_2024)]
-    unbounded = ingest_open5e.measure_projection("creatures", entries)
+    unbounded = creatures.measure_projection(entries)
     assert unbounded["srd-2024"]["bytes"] < unbounded["both"]["bytes"]
-    monkeypatch.setattr(ingest_open5e, "MAX_BYTES", unbounded[SRD_2024]["bytes"])
+    monkeypatch.setattr(config, "MAX_BYTES", unbounded[SRD_2024]["bytes"])
 
-    result = ingest_open5e.measure_projection("creatures", entries)
+    result = creatures.measure_projection(entries)
 
     assert result["fits_both"] is False
     assert result["allowlist"] == [SRD_2024]
@@ -376,9 +370,9 @@ def test_t5_ingest_rerun_is_byte_identical(tmp_path):
     out = tmp_path / "reference" / "creatures.json"
     out.parent.mkdir()
 
-    ingest_open5e.ingest("creatures", snapshot, out)
+    creatures.ingest(snapshot, out)
     first = out.read_bytes()
-    ingest_open5e.ingest("creatures", snapshot, out)
+    creatures.ingest(snapshot, out)
 
     assert len(json.loads(first)) == 2
     assert out.read_bytes() == first

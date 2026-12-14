@@ -6,7 +6,6 @@ Every input is built inline under tmp_path. No test touches the network or dnd_d
 """
 
 import copy
-import importlib.util
 import json
 import logging
 import re
@@ -16,13 +15,9 @@ import pytest
 
 from app.reference.loader import load_entries
 from app.reference.rules import Rule
+from scripts.ingestion import config, rules_conditions
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPT = ROOT / "scripts" / "ingest_open5e.py"
-
-_spec = importlib.util.spec_from_file_location("ingest_open5e", SCRIPT)
-ingest_open5e = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(ingest_open5e)
 
 ID_PATTERN = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 CC_BY = [{"name": "Creative Commons Attribution 4.0", "key": "cc-by-40"}]
@@ -84,8 +79,8 @@ def _weapon(name, doc_key, source_key):
 
 @pytest.fixture(autouse=True)
 def isolated_paths(monkeypatch, tmp_path):
-    monkeypatch.setattr(ingest_open5e, "OVERLAY_DIR", tmp_path / "no-overlays")
-    monkeypatch.setattr(ingest_open5e, "OGL_LICENSE_SOURCE", tmp_path / "licenses" / "OGL.txt")
+    monkeypatch.setattr(config, "OVERLAY_DIR", tmp_path / "no-overlays")
+    monkeypatch.setattr(config, "OGL_LICENSE_SOURCE", tmp_path / "licenses" / "OGL.txt")
 
 
 @pytest.fixture
@@ -98,7 +93,7 @@ def test_resolve_documents_replaces_string_document_with_record(documents):
     entries = [_raw_rule("Cover", "srd-2024")]
     before = copy.deepcopy(entries)
 
-    resolved = ingest_open5e.resolve_documents(entries, documents)
+    resolved = rules_conditions.resolve_documents(entries, documents)
 
     assert resolved is not entries
     assert resolved[0] is not entries[0]
@@ -113,7 +108,7 @@ def test_resolve_documents_passes_dict_documents_through(documents):
     entry = _raw_rule("Cover", "srd-2024")
     entry["document"] = documents["srd-2024"]
 
-    resolved = ingest_open5e.resolve_documents([entry], documents)
+    resolved = rules_conditions.resolve_documents([entry], documents)
 
     assert resolved == [entry]
     assert resolved[0] is entry
@@ -124,7 +119,7 @@ def test_resolve_documents_unknown_key_raises_naming_both_keys(documents):
     entry = _raw_rule("Shortbow", "a5e-missing", key="a5e-missing_shortbow")
 
     with pytest.raises(ValueError) as excinfo:
-        ingest_open5e.resolve_documents([entry], documents)
+        rules_conditions.resolve_documents([entry], documents)
 
     assert "a5e-missing" in str(excinfo.value)
     assert "a5e-missing_shortbow" in str(excinfo.value)
@@ -132,7 +127,7 @@ def test_resolve_documents_unknown_key_raises_naming_both_keys(documents):
 
 # T-19
 def test_build_records_rules_projection_verbatim_text_and_mappings(documents):
-    entries = ingest_open5e.resolve_documents(
+    entries = rules_conditions.resolve_documents(
         [
             _raw_rule("Cover", "srd-2024", desc=VERBATIM),
             _raw_rule("Hiding", "srd-2014", desc=VERBATIM),
@@ -140,7 +135,7 @@ def test_build_records_rules_projection_verbatim_text_and_mappings(documents):
         documents,
     )
 
-    records = ingest_open5e.build_records("rules", entries)
+    records = rules_conditions.build_records("rules", entries)
     by_source = {r["source_key"]: r for r in records}
 
     expected_keys = {
@@ -153,7 +148,7 @@ def test_build_records_rules_projection_verbatim_text_and_mappings(documents):
         "source_key",
         "description",
     }
-    assert set(ingest_open5e.PROJECTION["rules"]) == expected_keys
+    assert set(rules_conditions.PROJECTION["rules"]) == expected_keys
     for record in records:
         assert set(record) == expected_keys
         for absent in (
@@ -186,11 +181,11 @@ def test_build_records_rules_projection_verbatim_text_and_mappings(documents):
 
 # T-20
 def test_rules_allowlist_is_srd_only_and_consumer_is_the_tool(documents):
-    assert ingest_open5e.DOCUMENT_ALLOWLIST["rules"] == ["srd-2014", "srd-2024"]
-    assert "rules" in ingest_open5e.CONSUMERS
-    assert "/rules" in ingest_open5e.CONSUMERS["rules"]
+    assert config.DOCUMENT_ALLOWLIST["rules"] == ["srd-2014", "srd-2024"]
+    assert "rules" in config.CONSUMERS
+    assert "/rules" in config.CONSUMERS["rules"]
 
-    entries = ingest_open5e.resolve_documents(
+    entries = rules_conditions.resolve_documents(
         [
             _raw_rule("Cover", "srd-2024"),
             _raw_rule("Hiding", "srd-2014"),
@@ -199,14 +194,14 @@ def test_rules_allowlist_is_srd_only_and_consumer_is_the_tool(documents):
         documents,
     )
 
-    records = ingest_open5e.build_records("rules", entries)
+    records = rules_conditions.build_records("rules", entries)
 
     assert sorted(r["source_key"] for r in records) == ["srd-2014_hiding", "srd-2024_cover"]
 
 
 # T-21
 def test_duplicate_names_in_one_document_do_not_raise(documents):
-    entries = ingest_open5e.resolve_documents(
+    entries = rules_conditions.resolve_documents(
         [
             _raw_rule("Cover", "srd-2024", key="srd-2024_a_cover"),
             _raw_rule("Cover", "srd-2014", key="srd-2014_a_cover"),
@@ -215,7 +210,7 @@ def test_duplicate_names_in_one_document_do_not_raise(documents):
         documents,
     )
 
-    records = ingest_open5e.build_records("rules", entries)
+    records = rules_conditions.build_records("rules", entries)
 
     ids = {r["source_key"]: r["id"] for r in records}
     assert ids == {
@@ -243,7 +238,7 @@ def test_ingest_rules_end_to_end_is_deterministic_and_attributed(tmp_path, docum
     out = tmp_path / "reference" / "rules.json"
     out.parent.mkdir()
 
-    count = ingest_open5e.ingest("rules", snapshot, out)
+    count = rules_conditions.ingest("rules", snapshot, out)
 
     assert count == 3
     with caplog.at_level(logging.WARNING):
@@ -252,7 +247,7 @@ def test_ingest_rules_end_to_end_is_deterministic_and_attributed(tmp_path, docum
     assert not [r for r in caplog.records if r.levelno >= logging.WARNING]
 
     first = out.read_bytes()
-    ingest_open5e.ingest("rules", snapshot, out)
+    rules_conditions.ingest("rules", snapshot, out)
     assert out.read_bytes() == first
 
     attribution = (out.parent / "ATTRIBUTION.md").read_text(encoding="utf-8")
@@ -271,7 +266,7 @@ def test_ingest_rules_without_documents_file_raises_and_writes_nothing(tmp_path)
     out.parent.mkdir()
 
     with pytest.raises(ValueError, match=r"_documents\.json"):
-        ingest_open5e.ingest("rules", snapshot, out)
+        rules_conditions.ingest("rules", snapshot, out)
 
     assert not out.exists()
     assert not (out.parent / "ATTRIBUTION.md").exists()
@@ -287,4 +282,25 @@ def test_weapons_duplicate_names_in_one_srd_document_still_raise():
     ]
 
     with pytest.raises(ValueError, match="no free id"):
-        ingest_open5e.build_records("weapons", entries)
+        from scripts.ingestion import weapons
+
+        weapons.build_records(entries)
+
+
+def test_conditions_keep_verbatim_descriptions_and_projection(documents):
+    entry = {
+        "key": "srd-2024_blinded",
+        "name": "Blinded",
+        "document": documents["srd-2024"],
+        "descriptions": [
+            {
+                "document": documents["srd-2024"],
+                "desc": VERBATIM,
+            }
+        ],
+    }
+
+    records = rules_conditions.build_records("conditions", [entry])
+
+    assert set(records[0]) == set(rules_conditions.PROJECTION["conditions"])
+    assert records[0]["description"] == VERBATIM

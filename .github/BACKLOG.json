@@ -2053,6 +2053,71 @@
         "Resolve full gate failures with owners of concurrent inference, rules, specification and migration work; rerun gate.",
         "Class verification follow-ups resolved: snapshot-independent catalog checks, per-record source evidence, aligned API validation, multiclass save/reopen, client-to-endpoint integration, and real-browser keyboard selection with a synthetic catalog. Final focused checks passed; the full gate remains blocked by unrelated concurrent failures."
       ]
+    },
+    {
+      "id": "REQ-0089",
+      "title": "Relocate Open5e ingestion generator into a dedicated ingestion service layer",
+      "restatement": "The repository MUST factor the maintained on-demand build-time generator currently in scripts/ingest_open5e.py into an appropriate services/ingestion location or package, after architecture review, while preserving its committed app/reference JSON outputs as the runtime data source, MUST NOT introduce any runtime import of the generator or any runtime dependency on upstream network access, and MUST preserve the applicable constraints in PAT-ARCH-006 and PAT-ARCH-007. The implementation scope and canonical target path MUST be specified without implementing the migration yet.",
+      "status": "in_progress",
+      "created_at": "2026-12-14",
+      "updated_at": "2026-12-14",
+      "adr_id": "ADR-0061",
+      "spec_path": "docs/specs/SPEC-0080-build-time-ingestion-package-boundary.md",
+      "tasks": [
+        "[COMPLETE] Restate requirement",
+        "[COMPLETE] Architecture review",
+        "[COMPLETE] Spec drafting",
+        "[IN_PROGRESS] Implementation"
+      ],
+      "follow_ups": [
+        "Architecture clarification explicitly signed off: ingestion implementation MUST live in scripts/ingestion/ rather than app/services/. The revised ADR/spec MUST make the smallest decision about scripts/ingest_open5e.py, retaining it only when justified as an existing CLI workflow boundary, not as an internal Python compatibility alias; no implementation is requested.",
+        "WP-1 acceptance remains blocked by the full Python gate: 7 failures in inference workflow/streaming, slash dispatch, store migration, tool calling, and the pre-existing SPEC-0075 size limit.",
+        "Strengthen BND-02 to reject sys.path mutations, delegating wrappers, and compatibility re-exports/aliases, then rerun the focused suite and full gate.",
+        "Further domain decomposition is tracked by REQ-0091, proposed ADR-0062, and docs/specs/SPEC-0081-focused-open5e-ingestion-domains.md; it extends this in-progress migration without duplicating or replacing it.",
+        "Keep REQ-0089 in progress: the package move is the prerequisite to REQ-0091, not superseded; the final gate has 6 failures and CLI parity remains open.",
+        "Resolve duplicate SPEC-0080 IDs with the character-builder spec owner; spec_slice reports two matches. Neither spec was renumbered during cleanup."
+      ]
+    },
+    {
+      "id": "REQ-0090",
+      "title": "Character creator wizard UX redesign",
+      "restatement": "The Vox Magistri character creator redesign MUST simplify the existing multi-step wizard through guided progressive disclosure, a strong visual hierarchy, clear progress and recovery states, and responsive behavior while preserving the current data model and implemented capabilities. The resulting Figma-oriented UX specification MUST be implementation-oriented for the existing React application, MAY define visual and interaction improvements for the Character Builder \u2014 Open frame and its starter components, and MUST NOT modify the Figma file or production implementation during this stage.",
+      "status": "in_progress",
+      "created_at": "2026-12-14",
+      "updated_at": "2026-12-14",
+      "adr_id": null,
+      "spec_path": "docs/specs/SPEC-0080-character-builder-ux-redesign.md",
+      "tasks": [
+        "[COMPLETE] Restate requirement",
+        "[COMPLETE] Architecture review",
+        "[COMPLETE] Spec drafting",
+        "[PENDING] Implementation"
+      ],
+      "follow_ups": []
+    },
+    {
+      "id": "REQ-0091",
+      "title": "Further decompose Open5e ingestion by domain",
+      "restatement": "The refactoring currently tracked by REQ-0089 and ADR-0061 MUST be extended so scripts/ingestion contains focused modules per domain at minimum for weapons, creatures, and classes, with rules/conditions and shared core, config, IO, and attribution concerns extracted where cohesive. scripts/ingestion/open5e.py MUST remain the python -m scripts.ingestion.open5e entrypoint and MUST orchestrate CLI and dispatch only; it MUST NOT contain domain transforms. The decomposition MUST preserve observable behavior, generated JSON bytes, the offline/build-time boundary, and tests; it MUST NOT add compatibility aliases. It MUST account for the current staged migration and worktree state and MUST be planned as a follow-up to the in_progress REQ-0089 rather than duplicating or contradicting it.",
+      "status": "in_progress",
+      "created_at": "2026-12-14",
+      "updated_at": "2026-12-14",
+      "adr_id": "ADR-0062",
+      "spec_path": "docs/specs/SPEC-0081-focused-open5e-ingestion-domains.md",
+      "tasks": [
+        "[COMPLETE] Restate requirement",
+        "[COMPLETE] Architecture review",
+        "[COMPLETE] Spec drafting",
+        "[IN_PROGRESS] Implementation"
+      ],
+      "follow_ups": [
+        "WP-1/6 BYTES-01: prove writes and OGL recreation, compare exact vectorless rules bytes or approve a baseline exception, and skip missing _documents.json.",
+        "WP-6 CLI-01/02: add fixture-backed coverage of order, output and missing snapshots; restore or explicitly decide legacy --measure edge-case parity.",
+        "WP-1-4 DOM-03/CORE-01: remove ingestion-to-app logger imports and duplicate transforms, projections and record pipelines; strengthen AST guards.",
+        "WP-4 CRE-02: add snapshot-independent assertions for exact UTF-8 field bytes, totals, field ordering and inclusive limits.",
+        "Final gate: 6 pytest failures (2210 passed, 4 skipped): inference workflows x2, spec budget, slash dispatch, store migration and tool calling.",
+        "Human accepted ADR-0062; its on-disk front matter still says proposed and needs to be brought into sync."
+      ]
     }
   ]
 }

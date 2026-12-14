@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from scripts import ingest_open5e
+from scripts.ingestion import classes, open5e
 
 ROOT = Path(__file__).resolve().parents[1]
 # Independently transcribed from the census tables in class-reference-audit.md.
@@ -147,11 +147,11 @@ def test_class_ingest_is_deterministic_allowlisted_and_fact_only(tmp_path):
     )
     (output.parent / "ATTRIBUTION.md").write_text(existing_attribution, encoding="utf-8")
 
-    assert ingest_open5e.ingest_classes(snapshot, output) == 24
+    assert classes.ingest_classes(snapshot, output) == 24
     first_output = output.read_text(encoding="utf-8")
     first_attribution = (output.parent / "ATTRIBUTION.md").read_text(encoding="utf-8")
     (snapshot / "classes.json").write_text(json.dumps(list(reversed(records))), encoding="utf-8")
-    assert ingest_open5e.ingest_classes(snapshot, output) == 24
+    assert classes.ingest_classes(snapshot, output) == 24
     assert output.read_text(encoding="utf-8") == first_output
     assert (output.parent / "ATTRIBUTION.md").read_text(encoding="utf-8") == first_attribution
 
@@ -177,6 +177,21 @@ def test_class_ingest_is_deterministic_allowlisted_and_fact_only(tmp_path):
     assert "## Existing source\n\n- Existing notice" in (
         output.parent / "ATTRIBUTION.md"
     ).read_text(encoding="utf-8")
+
+
+def test_open5e_dispatches_class_ingest_to_class_domain(monkeypatch, tmp_path):
+    calls = []
+
+    def fake_ingest(snapshot_dir, out_path):
+        calls.append((snapshot_dir, out_path))
+        return 24
+
+    monkeypatch.setattr(classes, "ingest_classes", fake_ingest)
+    snapshot = tmp_path / "snapshot"
+    output = tmp_path / "reference" / "classes.json"
+
+    assert open5e._dispatch_ingest("classes", snapshot, output) == 24
+    assert calls == [(snapshot, output)]
 
 
 @pytest.mark.parametrize(
@@ -208,7 +223,7 @@ def test_class_ingest_rejects_incomplete_or_unverified_data(mutate, message):
     mutate(records)
 
     with pytest.raises(ValueError, match=message):
-        ingest_open5e.build_class_catalog(records, _documents())
+        classes.build_class_catalog(records, _documents())
 
 
 def test_class_ingest_requires_approved_rights():
@@ -216,7 +231,7 @@ def test_class_ingest_requires_approved_rights():
     documents["srd-2024"]["licenses"] = [{"name": "Unknown license"}]
 
     with pytest.raises(ValueError, match="CC BY 4.0"):
-        ingest_open5e.build_class_catalog(_synthetic_records(), documents)
+        classes.build_class_catalog(_synthetic_records(), documents)
 
 
 def test_class_ingest_normalizes_audited_feature_casing_to_its_verified_name():
@@ -224,7 +239,7 @@ def test_class_ingest_normalizes_audited_feature_casing_to_its_verified_name():
     paladin = next(record for record in records if record["key"] == "srd-2024_paladin")
     paladin["features"][0]["name"] = "Lay On Hands"
 
-    catalog = ingest_open5e.build_class_catalog(records, _documents())
+    catalog = classes.build_class_catalog(records, _documents())
 
     assert next(entry for entry in catalog if entry["id"] == "paladin")["facts"][1] == {
         "kind": "feature",
