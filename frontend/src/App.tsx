@@ -9,7 +9,7 @@ import { useCharacterRoster } from "./hooks/useCharacterRoster";
 import { useTurnDraft, EMPTY_TURN_DRAFT } from "./hooks/useTurnDraft";
 import { useCampaignSession } from "./hooks/useCampaignSession";
 import { useSessionSocket } from "./hooks/useSessionSocket";
-import AboutModal from "./components/AboutModel"; // Rename file to AboutModal.tsx when updating component filenames
+import AboutModal from "./components/shell/AboutModal";
 // import NarrativeLog from "./components/NarrativeLog";
 // import Composer from "./components/Composer";
 // import CharacterPanel from "./components/CharacterPanel";
@@ -108,20 +108,6 @@ export default function App({
       draft.syncFromServer(EMPTY_TURN_DRAFT);
     },
   });
-
-  const handleSubmitTurn = useCallback(async () => {
-    const snapshot = draft.turnDraftRef.current;
-    if (!snapshot.text.trim()) {
-      return;
-    }
-    await draft.saveDraftNow();
-    await api.submitTurn(
-      campaign.sessionId,
-      snapshot,
-      roster.activeCharacterId,
-    );
-    draft.syncFromServer(EMPTY_TURN_DRAFT);
-  }, [api, campaign.sessionId, draft, roster.activeCharacterId]);
 
   const closeModal = useCallback(() => setActiveModal(null), []);
 

@@ -77,7 +77,7 @@ vi.mock('./components/Composer', () => ({ Composer: () => <div /> }))
 vi.mock('./components/DiaryModal', () => ({ DiaryModal: () => null }))
 vi.mock('./components/FeatureModal', () => ({ FeatureModal: () => null }))
 vi.mock('./components/WorldBuilderModal', () => ({ WorldBuilderModal: () => null }))
-vi.mock('./components/AboutModel', () => ({ AboutModal: () => null }))
+vi.mock('./components/shell/AboutModal', () => ({ default: () => null, AboutModal: () => null }))
 vi.mock('./components/NewCampaignModal', () => ({
   NewCampaignModal: ({ open }: { open: boolean }) => (
     open ? <div data-new-campaign-open /> : null

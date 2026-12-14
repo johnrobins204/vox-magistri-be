@@ -117,7 +117,8 @@ export function useTurnDraft<TDraft = TurnDraft>({
             return;
           }
 
-          const confirmedVersion = result?.version ?? versionToSave;
+          const persistedResult = (result || {}) as PersistDraftResult<TDraft>;
+          const confirmedVersion = persistedResult.version ?? versionToSave;
           lastPersistedVersionRef.current = Math.max(
             lastPersistedVersionRef.current,
             versionToSave,
@@ -125,11 +126,11 @@ export function useTurnDraft<TDraft = TurnDraft>({
           );
 
           if (
-            result?.draft !== undefined &&
+            persistedResult.draft !== undefined &&
             desiredVersionRef.current === versionToSave
           ) {
-            turnDraftRef.current = result.draft;
-            setTurnDraft(result.draft);
+            turnDraftRef.current = persistedResult.draft;
+            setTurnDraft(persistedResult.draft);
           }
         }
       } catch (err) {

@@ -3,7 +3,10 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
-const css = () => readFileSync(new URL('character-wizard.css', import.meta.url), 'utf8')
+const css = () => readFileSync(
+  new URL('modules/CharacterWizardModal.module.css', import.meta.url),
+  'utf8',
+)
 const component = () => readFileSync(
   new URL('../components/character/wizard/CharacterWizard.tsx', import.meta.url),
   'utf8',

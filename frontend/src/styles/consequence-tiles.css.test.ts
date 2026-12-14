@@ -3,7 +3,10 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
-const css = () => readFileSync(new URL('consequence-tiles.css', import.meta.url), 'utf8')
+const css = () => readFileSync(
+  new URL('modules/ConsequenceTiles.module.css', import.meta.url),
+  'utf8',
+)
 
 describe('consequence tile presentation', () => {
   it('owns responsive factual tile and catalog grids', () => {
