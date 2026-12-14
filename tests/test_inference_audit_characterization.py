@@ -22,6 +22,7 @@ class RecordingStore(SqliteSessionStore):
     def __init__(self) -> None:
         super().__init__(":memory:")
         self.transitions: list[tuple[str, dict | None]] = []
+        self.reply_commits: list[tuple[str, str, str]] = []
 
     def update_message_status(
         self, session_id: str, message_id: str, status: str, meta: dict | None = None
@@ -29,6 +30,27 @@ class RecordingStore(SqliteSessionStore):
         if message_id == "u1":
             self.transitions.append((status, meta))
         super().update_message_status(session_id, message_id, status, meta=meta)
+
+    def commit_inference_reply(
+        self,
+        session_id: str,
+        user_message_id: str,
+        content: str,
+        *,
+        meta: dict[str, object] | None = None,
+        reply_id: str | None = None,
+    ) -> dict:
+        reply = super().commit_inference_reply(
+            session_id,
+            user_message_id,
+            content,
+            meta=meta,
+            reply_id=reply_id,
+        )
+        source = self.get_message(session_id, user_message_id)
+        assert source is not None
+        self.reply_commits.append((reply["id"], reply["status"], source["status"]))
+        return reply
 
 
 @pytest.fixture
@@ -71,9 +93,10 @@ def test_inference_queue_stream_completion_and_error_contract_is_stable(
     ]
     assert len(calls) == 1
     assert calls[0][-1] == {"role": "user", "content": "hello"}
-    assert [status for status, _ in store.transitions] == ["queued", "running", "completed"]
+    assert [status for status, _ in store.transitions] == ["queued", "running"]
     messages = store.list_messages("s1")
     assert messages[-1]["content"] == "Hello world"
+    assert store.reply_commits == [(messages[-1]["id"], "completed", "completed")]
     assert events[-1].reply_id == messages[-1]["id"]
 
     store.create_message("s1", "u2", {"role": "user", "content": "again"})

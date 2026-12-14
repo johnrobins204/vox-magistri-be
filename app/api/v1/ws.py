@@ -158,7 +158,14 @@ async def _await_reply(
     """Forward service events for `user_message`; persist/reply ordering is worker-owned."""
     user_id = user_message["id"]
     subscribe = getattr(inference, "subscribe", None)
-    subscription = subscribe(user_id) if callable(subscribe) else None
+    if callable(subscribe):
+        try:
+            subscription = subscribe(user_id, include_traces=True)
+        except TypeError:
+            subscription = subscribe(user_id)
+    else:
+        subscription = None
+    traces: list[dict[str, Any]] = []
 
     async def send_stored_terminal() -> bool:
         stored = store.get_message(session_id, user_id)
@@ -200,7 +207,10 @@ async def _await_reply(
 
                     for event in events:
                         kind = str(event.kind)
-                        if kind == "token":
+                        if kind == "trace":
+                            if event.trace is not None:
+                                traces.append(event.trace)
+                        elif kind == "token":
                             await ws_send(
                                 ws,
                                 {
@@ -212,7 +222,13 @@ async def _await_reply(
                         elif kind == "done":
                             reply = find_reply(store, session_id, user_id)
                             if reply is not None:
-                                await ws_send(ws, {"type": "entry", "entry": reply})
+                                reply_event: dict[str, Any] = {
+                                    "type": "entry",
+                                    "entry": reply,
+                                }
+                                if traces:
+                                    reply_event["traces"] = copy.deepcopy(traces)
+                                await ws_send(ws, reply_event)
                             await ws_send(
                                 ws,
                                 {
@@ -309,6 +325,13 @@ async def ws_session(
                             ws,
                             "Cancellation could not be recorded",
                             message_id=message_id,
+                        )
+                    else:
+                        session_store.update_message_status(
+                            session_id,
+                            message_id,
+                            "cancelled",
+                            {"updated_by": "cancellation_request"},
                         )
             elif action == "status":
                 queue_position = None

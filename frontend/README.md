@@ -25,11 +25,16 @@ cp .env.example .env
 
 Defaults:
 
-- `VITE_API_BASE_URL=http://127.0.0.1:5000`
 - `VITE_API_TOKEN=dev`
+- API requests use same-origin relative `/api` URLs.
 
-The client derives its WebSocket URL from `VITE_API_BASE_URL` and sends the
-configured token in the `Authorization: Bearer ...` header.
+Vite development and preview servers proxy `/api` to the local backend and
+preserve WebSocket upgrades. WebSocket URLs default to the browser's current
+host and use `ws:` for HTTP pages or `wss:` for HTTPS pages. To bypass the
+same-origin proxy, uncomment or set an absolute `VITE_API_BASE_URL` in `.env`;
+HTTP(S) and WS(S) bases are supported and WebSockets use the matching protocol.
+The configured token is sent as an `Authorization: Bearer ...` header and in
+the WebSocket token query parameter.
 
 ## Run the full application
 

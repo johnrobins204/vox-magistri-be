@@ -4,6 +4,7 @@ import {
   cancelTurnDraft,
   commitTurnDraft,
   createSession,
+  getAboutMetadata,
   getIntelStatus,
   getTools,
   listCharacters,
@@ -18,6 +19,40 @@ afterEach(() => {
   vi.restoreAllMocks()
   vi.unstubAllEnvs()
   vi.unstubAllGlobals()
+})
+
+describe('API base URL', () => {
+  it.each([undefined, '', '   '])(
+    'calls representative HTTP helpers at /api when the configured base is %s',
+    async (configured) => {
+      vi.stubEnv('VITE_API_BASE_URL', configured)
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(async () => new Response(JSON.stringify({}), { status: 200 })),
+      )
+
+      await getAboutMetadata()
+
+      expect(fetch).toHaveBeenCalledWith('/api/v1/about')
+    },
+  )
+
+  it.each([
+    'http://api.example.test:5000',
+    'https://api.example.test',
+    'ws://api.example.test:5000',
+    'wss://api.example.test',
+  ])('preserves the explicit %s base for HTTP calls', async (configured) => {
+    vi.stubEnv('VITE_API_BASE_URL', configured)
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(JSON.stringify({}), { status: 200 })),
+    )
+
+    await getAboutMetadata()
+
+    expect(fetch).toHaveBeenCalledWith(`${configured}/api/v1/about`)
+  })
 })
 
 describe('authenticated API calls', () => {

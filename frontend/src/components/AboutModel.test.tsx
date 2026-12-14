@@ -114,6 +114,6 @@ describe('AboutModel', () => {
       await vi.importActual<typeof import('../lib/api')>('../lib/api')
 
     await expect(fetchAboutMetadata()).rejects.toThrow('About unavailable')
-    expect(fetchMock).toHaveBeenCalledWith('http://127.0.0.1:5000/api/v1/about')
+    expect(fetchMock).toHaveBeenCalledWith('/api/v1/about')
   })
 })

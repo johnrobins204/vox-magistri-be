@@ -263,3 +263,34 @@ def test_direct_repositories_expose_canonical_mutation_surface(repositories):
     assert not hasattr(sessions, "list_mutation_audits")
     assert not hasattr(sessions, "close")
     assert not hasattr(messages, "close")
+
+
+def test_reply_and_source_completion_commit_atomically(repositories):
+    sessions, messages, database = repositories
+    sessions.create_session("s")
+    messages.create_message("s", "u1", {"role": "user", "content": "hello", "meta": {}})
+
+    reply = messages.commit_inference_reply(
+        "s",
+        "u1",
+        "answer",
+        meta={"kind": "admin", "updated_by": "inference_worker"},
+    )
+
+    assert reply["meta"]["reply_to"] == "u1"
+    assert reply["status"] == "completed"
+    assert messages.get_message("s", "u1")["status"] == "completed"
+    assert messages.get_message("s", "u1")["meta"]["updated_by"] == "inference_worker"
+
+    with database.transaction() as conn:
+        conn.execute(
+            "CREATE TRIGGER fail_atomic_reply "
+            "BEFORE UPDATE OF status ON messages WHEN NEW.id = 'u1' "
+            "BEGIN SELECT RAISE(ABORT, 'injected failure'); END"
+        )
+    with pytest.raises(sqlite3.IntegrityError, match="injected failure"):
+        messages.commit_inference_reply("s", "u1", "revised", meta={"kind": "admin"})
+
+    stored_reply = messages.get_message("s", reply["id"])
+    assert stored_reply["content"] == "answer"
+    assert len(messages.list_messages("s")) == 2

@@ -1,5 +1,7 @@
 import asyncio
+import json
 import logging
+import threading
 
 import pytest
 from fastapi.testclient import TestClient
@@ -128,24 +130,40 @@ def test_status_and_messages_endpoints_after_reply(svc, store, monkeypatch):
         assert items[1]["meta"]["reply_to"] == "u1"
 
 
-def test_worker_writes_status_via_update_message_status(svc, store, monkeypatch):
+def test_worker_commit_writes_reply_and_source_completed_once(svc, store, monkeypatch):
     monkeypatch.setattr(svc._client, "chat", lambda messages, **kw: "stub reply")
     svc.enqueue(session_id="s1", message_id="u1", prompt="hello", store=store)
     wait_idle(svc)
 
     u1_calls = [c for c in store.calls if c[1] == "u1"]
-    assert [c[2] for c in u1_calls] == ["queued", "running", "completed"]
+    assert [c[2] for c in u1_calls] == ["queued", "running"]
     for _, _, _, meta in u1_calls:
         assert meta["updated_by"] == "inference_worker"
 
     reply = store.list_messages("s1")[1]
     assert reply["role"] == "assistant"
-    assert ("s1", reply["id"], "completed", None) in store.calls
     assert reply["meta"] == {"reply_to": "u1", "kind": "admin"}
 
     user = next(m for m in store.list_messages("s1") if m["id"] == "u1")
     assert user["status"] == "completed"
     assert user["meta"]["updated_by"] == "inference_worker"
+
+
+def test_atomic_reply_commit_rolls_back_on_injected_failure(svc, store, monkeypatch):
+    monkeypatch.setattr(svc._client, "chat", lambda messages, **kw: "stub reply")
+    with store._db.transaction() as conn:
+        conn.execute(
+            "CREATE TRIGGER fail_source_completion "
+            "BEFORE UPDATE OF status ON messages WHEN NEW.status = 'completed' "
+            "AND NEW.role = 'user' "
+            "BEGIN SELECT RAISE(ABORT, 'injected completion failure'); END"
+        )
+
+    svc.enqueue(session_id="s1", message_id="u1", prompt="hello", store=store)
+    wait_idle(svc)
+
+    assert [message["role"] for message in store.list_messages("s1")] == ["user"]
+    assert store.get_message("s1", "u1")["status"] == "error"
 
 
 def test_error_status_and_meta_written_in_one_call(svc, store, monkeypatch):
@@ -175,7 +193,7 @@ def test_store_write_failure_is_reported_as_error(svc, store, monkeypatch):
         raise RuntimeError("store down")
 
     monkeypatch.setattr(svc._client, "chat", lambda messages, **kw: "stub reply")
-    monkeypatch.setattr(store, "create_message", boom)
+    monkeypatch.setattr(store, "commit_inference_reply", boom)
     svc.enqueue(session_id="s1", message_id="u1", prompt="hello", store=store)
     wait_idle(svc)
 
@@ -209,7 +227,7 @@ def test_append_reply_propagates_store_errors(svc, store, monkeypatch):
     def boom(*args, **kwargs):
         raise RuntimeError("store down")
 
-    monkeypatch.setattr(store, "create_message", boom)
+    monkeypatch.setattr(store, "commit_inference_reply", boom)
 
     with pytest.raises(RuntimeError, match="store down"):
         svc._append_reply(store, "s1", "u1", "stub reply")
@@ -234,3 +252,126 @@ def test_unknown_message_write_is_logged_and_worker_survives(svc, store, monkeyp
 
     user = next(m for m in store.list_messages("s1") if m["id"] == "u1")
     assert user["status"] == "completed"
+
+
+def test_plain_chat_rest_path_uses_workflow_once_and_exposes_common_traces(svc, store, monkeypatch):
+    calls = []
+
+    def stream(messages, **kwargs):
+        calls.append(messages)
+        yield "workflow reply"
+
+    monkeypatch.setattr(svc._client, "chat_stream", stream)
+    app = create_app(services={"inference": svc, "session": store})
+
+    with TestClient(app) as c:
+        response = c.post(
+            "/api/v1/sessions/s1/messages",
+            headers=AUTH,
+            json={"content": "hello"},
+        )
+        assert response.status_code == 202
+        user_id = response.json()["message_id"]
+        wait_idle(svc)
+        assert len(calls) == 1
+        reply = next(m for m in store.list_messages("s1") if m.get("role") == "assistant")
+        assert reply["content"] == "workflow reply"
+        assert reply["meta"]["reply_to"] == user_id
+        traces = svc.workflow_traces(user_id)
+        assert [trace.state for trace in traces] == ["running", "succeeded"]
+        assert all(trace.workflow == "plain_chat" for trace in traces)
+        assert all("hello" not in str(trace.model_dump()) for trace in traces)
+
+
+def test_plain_chat_rest_sse_proves_trace_then_committed_terminal(svc, store, monkeypatch):
+    release = threading.Event()
+    calls = []
+
+    def stream(messages, **kwargs):
+        calls.append(messages)
+        assert release.wait(timeout=2)
+        yield "sse reply"
+
+    monkeypatch.setattr(svc._client, "chat_stream", stream)
+    app = create_app(services={"inference": svc, "session": store})
+    timer = threading.Timer(0.1, release.set)
+
+    with TestClient(app) as c:
+        submitted = c.post(
+            "/api/v1/sessions/s1/messages",
+            headers=AUTH,
+            json={"content": "secret prompt", "client_message_id": "sse-client"},
+        )
+        assert submitted.status_code == 202
+        user_id = submitted.json()["message_id"]
+        timer.start()
+
+        with c.stream(
+            "GET",
+            f"/api/v1/sessions/s1/messages/{user_id}/stream",
+            headers=AUTH,
+        ) as response:
+            lines = iter(response.iter_lines())
+            first = [next(lines), next(lines)]
+            assert first[0] == "event: trace"
+            running = json.loads(first[1].removeprefix("data: "))
+            assert running["trace"]["state"] == "running"
+            assert "secret prompt" not in str(running)
+            rest = list(lines)
+
+        frames = []
+        for line in first + rest:
+            if line.startswith("event: "):
+                frames.append({"event": line.removeprefix("event: ")})
+            elif line.startswith("data: "):
+                frames[-1]["data"] = json.loads(line.removeprefix("data: "))
+
+        assert len(calls) == 1
+        assert [frame["event"] for frame in frames] == ["trace", "token", "trace", "done"]
+        terminal_index = next(i for i, frame in enumerate(frames) if frame["event"] == "done")
+        assert terminal_index == len(frames) - 1
+        assert any(frame.get("event") == "trace" for frame in frames[:terminal_index])
+        assert frames[-1]["data"]["reply_id"] is not None
+        user = store.get_message("s1", user_id)
+        reply = next(
+            message for message in store.list_messages("s1") if message["role"] == "assistant"
+        )
+        assert user["status"] == "completed"
+        assert reply["id"] == frames[-1]["data"]["reply_id"]
+        assert reply["meta"] == {"reply_to": user_id, "kind": "admin"}
+    timer.cancel()
+
+
+def test_plain_chat_rest_late_subscriber_replays_trace_after_commit(svc, store, monkeypatch):
+    monkeypatch.setattr(
+        svc._client,
+        "chat_stream",
+        lambda *args, **kwargs: iter(["late reply"]),
+    )
+    app = create_app(services={"inference": svc, "session": store})
+
+    with TestClient(app) as c:
+        submitted = c.post(
+            "/api/v1/sessions/s1/messages",
+            headers=AUTH,
+            json={"content": "late prompt", "client_message_id": "late-client"},
+        )
+        user_id = submitted.json()["message_id"]
+        wait_idle(svc)
+        committed = store.get_message("s1", user_id)
+        reply = next(
+            message for message in store.list_messages("s1") if message["role"] == "assistant"
+        )
+
+        with c.stream(
+            "GET",
+            f"/api/v1/sessions/s1/messages/{user_id}/stream",
+            headers=AUTH,
+        ) as response:
+            frames = list(response.iter_lines())
+
+    assert committed["status"] == "completed"
+    assert reply["meta"]["reply_to"] == user_id
+    events = [line.removeprefix("event: ") for line in frames if line.startswith("event: ")]
+    assert events == ["trace", "token", "trace", "done"]
+    assert events[-1] == "done"

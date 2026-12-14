@@ -45,7 +45,7 @@ describe('campaign API helpers', () => {
     fetchMock.mockClear()
     await createSession()
     expect(fetchMock).toHaveBeenCalledWith(
-      'http://127.0.0.1:5000/api/v1/sessions',
+      '/api/v1/sessions',
       {
         method: 'POST',
         headers: {
@@ -96,7 +96,7 @@ describe('campaign API helpers', () => {
     })
 
     expect(fetchMock.mock.calls[0]).toEqual([
-      'http://127.0.0.1:5000/api/v1/campaigns/prompt-suggestion',
+      '/api/v1/campaigns/prompt-suggestion',
       expect.objectContaining({
         method: 'POST',
         headers: expect.objectContaining({ Authorization: 'Bearer dev' }),
@@ -104,7 +104,7 @@ describe('campaign API helpers', () => {
       }),
     ])
     expect(fetchMock.mock.calls[1]).toEqual([
-      'http://127.0.0.1:5000/api/v1/sessions/session%201/opening',
+      '/api/v1/sessions/session%201/opening',
       expect.objectContaining({
         method: 'POST',
         headers: expect.objectContaining({ Authorization: 'Bearer dev' }),

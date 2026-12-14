@@ -343,7 +343,10 @@ def test_store_delegation_inventory_keeps_only_proven_compatibility_surface():
     }
     public_store_methods = {name for name in store_methods if not name.startswith("_")}
 
-    assert public_store_methods == protocol_methods | world_methods | {"close"}
+    assert public_store_methods == protocol_methods | world_methods | {
+        "close",
+        "commit_inference_reply",
+    }
     assert {"commit_mutation", "save_mutation_result", "list_mutation_audit"} <= store_methods
     assert "list_mutation_audits" not in store_methods
     assert {"commit_mutation", "save_mutation_result", "list_mutation_audit"} <= protocol_methods

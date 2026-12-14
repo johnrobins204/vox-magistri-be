@@ -1,8 +1,11 @@
+import threading
 import uuid
+
+import pytest
 
 from app.repos import SqliteSessionStore
 from app.services.messages import build_snapshot, submit_user_message
-from tests.session_helpers import FakeInference
+from tests.session_helpers import FakeInference, make_stub_service, wait_idle
 
 
 def _store_with_session(session_id: str = "s1") -> SqliteSessionStore:
@@ -83,6 +86,35 @@ def test_submit_idempotent_on_client_message_id():
     assert len(inference.calls) == 1
 
 
+def test_concurrent_duplicate_submission_creates_and_enqueues_once():
+    store = _store_with_session("s1")
+    inference = FakeInference()
+    barrier = threading.Barrier(3)
+    results = []
+
+    def submit():
+        barrier.wait()
+        results.append(
+            submit_user_message(
+                store=store,
+                inference=inference,
+                session_id="s1",
+                payload=_payload("hi", client_message_id="same"),
+            )
+        )
+
+    threads = [threading.Thread(target=submit) for _ in range(2)]
+    for thread in threads:
+        thread.start()
+    barrier.wait()
+    for thread in threads:
+        thread.join(timeout=1)
+
+    assert sum(result[1] for result in results) == 1
+    assert len(store.list_messages("s1")) == 1
+    assert len(inference.calls) == 1
+
+
 def test_submit_reports_queue_full():
     store = _store_with_session("s1")
     inference = FakeInference(accept=False)
@@ -95,6 +127,98 @@ def test_submit_reports_queue_full():
     assert queued is False
     stored_ids = [m["id"] for m in store.list_messages("s1")]
     assert stored_ids == [msg["id"]]
+
+
+def test_unexpected_enqueue_failure_marks_created_row_error():
+    store = _store_with_session("s1")
+
+    class BrokenInference(FakeInference):
+        def enqueue(self, **kwargs):
+            raise RuntimeError("queue unavailable")
+
+    with pytest.raises(RuntimeError, match="queue unavailable"):
+        submit_user_message(
+            store=store,
+            inference=BrokenInference(),
+            session_id="s1",
+            payload=_payload("hi", client_message_id="broken"),
+        )
+
+    [stored] = store.list_messages("s1")
+    assert stored["status"] == "error"
+    assert stored["meta"]["error"] == "queue unavailable"
+
+
+def test_enqueue_store_failure_cannot_leave_an_executable_queued_row(monkeypatch):
+    store = _store_with_session("s1")
+    service = make_stub_service()
+    original = store.update_message_status
+    failed = False
+
+    def fail_first_queued(session_id, message_id, status, meta=None):
+        nonlocal failed
+        if status == "queued" and not failed:
+            failed = True
+            raise RuntimeError("store queue marker failed")
+        return original(session_id, message_id, status, meta)
+
+    monkeypatch.setattr(store, "update_message_status", fail_first_queued)
+    try:
+        with pytest.raises(RuntimeError, match="store queue marker failed"):
+            submit_user_message(
+                store=store,
+                inference=service,
+                session_id="s1",
+                payload=_payload("hi"),
+            )
+    finally:
+        import asyncio
+
+        asyncio.run(service.shutdown())
+
+    [stored] = store.list_messages("s1")
+    assert stored["status"] == "error"
+    assert stored["meta"]["error"] == "store queue marker failed"
+    assert service._queue.empty()
+
+
+def test_queue_insertion_exception_removes_untracked_executable_work(monkeypatch):
+    store = _store_with_session("s1")
+    service = make_stub_service()
+    calls = []
+    monkeypatch.setattr(
+        service._client,
+        "chat_stream",
+        lambda *args, **kwargs: calls.append("called") or iter(["reply"]),
+    )
+    put = service._queue.put_nowait
+
+    def insert_then_raise(job):
+        put(job)
+        raise RuntimeError("queue insertion bookkeeping failed")
+
+    monkeypatch.setattr(service._queue, "put_nowait", insert_then_raise)
+    try:
+        with pytest.raises(RuntimeError, match="queue insertion bookkeeping failed"):
+            submit_user_message(
+                store=store,
+                inference=service,
+                session_id="s1",
+                payload=_payload("hi", client_message_id="queue-race"),
+            )
+        wait_idle(service)
+    finally:
+        import asyncio
+
+        asyncio.run(service.shutdown())
+
+    [stored] = store.list_messages("s1")
+    assert stored["status"] == "error"
+    assert service.queue_position(stored["id"]) is None
+    assert stored["id"] not in service._tracked_messages
+    assert calls == []
+    assert stored["meta"]["error"] == "queue insertion bookkeeping failed"
+    assert service._queue.empty()
 
 
 def test_build_snapshot_returns_copies():

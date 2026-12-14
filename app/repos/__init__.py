@@ -229,6 +229,23 @@ class SqliteSessionStore:
     ) -> dict[str, Any]:
         return self._messages.create_message(session_id, message_id, payload, status)
 
+    def commit_inference_reply(
+        self,
+        session_id: str,
+        user_message_id: str,
+        content: str,
+        *,
+        meta: dict[str, object] | None = None,
+        reply_id: str | None = None,
+    ) -> dict[str, Any]:
+        return self._messages.commit_inference_reply(
+            session_id,
+            user_message_id,
+            content,
+            meta=meta,
+            reply_id=reply_id,
+        )
+
     def get_message(self, session_id: str, message_id: str) -> dict[str, Any] | None:
         return self._messages.get_message(session_id, message_id)
 

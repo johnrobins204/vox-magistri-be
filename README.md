@@ -89,12 +89,18 @@ cp .env.example .env
 npm run dev
 ```
 
-The checked-in environment example connects to the local backend:
+By default, the checked-in environment example keeps the development token and
+uses same-origin relative `/api` requests. Vite proxies `/api` to the local
+backend for both development and preview, including WebSocket upgrades:
 
 ```dotenv
-VITE_API_BASE_URL=http://127.0.0.1:5000
 VITE_API_TOKEN=dev
 ```
+
+Set an absolute `VITE_API_BASE_URL` only when the frontend should bypass that
+same-origin proxy, for example
+`VITE_API_BASE_URL=https://api.example.test`. The WebSocket client uses the
+configured host with `ws:`/`wss:` or, by default, the browser's current origin.
 
 See [frontend/README.md](frontend/README.md) for frontend-specific commands.
 

@@ -1930,31 +1930,58 @@
       "status": "in_progress",
       "created_at": "2026-12-13",
       "updated_at": "2026-12-13",
-      "adr_id": null,
+      "adr_id": "ADR-0057",
       "spec_path": "docs/specs/SPEC-0075-evidence-first-priority-interview-question.md",
       "tasks": [
         "[COMPLETE] Restate requirement",
         "[COMPLETE] Architecture review",
         "[COMPLETE] Spec drafting",
-        "[PENDING] Implementation"
+        "[COMPLETE] Implementation milestone complete for SPEC-0075 WP-1 (T-1.1 through T-1.9 proven); WP-2 and later packages remain in progress"
       ],
       "follow_ups": [
-        "Normative restatement (completed interview): The backend MUST use one fixed Ollama provider configured for llama3:8b and MUST expose exactly one public inference boundary. It MUST support hybrid declarative composition only through registered, coded, typed steps, with 1-3 sequential generations (default 1), 0-3 retries per LLM step (default 0), and a common per-step trace. Intermediate state MUST remain ephemeral until an atomic commit, MUST NOT support resume, and MUST execute FIFO with at most one active item and up to three queued items. The implementation MUST provide debug streaming, retain logs for 7 days or 1 GB, migrate call-response workflows first, complex workflows second, and rules lookup last, and MUST enforce architectural constraints mechanically."
+        "Normative restatement (completed interview): The backend MUST use one fixed Ollama provider configured for llama3:8b and MUST expose exactly one public inference boundary. It MUST support hybrid declarative composition only through registered, coded, typed steps, with 1-3 sequential generations (default 1), 0-3 retries per LLM step (default 0), and a common per-step trace. Intermediate state MUST remain ephemeral until an atomic commit, MUST NOT support resume, and MUST execute FIFO with at most one active item and up to three queued items. The implementation MUST provide debug streaming, retain logs for 7 days or 1 GB, migrate call-response workflows first, complex workflows second, and rules lookup last, and MUST enforce architectural constraints mechanically.",
+        "WP-1 verification blocked: add the public workflow submission boundary and migrate/guard direct generate bypasses; make final reply plus user completion transactional; publish trace events through subscriptions; strengthen production and structural tests for duplicate bounds, multi-generation/multi-step, cancellation, and exactly-once completed replies. Full gate passes pytest/ruff; black is blocked only by unrelated tests/test_playboard_zones.py user work.",
+        "WP-1 remains blocked: T-1.3/T-1.8 need production-wired REST SSE and WebSocket trace-before-terminal, one-call, metadata, and committed-state assertions.",
+        "WP-1 remains blocked: T-1.4/T-1.7 must enforce the single plain-chat boundary and fixed-model ownership across production sources; remove or explicitly close unused direct WebSocket/model paths.",
+        "WP-1 remains blocked: T-1.9 must cover unexpected enqueue/store failures, rollback of queued status, and cross-transport duplicate races without untracked executable work.",
+        "WP-1 remains blocked: cancellation terminal publication must be ordered after durable status synchronization and covered by a race test.",
+        "WP-1 cleanup 2026-12-13: four prior blocker fixes are present and 66 focused tests plus 2124 full tests pass, but completion remains blocked: T-1.6 needs cancellation store-failure durability coverage, T-1.9 needs rollback for queue insertion followed by raise, T-1.7 lacks exact structural guards for trace/bounds/cancellation/atomic races, and T-1.8 lacks a production-wired late-subscriber assertion against committed state. WP-2 remains the next implementation package.",
+        "WP-1 final verification 2026-12-13: T-1.1 through T-1.6 and T-1.8/T-1.9 pass, with focused 77 and full 2129 passed (4 skipped), but T-1.7 remains blocked because the architecture guard does not structurally enforce the full transactional reply-plus-source completion, complete transport trace shape, and app-wide workflow persistence/resume absence requirements. Full Black is blocked only by unrelated tests/test_playboard_zones.py; changed WP-1 Python passes Black.",
+        "All prior WP-1 blocker follow-ups are resolved by the final 2026-12-13 verification: T-1.1 through T-1.9 pass, 2132 tests passed with 4 skipped, ruff and changed-file black pass; only unrelated tests/test_playboard_zones.py fails full black. WP-1 implementation milestone is COMPLETE; WP-2 and later work remains pending, and REQ-0084 stays in_progress."
       ]
     },
     {
       "id": "REQ-0085",
       "title": "Use same-origin API paths by default in frontend",
       "restatement": "The frontend MUST use same-origin relative /api HTTP and WebSocket URLs by default so browser requests pass through the Vite /api proxy and avoid CORS preflight failures in preview and VS Code origins; it MUST preserve explicit VITE_API_BASE_URL behavior for deployments that configure it, MUST NOT require backend changes, and its tests MUST verify default same-origin URL resolution, WebSocket handling, and explicit base URL overrides.",
-      "status": "in_progress",
+      "status": "blocked",
       "created_at": "2026-12-13",
       "updated_at": "2026-12-13",
       "adr_id": null,
-      "spec_path": null,
+      "spec_path": "docs/specs/SPEC-0076-same-origin-frontend-api-urls.md",
       "tasks": [
         "[COMPLETE] Restate requirement",
-        "[IN_PROGRESS] Architecture review",
-        "[PENDING] Spec drafting",
+        "[COMPLETE] Architecture review",
+        "[COMPLETE] Spec drafting",
+        "[IN_PROGRESS] Implement WP-1 same-origin API and WebSocket URLs with Vite dev/preview proxy coverage"
+      ],
+      "follow_ups": [
+        "Resolve unrelated concurrent backend/inference changes causing scripts/gate.sh pytest failures (55 failed, 1939 passed, 4 skipped, 118 errors); rerun the gate before marking WP-1 complete."
+      ]
+    },
+    {
+      "id": "REQ-0086",
+      "title": "Polish character creation frontend for canonical backend shape",
+      "restatement": "The character creation frontend MUST use the backend's current canonical nested Character read/request shape for identity, progression, hit_points, and abilities, and MUST be polished narrowly across UX, layout, and catalog-assisted species/class selection using only existing frontend surfaces and APIs; the work MUST investigate and align the CharacterCreator, character storage, roster, and session-creation callers, MUST define test-first React behavior/state and CSS work packages with existing CSS styles taking precedence, MUST NOT add frontend-only compatibility shims or legacy-shape support, and MUST remain frontend-only unless architecture identifies a missing backend read contract that is explicitly raised as a separate requirement.",
+      "status": "in_progress",
+      "created_at": "2026-12-13",
+      "updated_at": "2026-12-13",
+      "adr_id": "ADR-0058",
+      "spec_path": "docs/specs/SPEC-0077-canonical-character-creator-polish.md",
+      "tasks": [
+        "[COMPLETE] Restate requirement",
+        "[COMPLETE] Architecture review",
+        "[COMPLETE] Spec drafting",
         "[PENDING] Implementation"
       ],
       "follow_ups": []

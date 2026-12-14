@@ -30,7 +30,7 @@ ENV_PREFIX = "VOX_MAGISTRI_"
 
 class OllamaSettings(BaseModel):
     base_url: str = Field(default="http://127.0.0.1:11434")
-    model: str = Field(default="llama3.1:8b")
+    model: str = Field(default="llama3:8b")
     timeout_seconds: float = Field(default=30.0)
     stream: bool = Field(default=False)
     embedding_model: str | None = Field(default=None)

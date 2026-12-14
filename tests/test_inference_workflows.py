@@ -1,0 +1,250 @@
+import asyncio
+import threading
+from dataclasses import replace
+
+import pytest
+from pydantic import ValidationError
+
+from app.intelligence.workflows.contracts import (
+    PlainChatInput,
+    PlainChatOutput,
+    StepDeclaration,
+    WorkflowSubmission,
+)
+from app.intelligence.workflows.executor import WorkflowExecutor
+from app.intelligence.workflows.registry import RegisteredStep, resolve_workflow
+from app.repos import SqliteSessionStore
+from tests.session_helpers import make_stub_service, wait_idle
+
+
+class RecordingProvider:
+    def __init__(self, replies):
+        self.replies = list(replies)
+        self.calls = []
+
+    def chat(self, messages, emit_token):
+        self.calls.append(messages)
+        reply = self.replies.pop(0)
+        if isinstance(reply, Exception):
+            raise reply
+        emit_token(reply)
+        return reply
+
+
+def test_registry_is_closed_and_step_declarations_are_typed():
+    declaration = StepDeclaration(name="plain_chat.generate")
+    workflow = resolve_workflow(WorkflowSubmission(workflow="plain_chat", input={}))
+
+    assert workflow.steps[0].declaration == declaration
+    assert workflow.steps[0].input_type is PlainChatInput
+    assert workflow.steps[0].output_type is PlainChatOutput
+
+    with pytest.raises(ValidationError):
+        WorkflowSubmission(workflow="plain_chat", input={}, steps=["dynamic"])  # type: ignore[call-arg]
+    with pytest.raises(ValidationError):
+        WorkflowSubmission(workflow="client_supplied", input={})
+    with pytest.raises(KeyError):
+        resolve_workflow(StepDeclaration(name="unknown"))  # type: ignore[arg-type]
+
+
+def test_duplicate_steps_in_registered_workflow_are_rejected(monkeypatch):
+    from app.intelligence.workflows import registry
+
+    duplicate = StepDeclaration(name="plain_chat.generate")
+    monkeypatch.setitem(
+        registry._WORKFLOW_DEFINITIONS,
+        "duplicate",
+        (duplicate, duplicate),
+    )
+    submission = WorkflowSubmission.model_construct(workflow="duplicate", input={})
+
+    with pytest.raises(ValueError, match="duplicate workflow step"):
+        resolve_workflow(submission)
+
+
+@pytest.mark.parametrize(
+    "field,value", [("generations", 0), ("generations", 4), ("retries", -1), ("retries", 4)]
+)
+def test_generation_and_retry_bounds_fail_before_execution(field, value):
+    with pytest.raises(ValidationError):
+        StepDeclaration(name="plain_chat.generate", **{field: value})
+
+
+def test_generation_and_retry_defaults_are_bounded():
+    declaration = StepDeclaration(name="plain_chat.generate")
+
+    assert declaration.generations == 1
+    assert declaration.retries == 0
+
+
+def test_every_attempt_uses_common_redacted_trace_shape():
+    traces = []
+    provider = RecordingProvider([RuntimeError("secret prompt leaked"), "safe"])
+    executor = WorkflowExecutor(provider, trace=traces.append)
+    submission = WorkflowSubmission(
+        workflow="plain_chat",
+        input={"messages": [{"role": "user", "content": "secret prompt"}]},
+    )
+    workflow = resolve_workflow(submission)
+    workflow.steps[0].declaration.retries = 1
+    committed = []
+
+    executor.execute(workflow, submission, commit=committed.append)
+
+    assert len(traces) == 4
+    assert [trace.state for trace in traces] == ["running", "failed", "running", "succeeded"]
+    for trace in traces:
+        assert trace.workflow == "plain_chat"
+        assert trace.step == "plain_chat.generate"
+        assert trace.generation == 1
+        assert trace.attempt in {1, 2}
+        assert trace.started_at > 0
+        assert trace.duration_ms >= 0
+    assert traces[1].error is not None
+    assert traces[1].error.type == "RuntimeError"
+    assert "secret prompt" not in str(traces)
+    assert committed == [PlainChatOutput(text="safe")]
+
+
+def test_single_active_fifo_and_only_three_waiting(monkeypatch):
+    from app.services.inference_service import MAX_QUEUE_SIZE
+
+    assert MAX_QUEUE_SIZE == 3
+    service = make_stub_service()
+    store = SqliteSessionStore(":memory:")
+    store.create_session("s1")
+    release = threading.Event()
+    started = threading.Event()
+    active = 0
+    max_active = 0
+    order = []
+
+    def stream(messages):
+        nonlocal active, max_active
+        active += 1
+        max_active = max(max_active, active)
+        started.set()
+        release.wait(timeout=2)
+        try:
+            yield "reply"
+        finally:
+            active -= 1
+            order.append(messages[-1]["content"])
+
+    monkeypatch.setattr(service._client, "chat_stream", stream)
+    try:
+        for index in range(5):
+            store.create_message(
+                "s1",
+                f"m{index}",
+                {"role": "user", "content": str(index)},
+            )
+        assert service.enqueue(session_id="s1", message_id="m0", prompt="0", store=store)
+        assert started.wait(timeout=1)
+        assert service.enqueue(session_id="s1", message_id="m1", prompt="1", store=store)
+        assert service.enqueue(session_id="s1", message_id="m2", prompt="2", store=store)
+        assert service.enqueue(session_id="s1", message_id="m3", prompt="3", store=store)
+        assert service.enqueue(session_id="s1", message_id="m4", prompt="4", store=store) is False
+        assert service.queue_position(None) == 3
+        release.set()
+        wait_idle(service)
+
+        assert max_active == 1
+        assert order == ["0", "1", "2", "3"]
+        assert store.get_message("s1", "m4")["status"] == "error"
+    finally:
+        release.set()
+        asyncio.run(service.shutdown())
+        store.close()
+
+
+def test_failure_retries_and_success_commit_atomically_once():
+    traces = []
+    commits = []
+    provider = RecordingProvider(["answer"])
+    executor = WorkflowExecutor(provider, trace=traces.append)
+    submission = WorkflowSubmission(
+        workflow="plain_chat",
+        input={"messages": [{"role": "user", "content": "question"}]},
+    )
+    workflow = resolve_workflow(submission)
+
+    result = executor.execute(workflow, submission, commit=commits.append)
+
+    assert result == PlainChatOutput(text="answer")
+    assert commits == [result]
+    assert not hasattr(executor, "resume")
+    assert not hasattr(executor, "checkpoint")
+
+
+def test_failure_between_generations_never_commits():
+    provider = RecordingProvider(["first", RuntimeError("second")])
+    executor = WorkflowExecutor(provider)
+    submission = WorkflowSubmission(
+        workflow="plain_chat",
+        input={"messages": [{"role": "user", "content": "question"}]},
+    )
+    workflow = resolve_workflow(submission)
+    workflow.steps[0].declaration.generations = 2
+    commits = []
+
+    with pytest.raises(RuntimeError, match="second"):
+        executor.execute(workflow, submission, commit=commits.append)
+
+    assert commits == []
+
+
+def test_failure_in_a_later_step_never_commits():
+    submission = WorkflowSubmission(
+        workflow="plain_chat",
+        input={"messages": [{"role": "user", "content": "question"}]},
+    )
+    workflow = resolve_workflow(submission)
+    first = workflow.steps[0]
+
+    def second_step(value, provider, emit_token):
+        return PlainChatOutput(
+            text=provider.chat(
+                [{"role": "user", "content": value.text}],
+                emit_token,
+            )
+        )
+
+    workflow = replace(
+        workflow,
+        steps=(
+            first,
+            RegisteredStep(
+                declaration=StepDeclaration(name="plain_chat.generate", retries=0),
+                input_type=PlainChatOutput,
+                output_type=PlainChatOutput,
+                run=second_step,
+            ),
+        ),
+    )
+    committed = []
+    executor = WorkflowExecutor(RecordingProvider(["first", RuntimeError("second")]))
+
+    with pytest.raises(RuntimeError, match="second"):
+        executor.execute(workflow, submission, commit=committed.append)
+
+    assert committed == []
+
+
+def test_queue_can_hold_three_waiting_jobs_in_fifo_order():
+    from queue import Queue
+
+    from app.services.inference_service import InferenceJob
+
+    queue: Queue[InferenceJob] = Queue(maxsize=3)
+    for index in range(3):
+        queue.put(
+            InferenceJob(
+                session_id="s1",
+                message_id=f"m{index}",
+                prompt=str(index),
+                store=object(),
+            )
+        )
+
+    assert [queue.get_nowait().message_id for _ in range(3)] == ["m0", "m1", "m2"]

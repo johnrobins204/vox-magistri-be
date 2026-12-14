@@ -2,7 +2,9 @@ import asyncio
 import threading
 
 import pytest
+from fastapi.testclient import TestClient
 
+from app.factory import create_app
 from app.repos import SqliteSessionStore
 from app.services.inference_service import InferenceCancelled, InferenceEvent
 from app.type_defs import InferenceEventKind
@@ -31,14 +33,21 @@ def test_worker_chat_stream_persists_only_final_reply(service, store, monkeypatc
         "chat_stream",
         lambda messages, **kwargs: iter(["Hello", " ", "world"]),
     )
-    subscriber = service.subscribe("u1")
+    subscriber = service.subscribe("u1", include_traces=True)
 
     assert service.enqueue(session_id="s1", message_id="u1", prompt="hello", store=store)
     wait_idle(service)
 
     events = subscriber.drain()
     kinds = [event.kind for event in events]
-    assert kinds == ["token", "token", "token", "done"]
+    assert kinds == [
+        "trace",
+        "token",
+        "token",
+        "token",
+        "trace",
+        "done",
+    ]
     assert "".join(event.text for event in events if event.kind == "token") == "Hello world"
     reply = next(m for m in store.list_messages("s1") if m["role"] == "assistant")
     assert reply["content"] == "Hello world"
@@ -54,7 +63,7 @@ def test_cancelled_queued_job_never_calls_ollama(service, store, monkeypatch):
         return iter(["no"])
 
     monkeypatch.setattr(service._client, "chat_stream", stream)
-    subscriber = service.subscribe("u1")
+    subscriber = service.subscribe("u1", include_traces=True)
 
     assert service.cancel("u1")
     assert service.enqueue(session_id="s1", message_id="u1", prompt="hello", store=store)
@@ -106,12 +115,12 @@ def test_stream_error_is_terminal_and_worker_survives(service, store, monkeypatc
         raise RuntimeError("stream down")
 
     monkeypatch.setattr(service._client, "chat_stream", broken)
-    subscriber = service.subscribe("u1")
+    subscriber = service.subscribe("u1", include_traces=True)
     assert service.enqueue(session_id="s1", message_id="u1", prompt="hello", store=store)
     wait_idle(service)
 
     events = subscriber.drain()
-    assert [event.kind for event in events] == ["error"]
+    assert [event.kind for event in events] == ["trace", "trace", "error"]
     assert store.get_message("s1", "u1")["status"] == "error"
 
     store.create_message("s1", "u2", {"role": "user", "content": "again"})
@@ -127,13 +136,14 @@ def test_multiple_subscribers_share_order_and_terminal_is_final(service, store, 
         "chat_stream",
         lambda *args, **kwargs: iter(["a", "b"]),
     )
-    first = service.subscribe("u1")
-    second = service.subscribe("u1")
+    first = service.subscribe("u1", include_traces=True)
+    second = service.subscribe("u1", include_traces=True)
     assert service.enqueue(session_id="s1", message_id="u1", prompt="hello", store=store)
     wait_idle(service)
 
-    assert [event.kind for event in first.drain()] == ["token", "token", "done"]
-    assert [event.kind for event in second.drain()] == ["token", "token", "done"]
+    expected = ["trace", "token", "token", "trace", "done"]
+    assert [event.kind for event in first.drain()] == expected
+    assert [event.kind for event in second.drain()] == expected
     assert first.drain() == []
 
 
@@ -198,7 +208,7 @@ def test_cancellation_at_reply_append_boundary_never_persists_done(service, stor
         "chat_stream",
         lambda *args, **kwargs: iter(["reply"]),
     )
-    subscriber = service.subscribe("u1")
+    subscriber = service.subscribe("u1", include_traces=True)
 
     def cancel_during_append(*args, **kwargs):
         service.cancel("u1")
@@ -213,6 +223,127 @@ def test_cancellation_at_reply_append_boundary_never_persists_done(service, stor
     events = subscriber.drain()
     assert events[-1].kind == "cancelled"
     assert all(event.kind != "done" for event in events)
+
+
+def test_trace_events_precede_terminal_and_are_redacted(service, store, monkeypatch):
+    monkeypatch.setattr(
+        service._client,
+        "chat_stream",
+        lambda *args, **kwargs: iter(["private"]),
+    )
+    subscriber = service.subscribe("u1", include_traces=True)
+
+    assert service.enqueue(session_id="s1", message_id="u1", prompt="secret", store=store)
+    wait_idle(service)
+    events = subscriber.drain()
+
+    assert events[0].kind == "trace"
+    assert events[0].trace["state"] == "running"
+    assert "secret" not in str([event.trace for event in events if event.trace])
+    assert next(index for index, event in enumerate(events) if event.kind == "done") == (
+        len(events) - 1
+    )
+
+
+def test_plain_chat_websocket_sends_trace_before_committed_terminal(service, store, monkeypatch):
+    release = threading.Event()
+    calls = []
+
+    def stream(messages, **kwargs):
+        calls.append(messages)
+        assert release.wait(timeout=2)
+        yield "ws reply"
+
+    monkeypatch.setattr(service._client, "chat_stream", stream)
+    app = create_app(services={"inference": service, "session": store})
+    timer = threading.Timer(0.1, release.set)
+
+    with TestClient(app) as client:
+        with client.websocket_connect("/api/v1/ws/sessions/s1?token=dev") as websocket:
+            websocket.receive_json()
+            websocket.send_json(
+                {
+                    "action": "user_message",
+                    "text": "private websocket prompt",
+                    "client_message_id": "ws-client",
+                }
+            )
+            entry = websocket.receive_json()
+            timer.start()
+            terminal_sequence = [
+                websocket.receive_json(),
+                websocket.receive_json(),
+                websocket.receive_json(),
+            ]
+        assert len(calls) == 1
+        assert [event["type"] for event in terminal_sequence] == [
+            "token",
+            "entry",
+            "done",
+        ]
+        reply_entry = terminal_sequence[1]
+        assert [trace["state"] for trace in reply_entry["traces"]] == [
+            "running",
+            "succeeded",
+        ]
+        assert "private websocket prompt" not in str(reply_entry["traces"])
+        done = terminal_sequence[-1]
+        user_id = entry["entry"]["id"]
+        reply = store.get_message("s1", done["reply_id"])
+        assert store.get_message("s1", user_id)["status"] == "completed"
+        assert reply["content"] == "ws reply"
+        assert reply["meta"] == {"reply_to": user_id, "kind": "admin"}
+    timer.cancel()
+
+
+def test_cancellation_terminal_waits_for_durable_cancelled_status(service, store, monkeypatch):
+    started = threading.Event()
+
+    def stream(*args, **kwargs):
+        started.set()
+        while True:
+            yield "partial"
+
+    monkeypatch.setattr(service._client, "chat_stream", stream)
+    subscriber = service.subscribe("u1", include_traces=True)
+    assert service.enqueue(session_id="s1", message_id="u1", prompt="hello", store=store)
+    assert started.wait(timeout=1)
+    assert service.cancel("u1")
+    wait_idle(service)
+
+    events = subscriber.drain()
+    assert events[-1].kind == "cancelled"
+    assert store.get_message("s1", "u1")["status"] == "cancelled"
+
+
+def test_cancellation_store_failure_is_durable_and_worker_survives(service, store, monkeypatch):
+    original = store.update_message_status
+    cancellation_failed = False
+
+    def fail_cancel_once(session_id, message_id, status, meta=None):
+        nonlocal cancellation_failed
+        if status == "cancelled" and not cancellation_failed:
+            cancellation_failed = True
+            raise RuntimeError("cancellation store down")
+        return original(session_id, message_id, status, meta)
+
+    monkeypatch.setattr(store, "update_message_status", fail_cancel_once)
+    monkeypatch.setattr(
+        service._client,
+        "chat_stream",
+        lambda *args, **kwargs: iter(["reply"]),
+    )
+    service.cancel("u1")
+    subscriber = service.subscribe("u1")
+
+    assert service.enqueue(session_id="s1", message_id="u1", prompt="hello", store=store)
+    wait_idle(service)
+
+    assert store.get_message("s1", "u1")["status"] == "error"
+    assert store.get_message("s1", "u1")["meta"]["error"] == "cancellation status update failed"
+    assert not any(message["role"] == "assistant" for message in store.list_messages("s1"))
+    assert [event.kind for event in subscriber.drain()] == ["error"]
+    assert service._worker.is_alive()
 
 
 def test_terminal_event_retention_is_bounded(service):

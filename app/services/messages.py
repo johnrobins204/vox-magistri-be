@@ -3,6 +3,7 @@
 """Shared session write and snapshot helpers used by REST and WebSocket (PAT-ARCH-001)."""
 
 import copy
+import threading
 import time
 from typing import Any
 from uuid import uuid4
@@ -18,6 +19,7 @@ MAX_INPUT_CHARS = 4096
 RESERVED_META_KEYS = frozenset(
     {"reply_to", "tool", "updated_by", "error", "revisions", "kind", "narrative_only"}
 )
+_SUBMISSION_LOCK = threading.Lock()
 
 
 def _clean_user_payload(payload: dict[str, Any]) -> dict[str, Any]:
@@ -36,27 +38,53 @@ def submit_user_message(
     client_message_id; nothing is created or enqueued then and `queued` is False.
     `queued` is False when the inference queue rejected the job; the message stays stored.
     """
-    payload = _clean_user_payload(payload)
-    payload["meta"]["kind"] = message_kind(detect_tool(payload["content"])[0])
-    if payload.get("narrative_only") is True:
-        payload["meta"]["narrative_only"] = True
+    with _SUBMISSION_LOCK:
+        payload = _clean_user_payload(payload)
+        payload["meta"]["kind"] = message_kind(detect_tool(payload["content"])[0])
+        if payload.get("narrative_only") is True:
+            payload["meta"]["narrative_only"] = True
 
-    cid = payload.get("client_message_id")
-    if cid:
-        existing = store.get_by_client_id(session_id, cid)
-        if existing is not None:
-            return existing, False, False
+        cid = payload.get("client_message_id")
+        if cid:
+            existing = store.get_by_client_id(session_id, cid)
+            if existing is not None:
+                return existing, False, False
 
-    message_id = str(uuid4())
-    message = store.create_message(session_id, message_id, payload)
-    queued = bool(
-        inference.enqueue(
-            session_id=session_id,
-            message_id=message_id,
-            prompt=payload["content"],
-            store=store,
-        )
-    )
+        message_id = str(uuid4())
+        message = store.create_message(session_id, message_id, payload)
+        try:
+            queued = bool(
+                inference.enqueue(
+                    session_id=session_id,
+                    message_id=message_id,
+                    prompt=payload["content"],
+                    store=store,
+                )
+            )
+        except Exception as exc:
+            try:
+                store.update_message_status(
+                    session_id,
+                    message_id,
+                    "error",
+                    {"error": str(exc), "updated_by": "submission"},
+                )
+            except Exception:
+                logger.exception(
+                    "message.submission_error_status_failed",
+                    extra={"session_id": session_id, "message_id": message_id},
+                )
+            raise
+        if not queued and message["status"] == "queued":
+            store.update_message_status(
+                session_id,
+                message_id,
+                "error",
+                {
+                    "error": "inference submission rejected",
+                    "updated_by": "submission",
+                },
+            )
     logger.info(
         "message.submitted",
         extra={"session_id": session_id, "message_id": message_id, "queued": queued},
@@ -165,14 +193,23 @@ def regenerate_reply(
         raise CorrectionError(400, "Reply has no source message")
     if user["status"] in _IN_FLIGHT:
         raise CorrectionError(409, "Reply is being regenerated")
-    queued = bool(
-        inference.enqueue(
-            session_id=session_id,
-            message_id=user["id"],
-            prompt=user["content"],
-            store=store,
+    try:
+        queued = bool(
+            inference.enqueue(
+                session_id=session_id,
+                message_id=user["id"],
+                prompt=user["content"],
+                store=store,
+            )
         )
-    )
+    except Exception:
+        store.update_message_status(
+            session_id,
+            user["id"],
+            user["status"],
+            meta={"error": (user.get("meta") or {}).get("error")},
+        )
+        raise
     if not queued:
         # enqueue marked the source queued and then error (queue full); nothing ran, so put back
         # the status and error it had before. Writing the prior error (None if none) clears the text.

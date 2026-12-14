@@ -241,32 +241,46 @@ async def stream_message(
         raise HTTPException(status_code=404, detail="Message not found")
 
     async def events():
-        status = message.get("status")
-        if status in {"completed", "error", "cancelled"}:
-            if status == "completed":
-                from app.services.messages import find_reply
-
-                reply = find_reply(store, session_id, message_id)
-                yield _frame(
-                    "done",
-                    {
-                        "message_id": message_id,
-                        "reply_id": reply["id"] if reply is not None else None,
-                    },
-                )
-            elif status == "error":
-                yield _frame(
-                    "error",
-                    {"message_id": message_id, "error": (message.get("meta") or {}).get("error")},
-                )
-            else:
-                yield _frame("cancelled", {"message_id": message_id})
-            return
-
-        subscription = inference.subscribe(message_id)
+        subscription = inference.subscribe(message_id, include_traces=True)
+        drained = subscription.drain()
+        waited = False
         try:
             while True:
-                drained = await subscription.wait()
+                if not drained:
+                    stored = store.get_message(session_id, message_id)
+                    if stored is not None and stored.get("status") in {
+                        "completed",
+                        "error",
+                        "cancelled",
+                    }:
+                        status = stored["status"]
+                        if status == "completed":
+                            from app.services.messages import find_reply
+
+                            reply = find_reply(store, session_id, message_id)
+                            yield _frame(
+                                "done",
+                                {
+                                    "message_id": message_id,
+                                    "reply_id": reply["id"] if reply is not None else None,
+                                },
+                            )
+                        elif status == "error":
+                            yield _frame(
+                                "error",
+                                {
+                                    "message_id": message_id,
+                                    "error": (stored.get("meta") or {}).get("error"),
+                                },
+                            )
+                        else:
+                            yield _frame("cancelled", {"message_id": message_id})
+                        return
+                    if waited:
+                        return
+                    drained = await subscription.wait()
+                    waited = True
+                    continue
                 for event in drained:
                     payload = {"message_id": event.message_id}
                     if event.text is not None:
@@ -275,11 +289,13 @@ async def stream_message(
                         payload["reply_id"] = event.reply_id
                     if event.error is not None:
                         payload["error"] = event.error
+                    if event.trace is not None:
+                        payload["trace"] = event.trace
                     yield _frame(str(event.kind), payload)
                     if str(event.kind) in {"done", "cancelled", "error"}:
                         return
-                if not drained:
-                    return
+                drained = await subscription.wait()
+                waited = True
         finally:
             inference.unsubscribe(message_id, subscription)
 
@@ -312,6 +328,12 @@ async def cancel_message(
         )
     if not inference.cancel(message_id):
         raise HTTPException(status_code=409, detail="Cancellation could not be recorded")
+    store.update_message_status(
+        session_id,
+        message_id,
+        "cancelled",
+        {"updated_by": "cancellation_request"},
+    )
     return {"message_id": message_id, "status": "cancelled", "cancelled": True}
 
 
