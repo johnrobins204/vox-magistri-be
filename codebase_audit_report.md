@@ -1,7 +1,7 @@
 # Deterministic Codebase Audit Report
-- **Generated:** 2026-12-14 22:37:49 UTC
+- **Generated:** 2026-12-14 23:42:08 UTC
 - **Root:** vox-magistri-be
-- **Owned files:** 481
+- **Owned files:** 489
 - **Scope contract:** docs/audit/audit-scope.json
 
 Only analyzer-complete sections may be treated as findings. TOOL-ERROR sections are inventory evidence, not code defects.
@@ -1211,30 +1211,35 @@ Classification: analyzer-complete
 ## Biome frontend diagnostics
 
 ```text
-src/App.tsx:112:9 lint/correctness/noUnusedVariables  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+src/components/shared/lib/manualWorldPin.ts:45:10 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
 
-  ! This variable is unused.
+  ! Excessive complexity of 17 detected (max: 15).
   
-    110 │   });
-    111 │ 
-  > 112 │   const handleSubmitTurn = useCallback(async () => {
-        │         ^^^^^^^^^^^^^^^^
-    113 │     const snapshot = draft.turnDraftRef.current;
-    114 │     if (!snapshot.text.trim()) {
+    43 │ }
+    44 │ 
+  > 45 │ function boundedNotes(narration: string, selection: string): string {
+       │          ^^^^^^^^^^^^
+    46 │   const ranges = sentenceRanges(narration)
+    47 │   const selectionIndex = narration.indexOf(selection)
   
-  i Unused variables usually are result of incomplete refactoring, typos and other source of bugs.
-  
-  i Unsafe fix: If this is intentional, prepend handleSubmitTurn with an underscore.
-  
-    110 110 │     });
-    111 111 │   
-    112     │ - ··const·handleSubmitTurn·=·useCallback(async·()·=>·{
-        112 │ + ··const·_handleSubmitTurn·=·useCallback(async·()·=>·{
-    113 113 │       const snapshot = draft.turnDraftRef.current;
-    114 114 │       if (!snapshot.text.trim()) {
+  i Please refactor this function to reduce its complexity score from 17 to the max allowed complexity 15.
   
 
-src/components/campaign/AdminCard.tsx:80:17 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
+src/components/shared/lib/character.ts:272:17 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
+
+  ! Excessive complexity of 28 detected (max: 15).
+  
+    270 │   isObject(value) && hasString(value, 'updated_at')
+    271 │ 
+  > 272 │ export function isCharacter(value: unknown): value is Character {
+        │                 ^^^^^^^^^^^
+    273 │   if (!isObject(value) || !hasString(value, 'updated_at') || !hasString(value, 'id')) return false
+    274 │   if (
+  
+  i Please refactor this function to reduce its complexity score from 28 to the max allowed complexity 15.
+  
+
+src/features/admin-card/AdminCard.tsx:80:17 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
 
   ! Excessive complexity of 67 detected (max: 15).
   
@@ -1247,7 +1252,7 @@ src/components/campaign/AdminCard.tsx:80:17 lint/complexity/noExcessiveCognitive
   i Please refactor this function to reduce its complexity score from 67 to the max allowed complexity 15.
   
 
-src/components/campaign/CampaignExplorer.tsx:28:4 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
+src/features/campaign-browser/CampaignExplorer.tsx:28:4 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
 
   ! Excessive complexity of 23 detected (max: 15).
   
@@ -1255,55 +1260,55 @@ src/components/campaign/CampaignExplorer.tsx:28:4 lint/complexity/noExcessiveCog
     27 │   onCombatOpen,
   > 28 │ }) => {
        │    ^^^
-    29 │   const [searchQuery, setSearchQuery] = useState('')
-    30 │   const [includeRejected, setIncludeRejected] = useState(false)
+    29 │   const [searchQuery, setSearchQuery] = useState("");
+    30 │   const [includeRejected, setIncludeRejected] = useState(false);
   
   i Please refactor this function to reduce its complexity score from 23 to the max allowed complexity 15.
   
 
-src/components/campaign/CampaignExplorer.tsx:71:3 lint/correctness/useExhaustiveDependencies ━━━━━━━━━━
+src/features/campaign-browser/CampaignExplorer.tsx:79:3 lint/correctness/useExhaustiveDependencies ━━━━━━━━━━
 
   ! This hook does not specify all of its dependencies: reloadNotes
   
-    69 │   }
-    70 │ 
-  > 71 │   useEffect(() => {
+    77 │   };
+    78 │ 
+  > 79 │   useEffect(() => {
        │   ^^^^^^^^^
-    72 │     setNotes([])
-    73 │     setSelectedNoteId(null)
+    80 │     setNotes([]);
+    81 │     setSelectedNoteId(null);
   
   i This dependency is not specified in the hook dependency list.
   
-    74 │     setCreatingNote(false)
-    75 │     setReferenceCatalog(null)
-  > 76 │     reloadNotes()
+    82 │     setCreatingNote(false);
+    83 │     setReferenceCatalog(null);
+  > 84 │     reloadNotes();
        │     ^^^^^^^^^^^
-    77 │   }, [sessionId])
-    78 │ 
+    85 │   }, [sessionId]);
+    86 │ 
   
 
-src/components/campaign/CampaignExplorer.tsx:71:3 lint/correctness/useExhaustiveDependencies ━━━━━━━━━━
+src/features/campaign-browser/CampaignExplorer.tsx:79:3 lint/correctness/useExhaustiveDependencies ━━━━━━━━━━
 
   ! This hook specifies more dependencies than necessary: sessionId
   
-    69 │   }
-    70 │ 
-  > 71 │   useEffect(() => {
+    77 │   };
+    78 │ 
+  > 79 │   useEffect(() => {
        │   ^^^^^^^^^
-    72 │     setNotes([])
-    73 │     setSelectedNoteId(null)
+    80 │     setNotes([]);
+    81 │     setSelectedNoteId(null);
   
   i This dependency can be removed from the list.
   
-    75 │     setReferenceCatalog(null)
-    76 │     reloadNotes()
-  > 77 │   }, [sessionId])
+    83 │     setReferenceCatalog(null);
+    84 │     reloadNotes();
+  > 85 │   }, [sessionId]);
        │       ^^^^^^^^^
-    78 │ 
-    79 │   const nodes = useMemo(
+    86 │ 
+    87 │   const nodes = useMemo(
   
 
-src/components/campaign/NewCampaignModal.tsx:90:35 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
+src/features/campaign-browser/NewCampaignModal.tsx:90:35 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
 
   ! Excessive complexity of 20 detected (max: 15).
   
@@ -1317,7 +1322,7 @@ src/components/campaign/NewCampaignModal.tsx:90:35 lint/complexity/noExcessiveCo
   i Please refactor this function to reduce its complexity score from 20 to the max allowed complexity 15.
   
 
-src/components/campaign/NewCampaignModal.tsx:114:48 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
+src/features/campaign-browser/NewCampaignModal.tsx:114:48 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
 
   ! Excessive complexity of 18 detected (max: 15).
   
@@ -1331,7 +1336,7 @@ src/components/campaign/NewCampaignModal.tsx:114:48 lint/complexity/noExcessiveC
   i Please refactor this function to reduce its complexity score from 18 to the max allowed complexity 15.
   
 
-src/components/campaign/NewCampaignModal.tsx:19:17 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
+src/features/campaign-browser/NewCampaignModal.tsx:19:17 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
 
   ! Excessive complexity of 20 detected (max: 15).
   
@@ -1345,7 +1350,7 @@ src/components/campaign/NewCampaignModal.tsx:19:17 lint/complexity/noExcessiveCo
   i Please refactor this function to reduce its complexity score from 20 to the max allowed complexity 15.
   
 
-src/components/campaign/NewCampaignModal.tsx:59:3 lint/correctness/useExhaustiveDependencies ━━━━━━━━━━
+src/features/campaign-browser/NewCampaignModal.tsx:59:3 lint/correctness/useExhaustiveDependencies ━━━━━━━━━━
 
   ! This hook specifies more dependencies than necessary: onClose
   
@@ -1364,910 +1369,6 @@ src/components/campaign/NewCampaignModal.tsx:59:3 lint/correctness/useExhaustive
        │             ^^^^^^^
     67 │ 
     68 │   if (!open) return null
-  
-
-src/components/campaign/WorldBuilderModal.tsx:272:59 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
-
-  ! Excessive complexity of 25 detected (max: 15).
-  
-    270 │   };
-    271 │ 
-  > 272 │   const handleFormSubmit = async (event: React.FormEvent) => {
-        │                                                           ^^^
-    273 │     event.preventDefault();
-    274 │     setErrorMsg(null);
-  
-  i Please refactor this function to reduce its complexity score from 25 to the max allowed complexity 15.
-  
-
-src/components/campaign/WorldBuilderModal.tsx:657:46 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
-
-  ! Excessive complexity of 24 detected (max: 15).
-  
-    655 │               ) : (
-    656 │                 <div className="wb-entity-list">
-  > 657 │                   {filteredLore.map((entity) => {
-        │                                              ^^^
-    658 │                     const isBusy = busyId === entity.id;
-    659 │                     const isConfirmingDelete = confirmDeleteId === entity.id;
-  
-  i Please refactor this function to reduce its complexity score from 24 to the max allowed complexity 15.
-  
-
-src/components/campaign/WorldBuilderModal.tsx:94:4 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
-
-  ! Excessive complexity of 43 detected (max: 15).
-  
-    92 │   onClose,
-    93 │   onEntitiesChange,
-  > 94 │ }) => {
-       │    ^^^
-    95 │   const [activeTab, setActiveTab] = useState<ActiveTab>("canon");
-    96 │   const [searchQuery, setSearchQuery] = useState("");
-  
-  i Please refactor this function to reduce its complexity score from 43 to the max allowed complexity 15.
-  
-
-src/components/campaign/WorldBuilderModal.tsx:113:3 lint/correctness/useExhaustiveDependencies ━━━━━━━━━━
-
-  ! This hook does not specify all of its dependencies: entities.some
-  
-    111 │   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-    112 │ 
-  > 113 │   useEffect(() => {
-        │   ^^^^^^^^^
-    114 │     if (!open) return;
-    115 │ 
-  
-  i This dependency is not specified in the hook dependency list.
-  
-    114 │     if (!open) return;
-    115 │ 
-  > 116 │     const hasPending = entities.some((e) => e.status === "pending");
-        │                        ^^^^^^^^^^^^^
-    117 │     setActiveTab(hasPending ? "discoveries" : "canon");
-    118 │     setFormState(null);
-  
-
-src/components/campaign/WorldBuilderModal.tsx:113:3 lint/correctness/useExhaustiveDependencies ━━━━━━━━━━
-
-  ! This hook does not specify all of its dependencies: onEntitiesChange
-  
-    111 │   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-    112 │ 
-  > 113 │   useEffect(() => {
-        │   ^^^^^^^^^
-    114 │     if (!open) return;
-    115 │ 
-  
-  i This dependency is not specified in the hook dependency list.
-  
-    124 │       .then((res) => {
-    125 │         if (cancelled) return;
-  > 126 │         onEntitiesChange(res.entities);
-        │         ^^^^^^^^^^^^^^^^
-    127 │         if (!hasPending && res.entities.some((e) => e.status === "pending")) {
-    128 │           setActiveTab("discoveries");
-  
-
-src/components/campaign/WorldBuilderModal.tsx:157:3 lint/correctness/useExhaustiveDependencies ━━━━━━━━━━
-
-  ! This hook does not specify all of its dependencies: entities.find
-  
-    155 │   }, [open, formState, onClose]);
-    156 │ 
-  > 157 │   useEffect(() => {
-        │   ^^^^^^^^^
-    158 │     if (!open || !focusEntityId) return;
-    159 │ 
-  
-  i This dependency is not specified in the hook dependency list.
-  
-    158 │     if (!open || !focusEntityId) return;
-    159 │ 
-  > 160 │     const matchingEntity = entities.find(
-        │                            ^^^^^^^^^^^^^
-    161 │       (entity) => entity.id === focusEntityId,
-    162 │     );
-  
-
-src/components/campaign/WorldBuilderModal.tsx:157:3 lint/correctness/useExhaustiveDependencies ━━━━━━━━━━
-
-  ! This hook does not specify all of its dependencies: entities.some
-  
-    155 │   }, [open, formState, onClose]);
-    156 │ 
-  > 157 │   useEffect(() => {
-        │   ^^^^^^^^^
-    158 │     if (!open || !focusEntityId) return;
-    159 │ 
-  
-  i This dependency is not specified in the hook dependency list.
-  
-    169 │       setFormState(null);
-    170 │       setActiveTab(
-  > 171 │         entities.some((entity) => entity.status === "pending")
-        │         ^^^^^^^^^^^^^
-    172 │           ? "discoveries"
-    173 │           : "canon",
-  
-
-src/components/campaign/WorldBuilderModal.tsx:157:3 lint/correctness/useExhaustiveDependencies ━━━━━━━━━━
-
-  ! This hook does not specify all of its dependencies: onFocusCleared
-  
-    155 │   }, [open, formState, onClose]);
-    156 │ 
-  > 157 │   useEffect(() => {
-        │   ^^^^^^^^^
-    158 │     if (!open || !focusEntityId) return;
-    159 │ 
-  
-  i This dependency is not specified in the hook dependency list.
-  
-    174 │       );
-    175 │     }
-  > 176 │     onFocusCleared?.();
-        │     ^^^^^^^^^^^^^^
-    177 │   }, [open, focusEntityId]);
-    178 │ 
-  
-
-src/components/character/wizard/ConsequenceSelector.tsx:24:17 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
-
-  ! Excessive complexity of 22 detected (max: 15).
-  
-    22 │   | { kind: 'no-parent' }
-    23 │ 
-  > 24 │ export function ConsequenceSelector({
-       │                 ^^^^^^^^^^^^^^^^^^^
-    25 │   label,
-    26 │   selectedId,
-  
-  i Please refactor this function to reduce its complexity score from 22 to the max allowed complexity 15.
-  
-
-src/components/character/wizard/ConsequenceSelector.tsx:41:3 lint/correctness/useExhaustiveDependencies ━━━━━━━━━━
-
-  ! This hook specifies more dependencies than necessary: attempt
-  
-    39 │   )
-    40 │ 
-  > 41 │   useEffect(() => {
-       │   ^^^^^^^^^
-    42 │     if (filter === 'subclasses' && !parentId) {
-    43 │       setState({ kind: 'no-parent' })
-  
-  i This dependency can be removed from the list.
-  
-    74 │       active = false
-    75 │     }
-  > 76 │   }, [attempt, filter, load, parentId])
-       │       ^^^^^^^
-    77 │ 
-    78 │   const catalogOptions = state.kind === 'success' || state.kind === 'loading' || state.kind === 'error'
-  
-
-src/styles/modules/WorldBuilderModal.module.css:7:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  × `:local` and `:global` pseudo-classes are not standard CSS features.
-  
-    5 │    ========================================================================== */
-    6 │ 
-  > 7 │ :global(.wb-tabs) {
-      │  ^^^^^^
-    8 │   display: flex;
-    9 │   align-items: center;
-  
-  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
-  
-
-src/styles/modules/WorldBuilderModal.module.css:15:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  × `:local` and `:global` pseudo-classes are not standard CSS features.
-  
-    13 │ }
-    14 │ 
-  > 15 │ :global(.wb-tab) {
-       │  ^^^^^^
-    16 │   display: inline-flex;
-    17 │   align-items: center;
-  
-  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
-  
-
-src/styles/modules/WorldBuilderModal.module.css:26:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  × `:local` and `:global` pseudo-classes are not standard CSS features.
-  
-    24 │ }
-    25 │ 
-  > 26 │ :global(.wb-tab):is(:global(.active), [aria-selected="true"]) {
-       │  ^^^^^^
-    27 │   color: var(--accent-hover);
-    28 │   border-color: var(--accent-primary);
-  
-  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
-  
-
-src/styles/modules/WorldBuilderModal.module.css:26:22 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  × `:local` and `:global` pseudo-classes are not standard CSS features.
-  
-    24 │ }
-    25 │ 
-  > 26 │ :global(.wb-tab):is(:global(.active), [aria-selected="true"]) {
-       │                      ^^^^^^
-    27 │   color: var(--accent-hover);
-    28 │   border-color: var(--accent-primary);
-  
-  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
-  
-
-src/styles/modules/WorldBuilderModal.module.css:32:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  × `:local` and `:global` pseudo-classes are not standard CSS features.
-  
-    30 │ }
-    31 │ 
-  > 32 │ :global(.wb-count-badge) {
-       │  ^^^^^^
-    33 │   padding: 0.1rem var(--gap-control);
-    34 │   font-family: var(--font-data);
-  
-  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
-  
-
-src/styles/modules/WorldBuilderModal.module.css:42:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  × `:local` and `:global` pseudo-classes are not standard CSS features.
-  
-    40 │ }
-    41 │ 
-  > 42 │ :global(.wb-count-badge):global(.muted) {
-       │  ^^^^^^
-    43 │   background: var(--bg-void);
-    44 │   color: var(--text-secondary);
-  
-  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
-  
-
-src/styles/modules/WorldBuilderModal.module.css:42:26 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  × `:local` and `:global` pseudo-classes are not standard CSS features.
-  
-    40 │ }
-    41 │ 
-  > 42 │ :global(.wb-count-badge):global(.muted) {
-       │                          ^^^^^^
-    43 │   background: var(--bg-void);
-    44 │   color: var(--text-secondary);
-  
-  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
-  
-
-src/styles/modules/WorldBuilderModal.module.css:47:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  × `:local` and `:global` pseudo-classes are not standard CSS features.
-  
-    45 │ }
-    46 │ 
-  > 47 │ :global(.wb-body) {
-       │  ^^^^^^
-    48 │   align-content: start;
-    49 │   padding-top: var(--gap-tight);
-  
-  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
-  
-
-src/styles/modules/WorldBuilderModal.module.css:53:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  × `:local` and `:global` pseudo-classes are not standard CSS features.
-  
-    52 │ /* Toolbar & Filters */
-  > 53 │ :global(.wb-canon) {
-       │  ^^^^^^
-    54 │   display: grid;
-    55 │   align-content: start;
-  
-  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
-  
-
-src/styles/modules/WorldBuilderModal.module.css:59:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  × `:local` and `:global` pseudo-classes are not standard CSS features.
-  
-    57 │ }
-    58 │ 
-  > 59 │ :global(.wb-toolbar) {
-       │  ^^^^^^
-    60 │   display: flex;
-    61 │   align-items: center;
-  
-  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
-  
-
-src/styles/modules/WorldBuilderModal.module.css:65:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  × `:local` and `:global` pseudo-classes are not standard CSS features.
-  
-    63 │ }
-    64 │ 
-  > 65 │ :global(.wb-search) {
-       │  ^^^^^^
-    66 │   flex: 1 1 auto;
-    67 │   min-width: 0;
-  
-  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
-  
-
-src/styles/modules/WorldBuilderModal.module.css:77:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  × `:local` and `:global` pseudo-classes are not standard CSS features.
-  
-    75 │ }
-    76 │ 
-  > 77 │ :global(.wb-filter-bar) {
-       │  ^^^^^^
-    78 │   display: flex;
-    79 │   flex-wrap: wrap;
-  
-  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
-  
-
-src/styles/modules/WorldBuilderModal.module.css:85:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  × `:local` and `:global` pseudo-classes are not standard CSS features.
-  
-    83 │ }
-    84 │ 
-  > 85 │ :global(.wb-filter-pills) {
-       │  ^^^^^^
-    86 │   display: flex;
-    87 │   flex-wrap: wrap;
-  
-  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
-  
-
-src/styles/modules/WorldBuilderModal.module.css:93:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  × `:local` and `:global` pseudo-classes are not standard CSS features.
-  
-    92 │ /* Multi-Column Entity & Discovery Cards */
-  > 93 │ :global(.wb-entity-list),
-       │  ^^^^^^
-    94 │ :global(.wb-discoveries) {
-    95 │   display: grid;
-  
-  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
-  
-
-src/styles/modules/WorldBuilderModal.module.css:94:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  × `:local` and `:global` pseudo-classes are not standard CSS features.
-  
-    92 │ /* Multi-Column Entity & Discovery Cards */
-    93 │ :global(.wb-entity-list),
-  > 94 │ :global(.wb-discoveries) {
-       │  ^^^^^^
-    95 │   display: grid;
-    96 │   grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
-  
-  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
-  
-
-src/styles/modules/WorldBuilderModal.module.css:101:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  × `:local` and `:global` pseudo-classes are not standard CSS features.
-  
-     99 │ }
-    100 │ 
-  > 101 │ :global(.wb-entity-card),
-        │  ^^^^^^
-    102 │ :global(.discovery-card) {
-    103 │   height: 100%;
-  
-  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
-  
-
-src/styles/modules/WorldBuilderModal.module.css:102:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  × `:local` and `:global` pseudo-classes are not standard CSS features.
-  
-    101 │ :global(.wb-entity-card),
-  > 102 │ :global(.discovery-card) {
-        │  ^^^^^^
-    103 │   height: 100%;
-    104 │   display: grid;
-  
-  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
-  
-
-src/styles/modules/WorldBuilderModal.module.css:114:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  × `:local` and `:global` pseudo-classes are not standard CSS features.
-  
-    112 │ }
-    113 │ 
-  > 114 │ :global(.wb-entity-card):hover,
-        │  ^^^^^^
-    115 │ :global(.discovery-card):hover {
-    116 │   border-color: var(--border-strong);
-  
-  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
-  
-
-src/styles/modules/WorldBuilderModal.module.css:115:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  × `:local` and `:global` pseudo-classes are not standard CSS features.
-  
-    114 │ :global(.wb-entity-card):hover,
-  > 115 │ :global(.discovery-card):hover {
-        │  ^^^^^^
-    116 │   border-color: var(--border-strong);
-    117 │ }
-  
-  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
-  
-
-src/styles/modules/WorldBuilderModal.module.css:119:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  × `:local` and `:global` pseudo-classes are not standard CSS features.
-  
-    117 │ }
-    118 │ 
-  > 119 │ :global(.is-rejected) {
-        │  ^^^^^^
-    120 │   opacity: var(--opacity-disabled);
-    121 │ }
-  
-  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
-  
-
-src/styles/modules/WorldBuilderModal.module.css:123:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  × `:local` and `:global` pseudo-classes are not standard CSS features.
-  
-    121 │ }
-    122 │ 
-  > 123 │ :global(.wb-card-top) {
-        │  ^^^^^^
-    124 │   display: flex;
-    125 │   align-items: flex-start;
-  
-  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
-  
-
-src/styles/modules/WorldBuilderModal.module.css:130:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  × `:local` and `:global` pseudo-classes are not standard CSS features.
-  
-    128 │ }
-    129 │ 
-  > 130 │ :global(.wb-card-title-group) {
-        │  ^^^^^^
-    131 │   display: flex;
-    132 │   flex-wrap: wrap;
-  
-  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
-  
-
-src/styles/modules/WorldBuilderModal.module.css:138:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  × `:local` and `:global` pseudo-classes are not standard CSS features.
-  
-    136 │ }
-    137 │ 
-  > 138 │ :global(.wb-entity-name) {
-        │  ^^^^^^
-    139 │   font-family: var(--font-heading);
-    140 │   font-size: var(--text-size-ui);
-  
-  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
-  
-
-src/styles/modules/WorldBuilderModal.module.css:146:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  × `:local` and `:global` pseudo-classes are not standard CSS features.
-  
-    144 │ }
-    145 │ 
-  > 146 │ :global(.wb-scope-badge) {
-        │  ^^^^^^
-    147 │   padding: 0.14rem var(--gap-control);
-    148 │   font-family: var(--font-data);
-  
-  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
-  
-
-src/styles/modules/WorldBuilderModal.module.css:155:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  × `:local` and `:global` pseudo-classes are not standard CSS features.
-  
-    153 │ }
-    154 │ 
-  > 155 │ :global(.wb-scope-badge):global(.session) {
-        │  ^^^^^^
-    156 │   color: var(--accent-arcane);
-    157 │   border-color: var(--arcane-border);
-  
-  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
-  
-
-src/styles/modules/WorldBuilderModal.module.css:155:26 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  × `:local` and `:global` pseudo-classes are not standard CSS features.
-  
-    153 │ }
-    154 │ 
-  > 155 │ :global(.wb-scope-badge):global(.session) {
-        │                          ^^^^^^
-    156 │   color: var(--accent-arcane);
-    157 │   border-color: var(--arcane-border);
-  
-  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
-  
-
-src/styles/modules/WorldBuilderModal.module.css:160:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  × `:local` and `:global` pseudo-classes are not standard CSS features.
-  
-    158 │ }
-    159 │ 
-  > 160 │ :global(.wb-status-rejected) {
-        │  ^^^^^^
-    161 │   font-family: var(--font-data);
-    162 │   font-size: var(--text-size-caption);
-  
-  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
-  
-
-src/styles/modules/WorldBuilderModal.module.css:166:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  × `:local` and `:global` pseudo-classes are not standard CSS features.
-  
-    164 │ }
-    165 │ 
-  > 166 │ :global(.wb-card-inline-actions),
-        │  ^^^^^^
-    167 │ :global(.wb-card-actions) {
-    168 │   display: flex;
-  
-  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
-  
-
-src/styles/modules/WorldBuilderModal.module.css:167:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  × `:local` and `:global` pseudo-classes are not standard CSS features.
-  
-    166 │ :global(.wb-card-inline-actions),
-  > 167 │ :global(.wb-card-actions) {
-        │  ^^^^^^
-    168 │   display: flex;
-    169 │   flex-wrap: wrap;
-  
-  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
-  
-
-src/styles/modules/WorldBuilderModal.module.css:175:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  × `:local` and `:global` pseudo-classes are not standard CSS features.
-  
-    173 │ }
-    174 │ 
-  > 175 │ :global(.wb-aliases) {
-        │  ^^^^^^
-    176 │   font-size: var(--text-size-caption);
-    177 │   color: var(--text-secondary);
-  
-  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
-  
-
-src/styles/modules/WorldBuilderModal.module.css:180:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  × `:local` and `:global` pseudo-classes are not standard CSS features.
-  
-    178 │ }
-    179 │ 
-  > 180 │ :global(.wb-aliases) span {
-        │  ^^^^^^
-    181 │   margin-right: var(--gap-tight);
-    182 │ }
-  
-  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
-  
-
-src/styles/modules/WorldBuilderModal.module.css:180:22 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  × expected `,` but instead found `span`
-  
-    178 │ }
-    179 │ 
-  > 180 │ :global(.wb-aliases) span {
-        │                      ^^^^
-    181 │   margin-right: var(--gap-tight);
-    182 │ }
-  
-  i Remove span
-  
-
-src/styles/modules/WorldBuilderModal.module.css:184:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  × `:local` and `:global` pseudo-classes are not standard CSS features.
-  
-    182 │ }
-    183 │ 
-  > 184 │ :global(.wb-notes) {
-        │  ^^^^^^
-    185 │   margin: 0;
-    186 │   font-family: var(--font-narrative);
-  
-  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
-  
-
-src/styles/modules/WorldBuilderModal.module.css:193:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  × `:local` and `:global` pseudo-classes are not standard CSS features.
-  
-    191 │ }
-    192 │ 
-  > 193 │ :global(.discovery-snippet) {
-        │  ^^^^^^
-    194 │   margin: 0;
-    195 │   padding: var(--gap-control) var(--gap-element);
-  
-  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
-  
-
-src/styles/modules/WorldBuilderModal.module.css:205:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  × `:local` and `:global` pseudo-classes are not standard CSS features.
-  
-    203 │ }
-    204 │ 
-  > 205 │ :global(.wb-danger-ghost):hover:enabled {
-        │  ^^^^^^
-    206 │   color: var(--danger-text);
-    207 │   border-color: var(--danger-border);
-  
-  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
-  
-
-src/styles/modules/WorldBuilderModal.module.css:210:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  × `:local` and `:global` pseudo-classes are not standard CSS features.
-  
-    208 │ }
-    209 │ 
-  > 210 │ :global(.wb-danger-btn) {
-        │  ^^^^^^
-    211 │   padding: var(--gap-tight) var(--gap-element);
-    212 │   font-size: var(--text-size-caption);
-  
-  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
-  
-
-src/styles/modules/WorldBuilderModal.module.css:216:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  × `:local` and `:global` pseudo-classes are not standard CSS features.
-  
-    215 │ /* Create / Edit Form */
-  > 216 │ :global(.wb-form) {
-        │  ^^^^^^
-    217 │   width: min(760px, 100%);
-    218 │   margin: 0 auto;
-  
-  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
-  
-
-src/styles/modules/WorldBuilderModal.module.css:223:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  × `:local` and `:global` pseudo-classes are not standard CSS features.
-  
-    221 │ }
-    222 │ 
-  > 223 │ :global(.wb-form-header) h3 {
-        │  ^^^^^^
-    224 │   margin: 0;
-    225 │   font-family: var(--font-heading);
-  
-  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
-  
-
-src/styles/modules/WorldBuilderModal.module.css:223:26 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  × expected `,` but instead found `h3`
-  
-    221 │ }
-    222 │ 
-  > 223 │ :global(.wb-form-header) h3 {
-        │                          ^^
-    224 │   margin: 0;
-    225 │   font-family: var(--font-heading);
-  
-  i Remove h3
-  
-
-src/styles/modules/WorldBuilderModal.module.css:232:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  × `:local` and `:global` pseudo-classes are not standard CSS features.
-  
-    230 │ }
-    231 │ 
-  > 232 │ :global(.wb-form-row) {
-        │  ^^^^^^
-    233 │   display: flex;
-    234 │   flex-wrap: wrap;
-  
-  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
-  
-
-src/styles/modules/WorldBuilderModal.module.css:238:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  × `:local` and `:global` pseudo-classes are not standard CSS features.
-  
-    236 │ }
-    237 │ 
-  > 238 │ :global(.wb-field-grow) {
-        │  ^^^^^^
-    239 │   flex: 1 1 280px;
-    240 │ }
-  
-  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
-  
-
-src/styles/modules/WorldBuilderModal.module.css:242:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  × `:local` and `:global` pseudo-classes are not standard CSS features.
-  
-    240 │ }
-    241 │ 
-  > 242 │ :global(.wb-field-kind) {
-        │  ^^^^^^
-    243 │   flex: 0 1 210px;
-    244 │ }
-  
-  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
-  
-
-src/styles/modules/WorldBuilderModal.module.css:246:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  × `:local` and `:global` pseudo-classes are not standard CSS features.
-  
-    244 │ }
-    245 │ 
-  > 246 │ :global(.wb-form) textarea {
-        │  ^^^^^^
-    247 │   font-family: var(--font-narrative);
-    248 │   font-size: var(--text-size-body);
-  
-  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
-  
-
-src/styles/modules/WorldBuilderModal.module.css:246:19 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  × expected `,` but instead found `textarea`
-  
-    244 │ }
-    245 │ 
-  > 246 │ :global(.wb-form) textarea {
-        │                   ^^^^^^^^
-    247 │   font-family: var(--font-narrative);
-    248 │   font-size: var(--text-size-body);
-  
-  i Remove textarea
-  
-
-src/styles/modules/WorldBuilderModal.module.css:253:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  × `:local` and `:global` pseudo-classes are not standard CSS features.
-  
-    251 │ }
-    252 │ 
-  > 253 │ :global(.wb-label-row) {
-        │  ^^^^^^
-    254 │   display: flex;
-    255 │   justify-content: space-between;
-  
-  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
-  
-
-src/styles/modules/WorldBuilderModal.module.css:259:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  × `:local` and `:global` pseudo-classes are not standard CSS features.
-  
-    257 │ }
-    258 │ 
-  > 259 │ :global(.wb-hint) {
-        │  ^^^^^^
-    260 │   font-size: var(--text-size-caption);
-    261 │   font-style: italic;
-  
-  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
-  
-
-src/styles/modules/WorldBuilderModal.module.css:265:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  × `:local` and `:global` pseudo-classes are not standard CSS features.
-  
-    263 │ }
-    264 │ 
-  > 265 │ :global(.wb-scope-picker) {
-        │  ^^^^^^
-    266 │   display: flex;
-    267 │   flex-wrap: wrap;
-  
-  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
-  
-
-src/styles/modules/WorldBuilderModal.module.css:272:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  × `:local` and `:global` pseudo-classes are not standard CSS features.
-  
-    270 │ }
-    271 │ 
-  > 272 │ :global(.wb-scope-label) {
-        │  ^^^^^^
-    273 │   font-family: var(--font-data);
-    274 │   font-size: var(--text-size-caption);
-  
-  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
-  
-
-src/styles/modules/WorldBuilderModal.module.css:280:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  × `:local` and `:global` pseudo-classes are not standard CSS features.
-  
-    278 │ }
-    279 │ 
-  > 280 │ :global(.wb-empty) {
-        │  ^^^^^^
-    281 │   margin: var(--gap-section) auto;
-    282 │   max-width: 46ch;
-  
-  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
-  
-
-src/styles/modules/WorldBuilderModal.module.css:290:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  × `:local` and `:global` pseudo-classes are not standard CSS features.
-  
-    288 │ }
-    289 │ 
-  > 290 │ :global(.wb-empty) p {
-        │  ^^^^^^
-    291 │   margin: 0 0 var(--gap-tight);
-    292 │ }
-  
-  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
-  
-
-src/styles/modules/WorldBuilderModal.module.css:290:20 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  × expected `,` but instead found `p`
-  
-    288 │ }
-    289 │ 
-  > 290 │ :global(.wb-empty) p {
-        │                    ^
-    291 │   margin: 0 0 var(--gap-tight);
-    292 │ }
-  
-  i Remove p
-  
-
-src/styles/modules/WorldBuilderModal.module.css:294:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  × `:local` and `:global` pseudo-classes are not standard CSS features.
-  
-    292 │ }
-    293 │ 
-  > 294 │ :global(.wb-empty-sub) {
-        │  ^^^^^^
-    295 │   font-size: var(--text-size-ui);
-    296 │   color: var(--text-muted);
-  
-  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
   
 
 src/styles/modules/SpeciesBrowserModal.module.css:7:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -2396,11 +1497,945 @@ src/styles/modules/SpeciesBrowserModal.module.css:60:2 parse ━━━━━━�
   i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
   
 
+src/styles/modules/SpeciesBrowserModal.module.css:70:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × `:local` and `:global` pseudo-classes are not standard CSS features.
+  
+    68 │ }
+    69 │ 
+  > 70 │ :global(.third-party) {
+       │  ^^^^^^
+    71 │   color: var(--accent-arcane);
+    72 │   border-color: var(--arcane-border);
+  
+  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
+  
+
+src/styles/modules/SpeciesBrowserModal.module.css:75:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × `:local` and `:global` pseudo-classes are not standard CSS features.
+  
+    73 │ }
+    74 │ 
+  > 75 │ :global(.species-meta) {
+       │  ^^^^^^
+    76 │   margin: 0;
+    77 │   font-family: var(--font-data);
+  
+  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
+  
+
+src/styles/modules/SpeciesBrowserModal.module.css:83:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × `:local` and `:global` pseudo-classes are not standard CSS features.
+  
+    81 │ }
+    82 │ 
+  > 83 │ :global(.species-card-desc) {
+       │  ^^^^^^
+    84 │   margin: 0;
+    85 │   font-family: var(--font-narrative);
+  
+  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
+  
+
+src/styles/modules/SpeciesBrowserModal.module.css:91:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × `:local` and `:global` pseudo-classes are not standard CSS features.
+  
+    89 │ }
+    90 │ 
+  > 91 │ :global(.species-card-impl) {
+       │  ^^^^^^
+    92 │   margin: 0;
+    93 │   font-family: var(--font-ui);
+  
+  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
+  
+
+src/styles/modules/SpeciesBrowserModal.module.css:99:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × `:local` and `:global` pseudo-classes are not standard CSS features.
+  
+     97 │ }
+     98 │ 
+   > 99 │ :global(.species-card-impl) > span {
+        │  ^^^^^^
+    100 │   margin-right: var(--gap-tight);
+    101 │   font-family: var(--font-heading);
+  
+  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
+  
+
+src/styles/modules/SpeciesBrowserModal.module.css:108:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × `:local` and `:global` pseudo-classes are not standard CSS features.
+  
+    106 │ }
+    107 │ 
+  > 108 │ :global(.species-card-actions) {
+        │  ^^^^^^
+    109 │   display: flex;
+    110 │   justify-content: flex-end;
+  
+  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
+  
+
+src/styles/modules/SpeciesBrowserModal.module.css:115:4 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × `:local` and `:global` pseudo-classes are not standard CSS features.
+  
+    114 │ @media (max-width: 640px) {
+  > 115 │   :global(.species-cards) {
+        │    ^^^^^^
+    116 │     grid-template-columns: minmax(0, 1fr);
+    117 │   }
+  
+  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
+  
+
+src/styles/modules/SpeciesBrowserModal.module.css:119:4 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × `:local` and `:global` pseudo-classes are not standard CSS features.
+  
+    117 │   }
+    118 │ 
+  > 119 │   :global(.species-card-actions) :is(button, :global(.button)) {
+        │    ^^^^^^
+    120 │     width: 100%;
+    121 │   }
+  
+  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
+  
+
+src/styles/modules/SpeciesBrowserModal.module.css:119:47 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × `:local` and `:global` pseudo-classes are not standard CSS features.
+  
+    117 │   }
+    118 │ 
+  > 119 │   :global(.species-card-actions) :is(button, :global(.button)) {
+        │                                               ^^^^^^
+    120 │     width: 100%;
+    121 │   }
+  
+  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
+  
+
+src/features/character-builder/wizard/ConsequenceSelector.tsx:24:17 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
+
+  ! Excessive complexity of 22 detected (max: 15).
+  
+    22 │   | { kind: 'no-parent' }
+    23 │ 
+  > 24 │ export function ConsequenceSelector({
+       │                 ^^^^^^^^^^^^^^^^^^^
+    25 │   label,
+    26 │   selectedId,
+  
+  i Please refactor this function to reduce its complexity score from 22 to the max allowed complexity 15.
+  
+
+src/features/character-builder/wizard/ConsequenceSelector.tsx:41:3 lint/correctness/useExhaustiveDependencies ━━━━━━━━━━
+
+  ! This hook specifies more dependencies than necessary: attempt
+  
+    39 │   )
+    40 │ 
+  > 41 │   useEffect(() => {
+       │   ^^^^^^^^^
+    42 │     if (filter === 'subclasses' && !parentId) {
+    43 │       setState({ kind: 'no-parent' })
+  
+  i This dependency can be removed from the list.
+  
+    74 │       active = false
+    75 │     }
+  > 76 │   }, [attempt, filter, load, parentId])
+       │       ^^^^^^^
+    77 │ 
+    78 │   const catalogOptions = state.kind === 'success' || state.kind === 'loading' || state.kind === 'error'
+  
+
+src/features/character-builder/wizard/CharacterWizard.tsx:68:10 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
+
+  ! Excessive complexity of 26 detected (max: 15).
+  
+    66 │ ])
+    67 │ 
+  > 68 │ function validationErrors(character: Character): string[] {
+       │          ^^^^^^^^^^^^^^^^
+    69 │   const errors: string[] = []
+    70 │   const required = (path: string, value: string, max?: number) => {
+  
+  i Please refactor this function to reduce its complexity score from 26 to the max allowed complexity 15.
+  
+
+src/features/character-builder/wizard/CharacterWizard.tsx:331:3 lint/correctness/useExhaustiveDependencies ━━━━━━━━━━
+
+  ! This hook specifies more dependencies than necessary: stepIndex
+  
+    329 │   const headingRef = useRef<HTMLHeadingElement>(null)
+    330 │ 
+  > 331 │   useEffect(() => {
+        │   ^^^^^^^^^
+    332 │     headingRef.current?.focus()
+    333 │   }, [stepIndex])
+  
+  i This dependency can be removed from the list.
+  
+    331 │   useEffect(() => {
+    332 │     headingRef.current?.focus()
+  > 333 │   }, [stepIndex])
+        │       ^^^^^^^^^
+    334 │ 
+    335 │   useEffect(() => {
+  
+
+src/features/compendium-browser/ReferenceBrowser.tsx:13:4 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
+
+  ! Excessive complexity of 19 detected (max: 15).
+  
+    11 │   catalog,
+    12 │   onClose,
+  > 13 │ }) => {
+       │    ^^^
+    14 │   const [rules, setRules] = useState<Rule[]>([]);
+    15 │   const [creatures, setCreatures] = useState<Creature[]>([]);
+  
+  i Please refactor this function to reduce its complexity score from 19 to the max allowed complexity 15.
+  
+
+src/features/compendium-browser/ReferenceBrowser.tsx:37:3 lint/correctness/useExhaustiveDependencies ━━━━━━━━━━
+
+  ! This hook does not specify all of its dependencies: reload
+  
+    35 │   };
+    36 │ 
+  > 37 │   useEffect(() => {
+       │   ^^^^^^^^^
+    38 │     setQuery("");
+    39 │     reload();
+  
+  i This dependency is not specified in the hook dependency list.
+  
+    37 │   useEffect(() => {
+    38 │     setQuery("");
+  > 39 │     reload();
+       │     ^^^^^^
+    40 │   }, [catalog]);
+    41 │ 
+  
+
+src/features/compendium-browser/ReferenceBrowser.tsx:37:3 lint/correctness/useExhaustiveDependencies ━━━━━━━━━━
+
+  ! This hook specifies more dependencies than necessary: catalog
+  
+    35 │   };
+    36 │ 
+  > 37 │   useEffect(() => {
+       │   ^^^^^^^^^
+    38 │     setQuery("");
+    39 │     reload();
+  
+  i Outer scope values aren't valid dependencies because mutating them doesn't re-render the component.
+  
+    38 │     setQuery("");
+    39 │     reload();
+  > 40 │   }, [catalog]);
+       │       ^^^^^^^
+    41 │ 
+    42 │   const entries = useMemo(() => {
+  
+
+src/styles/modules/ReceiptDiagnostic.module.css:6:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × `:local` and `:global` pseudo-classes are not standard CSS features.
+  
+    4 │    ========================================================================== */
+    5 │ 
+  > 6 │ :global(.receipt-summary) {
+      │  ^^^^^^
+    7 │   display: grid;
+    8 │   gap: var(--gap-tight);
+  
+  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
+  
+
+src/styles/modules/ReceiptDiagnostic.module.css:13:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × `:local` and `:global` pseudo-classes are not standard CSS features.
+  
+    11 │ }
+    12 │ 
+  > 13 │ :global(.receipt-diagnostic) {
+       │  ^^^^^^
+    14 │   font-family: var(--font-ui);
+    15 │   font-size: var(--text-size-ui);
+  
+  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
+  
+
+src/styles/modules/ReceiptDiagnostic.module.css:20:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × `:local` and `:global` pseudo-classes are not standard CSS features.
+  
+    18 │ }
+    19 │ 
+  > 20 │ :global(.receipt-evidence) {
+       │  ^^^^^^
+    21 │   max-width: 100%;
+    22 │ }
+  
+  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
+  
+
+src/styles/modules/ReceiptDiagnostic.module.css:24:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × `:local` and `:global` pseudo-classes are not standard CSS features.
+  
+    22 │ }
+    23 │ 
+  > 24 │ :global(.receipt-evidence) pre {
+       │  ^^^^^^
+    25 │   max-height: 18rem;
+    26 │   max-width: 100%;
+  
+  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
+  
+
+src/styles/modules/ReceiptDiagnostic.module.css:24:28 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × expected `,` but instead found `pre`
+  
+    22 │ }
+    23 │ 
+  > 24 │ :global(.receipt-evidence) pre {
+       │                            ^^^
+    25 │   max-height: 18rem;
+    26 │   max-width: 100%;
+  
+  i Remove pre
+  
+
+src/features/combat/CombatTracker.tsx:363:33 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
+
+  ! Excessive complexity of 17 detected (max: 15).
+  
+    361 │               type="button"
+    362 │               className="ghost"
+  > 363 │               onClick={async () => {
+        │                                 ^^^
+    364 │                 setBusy(true);
+    365 │                 try {
+  
+  i Please refactor this function to reduce its complexity score from 17 to the max allowed complexity 15.
+  
+
+src/features/combat/CombatTracker.tsx:49:3 lint/correctness/useExhaustiveDependencies ━━━━━━━━━━━━━━
+
+  ! This hook does not specify all of its dependencies: onActiveChange
+  
+    47 │   const [loadVersion, setLoadVersion] = useState(0);
+    48 │ 
+  > 49 │   useEffect(() => {
+       │   ^^^^^^^^^
+    50 │     if (!sessionId) {
+    51 │       if (onActiveChange) onActiveChange(false);
+  
+  i This dependency is not specified in the hook dependency list.
+  
+    57 │     setEncounter(null);
+    58 │     setSetup([]);
+  > 59 │     if (onActiveChange) onActiveChange(false);
+       │                         ^^^^^^^^^^^^^^
+    60 │     void getEncounter(sessionId)
+    61 │       .then((value) => {
+  
+  i This dependency is not specified in the hook dependency list.
+  
+    57 │     setEncounter(null);
+    58 │     setSetup([]);
+  > 59 │     if (onActiveChange) onActiveChange(false);
+       │         ^^^^^^^^^^^^^^
+    60 │     void getEncounter(sessionId)
+    61 │       .then((value) => {
+  
+  i This dependency is not specified in the hook dependency list.
+  
+    49 │   useEffect(() => {
+    50 │     if (!sessionId) {
+  > 51 │       if (onActiveChange) onActiveChange(false);
+       │                           ^^^^^^^^^^^^^^
+    52 │       return;
+    53 │     }
+  
+  i This dependency is not specified in the hook dependency list.
+  
+    49 │   useEffect(() => {
+    50 │     if (!sessionId) {
+  > 51 │       if (onActiveChange) onActiveChange(false);
+       │           ^^^^^^^^^^^^^^
+    52 │       return;
+    53 │     }
+  
+  i This dependency is not specified in the hook dependency list.
+  
+    68 │         if (mounted) {
+    69 │           setEncounter(null);
+  > 70 │           if (onActiveChange) onActiveChange(false);
+       │                               ^^^^^^^^^^^^^^
+    71 │           setLoadError(
+    72 │             error instanceof Error ? error.message : "Failed to load encounter",
+  
+  i This dependency is not specified in the hook dependency list.
+  
+    68 │         if (mounted) {
+    69 │           setEncounter(null);
+  > 70 │           if (onActiveChange) onActiveChange(false);
+       │               ^^^^^^^^^^^^^^
+    71 │           setLoadError(
+    72 │             error instanceof Error ? error.message : "Failed to load encounter",
+  
+
+src/features/combat/CombatTracker.tsx:49:3 lint/correctness/useExhaustiveDependencies ━━━━━━━━━━━━━━
+
+  ! This hook specifies more dependencies than necessary: loadVersion
+  
+    47 │   const [loadVersion, setLoadVersion] = useState(0);
+    48 │ 
+  > 49 │   useEffect(() => {
+       │   ^^^^^^^^^
+    50 │     if (!sessionId) {
+    51 │       if (onActiveChange) onActiveChange(false);
+  
+  i This dependency can be removed from the list.
+  
+    78 │       mounted = false;
+    79 │     };
+  > 80 │   }, [sessionId, loadVersion]);
+       │                  ^^^^^^^^^^^
+    81 │ 
+    82 │   useEffect(() => {
+  
+
+src/styles/modules/NewCampaignModal.module.css:7:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × `:local` and `:global` pseudo-classes are not standard CSS features.
+  
+    5 │    ========================================================================== */
+    6 │ 
+  > 7 │ :global(.new-campaign-character) {
+      │  ^^^^^^
+    8 │   margin: 0;
+    9 │   font-family: var(--font-ui);
+  
+  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
+  
+
+src/styles/modules/NewCampaignModal.module.css:15:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × `:local` and `:global` pseudo-classes are not standard CSS features.
+  
+    13 │ }
+    14 │ 
+  > 15 │ :global(.new-campaign-character) strong {
+       │  ^^^^^^
+    16 │   font-weight: var(--font-weight-heading);
+    17 │   color: var(--accent-hover);
+  
+  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
+  
+
+src/styles/modules/NewCampaignModal.module.css:15:34 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × expected `,` but instead found `strong`
+  
+    13 │ }
+    14 │ 
+  > 15 │ :global(.new-campaign-character) strong {
+       │                                  ^^^^^^
+    16 │   font-weight: var(--font-weight-heading);
+    17 │   color: var(--accent-hover);
+  
+  i Remove strong
+  
+
+src/styles/modules/NewCampaignModal.module.css:20:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × `:local` and `:global` pseudo-classes are not standard CSS features.
+  
+    18 │ }
+    19 │ 
+  > 20 │ :global(.new-campaign-form) {
+       │  ^^^^^^
+    21 │   display: grid;
+    22 │   gap: var(--gap-element);
+  
+  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
+  
+
+src/styles/modules/NewCampaignModal.module.css:25:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × `:local` and `:global` pseudo-classes are not standard CSS features.
+  
+    23 │ }
+    24 │ 
+  > 25 │ :global(.new-campaign-field),
+       │  ^^^^^^
+    26 │ :global(.new-campaign-entities) legend {
+    27 │   font-family: var(--font-ui);
+  
+  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
+  
+
+src/styles/modules/NewCampaignModal.module.css:26:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × `:local` and `:global` pseudo-classes are not standard CSS features.
+  
+    25 │ :global(.new-campaign-field),
+  > 26 │ :global(.new-campaign-entities) legend {
+       │  ^^^^^^
+    27 │   font-family: var(--font-ui);
+    28 │   font-size: var(--text-size-ui);
+  
+  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
+  
+
+src/styles/modules/NewCampaignModal.module.css:26:33 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × expected `,` but instead found `legend`
+  
+    25 │ :global(.new-campaign-field),
+  > 26 │ :global(.new-campaign-entities) legend {
+       │                                 ^^^^^^
+    27 │   font-family: var(--font-ui);
+    28 │   font-size: var(--text-size-ui);
+  
+  i Remove legend
+  
+
+src/styles/modules/NewCampaignModal.module.css:34:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × `:local` and `:global` pseudo-classes are not standard CSS features.
+  
+    32 │ }
+    33 │ 
+  > 34 │ :global(.new-campaign-entities) legend {
+       │  ^^^^^^
+    35 │   padding: 0 var(--gap-tight);
+    36 │ }
+  
+  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
+  
+
+src/styles/modules/NewCampaignModal.module.css:34:33 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × expected `,` but instead found `legend`
+  
+    32 │ }
+    33 │ 
+  > 34 │ :global(.new-campaign-entities) legend {
+       │                                 ^^^^^^
+    35 │   padding: 0 var(--gap-tight);
+    36 │ }
+  
+  i Remove legend
+  
+
+src/styles/modules/NewCampaignModal.module.css:38:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × `:local` and `:global` pseudo-classes are not standard CSS features.
+  
+    36 │ }
+    37 │ 
+  > 38 │ :global(.new-campaign-prompt) {
+       │  ^^^^^^
+    39 │   min-height: 8rem;
+    40 │   padding: var(--gap-control) var(--gap-element);
+  
+  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
+  
+
+src/styles/modules/NewCampaignModal.module.css:47:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × `:local` and `:global` pseudo-classes are not standard CSS features.
+  
+    45 │ }
+    46 │ 
+  > 47 │ :global(.new-campaign-generate) {
+       │  ^^^^^^
+    48 │   justify-self: start;
+    49 │ }
+  
+  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
+  
+
+src/styles/modules/NewCampaignModal.module.css:51:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × `:local` and `:global` pseudo-classes are not standard CSS features.
+  
+    49 │ }
+    50 │ 
+  > 51 │ :global(.new-campaign-entities) {
+       │  ^^^^^^
+    52 │   display: grid;
+    53 │   gap: var(--gap-tight);
+  
+  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
+  
+
+src/styles/modules/NewCampaignModal.module.css:61:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × `:local` and `:global` pseudo-classes are not standard CSS features.
+  
+    59 │ }
+    60 │ 
+  > 61 │ :global(.new-campaign-entity) {
+       │  ^^^^^^
+    62 │   display: grid;
+    63 │   grid-template-columns: auto minmax(0, 1fr) auto;
+  
+  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
+  
+
+src/styles/modules/NewCampaignModal.module.css:73:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × `:local` and `:global` pseudo-classes are not standard CSS features.
+  
+    71 │ }
+    72 │ 
+  > 73 │ :global(.new-campaign-entity):hover {
+       │  ^^^^^^
+    74 │   background: var(--bg-elevated);
+    75 │ }
+  
+  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
+  
+
+src/styles/modules/NewCampaignModal.module.css:77:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × `:local` and `:global` pseudo-classes are not standard CSS features.
+  
+    75 │ }
+    76 │ 
+  > 77 │ :global(.new-campaign-entity-type) {
+       │  ^^^^^^
+    78 │   font-family: var(--font-data);
+    79 │   font-size: var(--text-size-caption);
+  
+  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
+  
+
+src/styles/modules/NewCampaignModal.module.css:87:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × `:local` and `:global` pseudo-classes are not standard CSS features.
+  
+    85 │ }
+    86 │ 
+  > 87 │ :global(.new-campaign-empty) {
+       │  ^^^^^^
+    88 │   margin: 0;
+    89 │   font-size: var(--text-size-ui);
+  
+  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
+  
+
+src/features/world-builder/WorldBuilderModal.module.css:7:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × `:local` and `:global` pseudo-classes are not standard CSS features.
+  
+    5 │    ========================================================================== */
+    6 │ 
+  > 7 │ :global(.wb-tabs) {
+      │  ^^^^^^
+    8 │   display: flex;
+    9 │   align-items: center;
+  
+  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
+  
+
+src/features/world-builder/WorldBuilderModal.module.css:15:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × `:local` and `:global` pseudo-classes are not standard CSS features.
+  
+    13 │ }
+    14 │ 
+  > 15 │ :global(.wb-tab) {
+       │  ^^^^^^
+    16 │   display: inline-flex;
+    17 │   align-items: center;
+  
+  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
+  
+
+src/features/world-builder/WorldBuilderModal.module.css:26:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × `:local` and `:global` pseudo-classes are not standard CSS features.
+  
+    24 │ }
+    25 │ 
+  > 26 │ :global(.wb-tab):is(:global(.active), [aria-selected="true"]) {
+       │  ^^^^^^
+    27 │   color: var(--accent-hover);
+    28 │   border-color: var(--accent-primary);
+  
+  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
+  
+
+src/features/world-builder/WorldBuilderModal.module.css:26:22 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × `:local` and `:global` pseudo-classes are not standard CSS features.
+  
+    24 │ }
+    25 │ 
+  > 26 │ :global(.wb-tab):is(:global(.active), [aria-selected="true"]) {
+       │                      ^^^^^^
+    27 │   color: var(--accent-hover);
+    28 │   border-color: var(--accent-primary);
+  
+  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
+  
+
+src/features/world-builder/WorldBuilderModal.module.css:32:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × `:local` and `:global` pseudo-classes are not standard CSS features.
+  
+    30 │ }
+    31 │ 
+  > 32 │ :global(.wb-count-badge) {
+       │  ^^^^^^
+    33 │   padding: 0.1rem var(--gap-control);
+    34 │   font-family: var(--font-data);
+  
+  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
+  
+
+src/features/world-builder/WorldBuilderModal.module.css:42:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × `:local` and `:global` pseudo-classes are not standard CSS features.
+  
+    40 │ }
+    41 │ 
+  > 42 │ :global(.wb-count-badge):global(.muted) {
+       │  ^^^^^^
+    43 │   background: var(--bg-void);
+    44 │   color: var(--text-secondary);
+  
+  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
+  
+
+src/features/world-builder/WorldBuilderModal.module.css:42:26 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × `:local` and `:global` pseudo-classes are not standard CSS features.
+  
+    40 │ }
+    41 │ 
+  > 42 │ :global(.wb-count-badge):global(.muted) {
+       │                          ^^^^^^
+    43 │   background: var(--bg-void);
+    44 │   color: var(--text-secondary);
+  
+  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
+  
+
+src/features/world-builder/WorldBuilderModal.module.css:47:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × `:local` and `:global` pseudo-classes are not standard CSS features.
+  
+    45 │ }
+    46 │ 
+  > 47 │ :global(.wb-body) {
+       │  ^^^^^^
+    48 │   align-content: start;
+    49 │   padding-top: var(--gap-tight);
+  
+  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
+  
+
+src/features/world-builder/WorldBuilderModal.module.css:53:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × `:local` and `:global` pseudo-classes are not standard CSS features.
+  
+    52 │ /* Toolbar & Filters */
+  > 53 │ :global(.wb-canon) {
+       │  ^^^^^^
+    54 │   display: grid;
+    55 │   align-content: start;
+  
+  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
+  
+
+src/features/world-builder/WorldBuilderModal.module.css:59:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × `:local` and `:global` pseudo-classes are not standard CSS features.
+  
+    57 │ }
+    58 │ 
+  > 59 │ :global(.wb-toolbar) {
+       │  ^^^^^^
+    60 │   display: flex;
+    61 │   align-items: center;
+  
+  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
+  
+
+src/features/world-builder/WorldBuilderModal.module.css:65:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × `:local` and `:global` pseudo-classes are not standard CSS features.
+  
+    63 │ }
+    64 │ 
+  > 65 │ :global(.wb-search) {
+       │  ^^^^^^
+    66 │   flex: 1 1 auto;
+    67 │   min-width: 0;
+  
+  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
+  
+
+src/features/world-builder/WorldBuilderModal.module.css:77:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × `:local` and `:global` pseudo-classes are not standard CSS features.
+  
+    75 │ }
+    76 │ 
+  > 77 │ :global(.wb-filter-bar) {
+       │  ^^^^^^
+    78 │   display: flex;
+    79 │   flex-wrap: wrap;
+  
+  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
+  
+
+src/features/world-builder/WorldBuilderModal.module.css:85:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × `:local` and `:global` pseudo-classes are not standard CSS features.
+  
+    83 │ }
+    84 │ 
+  > 85 │ :global(.wb-filter-pills) {
+       │  ^^^^^^
+    86 │   display: flex;
+    87 │   flex-wrap: wrap;
+  
+  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
+  
+
+src/features/world-builder/WorldBuilderModal.module.css:93:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × `:local` and `:global` pseudo-classes are not standard CSS features.
+  
+    92 │ /* Multi-Column Entity & Discovery Cards */
+  > 93 │ :global(.wb-entity-list),
+       │  ^^^^^^
+    94 │ :global(.wb-discoveries) {
+    95 │   display: grid;
+  
+  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
+  
+
+src/features/world-builder/WorldBuilderModal.module.css:94:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × `:local` and `:global` pseudo-classes are not standard CSS features.
+  
+    92 │ /* Multi-Column Entity & Discovery Cards */
+    93 │ :global(.wb-entity-list),
+  > 94 │ :global(.wb-discoveries) {
+       │  ^^^^^^
+    95 │   display: grid;
+    96 │   grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  
+  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
+  
+
+src/features/world-builder/WorldBuilderModal.module.css:101:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × `:local` and `:global` pseudo-classes are not standard CSS features.
+  
+     99 │ }
+    100 │ 
+  > 101 │ :global(.wb-entity-card),
+        │  ^^^^^^
+    102 │ :global(.discovery-card) {
+    103 │   height: 100%;
+  
+  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
+  
+
+src/features/world-builder/WorldBuilderModal.module.css:102:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × `:local` and `:global` pseudo-classes are not standard CSS features.
+  
+    101 │ :global(.wb-entity-card),
+  > 102 │ :global(.discovery-card) {
+        │  ^^^^^^
+    103 │   height: 100%;
+    104 │   display: grid;
+  
+  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
+  
+
+src/features/world-builder/WorldBuilderModal.module.css:114:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × `:local` and `:global` pseudo-classes are not standard CSS features.
+  
+    112 │ }
+    113 │ 
+  > 114 │ :global(.wb-entity-card):hover,
+        │  ^^^^^^
+    115 │ :global(.discovery-card):hover {
+    116 │   border-color: var(--border-strong);
+  
+  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
+  
+
+src/features/world-builder/WorldBuilderModal.module.css:115:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × `:local` and `:global` pseudo-classes are not standard CSS features.
+  
+    114 │ :global(.wb-entity-card):hover,
+  > 115 │ :global(.discovery-card):hover {
+        │  ^^^^^^
+    116 │   border-color: var(--border-strong);
+    117 │ }
+  
+  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
+  
+
+src/features/world-builder/WorldBuilderModal.module.css:119:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × `:local` and `:global` pseudo-classes are not standard CSS features.
+  
+    117 │ }
+    118 │ 
+  > 119 │ :global(.is-rejected) {
+        │  ^^^^^^
+    120 │   opacity: var(--opacity-disabled);
+    121 │ }
+  
+  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
+  
+
+src/features/world-builder/WorldBuilderModal.module.css:123:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × `:local` and `:global` pseudo-classes are not standard CSS features.
+  
+    121 │ }
+    122 │ 
+  > 123 │ :global(.wb-card-top) {
+        │  ^^^^^^
+    124 │   display: flex;
+    125 │   align-items: flex-start;
+  
+  i You can enable `:local` and `:global` pseudo-class parsing by setting the `css.parser.cssModules` option to `true` in your configuration file.
+  
+
 The number of diagnostics exceeds the number allowed by Biome.
-Diagnostics not shown: 199.
-Checked 120 files in 29ms. No fixes applied.
+Diagnostics not shown: 191.
+Checked 128 files in 30ms. No fixes applied.
 Found 238 errors.
-Found 41 warnings.
+Found 33 warnings.
 lint ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
   × Some errors were emitted while running checks.
@@ -2416,23 +2451,23 @@ Classification: analyzer-complete
   warn no-orphans: src/types.ts
     -
 
-  warn no-orphans: src/lib/streaming.ts
+  warn no-orphans: src/features/character-builder/wizard/ConsequenceTile.tsx
     -
 
-  warn no-orphans: src/lib/preferences.ts
+  warn no-orphans: src/components/shared/lib/streaming.ts
     -
 
-  warn no-orphans: src/lib/entityCard.ts
+  warn no-orphans: src/components/shared/lib/preferences.ts
     -
 
-  warn no-orphans: src/lib/config.ts
+  warn no-orphans: src/components/shared/lib/entityCard.ts
     -
 
-  warn no-orphans: src/components/character/wizard/ConsequenceTile.tsx
+  warn no-orphans: src/components/shared/lib/config.ts
     -
 
 
-x 6 dependency violations (0 errors, 6 warnings). 179 modules, 292 dependencies cruised.
+x 6 dependency violations (0 errors, 6 warnings). 196 modules, 318 dependencies cruised.
 
 Classification: analyzer-complete
 ```
