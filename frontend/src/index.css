@@ -1,18 +1,17 @@
-@layer tokens, base, primitives, motion, layout, components, responsive;
+@layer primitives, semantic, base, layout, controls, modals, components;
 
 @import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Alegreya:ital,wght@0,400;0,500;0,700;1,400;1,500&family=Space+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap");
 
-/* Foundation: tokens are loaded before every visual layer. */
+/* Foundation */
 @import "./styles/base/primitive.css" layer(primitives);
-@import "./styles/base/base.css" layer(base);
 @import "./styles/base/semantic.css" layer(semantic);
-@import "./styles/base/motion.css" layer(motion);
-@import "./styles/base/controls.css" layer(layout);
+@import "./styles/base/legacy-aliases.css" layer(semantic);
+@import "./styles/base/base.css" layer(base);
+@import "./styles/base/layout.css" layer(layout);
+@import "./styles/base/controls.css" layer(controls);
+@import "./styles/base/modals.css" layer(modals);
 
-/* Application layout */
-@import "./styles/playboard.css" layer(layout);
-
-/* Shared components */
+/* Remaining un-migrated component & modal sheets */
 @import "./styles/components/scene-bar.css" layer(components);
 @import "./styles/components/character-rail.css" layer(components);
 @import "./styles/components/combat.css" layer(components);
@@ -30,17 +29,6 @@
 @import "./styles/components/campaign-explorer.css" layer(components);
 @import "./styles/components/campaign-note-editor.css" layer(components);
 @import "./styles/components/reference-browser.css" layer(components);
-
-/* Modals */
-@import "./styles/modal.css" layer(components);
-@import "./styles/about-modal.css" layer(components);
-@import "./styles/diary-modal.css" layer(components);
-@import "./styles/character-creator.css" layer(components);
-@import "./styles/character-wizard.css" layer(components);
 @import "./styles/consequence-tiles.css" layer(components);
 @import "./styles/species-browser.css" layer(components);
 @import "./styles/world-builder.css" layer(components);
-@import "./styles/new-campaign-modal.css" layer(components);
-
-/* Responsive overrides */
-@import "./styles/responsive.css" layer(responsive);

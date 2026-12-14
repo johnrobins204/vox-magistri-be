@@ -310,3 +310,11 @@ button.ghost,
   outline: var(--primitive-stroke-medium) solid var(--accent-hover);
   outline-offset: -3px;
 }
+
+.form-field:has(input[type="checkbox"]) > input {
+  flex: 0 0 auto;
+}
+
+.form-field:has(input[type="checkbox"]) > span {
+  color: var(--text-secondary);
+}

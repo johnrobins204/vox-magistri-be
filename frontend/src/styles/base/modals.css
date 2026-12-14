@@ -163,10 +163,6 @@
   cursor: pointer;
 }
 
-.form-field:has(input[type="checkbox"]) > input {
-  flex: 0 0 auto;
-}
-
-.form-field:has(input[type="checkbox"]) > span {
-  color: var(--text-secondary);
+.modal-header-actions .modal-close {
+  margin-left: 0;
 }
