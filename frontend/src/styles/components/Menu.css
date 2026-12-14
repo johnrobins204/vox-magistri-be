@@ -23,11 +23,11 @@
   display: grid;
   gap: 2px;
   background: linear-gradient(180deg, var(--bg-elevated), var(--bg-surface));
-  border: var(--primitive-stroke-thin) solid var(--border-strong);
+  border: var(--stroke-thin) solid var(--border-strong);
   border-radius: var(--radius-card);
   box-shadow:
     0 22px 50px var(--overlay-shadow-lg),
-    0 0 0 var(--primitive-stroke-thin) var(--overlay-shadow-sm);
+    0 0 0 var(--stroke-thin) var(--overlay-shadow-sm);
   animation: slide-down-in var(--motion-duration-control)
     var(--motion-ease-enter);
 }
@@ -40,7 +40,7 @@
   padding: var(--gap-control) var(--gap-element);
   text-align: left;
   background: transparent;
-  border: var(--primitive-stroke-thin) solid transparent;
+  border: var(--stroke-thin) solid transparent;
   border-radius: var(--radius-control);
 }
 
@@ -88,7 +88,7 @@
 }
 
 .menu-separator {
-  height: var(--primitive-stroke-thin);
+  height: var(--stroke-thin);
   margin: var(--gap-tight) var(--gap-control);
   background: var(--border-subtle);
 }

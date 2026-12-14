@@ -1,9 +1,10 @@
+@layer modules {
 /* ==========================================================================
    GUIDED CHARACTER WIZARD (9-step schema-driven builder)
    Pair with global classes: <div className="modal modal--2xl"> + .modal-scroll + .modal-actions
    ========================================================================== */
 
-.wizard {
+:global(.character-wizard) {
   min-width: 0;
   display: grid;
   align-content: start;
@@ -11,7 +12,7 @@
 }
 
 /* Horizontal 9-Step Progress Strip */
-.stepNav {
+:global(.wizard-nav) {
   min-width: 0;
   overflow-x: auto;
   padding-bottom: var(--gap-tight);
@@ -19,7 +20,7 @@
   scrollbar-color: var(--border-strong) transparent;
 }
 
-.stepList {
+:global(.wizard-steps) {
   min-width: max-content;
   margin: 0;
   padding: 0;
@@ -30,7 +31,7 @@
   scroll-behavior: smooth;
 }
 
-.stepItem {
+:global(.wizard-step) {
   position: relative;
   min-width: 0;
   padding: var(--gap-control) var(--gap-element);
@@ -42,7 +43,7 @@
   text-align: center;
   color: var(--text-muted);
   background: var(--bg-void);
-  border: var(--primitive-stroke-thin) solid var(--border-subtle);
+  border: var(--stroke-thin) solid var(--border-subtle);
   border-radius: var(--radius-control);
   transition:
     color var(--transition-control),
@@ -50,27 +51,27 @@
     background-color var(--transition-control);
 }
 
-.stepItem::before {
+:global(.wizard-step)::before {
   content: "";
   position: absolute;
   inset-inline: var(--gap-element);
   inset-block-end: 0;
-  block-size: var(--primitive-stroke-medium);
+  block-size: var(--stroke-medium);
   background: transparent;
 }
 
-.stepItem[aria-current="step"] {
+:global(.wizard-step)[aria-current="step"] {
   color: var(--accent-hover);
   border-color: var(--accent-primary);
   background: var(--accent-wash-medium);
 }
 
-.stepItem[aria-current="step"]::before {
+:global(.wizard-step)[aria-current="step"]::before {
   background: var(--accent-primary);
 }
 
 /* Active Step Heading (receives programmatic focus on step change) */
-.stepHeading {
+:global(.wizard-step-heading) {
   margin: 0;
   font-family: var(--font-heading);
   font-size: clamp(
@@ -84,19 +85,19 @@
   color: var(--accent-hover);
 }
 
-.stepHeading:focus-visible {
+:global(.wizard-step-heading):focus-visible {
   border-radius: var(--radius-tight);
-  outline: var(--primitive-stroke-medium) solid var(--accent-hover);
+  outline: var(--stroke-medium) solid var(--accent-hover);
   outline-offset: 4px;
   box-shadow: var(--focus-ring);
 }
 
 /* Step Field Grids */
-.stepBody {
+:global(.wizard-step-body) {
   min-width: 0;
 }
 
-.fields {
+:global(.wizard-step-fields) {
   min-width: 0;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -104,51 +105,55 @@
   gap: var(--gap-grid);
 }
 
-.wizard[data-step="0"] .fields,
-.wizard[data-step="2"] .fields,
-.wizard[data-step="3"] .fields {
+:global(.character-wizard)[data-step="0"] :global(.wizard-step-fields),
+:global(.character-wizard)[data-step="2"] :global(.wizard-step-fields),
+:global(.character-wizard)[data-step="3"] :global(.wizard-step-fields) {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-.wizard[data-step="8"] .fields {
+:global(.character-wizard)[data-step="8"] :global(.wizard-step-fields) {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: end;
 }
 
-.fields :is(fieldset, :global(.form-field), textarea, select) {
+:global(.wizard-step-fields) :is(fieldset, :global(.form-field), textarea, select) {
   min-width: 0;
   max-width: 100%;
 }
 
-.fields :global(.form-field) > span,
-.fields legend,
-.wizard button {
+:global(.wizard-step-fields) :global(.form-field) > span,
+:global(.wizard-step-fields) legend,
+:global(.character-wizard) button {
   overflow-wrap: anywhere;
 }
 
-.fields :global(.form-field):has(textarea) {
+:global(.wizard-step-fields) :global(.form-field):has(textarea) {
   grid-column: 1 / -1;
 }
 
 /* Dynamic Schema Collections, Lists & Maps */
-.fields :is(.collection, .list, .map) {
+:global(.wizard-step-fields) :is(
+  :global(.wizard-collection),
+  :global(.wizard-list),
+  :global(.wizard-map)
+) {
   grid-column: 1 / -1;
 }
 
-.collection,
-.list,
-.map,
-.collectionItem {
+:global(.wizard-collection),
+:global(.wizard-list),
+:global(.wizard-map),
+:global(.wizard-collection-item) {
   min-inline-size: 0;
   margin: 0;
   padding: var(--pad-card);
   background: var(--bg-void);
-  border: var(--primitive-stroke-thin) solid var(--border-subtle);
+  border: var(--stroke-thin) solid var(--border-subtle);
   border-radius: var(--radius-card);
 }
 
-:is(.collection, .list, .map) > legend,
-.collectionItem > legend {
+:is(:global(.wizard-collection), :global(.wizard-list), :global(.wizard-map)) > legend,
+:global(.wizard-collection-item) > legend {
   margin: 0;
   padding-inline: var(--gap-control);
   font-family: var(--font-heading);
@@ -160,16 +165,16 @@
   color: var(--accent-primary);
 }
 
-.collection,
-.list,
-.map {
+:global(.wizard-collection),
+:global(.wizard-list),
+:global(.wizard-map) {
   display: grid;
   align-content: start;
   gap: var(--gap-element);
 }
 
-.collectionItem,
-:is(.list, .map) > div {
+:global(.wizard-collection-item),
+:is(:global(.wizard-list), :global(.wizard-map)) > div {
   min-width: 0;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -177,26 +182,40 @@
   gap: var(--gap-element);
 }
 
-.collectionItem {
+:global(.wizard-collection-item) {
   background:
     linear-gradient(180deg, var(--bg-void), transparent), var(--bg-elevated);
 }
 
-.collectionItem
-  > :is(.collection, .list, .map, :global(.form-field):has(textarea)) {
+:global(.wizard-collection-item)
+  > :is(
+    :global(.wizard-collection),
+    :global(.wizard-list),
+    :global(.wizard-map),
+    :global(.form-field):has(textarea)
+  ) {
   grid-column: 1 / -1;
 }
 
-:is(.collectionItem, .list > div, .map > div) > button:last-child {
+:is(
+  :global(.wizard-collection-item),
+  :global(.wizard-list) > div,
+  :global(.wizard-map) > div
+) > button:last-child {
   justify-self: start;
   align-self: end;
 }
 
-:is(.collection, .list, .map, .collectionItem) > button {
+:is(
+  :global(.wizard-collection),
+  :global(.wizard-list),
+  :global(.wizard-map),
+  :global(.wizard-collection-item)
+) > button {
   justify-self: start;
 }
 
-.wizard button:disabled {
+:global(.character-wizard) button:disabled {
   border-color: var(--border-subtle);
   color: var(--text-muted);
   opacity: var(--opacity-disabled);
@@ -204,52 +223,53 @@
 }
 
 /* Footer Action Alignment (Previous on left, Next + Save grouped on right) */
-.footerActions > :nth-child(2) {
+:global(.wizard-footer-actions) > :nth-child(2) {
   margin-inline-start: auto;
 }
 
 /* Responsive Breakpoints */
 @media (max-width: 760px) {
-  .wizard,
-  .fields,
-  .wizard[data-step] .fields,
-  .collectionItem,
-  :is(.list, .map) > div {
+  :global(.character-wizard),
+  :global(.wizard-step-fields),
+  :global(.character-wizard)[data-step] :global(.wizard-step-fields),
+  :global(.wizard-collection-item),
+  :is(:global(.wizard-list), :global(.wizard-map)) > div {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .fields > * {
+  :global(.wizard-step-fields) > * {
     grid-column: 1;
   }
 
-  .stepList {
+  :global(.wizard-steps) {
     grid-template-columns: repeat(9, minmax(8.5rem, 1fr));
   }
 
-  .collection,
-  .list,
-  .map,
-  .collectionItem {
+  :global(.wizard-collection),
+  :global(.wizard-list),
+  :global(.wizard-map),
+  :global(.wizard-collection-item) {
     padding: var(--gap-element);
   }
 }
 
 @media (max-width: 520px) {
-  .footerActions {
+  :global(.wizard-footer-actions) {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--gap-control);
   }
 
-  .footerActions > :nth-child(2) {
+  :global(.wizard-footer-actions) > :nth-child(2) {
     margin-inline-start: 0;
   }
 
-  .footerActions > :last-child {
+  :global(.wizard-footer-actions) > :last-child {
     grid-column: 1 / -1;
   }
 
-  .footerActions > button {
+  :global(.wizard-footer-actions) > button {
     width: 100%;
+  }
   }
 }

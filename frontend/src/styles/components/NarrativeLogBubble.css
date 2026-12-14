@@ -5,7 +5,7 @@
 .bubble {
   padding: var(--gap-element) var(--pad-card);
   border-radius: var(--radius-card);
-  border: var(--primitive-stroke-thin) solid var(--border-subtle);
+  border: var(--stroke-thin) solid var(--border-subtle);
 }
 
 .bubble p {
@@ -18,7 +18,7 @@
   background:
     linear-gradient(180deg, var(--accent-wash-subtle), transparent 40%),
     var(--overlay-shadow-sm);
-  border-left: var(--primitive-stroke-thick) solid var(--speaker-dm);
+  border-left: var(--stroke-thick) solid var(--speaker-dm);
 }
 
 .bubble.dm p {

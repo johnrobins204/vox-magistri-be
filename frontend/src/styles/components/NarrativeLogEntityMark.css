@@ -12,15 +12,15 @@
 }
 
 .entity-mark-canon {
-  outline: var(--primitive-stroke-thin) solid var(--accent-hover);
+  outline: var(--stroke-thin) solid var(--accent-hover);
 }
 
 .entity-mark-pending {
-  outline: var(--primitive-stroke-thin) dashed var(--accent-primary);
+  outline: var(--stroke-thin) dashed var(--accent-primary);
 }
 
 .entity-mark:focus-visible {
-  outline: var(--primitive-stroke-medium) solid var(--accent-hover);
+  outline: var(--stroke-medium) solid var(--accent-hover);
   outline-offset: 3px;
   box-shadow: var(--focus-ring);
 }

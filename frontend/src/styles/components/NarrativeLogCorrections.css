@@ -12,7 +12,7 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--accent-primary);
-  border: var(--primitive-stroke-thin) solid var(--border-strong);
+  border: var(--stroke-thin) solid var(--border-strong);
   border-radius: var(--radius-pill);
   padding: 0.05rem var(--gap-control);
 }
@@ -44,7 +44,7 @@ button.canon-toggle {
   gap: var(--gap-control);
   max-width: min(28rem, calc(100vw - var(--gap-grid)));
   padding: var(--gap-tight);
-  border: var(--primitive-stroke-thin) solid var(--border-subtle);
+  border: var(--stroke-thin) solid var(--border-subtle);
   border-radius: var(--radius-control);
   background: var(--bg-surface);
   box-shadow: 0 8px 24px var(--overlay-shadow-lg);
@@ -78,7 +78,7 @@ button.correction-action {
   line-height: var(--line-height-body);
   color: var(--text-primary);
   background: var(--bg-void);
-  border: var(--primitive-stroke-thin) solid var(--border-subtle);
+  border: var(--stroke-thin) solid var(--border-subtle);
   border-radius: var(--radius-control);
   padding: var(--gap-control) var(--gap-element);
 }

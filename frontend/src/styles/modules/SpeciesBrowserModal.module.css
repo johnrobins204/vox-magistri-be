@@ -1,35 +1,36 @@
+@layer modules {
 /* ==========================================================================
    SPECIES BROWSER MODAL
    Pair with global classes: <div className="modal modal--lg"> + .modal-scroll
    ========================================================================== */
 
-.toolbar {
+:global(.species-toolbar) {
   display: grid;
   gap: var(--gap-control);
 }
 
-.filters {
+:global(.species-filters) {
   display: flex;
   flex-wrap: wrap;
   gap: var(--gap-tight);
 }
 
-.filterCount {
+:global(.species-filter-count) {
   margin-left: var(--gap-tight);
 }
 
-.groupList {
+:global(.species-scroll) {
   display: grid;
   align-content: start;
   gap: var(--gap-grid);
 }
 
-.group {
+:global(.species-group) {
   display: grid;
   gap: var(--gap-control);
 }
 
-.cards {
+:global(.species-cards) {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -38,25 +39,25 @@
   gap: var(--gap-control);
 }
 
-.card {
+:global(.species-card) {
   height: 100%;
   display: grid;
   align-content: start;
   gap: var(--gap-tight);
   padding: var(--gap-element) var(--pad-card);
   background: var(--bg-void);
-  border: var(--primitive-stroke-thin) solid var(--border-subtle);
+  border: var(--stroke-thin) solid var(--border-subtle);
   border-radius: var(--radius-control);
 }
 
-.cardHead {
+:global(.species-card-head) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--gap-tight) var(--gap-control);
 }
 
-.cardName {
+:global(.species-card-name) {
   margin: 0 auto 0 0;
   font-family: var(--font-heading);
   font-size: var(--text-size-ui);
@@ -66,12 +67,12 @@
   color: var(--accent-hover);
 }
 
-.thirdPartyBadge {
+:global(.third-party) {
   color: var(--accent-arcane);
   border-color: var(--arcane-border);
 }
 
-.meta {
+:global(.species-meta) {
   margin: 0;
   font-family: var(--font-data);
   font-size: var(--text-size-caption);
@@ -79,7 +80,7 @@
   color: var(--text-muted);
 }
 
-.cardDesc {
+:global(.species-card-desc) {
   margin: 0;
   font-family: var(--font-narrative);
   font-size: var(--text-size-ui);
@@ -87,7 +88,7 @@
   color: var(--text-secondary);
 }
 
-.cardImpl {
+:global(.species-card-impl) {
   margin: 0;
   font-family: var(--font-ui);
   font-size: var(--text-size-caption);
@@ -95,7 +96,7 @@
   color: var(--text-primary);
 }
 
-.cardImpl > span {
+:global(.species-card-impl) > span {
   margin-right: var(--gap-tight);
   font-family: var(--font-heading);
   font-size: var(--text-size-caption);
@@ -104,18 +105,19 @@
   color: var(--accent-primary);
 }
 
-.cardActions {
+:global(.species-card-actions) {
   display: flex;
   justify-content: flex-end;
   margin-top: var(--gap-tight);
 }
 
 @media (max-width: 640px) {
-  .cards {
+  :global(.species-cards) {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .cardActions :is(button, :global(.button)) {
+  :global(.species-card-actions) :is(button, :global(.button)) {
     width: 100%;
+  }
   }
 }

@@ -1,21 +1,22 @@
+@layer modules {
 /* ==========================================================================
    ABOUT MODAL (Component-scoped editorial layout)
    Pair with global classes: <div className="modal modal--xl">
    ========================================================================== */
 
-.hero {
+:global(.about-hero) {
   display: flex;
   align-items: center;
   gap: var(--gap-section);
   margin-bottom: var(--gap-section);
 }
 
-.logoWrapper {
+:global(.about-logo-wrapper) {
   flex-shrink: 0;
   padding: var(--pad-panel);
 }
 
-.logo {
+:global(.about-logo) {
   display: block;
   width: 300px;
   max-width: 100%;
@@ -23,13 +24,13 @@
   filter: drop-shadow(0 0 24px var(--accent-ring));
 }
 
-.heroText {
+:global(.about-hero-text) {
   flex: 1;
   min-width: 0;
   text-align: left;
 }
 
-.heading {
+:global(.about-heading) {
   margin: 0 0 var(--gap-control) 0;
   font-family: var(--font-heading);
   font-size: clamp(1.75rem, 4vw, 2.5rem);
@@ -40,7 +41,7 @@
   color: var(--accent-hover);
 }
 
-.tagline {
+:global(.about-tagline) {
   margin: 0 0 var(--pad-card) 0;
   font-family: var(--font-narrative);
   font-size: var(--text-size-title-card);
@@ -49,7 +50,7 @@
   color: var(--text-secondary);
 }
 
-.lore {
+:global(.about-lore) {
   margin: 0;
   font-family: var(--font-narrative);
   font-size: var(--text-size-body);
@@ -57,11 +58,11 @@
   color: var(--text-primary);
 }
 
-.body {
+:global(.about-body) {
   text-align: center;
 }
 
-.body > p {
+:global(.about-body) > p {
   max-width: 62ch;
   margin: 0 auto var(--gap-grid) auto;
   font-family: var(--font-narrative);
@@ -71,9 +72,9 @@
 }
 
 /* Tapered Gold Chronicle Divider */
-.divider {
+:global(.about-divider) {
   width: 120px;
-  height: var(--primitive-stroke-thin);
+  height: var(--stroke-thin);
   margin: var(--gap-section) auto;
   border: 0;
   background: linear-gradient(
@@ -84,13 +85,13 @@
   );
 }
 
-.footer {
+:global(.about-footer) {
   display: grid;
   gap: var(--gap-control);
   text-align: center;
 }
 
-.version {
+:global(.about-version) {
   margin-top: var(--gap-grid);
   font-family: var(--font-data);
   font-size: var(--text-size-caption);
@@ -101,16 +102,17 @@
 }
 
 @media (max-width: 700px) {
-  .hero {
+  :global(.about-hero) {
     flex-direction: column;
     text-align: center;
   }
 
-  .heroText {
+  :global(.about-hero-text) {
     text-align: center;
   }
 
-  .logo {
+  :global(.about-logo) {
     width: 220px;
+  }
   }
 }

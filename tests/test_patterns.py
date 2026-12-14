@@ -1235,6 +1235,128 @@ def test_spec_0060_wp4_uses_domain_owned_strict_boundary_models():
     assert "from_portable_document" in methods
 
 
+# SPEC-0082 WP-3: CSS governance and handoff regression checks.
+CSS_DEVELOPER_AGENT = ROOT / ".github" / "agents" / "css-developer.agent.md"
+COWORKING_AGENT = ROOT / ".github" / "agents" / "coworking.agent.md"
+SESSION_CLEANUP_AGENT = ROOT / ".github" / "agents" / "session-cleanup.agent.md"
+SPEC_WRITER_AGENT = ROOT / ".github" / "agents" / "spec-writer.agent.md"
+REPOSITORY_INSTRUCTIONS = ROOT / ".github" / "copilot-instructions.md"
+CSS_ADR = ROOT / "docs" / "adr" / "0063-css-layer-dependency-architecture.md"
+CSS_PATTERN = ROOT / "docs" / "patterns" / "architecture" / "PAT-ARCH-031-layered-css-ownership.md"
+CSS_PATTERN_INDEX = ROOT / "docs" / "patterns" / "INDEX.md"
+
+
+def _text(path: Path) -> str:
+    return path.read_text(encoding="utf-8")
+
+
+def _front_matter_value(path: Path, key: str) -> str:
+    match = re.search(r"^---\n(?P<front>.*?)\n---\n", _text(path), re.MULTILINE | re.DOTALL)
+    assert match is not None, f"{path.relative_to(ROOT)} has no front matter"
+    value = re.search(rf"^{re.escape(key)}:\s*(\S+)\s*$", match.group("front"), re.MULTILINE)
+    assert value is not None, f"{path.relative_to(ROOT)} has no {key} front matter"
+    return value.group(1)
+
+
+def test_gov_01_css_implementation_and_handoffs_require_accepted_four_layer_policy():
+    policy_surfaces = (
+        REPOSITORY_INSTRUCTIONS,
+        CSS_DEVELOPER_AGENT,
+        COWORKING_AGENT,
+        SESSION_CLEANUP_AGENT,
+    )
+    for path in policy_surfaces:
+        source = _text(path)
+        for layer in ("primitives", "semantics", "components", "modules"):
+            assert layer in source.casefold(), f"{path.relative_to(ROOT)} omits CSS layer {layer}"
+        assert re.search(
+            r"(human|explicit).{0,40}accept|accept.{0,40}(before|first)",
+            source,
+            re.IGNORECASE | re.DOTALL,
+        ), f"{path.relative_to(ROOT)} lacks human acceptance-before-implementation guidance"
+
+    css_source = _text(CSS_DEVELOPER_AGENT)
+    assert not re.search(
+        r"do not require.{0,120}(formal spec|ADR|accept)",
+        css_source,
+        re.IGNORECASE | re.DOTALL,
+    ), "CSS implementation cannot proceed without acceptance of proposed governance"
+
+
+def test_gov_02_css_skill_has_one_leftward_four_layer_dependency_contract():
+    source = _text(CSS_DEVELOPER_AGENT)
+    for obsolete_path in (
+        "tokens.css",
+        "primitives.css",
+        "motion.css",
+        "responsive.css",
+    ):
+        assert obsolete_path not in source, f"CSS guidance names obsolete path {obsolete_path}"
+    assert not re.search(
+        r"seven[- ]layer|tokens,\s*base,\s*primitives",
+        source,
+        re.IGNORECASE,
+    ), "CSS guidance retains obsolete seven-layer ownership"
+    assert re.search(
+        r"primitives\s*->\s*semantics\s*->\s*components\s*->\s*modules",
+        source,
+        re.IGNORECASE,
+    ), "CSS guidance does not name the four layers in dependency order"
+    assert re.search(
+        r"dependenc(?:y|ies).{0,40}left(?:ward)?",
+        source,
+        re.IGNORECASE | re.DOTALL,
+    ), "CSS guidance does not state that dependencies point left only"
+
+
+def test_gov_03_accepted_css_artifacts_keep_status_and_links_consistent():
+    assert _front_matter_value(CSS_ADR, "id") == "ADR-0063"
+    assert _front_matter_value(CSS_PATTERN, "id") == "PAT-ARCH-031"
+    assert _front_matter_value(CSS_ADR, "status") == "accepted"
+    assert _front_matter_value(CSS_PATTERN, "status") == "accepted"
+    assert _front_matter_value(CSS_ADR, "requirement") == "REQ-0092"
+
+    adr_source = _text(CSS_ADR)
+    pattern_source = _text(CSS_PATTERN)
+    index_source = _text(CSS_PATTERN_INDEX)
+    assert "PAT-ARCH-031" in adr_source, "ADR-0063 must link the CSS pattern"
+    assert "ADR-0063" in pattern_source, "PAT-ARCH-031 must link the governing ADR"
+    assert re.search(
+        r"^\|\s*PAT-ARCH-031\s*\|.*ADR-0063\s*/\s*REQ-0092",
+        index_source,
+        re.MULTILINE,
+    ), "pattern index must link PAT-ARCH-031 to ADR-0063 and REQ-0092"
+
+
+def test_gov_04_workflow_keeps_css_tooling_and_docs_packages_separate():
+    route_sources = "\n".join(
+        _text(path)
+        for path in (
+            REPOSITORY_INSTRUCTIONS,
+            COWORKING_AGENT,
+            SPEC_WRITER_AGENT,
+        )
+    )
+    assert re.search(
+        r"CSS.{0,160}(lint|tooling).{0,160}workflow\s*/\s*(?:docs|documentation)"
+        r"|workflow\s*/\s*(?:docs|documentation).{0,160}(lint|tooling).{0,160}CSS",
+        route_sources,
+        re.IGNORECASE | re.DOTALL,
+    ), "workflow guidance must name separate CSS, lint/tooling, and workflow/docs routes"
+    assert re.search(
+        r"workflow\s*/\s*(?:docs|documentation).{0,160}"
+        r"(must not|never|cannot).{0,80}(implement|own).{0,80}(CSS|product)",
+        route_sources,
+        re.IGNORECASE | re.DOTALL,
+    ), "workflow/docs work cannot own CSS or product implementation"
+    assert not re.search(
+        r"workflow\s*/\s*(?:docs|documentation).{0,160}"
+        r"(implements?|owns?).{0,80}(CSS|frontend|product)",
+        route_sources,
+        re.IGNORECASE | re.DOTALL,
+    ), "workflow documentation must not be assigned product implementation"
+
+
 # Doc budgets: keep agent-read documents small. Older files are grandfathered.
 SPEC_BUDGET_BYTES = 20_000
 ADR_BUDGET_BYTES = 10_000

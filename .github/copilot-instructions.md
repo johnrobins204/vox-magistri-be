@@ -76,8 +76,22 @@ commit. Orchestrators offer these as handoff buttons; `/new-req` and `/wrap-up`
 skills start the first and last stage.
 
 Route a work package to exactly one code-writer. Split cross-layer requirements
-into coordinated Python, React, and CSS packages; do not ask one code-writer to
-absorb another layer.
+into coordinated packages; do not ask one code-writer to absorb another layer.
+CSS follows `primitives -> semantics -> components -> modules`, dependencies
+point leftward only, `frontend/src/index.css` is the one global import owner,
+and each CSS module is imported only by its owning component. Keep CSS,
+lint/tooling, and workflow/docs as separate routes: CSS belongs to the CSS
+Developer, frontend structural TypeScript/Vitest checks to the React Developer,
+Python governance checks to the Python Developer, and workflow/docs to a
+documentation/tooling package. Workflow/docs, a documentation-only route that
+records decisions, ownership, evidence, handoffs, and package verification
+without editing application or visual sources, must not implement CSS or
+product behavior.
+
+Every implementation package is test-first. Proposed semantic, ADR or pattern
+changes block implementation until explicit human acceptance. Changing an
+accepted pattern requires architect review plus explicit human sign-off;
+accepted status is never inferred from a draft.
 
 ## Token-lean workflow rules
 Repository-wide policy for agent configuration follows

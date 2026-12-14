@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ConsequenceTile, type ConsequenceTileOption } from './ConsequenceTile'
+import '../../../styles/modules/ConsequenceTiles.module.css'
 
 interface ConsequenceSelectorProps {
   label: string

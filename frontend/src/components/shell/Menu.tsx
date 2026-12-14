@@ -9,10 +9,9 @@ export type MenuAction =
   | "dice-log"
   | "settings"
   | "new-tale"
-  | "copy-session"
   | "about";
 
-interface MenuProps {
+export interface MenuProps {
   sessionId: string;
   onAction: (action: MenuAction) => void;
 }
@@ -77,6 +76,15 @@ export function Menu({ sessionId, onAction }: MenuProps) {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const rootRef = useRef<HTMLDivElement | null>(null);
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -100,7 +108,13 @@ export function Menu({ sessionId, onAction }: MenuProps) {
     try {
       await navigator.clipboard.writeText(sessionId);
       setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
+      if (copyTimerRef.current !== null) {
+        clearTimeout(copyTimerRef.current);
+      }
+      copyTimerRef.current = setTimeout(() => {
+        setCopied(false);
+        copyTimerRef.current = null;
+      }, 1500);
     } catch {
       // Clipboard unavailable (non-secure context); nothing sensible to do.
     }

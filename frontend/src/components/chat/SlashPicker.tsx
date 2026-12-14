@@ -1,13 +1,18 @@
-import type { ToolInfo } from '../types'
+import type { ToolInfo } from "../../types";
 
 interface SlashPickerProps {
-  tools: ToolInfo[]
-  activeIndex: number
-  onSelect: (tool: ToolInfo) => void
-  onHover: (index: number) => void
+  tools: ToolInfo[];
+  activeIndex: number;
+  onSelect: (tool: ToolInfo) => void;
+  onHover: (index: number) => void;
 }
 
-export function SlashPicker({ tools, activeIndex, onSelect, onHover }: SlashPickerProps) {
+export function SlashPicker({
+  tools,
+  activeIndex,
+  onSelect,
+  onHover,
+}: SlashPickerProps) {
   return (
     <ul role="listbox" id="slash-picker" className="slash-picker">
       {tools.map((tool, i) => (
@@ -15,11 +20,13 @@ export function SlashPicker({ tools, activeIndex, onSelect, onHover }: SlashPick
           key={tool.name}
           role="option"
           aria-selected={i === activeIndex}
-          className={i === activeIndex ? 'slash-picker-row active' : 'slash-picker-row'}
+          className={
+            i === activeIndex ? "slash-picker-row active" : "slash-picker-row"
+          }
           onMouseDown={(e) => {
             // Keep textarea focus so the composer stays active after a click.
-            e.preventDefault()
-            onSelect(tool)
+            e.preventDefault();
+            onSelect(tool);
           }}
           onMouseEnter={() => onHover(i)}
         >
@@ -28,5 +35,5 @@ export function SlashPicker({ tools, activeIndex, onSelect, onHover }: SlashPick
         </li>
       ))}
     </ul>
-  )
+  );
 }

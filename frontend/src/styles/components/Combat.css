@@ -64,7 +64,7 @@
   justify-content: space-between;
   gap: var(--gap-control);
   padding: var(--gap-control);
-  border: var(--primitive-stroke-thin) solid var(--danger-border);
+  border: var(--stroke-thin) solid var(--danger-border);
   border-radius: var(--radius-control);
   background: var(--danger-bg);
   color: var(--danger-text);
@@ -87,7 +87,7 @@
   min-width: 0;
   color: var(--text-primary);
   background: var(--bg-void);
-  border: var(--primitive-stroke-thin) solid var(--border-subtle);
+  border: var(--stroke-thin) solid var(--border-subtle);
   border-radius: var(--radius-tight);
   padding: var(--gap-tight) var(--gap-control);
 }
@@ -128,7 +128,7 @@
   grid-template-columns: minmax(0, 1fr) auto;
   gap: var(--gap-tight);
   padding: var(--gap-control);
-  border: var(--primitive-stroke-thin) solid var(--border-subtle);
+  border: var(--stroke-thin) solid var(--border-subtle);
   border-radius: var(--radius-control);
   font-size: var(--text-size-caption);
 }

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { Message } from '../types'
 import type { TurnCommitResultResponse } from '../lib/api'
 import { isCanon } from '../lib/corrections'
+import '../../styles/modules/ReceiptDiagnostic.module.css'
 
 interface CanonToggleProps {
   message: Message

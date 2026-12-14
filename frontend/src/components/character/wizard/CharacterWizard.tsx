@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import '../../../styles/modules/CharacterWizardModal.module.css'
 import { normalizeCharacter, type Character } from '../../../lib/character'
 import {
   STEP_HEADINGS,
@@ -360,23 +361,33 @@ export function CharacterWizard({
       data-step={stepIndex}
       aria-label={existing ? 'Edit character' : 'Create character'}
     >
-      <nav aria-label="Character sheet steps">
+      <nav className="wizard-nav" aria-label="Character sheet steps">
         <ol className="wizard-steps">
           {STEP_HEADINGS.map((heading, index) => (
-            <li key={heading} data-step-label aria-current={index === stepIndex ? 'step' : undefined}>
+            <li
+              key={heading}
+              className="wizard-step"
+              data-step-label
+              aria-current={index === stepIndex ? 'step' : undefined}
+            >
               {heading}
             </li>
           ))}
         </ol>
       </nav>
-      <h2 ref={headingRef} tabIndex={-1} data-wizard-heading>
+      <h2
+        ref={headingRef}
+        className="wizard-step-heading"
+        tabIndex={-1}
+        data-wizard-heading
+      >
         {STEP_HEADINGS[stepIndex]}
       </h2>
       {error ? <p role="alert">{error}</p> : null}
       <div className="wizard-step-body">
         <Step draft={draft} onPatch={patch} />
       </div>
-      <footer className="modal-actions">
+      <footer className="modal-actions wizard-footer-actions">
         <button type="button" className="ghost" onClick={onCancel}>Cancel</button>
         <button
           type="button"

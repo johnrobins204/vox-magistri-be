@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { isCharacter, newCharacter, type Character } from '../../lib/character'
 import { CharacterWizard } from './wizard/CharacterWizard'
+import '../../styles/modules/CharacterCreatorModal.module.css'
 
 interface CharacterCreatorProps {
   open: boolean

@@ -25,7 +25,7 @@
   line-height: var(--line-height-body);
   color: var(--text-primary);
   background: var(--bg-void);
-  border: var(--primitive-stroke-thin) solid var(--border-subtle);
+  border: var(--stroke-thin) solid var(--border-subtle);
   border-radius: var(--radius-control);
   padding: var(--gap-control) var(--gap-element);
 }
@@ -47,7 +47,7 @@
 
 .plan-editor,
 .turn-preview {
-  border: var(--primitive-stroke-thin) solid var(--border-subtle);
+  border: var(--stroke-thin) solid var(--border-subtle);
   border-radius: var(--radius-control);
   background: var(--bg-void);
 }
@@ -81,7 +81,7 @@
 
 .plan-step {
   padding: var(--gap-element);
-  border: var(--primitive-stroke-thin) solid var(--border-subtle);
+  border: var(--stroke-thin) solid var(--border-subtle);
   border-radius: var(--radius-control);
 }
 
@@ -120,7 +120,7 @@
   padding: var(--gap-tight) var(--gap-control);
   color: var(--text-primary);
   background: var(--bg-void);
-  border: var(--primitive-stroke-thin) solid var(--border-subtle);
+  border: var(--stroke-thin) solid var(--border-subtle);
   border-radius: var(--radius-control);
 }
 
@@ -128,7 +128,7 @@
   display: grid;
   gap: var(--gap-tight);
   padding: var(--gap-element);
-  border: var(--primitive-stroke-thin) solid var(--danger-border);
+  border: var(--stroke-thin) solid var(--danger-border);
   border-radius: var(--radius-control);
   background: var(--danger-bg);
 }
@@ -141,7 +141,7 @@
 .error-banner {
   margin: 0;
   padding: var(--gap-control) var(--pad-card);
-  border: var(--primitive-stroke-thin) solid var(--danger-border);
+  border: var(--stroke-thin) solid var(--danger-border);
   border-radius: var(--radius-control);
   background: var(--danger-bg);
   color: var(--danger-text);

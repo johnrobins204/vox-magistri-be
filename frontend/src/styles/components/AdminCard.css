@@ -3,7 +3,7 @@
    ========================================================================== */
 
 .admin-card {
-  border: var(--primitive-stroke-thin) dashed var(--border-strong);
+  border: var(--stroke-thin) dashed var(--border-strong);
   border-radius: var(--radius-control);
   background: var(--arcane-wash);
   font-family: var(--font-data);

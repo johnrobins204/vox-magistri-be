@@ -1,26 +1,27 @@
+@layer modules {
 /* ==========================================================================
    RECEIPT / DIAGNOSTIC EVIDENCE (Component-scoped)
    ========================================================================== */
 
-.summary {
+:global(.receipt-summary) {
   display: grid;
   gap: var(--gap-tight);
   padding-top: var(--gap-tight);
   overflow-wrap: anywhere;
 }
 
-.diagnostic {
+:global(.receipt-diagnostic) {
   font-family: var(--font-ui);
   font-size: var(--text-size-ui);
   line-height: var(--line-height-ui);
   color: var(--text-muted);
 }
 
-.evidence {
+:global(.receipt-evidence) {
   max-width: 100%;
 }
 
-.evidence pre {
+:global(.receipt-evidence) pre {
   max-height: 18rem;
   max-width: 100%;
   margin: 0;
@@ -33,6 +34,7 @@
   line-height: var(--line-height-caption);
   color: var(--text-secondary);
   background: var(--bg-void);
-  border: var(--primitive-stroke-thin) solid var(--border-subtle);
+  border: var(--stroke-thin) solid var(--border-subtle);
   border-radius: var(--radius-control);
+}
 }

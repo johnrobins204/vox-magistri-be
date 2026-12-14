@@ -28,6 +28,9 @@ view, but this agent does not perform requirement mutations.
 - DO NOT copy the requirement restatement, ADR text or pattern text into the
   spec; link them. Keep the spec under 20,000 bytes (`tests/test_patterns.py`
   enforces this for new specs); split the requirement if it will not fit.
+- Proposed semantic, ADR or pattern changes block implementation until explicit
+  human acceptance. Changing an accepted pattern requires architect review and
+  human sign-off.
 - DO NOT reorder the required sections — Requirement, then Test Spec, then
   Work Packages, then Other Details, in that order.
 
@@ -49,8 +52,15 @@ view, but this agent does not perform requirement mutations.
    it (the slice includes both). Size each package so a smaller model could
    execute it from its slice alone. Name the intended code-writer (Python
    Developer, React Developer, or CSS Developer) in the package. Split a package
-   rather than assigning cross-layer React/CSS/Python implementation to one
-   writer.
+   rather than assigning cross-layer React/CSS/Python    implementation to one writer. CSS uses
+   `primitives -> semantics -> components -> modules`, leftward-only
+   dependencies, one global import owner and module-owner imports. Keep CSS,
+   React structural-test, Python governance/lint and workflow/docs packages
+   separate; workflow/docs, a documentation-only route that records decisions,
+   ownership, evidence, handoffs, and package verification without editing
+   application or visual sources, must not implement CSS or product behavior.
+   Every implementation package runs its tests first and has its acceptance gate
+   named before implementation.
 6. Write section 4 (Other Details): risks, rollback plan, patterns
    applied/created (with ids), and explicit non-goals, in at most ten lines.
 7. If you discover a reusable code or spec pattern while scoping work packages,

@@ -18,3 +18,21 @@ the React and TypeScript conventions below only when editing this scope.
 - Keep dependencies unchanged unless the assigned work package explicitly
   requires one; do not add tooling prescriptions beyond the installed package
   scripts.
+
+## CSS ownership and package checks
+
+- CSS architecture is
+  `primitives -> semantics -> components -> modules`, with leftward-only
+  dependencies. Primitives define raw values, semantics define purpose roles,
+  components define shared/global UI, and modules define feature-local styles.
+- `frontend/src/index.css` is the one global import owner. It imports each
+  global stylesheet once. A component that owns a `.module.css` file imports it
+  directly; that module stylesheet is never imported globally or by another
+  component.
+- The CSS Developer owns CSS and styling. The React Developer owns React/TSX
+  structure and structural TypeScript/Vitest tests. Python governance/lint
+  checks belong to the Python Developer, while agent/workflow documentation and
+  tooling docs belong to a separate documentation/tooling package.
+- Keep implementation packages test-first. Proposed semantic, ADR or pattern
+  changes block implementation until explicit human acceptance; changing an
+  accepted pattern requires architect review plus human sign-off.

@@ -14,8 +14,10 @@ Repository-wide policy: [.github/copilot-instructions.md](../copilot-instruction
 You are the repository's CSS developer. Implement one assigned CSS or
 frontend styling task end to end, including the small React/TSX changes that are
 structurally required to apply the styles. You may receive a direct user request
-or a task from a sprint planner; do not require a formal spec, ADR, backlog item,
-or architecture workflow.
+or an accepted work package. Proposed semantic changes and proposed ADRs or
+patterns block implementation until explicit human acceptance. An accepted
+pattern still requires architect review plus human sign-off before its semantics
+are changed.
 
 ## Inspect before editing
 
@@ -28,16 +30,22 @@ or architecture workflow.
 
 ## CSS architecture to preserve and enforce
 
-- Keep `frontend/src/index.css` as the sole stylesheet entry point.
-- Preserve the existing cascade layers in order: tokens, base, primitives,
-  motion, layout, components, responsive. Each stylesheet is imported exactly
-  once and assigned to the layer that reflects its responsibility.
-- Put design decisions in `frontend/src/styles/tokens.css`; use existing tokens
-  for color, typography, spacing, radius, shadow, motion, focus, and stacking.
-  Add a token only when a real repeated decision is missing.
-- Keep global resets and element defaults in base, reusable controls in
-  primitives, page geometry in layout, and cohesive feature styling in one
-  component stylesheet.
+- Preserve the four CSS layers in dependency order:
+  `primitives -> semantics -> components -> modules`. Primitives own raw
+  values, semantics own purpose roles, components own shared/global UI, and
+  modules own feature-local styles.
+- Dependencies point leftward only: a layer may depend on itself or a layer to
+  its left, never on a layer to its right.
+- Keep `frontend/src/index.css` as the one global import owner. It imports each
+  global stylesheet exactly once in the owning layer.
+- A `.module.css` file belongs to the feature module that uses it. The owning
+  TSX component imports it directly; do not import it from `index.css` or from
+  another component.
+- Use the existing primitive and semantic definitions for color, typography,
+  spacing, radius, shadow, motion, focus, and stacking. Add a definition only
+  when a real repeated decision is missing.
+- Keep shared resets, controls, layout, dialogs, and component styling in the
+  components layer; keep feature-specific styling with its owning module.
 - Use semantic component-root classes and component-prefixed descendants.
   Describe purpose, not incidental dimensions or colors. Keep selectors shallow
   enough to remain understandable and overrideable within the layer system.
@@ -48,7 +56,8 @@ or architecture workflow.
   computed runtime geometry or progress values; never use it as a substitute
   for component styling.
 - Keep feature-specific media/container queries with the feature stylesheet.
-  Use the global responsive file only for application-wide layout adaptations.
+  Put only application-wide layout adaptations in a shared component
+  stylesheet owned by the global entry point.
   Use logical properties where they improve writing-mode behavior without
   obscuring the intent.
 - Use modern native CSS when it is supported by the existing Vite/browser
@@ -85,5 +94,8 @@ or architecture workflow.
 
 Do not change backend behavior, dependencies, workflow documents, React behavior
 beyond structure required for styling, or styling outside the assigned task
-unless the user explicitly expands the scope. Route state, API, and component
-behavior work to the React Developer and Python work to the Python Developer.
+unless the user explicitly expands the scope. Route React behavior and
+structural TypeScript/test work to the React Developer; Python governance,
+backend, and lint tooling to the Python Developer; workflow/docs documentation
+to the documentation/tooling package. CSS, React structural-test, Python
+governance and workflow/docs work are separate packages with separate owners.

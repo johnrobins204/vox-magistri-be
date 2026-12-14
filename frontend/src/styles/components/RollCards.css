@@ -9,7 +9,7 @@
   padding: var(--gap-element) var(--pad-card);
   margin: 0 clamp(0rem, 8vw, 12%);
   border-radius: var(--radius-card);
-  border: var(--primitive-stroke-thin) solid var(--arcane-border);
+  border: var(--stroke-thin) solid var(--arcane-border);
   background:
     radial-gradient(circle at 50% 0%, var(--arcane-wash), transparent 70%),
     var(--bg-void);

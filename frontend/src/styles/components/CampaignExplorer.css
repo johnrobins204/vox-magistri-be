@@ -21,7 +21,7 @@
   overflow: auto;
   overflow-x: hidden;
   padding: var(--gap-control);
-  border: var(--primitive-stroke-thin) solid var(--border-subtle);
+  border: var(--stroke-thin) solid var(--border-subtle);
   border-radius: var(--radius-control);
   background: var(--bg-void);
   flex: 0 1 auto;

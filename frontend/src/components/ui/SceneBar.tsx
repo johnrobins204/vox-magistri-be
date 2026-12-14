@@ -1,4 +1,4 @@
-import { Menu, type MenuAction } from "./Menu";
+import { Menu, type MenuAction } from "../shell/Menu";
 
 interface SceneBarProps {
   sessionId: string;

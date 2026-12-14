@@ -9,7 +9,7 @@
   gap: var(--gap-control) var(--gap-grid);
   padding: var(--gap-element) var(--pad-card);
   background: linear-gradient(180deg, var(--bg-elevated), var(--bg-surface));
-  border: var(--primitive-stroke-thin) solid var(--border-strong);
+  border: var(--stroke-thin) solid var(--border-strong);
   border-radius: var(--radius-shell);
   box-shadow:
     0 8px 24px var(--overlay-shadow-sm),

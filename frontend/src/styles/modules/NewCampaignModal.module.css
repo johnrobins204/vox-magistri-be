@@ -1,9 +1,10 @@
+@layer modules {
 /* ==========================================================================
    NEW CAMPAIGN MODAL (Component-scoped form & entity checklist)
    Pair with global classes: <div className="modal"> + .modal-scroll + .modal-actions--end
    ========================================================================== */
 
-.characterSummary {
+:global(.new-campaign-character) {
   margin: 0;
   font-family: var(--font-ui);
   font-size: var(--text-size-ui);
@@ -11,18 +12,18 @@
   color: var(--text-secondary);
 }
 
-.characterSummary strong {
+:global(.new-campaign-character) strong {
   font-weight: var(--font-weight-heading);
   color: var(--accent-hover);
 }
 
-.form {
+:global(.new-campaign-form) {
   display: grid;
   gap: var(--gap-element);
 }
 
-.fieldLabel,
-.entitiesFieldset legend {
+:global(.new-campaign-field),
+:global(.new-campaign-entities) legend {
   font-family: var(--font-ui);
   font-size: var(--text-size-ui);
   font-weight: var(--font-weight-heading);
@@ -30,11 +31,11 @@
   color: var(--text-primary);
 }
 
-.entitiesFieldset legend {
+:global(.new-campaign-entities) legend {
   padding: 0 var(--gap-tight);
 }
 
-.promptInput {
+:global(.new-campaign-prompt) {
   min-height: 8rem;
   padding: var(--gap-control) var(--gap-element);
   font-family: var(--font-ui);
@@ -43,21 +44,21 @@
   resize: vertical;
 }
 
-.generateButton {
+:global(.new-campaign-generate) {
   justify-self: start;
 }
 
-.entitiesFieldset {
+:global(.new-campaign-entities) {
   display: grid;
   gap: var(--gap-tight);
   margin: 0;
   padding: var(--gap-element);
   background: var(--bg-void);
-  border: var(--primitive-stroke-thin) solid var(--border-subtle);
+  border: var(--stroke-thin) solid var(--border-subtle);
   border-radius: var(--radius-control);
 }
 
-.entityRow {
+:global(.new-campaign-entity) {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
@@ -69,11 +70,11 @@
   transition: background-color var(--transition-control);
 }
 
-.entityRow:hover {
+:global(.new-campaign-entity):hover {
   background: var(--bg-elevated);
 }
 
-.entityType {
+:global(.new-campaign-entity-type) {
   font-family: var(--font-data);
   font-size: var(--text-size-caption);
   font-weight: var(--font-weight-ui);
@@ -83,9 +84,10 @@
   color: var(--text-muted);
 }
 
-.emptyNote {
+:global(.new-campaign-empty) {
   margin: 0;
   font-size: var(--text-size-ui);
   line-height: var(--line-height-ui);
   color: var(--text-muted);
+}
 }

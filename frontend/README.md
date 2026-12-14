@@ -71,4 +71,23 @@ npm run preview  # Preview the production build
 - `src/lib/api.ts`: typed REST calls
 - `src/lib/ws.ts`: typed WS connector + event forwarding
 - `src/types.ts`: shared client-side contract types
-- `src/styles/`: design tokens, component styles, motion, and responsive rules
+- `src/index.css`: the one global stylesheet import owner
+- `src/styles/base/`: primitive, semantic, and shared component-layer styles
+- `src/styles/components/`: shared/global component-layer styles
+- `src/styles/modules/`: feature-local `.module.css` files
+
+## CSS ownership
+
+CSS follows `primitives -> semantics -> components -> modules`, and every
+dependency points leftward only. Primitives own raw values, semantics own
+purpose roles, components own shared/global UI, and modules own feature-local
+styles. `src/index.css` imports global styles exactly once; a CSS module is
+imported only by the component that owns it.
+
+CSS and visual behavior belong to the CSS Developer. React markup/behavior and
+structural TypeScript or Vitest checks belong to the React Developer. Python
+governance/lint tooling belongs to the Python Developer, and workflow/docs work
+belongs to a separate documentation/tooling package. Implementation packages run
+focused tests first. Proposed semantic, ADR or pattern changes require explicit
+human acceptance before implementation; changing an accepted pattern requires
+architect review plus human sign-off.

@@ -1,27 +1,28 @@
+@layer modules {
 /* ==========================================================================
    GAME DIARY MODAL (Component-scoped chronicle entries)
    Pair with global classes: <div className="modal modal--lg"> + .modal-scroll
    ========================================================================== */
 
-.entry {
+:global(.diary-entry) {
   display: grid;
   gap: var(--gap-tight);
   padding-bottom: var(--gap-grid);
-  border-bottom: var(--primitive-stroke-thin) solid var(--border-subtle);
+  border-bottom: var(--stroke-thin) solid var(--border-subtle);
 }
 
-.entry:last-child {
+:global(.diary-entry):last-child {
   padding-bottom: 0;
   border-bottom: none;
 }
 
-.entryHeader {
+:global(.diary-entry-header) {
   display: flex;
   align-items: baseline;
   gap: var(--gap-control);
 }
 
-.speaker {
+:global(.diary-entry-speaker) {
   font-family: var(--font-heading);
   font-size: var(--text-size-caption);
   font-weight: var(--font-weight-heading);
@@ -31,11 +32,11 @@
   color: var(--speaker-dm);
 }
 
-.player .speaker {
+:global(.player) :global(.diary-entry-speaker) {
   color: var(--speaker-player);
 }
 
-.timestamp {
+:global(.diary-entry-timestamp) {
   margin-left: auto;
   font-family: var(--font-data);
   font-size: var(--text-size-caption);
@@ -44,7 +45,7 @@
   color: var(--text-muted);
 }
 
-.body {
+:global(.diary-entry-body) {
   margin: 0;
   font-family: var(--font-narrative);
   font-size: var(--text-size-body);
@@ -55,7 +56,7 @@
 }
 
 /* Illuminated Cinzel Drop-Cap for DM Narration */
-.dm .body::first-letter {
+:global(.dm) :global(.diary-entry-body)::first-letter {
   font-family: var(--font-heading);
   font-size: 1.5em;
   font-weight: var(--font-weight-bold);
@@ -65,7 +66,8 @@
 }
 
 /* Italicized Player Journal Entries */
-.player .body {
+:global(.player) :global(.diary-entry-body) {
   font-style: italic;
   color: var(--speaker-player-text);
+}
 }

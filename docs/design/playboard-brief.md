@@ -47,6 +47,18 @@ Date: 2026-10-17. Status: working draft, informs the frontend playboard incremen
 - Palette: bg `#0e0c0a`, panel `#1a1510`, parchment `#e8dcc4`, muted `#9a8b70`,
   brass `#c8a46e`, brass-bright `#e6c88a`, oxblood `#b3402e`, vitality `#7a9e5f`
 
+These are visual decisions, not a CSS file or dependency map. Implementation
+must preserve `primitives -> semantics -> components -> modules`, with
+leftward-only dependencies: primitives own raw values, semantics own purpose
+roles, components own shared/global UI, and modules own feature-local styles.
+`frontend/src/index.css` is the one global import owner; a `.module.css` file is
+imported only by its owning component. The CSS Developer owns that work.
+React structural tests remain with the React Developer, Python governance with
+the Python Developer, and workflow/docs with a separate documentation/tooling
+package. Proposed semantic changes need explicit human acceptance before
+implementation; changing an accepted pattern also needs architect review and
+human sign-off. This note does not change the visual decisions above.
+
 ## Sprint scope (this increment)
 
 - Theme overhaul (dark candlelit) + playboard grid layout

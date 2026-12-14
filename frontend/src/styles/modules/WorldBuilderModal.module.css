@@ -1,17 +1,18 @@
+@layer modules {
 /* ==========================================================================
    WORLD BUILDER MODAL
    Pair with global classes: <div className="modal modal--2xl"> + .modal-scroll
    ========================================================================== */
 
-.tabs {
+:global(.wb-tabs) {
   display: flex;
   align-items: center;
   gap: var(--gap-control);
   padding-bottom: var(--gap-element);
-  border-bottom: var(--primitive-stroke-thin) solid var(--border-subtle);
+  border-bottom: var(--stroke-thin) solid var(--border-subtle);
 }
 
-.tab {
+:global(.wb-tab) {
   display: inline-flex;
   align-items: center;
   gap: var(--gap-control);
@@ -22,13 +23,13 @@
   font-weight: var(--font-weight-ui);
 }
 
-.tab:is(.active, [aria-selected="true"]) {
+:global(.wb-tab):is(:global(.active), [aria-selected="true"]) {
   color: var(--accent-hover);
   border-color: var(--accent-primary);
   background: var(--accent-wash-medium);
 }
 
-.countBadge {
+:global(.wb-count-badge) {
   padding: 0.1rem var(--gap-control);
   font-family: var(--font-data);
   font-size: var(--text-size-caption);
@@ -38,30 +39,30 @@
   color: var(--accent-hover);
 }
 
-.countBadgeMuted {
+:global(.wb-count-badge):global(.muted) {
   background: var(--bg-void);
   color: var(--text-secondary);
 }
 
-.body {
+:global(.wb-body) {
   align-content: start;
   padding-top: var(--gap-tight);
 }
 
 /* Toolbar & Filters */
-.canon {
+:global(.wb-canon) {
   display: grid;
   align-content: start;
   gap: var(--gap-grid);
 }
 
-.toolbar {
+:global(.wb-toolbar) {
   display: flex;
   align-items: center;
   gap: var(--gap-control);
 }
 
-.search {
+:global(.wb-search) {
   flex: 1 1 auto;
   min-width: 0;
   padding: var(--gap-control) var(--gap-element);
@@ -69,11 +70,11 @@
   font-size: var(--text-size-ui);
   color: var(--text-primary);
   background: var(--bg-void);
-  border: var(--primitive-stroke-thin) solid var(--border-subtle);
+  border: var(--stroke-thin) solid var(--border-subtle);
   border-radius: var(--radius-control);
 }
 
-.filterBar {
+:global(.wb-filter-bar) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -81,7 +82,7 @@
   gap: var(--gap-control);
 }
 
-.filterPills {
+:global(.wb-filter-pills) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -89,44 +90,44 @@
 }
 
 /* Multi-Column Entity & Discovery Cards */
-.entityList,
-.discoveries {
+:global(.wb-entity-list),
+:global(.wb-discoveries) {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
   align-items: start;
   gap: var(--gap-element);
 }
 
-.entityCard,
-.discoveryCard {
+:global(.wb-entity-card),
+:global(.discovery-card) {
   height: 100%;
   display: grid;
   align-content: start;
   gap: var(--gap-control);
   padding: var(--gap-element) var(--pad-card);
   background: var(--bg-void);
-  border: var(--primitive-stroke-thin) solid var(--border-subtle);
+  border: var(--stroke-thin) solid var(--border-subtle);
   border-radius: var(--radius-card);
   transition: border-color var(--transition-control);
 }
 
-.entityCard:hover,
-.discoveryCard:hover {
+:global(.wb-entity-card):hover,
+:global(.discovery-card):hover {
   border-color: var(--border-strong);
 }
 
-.isRejected {
+:global(.is-rejected) {
   opacity: var(--opacity-disabled);
 }
 
-.cardTop {
+:global(.wb-card-top) {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--gap-control);
 }
 
-.cardTitleGroup {
+:global(.wb-card-title-group) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -134,7 +135,7 @@
   min-width: 0;
 }
 
-.entityName {
+:global(.wb-entity-name) {
   font-family: var(--font-heading);
   font-size: var(--text-size-ui);
   font-weight: var(--font-weight-heading);
@@ -142,28 +143,28 @@
   color: var(--accent-hover);
 }
 
-.scopeBadge {
+:global(.wb-scope-badge) {
   padding: 0.14rem var(--gap-control);
   font-family: var(--font-data);
   font-size: var(--text-size-caption);
-  border: var(--primitive-stroke-thin) solid var(--border-subtle);
+  border: var(--stroke-thin) solid var(--border-subtle);
   border-radius: var(--radius-pill);
   color: var(--text-muted);
 }
 
-.scopeBadgeSession {
+:global(.wb-scope-badge):global(.session) {
   color: var(--accent-arcane);
   border-color: var(--arcane-border);
 }
 
-.statusRejected {
+:global(.wb-status-rejected) {
   font-family: var(--font-data);
   font-size: var(--text-size-caption);
   color: var(--danger-text);
 }
 
-.cardInlineActions,
-.cardActions {
+:global(.wb-card-inline-actions),
+:global(.wb-card-actions) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -171,16 +172,16 @@
   flex-shrink: 0;
 }
 
-.aliases {
+:global(.wb-aliases) {
   font-size: var(--text-size-caption);
   color: var(--text-secondary);
 }
 
-.aliases span {
+:global(.wb-aliases) span {
   margin-right: var(--gap-tight);
 }
 
-.notes {
+:global(.wb-notes) {
   margin: 0;
   font-family: var(--font-narrative);
   font-size: var(--text-size-body);
@@ -189,10 +190,10 @@
   white-space: pre-wrap;
 }
 
-.discoverySnippet {
+:global(.discovery-snippet) {
   margin: 0;
   padding: var(--gap-control) var(--gap-element);
-  border-left: var(--primitive-stroke-medium) solid var(--accent-primary);
+  border-left: var(--stroke-medium) solid var(--accent-primary);
   background: var(--accent-wash-subtle);
   font-family: var(--font-narrative);
   font-style: italic;
@@ -201,25 +202,25 @@
   color: var(--text-secondary);
 }
 
-.dangerGhost:hover:enabled {
+:global(.wb-danger-ghost):hover:enabled {
   color: var(--danger-text);
   border-color: var(--danger-border);
 }
 
-.dangerBtn {
+:global(.wb-danger-btn) {
   padding: var(--gap-tight) var(--gap-element);
   font-size: var(--text-size-caption);
 }
 
 /* Create / Edit Form */
-.form {
+:global(.wb-form) {
   width: min(760px, 100%);
   margin: 0 auto;
   display: grid;
   gap: var(--gap-grid);
 }
 
-.formHeader h3 {
+:global(.wb-form-header) h3 {
   margin: 0;
   font-family: var(--font-heading);
   font-size: var(--text-size-ui);
@@ -228,47 +229,47 @@
   color: var(--accent-hover);
 }
 
-.formRow {
+:global(.wb-form-row) {
   display: flex;
   flex-wrap: wrap;
   gap: var(--gap-element);
 }
 
-.fieldGrow {
+:global(.wb-field-grow) {
   flex: 1 1 280px;
 }
 
-.fieldKind {
+:global(.wb-field-kind) {
   flex: 0 1 210px;
 }
 
-.form textarea {
+:global(.wb-form) textarea {
   font-family: var(--font-narrative);
   font-size: var(--text-size-body);
   line-height: var(--line-height-body);
   resize: vertical;
 }
 
-.labelRow {
+:global(.wb-label-row) {
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
 
-.hint {
+:global(.wb-hint) {
   font-size: var(--text-size-caption);
   font-style: italic;
   color: var(--text-secondary);
 }
 
-.scopePicker {
+:global(.wb-scope-picker) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--gap-control);
 }
 
-.scopeLabel {
+:global(.wb-scope-label) {
   font-family: var(--font-data);
   font-size: var(--text-size-caption);
   letter-spacing: 0.1em;
@@ -276,7 +277,7 @@
   color: var(--text-muted);
 }
 
-.empty {
+:global(.wb-empty) {
   margin: var(--gap-section) auto;
   max-width: 46ch;
   text-align: center;
@@ -286,11 +287,12 @@
   color: var(--text-secondary);
 }
 
-.empty p {
+:global(.wb-empty) p {
   margin: 0 0 var(--gap-tight);
 }
 
-.emptySub {
+:global(.wb-empty-sub) {
   font-size: var(--text-size-ui);
   color: var(--text-muted);
+}
 }

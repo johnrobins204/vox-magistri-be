@@ -9,7 +9,7 @@
   max-height: 12rem;
   overflow-y: auto;
   background: linear-gradient(180deg, var(--bg-elevated), var(--bg-surface));
-  border: var(--primitive-stroke-thin) solid var(--border-subtle);
+  border: var(--stroke-thin) solid var(--border-subtle);
   border-radius: var(--radius-control);
   box-shadow: 0 8px 24px var(--overlay-shadow-sm);
 }
@@ -18,7 +18,7 @@
   display: grid;
   gap: var(--gap-tight);
   padding: var(--gap-tight) var(--gap-control);
-  border: var(--primitive-stroke-thin) solid transparent;
+  border: var(--stroke-thin) solid transparent;
   border-radius: var(--radius-control);
   cursor: pointer;
 }

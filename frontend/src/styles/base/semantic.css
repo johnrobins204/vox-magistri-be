@@ -144,9 +144,10 @@
   --motion-ease-exit: var(--primitive-easing-accelerate);
 
   /* Ready-to-use Transition Shorthands */
-  --transition-control: var(--motion-duration-control)
-    var(--motion-ease-control);
-  --transition-card: var(--motion-duration-enter) var(--motion-ease-control);
+  --transition-control: var(--primitive-duration-fast)
+    var(--primitive-easing-standard);
+  --transition-card: var(--primitive-duration-normal)
+    var(--primitive-easing-standard);
 
   /* Destructive / Danger States (built on jewel-ember #a65446) */
   --danger-text: var(--primitive-color-jewel-ember-light);
@@ -169,7 +170,8 @@
 
   /* Tight Control Radius & Focus Ring */
   --radius-tight: var(--primitive-radius-xs);
-  --focus-ring: 0 0 0 var(--primitive-stroke-thick) var(--accent-ring);
+  --focus-ring: 0 0 0 var(--primitive-stroke-thick)
+    var(--primitive-color-alpha-gold-38);
 
   /* Z-Index Roles */
   --z-sticky: var(--primitive-z-sticky);
@@ -183,7 +185,7 @@
   --speaker-player-bg: color-mix(
     in srgb,
     var(--primitive-color-jewel-slate) 16%,
-    var(--bg-void)
+    var(--primitive-color-umber-950)
   );
   --speaker-player-border: color-mix(
     in srgb,
@@ -192,16 +194,22 @@
   );
 
   /* Chronicle & Log Speaker Roles */
-  --speaker-dm: var(--accent-primary);
-  --speaker-dm-initial: var(--accent-hover);
-  --speaker-dm-text: var(--text-primary);
+  --speaker-dm: var(--primitive-color-gold-500);
+  --speaker-dm-initial: var(--primitive-color-gold-400);
+  --speaker-dm-text: var(--primitive-color-parchment-100);
 
   --speaker-player: color-mix(
     in srgb,
     var(--primitive-color-jewel-slate) 70%,
     var(--primitive-color-parchment-100)
   );
-  --speaker-player-text: var(--text-secondary);
+  --speaker-player-text: var(--primitive-color-sand-300);
+
+  /* Shared stroke roles */
+  --stroke-thin: var(--primitive-stroke-thin);
+  --stroke-medium: var(--primitive-stroke-medium);
+  --stroke-thick: var(--primitive-stroke-thick);
+  --motion-ease-ambient: var(--primitive-easing-sine);
 }
 
 /* Shared Keyframes (wired to existing spacing & opacity primitives) */

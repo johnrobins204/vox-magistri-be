@@ -24,7 +24,7 @@
   padding: var(--gap-control) var(--gap-element);
   text-align: left;
   background: var(--bg-void);
-  border: var(--primitive-stroke-thin) solid var(--border-subtle);
+  border: var(--stroke-thin) solid var(--border-subtle);
   border-radius: var(--radius-control);
   min-width: 0;
 }
@@ -44,7 +44,7 @@
   font-size: var(--text-size-body);
   color: var(--accent-hover);
   background: linear-gradient(160deg, var(--bg-elevated), var(--bg-void));
-  border: var(--primitive-stroke-thin) solid var(--border-strong);
+  border: var(--stroke-thin) solid var(--border-strong);
   flex-shrink: 0;
 }
 
@@ -74,7 +74,7 @@
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--status-success);
-  border: var(--primitive-stroke-thin) solid var(--success-border);
+  border: var(--stroke-thin) solid var(--success-border);
   border-radius: var(--radius-pill);
   padding: 0.15rem var(--gap-control);
   white-space: nowrap;

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import type { Character } from '../lib/character'
 import type { CampaignSetup, WorldEntity } from '../types'
+import '../../styles/modules/NewCampaignModal.module.css'
 
 export interface NewCampaignModalProps {
   open: boolean
@@ -169,6 +170,7 @@ export function NewCampaignModal({
         <form className="new-campaign-form" onSubmit={handleStart}>
           <label htmlFor="campaign-prompt">Campaign prompt</label>
           <textarea
+            className="new-campaign-prompt"
             id="campaign-prompt"
             aria-label="Campaign prompt"
             value={prompt}

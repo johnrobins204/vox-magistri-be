@@ -1,14 +1,14 @@
-@layer primitives, semantic, base, layout, controls, modals, components;
+@layer primitives, semantics, components, modules;
 
 @import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Alegreya:ital,wght@0,400;0,500;0,700;1,400;1,500&family=Space+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap");
 
 /* Foundation */
 @import "./styles/base/primitive.css" layer(primitives);
-@import "./styles/base/semantic.css" layer(semantic);
-@import "./styles/base/base.css" layer(base);
-@import "./styles/base/layout.css" layer(layout);
-@import "./styles/base/controls.css" layer(controls);
-@import "./styles/base/modals.css" layer(modals);
+@import "./styles/base/semantic.css" layer(semantics);
+@import "./styles/base/base.css" layer(components);
+@import "./styles/base/layout.css" layer(components);
+@import "./styles/base/controls.css" layer(components);
+@import "./styles/base/modals.css" layer(components);
 
 /* Global Component Stylesheets */
 @import "./styles/components/SceneBar.css" layer(components);

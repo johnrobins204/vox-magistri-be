@@ -13,7 +13,7 @@
   font-weight: var(--font-weight-heading);
   line-height: var(--line-height-ui);
   color: var(--accent-hover);
-  border: var(--primitive-stroke-thin) solid var(--border-strong);
+  border: var(--stroke-thin) solid var(--border-strong);
   border-radius: var(--radius-control);
   background: linear-gradient(180deg, var(--bg-elevated), var(--bg-surface));
   cursor: pointer;
@@ -63,7 +63,7 @@ button.ghost,
   font-weight: var(--font-weight-heading);
   color: var(--text-secondary);
   background: transparent;
-  border: var(--primitive-stroke-thin) solid var(--border-subtle);
+  border: var(--stroke-thin) solid var(--border-subtle);
   border-radius: var(--radius-control);
   cursor: pointer;
   transition:
@@ -102,7 +102,7 @@ button.ghost,
   line-height: var(--line-height-caption);
   color: var(--text-secondary);
   background: var(--bg-void);
-  border: var(--primitive-stroke-thin) solid var(--border-subtle);
+  border: var(--stroke-thin) solid var(--border-subtle);
   border-radius: var(--radius-pill);
 }
 
@@ -113,7 +113,7 @@ button.ghost,
   font-weight: var(--font-weight-ui);
   color: var(--text-secondary);
   background: transparent;
-  border: var(--primitive-stroke-thin) solid var(--border-subtle);
+  border: var(--stroke-thin) solid var(--border-subtle);
   border-radius: var(--radius-pill);
 }
 
@@ -128,12 +128,12 @@ button.ghost,
 :where(input:not([type="checkbox"], [type="radio"]), textarea, select) {
   color: var(--text-primary);
   background: var(--bg-void);
-  border: var(--primitive-stroke-thin) solid var(--border-subtle);
+  border: var(--stroke-thin) solid var(--border-subtle);
   border-radius: var(--radius-control);
 }
 
 :where(.text-input, input, textarea, select):focus-visible {
-  outline: var(--primitive-stroke-medium) solid var(--accent-hover);
+  outline: var(--stroke-medium) solid var(--accent-hover);
   outline-offset: 2px;
   border-color: var(--accent-primary);
   box-shadow: var(--focus-ring);
@@ -148,7 +148,7 @@ button.ghost,
   padding: var(--gap-tight) var(--gap-control);
   color: var(--text-primary);
   background: var(--bg-void);
-  border: var(--primitive-stroke-thin) solid var(--border-subtle);
+  border: var(--stroke-thin) solid var(--border-subtle);
   border-radius: var(--radius-tight);
 }
 
@@ -182,7 +182,7 @@ button.ghost,
   line-height: var(--line-height-ui);
   color: var(--text-primary);
   background: var(--bg-void);
-  border: var(--primitive-stroke-thin) solid var(--border-subtle);
+  border: var(--stroke-thin) solid var(--border-subtle);
   border-radius: var(--radius-control);
 }
 
@@ -241,7 +241,7 @@ button.ghost,
   line-height: var(--line-height-ui);
   color: var(--text-secondary);
   background: var(--bg-void);
-  border: var(--primitive-stroke-thin) solid var(--border-subtle);
+  border: var(--stroke-thin) solid var(--border-subtle);
   border-radius: var(--radius-control);
 }
 
@@ -260,7 +260,7 @@ button.ghost,
   align-items: stretch;
   gap: 0;
   padding: 0 var(--gap-element);
-  border-bottom: var(--primitive-stroke-thin) solid var(--border-subtle);
+  border-bottom: var(--stroke-thin) solid var(--border-subtle);
   background: color-mix(in srgb, var(--bg-surface) 82%, var(--bg-void));
 }
 
@@ -292,8 +292,8 @@ button.ghost,
   content: "";
   position: absolute;
   inset-inline: var(--gap-element);
-  bottom: calc(var(--primitive-stroke-thin) * -1);
-  height: var(--primitive-stroke-medium);
+  bottom: calc(var(--stroke-thin) * -1);
+  height: var(--stroke-medium);
   background: transparent;
   transition: background-color var(--transition-control);
 }
@@ -307,7 +307,7 @@ button.ghost,
 }
 
 .game-tabs [role="tab"]:focus-visible {
-  outline: var(--primitive-stroke-medium) solid var(--accent-hover);
+  outline: var(--stroke-medium) solid var(--accent-hover);
   outline-offset: -3px;
 }
 
@@ -326,7 +326,7 @@ button.ghost,
   min-height: 2.5rem;
   padding: var(--gap-control) var(--gap-element);
   background: var(--bg-void);
-  border: var(--primitive-stroke-thin) solid var(--border-subtle);
+  border: var(--stroke-thin) solid var(--border-subtle);
   border-radius: var(--radius-control);
   cursor: pointer;
 }

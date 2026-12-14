@@ -1,3 +1,4 @@
+@layer modules {
 /* ==========================================================================
    CHARACTER CREATOR MODAL (Component-scoped form, steppers & species grid)
    Pair with global classes: <div className="modal modal--lg"> + .modal-scroll + .modal-actions
@@ -19,7 +20,7 @@
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--accent-primary);
-  border-bottom: var(--primitive-stroke-thin) solid var(--border-subtle);
+  border-bottom: var(--stroke-thin) solid var(--border-subtle);
 }
 
 /* Ability Score Steppers */
@@ -36,8 +37,9 @@
   gap: var(--gap-control);
   padding: var(--gap-tight) var(--gap-control);
   background: var(--bg-void);
-  border: var(--primitive-stroke-thin) solid var(--border-subtle);
+  border: var(--stroke-thin) solid var(--border-subtle);
   border-radius: var(--radius-control);
+}
 }
 
 .abilityKey {

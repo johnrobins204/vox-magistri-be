@@ -8,7 +8,7 @@
   max-height: calc(100dvh - var(--gap-grid));
   overflow: auto;
   padding: var(--gap-element);
-  border: var(--primitive-stroke-thin) solid var(--border-strong);
+  border: var(--stroke-thin) solid var(--border-strong);
   border-radius: var(--radius-card);
   background: var(--bg-elevated);
   box-shadow: 0 8px 24px var(--overlay-shadow-lg);

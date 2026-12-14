@@ -136,7 +136,7 @@ about 9.5 KB (`AGENTS.md` plus `copilot-instructions.md`); the eight agent files
 | React Developer | Exactly one frontend React/TypeScript task or work package, test first | read, search, edit, execute, todo | mai-code-2-flash | Yes | none | Components, client state/data flow, types and Vitest tests |
 | Session Cleanup Agent | Gate, spec verification, backlog update, stage, draft commit | read, search, edit, execute, agent, todo | mai-code-2-flash | Yes | Code Reviewer Subagent | Backlog (via CLI), git index |
 | Code Reviewer Subagent | Spec-compliance audit of the diff | read, search, execute | mai-code-2 | No | none | Nothing (report only) |
-| CSS Developer | One frontend styling task end to end | read, search, edit, execute, todo | mai-code-2-flash | Yes | none | `frontend/` styles and minimal structural TSX |
+| CSS Developer | One frontend styling package end to end, test first | read, search, edit, execute, todo | mai-code-2-flash | Yes | none | `frontend/` styles and minimal structural TSX |
 
 `model:` is a declared preference in the agent definition. Whether the host honours it
 per invocation depends on the host and the user's subagent settings; treat it as intent.
@@ -147,19 +147,25 @@ Observations that matter for the architecture:
   lighter model; analysis, spec authoring and review run on the stronger one. This is
   only viable because work packages are written to be executable by a smaller model
   from a slice alone (§7).
-- **Exactly three code-writers.** Python Developer owns backend/tooling, React
-  Developer owns component behavior and client data flow, and CSS Developer owns
-  visual styling and responsive behavior. The handoff from spec to implementation
-  should select the writer whose scope matches the package; a package crossing
-  those boundaries should be split or explicitly coordinated.
+- **Exactly three code-writers, with separate package roles.** Python Developer
+  owns backend/tooling and Python governance, React Developer owns component
+  behavior, client data flow and frontend structural tests, and CSS Developer
+  owns visual styling and responsive behavior. A documentation/tooling package
+  owns workflow/docs but not product behavior. CSS, React structural-test,
+  Python governance/lint and workflow/docs work are separate one-writer
+  packages rather than work one writer absorbs for another.
 - **Least privilege by tool list.** The two design-authoring agents cannot execute commands;
   the reviewer cannot edit; only the orchestrator and cleanup agent can launch agents.
   None of the three code-writers can launch agents, so delegation depth is at most two.
 - - **Delegation graph is shallow and acyclic.** Orchestrator → {Architect, Spec Writer,
   Python Developer, React Developer, CSS Developer}; Cleanup → {Reviewer}. No agent can
   re-enter the orchestrator.
-- **CSS is deliberately off-pipeline.** It does not require a spec, ADR or backlog item
-  (its own definition says so), and is reachable by handoff or direct request.
+- **CSS is governed as package work.** It preserves
+  `primitives -> semantics -> components -> modules`, with leftward-only
+  dependencies. `frontend/src/index.css` is the one global import owner, while
+  the owning component imports its CSS module. Proposed semantic/ADR/pattern
+  changes require explicit human acceptance before implementation; changing an
+  accepted pattern also requires architect review and human sign-off.
 
 ### 4.2 Host-provided agents [Host]
 
@@ -226,7 +232,7 @@ sequenceDiagram
 | 1 Restate and log | Free-text requirement | Orchestrator | RFC 2119 restatement; `REQ-NNNN` created `in_progress` with four default tasks | `backlog.py` writes; schema test | None |
 | 2 Architecture review | REQ id, restatement | Senior Architect | ADR (`proposed`) or "no ADR, pattern X applies"; new patterns at `proposed` | ADR under 10,000 bytes; linter for any checkable pattern rule | **Accept** ADR and patterns |
 | 3 Spec | REQ id, ADR path | Spec Writer | `docs/specs/SPEC-NNNN-*.md`: Test Spec first, then packages, then other details | Spec under 20,000 bytes; `spec_slice.py --list` parses | Review (implicit) |
-| 4 Implement | One `WP-n` slice | Python or React Developer, or CSS Developer for a styling task | Tests then code limited to the package file list or assigned task | Targeted checks, then applicable gate/build | Chooses when to start next package |
+| 4 Implement | One accepted `WP-n` slice | Python, React or CSS Developer; docs packages use the documentation/tooling role | Tests first, then code/docs limited to the package file list | Targeted checks, then applicable gate/build/docs check | Chooses when to start next package |
 | 5 Verify and stage | REQ/spec, diff | Cleanup (+ Reviewer if risky) | Backlog updated, changes staged, commit drafted | `scripts/gate.sh`; reviewer cites `file:line` | **Commit** |
 
 Stages 1 to 3 are the orchestrator's "three steps"; its own text also numbers
@@ -239,7 +245,7 @@ behavioural one (§11).
 |---|---|
 | Architect finds no ADR trigger and an existing pattern covers the work | "Spec-lite" passed to the Spec Writer; ADR skipped |
 | React behavior or TypeScript integration task | React Developer directly or from a frontend work package |
-| Styling or frontend layout task | CSS Developer directly, no backlog item required |
+| Styling or frontend layout package | CSS Developer, test first after the acceptance gate |
 | Prioritisation question | `feature-priorities` skill; output feeds a later `/new-req` |
 | Trivial, single-module, reversible change | Direct edit with the gate; the coworking flow is for non-trivial requirements |
 
@@ -265,6 +271,7 @@ weights; "do nothing" is a legitimate option.
 | Spec | `docs/specs/SPEC-NNNN-*.md` | Spec Writer | n/a | Edit; sliced for reads |
 | Charter | `docs/constraints.md` | Human | Human | Edit |
 | Code and tests | git | Python Developer, React Developer, CSS Developer | Human commit | Edit then stage |
+| Workflow documentation/tooling docs | Named documentation files | Documentation/tooling package | Human commit | Edit then stage; never owns CSS or product implementation |
 
 ### 6.2 Traceability chain
 
@@ -301,7 +308,7 @@ Context size per model call is treated as the primary cost driver. [Verified] me
 
 | Mechanism | Problem solved | Enforcement |
 |---|---|---|
-| `scripts/spec_slice.py SPEC WP-n` | Python or React Developer needs one package, not a 20 KB spec | Tool; agent text forbids reading whole specs |
+| `scripts/spec_slice.py SPEC WP-n` | A package writer needs one package, not a 20 KB spec | Tool; agent text forbids reading whole specs |
 | `scripts/backlog.py` terse commands | `BACKLOG.json` and `LOG.md` are large | Agent text forbids opening them; schema test |
 | Spec ≤ 20,000 B, ADR ≤ 10,000 B (new ones) | Artifacts grow without bound | `tests/test_patterns.py` |
 | "Mechanically enforced" table in the pattern INDEX | Agents re-reading pattern prose to re-check rules | Convention plus the linter itself |
@@ -351,7 +358,7 @@ a change to the backlog workflow cannot silently leave the guidance stale.
 
 | Gate | When | Decision | Mechanically enforced? |
 |---|---|---|---|
-| G1 Acceptance | After stage 3 | Accept or amend proposed ADR and patterns before implementation | **No** [Convention] |
+| G1 Acceptance | After stage 3, before any dependent implementation | Explicitly accept or amend proposed semantic/ADR/pattern changes; accepted-pattern changes also need architect review and human sign-off | Governance checks plus workflow convention |
 | G2 Package selection | Between packages | Start next work package; confirm the spec still stands | No |
 | G3 Commit | After stage 5 | Review the diff and drafted message; commit and push | Agents are told not to commit [Convention] |
 | G4 Charter change | Any time | Expand scope beyond the charter | Charter text only |
@@ -366,7 +373,7 @@ a change to the backlog workflow cannot silently leave the guidance stale.
 | Code-writers cannot launch agents | Tool allow-list | **Structural** [Verified] |
 | Reviewer and cleanup agent use `execute` only for read-only git and named scripts | Agent text | **Prompt only** |
 | No `git commit` or `git push` by cleanup or code-writers | Agent text | **Prompt only** |
-| Python/React Developer edits only inside the package file list | Agent text | **Prompt only**; the diff review in stage 5 is the detective control |
+| Every package writer edits only inside the package file list | Agent text | **Prompt only**; the diff review in stage 5 is the detective control |
 | Never hand-edit `BACKLOG.json` / `LOG.md` | Agent text and schema test | Detective only: drift is caught after the fact by `sync --check` and the schema test |
 | Do not mark an ADR or pattern `accepted` | Agent text | **Prompt only** |
 
@@ -379,7 +386,10 @@ a change to the backlog workflow cannot silently leave the guidance stale.
 | New feature, need, or bug with design impact | `/new-req` → full pipeline | Needs traceability, architecture check, spec |
 | "What should we build next?" | `feature-priorities` skill | Evidence-based; does not change code |
 | React component behavior, state, hooks, client data flow, TypeScript/API integration | React Developer | Own React and Vitest checks; use the same spec pipeline for governed work |
-| Styling, responsive layout, accessibility of existing UI | CSS Developer | Own visual architecture and checks; no backlog needed |
+| Styling, responsive layout, accessibility of existing UI | CSS Developer | Own the four-layer CSS architecture and focused checks after acceptance |
+| React structural tests, markup or TypeScript behavior | React Developer | Structural/frontend behavior remains separate from CSS |
+| Python governance or lint tooling | Python Developer | Backend/tooling owner keeps governance checks with Python |
+| Agent workflow or documentation tooling changes | Documentation/tooling package | Must not own or implement CSS, frontend or other product behavior |
 | Small, reversible, single-module change | Direct edit plus gate | Charter: smallest edit |
 | "Is this finished?" | `/wrap-up` | Gate, spec check, backlog, staging |
 | Question about the code | Direct read/search | No workflow needed |
@@ -396,7 +406,8 @@ mechanical; 4 to 6 rely on the cleanup agent and the human.
 1. `scripts/gate.sh` passes (pytest including the pattern linter, ruff, black).
 2. Backlog schema and generated log are in sync (`backlog.py sync --check`).
 3. New specs and ADRs are inside their size budgets.
-4. Each work package's acceptance criteria are marked met with evidence; unmet items
+4. Each work package was executed test-first and its acceptance criteria are marked
+   met with evidence; unmet items
    become follow-ups, and the requirement is **not** marked complete while gaps remain.
 5. Production wiring has a real caller and the end-to-end path was exercised where
    practical; any manual-only gap is recorded as incomplete, not implied covered.
@@ -413,7 +424,7 @@ Severity is relative to this project's charter. Each item states what was verifi
 |---|---|---|---|---|---|
 | F1 | **Frontend unit tests are not run anywhere.** `frontend/package.json` defines `npm test` (Vitest) and the frontend has `*.test.tsx` files, but neither `gate.sh` nor `ci.yml` calls it; CI runs only `npm run build`. | `scripts/gate.sh`, `.github/workflows/ci.yml`, `frontend/package.json` | A green gate and green CI can coexist with failing UI tests. Verification is currently manual (backlog follow-ups cite manual Vitest runs). | Add `npm test` to CI; decide whether the gate includes frontend steps. | High |
 | F2 | **Gate and CI are not equivalent**, despite guidance saying the gate runs "the same three steps". Gate has no frontend build; CI has no distinction for agent runs. | Same files | Agent "done" can be weaker than CI "done". | Make one definition authoritative, e.g. gate calls the same commands as CI. | Med |
-| F3 | **Human acceptance (G1) is not enforced.** No test or script checks that an ADR or pattern referenced by an implemented spec is `accepted`. 13 of 37 ADRs and 4 of 24 patterns are `proposed`. | Status counts via `grep` of front matter; `tests/test_patterns.py` has no status check | Work can start or ship on unreviewed decisions; "proposed" can silently become permanent. | Add a lightweight check: specs with status beyond `draft` must link only to accepted ADRs; or periodically triage the 13 and 4. | Med |
+| F3 | **Human acceptance (G1) is only partly enforced.** Focused governance checks can pin named accepted artifacts, but the general rule still depends on workflow text and package review. | `tests/test_patterns.py`, handoff and package guidance | A proposed decision outside a focused check could still be implemented without the acceptance evidence being reviewed. | Keep one explicit pre-implementation gate in each governed flow; consider a general spec-to-decision status check later. | Med |
 | F4 | **Several restrictions are prompt-level.** "No commit", "read-only execute", "stay in file list" depend on model compliance. | §8.4 | Low impact at hobby scale; would matter with more autonomy or more contributors. | Keep the diff review at stage 5; consider host-level command allow-lists if available. | Low |
 | F5 | **Documentation drift:** (a) guidance refers to `/new-req` and `/wrap-up` *prompts*, but `.github/prompts/` is empty and they are skills in `.github/skills/`; (b) `tests.instructions.md` and `AGENTS.md` say the gate runs `ruff`/`black` on `app tests`, the script and CI also cover `scripts`. | Directory listing; `scripts/gate.sh` | Misleads new readers and agents; (b) could make an agent narrow its lint scope. | Update the three texts; the backlog schema test already guards similar guidance and could be extended. | Low |
 | F6 | **Stage numbering inconsistency** in the orchestrator definition (three steps, but "stage 3" and "stage 4" for architecture and spec). | `coworking.agent.md` | Cosmetic; can confuse handoff language. | Align numbering. | Low |

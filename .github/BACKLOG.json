@@ -2118,6 +2118,27 @@
         "Final gate: 6 pytest failures (2210 passed, 4 skipped): inference workflows x2, spec budget, slash dispatch, store migration and tool calling.",
         "Human accepted ADR-0062; its on-disk front matter still says proposed and needs to be brought into sync."
       ]
+    },
+    {
+      "id": "REQ-0092",
+      "title": "Operationalize inherited CSS design hierarchy",
+      "restatement": "The CSS skill, inherited-style implementation, pattern lint rules and tests, coworking workflow, and relevant documentation MUST consistently operationalize the primitives -> semantics -> components -> modules hierarchy and guard it against regressions. They MUST clearly define ownership and permitted dependencies at each layer, keep proposed semantic or accepted-pattern changes unaccepted pending explicit human sign-off, and MUST scope CSS, lint/tooling, and workflow/documentation changes into separate test-first work packages. This workflow MUST NOT implement product code or alter accepted patterns without explicit human approval.",
+      "status": "blocked",
+      "created_at": "2026-12-14",
+      "updated_at": "2026-12-14",
+      "adr_id": "ADR-0063",
+      "spec_path": "docs/specs/SPEC-0082-layered-css-governance.md",
+      "tasks": [
+        "[COMPLETE] Restate requirement",
+        "[COMPLETE] Architecture review",
+        "[COMPLETE] Spec drafting",
+        "[COMPLETE] Implementation (focused CSS architecture and governance gates pass)"
+      ],
+      "follow_ups": [
+        "Restore AboutModal.module.css ownership at the current AboutModal location and rerun the focused style-audit suite; current unrelated component relocation leaves the module orphaned.",
+        "Re-run the frontend build and repository gate after the unrelated in-progress frontend refactor restores missing exports/paths; current failures include broken imports and moved components outside REQ-0092.",
+        "Resolved module ownership follow-up at the relocated About, Diary, NewCampaign, and AdminCard owners; final repository build/gate still waits on the unrelated in-progress component refactor and SPEC-0075 size failure."
+      ]
     }
   ]
 }
