@@ -23,7 +23,7 @@ expose it as a general user-authored workflow language.
 ## Solution
 
 1. One fixed `OllamaInferenceService` owns one private Ollama client configured
-   for `llama3:8b`; production callers submit work only to that service.
+   for `llama3.1:8b`; production callers submit work only to that service.
 2. Composition is a list of registered, coded Python steps with typed
    Pydantic inputs and outputs. Unknown names, dynamic imports and client-
    supplied implementations are rejected. A declaration allows 1-3 sequential

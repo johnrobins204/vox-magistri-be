@@ -112,7 +112,7 @@ def test_inference_queue_stream_completion_and_error_contract_is_stable(
     assert [event.kind for event in failed_subscriber.drain()] == [InferenceEventKind.ERROR]
     failed = store.get_message("s1", "u2")
     assert failed["status"] == "error"
-    assert failed["meta"]["error"] == "stream down"
+    assert failed["meta"]["error"] == "workflow step failed"
     assert len(store.list_messages("s1")) == 3
 
 

@@ -1,8 +1,10 @@
 from __future__ import annotations
 
-from typing import Literal
+from collections.abc import Callable
+from dataclasses import asdict
+from typing import Literal, Protocol
 
-from pydantic import ValidationError
+from pydantic import BaseModel, ConfigDict, Field
 
 from app.config import PromptSettings
 from app.intelligence.adjudication import (
@@ -41,6 +43,208 @@ class PipelineResult(SchemaPipelineResult):
         }
 
 
+class _WorkflowContract(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+
+class NarratorVoiceContract(_WorkflowContract):
+    tone: str
+    dm_persona: str
+    verbosity: str
+    sensory_focus: str
+    consequence_level: str
+
+    @classmethod
+    def from_params(cls, value: NarratorVoiceParams) -> NarratorVoiceContract:
+        return cls.model_validate(asdict(value))
+
+    def to_params(self) -> NarratorVoiceParams:
+        return NarratorVoiceParams(**self.model_dump())
+
+
+class AdjudicationWorkflowInput(_WorkflowContract):
+    state: AdjudicationState
+    voice: NarratorVoiceContract
+    enable_adjudication: bool = True
+
+
+class AdjudicationStepOutput(_WorkflowContract):
+    state: AdjudicationState
+    voice: NarratorVoiceContract
+    adjudication: AdjudicationOutcome
+    fallbacks: list[Fallback] = Field(default_factory=list)
+
+
+class WorkflowChatProvider(Protocol):
+    def chat(
+        self,
+        messages: list[dict[str, str]],
+        emit_token: Callable[[str], None],
+    ) -> str: ...
+
+
+def _fallback_outcome(state: AdjudicationState) -> AdjudicationOutcome:
+    targets: list[str] = []
+    for evidence in state.action_evidence[:20]:
+        if not isinstance(evidence, dict):
+            continue
+        for key in ("target_id", "target", "id"):
+            value = evidence.get(key)
+            if isinstance(value, str) and value and value not in targets:
+                targets.append(value)
+            if len(targets) >= 20:
+                break
+        if len(targets) >= 20:
+            break
+
+    roll_values = [
+        evidence for evidence in state.action_evidence[:20] if isinstance(evidence, dict)
+    ]
+    for evidence in roll_values:
+        value = evidence.get("value", evidence.get("roll"))
+        dc = evidence.get("dc")
+        if (
+            isinstance(value, int)
+            and not isinstance(value, bool)
+            and isinstance(dc, int)
+            and not isinstance(dc, bool)
+        ):
+            if value >= dc:
+                return AdjudicationOutcome(
+                    outcome="success",
+                    reason="Bounded evidence meets the action threshold.",
+                    targets=targets,
+                    consequences=[],
+                    notes="Bounded action evidence resolved the roll.",
+                )
+            return AdjudicationOutcome(
+                outcome="fail",
+                reason="Bounded evidence does not meet the action threshold.",
+                targets=targets,
+                consequences=[],
+                notes="Bounded action evidence resolved the roll.",
+            )
+
+    if roll_values:
+        return AdjudicationOutcome(
+            outcome="partial",
+            reason="Bounded evidence is insufficient for a definitive adjudication.",
+            targets=targets,
+            consequences=[],
+            notes="Only bounded fallback evidence was available.",
+        )
+    return AdjudicationOutcome(
+        outcome="partial",
+        reason="No bounded action evidence is available.",
+        targets=targets,
+        consequences=[],
+        notes="Only bounded fallback evidence was available.",
+    )
+
+
+def _fallback_narration(outcome: AdjudicationOutcome) -> NarratorOutcome:
+    if outcome.outcome == "success":
+        prefix = "Success"
+    elif outcome.outcome == "fail":
+        prefix = "Failure"
+    else:
+        prefix = "Partial"
+    reason = outcome.reason.strip() if outcome.reason else "The action resolves."
+    return NarratorOutcome(narration=f"{prefix}: {reason}")
+
+
+def _adjudication_step(
+    value: BaseModel,
+    provider: WorkflowChatProvider,
+    _emit_token: Callable[[str], None],
+) -> AdjudicationStepOutput:
+    step_input = AdjudicationWorkflowInput.model_validate(value)
+    if not step_input.enable_adjudication:
+        return AdjudicationStepOutput(
+            state=step_input.state,
+            voice=step_input.voice,
+            adjudication=_fallback_outcome(step_input.state),
+            fallbacks=["adjudicator"],
+        )
+    text = provider.chat(
+        [{"role": "user", "content": build_adjudication_prompt(step_input.state)}],
+        lambda _token: None,
+    )
+    return AdjudicationStepOutput(
+        state=step_input.state,
+        voice=step_input.voice,
+        adjudication=parse_adjudicator_output(text),
+        fallbacks=[],
+    )
+
+
+def _adjudication_fallback(
+    value: BaseModel,
+    _error: Exception,
+) -> AdjudicationStepOutput:
+    step_input = AdjudicationWorkflowInput.model_validate(value)
+    return AdjudicationStepOutput(
+        state=step_input.state,
+        voice=step_input.voice,
+        adjudication=_fallback_outcome(step_input.state),
+        fallbacks=["adjudicator"],
+    )
+
+
+def _narration_step(
+    value: BaseModel,
+    provider: WorkflowChatProvider,
+    emit_token: Callable[[str], None],
+) -> PipelineResult:
+    step_input = AdjudicationStepOutput.model_validate(value)
+    state = step_input.state
+    player_intent = state.player_intent if isinstance(state.player_intent, dict) else {}
+    if player_intent.get("narration_contract") == "legacy":
+        state = state.model_copy(
+            update={
+                "player_intent": {
+                    **player_intent,
+                    "adjudicator_fallback": "adjudicator" in step_input.fallbacks,
+                }
+            }
+        )
+    prompt = build_adjudication_narrator_prompt(
+        step_input.adjudication,
+        state,
+        step_input.voice.to_params(),
+    )
+    text = provider.chat(
+        [{"role": "user", "content": prompt}],
+        lambda _token: None,
+    )
+    try:
+        narrator = parse_narrator_output(text)
+    except ValueError:
+        if player_intent.get("narration_contract") != "legacy":
+            raise
+        if not isinstance(text, str) or not text.strip():
+            raise
+        narrator = NarratorOutcome(narration=text.strip())
+    emit_token(narrator.narration)
+    return PipelineResult(
+        adjudication=step_input.adjudication.model_copy(deep=True),
+        narrator=narrator.model_copy(deep=True),
+        fallbacks=list(step_input.fallbacks),
+    )
+
+
+def _narration_fallback(
+    value: BaseModel,
+    _error: Exception,
+) -> PipelineResult:
+    step_input = AdjudicationStepOutput.model_validate(value)
+    return PipelineResult(
+        adjudication=step_input.adjudication.model_copy(deep=True),
+        narrator=_fallback_narration(step_input.adjudication),
+        fallbacks=[*step_input.fallbacks, "narrator"],
+    )
+
+
 class AdjudicationPipeline:
     def __init__(
         self,
@@ -67,6 +271,7 @@ class AdjudicationPipeline:
         self.inference = inference
         self.enable_adjudication = bool(enable_adjudication)
         self.voice = selected_voice
+        self.message_id: str | None = None
 
     def _default_voice(self) -> NarratorVoiceParams:
         voice = self.voice
@@ -76,76 +281,6 @@ class AdjudicationPipeline:
             raise TypeError("voice must be a NarratorVoiceParams")
         return NarratorVoiceParams("neutral", "classic_dm", "normal", "balanced", "moderate")
 
-    @staticmethod
-    def _fallback_outcome(state: AdjudicationState) -> AdjudicationOutcome:
-        targets: list[str] = []
-        for evidence in state.action_evidence[:20]:
-            if not isinstance(evidence, dict):
-                continue
-            for key in ("target_id", "target", "id"):
-                value = evidence.get(key)
-                if isinstance(value, str) and value and value not in targets:
-                    targets.append(value)
-                if len(targets) >= 20:
-                    break
-            if len(targets) >= 20:
-                break
-
-        roll_values = [
-            evidence for evidence in state.action_evidence[:20] if isinstance(evidence, dict)
-        ]
-        for evidence in roll_values:
-            value = evidence.get("value", evidence.get("roll"))
-            dc = evidence.get("dc")
-            if (
-                isinstance(value, int)
-                and not isinstance(value, bool)
-                and isinstance(dc, int)
-                and not isinstance(dc, bool)
-            ):
-                if value >= dc:
-                    return AdjudicationOutcome(
-                        outcome="success",
-                        reason="Bounded evidence meets the action threshold.",
-                        targets=targets,
-                        consequences=[],
-                        notes="Bounded action evidence resolved the roll.",
-                    )
-                return AdjudicationOutcome(
-                    outcome="fail",
-                    reason="Bounded evidence does not meet the action threshold.",
-                    targets=targets,
-                    consequences=[],
-                    notes="Bounded action evidence resolved the roll.",
-                )
-
-        if roll_values:
-            return AdjudicationOutcome(
-                outcome="partial",
-                reason="Bounded evidence is insufficient for a definitive adjudication.",
-                targets=targets,
-                consequences=[],
-                notes="Only bounded fallback evidence was available.",
-            )
-        return AdjudicationOutcome(
-            outcome="partial",
-            reason="No bounded action evidence is available.",
-            targets=targets,
-            consequences=[],
-            notes="Only bounded fallback evidence was available.",
-        )
-
-    @staticmethod
-    def _fallback_narration(outcome: AdjudicationOutcome) -> NarratorOutcome:
-        if outcome.outcome == "success":
-            prefix = "Success"
-        elif outcome.outcome == "fail":
-            prefix = "Failure"
-        else:
-            prefix = "Partial"
-        reason = outcome.reason.strip() if outcome.reason else "The action resolves."
-        return NarratorOutcome(narration=f"{prefix}: {reason}")
-
     def run(
         self,
         state: AdjudicationState,
@@ -154,72 +289,38 @@ class AdjudicationPipeline:
         if not isinstance(state, AdjudicationState):
             raise TypeError("state must be an AdjudicationState")
 
-        fallbacks: list[Fallback] = []
-        player_intent = state.player_intent if isinstance(state.player_intent, dict) else {}
-        narration_contract = player_intent.get("narration_contract")
-        if self.enable_adjudication:
-            try:
-                adjudicator_text = self.inference.generate(build_adjudication_prompt(state))
-                outcome = parse_adjudicator_output(adjudicator_text)
-            except (
-                RuntimeError,
-                TimeoutError,
-                ConnectionError,
-                OSError,
-                ValueError,
-                ValidationError,
-            ):
-                logger.warning(
-                    "adjudication_pipeline.fallback",
-                    extra={"stage": "adjudicator", "fallback_count": 1},
-                )
-                fallbacks.append("adjudicator")
-                outcome = self._fallback_outcome(state)
-        else:
-            fallbacks.append("adjudicator")
-            outcome = self._fallback_outcome(state)
-
         selected_voice = voice if voice is not None else self._default_voice()
         if not isinstance(selected_voice, NarratorVoiceParams):
             raise TypeError("voice must be a NarratorVoiceParams")
+        from app.intelligence.workflows import WorkflowSubmission
 
-        try:
-            if narration_contract == "legacy":
-                narration_state = state.model_copy(
-                    update={
-                        "player_intent": {
-                            **player_intent,
-                            "adjudicator_fallback": "adjudicator" in fallbacks,
-                        }
-                    }
-                )
-                narrator_text = self.inference.generate(
-                    build_adjudication_narrator_prompt(outcome, narration_state, selected_voice)
-                )
-                try:
-                    narrator = parse_narrator_output(narrator_text)
-                except (ValueError, ValidationError):
-                    if not isinstance(narrator_text, str) or not narrator_text.strip():
-                        raise
-                    narrator = NarratorOutcome(narration=narrator_text.strip())
-            else:
-                narrator_text = self.inference.generate(
-                    build_adjudication_narrator_prompt(outcome, state, selected_voice)
-                )
-                narrator = parse_narrator_output(narrator_text)
-        except (RuntimeError, TimeoutError, ConnectionError, OSError, ValueError, ValidationError):
+        output = self.inference.submit_workflow(
+            WorkflowSubmission(
+                workflow="adjudication_narration",
+                input=AdjudicationWorkflowInput(
+                    state=state,
+                    voice=NarratorVoiceContract.from_params(selected_voice),
+                    enable_adjudication=self.enable_adjudication,
+                ).model_dump(mode="json"),
+            ),
+            message_id=self.message_id,
+        )
+        result = PipelineResult.model_validate(output)
+        for fallback in result.fallbacks:
             logger.warning(
                 "adjudication_pipeline.fallback",
-                extra={"stage": "narrator", "fallback_count": 1},
+                extra={"stage": fallback, "fallback_count": 1},
             )
-            fallbacks.append("narrator")
-            narrator = self._fallback_narration(outcome)
-
-        return PipelineResult(
-            adjudication=outcome.model_copy(deep=True),
-            narrator=narrator.model_copy(deep=True),
-            fallbacks=list(fallbacks),
-        )
+        return result.model_copy(deep=True)
 
 
-__all__ = ["AdjudicationPipeline", "PipelineResult"]
+__all__ = [
+    "AdjudicationPipeline",
+    "AdjudicationStepOutput",
+    "AdjudicationWorkflowInput",
+    "PipelineResult",
+    "_adjudication_fallback",
+    "_adjudication_step",
+    "_narration_fallback",
+    "_narration_step",
+]

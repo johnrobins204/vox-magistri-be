@@ -6,6 +6,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+PUBLIC_WORKFLOW_ERROR = "workflow step failed"
+
 
 class WorkflowModel(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -31,7 +33,12 @@ class StepDeclaration(WorkflowModel):
 
 
 class WorkflowSubmission(WorkflowModel):
-    workflow: Literal["plain_chat"]
+    workflow: Literal[
+        "plain_chat",
+        "adjudication_narration",
+        "rules_query_expansion",
+        "rules_training_fallback",
+    ]
     input: dict[str, object] = Field(default_factory=dict)
 
 
@@ -41,7 +48,12 @@ class NormalizedWorkflowError(WorkflowModel):
 
 
 class WorkflowTrace(WorkflowModel):
-    workflow: Literal["plain_chat"]
+    workflow: Literal[
+        "plain_chat",
+        "adjudication_narration",
+        "rules_query_expansion",
+        "rules_training_fallback",
+    ]
     step: str
     generation: int = Field(ge=1, le=3)
     attempt: int = Field(ge=1, le=4)

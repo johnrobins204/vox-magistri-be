@@ -13,6 +13,8 @@ from queue import Empty, Full, Queue
 from typing import Any
 from uuid import uuid4
 
+from pydantic import BaseModel
+
 from app.intelligence.client import OllamaClient
 from app.intelligence.prompts import (
     build_final_chat_messages,
@@ -23,24 +25,34 @@ from app.intelligence.prompts import (
     select_world_entities,
 )
 from app.intelligence.tool_handler import detect_tool, message_kind
+from app.intelligence.tools import ToolError
 from app.intelligence.voice_config import load_voice_configs
 from app.intelligence.workflows import (
     PlainChatOutput,
+    WorkflowCancelled,
     WorkflowExecutor,
     WorkflowSubmission,
     WorkflowTrace,
     resolve_workflow,
 )
+from app.intelligence.workflows.contracts import PUBLIC_WORKFLOW_ERROR
 from app.models.character.character import Character
 from app.reference.species import Species
 from app.services.inference_lifecycle import classify_job_dispatch
 from app.services.logger import get_logger
+from app.services.tool_service import UnknownToolError
 from app.services.world_mining import mine_reply
 from app.type_defs import InferenceEventKind, MessageKind
 
 logger = get_logger(__name__)
 MAX_QUEUE_SIZE = 3
 MAX_TERMINAL_EVENTS = 100
+
+
+def _public_error_message(exc: Exception) -> str:
+    if isinstance(exc, ToolError | UnknownToolError):
+        return str(exc)
+    return PUBLIC_WORKFLOW_ERROR
 
 
 @dataclass(frozen=True)
@@ -121,7 +133,7 @@ class InferenceSubscription:
             loop.call_soon_threadsafe(self._wake, future)
 
 
-class InferenceCancelled(RuntimeError):
+class InferenceCancelled(WorkflowCancelled, RuntimeError):
     pass
 
 
@@ -175,7 +187,7 @@ class OllamaInferenceService:
         # settings must provide ollama.base_url and ollama.model
         self._client = OllamaClient(
             base_url=settings.ollama.base_url,
-            default_model="llama3:8b",
+            default_model=settings.ollama.model,
             timeout_seconds=settings.ollama.timeout_seconds,
         )
         self._embedding_model: str | None = settings.ollama.embedding_model
@@ -317,7 +329,7 @@ class OllamaInferenceService:
                         session_id,
                         message_id,
                         "error",
-                        {"error": str(exc)},
+                        {"error": PUBLIC_WORKFLOW_ERROR},
                     )
                     synchronized = True
                 except Exception:
@@ -465,7 +477,11 @@ class OllamaInferenceService:
         durable = False
         try:
             self._update_message_status(
-                job.store, job.session_id, job.message_id, "error", {"error": str(exc)}
+                job.store,
+                job.session_id,
+                job.message_id,
+                "error",
+                {"error": _public_error_message(exc)},
             )
             durable = True
         except Exception:
@@ -475,7 +491,11 @@ class OllamaInferenceService:
             )
         if durable:
             self._publish(
-                InferenceEvent(InferenceEventKind.ERROR, job.message_id, error=str(exc)),
+                InferenceEvent(
+                    InferenceEventKind.ERROR,
+                    job.message_id,
+                    error=_public_error_message(exc),
+                ),
                 terminal=True,
             )
         with self._queue_lock:
@@ -598,12 +618,16 @@ class OllamaInferenceService:
                 meta=meta,
             )
 
-        output = self._execute_registered_workflow(
-            workflow,
-            submission,
-            provider_call=lambda chat_messages, _emit_token: self._stream_chat(job, chat_messages),
-            message_id=job.message_id,
-            commit=commit,
+        output = PlainChatOutput.model_validate(
+            self._execute_registered_workflow(
+                workflow,
+                submission,
+                provider_call=lambda chat_messages, _emit_token: self._stream_chat(
+                    job, chat_messages
+                ),
+                message_id=job.message_id,
+                commit=commit,
+            )
         )
         if reply_id is None:
             raise RuntimeError("workflow commit did not produce a reply")
@@ -934,22 +958,28 @@ class OllamaInferenceService:
         submission: WorkflowSubmission,
         *,
         message_id: str | None = None,
-    ) -> PlainChatOutput:
+    ) -> BaseModel:
         """Execute one registered, ephemeral call-response workflow."""
         workflow = resolve_workflow(submission)
-        committed: PlainChatOutput | None = None
+        committed: BaseModel | None = None
 
         def provider_call(
             messages: list[dict[str, str]],
             emit_token: Callable[[str], None],
         ) -> str:
+            if message_id is not None:
+                self._raise_if_cancelled(message_id)
             text = self._call_locked(self._client.chat, messages)
+            if message_id is not None:
+                self._raise_if_cancelled(message_id)
             emit_token(text)
             return text
 
         def commit(output) -> None:
             nonlocal committed
-            committed = PlainChatOutput.model_validate(output)
+            if message_id is not None:
+                self._raise_if_cancelled(message_id)
+            committed = output.model_copy(deep=True)
 
         def emit_token(token: str) -> None:
             if message_id is not None:
@@ -982,7 +1012,7 @@ class OllamaInferenceService:
         message_id: str | None,
         commit: Callable[[object], None],
         emit_token: Callable[[str], None] | None = None,
-    ) -> PlainChatOutput:
+    ) -> BaseModel:
         def trace_event(trace: WorkflowTrace) -> None:
             if message_id is not None:
                 self._record_workflow_trace(message_id, trace)
@@ -992,7 +1022,7 @@ class OllamaInferenceService:
             trace=trace_event,
             emit_token=emit_token,
         )
-        return PlainChatOutput.model_validate(executor.execute(workflow, submission, commit=commit))
+        return executor.execute(workflow, submission, commit=commit)
 
     def embed(self, text: str, *, model: str | None = None) -> list[float]:
         """Embed text through the Ollama client under the shared inference lock."""
@@ -1054,7 +1084,7 @@ class OllamaInferenceService:
                     "error_type": type(exc).__name__,
                 },
             )
-            yield f"[error] {exc}"
+            yield f"[error] {PUBLIC_WORKFLOW_ERROR}"
 
     # ------------------------------------------------------------
     # Cancellation

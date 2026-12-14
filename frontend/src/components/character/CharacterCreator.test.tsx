@@ -3,7 +3,63 @@ import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { newCharacter, type Character } from '../../lib/character'
+import type { ClassCatalogEntry } from '../../types'
 import { CharacterCreator } from './CharacterCreator'
+
+const classCatalog: ClassCatalogEntry[] = [
+  {
+    id: 'fighter',
+    name: 'Fighter',
+    edition: '5.5e',
+    source: 'Synthetic SRD',
+    publisher: 'Synthetic Publisher',
+    third_party: false,
+    source_key: 'synthetic-fighter',
+    parent_id: null,
+    facts: [{ kind: 'hit_die', value: 'D10', level: null }],
+  },
+  {
+    id: 'wizard',
+    name: 'Wizard',
+    edition: '5.5e',
+    source: 'Synthetic SRD',
+    publisher: 'Synthetic Publisher',
+    third_party: false,
+    source_key: 'synthetic-wizard',
+    parent_id: null,
+    facts: [{ kind: 'hit_die', value: 'D6', level: null }],
+  },
+  {
+    id: 'champion',
+    name: 'Champion',
+    edition: '5.5e',
+    source: 'Synthetic SRD',
+    publisher: 'Synthetic Publisher',
+    third_party: false,
+    source_key: 'synthetic-champion',
+    parent_id: 'fighter',
+    facts: [{ kind: 'feature', value: 'Synthetic Remarkable Athlete', level: 3 }],
+  },
+  {
+    id: 'evoker',
+    name: 'Evoker',
+    edition: '5.5e',
+    source: 'Synthetic SRD',
+    publisher: 'Synthetic Publisher',
+    third_party: false,
+    source_key: 'synthetic-evoker',
+    parent_id: 'wizard',
+    facts: [{ kind: 'feature', value: 'Synthetic Sculpt Spells', level: 2 }],
+  },
+]
+
+vi.mock('../../lib/api', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../lib/api')>()
+  return {
+    ...actual,
+    getClasses: vi.fn(async () => classCatalog),
+  }
+})
 
 const completeHero = (): Character => ({
   ...newCharacter(),
@@ -50,6 +106,14 @@ function buttonNamed(container: HTMLElement, name: string): HTMLButtonElement {
   return button
 }
 
+function input(container: HTMLElement, path: string): HTMLInputElement | HTMLTextAreaElement {
+  const field = container.querySelector<HTMLInputElement | HTMLTextAreaElement>(
+    `[data-character-path="${path}"]`,
+  )
+  if (!field) throw new Error(`Missing field: ${path}`)
+  return field
+}
+
 function setValue(element: HTMLInputElement | HTMLTextAreaElement, value: string) {
   const prototype = element instanceof HTMLTextAreaElement
     ? HTMLTextAreaElement.prototype
@@ -78,6 +142,7 @@ describe('CharacterCreator', () => {
   afterEach(() => {
     act(() => root.unmount())
     container.remove()
+    vi.unstubAllGlobals()
   })
 
   it('opens a new complete canonical draft and saves only after Record', async () => {
@@ -139,6 +204,137 @@ describe('CharacterCreator', () => {
     expect(saved.inventory).toEqual(original.inventory)
     expect(saved.notes).toBe(original.notes)
     expect(saved).not.toHaveProperty('lineage')
+  })
+
+  it('saves and reopens class selections without changing mechanics or other canonical data', async () => {
+    const original = completeHero()
+    const before = structuredClone(original)
+    const onSave = vi.fn()
+    const props = {
+      open: true,
+      roster: [original],
+      activeId: original.id,
+      onSave,
+      onSelect: vi.fn(),
+      onDelete: vi.fn(),
+      onClose: vi.fn(),
+    }
+    await act(async () => root.render(<CharacterCreator {...props} />))
+    await act(async () => buttonNamed(container, '✎').click())
+    await act(async () => buttonNamed(container, 'Next').click())
+
+    await act(async () => container.querySelector<HTMLButtonElement>(
+      '[aria-label="Class track 1 catalog"] [data-consequence-id="fighter"]',
+    )!.click())
+    expect(onSave).not.toHaveBeenCalled()
+    expect(input(container, 'progression.classes.0.subclass_slug')).toHaveProperty('value', 'evoker')
+    await act(async () => container.querySelector<HTMLButtonElement>(
+      '[aria-label="Subclass track 1 catalog"] [data-consequence-id="champion"]',
+    )!.click())
+    for (let index = 0; index < 7; index += 1) {
+      await act(async () => buttonNamed(container, 'Next').click())
+    }
+    await act(async () => buttonNamed(container, 'Save character').click())
+
+    const saved = onSave.mock.calls[0][0] as Character
+    const expected = structuredClone(before)
+    expected.progression.classes[0].class_slug = 'fighter'
+    expected.progression.classes[0].subclass_slug = 'champion'
+    expect(saved).toEqual(expected)
+
+    await act(async () => root.render(
+      <CharacterCreator {...props} roster={[saved]} activeId={saved.id} />,
+    ))
+    await act(async () => buttonNamed(container, '✎').click())
+    await act(async () => buttonNamed(container, 'Next').click())
+    expect(input(container, 'progression.classes.0.class_slug')).toHaveProperty('value', 'fighter')
+    expect(input(container, 'progression.classes.0.subclass_slug')).toHaveProperty('value', 'champion')
+  })
+
+  it('round-trips each change to a multiclass track without changing any other canonical value', async () => {
+    const original = completeHero()
+    original.progression.classes.unshift({
+      updated_at: '2025-01-02T03:04:05Z',
+      class_slug: 'fighter',
+      subclass_slug: 'champion',
+      level: 5,
+      hit_die_sides: 10,
+      hit_dice_used: 3,
+    })
+    original.progression.xp = 12345
+    original.proficiencies.skills = ['arcana', 'history']
+    original.skills.misc_skill_bonuses.arcana = 2
+    original.economy_profile.resources.features['custom-feature'] = {
+      updated_at: '2025-01-02T03:04:05Z',
+      remaining: 1,
+      maximum: 3,
+      recharge_on: 'long_rest',
+    }
+    const before = structuredClone(original)
+    const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) =>
+      new Response('{}', { status: 200 }),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    const onSave = vi.fn()
+    const props = {
+      open: true,
+      roster: [original],
+      activeId: original.id,
+      onSave,
+      onSelect: vi.fn(),
+      onDelete: vi.fn(),
+      onClose: vi.fn(),
+    }
+    await act(async () => root.render(<CharacterCreator {...props} />))
+    await act(async () => buttonNamed(container, '✎').click())
+    await act(async () => buttonNamed(container, 'Next').click())
+    await act(async () => container.querySelector<HTMLButtonElement>(
+      '[aria-label="Class track 2 catalog"] [data-consequence-id="fighter"]',
+    )!.click())
+    expect(onSave).not.toHaveBeenCalled()
+    expect(input(container, 'progression.classes.1.subclass_slug')).toHaveProperty('value', 'evoker')
+    for (let index = 0; index < 7; index += 1) {
+      await act(async () => buttonNamed(container, 'Next').click())
+    }
+    await act(async () => buttonNamed(container, 'Save character').click())
+    const afterClass = onSave.mock.calls[0][0] as Character
+    const expected = structuredClone(before)
+    expected.progression.classes[1].class_slug = 'fighter'
+    expect(afterClass).toEqual(expected)
+
+    await act(async () => root.render(<CharacterCreator {...props} roster={[afterClass]} />))
+    await act(async () => buttonNamed(container, '✎').click())
+    await act(async () => buttonNamed(container, 'Next').click())
+    expect(input(container, 'progression.classes.1.class_slug')).toHaveProperty('value', 'fighter')
+    expect(input(container, 'progression.classes.1.subclass_slug')).toHaveProperty('value', 'evoker')
+    await act(async () => container.querySelector<HTMLButtonElement>(
+      '[aria-label="Subclass track 2 catalog"] [data-consequence-id="champion"]',
+    )!.click())
+    expect(onSave).toHaveBeenCalledTimes(1)
+    for (let index = 0; index < 7; index += 1) {
+      await act(async () => buttonNamed(container, 'Next').click())
+    }
+    await act(async () => buttonNamed(container, 'Save character').click())
+    const afterSubclass = onSave.mock.calls[1][0] as Character
+    expected.progression.classes[1].subclass_slug = 'champion'
+    expect(afterSubclass).toEqual(expected)
+    expect(original).toEqual(before)
+    expect(fetchMock.mock.calls.every(([url, init]) =>
+      !url.includes('/characters') || !init?.method || init.method === 'GET',
+    )).toBe(true)
+
+    await act(async () => root.render(<CharacterCreator {...props} roster={[afterSubclass]} />))
+    await act(async () => buttonNamed(container, '✎').click())
+    await act(async () => buttonNamed(container, 'Next').click())
+    expect(input(container, 'progression.classes.0.class_slug')).toHaveProperty('value', 'fighter')
+    expect(input(container, 'progression.classes.0.subclass_slug')).toHaveProperty('value', 'champion')
+    expect(input(container, 'progression.classes.1.class_slug')).toHaveProperty('value', 'fighter')
+    expect(input(container, 'progression.classes.1.subclass_slug')).toHaveProperty('value', 'champion')
+    for (let index = 0; index < 7; index += 1) {
+      await act(async () => buttonNamed(container, 'Next').click())
+    }
+    await act(async () => buttonNamed(container, 'Save character').click())
+    expect(onSave.mock.calls[2][0]).toEqual(expected)
   })
 
   it('retains roster select, delete, close, cancel, and Escape behavior', async () => {

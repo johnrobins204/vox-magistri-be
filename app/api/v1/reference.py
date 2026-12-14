@@ -3,6 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException
 
 from app.deps import get_reference
 from app.schemas.v1 import (
+    ClassesListResp,
     CreatureListResp,
     RuleListResp,
     SpeciesListResp,
@@ -10,6 +11,13 @@ from app.schemas.v1 import (
 )
 
 router = APIRouter(prefix="/api/v1/reference", tags=["reference"])
+
+
+@router.get("/classes", response_model=ClassesListResp)
+def list_classes(reference=Depends(get_reference)):
+    if not reference or reference.get("classes") is None:
+        raise HTTPException(status_code=503, detail="Reference data unavailable")
+    return {"classes": reference["classes"]}
 
 
 @router.get("/species", response_model=SpeciesListResp)

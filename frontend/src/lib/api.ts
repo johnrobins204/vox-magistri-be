@@ -9,6 +9,9 @@ import type {
   Message,
   MessageListResp,
   SessionCreateResp,
+  ClassCatalogEntry,
+  ClassCatalogFact,
+  ClassCatalogListResp,
   Species,
   SpeciesListResp,
   ToolInfo,
@@ -388,6 +391,95 @@ export async function getSpecies(): Promise<Species[]> {
   const response = await fetch(url)
   const body = await parseJson<SpeciesListResp>(response)
   return body.species
+}
+
+const classIdPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+function hasOnlyKeys(value: Record<string, unknown>, keys: readonly string[]): boolean {
+  return Object.keys(value).every((key) => keys.includes(key))
+}
+
+function isClassCatalogFact(value: unknown): value is ClassCatalogFact {
+  if (!isRecord(value) || !hasOnlyKeys(value, ['kind', 'value', 'level'])) return false
+  if (typeof value.value !== 'string' || value.value.length === 0) return false
+  if (value.kind === 'hit_die') {
+    return ['D6', 'D8', 'D10', 'D12'].includes(value.value) && value.level === null
+  }
+  return value.kind === 'feature'
+    && typeof value.level === 'number'
+    && Number.isInteger(value.level)
+    && value.level >= 1
+    && value.level <= 20
+}
+
+function isClassCatalogEntry(value: unknown): value is ClassCatalogEntry {
+  if (!isRecord(value) || !hasOnlyKeys(value, [
+    'id',
+    'name',
+    'edition',
+    'source',
+    'publisher',
+    'third_party',
+    'source_key',
+    'parent_id',
+    'facts',
+  ])) return false
+
+  if (
+    typeof value.id !== 'string'
+    || !classIdPattern.test(value.id)
+    || typeof value.name !== 'string'
+    || value.name.length === 0
+    || value.edition !== '5.5e'
+    || typeof value.source !== 'string'
+    || value.source.length === 0
+    || typeof value.publisher !== 'string'
+    || value.publisher.length === 0
+    || value.third_party !== false
+    || typeof value.source_key !== 'string'
+    || value.source_key.length === 0
+    || !(value.parent_id === null
+      || (typeof value.parent_id === 'string' && classIdPattern.test(value.parent_id)))
+    || !Array.isArray(value.facts)
+    || value.facts.length === 0
+    || !value.facts.every(isClassCatalogFact)
+  ) return false
+
+  const facts = value.facts
+  if (value.parent_id === null) {
+    return facts.some((fact) => fact.kind === 'hit_die')
+      && facts.some((fact) => fact.kind === 'feature')
+  }
+  return !facts.some((fact) => fact.kind === 'hit_die')
+    && facts.some((fact) => fact.kind === 'feature')
+}
+
+function isClassCatalogResponse(payload: unknown): payload is ClassCatalogListResp {
+  if (!isRecord(payload) || !Array.isArray(payload.classes)) return false
+  const classes = payload.classes
+  if (!classes.every(isClassCatalogEntry)) return false
+
+  const byId = new Map(classes.map((entry) => [entry.id, entry]))
+  if (byId.size !== classes.length) return false
+  return classes.every((entry) => {
+    if (entry.parent_id === null) return true
+    const parent = byId.get(entry.parent_id)
+    return parent !== undefined && parent.id !== entry.id && parent.parent_id === null
+  })
+}
+
+export async function getClasses(): Promise<ClassCatalogEntry[]> {
+  const url = `${getApiBaseUrl()}/api/v1/reference/classes`
+  const response = await fetch(url, { method: 'GET' })
+  const payload = await parseJson<unknown>(response)
+  if (!isClassCatalogResponse(payload)) {
+    throw new Error('Invalid class catalog response')
+  }
+  return payload.classes
 }
 
 export async function getWeapons(): Promise<Weapon[]> {

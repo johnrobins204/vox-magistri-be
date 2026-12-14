@@ -18,8 +18,14 @@ from typing import Any
 from app.config import get_settings
 from app.intelligence.embeddings import cosine_similarity
 from app.intelligence.prompts import build_rules_prompt
-from app.intelligence.query_expansion import expand_query_for_5e
 from app.intelligence.tools import ToolError
+from app.intelligence.workflows import (
+    PlainChatOutput,
+    RulesQueryExpansionOutput,
+    RulesTrainingFallbackOutput,
+    WorkflowCancelled,
+    WorkflowSubmission,
+)
 from app.reference.rules import Rule
 from app.services.logger import get_logger
 
@@ -182,6 +188,18 @@ def select_rules(
     return chosen
 
 
+def _workflow_message_id(context: dict) -> str | None:
+    message_id = context.get("message_id")
+    return message_id if isinstance(message_id, str) else None
+
+
+def _submit_workflow(inference, workflow: str, input_data: dict, message_id: str | None):
+    return inference.submit_workflow(
+        WorkflowSubmission(workflow=workflow, input=input_data),
+        message_id=message_id,
+    )
+
+
 def run(args: str, context: dict) -> dict[str, Any]:
     question = (args or "").strip()
     if not question:
@@ -229,23 +247,57 @@ def run(args: str, context: dict) -> dict[str, Any]:
     if inference_service is None:
         raise ToolError(_INFERENCE_MISSING)
 
+    message_id = _workflow_message_id(context)
     if catalog and not chosen:
         try:
-            expanded_terms = expand_query_for_5e(question, inference_service.generate)
+            expansion = RulesQueryExpansionOutput.model_validate(
+                _submit_workflow(
+                    inference_service,
+                    "rules_query_expansion",
+                    {"question": question},
+                    message_id,
+                )
+            )
+            expanded_terms = expansion.terms
             if expanded_terms:
                 combined_question = question + " " + " ".join(expanded_terms)
                 chosen = select_rules(combined_question, catalog, budget)
+        except WorkflowCancelled:
+            raise
         except Exception as exc:
             logger.warning(
                 "rules.query_expansion_failed",
                 extra={"error_type": type(exc).__name__},
             )
 
-    excerpts = [{"name": r.name, "edition": r.edition, "text": r.description} for r in chosen]
-    prompt = build_rules_prompt(question, excerpts)
-    reply = inference_service.generate(prompt)
-
     source = "rules" if chosen else "training"
+    if chosen:
+        excerpts = [{"name": r.name, "edition": r.edition, "text": r.description} for r in chosen]
+        reply = PlainChatOutput.model_validate(
+            _submit_workflow(
+                inference_service,
+                "plain_chat",
+                {
+                    "messages": [
+                        {
+                            "role": "user",
+                            "content": build_rules_prompt(question, excerpts),
+                        }
+                    ]
+                },
+                message_id,
+            )
+        ).text
+    else:
+        reply = RulesTrainingFallbackOutput.model_validate(
+            _submit_workflow(
+                inference_service,
+                "rules_training_fallback",
+                {"question": question},
+                message_id,
+            )
+        ).text
+
     text = str(reply).rstrip()
     if source == "training":
         text = f"{text}\n\n{TRAINING_DISCLAIMER}"

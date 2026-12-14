@@ -3,7 +3,58 @@ import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { newCharacter, type Character } from '../../../lib/character'
+import type { ClassCatalogEntry } from '../../../types'
 import { CharacterWizard } from './CharacterWizard'
+
+const classCatalog: ClassCatalogEntry[] = [
+  {
+    id: 'fighter',
+    name: 'Fighter',
+    edition: '5.5e',
+    source: 'Synthetic SRD',
+    publisher: 'Synthetic Publisher',
+    third_party: false,
+    source_key: 'synthetic-fighter',
+    parent_id: null,
+    facts: [
+      { kind: 'hit_die', value: 'D10', level: null },
+      { kind: 'feature', value: 'Synthetic Fighting Style', level: 1 },
+    ],
+  },
+  {
+    id: 'wizard',
+    name: 'Wizard',
+    edition: '5.5e',
+    source: 'Synthetic SRD',
+    publisher: 'Synthetic Publisher',
+    third_party: false,
+    source_key: 'synthetic-wizard',
+    parent_id: null,
+    facts: [{ kind: 'hit_die', value: 'D6', level: null }],
+  },
+  {
+    id: 'champion',
+    name: 'Champion',
+    edition: '5.5e',
+    source: 'Synthetic SRD',
+    publisher: 'Synthetic Publisher',
+    third_party: false,
+    source_key: 'synthetic-champion',
+    parent_id: 'fighter',
+    facts: [{ kind: 'feature', value: 'Synthetic Remarkable Athlete', level: 3 }],
+  },
+  {
+    id: 'evoker',
+    name: 'Evoker',
+    edition: '5.5e',
+    source: 'Synthetic SRD',
+    publisher: 'Synthetic Publisher',
+    third_party: false,
+    source_key: 'synthetic-evoker',
+    parent_id: 'wizard',
+    facts: [{ kind: 'feature', value: 'Synthetic Sculpt Spells', level: 2 }],
+  },
+]
 
 const catalogMocks = vi.hoisted(() => ({
   getSpecies: vi.fn(async () => [{
@@ -26,6 +77,7 @@ const catalogMocks = vi.hoisted(() => ({
     damage_type: 'slashing',
     properties: ['versatile'],
   }]),
+  getClasses: vi.fn(async () => classCatalog),
 }))
 
 vi.mock('../../../lib/api', () => catalogMocks)
@@ -237,5 +289,173 @@ describe('CharacterWizard', () => {
     })
     expect(catalogMocks.getSpecies).toHaveBeenCalled()
     expect(catalogMocks.getWeapons).toHaveBeenCalled()
+  })
+
+  it('filters class and subclass tiles per track and patches only the selected canonical ids', async () => {
+    const original = newCharacter()
+    original.identity.name = 'Multiclass Hero'
+    original.notes = 'Unrelated canonical notes.'
+    original.progression.classes = [
+      {
+        updated_at: original.updated_at,
+        class_slug: 'fighter',
+        subclass_slug: 'champion',
+        level: 4,
+        hit_die_sides: 10,
+        hit_dice_used: 2,
+      },
+      {
+        updated_at: original.updated_at,
+        class_slug: 'wizard',
+        subclass_slug: 'evoker',
+        level: 3,
+        hit_die_sides: 6,
+        hit_dice_used: 1,
+      },
+    ]
+    const onSave = vi.fn()
+    await act(async () => root.render(
+      <CharacterWizard
+        initialCharacter={original}
+        onSave={onSave}
+        onCancel={vi.fn()}
+      />,
+    ))
+    await act(async () => button(container, 'Next').click())
+
+    const firstClass = container.querySelector<HTMLElement>(
+      '[aria-label="Class track 1 catalog"]',
+    )!
+    const firstSubclass = container.querySelector<HTMLElement>(
+      '[aria-label="Subclass track 1 catalog"]',
+    )!
+    const secondSubclass = container.querySelector<HTMLElement>(
+      '[aria-label="Subclass track 2 catalog"]',
+    )!
+    expect(firstClass.querySelector('[data-consequence-id="fighter"]')?.textContent)
+      .toContain('Hit die: D10')
+    expect(firstClass.querySelector('[data-consequence-id="fighter"]')?.textContent)
+      .toContain('Reference feature at level 1 (not granted)')
+    expect(firstSubclass.querySelector('[data-consequence-id="champion"]')).not.toBeNull()
+    expect(firstSubclass.querySelector('[data-consequence-id="evoker"]')).toBeNull()
+    expect(secondSubclass.querySelector('[data-consequence-id="evoker"]')).not.toBeNull()
+    expect(firstSubclass.querySelector('[data-consequence-id="champion"]')?.getAttribute('aria-pressed'))
+      .toBe('true')
+
+    await act(async () => firstClass.querySelector<HTMLButtonElement>(
+      '[data-consequence-id="wizard"]',
+    )!.click())
+    expect(input(container, 'progression.classes.0.class_slug')).toHaveProperty('value', 'wizard')
+    expect(input(container, 'progression.classes.0.subclass_slug')).toHaveProperty('value', 'champion')
+    expect(input(container, 'progression.classes.1.class_slug')).toHaveProperty('value', 'wizard')
+    expect(input(container, 'progression.classes.1.subclass_slug')).toHaveProperty('value', 'evoker')
+    expect(container.querySelector('[data-catalog-state="mismatch"]')?.textContent)
+      .toContain('champion')
+    expect(container.querySelector('[data-consequence-id="champion"]')).toBeNull()
+    expect(container.querySelector('[data-consequence-id="evoker"]')).not.toBeNull()
+
+    await act(async () => container.querySelector<HTMLButtonElement>(
+      '[aria-label="Subclass track 1 catalog"] [data-consequence-id="evoker"]',
+    )!.click())
+    expect(input(container, 'progression.classes.0.subclass_slug')).toHaveProperty('value', 'evoker')
+    expect(original.progression.classes[0].class_slug).toBe('fighter')
+    expect(original.progression.classes[0].subclass_slug).toBe('champion')
+    expect(original.notes).toBe('Unrelated canonical notes.')
+    expect(onSave).not.toHaveBeenCalled()
+  })
+
+  it('keeps unknown subclass slugs editable until explicitly cleared', async () => {
+    const original = newCharacter()
+    original.identity.name = 'Unknown Subclass Hero'
+    original.progression.classes = [{
+      updated_at: original.updated_at,
+      class_slug: 'fighter',
+      subclass_slug: 'homebrew-path',
+      level: 2,
+      hit_die_sides: 10,
+      hit_dice_used: 0,
+    }]
+    const onSave = vi.fn()
+    await act(async () => root.render(
+      <CharacterWizard
+        initialCharacter={original}
+        onSave={onSave}
+        onCancel={vi.fn()}
+      />,
+    ))
+    await act(async () => button(container, 'Next').click())
+    expect(input(container, 'progression.classes.0.subclass_slug')).toHaveProperty(
+      'value',
+      'homebrew-path',
+    )
+    expect(container.querySelector('[data-catalog-state="mismatch"]')?.textContent)
+      .toContain('homebrew-path')
+
+    await act(async () => container.querySelector<HTMLButtonElement>(
+      '[aria-label="Class track 1 catalog"] [data-consequence-id="wizard"]',
+    )!.click())
+    expect(input(container, 'progression.classes.0.subclass_slug')).toHaveProperty(
+      'value',
+      'homebrew-path',
+    )
+    await act(async () => container.querySelector<HTMLButtonElement>(
+      '[data-clear-selection]',
+    )!.click())
+    expect(input(container, 'progression.classes.0.subclass_slug')).toHaveProperty('value', '')
+    expect(input(container, 'progression.classes.0.level')).toHaveProperty('value', '2')
+    expect(input(container, 'progression.classes.0.hit_die_sides')).toHaveProperty('value', '10')
+    expect(onSave).not.toHaveBeenCalled()
+  })
+
+  it('exposes focusable native class and subclass buttons for keyboard activation', async () => {
+    const character = newCharacter()
+    character.progression.classes = [{
+      updated_at: character.updated_at,
+      class_slug: 'fighter',
+      subclass_slug: 'champion',
+      level: 4,
+      hit_die_sides: 10,
+      hit_dice_used: 2,
+    }]
+    await act(async () => root.render(
+      <CharacterWizard initialCharacter={character} onSave={vi.fn()} onCancel={vi.fn()} />,
+    ))
+    await act(async () => button(container, 'Next').click())
+    const classTile = container.querySelector<HTMLButtonElement>(
+      '[aria-label="Class track 1 catalog"] [data-consequence-id="wizard"]',
+    )!
+    expect(classTile.tagName).toBe('BUTTON')
+    expect(classTile.type).toBe('button')
+    classTile.focus()
+    expect(document.activeElement).toBe(classTile)
+    expect(classTile.getAttribute('aria-pressed')).toBe('false')
+    // jsdom does not synthesize the native button click for Enter or Space.
+    // Dispatch the key and emulate that browser default only if not prevented.
+    await act(async () => {
+      if (classTile.dispatchEvent(new KeyboardEvent('keydown', {
+        key: 'Enter', bubbles: true, cancelable: true,
+      }))) classTile.click()
+    })
+    expect(input(container, 'progression.classes.0.class_slug')).toHaveProperty('value', 'wizard')
+    expect(classTile.getAttribute('aria-pressed')).toBe('true')
+
+    const subclassTile = container.querySelector<HTMLButtonElement>(
+      '[aria-label="Subclass track 1 catalog"] [data-consequence-id="evoker"]',
+    )!
+    expect(subclassTile.tagName).toBe('BUTTON')
+    expect(subclassTile.type).toBe('button')
+    subclassTile.focus()
+    expect(document.activeElement).toBe(subclassTile)
+    await act(async () => {
+      const down = subclassTile.dispatchEvent(new KeyboardEvent('keydown', {
+        key: ' ', bubbles: true, cancelable: true,
+      }))
+      const up = subclassTile.dispatchEvent(new KeyboardEvent('keyup', {
+        key: ' ', bubbles: true, cancelable: true,
+      }))
+      if (down && up) subclassTile.click()
+    })
+    expect(input(container, 'progression.classes.0.subclass_slug')).toHaveProperty('value', 'evoker')
+    expect(subclassTile.getAttribute('aria-pressed')).toBe('true')
   })
 })

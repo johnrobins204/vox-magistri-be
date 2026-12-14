@@ -15,6 +15,24 @@ from app.intelligence.workflows.contracts import (
     StepDeclaration,
     WorkflowSubmission,
 )
+from app.intelligence.workflows.rules import (
+    RulesQueryExpansionInput,
+    RulesQueryExpansionOutput,
+    RulesTrainingFallbackInput,
+    RulesTrainingFallbackOutput,
+    _query_expansion_fallback,
+    _query_expansion_step,
+    _training_fallback_step,
+)
+from app.services.adjudication_pipeline import (
+    AdjudicationStepOutput,
+    AdjudicationWorkflowInput,
+    PipelineResult,
+    _adjudication_fallback,
+    _adjudication_step,
+    _narration_fallback,
+    _narration_step,
+)
 
 
 class WorkflowProvider(Protocol):
@@ -26,6 +44,7 @@ class WorkflowProvider(Protocol):
 
 
 StepRunner = Callable[[BaseModel, WorkflowProvider, Callable[[str], None]], BaseModel]
+StepFallback = Callable[[BaseModel, Exception], BaseModel]
 
 
 @dataclass(frozen=True)
@@ -34,6 +53,7 @@ class RegisteredStep:
     input_type: type[BaseModel]
     output_type: type[BaseModel]
     run: StepRunner
+    fallback: StepFallback | None = None
 
 
 @dataclass(frozen=True)
@@ -61,35 +81,56 @@ def _plain_chat_runner(
     return _plain_chat_step(value, provider, emit_token=emit_token)
 
 
-_STEP_DEFINITIONS: dict[str, tuple[type[BaseModel], type[BaseModel], StepRunner]] = {
-    "plain_chat.generate": (PlainChatInput, PlainChatOutput, _plain_chat_runner),
+_STEP_DEFINITIONS: dict[
+    str,
+    tuple[type[BaseModel], type[BaseModel], StepRunner, StepFallback | None],
+] = {
+    "plain_chat.generate": (PlainChatInput, PlainChatOutput, _plain_chat_runner, None),
+    "adjudication.adjudicate": (
+        AdjudicationWorkflowInput,
+        AdjudicationStepOutput,
+        _adjudication_step,
+        _adjudication_fallback,
+    ),
+    "adjudication.narrate": (
+        AdjudicationStepOutput,
+        PipelineResult,
+        _narration_step,
+        _narration_fallback,
+    ),
+    "rules.query_expansion": (
+        RulesQueryExpansionInput,
+        RulesQueryExpansionOutput,
+        _query_expansion_step,
+        _query_expansion_fallback,
+    ),
+    "rules.training_fallback": (
+        RulesTrainingFallbackInput,
+        RulesTrainingFallbackOutput,
+        _training_fallback_step,
+        None,
+    ),
 }
 STEP_REGISTRY = MappingProxyType(_STEP_DEFINITIONS)
 
 _WORKFLOW_DEFINITIONS: dict[str, tuple[StepDeclaration, ...]] = {
     "plain_chat": (StepDeclaration(name="plain_chat.generate"),),
+    "adjudication_narration": (
+        StepDeclaration(name="adjudication.adjudicate"),
+        StepDeclaration(name="adjudication.narrate", retries=1),
+    ),
+    "rules_query_expansion": (
+        StepDeclaration(name="rules.query_expansion", generations=1, retries=1),
+    ),
+    "rules_training_fallback": (
+        StepDeclaration(name="rules.training_fallback", generations=1, retries=1),
+    ),
 }
 WORKFLOW_REGISTRY = MappingProxyType(_WORKFLOW_DEFINITIONS)
 
 
-def resolve_workflow(source: WorkflowSubmission | StepDeclaration) -> RegisteredWorkflow:
-    """Resolve only closed, repository-owned declarations."""
-    if isinstance(source, StepDeclaration):
-        registered = STEP_REGISTRY.get(source.name)
-        if registered is None:
-            raise KeyError(source.name)
-        input_type, output_type, runner = registered
-        return RegisteredWorkflow(
-            name="",
-            steps=(
-                RegisteredStep(
-                    declaration=source.model_copy(deep=True),
-                    input_type=input_type,
-                    output_type=output_type,
-                    run=runner,
-                ),
-            ),
-        )
+def resolve_workflow(source: WorkflowSubmission) -> RegisteredWorkflow:
+    """Resolve only a complete, closed, repository-owned workflow submission."""
     declarations = WORKFLOW_REGISTRY.get(source.workflow)
     if declarations is None:
         raise KeyError(source.workflow)
@@ -98,6 +139,17 @@ def resolve_workflow(source: WorkflowSubmission | StepDeclaration) -> Registered
         raise ValueError(f"duplicate workflow step in {source.workflow!r}")
     steps = []
     for declaration in declarations:
-        step = resolve_workflow(declaration).steps[0]
-        steps.append(step)
+        registered = STEP_REGISTRY.get(declaration.name)
+        if registered is None:
+            raise KeyError(declaration.name)
+        input_type, output_type, runner, fallback = registered
+        steps.append(
+            RegisteredStep(
+                declaration=declaration.model_copy(deep=True),
+                input_type=input_type,
+                output_type=output_type,
+                run=runner,
+                fallback=fallback,
+            )
+        )
     return RegisteredWorkflow(name=source.workflow, steps=tuple(steps))

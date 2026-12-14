@@ -59,8 +59,8 @@ def test_rules_run_embeds_once_and_only_first_selection(monkeypatch):
             self.embed_calls.append((text, model))
             return [1.0, 0.0]
 
-        def generate(self, prompt):
-            return "answer"
+        def submit_workflow(self, submission, *, message_id=None):
+            return {"text": "answer"}
 
     fake = FakeInference()
     monkeypatch.setattr(
@@ -101,8 +101,8 @@ def test_rules_embedding_failures_remain_lexical(monkeypatch, failure):
                 return [1.0]
             return "not-a-vector"
 
-        def generate(self, prompt):
-            return "answer"
+        def submit_workflow(self, submission, *, message_id=None):
+            return {"text": "answer"}
 
     fake = FakeInference()
     monkeypatch.setattr(

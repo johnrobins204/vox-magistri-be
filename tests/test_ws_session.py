@@ -146,7 +146,11 @@ def test_ws_inference_error_sends_error_event(stub_client, stub_svc, session_sto
 
     assert entry["type"] == "entry"
     assert entry["entry"]["role"] == "user"
-    assert err == {"type": "error", "message_id": entry["entry"]["id"], "message": "boom"}
+    assert err == {
+        "type": "error",
+        "message_id": entry["entry"]["id"],
+        "message": "workflow step failed",
+    }
 
     stored = session_store.list_messages(sid)
     assert len(stored) == 1
@@ -721,7 +725,11 @@ def test_ws_failed_regenerate(stub_client, stub_svc, session_store, monkeypatch)
         ws.receive_json()  # user entry
         err = ws.receive_json()
 
-    assert err == {"type": "error", "message_id": user_id, "message": "boom"}
+    assert err == {
+        "type": "error",
+        "message_id": user_id,
+        "message": "workflow step failed",
+    }
     reply = session_store.get_message(sid, reply_id)
     assert reply["content"] == "stub reply"
 

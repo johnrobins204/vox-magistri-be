@@ -1,4 +1,8 @@
 // @vitest-environment jsdom
+import { spawn } from 'node:child_process'
+import { existsSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   cancelTurnDraft,
@@ -6,6 +10,7 @@ import {
   createSession,
   generateCampaignPrompt,
   getAboutMetadata,
+  getClasses,
   getIntelStatus,
   getTools,
   listCharacters,
@@ -162,6 +167,164 @@ describe('character roster API', () => {
     await expect(listCharacters()).rejects.toThrow('Roster unavailable')
     await expect(listCharacters()).rejects.toThrow('network down')
     expect(fetchMock).toHaveBeenCalledTimes(3)
+  })
+})
+
+describe('class reference API', () => {
+  it('accepts the real class endpoint response over loopback HTTP', async () => {
+    const repository = resolve(dirname(fileURLToPath(import.meta.url)), '../../..')
+    const venvPython = resolve(repository, 'venv-dnd-server/bin/python')
+    const python = existsSync(venvPython) ? venvPython : 'python3'
+    const server = spawn(python, ['-u', '-c', `
+import socket
+import uvicorn
+from app.factory import create_app
+from app.reference.classes import load_classes
+
+app = create_app(services={"reference": {"classes": load_classes()}})
+sock = socket.socket()
+sock.bind(("127.0.0.1", 0))
+sock.listen(128)
+print("PORT:" + str(sock.getsockname()[1]), flush=True)
+uvicorn.Server(uvicorn.Config(app, log_level="error", lifespan="off")).run(sockets=[sock])
+`], { cwd: repository, stdio: ['ignore', 'pipe', 'pipe'] })
+    let errors = ''
+    server.stderr.on('data', (chunk: Buffer) => { errors += chunk.toString() })
+    try {
+      const port = await new Promise<string>((resolvePort, reject) => {
+        let output = ''
+        const timer = setTimeout(() => reject(new Error('Class endpoint startup timed out')), 10000)
+        server.on('error', (error) => { clearTimeout(timer); reject(error) })
+        server.on('exit', (code) => {
+          clearTimeout(timer)
+          reject(new Error(`Class endpoint exited (${code}): ${errors}`))
+        })
+        server.stdout.on('data', (chunk: Buffer) => {
+          output += chunk.toString()
+          const match = /PORT:(\d+)/.exec(output)
+          if (match) {
+            clearTimeout(timer)
+            resolvePort(match[1])
+          }
+        })
+      })
+      vi.stubEnv('VITE_API_BASE_URL', `http://127.0.0.1:${port}`)
+      let requestTimer: ReturnType<typeof setTimeout> | undefined
+      const classes = await Promise.race([
+        getClasses(),
+        new Promise<never>((_, reject) => {
+          requestTimer = setTimeout(() => reject(new Error('Class endpoint request timed out')), 5000)
+        }),
+      ]).finally(() => clearTimeout(requestTimer))
+      expect(classes.length).toBeGreaterThan(0)
+      expect(classes.find((entry) => entry.id === 'fighter')).toMatchObject({
+        parent_id: null,
+        facts: expect.arrayContaining([{ kind: 'hit_die', value: 'D10', level: null }]),
+      })
+      expect(classes.find((entry) => entry.id === 'champion')).toMatchObject({
+        parent_id: 'fighter',
+      })
+    } finally {
+      if (server.exitCode === null && server.signalCode === null) {
+        server.kill('SIGTERM')
+        await new Promise<void>((resolveExit) => {
+          const timer = setTimeout(() => {
+            server.kill('SIGKILL')
+            resolveExit()
+          }, 3000)
+          server.once('exit', () => { clearTimeout(timer); resolveExit() })
+        })
+      }
+    }
+  }, 20000)
+
+  const validClasses = () => [
+    {
+      id: 'fighter',
+      name: 'Fighter',
+      edition: '5.5e',
+      source: 'Synthetic SRD',
+      publisher: 'Synthetic Publisher',
+      third_party: false,
+      source_key: 'synthetic-fighter',
+      parent_id: null,
+      facts: [
+        { kind: 'hit_die', value: 'D10', level: null },
+        { kind: 'feature', value: 'Synthetic Fighting Style', level: 1 },
+      ],
+    },
+    {
+      id: 'champion',
+      name: 'Champion',
+      edition: '5.5e',
+      source: 'Synthetic SRD',
+      publisher: 'Synthetic Publisher',
+      third_party: false,
+      source_key: 'synthetic-champion',
+      parent_id: 'fighter',
+      facts: [{ kind: 'feature', value: 'Synthetic Remarkable Athlete', level: 3 }],
+    },
+  ]
+
+  it('gets and validates the typed class collection, including an empty collection', async () => {
+    vi.stubEnv('VITE_API_BASE_URL', 'https://example.test')
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ classes: validClasses() }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ classes: [] }), { status: 200 }))
+    vi.stubGlobal('fetch', fetchMock)
+
+    await expect(getClasses()).resolves.toEqual(validClasses())
+    await expect(getClasses()).resolves.toEqual([])
+
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+    expect(fetchMock.mock.calls[0][0]).toBe('https://example.test/api/v1/reference/classes')
+    expect(fetchMock.mock.calls[0][1]?.method).toBe('GET')
+  })
+
+  it('propagates HTTP failures instead of returning an empty catalog', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(JSON.stringify({ detail: 'Catalog unavailable' }), { status: 503 })),
+    )
+
+    await expect(getClasses()).rejects.toThrow('Catalog unavailable')
+  })
+
+  it.each([
+    ['missing collection envelope', { entries: [] }],
+    ['non-array collection', { classes: {} }],
+    ['invalid catalog id', { classes: [{ ...validClasses()[0], id: 'Fighter!' }] }],
+    ['missing provenance', { classes: [{ ...validClasses()[0], source: '' }] }],
+    ['unsupported provenance flag', { classes: [{ ...validClasses()[0], third_party: true }] }],
+    ['unknown fact kind', {
+      classes: [{ ...validClasses()[0], facts: [{ kind: 'feature-ish', value: 'Synthetic fact', level: 1 }] }],
+    }],
+    ['feature level outside the catalog range', {
+      classes: [{ ...validClasses()[0], facts: [{ kind: 'feature', value: 'Synthetic fact', level: 21 }] }],
+    }],
+    ['feature without a level', {
+      classes: [{ ...validClasses()[0], facts: [{ kind: 'feature', value: 'Synthetic fact', level: null }] }],
+    }],
+    ['hit die with a level', {
+      classes: [{ ...validClasses()[0], facts: [{ kind: 'hit_die', value: 'D10', level: 1 }] }],
+    }],
+    ['unknown parent association', {
+      classes: [{ ...validClasses()[1], parent_id: 'missing-parent' }],
+    }],
+    ['parent association points to a subclass', {
+      classes: [
+        validClasses()[0],
+        validClasses()[1],
+        { ...validClasses()[1], id: 'champion-variant', parent_id: 'champion' },
+      ],
+    }],
+  ])('rejects a malformed catalog response: %s', async (_case, payload) => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(JSON.stringify(payload), { status: 200 })),
+    )
+
+    await expect(getClasses()).rejects.toThrow('Invalid class catalog response')
   })
 })
 

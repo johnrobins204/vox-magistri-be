@@ -126,7 +126,7 @@ def test_failed_regenerate_keeps_text(env):
 
     failed_user = env.store.get_message("s1", user["id"])
     assert failed_user["status"] == "error"
-    assert failed_user["meta"]["error"] == "model down"
+    assert failed_user["meta"]["error"] == "workflow step failed"
     unchanged = _reply(env.store, user["id"])
     assert unchanged["content"] == "v1"
     assert "revisions" not in unchanged["meta"]

@@ -48,8 +48,7 @@ def test_t24_species_route_is_read_only(client):
     assert client.put(SPECIES_URL, json={}).status_code == 405
 
 
-def test_t25_no_detail_or_other_reference_routes_yet(client):
-    assert client.get("/api/v1/reference/classes").status_code == 404
+def test_t25_no_species_detail_route(client):
     assert client.get("/api/v1/reference/species/aasimar").status_code == 404
 
 

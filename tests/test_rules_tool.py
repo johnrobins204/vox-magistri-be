@@ -6,6 +6,7 @@ and errors, counts-only logs, source hygiene. The model is a stub; no network, n
 no files: every catalog is built inline.
 """
 
+import asyncio
 import logging
 from pathlib import Path
 
@@ -16,7 +17,9 @@ from app.intelligence.client import IntelligenceError
 from app.intelligence.prompts import DM_ROLE_PROMPT, build_rules_prompt
 from app.intelligence.tools import ToolError
 from app.intelligence.tools import rules as rules_tool
+from app.intelligence.workflows import WorkflowExecutor, resolve_workflow
 from app.reference.rules import Rule
+from tests.session_helpers import make_stub_service
 
 TOOL_LOGGER = "app.intelligence.tools.rules"
 ROOT = Path(__file__).resolve().parents[1]
@@ -53,10 +56,26 @@ CATALOG = [OPP, COVER, COVER_5E]
 class FakeInference:
     def __init__(self):
         self.prompts = []
+        self.workflows = []
+        self.message_ids = []
+        self.replies = []
 
-    def generate(self, prompt):
-        self.prompts.append(prompt)
-        return "MODEL REPLY"
+    def chat(self, messages, emit_token):
+        self.prompts.append(messages[0]["content"])
+        reply = self.replies.pop(0) if self.replies else "MODEL REPLY"
+        emit_token(reply)
+        return reply
+
+    def submit_workflow(self, submission, *, message_id=None):
+        self.workflows.append(submission.workflow)
+        self.message_ids.append(message_id)
+        committed = []
+        WorkflowExecutor(self).execute(
+            resolve_workflow(submission),
+            submission,
+            commit=committed.append,
+        )
+        return committed[0]
 
 
 class _StoreThatMustNotBeTouched:
@@ -95,7 +114,8 @@ def test_contract_and_empty_input():
 # T-30
 def test_grounded_answer():
     fake = FakeInference()
-    result = rules_tool.run("  Can I use an Opportunity Attack?  ", _ctx(fake))
+    context = {**_ctx(fake), "message_id": "rules-hit"}
+    result = rules_tool.run("  Can I use an Opportunity Attack?  ", context)
     assert result == {
         "text": "MODEL REPLY",
         "meta": {"tool": "rules", "source": "rules", "rule_ids": ["opportunity-attacks"]},
@@ -107,6 +127,8 @@ def test_grounded_answer():
     )
     assert fake.prompts[0] == expected
     assert OPP_DESC in fake.prompts[0]
+    assert fake.workflows == ["plain_chat"]
+    assert fake.message_ids == ["rules-hit"]
 
 
 # T-31
@@ -118,16 +140,32 @@ def test_nothing_relevant_means_training():
     assert result["text"].endswith(rules_tool.TRAINING_DISCLAIMER)
     assert len(fake.prompts) == 2
     assert fake.prompts[-1] == build_rules_prompt(question, [])
+    assert fake.workflows == ["rules_query_expansion", "rules_training_fallback"]
 
 
 def test_unmatched_question_expands_through_inference_generate():
     class SequencedInference:
         def __init__(self):
             self.prompts = []
+            self.workflows = []
+            self.calls = 0
 
-        def generate(self, prompt):
-            self.prompts.append(prompt)
-            return "cover" if len(self.prompts) == 1 else "MODEL REPLY"
+        def chat(self, messages, emit_token):
+            self.calls += 1
+            self.prompts.append(messages[0]["content"])
+            reply = "cover" if self.calls == 1 else "MODEL REPLY"
+            emit_token(reply)
+            return reply
+
+        def submit_workflow(self, submission, *, message_id=None):
+            self.workflows.append(submission.workflow)
+            committed = []
+            WorkflowExecutor(self).execute(
+                resolve_workflow(submission),
+                submission,
+                commit=committed.append,
+            )
+            return committed[0]
 
     inference = SequencedInference()
     question = "Can I shelter behind the wall?"
@@ -145,6 +183,7 @@ def test_unmatched_question_expands_through_inference_generate():
         question,
         [{"name": "Cover", "edition": "5.5e", "text": COVER_DESC}],
     )
+    assert inference.workflows == ["rules_query_expansion", "plain_chat"]
 
 
 # T-32
@@ -165,6 +204,7 @@ def test_catalog_missing_or_empty_means_training(context_extra):
     result = rules_tool.run(question, ctx)
     assert result["meta"] == {"tool": "rules", "source": "training", "rule_ids": []}
     assert fake.prompts == [build_rules_prompt(question, [])]
+    assert fake.workflows == ["rules_training_fallback"]
 
 
 # T-33
@@ -225,7 +265,7 @@ def test_meta_shape_no_store_and_errors_propagate():
     assert set(result["meta"]) == {"tool", "source", "rule_ids"}
 
     class FailingInference:
-        def generate(self, prompt):
+        def submit_workflow(self, submission, *, message_id=None):
             raise IntelligenceError("model unavailable")
 
     with pytest.raises(IntelligenceError, match="model unavailable"):
@@ -287,3 +327,84 @@ def test_source_hygiene():
         assert forbidden not in text, forbidden
     assert "from scripts" not in text
     assert "import scripts" not in text
+
+
+@pytest.mark.parametrize(
+    ("catalog", "expected_workflow"),
+    [
+        (CATALOG, "rules_query_expansion"),
+        ([], "rules_training_fallback"),
+    ],
+)
+def test_rules_registered_steps_retry_once_and_share_redacted_trace(
+    monkeypatch, caplog, catalog, expected_workflow
+):
+    service = make_stub_service()
+    subscriber = service.subscribe("rules-retry", include_traces=True)
+    question = "private rules question"
+    calls = 0
+
+    def chat(messages, **kwargs):
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            raise RuntimeError("provider echoed private rules question")
+        if messages[0]["content"].startswith("You are a D&D 5e rules parser."):
+            return "opportunity attack"
+        return "bounded answer"
+
+    monkeypatch.setattr(service._client, "chat", chat)
+    try:
+        with caplog.at_level(logging.INFO):
+            result = rules_tool.run(
+                question,
+                {**_ctx(service, catalog), "message_id": "rules-retry"},
+            )
+        events = subscriber.drain()
+    finally:
+        asyncio.run(service.shutdown())
+
+    assert result["meta"]["tool"] == "rules"
+    traces = [event.trace for event in events if event.trace is not None]
+    step_traces = [trace for trace in traces if trace["step"].startswith("rules.")]
+    assert {trace["step"] for trace in step_traces} == {
+        (
+            "rules.query_expansion"
+            if expected_workflow == "rules_query_expansion"
+            else "rules.training_fallback"
+        )
+    }
+    assert [trace["state"] for trace in step_traces] == [
+        "running",
+        "failed",
+        "running",
+        "succeeded",
+    ]
+    assert {trace["generation"] for trace in step_traces} == {1}
+    assert [trace["attempt"] for trace in step_traces] == [1, 1, 2, 2]
+    assert all(
+        trace["error"] is None
+        or trace["error"]
+        == {
+            "type": "RuntimeError",
+            "message": "workflow step failed",
+        }
+        for trace in step_traces
+    )
+    assert calls <= 3
+    secret_values = (
+        question,
+        "provider echoed private rules question",
+        OPP_DESC,
+        "opportunity attack",
+    )
+    for secret in secret_values:
+        assert secret not in str(traces)
+        assert secret not in caplog.text
+
+    intermediate_tokens = [
+        event.text
+        for event in events
+        if event.kind == "token" and event.text == "opportunity attack"
+    ]
+    assert intermediate_tokens == []

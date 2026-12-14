@@ -7,7 +7,11 @@ import {
   TextField,
   type CharacterWizardStepProps,
 } from '../characterWizardTypes'
+import { getClasses } from '../../../../lib/api'
+import { toClassConsequenceTiles } from '../catalogAdapters'
 import { ConsequenceSelector } from '../ConsequenceSelector'
+
+const loadClassCatalog = async () => toClassConsequenceTiles(await getClasses())
 
 export function ProgressionStep({ draft, onPatch }: CharacterWizardStepProps) {
   const now = new Date().toISOString()
@@ -18,7 +22,6 @@ export function ProgressionStep({ draft, onPatch }: CharacterWizardStepProps) {
       <BooleanField path="progression.milestone_leveling" label="Milestone leveling" value={draft.progression.milestone_leveling} onPatch={onPatch} />
       <ConsequenceSelector label="Feat" selectedId="" onSelect={() => undefined} />
       <StringListField path="progression.feats" label="Feat" values={draft.progression.feats} onPatch={onPatch} />
-      <ConsequenceSelector label="Class and subclass" selectedId="" onSelect={() => undefined} />
       <CollectionEditor
         path="progression.classes"
         label="Class"
@@ -36,7 +39,22 @@ export function ProgressionStep({ draft, onPatch }: CharacterWizardStepProps) {
           <>
             <TextField path={`progression.classes.${index}.updated_at`} label="Class updated at" value={entry.updated_at} onPatch={onPatch} />
             <TextField path={`progression.classes.${index}.class_slug`} label="Class slug" value={entry.class_slug} onPatch={onPatch} />
+            <ConsequenceSelector
+              label={`Class track ${index + 1}`}
+              selectedId={entry.class_slug}
+              load={loadClassCatalog}
+              filter="classes"
+              onSelect={(id) => onPatch(`progression.classes.${index}.class_slug`, id)}
+            />
             <TextField path={`progression.classes.${index}.subclass_slug`} label="Subclass slug" value={entry.subclass_slug} onPatch={onPatch} />
+            <ConsequenceSelector
+              label={`Subclass track ${index + 1}`}
+              selectedId={entry.subclass_slug}
+              parentId={entry.class_slug || undefined}
+              load={loadClassCatalog}
+              filter="subclasses"
+              onSelect={(id) => onPatch(`progression.classes.${index}.subclass_slug`, id)}
+            />
             <NumberField path={`progression.classes.${index}.level`} label="Level" value={entry.level} min={1} max={20} onPatch={onPatch} />
             <NumberField path={`progression.classes.${index}.hit_die_sides`} label="Hit die sides" value={entry.hit_die_sides} min={4} max={12} onPatch={onPatch} />
             <NumberField path={`progression.classes.${index}.hit_dice_used`} label="Hit dice used" value={entry.hit_dice_used} min={0} onPatch={onPatch} />

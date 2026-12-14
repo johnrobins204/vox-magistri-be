@@ -73,6 +73,14 @@ def test_t9_creatures_file_is_committed_and_within_budget():
     assert 1 <= _entry_count(path) <= MAX_ENTRIES
 
 
+def test_classes_file_is_committed_and_within_budget():
+    path = REFERENCE_DIR / "classes.json"
+
+    assert path in REFERENCE_FILES
+    assert path.stat().st_size <= MAX_BYTES
+    assert _entry_count(path) == 24
+
+
 # SPEC-0014 T-24: the committed rules catalog is present and within budget.
 def test_t24_rules_file_is_committed_and_within_budget():
     path = REFERENCE_DIR / "rules.json"

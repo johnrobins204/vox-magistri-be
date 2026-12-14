@@ -10,12 +10,11 @@ from app.services.inference_service import MAX_QUEUE_SIZE, OllamaInferenceServic
 MIGRATED_CALL_RESPONSE_PATHS = {
     "app/intelligence/tools/monster.py",
     "app/intelligence/tools/narrate.py",
+    "app/intelligence/tools/rules.py",
+    "app/services/adjudication_pipeline.py",
     "app/services/turn/turn_plan_guide.py",
 }
-DATED_EXCLUSIONS = {
-    "app/services/adjudication_pipeline.py": ("WP-3", "2026-12-13"),
-    "app/intelligence/tools/rules.py": ("WP-4", "2026-12-13"),
-}
+DATED_EXCLUSIONS: dict[str, tuple[str, str]] = {}
 
 
 def _source(path: str) -> str:
@@ -52,8 +51,16 @@ def test_fixed_provider_is_service_owned_and_model_cannot_be_overridden():
 
     assert service_source.count("OllamaClient(") == 1
     assert "OllamaClient(" not in client_source
-    assert OllamaSettings().model == "llama3:8b"
-    assert 'model="llama3:8b"' in service_source
+    assert OllamaSettings().model == "llama3.1:8b"
+    assert "default_model=settings.ollama.model" in service_source
+    service_tree = ast.parse(service_source)
+    assert not any(
+        isinstance(call, ast.Call)
+        and isinstance(call.func, ast.Attribute)
+        and call.func.attr in {"chat", "chat_stream", "generate", "embed"}
+        and any(keyword.arg == "model" for keyword in call.keywords)
+        for call in ast.walk(service_tree)
+    )
 
 
 def test_public_submission_boundary_and_closed_registry_are_structural():
@@ -71,6 +78,17 @@ def test_public_submission_boundary_and_closed_registry_are_structural():
     assert set(public_model_calls) <= {"chat", "chat_stream", "generate", "embed"}
     assert "register(" not in registry_source
     assert "MappingProxyType" in registry_source
+    assert inspect.signature(registry.resolve_workflow).parameters["source"].annotation == (
+        "WorkflowSubmission"
+    )
+    assert "STEP_REGISTRY.get(source.name)" not in registry_source
+    resolve_source = ast.get_source_segment(
+        registry_source,
+        _function(ast.parse(registry_source), "resolve_workflow"),
+    )
+    assert resolve_source is not None
+    assert "StepDeclaration" not in resolve_source
+    assert "isinstance(source, StepDeclaration)" not in registry_source
     assert inspect.isclass(OllamaInferenceService)
     assert hasattr(OllamaInferenceService, "enqueue")
     assert hasattr(OllamaInferenceService, "cancel")
@@ -101,7 +119,13 @@ def test_queue_bounds_and_closed_registry_are_structural():
 
     assert MAX_QUEUE_SIZE == 3
     assert "commit(workflow_output)" in all_source
-    assert registry.STEP_REGISTRY.keys() == {"plain_chat.generate"}
+    assert registry.STEP_REGISTRY.keys() == {
+        "adjudication.adjudicate",
+        "adjudication.narrate",
+        "plain_chat.generate",
+        "rules.query_expansion",
+        "rules.training_fallback",
+    }
 
 
 def test_reply_insert_or_revision_and_source_completion_share_one_transaction():
@@ -295,18 +319,21 @@ def test_remaining_call_response_paths_use_one_registered_boundary():
         assert not any(
             isinstance(node, ast.Attribute) and node.attr == "generate" for node in ast.walk(tree)
         ), path
+        assert not any(
+            isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef) and node.name == "generate"
+            for node in ast.walk(tree)
+        ), path
         source = _source(path)
-        assert "_submit_workflow" in source or "_RegisteredNarrationInference" in source, path
-        assert "submit_workflow" in source, path
+        if path.endswith("narrate.py"):
+            assert "AdjudicationPipeline" in source, path
+        else:
+            assert "submit_workflow" in source, path
         assert "message_id" in source, path
         assert "OllamaClient" not in _source(path)
 
 
-def test_direct_generation_exclusions_are_named_dated_and_bounded():
-    assert DATED_EXCLUSIONS == {
-        "app/services/adjudication_pipeline.py": ("WP-3", "2026-12-13"),
-        "app/intelligence/tools/rules.py": ("WP-4", "2026-12-13"),
-    }
+def test_final_production_inventory_has_no_direct_generation_exclusions():
+    assert DATED_EXCLUSIONS == {}
     direct_paths = set()
     for path in sorted(Path("app").rglob("*.py")):
         tree = ast.parse(path.read_text(encoding="utf-8"))
@@ -318,5 +345,4 @@ def test_direct_generation_exclusions_are_named_dated_and_bounded():
         ):
             direct_paths.add(path.as_posix())
 
-    assert direct_paths - {"app/services/inference_service.py"} == set(DATED_EXCLUSIONS)
-    assert all(_calls(ast.parse(_source(path)), "generate") for path in DATED_EXCLUSIONS)
+    assert direct_paths == set()

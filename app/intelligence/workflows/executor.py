@@ -8,6 +8,7 @@ from collections.abc import Callable
 from pydantic import BaseModel
 
 from app.intelligence.workflows.contracts import (
+    PUBLIC_WORKFLOW_ERROR,
     NormalizedWorkflowError,
     WorkflowSubmission,
     WorkflowTrace,
@@ -15,6 +16,10 @@ from app.intelligence.workflows.contracts import (
 from app.intelligence.workflows.registry import RegisteredWorkflow, WorkflowProvider
 
 TraceSink = Callable[[WorkflowTrace], None]
+
+
+class WorkflowCancelled(Exception):
+    pass
 
 
 class WorkflowExecutor:
@@ -84,6 +89,8 @@ class WorkflowExecutor:
                     )
                 )
                 return result
+            except WorkflowCancelled:
+                raise
             except Exception as exc:  # noqa: BLE001 - normalized workflow failure boundary
                 last_error = exc
                 finished = time.perf_counter()
@@ -95,9 +102,11 @@ class WorkflowExecutor:
                         duration_ms=int((finished - started) * 1000),
                         error=NormalizedWorkflowError(
                             type=type(exc).__name__,
-                            message="workflow step failed",
+                            message=PUBLIC_WORKFLOW_ERROR,
                         ),
                     )
                 )
         assert last_error is not None
+        if step.fallback is not None:
+            return step.output_type.model_validate(step.fallback(step_input, last_error))
         raise last_error

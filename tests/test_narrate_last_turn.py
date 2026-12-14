@@ -4,6 +4,7 @@ import pytest
 
 from app.intelligence.tools import ToolError
 from app.intelligence.tools.narrate import run
+from app.intelligence.workflows import WorkflowExecutor, resolve_workflow
 from app.models.character import Character
 from app.models.encounter import EncounterState
 
@@ -50,16 +51,30 @@ class LastTurnStore:
         return row
 
 
-class Inference:
+class WorkflowInference:
+    def submit_workflow(self, submission, *, message_id=None):
+        assert submission.workflow == "adjudication_narration"
+        committed = []
+        result = WorkflowExecutor(self).execute(
+            resolve_workflow(submission),
+            submission,
+            commit=committed.append,
+        )
+        assert committed == [result]
+        return committed[0]
+
+
+class Inference(WorkflowInference):
     def __init__(self, reply='```json\n{"narration":"The hero advances."}\n```', error=None):
         self.reply = reply
         self.error = error
         self.calls = []
 
-    def generate(self, prompt):
-        self.calls.append(prompt)
+    def chat(self, messages, emit_token):
+        self.calls.append(messages[0]["content"])
         if self.error:
             raise self.error
+        emit_token(self.reply)
         return self.reply
 
 
@@ -187,6 +202,7 @@ def test_last_turn_failure_records_retryable_admin_error_without_recommit():
             {"store": store, "session_id": "s-1", "inference": inference},
         )
 
+    assert len(inference.calls) == 3
     assert len(store.saved) == 1
     args, kwargs = store.saved[0]
     assert kwargs["status"] == "display_failed"
@@ -202,15 +218,17 @@ def test_last_turn_adjudicator_fallback_still_narrates():
     turn = _turn("turn-1")
     store = LastTurnStore(turns=[turn])
 
-    class MixedInference:
+    class MixedInference(WorkflowInference):
         def __init__(self):
             self.calls = []
 
-        def generate(self, prompt):
-            self.calls.append(prompt)
+        def chat(self, messages, emit_token):
+            self.calls.append(messages[0]["content"])
             if len(self.calls) == 1:
                 return "not json"
-            return '```json\n{"narration":"The committed turn resolves."}\n```'
+            reply = '```json\n{"narration":"The committed turn resolves."}\n```'
+            emit_token(reply)
+            return reply
 
     inference = MixedInference()
     result = run(
@@ -227,12 +245,12 @@ def test_last_turn_narrator_fallback_is_retryable():
     turn = _turn("turn-1")
     store = LastTurnStore(turns=[turn])
 
-    class NarratorFailure:
+    class NarratorFailure(WorkflowInference):
         def __init__(self):
             self.calls = []
 
-        def generate(self, prompt):
-            self.calls.append(prompt)
+        def chat(self, messages, emit_token):
+            self.calls.append(messages[0]["content"])
             if len(self.calls) == 1:
                 return '{"outcome":"partial","reason":"The move remains uncertain.","targets":[],"consequences":[],"notes":null}'
             return "not fenced"
@@ -244,6 +262,7 @@ def test_last_turn_narrator_fallback_is_retryable():
             {"store": store, "session_id": "s-1", "inference": inference},
         )
 
+    assert len(inference.calls) == 3
     assert len(store.saved) == 1
     args, kwargs = store.saved[0]
     assert args[1] == "turn-1"

@@ -2,7 +2,7 @@
   "project_name": "DND Auto-DM",
   "tech_stack": {
     "frontend": "React",
-    "intelligence_layer": "Local LLM (Target: llama3:8b 4-bit quantization) + Python processing scripts"
+    "intelligence_layer": "Local LLM (Target: llama3.1:8b 4-bit quantization) + Python processing scripts"
   },
   "core_philosophy": "Bridge literary traditions with developer tools. Separate the 'creator' mindset from the 'player' mindset.",
   "components": {
@@ -51,7 +51,7 @@
         "voice_layer": "Configuration setting allowing the user to dictate the tone/style of the DM's chronicle output."
       },
       "visual_rendering": {
-        "chat_ui": "Primarily text-based to accommodate lightweight LLM constraints (llama3:8b). Dynamic React component emission deferred pending further testing.",
+        "chat_ui": "Primarily text-based to accommodate lightweight LLM constraints (llama3.1:8b). Dynamic React component emission deferred pending further testing.",
         "map_view": "Available as a tab alternative to the main chat. Displays user-generated maps taking up the primary viewport, with the last chat entry and a small chat input box docked at the bottom."
       }
     }

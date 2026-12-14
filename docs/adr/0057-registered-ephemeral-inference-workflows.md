@@ -24,17 +24,17 @@ is costly to reverse once every inference caller adopts it.
 
 ## Decision Drivers
 
-| Dimension | Weight | Why it matters |
-|---|---:|---|
-| Simplicity / smallest-edit fit | 18 | The existing worker, lock and streaming channel should be extended, not replaced. |
-| Reversibility | 10 | Workflow declarations must remain ordinary Python with no data-contract lock-in. |
-| Maintainability for one part-time person | 18 | One registry, one executor and one trace shape reduce debugging surfaces. |
-| Reuse of patterns/dependencies | 12 | PAT-ARCH-004/015 already establish service-owned transport, FIFO and streaming; Pydantic exists. |
-| Requirement / lifecycle correctness | 24 | Atomic commit, no resume, bounded generations/retries, and fixed queue capacity are mandatory. |
-| Mechanical enforceability | 12 | The boundary, registry and limits must be testable without Ollama. |
-| Fun / learning | 3 | Typed local composition is useful without framework work. |
-| Performance / scalability | 1 | One local worker is explicitly sufficient. |
-| Security hardening | 2 | Closed step types and provider ownership are sane local boundaries. |
+| Dimension                                | Weight | Why it matters                                                                                   |
+| ---------------------------------------- | -----: | ------------------------------------------------------------------------------------------------ |
+| Simplicity / smallest-edit fit           |     18 | The existing worker, lock and streaming channel should be extended, not replaced.                |
+| Reversibility                            |     10 | Workflow declarations must remain ordinary Python with no data-contract lock-in.                 |
+| Maintainability for one part-time person |     18 | One registry, one executor and one trace shape reduce debugging surfaces.                        |
+| Reuse of patterns/dependencies           |     12 | PAT-ARCH-004/015 already establish service-owned transport, FIFO and streaming; Pydantic exists. |
+| Requirement / lifecycle correctness      |     24 | Atomic commit, no resume, bounded generations/retries, and fixed queue capacity are mandatory.   |
+| Mechanical enforceability                |     12 | The boundary, registry and limits must be testable without Ollama.                               |
+| Fun / learning                           |      3 | Typed local composition is useful without framework work.                                        |
+| Performance / scalability                |      1 | One local worker is explicitly sufficient.                                                       |
+| Security hardening                       |      2 | Closed step types and provider ownership are sane local boundaries.                              |
 
 ## Considered Options
 
@@ -51,11 +51,11 @@ is costly to reverse once every inference caller adopts it.
 
 Scores 1-5; totals are normalized to 100.
 
-| Option | Simp 18 | Rev 10 | Maint 18 | Reuse 12 | Correct 24 | Enforce 12 | Fun 3 | Perf 1 | Sec 2 | Total |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 1. Typed registry/compositor | 4: extends the worker rather than adding a runtime | 5: Python steps and typed contracts evolve locally | 5: one executor, trace and failure policy | 5: uses service, Pydantic, Queue and PAT-ARCH-015 | 5: can validate every bound and hold state until commit | 5: AST/import checks and closed registry tests can prove the boundary | 4: focused workflow design | 4: sequential local execution matches one worker | 4: only registered types can run | **94** |
-| 2. DSL/interpreter | 2: adds parser, schema, loader and interpreter | 4: data workflows change without deployment but need compatibility decisions | 3: one executor, but runtime validation and DSL debugging are new work | 2: no existing DSL stack in requirements | 5: can express all bounds, though external references need validation | 3: schema checks help but execution authority is indirect | 5: language design is educational | 3: parsing cost is negligible but irrelevant | 2: a generic interpreter broadens the reachable surface | **69** |
-| 3. Status quo | 5: no edit | 5: nothing new to migrate | 1: sequencing and failure policy already differ across `rules`, `narrate` and adjudication | 4: existing service remains | 1: queue is 20, model differs, retries/traces/state are not uniform | 1: model access is guarded, but workflow invariants have no common owner | 1: no focused learning | 5: already works locally | 3: current raw-client guard is strong | **58** |
+| Option                       |                                            Simp 18 |                                                                       Rev 10 |                                                                                   Maint 18 |                                          Reuse 12 |                                                            Correct 24 |                                                               Enforce 12 |                             Fun 3 |                                           Perf 1 |                                                   Sec 2 |  Total |
+| ---------------------------- | -------------------------------------------------: | ---------------------------------------------------------------------------: | -----------------------------------------------------------------------------------------: | ------------------------------------------------: | --------------------------------------------------------------------: | -----------------------------------------------------------------------: | --------------------------------: | -----------------------------------------------: | ------------------------------------------------------: | -----: |
+| 1. Typed registry/compositor | 4: extends the worker rather than adding a runtime |                           5: Python steps and typed contracts evolve locally |                                                  5: one executor, trace and failure policy | 5: uses service, Pydantic, Queue and PAT-ARCH-015 |               5: can validate every bound and hold state until commit |    5: AST/import checks and closed registry tests can prove the boundary |        4: focused workflow design | 4: sequential local execution matches one worker |                        4: only registered types can run | **94** |
+| 2. DSL/interpreter           |     2: adds parser, schema, loader and interpreter | 4: data workflows change without deployment but need compatibility decisions |                     3: one executor, but runtime validation and DSL debugging are new work |          2: no existing DSL stack in requirements | 5: can express all bounds, though external references need validation |                3: schema checks help but execution authority is indirect | 5: language design is educational |     3: parsing cost is negligible but irrelevant | 2: a generic interpreter broadens the reachable surface | **69** |
+| 3. Status quo                |                                         5: no edit |                                                    5: nothing new to migrate | 1: sequencing and failure policy already differ across `rules`, `narrate` and adjudication |                       4: existing service remains |   1: queue is 20, model differs, retries/traces/state are not uniform | 1: model access is guarded, but workflow invariants have no common owner |            1: no focused learning |                         5: already works locally |                   3: current raw-client guard is strong | **58** |
 
 ## Decision Outcome
 
@@ -75,7 +75,7 @@ errors and retries leave no intermediate durable state. Debug subscriptions
 receive trace/stream events; debug and operations log retention is bounded to
 seven days or 1 GB, whichever is first.
 
-The provider is a single Ollama adapter fixed to `llama3:8b`; production code
+The provider is a single Ollama adapter fixed to `llama3.1:8b`; production code
 cannot instantiate another provider or choose another model. `OllamaClient`
 remains private to the inference service. Call-response workflows migrate
 first, complex adjudication/narration workflows second, and `/rules` last.

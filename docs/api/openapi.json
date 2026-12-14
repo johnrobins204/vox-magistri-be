@@ -2426,6 +2426,27 @@
           }
         }
       }
+    },
+    "/api/v1/reference/classes": {
+      "get": {
+        "tags": [
+          "reference"
+        ],
+        "summary": "List Classes",
+        "operationId": "list_classes_api_v1_reference_classes_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClassesListResp"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -6706,6 +6727,133 @@
           "updated_at"
         ],
         "title": "WorldEntityResp"
+      },
+      "ClassFact": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "hit_die",
+              "feature"
+            ],
+            "title": "Kind"
+          },
+          "value": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Value"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 20.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "value"
+        ],
+        "title": "ClassFact"
+      },
+      "ClassCatalogEntry": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Name"
+          },
+          "edition": {
+            "type": "string",
+            "const": "5.5e",
+            "title": "Edition"
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Source"
+          },
+          "publisher": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Publisher"
+          },
+          "third_party": {
+            "type": "boolean",
+            "const": false,
+            "title": "Third Party"
+          },
+          "source_key": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Source Key"
+          },
+          "parent_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Id"
+          },
+          "facts": {
+            "items": {
+              "$ref": "#/components/schemas/ClassFact"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Facts"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "edition",
+          "source",
+          "publisher",
+          "third_party",
+          "source_key",
+          "facts"
+        ],
+        "title": "ClassCatalogEntry"
+      },
+      "ClassesListResp": {
+        "properties": {
+          "classes": {
+            "items": {
+              "$ref": "#/components/schemas/ClassCatalogEntry"
+            },
+            "type": "array",
+            "title": "Classes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "classes"
+        ],
+        "title": "ClassesListResp",
+        "description": "Read-only class and subclass catalog envelope."
       }
     }
   }

@@ -505,6 +505,26 @@ export interface WeaponListResp {
   weapons: Weapon[]
 }
 
+export type ClassCatalogFact =
+  | { kind: 'hit_die'; value: string; level: null }
+  | { kind: 'feature'; value: string; level: number }
+
+export interface ClassCatalogEntry {
+  id: string
+  name: string
+  edition: '5.5e'
+  source: string
+  publisher: string
+  third_party: false
+  source_key: string
+  parent_id: string | null
+  facts: ClassCatalogFact[]
+}
+
+export interface ClassCatalogListResp {
+  classes: ClassCatalogEntry[]
+}
+
 export interface CampaignNote {
   id: string
   session_id: string

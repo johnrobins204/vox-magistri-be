@@ -43,6 +43,25 @@ def load_entries(
     return []
 
 
+def validate_entries(data: object, model: type[T], dataset: str) -> list[T]:
+    """Validate a complete catalog for CI; unlike load_entries(), never drops bad rows."""
+    if not isinstance(data, list):
+        raise ValueError(f"{dataset} catalog must be a JSON array")
+
+    entries: list[T] = []
+    seen_ids: set[str] = set()
+    for index, raw in enumerate(data):
+        try:
+            entry = model.model_validate(raw)
+        except ValidationError as exc:
+            raise ValueError(f"{dataset} entry {index} is invalid") from exc
+        if entry.id in seen_ids:
+            raise ValueError(f"{dataset} entry {index} has a duplicate id")
+        seen_ids.add(entry.id)
+        entries.append(entry)
+    return entries
+
+
 def _validate_entries(data: list, model: type[T], dataset: str, logger: logging.Logger) -> list[T]:
     entries: list[T] = []
     seen_ids: set[str] = set()

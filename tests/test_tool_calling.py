@@ -15,7 +15,7 @@ from app.intelligence.client import IntelligenceError
 from app.intelligence.tool_handler import get_registry
 from app.intelligence.tools import ToolError
 from app.intelligence.tools import narrate as narrate_tool
-from app.intelligence.workflows import PlainChatOutput
+from app.intelligence.workflows import WorkflowExecutor, resolve_workflow
 from app.models.character import Character
 from app.models.encounter import EncounterState
 from app.reference.rules import Rule
@@ -453,20 +453,34 @@ def test_invoke_openapi_exposes_closed_args_only_contract(client):
     )
 
 
-class FakeInference:
+class WorkflowInference:
+    def submit_workflow(self, submission, *, message_id=None):
+        assert submission.workflow == "adjudication_narration"
+        committed = []
+        result = WorkflowExecutor(self).execute(
+            resolve_workflow(submission),
+            submission,
+            commit=committed.append,
+        )
+        assert committed == [result]
+        return committed[0]
+
+
+class FakeInference(WorkflowInference):
     """Stand-in for the injected inference service: records prompts, never touches Ollama."""
 
     def __init__(self, reply='```json\n{"narration":"The tavern hums."}\n```'):
         self.prompts = []
         self._reply = reply
 
+    def chat(self, messages, emit_token):
+        self.prompts.append(messages[0]["content"])
+        emit_token(self._reply)
+        return self._reply
+
     def generate(self, prompt):
         self.prompts.append(prompt)
         return self._reply
-
-    def submit_workflow(self, submission, *, message_id=None):
-        self.prompts.append(submission.input["messages"][0]["content"])
-        return PlainChatOutput(text=self._reply)
 
 
 def test_narrate_empty_args_raises_tool_error():
@@ -541,14 +555,14 @@ def test_narrate_adjudicates_with_compact_session_state(monkeypatch):
                 }
             ]
 
-    class AdjudicatingInference:
+    class AdjudicatingInference(WorkflowInference):
         def __init__(self):
             self.prompts = []
 
-        def generate(self, prompt):
-            self.prompts.append(prompt)
+        def chat(self, messages, emit_token):
+            self.prompts.append(messages[0]["content"])
             if len(self.prompts) == 1:
-                return json.dumps(
+                reply = json.dumps(
                     {
                         "outcome": "success",
                         "reason": "The strike lands.",
@@ -564,7 +578,10 @@ def test_narrate_adjudicates_with_compact_session_state(monkeypatch):
                         "notes": None,
                     }
                 )
-            return '```json\n{"narration":"The goblin reels."}\n```'
+            else:
+                reply = '```json\n{"narration":"The goblin reels."}\n```'
+            emit_token(reply)
+            return reply
 
     prompts = get_settings().prompts.model_copy(update={"enable_adjudication": True})
     monkeypatch.setattr(
@@ -604,13 +621,15 @@ def test_narrate_invalid_adjudication_falls_back_without_state_mutation(monkeypa
         def list_messages(self, session_id):
             return []
 
-    class InvalidInference:
+    class InvalidInference(WorkflowInference):
         def __init__(self):
             self.prompts = []
 
-        def generate(self, prompt):
-            self.prompts.append(prompt)
-            return "not json" if len(self.prompts) == 1 else "The moment passes."
+        def chat(self, messages, emit_token):
+            self.prompts.append(messages[0]["content"])
+            reply = "not json" if len(self.prompts) == 1 else "The moment passes."
+            emit_token(reply)
+            return reply
 
     monkeypatch.setattr(
         narrate_tool,

@@ -1,5 +1,36 @@
-import type { CharacterWeaponItem, Species, Weapon } from '../../../types'
+import type {
+  CharacterWeaponItem,
+  ClassCatalogEntry,
+  Species,
+  Weapon,
+} from '../../../types'
 import type { ConsequenceTileOption } from './ConsequenceTile'
+
+export type ClassConsequenceTileOption = ConsequenceTileOption & {
+  parentId: string | null
+}
+
+export function toClassConsequenceTiles(
+  entries: ClassCatalogEntry[],
+): ClassConsequenceTileOption[] {
+  return entries.flatMap((entry) => {
+    const consequences = entry.facts.flatMap((fact) => {
+      if (!fact.value.trim()) return []
+      if (fact.kind === 'hit_die') return [`Hit die: ${fact.value}`]
+      return [`Reference feature at level ${fact.level} (not granted): ${fact.value}`]
+    })
+    if (consequences.length === 0) return []
+
+    return [{
+      id: entry.id,
+      label: entry.name,
+      summary: '',
+      consequences,
+      provenance: [entry.source, entry.publisher, entry.edition].join(' · '),
+      parentId: entry.parent_id,
+    }]
+  })
+}
 
 function speciesProvenance(species: Species): string | undefined {
   return [species.source, species.publisher, species.edition].filter(Boolean).join(' · ') || undefined

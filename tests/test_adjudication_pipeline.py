@@ -15,6 +15,7 @@ from app.intelligence.prompts import (
     build_adjudication_narrator_prompt,
     build_adjudication_prompt,
 )
+from app.intelligence.workflows import WorkflowExecutor, resolve_workflow
 from app.schemas.adjudication import AdjudicationOutcome
 from app.services.adjudication_pipeline import AdjudicationPipeline
 
@@ -24,12 +25,24 @@ class FakeInference:
         self.replies = list(replies)
         self.prompts = []
 
-    def generate(self, prompt):
-        self.prompts.append(prompt)
+    def chat(self, messages, emit_token):
+        self.prompts.append(messages[0]["content"])
         reply = self.replies.pop(0)
         if isinstance(reply, Exception):
             raise reply
+        emit_token(reply)
         return reply
+
+    def submit_workflow(self, submission, *, message_id=None):
+        assert submission.workflow == "adjudication_narration"
+        committed = []
+        result = WorkflowExecutor(self).execute(
+            resolve_workflow(submission),
+            submission,
+            commit=committed.append,
+        )
+        assert committed == [result]
+        return committed[0]
 
 
 def strict_state():
@@ -103,13 +116,14 @@ def test_narrator_failure_returns_deterministic_text(reply):
         [
             '{"outcome":"partial","reason":"A cost remains.","targets":["guard-1"],"consequences":[],"notes":null}',
             reply,
+            reply,
         ]
     )
     result = AdjudicationPipeline(inference).run(strict_state())
 
     assert result.fallbacks == ["narrator"]
     assert "Partial" in result.narrator.narration
-    assert len(inference.prompts) == 2
+    assert len(inference.prompts) == 3
     assert result.metadata["fallbacks"] == ["narrator"]
     assert result.metadata["adjudication"]["outcome"] == "partial"
 

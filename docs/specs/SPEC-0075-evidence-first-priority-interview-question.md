@@ -16,7 +16,7 @@ architecture direction for this spec is captured by
 [ADR-0057](../adr/0057-registered-ephemeral-inference-workflows.md).
 
 - Production inference has one service-owned Ollama provider fixed to
-  `llama3:8b` and exactly one typed submission boundary; no caller selects a
+  `llama3.1:8b` and exactly one typed submission boundary; no caller selects a
   model or constructs a provider.
 - Composition is closed: declarations name only registered, coded Python steps
   with Pydantic contracts; 1-3 generations and 0-3 retries per LLM step are
@@ -36,45 +36,45 @@ architectural bans, but behavior tests must exercise the production wiring.
 
 ### WP-1
 
-| ID | What is exercised | Expected observable outcome | Target file |
-|---|---|---|---|
-| T-1.1 | Typed registry and closed declarations | Registered coded steps require named Pydantic input/output contracts; duplicate, unknown, dynamic and client-supplied steps are rejected | `tests/test_inference_workflows.py` |
-| T-1.2 | Generation/retry bounds | A declaration accepts 1-3 sequential generations and 0-3 retries per LLM step; omitted values become 1 and 0; every out-of-range value fails before enqueue | `tests/test_inference_workflows.py` |
-| T-1.3 | Common trace and delivery | Every step/generation/attempt emits the same trace fields, including workflow, step, generation, attempt, state, timing and normalized error data; REST SSE and WebSocket subscribers receive the redacted trace before the terminal event, while prompt/output bodies are absent | `tests/test_inference_workflows.py`, `tests/test_inference_streaming.py` |
-| T-1.4 | Fixed public submission boundary | Production plain-chat entry points use the one public workflow submission method, with one private `OllamaClient` fixed to `llama3:8b`; direct provider, executor, model-selection and parallel message/store-enqueue paths outside the owner fail structural and spy-based checks | `tests/test_inference_architecture.py`, `tests/test_messages_helper.py` |
-| T-1.5 | FIFO and cap | A deterministic worker proves one active item, FIFO order and capacity three; the fourth waiting submission is rejected without starting | `tests/test_inference_workflows.py` |
-| T-1.6 | Ephemeral atomic execution | Retries and failures between steps create no durable workflow state or partial message change; success atomically creates or revises the reply and completes its user message in one store transaction; injected commit failure rolls both back; no resume/checkpoint operation exists | `tests/test_inference_workflows.py`, `tests/test_repos_sessions_messages.py` |
-| T-1.7 | Structural guard | Named AST/text checks enforce provider ownership, the one public submission surface, fixed model, closed registry, bounds, queue cap, subscription trace shape, atomic reply-plus-status commit and absence of resume/workflow persistence surfaces or transport bypasses | `tests/test_inference_architecture.py` |
-| T-1.8 | Plain chat proof and terminal ordering | Production-wired REST and WebSocket plain chat enter the same registry/executor, make one fake Ollama call, deliver trace/token events and persist exactly one completed assistant reply; terminal delivery occurs only after the atomic store commit and late subscribers observe committed state | `tests/test_inference_reply.py`, `tests/test_inference_streaming.py`, `tests/test_websocket.py` |
-| T-1.9 | Submission race and bypass resistance | Concurrent duplicate submissions with one client message id create one user row and one queued workflow across REST/shared-helper/WebSocket paths; an injected queue or store race cannot create an untracked executable job, duplicate reply, or completed source without its reply | `tests/test_messages_helper.py`, `tests/test_session_messages.py`, `tests/test_repos_sessions_messages.py` |
+| ID    | What is exercised                      | Expected observable outcome                                                                                                                                                                                                                                                                        | Target file                                                                                                |
+| ----- | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| T-1.1 | Typed registry and closed declarations | Registered coded steps require named Pydantic input/output contracts; duplicate, unknown, dynamic and client-supplied steps are rejected                                                                                                                                                           | `tests/test_inference_workflows.py`                                                                        |
+| T-1.2 | Generation/retry bounds                | A declaration accepts 1-3 sequential generations and 0-3 retries per LLM step; omitted values become 1 and 0; every out-of-range value fails before enqueue                                                                                                                                        | `tests/test_inference_workflows.py`                                                                        |
+| T-1.3 | Common trace and delivery              | Every step/generation/attempt emits the same trace fields, including workflow, step, generation, attempt, state, timing and normalized error data; REST SSE and WebSocket subscribers receive the redacted trace before the terminal event, while prompt/output bodies are absent                  | `tests/test_inference_workflows.py`, `tests/test_inference_streaming.py`                                   |
+| T-1.4 | Fixed public submission boundary       | Production plain-chat entry points use the one public workflow submission method, with one private `OllamaClient` fixed to `llama3.1:8b`; direct provider, executor, model-selection and parallel message/store-enqueue paths outside the owner fail structural and spy-based checks               | `tests/test_inference_architecture.py`, `tests/test_messages_helper.py`                                    |
+| T-1.5 | FIFO and cap                           | A deterministic worker proves one active item, FIFO order and capacity three; the fourth waiting submission is rejected without starting                                                                                                                                                           | `tests/test_inference_workflows.py`                                                                        |
+| T-1.6 | Ephemeral atomic execution             | Retries and failures between steps create no durable workflow state or partial message change; success atomically creates or revises the reply and completes its user message in one store transaction; injected commit failure rolls both back; no resume/checkpoint operation exists             | `tests/test_inference_workflows.py`, `tests/test_repos_sessions_messages.py`                               |
+| T-1.7 | Structural guard                       | Named AST/text checks enforce provider ownership, the one public submission surface, fixed model, closed registry, bounds, queue cap, subscription trace shape, atomic reply-plus-status commit and absence of resume/workflow persistence surfaces or transport bypasses                          | `tests/test_inference_architecture.py`                                                                     |
+| T-1.8 | Plain chat proof and terminal ordering | Production-wired REST and WebSocket plain chat enter the same registry/executor, make one fake Ollama call, deliver trace/token events and persist exactly one completed assistant reply; terminal delivery occurs only after the atomic store commit and late subscribers observe committed state | `tests/test_inference_reply.py`, `tests/test_inference_streaming.py`, `tests/test_websocket.py`            |
+| T-1.9 | Submission race and bypass resistance  | Concurrent duplicate submissions with one client message id create one user row and one queued workflow across REST/shared-helper/WebSocket paths; an injected queue or store race cannot create an untracked executable job, duplicate reply, or completed source without its reply               | `tests/test_messages_helper.py`, `tests/test_session_messages.py`, `tests/test_repos_sessions_messages.py` |
 
 ### WP-2
 
-| ID | What is exercised | Expected observable outcome | Target file |
-|---|---|---|---|
-| T-2.1 | Debug stream | Token and common-trace events are available to existing REST SSE/WebSocket subscribers without becoming durable workflow state or a replay API | `tests/test_inference_streaming.py` |
-| T-2.2 | Retention by age | Fake-clock pruning removes debug/operations files older than seven days while retaining newer files | `tests/test_logging_consistency.py` |
-| T-2.3 | Retention by size | Pruning keeps combined retained debug/operations data at or below 1 GB and stops at the older-file boundary needed to remain under the cap | `tests/test_logging_consistency.py` |
-| T-2.4 | Remaining call-response migration | Each migrated one-generation path submits a registered workflow through the single boundary and preserves its prior public result, error and metadata contract | `tests/test_inference_workflows.py` |
-| T-2.5 | No direct model call | AST checks find no provider or `.generate` call in migrated call-response callers; excluded `/rules` and complex paths remain explicitly inventoried for later packages | `tests/test_inference_architecture.py` |
+| ID    | What is exercised                 | Expected observable outcome                                                                                                                                             | Target file                            |
+| ----- | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| T-2.1 | Debug stream                      | Token and common-trace events are available to existing REST SSE/WebSocket subscribers without becoming durable workflow state or a replay API                          | `tests/test_inference_streaming.py`    |
+| T-2.2 | Retention by age                  | Fake-clock pruning removes debug/operations files older than seven days while retaining newer files                                                                     | `tests/test_logging_consistency.py`    |
+| T-2.3 | Retention by size                 | Pruning keeps combined retained debug/operations data at or below 1 GB and stops at the older-file boundary needed to remain under the cap                              | `tests/test_logging_consistency.py`    |
+| T-2.4 | Remaining call-response migration | Each migrated one-generation path submits a registered workflow through the single boundary and preserves its prior public result, error and metadata contract          | `tests/test_inference_workflows.py`    |
+| T-2.5 | No direct model call              | AST checks find no provider or `.generate` call in migrated call-response callers; excluded `/rules` and complex paths remain explicitly inventoried for later packages | `tests/test_inference_architecture.py` |
 
 ### WP-3
 
-| ID | What is exercised | Expected observable outcome | Target file |
-|---|---|---|---|
-| T-3.1 | Complex composition | Adjudication/narration and other inventoried multi-step paths declare only registered coded steps and execute their generations sequentially with shared trace/state | `tests/test_adjudication_workflow.py` |
-| T-3.2 | Bounded retries and fallback | Each LLM step consumes no more than configured retries, then follows the workflow's existing typed fallback/error behavior; no partial output is committed | `tests/test_adjudication_workflow.py` |
-| T-3.3 | Atomic complex commit | A failed final step or cancelled complex workflow produces no adjudication/narration partial store effects; a success commits the complete durable result once | `tests/test_turn_workflow.py` |
-| T-3.4 | Complex callers | Named complex callers have no direct provider/model method calls and retain current production callers and observable response metadata | `tests/test_inference_architecture.py` |
+| ID    | What is exercised            | Expected observable outcome                                                                                                                                          | Target file                            |
+| ----- | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| T-3.1 | Complex composition          | Adjudication/narration and other inventoried multi-step paths declare only registered coded steps and execute their generations sequentially with shared trace/state | `tests/test_adjudication_workflow.py`  |
+| T-3.2 | Bounded retries and fallback | Each LLM step consumes no more than configured retries, then follows the workflow's existing typed fallback/error behavior; no partial output is committed           | `tests/test_adjudication_workflow.py`  |
+| T-3.3 | Atomic complex commit        | A failed final step or cancelled complex workflow produces no adjudication/narration partial store effects; a success commits the complete durable result once       | `tests/test_turn_workflow.py`          |
+| T-3.4 | Complex callers              | Named complex callers have no direct provider/model method calls and retain current production callers and observable response metadata                              | `tests/test_inference_architecture.py` |
 
 ### WP-4
 
-| ID | What is exercised | Expected observable outcome | Target file |
-|---|---|---|---|
-| T-4.1 | Rules migration last | `/rules` keeps deterministic hit behavior, query expansion, training fallback and source metadata while entering LLM work only through the workflow boundary | `tests/test_rules_tool.py` |
-| T-4.2 | Rules bounds and trace | Rules LLM steps obey generation/retry bounds and share the common trace without exposing prompts or authoritative intermediate output in retained logs | `tests/test_rules_tool.py` |
-| T-4.3 | Final boundary inventory | No production caller outside the inference service owns a client, selects a model, calls a raw transport or invokes an excluded unregistered step | `tests/test_inference_architecture.py` |
-| T-4.4 | Final gate behavior | Existing tool, inference, streaming, prompt, logging and API tests pass with the production wiring, proving migration completion rather than helper-only coverage | `tests/test_inference_reply.py`, `tests/test_inference_streaming.py`, `tests/test_rules_tool.py` |
+| ID    | What is exercised        | Expected observable outcome                                                                                                                                       | Target file                                                                                      |
+| ----- | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| T-4.1 | Rules migration last     | `/rules` keeps deterministic hit behavior, query expansion, training fallback and source metadata while entering LLM work only through the workflow boundary      | `tests/test_rules_tool.py`                                                                       |
+| T-4.2 | Rules bounds and trace   | Rules LLM steps obey generation/retry bounds and share the common trace without exposing prompts or authoritative intermediate output in retained logs            | `tests/test_rules_tool.py`                                                                       |
+| T-4.3 | Final boundary inventory | No production caller outside the inference service owns a client, selects a model, calls a raw transport or invokes an excluded unregistered step                 | `tests/test_inference_architecture.py`                                                           |
+| T-4.4 | Final gate behavior      | Existing tool, inference, streaming, prompt, logging and API tests pass with the production wiring, proving migration completion rather than helper-only coverage | `tests/test_inference_reply.py`, `tests/test_inference_streaming.py`, `tests/test_rules_tool.py` |
 
 ## 3. Work Packages
 
@@ -112,7 +112,7 @@ architectural bans, but behavior tests must exercise the production wiring.
   transport wiring for the trace subscription; a store transaction that
   atomically writes or revises the reply and completes the source message; a
   race-safe idempotent submission surface used by REST and WebSocket; fixed
-  `llama3:8b` configuration with no caller override; queue capacity three;
+  `llama3.1:8b` configuration with no caller override; queue capacity three;
   ephemeral active state; accepted ADR/pattern metadata; no resume/checkpoint
   surfaces; structural/race guards; and migration of production plain chat as
   the first proof, without migrating later-package paths.
@@ -123,7 +123,7 @@ architectural bans, but behavior tests must exercise the production wiring.
   service subscription before terminal delivery. `OllamaClient` exists only
   inside the inference service, REST/shared-helper/WebSocket plain chat reaches
   it only through the one typed submission method, and no production call can
-  override `llama3:8b` or bypass the registry/executor/store commit. Concurrent
+  override `llama3.1:8b` or bypass the registry/executor/store commit. Concurrent
   idempotent submissions produce one user row and one queued job. The worker has
   one active job plus three FIFO waiting slots and rejects excess work. Failed,
   cancelled and retrying jobs retain workflow state only in memory and make no

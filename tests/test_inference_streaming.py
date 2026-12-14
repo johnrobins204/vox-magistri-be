@@ -6,9 +6,12 @@ from fastapi.testclient import TestClient
 
 from app.factory import create_app
 from app.intelligence.tools import monster
+from app.reference.rules import Rule
 from app.repos import SqliteSessionStore, make_default_repos
+from app.services import inference_service as inference_service_module
 from app.services.build_services import build_services
 from app.services.inference_service import InferenceCancelled, InferenceEvent
+from app.services.tool_service import ToolService
 from app.type_defs import InferenceEventKind
 from tests.session_helpers import AUTH, make_stub_service, wait_idle
 
@@ -114,7 +117,7 @@ def test_running_cancel_closes_stream_and_persists_no_reply(service, store, monk
 
 def test_stream_error_is_terminal_and_worker_survives(service, store, monkeypatch):
     def broken(*args, **kwargs):
-        raise RuntimeError("stream down")
+        raise RuntimeError("provider echoed secret prompt")
 
     monkeypatch.setattr(service._client, "chat_stream", broken)
     subscriber = service.subscribe("u1", include_traces=True)
@@ -124,6 +127,9 @@ def test_stream_error_is_terminal_and_worker_survives(service, store, monkeypatc
     events = subscriber.drain()
     assert [event.kind for event in events] == ["trace", "trace", "error"]
     assert store.get_message("s1", "u1")["status"] == "error"
+    assert store.get_message("s1", "u1")["meta"]["error"] == "workflow step failed"
+    assert events[-1].error == "workflow step failed"
+    assert "provider echoed secret prompt" not in str(events)
 
     store.create_message("s1", "u2", {"role": "user", "content": "again"})
     monkeypatch.setattr(service._client, "chat_stream", lambda *args, **kwargs: iter(["ok"]))
@@ -438,6 +444,165 @@ def test_production_websocket_delivers_live_trace_for_migrated_tool(monkeypatch)
     assert completed_status == "completed"
 
 
+def test_rules_rest_sse_delivers_registered_workflow_trace_before_terminal(monkeypatch):
+    store = SqliteSessionStore(":memory:")
+    store.create_session("s1")
+    tools = ToolService(
+        default_context={"reference": {"rules": []}},
+        discover_on_init=True,
+    )
+    service = make_stub_service(tool_service=tools)
+    tools.default_context["inference"] = service
+    workflow_started = threading.Event()
+    release_workflow = threading.Event()
+    subscribed = threading.Event()
+    original_resolve = inference_service_module.resolve_workflow
+    original_subscribe = service.subscribe
+
+    def blocked_resolve(submission):
+        if submission.workflow == "rules_training_fallback":
+            workflow_started.set()
+            assert release_workflow.wait(timeout=2)
+        return original_resolve(submission)
+
+    def recording_subscribe(message_id, *, include_traces=False):
+        subscription = original_subscribe(message_id, include_traces=include_traces)
+        subscribed.set()
+        return subscription
+
+    monkeypatch.setattr(inference_service_module, "resolve_workflow", blocked_resolve)
+    monkeypatch.setattr(service, "subscribe", recording_subscribe)
+    monkeypatch.setattr(service._client, "chat", lambda messages, **kwargs: "streamed rules")
+    app = create_app(services={"inference": service, "session": store, "tool": tools})
+
+    def release_after_subscribe():
+        if subscribed.wait(timeout=2):
+            release_workflow.set()
+
+    releaser = threading.Thread(target=release_after_subscribe)
+    try:
+        with TestClient(app) as client:
+            submitted = client.post(
+                "/api/v1/sessions/s1/messages",
+                headers=AUTH,
+                json={"content": "/rules an uncatalogued rule"},
+            )
+            assert submitted.status_code == 202
+            message_id = submitted.json()["message_id"]
+            assert workflow_started.wait(timeout=2)
+            releaser.start()
+
+            with client.stream(
+                "GET",
+                f"/api/v1/sessions/s1/messages/{message_id}/stream",
+                headers=AUTH,
+            ) as response:
+                lines = list(response.iter_lines())
+    finally:
+        release_workflow.set()
+        releaser.join(timeout=2)
+        asyncio.run(service.shutdown())
+        store.close()
+
+    events = [line.removeprefix("event: ") for line in lines if line.startswith("event: ")]
+    assert events == ["trace", "token", "trace", "done"]
+    assert subscribed.is_set()
+
+
+def test_rules_websocket_expansion_orders_final_token_entry_and_done(monkeypatch):
+    description = "A target with half cover gains a +2 bonus to AC."
+    rule = Rule(
+        id="cover",
+        name="Cover",
+        edition="5.5e",
+        source="5e 2024 Rules",
+        publisher="Wizards of the Coast",
+        third_party=False,
+        source_key="srd-2024_cover",
+        description=description,
+    )
+    store = SqliteSessionStore(":memory:")
+    store.create_session("s1")
+    tools = ToolService(
+        default_context={"reference": {"rules": [rule]}},
+        discover_on_init=True,
+    )
+    service = make_stub_service(tool_service=tools)
+    tools.default_context["inference"] = service
+    expansion_started = threading.Event()
+    release_expansion = threading.Event()
+    subscribed = threading.Event()
+    original_subscribe = service.subscribe
+
+    def chat(messages, **kwargs):
+        prompt = messages[0]["content"]
+        if "rules parser" in prompt:
+            expansion_started.set()
+            assert release_expansion.wait(timeout=2)
+            return "cover"
+        return "websocket rules answer"
+
+    def recording_subscribe(message_id, *, include_traces=False):
+        subscription = original_subscribe(message_id, include_traces=include_traces)
+        subscribed.set()
+        return subscription
+
+    monkeypatch.setattr(service._client, "chat", chat)
+    monkeypatch.setattr(service, "subscribe", recording_subscribe)
+    app = create_app(services={"inference": service, "session": store, "tool": tools})
+
+    try:
+        with (
+            TestClient(app) as client,
+            client.websocket_connect("/api/v1/ws/sessions/s1?token=dev") as websocket,
+        ):
+            websocket.receive_json()
+            websocket.send_json(
+                {
+                    "action": "user_message",
+                    "text": "/rules Can I shelter behind a wall?",
+                }
+            )
+            user = websocket.receive_json()["entry"]
+            assert expansion_started.wait(timeout=2)
+            assert subscribed.wait(timeout=2)
+            release_expansion.set()
+            token = websocket.receive_json()
+            reply = websocket.receive_json()
+            done = websocket.receive_json()
+    finally:
+        release_expansion.set()
+        asyncio.run(service.shutdown())
+        store.close()
+
+    assert token == {
+        "type": "token",
+        "message_id": user["id"],
+        "content": "websocket rules answer",
+    }
+    assert [trace["step"] for trace in reply["traces"]] == [
+        "rules.query_expansion",
+        "rules.query_expansion",
+        "plain_chat.generate",
+        "plain_chat.generate",
+    ]
+    assert [trace["state"] for trace in reply["traces"]] == [
+        "running",
+        "succeeded",
+        "running",
+        "succeeded",
+    ]
+    assert reply["entry"]["content"] == "websocket rules answer"
+    assert reply["entry"]["meta"] == {
+        "tool": "rules",
+        "source": "rules",
+        "rule_ids": ["cover"],
+        "reply_to": user["id"],
+        "kind": "admin",
+    }
+    assert done == {"type": "done", "message_id": user["id"], "reply_id": reply["entry"]["id"]}
+
+
 def test_cancellation_terminal_waits_for_durable_cancelled_status(service, store, monkeypatch):
     started = threading.Event()
 
@@ -482,7 +647,7 @@ def test_cancellation_store_failure_is_durable_and_worker_survives(service, stor
     wait_idle(service)
 
     assert store.get_message("s1", "u1")["status"] == "error"
-    assert store.get_message("s1", "u1")["meta"]["error"] == "cancellation status update failed"
+    assert store.get_message("s1", "u1")["meta"]["error"] == "workflow step failed"
     assert not any(message["role"] == "assistant" for message in store.list_messages("s1"))
     assert [event.kind for event in subscriber.drain()] == ["error"]
     assert service._worker.is_alive()

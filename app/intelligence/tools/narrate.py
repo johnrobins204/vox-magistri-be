@@ -24,7 +24,7 @@ from app.intelligence.prompts import (
     build_bounded_canon_narrative_context,
 )
 from app.intelligence.tools import ToolError
-from app.intelligence.workflows import WorkflowSubmission
+from app.intelligence.workflows import WorkflowCancelled
 from app.models.character.character import Character
 from app.models.encounter import EncounterState
 from app.services.adjudication_pipeline import AdjudicationPipeline
@@ -47,21 +47,6 @@ GUIDE_HINT = (
 HELP = f"{USAGE} — narrate what happens next in the scene."
 
 _INFERENCE_MISSING = "Narration service is unavailable."
-
-
-class _RegisteredNarrationInference:
-    def __init__(self, inference: object, message_id: str | None) -> None:
-        self._inference = inference
-        self._message_id = message_id
-
-    def generate(self, prompt: str) -> str:
-        return self._inference.submit_workflow(
-            WorkflowSubmission(
-                workflow="plain_chat",
-                input={"messages": [{"role": "user", "content": prompt}]},
-            ),
-            message_id=self._message_id,
-        ).text
 
 
 def run(args: str, context: NarrateToolContext) -> NarrateToolResult:
@@ -100,25 +85,22 @@ def run(args: str, context: NarrateToolContext) -> NarrateToolResult:
     )
     pipeline = context.get("adjudication_pipeline")
     if pipeline is None:
-        if state_present:
-            pipeline = AdjudicationPipeline(
-                inference,
-                enable_adjudication=bool(get_settings().prompts.enable_adjudication),
-                voice=params,
-                prompts=get_settings().prompts,
-            )
-        else:
-            pipeline = AdjudicationPipeline(
-                _RegisteredNarrationInference(inference, workflow_message_id),
-                enable_adjudication=False,
-                voice=params,
-            )
+        pipeline = AdjudicationPipeline(
+            inference,
+            enable_adjudication=(
+                bool(get_settings().prompts.enable_adjudication) if state_present else False
+            ),
+            voice=params,
+            prompts=get_settings().prompts if state_present else None,
+        )
+        pipeline.message_id = workflow_message_id
     elif not state_present:
         pipeline = AdjudicationPipeline(
-            _RegisteredNarrationInference(inference, workflow_message_id),
+            inference,
             enable_adjudication=False,
             voice=params,
         )
+        pipeline.message_id = workflow_message_id
 
     try:
         result = pipeline.run(typed_state, params)
@@ -205,6 +187,9 @@ def _run_last_turn(context: NarrateToolContext) -> NarrateToolResult:
             voice=params,
             prompts=get_settings().prompts,
         )
+        pipeline.message_id = (
+            context.get("message_id") if isinstance(context.get("message_id"), str) else None
+        )
     try:
         result = pipeline.run(state, params)
         if "narrator" in result.fallbacks:
@@ -213,6 +198,8 @@ def _run_last_turn(context: NarrateToolContext) -> NarrateToolResult:
         if not isinstance(reply, str) or not reply.strip():
             raise ValueError("Narration returned invalid output")
         reply = reply.strip()
+    except WorkflowCancelled:
+        raise
     except (
         AttributeError,
         KeyError,

@@ -7,7 +7,9 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.factory import create_app
+from app.reference.rules import Rule
 from app.repos import SqliteSessionStore
+from app.services.tool_service import ToolService
 from tests.session_helpers import AUTH, make_stub_service, wait_idle
 
 
@@ -77,7 +79,7 @@ def test_reply_message_is_completed_and_unlinked(svc, store, monkeypatch):
 
 def test_error_path_preserves_user_message(svc, store, monkeypatch):
     def boom(messages, **kw):
-        raise RuntimeError("boom")
+        raise RuntimeError("provider echoed secret prompt")
 
     monkeypatch.setattr(svc._client, "chat", boom)
     svc.enqueue(session_id="s1", message_id="u1", prompt="hello", store=store)
@@ -88,7 +90,7 @@ def test_error_path_preserves_user_message(svc, store, monkeypatch):
     assert msgs[0]["role"] == "user"
     assert msgs[0]["content"] == "hello"
     assert msgs[0]["status"] == "error"
-    assert msgs[0]["meta"]["error"] == "boom"
+    assert msgs[0]["meta"]["error"] == "workflow step failed"
 
 
 def test_cancel_before_start_preserved(svc, store, monkeypatch):
@@ -168,7 +170,7 @@ def test_atomic_reply_commit_rolls_back_on_injected_failure(svc, store, monkeypa
 
 def test_error_status_and_meta_written_in_one_call(svc, store, monkeypatch):
     def boom(messages, **kw):
-        raise RuntimeError("boom")
+        raise RuntimeError("provider echoed secret prompt")
 
     monkeypatch.setattr(svc._client, "chat", boom)
     svc.enqueue(session_id="s1", message_id="u1", prompt="hello", store=store)
@@ -178,14 +180,14 @@ def test_error_status_and_meta_written_in_one_call(svc, store, monkeypatch):
     error_calls = [c for c in u1_calls if c[2] == "error"]
     assert len(error_calls) == 1
     _, _, _, meta = error_calls[0]
-    assert meta["error"] == "boom"
+    assert meta["error"] == "workflow step failed"
     assert meta["updated_by"] == "inference_worker"
     assert u1_calls[-1] is error_calls[0]
     assert not hasattr(svc, "_update_message_meta")
 
     user = next(m for m in store.list_messages("s1") if m["id"] == "u1")
     assert user["status"] == "error"
-    assert user["meta"]["error"] == "boom"
+    assert user["meta"]["error"] == "workflow step failed"
 
 
 def test_store_write_failure_is_reported_as_error(svc, store, monkeypatch):
@@ -202,7 +204,7 @@ def test_store_write_failure_is_reported_as_error(svc, store, monkeypatch):
     assert msgs[0]["role"] == "user"
     assert msgs[0]["content"] == "hello"
     assert msgs[0]["status"] == "error"
-    assert msgs[0]["meta"]["error"] == "store down"
+    assert msgs[0]["meta"]["error"] == "workflow step failed"
 
 
 def test_append_reply_adds_completed_assistant_message(svc, store):
@@ -407,3 +409,160 @@ def test_plain_chat_rest_late_subscriber_receives_only_terminal_state(svc, store
     events = [line.removeprefix("event: ") for line in frames if line.startswith("event: ")]
     assert events == ["done"]
     assert events[-1] == "done"
+
+
+def test_rules_training_fallback_uses_production_workflow_and_commits_metadata(store, monkeypatch):
+    tools = ToolService(
+        default_context={"reference": {"rules": []}},
+        discover_on_init=True,
+    )
+    service = make_stub_service(tool_service=tools)
+    tools.default_context["inference"] = service
+    subscriber = service.subscribe("u1", include_traces=True)
+    monkeypatch.setattr(service._client, "chat", lambda messages, **kwargs: "rules answer")
+
+    try:
+        assert service.enqueue(
+            session_id="s1",
+            message_id="u1",
+            prompt="/rules an uncatalogued rule",
+            store=store,
+        )
+        wait_idle(service)
+        events = subscriber.drain()
+    finally:
+        asyncio.run(service.shutdown())
+
+    reply = store.list_messages("s1")[-1]
+    assert reply["content"] == "rules answer\n\nNot checked against the SRD rules text."
+    assert reply["meta"] == {
+        "tool": "rules",
+        "source": "training",
+        "rule_ids": [],
+        "reply_to": "u1",
+        "kind": "admin",
+    }
+    assert [event.kind for event in events] == ["trace", "token", "trace", "done"]
+    assert [event.trace["step"] for event in events if event.trace] == [
+        "rules.training_fallback",
+        "rules.training_fallback",
+    ]
+    assert events[-1].kind == "done"
+
+
+def _production_rule(rule_id: str, name: str, description: str) -> Rule:
+    return Rule(
+        id=rule_id,
+        name=name,
+        edition="5.5e",
+        source="5e 2024 Rules",
+        publisher="Wizards of the Coast",
+        third_party=False,
+        source_key=f"srd-2024_{rule_id}",
+        description=description,
+    )
+
+
+def test_rules_deterministic_hit_uses_production_workflow_and_persists_metadata(store, monkeypatch):
+    description = (
+        "When a creature you can see leaves your reach, you may use your reaction "
+        "to make a melee attack."
+    )
+    tools = ToolService(
+        default_context={
+            "reference": {
+                "rules": [
+                    _production_rule("opportunity-attacks", "Opportunity Attacks", description)
+                ]
+            }
+        },
+        discover_on_init=True,
+    )
+    service = make_stub_service(tool_service=tools)
+    tools.default_context["inference"] = service
+    provider_calls = []
+
+    def chat(messages, **kwargs):
+        provider_calls.append(messages)
+        return "deterministic answer"
+
+    monkeypatch.setattr(service._client, "chat", chat)
+    try:
+        assert service.enqueue(
+            session_id="s1",
+            message_id="u1",
+            prompt="/rules Opportunity Attacks",
+            store=store,
+        )
+        wait_idle(service)
+    finally:
+        asyncio.run(service.shutdown())
+
+    reply = store.list_messages("s1")[-1]
+    assert len(provider_calls) == 1
+    assert reply["content"] == "deterministic answer"
+    assert reply["meta"] == {
+        "tool": "rules",
+        "source": "rules",
+        "rule_ids": ["opportunity-attacks"],
+        "reply_to": "u1",
+        "kind": "admin",
+    }
+    assert store.get_message("s1", "u1")["status"] == "completed"
+
+
+def test_rules_expansion_uses_production_workflows_and_persists_source_metadata(store, monkeypatch):
+    description = "A target with half cover gains a +2 bonus to AC."
+    tools = ToolService(
+        default_context={"reference": {"rules": [_production_rule("cover", "Cover", description)]}},
+        discover_on_init=True,
+    )
+    service = make_stub_service(tool_service=tools)
+    tools.default_context["inference"] = service
+    subscriber = service.subscribe("u1", include_traces=True)
+    provider_prompts = []
+
+    def chat(messages, **kwargs):
+        prompt = messages[0]["content"]
+        provider_prompts.append(prompt)
+        if "rules parser" in prompt:
+            return "cover"
+        return "expanded answer"
+
+    monkeypatch.setattr(service._client, "chat", chat)
+    try:
+        assert service.enqueue(
+            session_id="s1",
+            message_id="u1",
+            prompt="/rules Can I shelter behind a wall?",
+            store=store,
+        )
+        wait_idle(service)
+        events = subscriber.drain()
+    finally:
+        asyncio.run(service.shutdown())
+
+    reply = store.list_messages("s1")[-1]
+    assert len(provider_prompts) == 2
+    assert reply["content"] == "expanded answer"
+    assert reply["meta"] == {
+        "tool": "rules",
+        "source": "rules",
+        "rule_ids": ["cover"],
+        "reply_to": "u1",
+        "kind": "admin",
+    }
+    assert [event.kind for event in events] == [
+        "trace",
+        "trace",
+        "trace",
+        "token",
+        "trace",
+        "done",
+    ]
+    assert [event.trace["step"] for event in events if event.trace] == [
+        "rules.query_expansion",
+        "rules.query_expansion",
+        "plain_chat.generate",
+        "plain_chat.generate",
+    ]

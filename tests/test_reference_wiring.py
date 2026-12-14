@@ -26,5 +26,6 @@ def test_t20_tool_context_reference_is_the_services_reference_object():
     services = _build()
     try:
         assert services["tool"].default_context["reference"] is services["reference"]
+        assert len(services["reference"]["classes"]) == 24
     finally:
         asyncio.run(services["inference"].shutdown())

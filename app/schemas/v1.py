@@ -7,6 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints, constr, mo
 
 from app.models.character.character import Character
 from app.models.encounter import CombatParticipant, EncounterState
+from app.reference.classes import ClassCatalogEntry
 from app.reference.creatures import Creature
 from app.reference.rules import Rule
 from app.reference.species import Species
@@ -373,3 +374,11 @@ class CreatureListResp(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     creatures: list[Creature]
+
+
+class ClassesListResp(BaseModel):
+    """Read-only class and subclass catalog envelope."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    classes: list[ClassCatalogEntry]

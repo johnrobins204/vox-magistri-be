@@ -504,7 +504,7 @@ def test_tool_bug_marks_error_and_worker_survives(slash_env):
     msgs = slash_env.store.list_messages("s1")
     first = _by_id(msgs, "u1")
     assert first["status"] == "error"
-    assert first["meta"]["error"] == "boom"
+    assert first["meta"]["error"] == "workflow step failed"
     assert [m for m in msgs if m["meta"].get("reply_to") == "u1"] == []
     second = _by_id(msgs, "u2")
     assert second["status"] == "completed"

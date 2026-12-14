@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import type { CharacterWeaponItem, Species, Weapon } from '../../../types'
+import type {
+  CharacterWeaponItem,
+  ClassCatalogEntry,
+  Species,
+  Weapon,
+} from '../../../types'
 import {
   applyWeaponToItem,
+  toClassConsequenceTiles,
   toSpeciesConsequenceTile,
   toWeaponConsequenceTile,
 } from './catalogAdapters'
@@ -75,5 +81,75 @@ describe('catalog adapters', () => {
       range_normal: 5,
       range_long: 5,
     })
+  })
+
+  it('adapts class and subclass catalog facts without granting features', () => {
+    const entries: ClassCatalogEntry[] = [
+      {
+        id: 'fighter',
+        name: 'Fighter',
+        edition: '5.5e',
+        source: 'Synthetic SRD',
+        publisher: 'Synthetic Publisher',
+        third_party: false,
+        source_key: 'synthetic-fighter',
+        parent_id: null,
+        facts: [
+          { kind: 'hit_die', value: 'D10', level: null },
+          { kind: 'feature', value: 'Synthetic Fighting Style', level: 1 },
+        ],
+      },
+      {
+        id: 'champion',
+        name: 'Champion',
+        edition: '5.5e',
+        source: 'Synthetic SRD',
+        publisher: 'Synthetic Publisher',
+        third_party: false,
+        source_key: 'synthetic-champion',
+        parent_id: 'fighter',
+        facts: [{ kind: 'feature', value: 'Synthetic Remarkable Athlete', level: 3 }],
+      },
+    ]
+
+    expect(toClassConsequenceTiles(entries)).toEqual([
+      {
+        id: 'fighter',
+        label: 'Fighter',
+        summary: '',
+        consequences: [
+          'Hit die: D10',
+          'Reference feature at level 1 (not granted): Synthetic Fighting Style',
+        ],
+        provenance: 'Synthetic SRD · Synthetic Publisher · 5.5e',
+        parentId: null,
+      },
+      {
+        id: 'champion',
+        label: 'Champion',
+        summary: '',
+        consequences: [
+          'Reference feature at level 3 (not granted): Synthetic Remarkable Athlete',
+        ],
+        provenance: 'Synthetic SRD · Synthetic Publisher · 5.5e',
+        parentId: 'fighter',
+      },
+    ])
+  })
+
+  it('does not make a class selectable when its facts are unusable', () => {
+    const entry: ClassCatalogEntry = {
+      id: 'empty-class',
+      name: 'Empty Class',
+      edition: '5.5e',
+      source: 'Synthetic SRD',
+      publisher: 'Synthetic Publisher',
+      third_party: false,
+      source_key: 'synthetic-empty-class',
+      parent_id: null,
+      facts: [{ kind: 'feature', value: '  ', level: 1 }],
+    }
+
+    expect(toClassConsequenceTiles([entry])).toEqual([])
   })
 })

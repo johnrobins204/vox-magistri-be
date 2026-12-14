@@ -6,7 +6,9 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def test_playboard_persistent_zone_contract():
     app = (ROOT / "frontend/src/App.tsx").read_text()
-    character = (ROOT / "frontend/src/components/CharacterPanel.tsx").read_text()
+    character = (
+        ROOT / "frontend/src/components/character/CharacterPanel.tsx"
+    ).read_text()
     css = "\n".join(path.read_text() for path in (ROOT / "frontend/src").rglob("*.css"))
 
     assert 'id="game-table"' in app

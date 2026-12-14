@@ -46,7 +46,7 @@ def test_registry_is_closed_and_step_declarations_are_typed():
         WorkflowSubmission(workflow="plain_chat", input={}, steps=["dynamic"])  # type: ignore[call-arg]
     with pytest.raises(ValidationError):
         WorkflowSubmission(workflow="client_supplied", input={})
-    with pytest.raises(KeyError):
+    with pytest.raises(AttributeError):
         resolve_workflow(StepDeclaration(name="unknown"))  # type: ignore[arg-type]
 
 
