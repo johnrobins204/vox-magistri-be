@@ -1,38 +1,40 @@
-/* ---------- Slash picker ---------- */
+/* ==========================================================================
+   SLASH COMMAND AUTOCOMPLETE PICKER
+   ========================================================================== */
 
 .slash-picker {
   list-style: none;
   margin: 0;
-  padding: 0.3rem;
+  padding: var(--gap-tight);
   max-height: 12rem;
   overflow-y: auto;
-  background: linear-gradient(180deg, var(--panel-raised), var(--panel));
-  border: 1px solid var(--border);
+  background: linear-gradient(180deg, var(--bg-elevated), var(--bg-surface));
+  border: var(--primitive-stroke-thin) solid var(--border-subtle);
   border-radius: var(--radius-control);
-  box-shadow: var(--shadow);
+  box-shadow: 0 8px 24px var(--overlay-shadow-sm);
 }
 
 .slash-picker-row {
   display: grid;
-  gap: 0.15rem;
-  padding: 0.45rem 0.6rem;
-  border: 1px solid transparent;
-  border-radius: var(--radius-sm);
+  gap: var(--gap-tight);
+  padding: var(--gap-tight) var(--gap-control);
+  border: var(--primitive-stroke-thin) solid transparent;
+  border-radius: var(--radius-control);
   cursor: pointer;
 }
 
 .slash-picker-row.active {
-  border-color: var(--brass);
-  background: var(--color-action-selected);
+  border-color: var(--accent-primary);
+  background: var(--accent-wash-medium);
 }
 
 .slash-picker-name {
-  font-family: var(--mono);
-  font-size: 0.85rem;
-  color: var(--brass-bright);
+  font-family: var(--font-data);
+  font-size: var(--text-size-ui);
+  color: var(--accent-hover);
 }
 
 .slash-picker-desc {
-  font-size: 0.8rem;
-  color: var(--faint);
+  font-size: var(--text-size-caption);
+  color: var(--text-muted);
 }

@@ -1,22 +1,26 @@
+/* ==========================================================================
+   INLINE ENTITY POPOVER CARD
+   ========================================================================== */
+
 .entity-card {
   z-index: var(--z-popover);
-  width: min(240px, calc(100vw - 16px));
-  max-height: calc(100vh - 16px);
+  width: min(240px, calc(100vw - var(--gap-grid)));
+  max-height: calc(100dvh - var(--gap-grid));
   overflow: auto;
-  padding: 0.75rem;
-  border: 1px solid var(--border-strong);
+  padding: var(--gap-element);
+  border: var(--primitive-stroke-thin) solid var(--border-strong);
   border-radius: var(--radius-card);
-  background: var(--panel-raised);
-  box-shadow: var(--shadow);
-  color: var(--ink);
-  font-family: var(--narrative);
+  background: var(--bg-elevated);
+  box-shadow: 0 8px 24px var(--overlay-shadow-lg);
+  color: var(--text-primary);
+  font-family: var(--font-narrative);
 }
 
 .entity-card-header {
   display: flex;
   align-items: flex-start;
-  gap: 0.5rem;
-  margin: 0 0 0.55rem;
+  gap: var(--gap-control);
+  margin: 0 0 var(--gap-control);
   padding: 0;
   border: 0;
   background: none;
@@ -26,28 +30,28 @@
 .entity-card-header h3 {
   flex: 1;
   margin: 0;
-  font-family: var(--display);
-  font-size: 0.95rem;
-  color: var(--brass-bright);
+  font-family: var(--font-heading);
+  font-size: var(--text-size-ui);
+  color: var(--accent-hover);
 }
 
 .entity-card-header button {
-  padding: 0.15rem 0.45rem;
+  padding: var(--gap-tight) var(--gap-control);
   line-height: 1.1;
 }
 
 .entity-card-details {
   display: grid;
   grid-template-columns: auto 1fr;
-  gap: 0.25rem 0.5rem;
-  margin: 0 0 0.55rem;
-  font-size: 0.78rem;
+  gap: var(--gap-tight) var(--gap-control);
+  margin: 0 0 var(--gap-control);
+  font-size: var(--text-size-caption);
 }
 
 .entity-card-details dt,
 .entity-card-aliases strong,
 .entity-card-notes strong {
-  color: var(--muted);
+  color: var(--text-secondary);
 }
 
 .entity-card-details dd {
@@ -56,11 +60,11 @@
 
 .entity-card-aliases,
 .entity-card-notes {
-  margin-top: 0.45rem;
-  font-size: 0.78rem;
+  margin-top: var(--gap-control);
+  font-size: var(--text-size-caption);
 }
 
 .entity-card-aliases ul,
 .entity-card-notes p {
-  margin: 0.25rem 0 0;
+  margin: var(--gap-tight) 0 0;
 }

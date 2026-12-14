@@ -1,7 +1,11 @@
+/* ==========================================================================
+   CHRONICLE MESSAGE BUBBLES (DM & PLAYER)
+   ========================================================================== */
+
 .bubble {
-  padding: 0.9rem 1.05rem;
+  padding: var(--gap-element) var(--pad-card);
   border-radius: var(--radius-card);
-  border: 1px solid var(--border);
+  border: var(--primitive-stroke-thin) solid var(--border-subtle);
 }
 
 .bubble p {
@@ -12,52 +16,54 @@
 
 .bubble.dm {
   background:
-    linear-gradient(180deg, rgba(230, 200, 138, 0.05), transparent 40%),
-    rgba(0, 0, 0, 0.28);
-  border-left: 3px solid var(--brass);
+    linear-gradient(180deg, var(--accent-wash-subtle), transparent 40%),
+    var(--overlay-shadow-sm);
+  border-left: var(--primitive-stroke-thick) solid var(--speaker-dm);
 }
 
 .bubble.dm p {
-  font-family: var(--narrative);
-  font-size: 1.06rem;
-  line-height: 1.6;
+  font-family: var(--font-narrative);
+  font-size: var(--text-size-body);
+  line-height: var(--line-height-body);
+  color: var(--speaker-dm-text);
 }
 
 .bubble.dm p::first-letter {
-  font-family: var(--display);
+  font-family: var(--font-heading);
   font-size: 1.6em;
-  font-weight: 700;
-  color: var(--brass-bright);
+  font-weight: var(--font-weight-strong);
+  color: var(--speaker-dm-initial);
   padding-right: 0.06em;
 }
 
 .bubble.player {
-  background: rgba(42, 62, 58, 0.22);
-  border-color: rgba(110, 150, 130, 0.25);
+  background: var(--speaker-player-bg);
+  border-color: var(--speaker-player-border);
   margin-left: 8%;
 }
 
 .bubble.player p {
-  font-family: var(--narrative);
+  font-family: var(--font-narrative);
   font-style: italic;
-  line-height: 1.5;
+  line-height: var(--line-height-body);
+  color: var(--speaker-player-text);
 }
 
 .bubble header {
   display: flex;
   align-items: baseline;
-  gap: 0.6rem;
-  margin-bottom: 0.4rem;
+  gap: var(--gap-control);
+  margin-bottom: var(--gap-tight);
 }
 
 .bubble strong {
-  font-family: var(--display);
-  font-size: 0.78rem;
+  font-family: var(--font-heading);
+  font-size: var(--text-size-caption);
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--brass);
+  color: var(--speaker-dm);
 }
 
 .bubble.player strong {
-  color: var(--color-player);
+  color: var(--speaker-player);
 }

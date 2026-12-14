@@ -1,27 +1,29 @@
-/* ---------- Message corrections (SPEC-0016) ---------- */
+/* ==========================================================================
+   MESSAGE CORRECTIONS & MANUAL PIN TOOLBAR (SPEC-0016)
+   ========================================================================== */
 
 .non-canon {
-  opacity: 0.55;
+  opacity: var(--opacity-disabled);
 }
 
 .edited-badge {
-  font-family: var(--mono);
-  font-size: 0.62rem;
+  font-family: var(--font-data);
+  font-size: var(--text-size-caption);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--brass);
-  border: 1px solid var(--border-strong);
+  color: var(--accent-primary);
+  border: var(--primitive-stroke-thin) solid var(--border-strong);
   border-radius: var(--radius-pill);
-  padding: 0.05rem 0.45rem;
+  padding: 0.05rem var(--gap-control);
 }
 
 button.canon-toggle {
-  font-size: 0.68rem;
-  padding: 0.2rem 0.55rem;
+  font-size: var(--text-size-caption);
+  padding: var(--gap-tight) var(--gap-control);
 }
 
 .command-echo button.canon-toggle {
-  margin-left: 0.4rem;
+  margin-left: var(--gap-tight);
   vertical-align: middle;
 }
 
@@ -29,8 +31,8 @@ button.canon-toggle {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 0.4rem;
-  margin-top: 0.5rem;
+  gap: var(--gap-tight);
+  margin-top: var(--gap-control);
 }
 
 .manual-pin-toolbar {
@@ -39,14 +41,14 @@ button.canon-toggle {
   transform: translate(-50%, -100%);
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  max-width: min(28rem, calc(100vw - 1rem));
-  padding: 0.35rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--panel);
-  box-shadow: 0 8px 24px var(--surface-inset-strong);
-  font-size: 0.78rem;
+  gap: var(--gap-control);
+  max-width: min(28rem, calc(100vw - var(--gap-grid)));
+  padding: var(--gap-tight);
+  border: var(--primitive-stroke-thin) solid var(--border-subtle);
+  border-radius: var(--radius-control);
+  background: var(--bg-surface);
+  box-shadow: 0 8px 24px var(--overlay-shadow-lg);
+  font-size: var(--text-size-caption);
 }
 
 .manual-pin-toolbar button {
@@ -54,29 +56,29 @@ button.canon-toggle {
 }
 
 .manual-pin-toolbar [role="status"] {
-  color: var(--faint);
+  color: var(--text-muted);
 }
 
 button.correction-action {
-  font-size: 0.74rem;
-  padding: 0.3rem 0.7rem;
+  font-size: var(--text-size-caption);
+  padding: var(--gap-tight) var(--gap-element);
 }
 
 .edit-form {
   display: grid;
-  gap: 0.4rem;
+  gap: var(--gap-tight);
 }
 
 .edit-form textarea {
   width: 100%;
   min-height: 84px;
   resize: vertical;
-  font-family: var(--narrative);
-  font-size: 1rem;
-  line-height: 1.5;
-  color: var(--ink);
-  background: var(--surface-inset-strong);
-  border: 1px solid var(--border);
+  font-family: var(--font-narrative);
+  font-size: var(--text-size-body);
+  line-height: var(--line-height-body);
+  color: var(--text-primary);
+  background: var(--bg-void);
+  border: var(--primitive-stroke-thin) solid var(--border-subtle);
   border-radius: var(--radius-control);
-  padding: 0.6rem 0.8rem;
+  padding: var(--gap-control) var(--gap-element);
 }

@@ -176,6 +176,20 @@
   --z-dropdown: var(--primitive-z-dropdown);
   --z-modal: var(--primitive-z-modal);
   --z-toast: var(--primitive-z-toast);
+  /* Under Z-Index Roles */
+  --z-popover: var(--primitive-z-popover);
+
+  /* Under Chronicle & Log Speaker Roles */
+  --speaker-player-bg: color-mix(
+    in srgb,
+    var(--primitive-color-jewel-slate) 16%,
+    var(--bg-void)
+  );
+  --speaker-player-border: color-mix(
+    in srgb,
+    var(--primitive-color-jewel-slate) 35%,
+    transparent
+  );
 
   /* Chronicle & Log Speaker Roles */
   --speaker-dm: var(--accent-primary);

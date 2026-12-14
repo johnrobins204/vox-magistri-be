@@ -1,31 +1,33 @@
-/* ---------- Composer ---------- */
+/* ==========================================================================
+   PLAYER ACTION COMPOSER & TURN PLANNER
+   ========================================================================== */
 
 .composer {
-  padding: 0.9rem 1.1rem;
+  padding: var(--gap-element) var(--pad-card);
   display: grid;
-  gap: 0.5rem;
+  gap: var(--gap-control);
 }
 
 .composer label {
-  font-family: var(--display);
-  font-size: 0.85rem;
+  font-family: var(--font-heading);
+  font-size: var(--text-size-ui);
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--brass);
+  color: var(--accent-primary);
 }
 
 .composer textarea {
   width: 100%;
   min-height: 84px;
   resize: vertical;
-  font-family: var(--narrative);
-  font-size: 1rem;
-  line-height: 1.5;
-  color: var(--ink);
-  background: var(--surface-inset-strong);
-  border: 1px solid var(--border);
+  font-family: var(--font-narrative);
+  font-size: var(--text-size-body);
+  line-height: var(--line-height-body);
+  color: var(--text-primary);
+  background: var(--bg-void);
+  border: var(--primitive-stroke-thin) solid var(--border-subtle);
   border-radius: var(--radius-control);
-  padding: 0.7rem 0.85rem;
+  padding: var(--gap-control) var(--gap-element);
 }
 
 .composer-row {
@@ -33,10 +35,10 @@
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: var(--space-2);
-  color: var(--faint);
-  font-size: 0.75rem;
-  font-family: var(--mono);
+  gap: var(--gap-control);
+  color: var(--text-muted);
+  font-size: var(--text-size-caption);
+  font-family: var(--font-data);
 }
 
 .composer-row > span {
@@ -45,41 +47,41 @@
 
 .plan-editor,
 .turn-preview {
-  border: 1px solid var(--border);
+  border: var(--primitive-stroke-thin) solid var(--border-subtle);
   border-radius: var(--radius-control);
-  background: var(--surface-inset);
+  background: var(--bg-void);
 }
 
 .plan-editor summary,
 .turn-preview summary {
-  padding: 0.55rem 0.75rem;
-  color: var(--brass);
+  padding: var(--gap-control) var(--gap-element);
+  color: var(--accent-primary);
   cursor: pointer;
 }
 
 .plan-editor-body {
   display: grid;
-  gap: 0.65rem;
-  padding: 0 0.75rem 0.75rem;
+  gap: var(--gap-element);
+  padding: 0 var(--gap-element) var(--gap-element);
 }
 
 .plan-editor-help {
   margin: 0;
-  color: var(--faint);
-  font-size: 0.78rem;
+  color: var(--text-muted);
+  font-size: var(--text-size-caption);
 }
 
 .plan-steps {
   display: grid;
-  gap: 0.65rem;
+  gap: var(--gap-element);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .plan-step {
-  padding: 0.65rem;
-  border: 1px solid var(--border);
+  padding: var(--gap-element);
+  border: var(--primitive-stroke-thin) solid var(--border-subtle);
   border-radius: var(--radius-control);
 }
 
@@ -87,8 +89,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2);
-  margin-bottom: 0.55rem;
+  gap: var(--gap-control);
+  margin-bottom: var(--gap-control);
 }
 
 .plan-step-heading strong {
@@ -98,15 +100,15 @@
 .plan-fields {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-  gap: 0.55rem;
+  gap: var(--gap-control);
 }
 
 .plan-fields label {
   display: grid;
-  gap: 0.25rem;
-  color: var(--faint);
-  font-family: var(--mono);
-  font-size: var(--text-caption);
+  gap: var(--gap-tight);
+  color: var(--text-muted);
+  font-family: var(--font-data);
+  font-size: var(--text-size-caption);
   letter-spacing: 0;
   text-transform: none;
 }
@@ -115,40 +117,40 @@
 .plan-fields select {
   width: 100%;
   min-width: 0;
-  padding: 0.45rem 0.55rem;
-  color: var(--ink);
-  background: var(--surface-inset-strong);
-  border: 1px solid var(--border);
+  padding: var(--gap-tight) var(--gap-control);
+  color: var(--text-primary);
+  background: var(--bg-void);
+  border: var(--primitive-stroke-thin) solid var(--border-subtle);
   border-radius: var(--radius-control);
 }
 
 .display-failure {
   display: grid;
-  gap: 0.45rem;
-  padding: 0.75rem;
-  border: 1px solid var(--color-danger-border);
+  gap: var(--gap-tight);
+  padding: var(--gap-element);
+  border: var(--primitive-stroke-thin) solid var(--danger-border);
   border-radius: var(--radius-control);
-  background: var(--color-danger-soft);
+  background: var(--danger-bg);
 }
 
 .committed-turn-result {
   display: grid;
-  gap: 0.55rem;
+  gap: var(--gap-control);
 }
 
 .error-banner {
   margin: 0;
-  padding: 0.6rem 1rem;
-  border: 1px solid var(--color-danger-border);
+  padding: var(--gap-control) var(--pad-card);
+  border: var(--primitive-stroke-thin) solid var(--danger-border);
   border-radius: var(--radius-control);
-  background: var(--color-danger-soft);
-  color: var(--oxblood);
-  font-size: 0.85rem;
+  background: var(--danger-bg);
+  color: var(--danger-text);
+  font-size: var(--text-size-ui);
 }
 
 @media (max-width: 520px) {
   .composer {
-    padding: var(--space-3);
+    padding: var(--gap-element);
   }
 
   .composer-row > button {

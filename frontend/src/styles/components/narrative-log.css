@@ -1,7 +1,9 @@
-/* ---------- Narrative log ---------- */
+/* ==========================================================================
+   NARRATIVE LOG & THREAD SHELL
+   ========================================================================== */
 
 .thread {
-  padding: 1.1rem;
+  padding: var(--pad-card);
   display: grid;
   grid-template-rows: auto auto minmax(0, 1fr) auto;
   min-height: 0;
@@ -11,48 +13,50 @@
   justify-self: end;
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  margin-bottom: 0.6rem;
-  font-size: var(--text-caption);
-  color: var(--faint);
+  gap: var(--gap-tight);
+  margin-bottom: var(--gap-control);
+  font-size: var(--text-size-caption);
+  color: var(--text-muted);
   cursor: pointer;
   user-select: none;
 }
 
 .narrative-only-toggle input {
   margin: 0;
-  accent-color: var(--brass);
+  accent-color: var(--accent-primary);
 }
 
 .thread-log {
   min-height: 0;
   overflow-y: auto;
   display: grid;
-  gap: 0.8rem;
+  gap: var(--gap-element);
   align-content: start;
-  padding-right: 0.4rem;
+  padding-right: var(--gap-tight);
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
 }
 
 .player-turn-panel {
   display: grid;
-  gap: 0.55rem;
-  padding: 0.65rem;
-  border: 1px solid var(--border);
+  gap: var(--gap-control);
+  padding: var(--gap-element);
+  border: var(--primitive-stroke-thin) solid var(--border-subtle);
   border-radius: var(--radius-control);
-  background: var(--surface-inset-subtle);
+  background: color-mix(in srgb, var(--bg-void) 65%, var(--bg-surface));
 }
 
 .player-turn-panel form,
 .player-turn-action {
   display: grid;
-  gap: 0.45rem;
+  gap: var(--gap-control);
 }
 
 .player-turn-panel label {
   display: grid;
-  gap: 0.25rem;
-  color: var(--muted);
-  font-size: var(--text-caption);
+  gap: var(--gap-tight);
+  color: var(--text-secondary);
+  font-size: var(--text-size-caption);
 }
 
 .player-turn-panel textarea,
@@ -60,12 +64,12 @@
 .player-turn-panel select {
   width: 100%;
   min-width: 0;
-  color: var(--ink);
-  background: var(--surface-inset);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-xs);
-  padding: 0.45rem 0.55rem;
-  font-family: var(--ui);
+  color: var(--text-primary);
+  background: var(--bg-void);
+  border: var(--primitive-stroke-thin) solid var(--border-subtle);
+  border-radius: var(--radius-tight);
+  padding: var(--gap-tight) var(--gap-control);
+  font-family: var(--font-ui);
 }
 
 .player-turn-panel textarea {
@@ -79,9 +83,9 @@
 
 .player-turn-result {
   display: grid;
-  gap: 0.35rem;
-  color: var(--muted);
-  font-size: 0.82rem;
+  gap: var(--gap-tight);
+  color: var(--text-secondary);
+  font-size: var(--text-size-ui);
 }
 
 .player-turn-result p {
@@ -90,7 +94,7 @@
 
 .player-turn-error,
 .turn-advanced {
-  color: var(--brass-bright);
+  color: var(--accent-hover);
 }
 
 /* Draw-in runs once per mount; the end state is the status class's static outline. */
@@ -105,42 +109,42 @@
 }
 
 .status-tag {
-  font-size: 0.66rem;
-  font-family: var(--mono);
-  color: var(--faint);
+  font-family: var(--font-data);
+  font-size: var(--text-size-caption);
+  color: var(--text-muted);
 }
 
 .status-tag.error {
-  color: var(--oxblood);
+  color: var(--danger-text);
 }
 
 .thinking {
   margin: 0;
-  padding-left: 0.4rem;
-  color: var(--brass);
-  font-family: var(--narrative);
+  padding-left: var(--gap-tight);
+  color: var(--accent-primary);
+  font-family: var(--font-narrative);
   font-style: italic;
-  animation: pulse 1.6s ease-in-out infinite;
+  animation: pulse var(--motion-duration-ambient) var(--primitive-easing-sine)
+    infinite;
 }
 
 .command-echo {
   margin: 0;
-  padding-left: 0.4rem;
-  font-family: var(--mono);
-  font-size: 0.74rem;
-  color: var(--faint);
+  padding-left: var(--gap-tight);
+  font-family: var(--font-data);
+  font-size: var(--text-size-caption);
+  color: var(--text-muted);
 }
 
 .earlier-note {
   justify-self: center;
-  font-size: var(--text-caption);
-  font-weight: 400;
-  color: var(--faint);
+  font-size: var(--text-size-caption);
+  font-weight: var(--font-weight-body);
+  color: var(--text-muted);
   border-style: dashed;
-  padding: 0.3rem 0.8rem;
+  padding: var(--gap-tight) var(--gap-element);
 }
 
 .earlier-note:hover:enabled {
-  color: var(--brass-bright);
+  color: var(--accent-hover);
 }
-

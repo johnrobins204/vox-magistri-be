@@ -1,52 +1,50 @@
-/* ---------- Roll cards ---------- */
+/* ==========================================================================
+   DICE ROLL CARDS
+   ========================================================================== */
 
 .roll-card {
   display: flex;
   align-items: center;
-  gap: 0.9rem;
-  padding: 0.7rem 1rem;
+  gap: var(--gap-element);
+  padding: var(--gap-element) var(--pad-card);
   margin: 0 clamp(0rem, 8vw, 12%);
   border-radius: var(--radius-card);
-  border: 1px solid rgba(127, 107, 168, 0.45);
+  border: var(--primitive-stroke-thin) solid var(--arcane-border);
   background:
-    radial-gradient(
-      circle at 50% 0%,
-      rgba(127, 107, 168, 0.18),
-      transparent 70%
-    ),
-    var(--surface-inset-strong);
+    radial-gradient(circle at 50% 0%, var(--arcane-wash), transparent 70%),
+    var(--bg-void);
   text-align: left;
   min-width: 0;
 }
 
 .roll-die-face {
-  font-size: 1.5rem;
-  color: var(--arcane);
-  text-shadow: 0 0 14px rgba(127, 107, 168, 0.7);
+  font-size: var(--text-size-title-section);
+  color: var(--accent-arcane);
+  text-shadow: 0 0 14px var(--arcane-border);
   flex-shrink: 0;
 }
 
 .roll-body {
   display: grid;
-  gap: 0.1rem;
+  gap: var(--gap-tight);
   min-width: 0;
 }
 
 .roll-expression {
-  font-family: var(--mono);
-  font-size: var(--text-caption);
-  color: var(--muted);
+  font-family: var(--font-data);
+  font-size: var(--text-size-caption);
+  color: var(--text-secondary);
   letter-spacing: 0.08em;
   overflow-wrap: anywhere;
 }
 
 .roll-total {
-  font-family: var(--display);
-  font-size: 1.7rem;
-  font-weight: 700;
-  color: var(--brass-bright);
+  font-family: var(--font-heading);
+  font-size: var(--text-size-title-display);
+  font-weight: var(--font-weight-strong);
+  color: var(--accent-hover);
   line-height: 1.1;
-  text-shadow: 0 0 18px rgba(230, 200, 138, 0.35);
+  text-shadow: 0 0 18px var(--accent-ring);
 }
 
 .roll-detail {
