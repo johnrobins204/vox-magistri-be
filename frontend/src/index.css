@@ -11,20 +11,20 @@
 @import "./styles/base/modals.css" layer(modals);
 
 /* Global Component Stylesheets */
-@import "./styles/components/scene-bar.css" layer(components);
-@import "./styles/components/character-rail.css" layer(components);
-@import "./styles/components/combat.css" layer(components);
-@import "./styles/components/narrative-log.css" layer(components);
-@import "./styles/components/narrative-log.bubble.css" layer(components);
-@import "./styles/components/narrative-log.corrections.css" layer(components);
-@import "./styles/components/narrative-log.composer.css" layer(components);
-@import "./styles/components/narrative-log.entity-card.css" layer(components);
-@import "./styles/components/narrative-log.entity-mark.css" layer(components);
-@import "./styles/components/roll-cards.css" layer(components);
-@import "./styles/components/slash-picker.css" layer(components);
-@import "./styles/components/admin-card.css" layer(components);
-@import "./styles/components/menu.css" layer(components);
-@import "./styles/components/roster.css" layer(components);
-@import "./styles/components/campaign-explorer.css" layer(components);
-@import "./styles/components/campaign-note-editor.css" layer(components);
-@import "./styles/components/reference-browser.css" layer(components);
+@import "./styles/components/SceneBar.css" layer(components);
+@import "./styles/components/CharacterRail.css" layer(components);
+@import "./styles/components/Combat.css" layer(components);
+@import "./styles/components/NarrativeLog.css" layer(components);
+@import "./styles/components/NarrativeLogBubble.css" layer(components);
+@import "./styles/components/NarrativeLogCorrections.css" layer(components);
+@import "./styles/components/NarrativeLogComposer.css" layer(components);
+@import "./styles/components/NarrativeLogEntityCard.css" layer(components);
+@import "./styles/components/NarrativeLogEntityMark.css" layer(components);
+@import "./styles/components/RollCards.css" layer(components);
+@import "./styles/components/SlashPicker.css" layer(components);
+@import "./styles/components/AdminCard.css" layer(components);
+@import "./styles/components/Menu.css" layer(components);
+@import "./styles/components/Roster.css" layer(components);
+@import "./styles/components/CampaignExplorer.css" layer(components);
+@import "./styles/components/CampaignNoteEditor.css" layer(components);
+@import "./styles/components/ReferenceBrowser.css" layer(components);

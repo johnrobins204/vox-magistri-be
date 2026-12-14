@@ -20,7 +20,7 @@
   width: 300px;
   max-width: 100%;
   height: auto;
-  filter: drop-shadow(0 0 24px var(--primitive-color-alpha-gold-38));
+  filter: drop-shadow(0 0 24px var(--accent-ring));
 }
 
 .heroText {
