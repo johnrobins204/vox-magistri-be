@@ -1,28 +1,30 @@
-/* ---------- Reference Browser ---------- */
+/* ==========================================================================
+   RULES REFERENCE BROWSER
+   ========================================================================== */
 
 .reference-browser > div {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.45rem;
+  gap: var(--gap-control);
 }
 
 .reference-results {
   display: grid;
-  gap: 0.35rem;
+  gap: var(--gap-tight);
   min-width: 0;
 }
 
 .reference-results article {
   min-width: 0;
-  padding: 0.45rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-xs);
+  padding: var(--gap-control);
+  border: var(--primitive-stroke-thin) solid var(--border-subtle);
+  border-radius: var(--radius-tight);
   overflow-wrap: anywhere;
 }
 
 .reference-results h3 {
-  margin: 0 0 0.2rem;
-  font-size: 0.78rem;
+  margin: 0 0 var(--gap-tight);
+  font-size: var(--text-size-ui);
   overflow-wrap: anywhere;
 }

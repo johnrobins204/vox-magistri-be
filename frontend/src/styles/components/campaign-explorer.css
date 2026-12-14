@@ -1,4 +1,6 @@
-/* ---------- Campaign Explorer ---------- */
+/* ==========================================================================
+   CAMPAIGN EXPLORER TREE & WORKSPACE
+   ========================================================================== */
 
 .campaign-explorer {
   display: flex;
@@ -6,8 +8,8 @@
   min-width: 0;
   min-height: 0;
   height: 100%;
-  gap: 0.45rem;
-  padding: 0.35rem;
+  gap: var(--gap-control);
+  padding: var(--gap-tight);
   overflow-x: hidden;
 }
 
@@ -18,13 +20,13 @@
   max-height: 55%;
   overflow: auto;
   overflow-x: hidden;
-  padding: 0.55rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--surface-inset-subtle);
+  padding: var(--gap-control);
+  border: var(--primitive-stroke-thin) solid var(--border-subtle);
+  border-radius: var(--radius-control);
+  background: var(--bg-void);
   flex: 0 1 auto;
   display: grid;
-  gap: 0.45rem;
+  gap: var(--gap-control);
 }
 
 .campaign-workspace p {
@@ -35,11 +37,11 @@
   display: flex;
   align-items: center;
   min-height: 1.75rem;
-  font-family: var(--display);
-  font-size: 0.76rem;
+  font-family: var(--font-heading);
+  font-size: var(--text-size-caption);
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--brass);
+  color: var(--accent-primary);
 }
 
 .campaign-explorer-search,
@@ -51,15 +53,15 @@
 .campaign-explorer-rejected {
   display: flex;
   align-items: center;
-  gap: 0.35rem;
-  color: var(--muted);
-  font-size: var(--text-caption);
+  gap: var(--gap-tight);
+  color: var(--text-muted);
+  font-size: var(--text-size-caption);
 }
 
 .campaign-explorer-rejected input {
   width: 0.9rem;
   height: 0.9rem;
-  accent-color: var(--brass);
+  accent-color: var(--accent-primary);
 }
 
 .campaign-explorer-tree {
@@ -67,7 +69,7 @@
   flex: 1 1 auto;
   overflow: auto;
   overflow-x: hidden;
-  padding: 0.15rem;
+  padding: var(--gap-tight);
 }
 
 .campaign-explorer-section {
@@ -79,8 +81,8 @@
   width: 100%;
   min-width: 0;
   min-height: 1.75rem;
-  padding: 0.2rem 0.45rem;
-  border-radius: var(--radius-xs);
+  padding: var(--gap-tight) var(--gap-control);
+  border-radius: var(--radius-tight);
   text-align: left;
   overflow: hidden;
 }
@@ -88,29 +90,29 @@
 .campaign-explorer-section-button {
   display: flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: var(--gap-tight);
   background: transparent;
   border-color: transparent;
-  color: var(--brass);
-  font-size: var(--text-caption);
+  color: var(--accent-primary);
+  font-size: var(--text-size-caption);
   letter-spacing: 0.04em;
 }
 
 .campaign-explorer-leaf {
   display: flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: var(--gap-tight);
   background: transparent;
   border-color: transparent;
-  color: var(--ink);
-  font-size: 0.76rem;
+  color: var(--text-primary);
+  font-size: var(--text-size-caption);
 }
 
 .campaign-explorer-section-button:hover:enabled,
 .campaign-explorer-leaf:hover:enabled,
 .campaign-explorer-leaf.selected {
-  background: var(--color-action-soft);
-  border-color: var(--border);
+  background: var(--accent-wash-medium);
+  border-color: var(--border-subtle);
   box-shadow: none;
   transform: none;
 }
@@ -126,8 +128,8 @@
 .campaign-explorer-status {
   flex: 0 0 auto;
   max-width: 5rem;
-  color: var(--muted);
-  font-family: var(--mono);
+  color: var(--text-muted);
+  font-family: var(--font-data);
   font-size: 0.58rem;
   overflow: hidden;
   white-space: nowrap;
@@ -137,5 +139,5 @@
 .campaign-explorer-children {
   display: grid;
   min-width: 0;
-  padding-left: 0.55rem;
+  padding-left: var(--gap-control);
 }

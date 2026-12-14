@@ -10,7 +10,7 @@
 @import "./styles/base/controls.css" layer(controls);
 @import "./styles/base/modals.css" layer(modals);
 
-/* Remaining un-migrated component & modal sheets */
+/* Global Component Stylesheets */
 @import "./styles/components/scene-bar.css" layer(components);
 @import "./styles/components/character-rail.css" layer(components);
 @import "./styles/components/combat.css" layer(components);
@@ -28,6 +28,3 @@
 @import "./styles/components/campaign-explorer.css" layer(components);
 @import "./styles/components/campaign-note-editor.css" layer(components);
 @import "./styles/components/reference-browser.css" layer(components);
-@import "./styles/consequence-tiles.css" layer(components);
-@import "./styles/species-browser.css" layer(components);
-@import "./styles/world-builder.css" layer(components);

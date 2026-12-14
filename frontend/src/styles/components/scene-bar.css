@@ -1,44 +1,46 @@
-/* ---------- Scene bar ---------- */
+/* ==========================================================================
+   SCENE HEADER BAR
+   ========================================================================== */
 
 .scene-bar {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 0.6rem 1rem;
-  padding: 0.7rem 1.1rem;
-  background: linear-gradient(180deg, var(--panel-raised), var(--panel));
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-panel);
+  gap: var(--gap-control) var(--gap-grid);
+  padding: var(--gap-element) var(--pad-card);
+  background: linear-gradient(180deg, var(--bg-elevated), var(--bg-surface));
+  border: var(--primitive-stroke-thin) solid var(--border-strong);
+  border-radius: var(--radius-shell);
   box-shadow:
-    var(--shadow),
-    inset 0 1px 0 rgba(230, 200, 138, 0.12);
+    0 8px 24px var(--overlay-shadow-sm),
+    inset 0 1px 0 var(--accent-wash-subtle);
   min-width: 0;
 }
 
 .scene-title {
   display: flex;
   align-items: baseline;
-  gap: 0.8rem;
+  gap: var(--gap-element);
   min-width: 0;
   flex: 1 1 auto;
 }
 
 .scene-title h1 {
   margin: 0;
-  font-family: var(--display);
-  font-size: 1.45rem;
-  font-weight: 700;
+  font-family: var(--font-heading);
+  font-size: var(--text-size-title-section);
+  font-weight: var(--font-weight-strong);
   letter-spacing: 0.08em;
-  color: var(--brass-bright);
-  text-shadow: 0 0 22px rgba(200, 164, 110, 0.35);
+  color: var(--accent-hover);
+  text-shadow: 0 0 22px var(--accent-ring);
   white-space: nowrap;
 }
 
 .scene-subtitle {
-  color: var(--muted);
-  font-family: var(--narrative);
+  color: var(--text-muted);
+  font-family: var(--font-narrative);
   font-style: italic;
-  font-size: 0.9rem;
+  font-size: var(--text-size-ui);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -49,31 +51,31 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 0.45rem;
+  gap: var(--gap-control);
   margin-left: auto;
 }
 
 .scene-session {
-  color: var(--faint);
-  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-size: var(--text-size-caption);
 }
 
 .scene-bar .badge.open,
 .scene-bar .badge.loaded {
-  color: var(--vitality);
-  border-color: rgba(122, 158, 95, 0.45);
+  color: var(--status-success);
+  border-color: var(--success-border);
 }
 
 .scene-bar .badge.closed,
 .scene-bar .badge.cold {
-  color: var(--oxblood);
-  border-color: var(--color-danger-border);
+  color: var(--danger-text);
+  border-color: var(--danger-border);
 }
 
 @media (max-width: 700px) {
   .scene-bar {
-    gap: var(--space-2) var(--space-3);
-    padding: var(--space-3);
+    gap: var(--gap-control) var(--gap-element);
+    padding: var(--gap-element);
   }
 
   .scene-title {
@@ -81,12 +83,12 @@
   }
 
   .scene-title h1 {
-    font-size: var(--text-xl);
+    font-size: var(--text-size-title-card);
   }
 
   .scene-subtitle {
     flex: 1 1 auto;
-    font-size: var(--text-sm);
+    font-size: var(--text-size-ui);
   }
 
   .scene-status {
