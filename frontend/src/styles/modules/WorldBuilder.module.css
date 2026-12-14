@@ -1,0 +1,296 @@
+/* ==========================================================================
+   WORLD BUILDER MODAL
+   Pair with global classes: <div className="modal modal--2xl"> + .modal-scroll
+   ========================================================================== */
+
+.tabs {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-control);
+  padding-bottom: var(--gap-element);
+  border-bottom: var(--primitive-stroke-thin) solid var(--border-subtle);
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-control);
+  padding: var(--gap-tight) var(--gap-element);
+  background: transparent;
+  border-color: var(--border-subtle);
+  color: var(--text-secondary);
+  font-weight: var(--font-weight-ui);
+}
+
+.tab:is(.active, [aria-selected="true"]) {
+  color: var(--accent-hover);
+  border-color: var(--accent-primary);
+  background: var(--accent-wash-medium);
+}
+
+.countBadge {
+  padding: 0.1rem var(--gap-control);
+  font-family: var(--font-data);
+  font-size: var(--text-size-caption);
+  font-variant-numeric: tabular-nums;
+  border-radius: var(--radius-pill);
+  background: var(--accent-wash-medium);
+  color: var(--accent-hover);
+}
+
+.countBadgeMuted {
+  background: var(--bg-void);
+  color: var(--text-secondary);
+}
+
+.body {
+  align-content: start;
+  padding-top: var(--gap-tight);
+}
+
+/* Toolbar & Filters */
+.canon {
+  display: grid;
+  align-content: start;
+  gap: var(--gap-grid);
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-control);
+}
+
+.search {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: var(--gap-control) var(--gap-element);
+  font-family: var(--font-ui);
+  font-size: var(--text-size-ui);
+  color: var(--text-primary);
+  background: var(--bg-void);
+  border: var(--primitive-stroke-thin) solid var(--border-subtle);
+  border-radius: var(--radius-control);
+}
+
+.filterBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-control);
+}
+
+.filterPills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-tight);
+}
+
+/* Multi-Column Entity & Discovery Cards */
+.entityList,
+.discoveries {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  align-items: start;
+  gap: var(--gap-element);
+}
+
+.entityCard,
+.discoveryCard {
+  height: 100%;
+  display: grid;
+  align-content: start;
+  gap: var(--gap-control);
+  padding: var(--gap-element) var(--pad-card);
+  background: var(--bg-void);
+  border: var(--primitive-stroke-thin) solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  transition: border-color var(--transition-control);
+}
+
+.entityCard:hover,
+.discoveryCard:hover {
+  border-color: var(--border-strong);
+}
+
+.isRejected {
+  opacity: var(--opacity-disabled);
+}
+
+.cardTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--gap-control);
+}
+
+.cardTitleGroup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-tight) var(--gap-control);
+  min-width: 0;
+}
+
+.entityName {
+  font-family: var(--font-heading);
+  font-size: var(--text-size-ui);
+  font-weight: var(--font-weight-heading);
+  letter-spacing: 0.04em;
+  color: var(--accent-hover);
+}
+
+.scopeBadge {
+  padding: 0.14rem var(--gap-control);
+  font-family: var(--font-data);
+  font-size: var(--text-size-caption);
+  border: var(--primitive-stroke-thin) solid var(--border-subtle);
+  border-radius: var(--radius-pill);
+  color: var(--text-muted);
+}
+
+.scopeBadgeSession {
+  color: var(--accent-arcane);
+  border-color: var(--arcane-border);
+}
+
+.statusRejected {
+  font-family: var(--font-data);
+  font-size: var(--text-size-caption);
+  color: var(--danger-text);
+}
+
+.cardInlineActions,
+.cardActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-tight);
+  flex-shrink: 0;
+}
+
+.aliases {
+  font-size: var(--text-size-caption);
+  color: var(--text-secondary);
+}
+
+.aliases span {
+  margin-right: var(--gap-tight);
+}
+
+.notes {
+  margin: 0;
+  font-family: var(--font-narrative);
+  font-size: var(--text-size-body);
+  line-height: var(--line-height-body);
+  color: var(--text-primary);
+  white-space: pre-wrap;
+}
+
+.discoverySnippet {
+  margin: 0;
+  padding: var(--gap-control) var(--gap-element);
+  border-left: var(--primitive-stroke-medium) solid var(--accent-primary);
+  background: var(--accent-wash-subtle);
+  font-family: var(--font-narrative);
+  font-style: italic;
+  font-size: var(--text-size-ui);
+  line-height: var(--line-height-ui);
+  color: var(--text-secondary);
+}
+
+.dangerGhost:hover:enabled {
+  color: var(--danger-text);
+  border-color: var(--danger-border);
+}
+
+.dangerBtn {
+  padding: var(--gap-tight) var(--gap-element);
+  font-size: var(--text-size-caption);
+}
+
+/* Create / Edit Form */
+.form {
+  width: min(760px, 100%);
+  margin: 0 auto;
+  display: grid;
+  gap: var(--gap-grid);
+}
+
+.formHeader h3 {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--text-size-ui);
+  font-weight: var(--font-weight-heading);
+  letter-spacing: 0.08em;
+  color: var(--accent-hover);
+}
+
+.formRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-element);
+}
+
+.fieldGrow {
+  flex: 1 1 280px;
+}
+
+.fieldKind {
+  flex: 0 1 210px;
+}
+
+.form textarea {
+  font-family: var(--font-narrative);
+  font-size: var(--text-size-body);
+  line-height: var(--line-height-body);
+  resize: vertical;
+}
+
+.labelRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.hint {
+  font-size: var(--text-size-caption);
+  font-style: italic;
+  color: var(--text-secondary);
+}
+
+.scopePicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-control);
+}
+
+.scopeLabel {
+  font-family: var(--font-data);
+  font-size: var(--text-size-caption);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.empty {
+  margin: var(--gap-section) auto;
+  max-width: 46ch;
+  text-align: center;
+  font-family: var(--font-narrative);
+  font-style: italic;
+  font-size: var(--text-size-title-card);
+  color: var(--text-secondary);
+}
+
+.empty p {
+  margin: 0 0 var(--gap-tight);
+}
+
+.emptySub {
+  font-size: var(--text-size-ui);
+  color: var(--text-muted);
+}

@@ -56,6 +56,25 @@
     var(--primitive-color-jewel-amethyst) 8%,
     transparent
   );
+  /* Arcane & Vitality / Status Roles */
+  --accent-arcane: var(--primitive-color-jewel-amethyst);
+  --arcane-border: color-mix(
+    in srgb,
+    var(--primitive-color-jewel-amethyst) 50%,
+    transparent
+  );
+  --arcane-wash: color-mix(
+    in srgb,
+    var(--primitive-color-jewel-amethyst) 14%,
+    transparent
+  );
+
+  --status-success: var(--primitive-color-jewel-moss);
+  --success-border: color-mix(
+    in srgb,
+    var(--primitive-color-jewel-moss) 50%,
+    transparent
+  );
 
   /* ==========================================================================
      OVERLAYS & EFFECTS

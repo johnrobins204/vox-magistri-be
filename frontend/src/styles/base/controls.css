@@ -318,3 +318,15 @@ button.ghost,
 .form-field:has(input[type="checkbox"]) > span {
   color: var(--text-secondary);
 }
+
+.form-field:has(input[type="checkbox"]) {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-control);
+  min-height: 2.5rem;
+  padding: var(--gap-control) var(--gap-element);
+  background: var(--bg-void);
+  border: var(--primitive-stroke-thin) solid var(--border-subtle);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+}

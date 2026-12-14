@@ -5,7 +5,6 @@
 /* Foundation */
 @import "./styles/base/primitive.css" layer(primitives);
 @import "./styles/base/semantic.css" layer(semantic);
-@import "./styles/base/legacy-aliases.css" layer(semantic);
 @import "./styles/base/base.css" layer(base);
 @import "./styles/base/layout.css" layer(layout);
 @import "./styles/base/controls.css" layer(controls);
