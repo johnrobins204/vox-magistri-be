@@ -232,7 +232,7 @@
   .tile {
     break-inside: avoid;
     border-color: currentColor;
-    color: #000;
+    color: var(--bg-void);
     background: transparent;
     box-shadow: none;
   }
