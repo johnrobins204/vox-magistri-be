@@ -1,0 +1,59 @@
+/* ==========================================================================
+   BASE RESET, DOCUMENT BACKDROP & ACCESSIBILITY
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  min-height: 100dvh;
+  font-family: var(--font-ui);
+  font-size: var(--text-size-body);
+  line-height: var(--line-height-ui);
+  color: var(--text-primary);
+  background-color: var(--bg-canvas);
+  background-image:
+    radial-gradient(
+      ellipse 90% 55% at 50% -8%,
+      var(--bg-ambient-warm),
+      transparent 60%
+    ),
+    radial-gradient(
+      ellipse 60% 45% at 88% 108%,
+      var(--bg-ambient-mystic),
+      transparent 65%
+    ),
+    linear-gradient(170deg, var(--bg-surface), var(--bg-canvas) 42%);
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    /* stylelint-disable-next-line declaration-no-important -- accessibility override */
+    scroll-behavior: auto !important;
+    /* stylelint-disable-next-line declaration-no-important -- accessibility override */
+    animation-duration: 0.01ms !important;
+    /* stylelint-disable-next-line declaration-no-important -- accessibility override */
+    animation-iteration-count: 1 !important;
+    /* stylelint-disable-next-line declaration-no-important -- accessibility override */
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Ensure HTML [hidden] beats utility/layout display: flex or display: grid */
+[hidden] {
+  /* stylelint-disable-next-line declaration-no-important -- HTML hidden attribute contract */
+  display: none !important;
+}

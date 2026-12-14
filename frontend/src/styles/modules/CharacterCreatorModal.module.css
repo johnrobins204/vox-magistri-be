@@ -1,0 +1,162 @@
+/* ==========================================================================
+   CHARACTER CREATOR MODAL (Component-scoped form, steppers & species grid)
+   Pair with global classes: <div className="modal modal--lg"> + .modal-scroll + .modal-actions
+   ========================================================================== */
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap-element);
+}
+
+.sectionHeading {
+  margin: 0;
+  padding-bottom: var(--gap-tight);
+  font-family: var(--font-heading);
+  font-size: var(--text-size-ui);
+  font-weight: var(--font-weight-heading);
+  line-height: var(--line-height-ui);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent-primary);
+  border-bottom: var(--primitive-stroke-thin) solid var(--border-subtle);
+}
+
+/* Ability Score Steppers */
+.abilities {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap-control);
+}
+
+.abilityRow {
+  display: grid;
+  grid-template-columns: 2.5rem 1fr 2.25rem 2rem;
+  align-items: center;
+  gap: var(--gap-control);
+  padding: var(--gap-tight) var(--gap-control);
+  background: var(--bg-void);
+  border: var(--primitive-stroke-thin) solid var(--border-subtle);
+  border-radius: var(--radius-control);
+}
+
+.abilityKey {
+  font-family: var(--font-data);
+  font-size: var(--text-size-caption);
+  font-weight: var(--font-weight-ui);
+  line-height: var(--line-height-caption);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent-primary);
+}
+
+.stepper {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: auto minmax(2ch, 1fr) auto;
+  align-items: center;
+  gap: var(--gap-tight);
+  font-family: var(--font-data);
+  font-size: var(--text-size-ui);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: var(--text-primary);
+}
+
+.stepper button {
+  padding: var(--gap-tight) var(--gap-control);
+}
+
+.abilityMod {
+  font-family: var(--font-data);
+  font-size: var(--text-size-caption);
+  font-weight: var(--font-weight-ui);
+  line-height: var(--line-height-caption);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: var(--accent-hover);
+}
+
+.rollButton {
+  padding: var(--gap-tight) var(--gap-control);
+  font-size: var(--text-size-ui);
+  line-height: 1;
+}
+
+/* Species Picker Grid */
+.speciesPicker {
+  display: grid;
+  gap: var(--gap-control);
+}
+
+.speciesList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+  gap: var(--gap-control);
+}
+
+.speciesOption {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  align-content: start;
+  gap: var(--gap-tight);
+  padding: var(--gap-control) var(--gap-element);
+  text-align: left;
+  font-weight: var(--font-weight-body);
+  background: var(--bg-void);
+}
+
+.speciesOption:is(.selected, [aria-pressed="true"]) {
+  border-color: var(--accent-primary);
+  background: var(--accent-wash-subtle);
+  box-shadow: var(--focus-ring);
+}
+
+.speciesName {
+  font-family: var(--font-heading);
+  font-size: var(--text-size-ui);
+  font-weight: var(--font-weight-heading);
+  line-height: var(--line-height-ui);
+  letter-spacing: 0.06em;
+  color: var(--accent-hover);
+}
+
+.speciesDesc {
+  font-family: var(--font-narrative);
+  font-size: var(--text-size-ui);
+  line-height: var(--line-height-ui);
+  color: var(--text-secondary);
+}
+
+.speciesImpl {
+  font-family: var(--font-ui);
+  font-size: var(--text-size-caption);
+  line-height: var(--line-height-caption);
+  color: var(--text-primary);
+}
+
+.speciesFooter {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Mobile Collapse */
+@media (max-width: 640px) {
+  .grid,
+  .abilities,
+  .speciesList {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .grid > :global(.form-field--span-2) {
+    grid-column: auto;
+  }
+
+  .speciesFooter :is(button, :global(.ghost)) {
+    width: 100%;
+  }
+}

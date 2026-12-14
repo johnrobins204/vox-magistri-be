@@ -135,7 +135,7 @@ def _load_json(path: str) -> dict:
         try:
             with open(path, encoding="utf-8") as f:
                 return json.load(f)
-        except Exception:
+        except (OSError, UnicodeError, json.JSONDecodeError):
             return {}
     return {}
 

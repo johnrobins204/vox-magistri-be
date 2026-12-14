@@ -153,7 +153,7 @@ def test_generate_calls_do_not_overlap(svc, monkeypatch):
     def _call():
         try:
             results.append(svc.generate("p"))
-        except BaseException as exc:  # reported by the assertions below
+        except BaseException as exc:  # noqa: BLE001  # Report failures from the worker thread.
             errors.append(exc)
 
     threads = [threading.Thread(target=_call, daemon=True) for _ in range(2)]

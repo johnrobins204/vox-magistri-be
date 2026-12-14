@@ -10,6 +10,7 @@ Design goals:
 from __future__ import annotations
 
 import asyncio
+import json
 import math
 import threading
 from collections.abc import Awaitable, Callable, Iterator
@@ -171,7 +172,7 @@ class OllamaClient:
             response.raise_for_status()
             tags = response.json().get("models", [])
             return ", ".join(tag.get("model", tag.get("name", "?")) for tag in tags) or "none"
-        except Exception:
+        except (httpx.HTTPError, json.JSONDecodeError, AttributeError, TypeError, ValueError):
             return "unknown"
 
     def _available_models(self) -> str:
@@ -346,7 +347,7 @@ class OllamaClient:
                 if item.get("model") == model_name or item.get("name") == model_name:
                     return True
             return False
-        except Exception:
+        except (httpx.HTTPError, json.JSONDecodeError, AttributeError, TypeError, ValueError):
             return False
 
     def probe_health(self, *, model: str | None = None) -> bool:

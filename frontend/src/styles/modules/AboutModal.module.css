@@ -1,0 +1,116 @@
+/* ==========================================================================
+   ABOUT MODAL (Component-scoped editorial layout)
+   Pair with global classes: <div className="modal modal--xl">
+   ========================================================================== */
+
+.hero {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-section);
+  margin-bottom: var(--gap-section);
+}
+
+.logoWrapper {
+  flex-shrink: 0;
+  padding: var(--pad-panel);
+}
+
+.logo {
+  display: block;
+  width: 300px;
+  max-width: 100%;
+  height: auto;
+  filter: drop-shadow(0 0 24px var(--primitive-color-alpha-gold-38));
+}
+
+.heroText {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+}
+
+.heading {
+  margin: 0 0 var(--gap-control) 0;
+  font-family: var(--font-heading);
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.15;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent-hover);
+}
+
+.tagline {
+  margin: 0 0 var(--pad-card) 0;
+  font-family: var(--font-narrative);
+  font-size: var(--text-size-title-card);
+  line-height: var(--line-height-title-card);
+  font-style: italic;
+  color: var(--text-secondary);
+}
+
+.lore {
+  margin: 0;
+  font-family: var(--font-narrative);
+  font-size: var(--text-size-body);
+  line-height: var(--line-height-body);
+  color: var(--text-primary);
+}
+
+.body {
+  text-align: center;
+}
+
+.body > p {
+  max-width: 62ch;
+  margin: 0 auto var(--gap-grid) auto;
+  font-family: var(--font-narrative);
+  font-size: var(--text-size-body);
+  line-height: var(--line-height-body);
+  color: var(--text-primary);
+}
+
+/* Tapered Gold Chronicle Divider */
+.divider {
+  width: 120px;
+  height: var(--primitive-stroke-thin);
+  margin: var(--gap-section) auto;
+  border: 0;
+  background: linear-gradient(
+    to right,
+    transparent,
+    color-mix(in srgb, var(--accent-primary) 75%, transparent),
+    transparent
+  );
+}
+
+.footer {
+  display: grid;
+  gap: var(--gap-control);
+  text-align: center;
+}
+
+.version {
+  margin-top: var(--gap-grid);
+  font-family: var(--font-data);
+  font-size: var(--text-size-caption);
+  line-height: var(--line-height-caption);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+@media (max-width: 700px) {
+  .hero {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .heroText {
+    text-align: center;
+  }
+
+  .logo {
+    width: 220px;
+  }
+}

@@ -1,4 +1,5 @@
 # app/factory.py
+import json
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
@@ -73,7 +74,7 @@ def create_app(*, services, title: str = "DnD DM Server") -> FastAPI:
         if request.url.path.endswith("/turn"):
             try:
                 body = await request.json()
-            except Exception:
+            except (json.JSONDecodeError, UnicodeDecodeError):
                 body = {}
             kind = body.get("kind")
             has_dialogue = body.get("dialogue_text") is not None

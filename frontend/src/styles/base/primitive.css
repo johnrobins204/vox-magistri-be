@@ -1,0 +1,126 @@
+:root {
+  /* ==========================================================================
+     COLOR PRIMITIVES
+     ========================================================================== */
+
+  /* Umber (Base Surfaces) */
+  --primitive-color-umber-950: #0e0c0a;
+  --primitive-color-umber-900: #1a1510;
+  --primitive-color-umber-850: #221b14;
+  --primitive-color-umber-800: #2b2115;
+
+  /* Sand (Borders & Muted Text) */
+  --primitive-color-sand-600: #6b5f4c;
+  --primitive-color-sand-400: #9a8b70;
+  --primitive-color-sand-300: #c4b69e;
+
+  /* Parchment & Base */
+  --primitive-color-parchment-100: #e8dcc4;
+  --primitive-color-base-white: #ffffff;
+
+  /* Gold (Primary Accents) */
+  --primitive-color-gold-500: #c8a46e;
+  --primitive-color-gold-400: #e6c88a;
+
+  /* Jewel (Cyclic Card Tints) */
+  --primitive-color-jewel-amethyst: #7f6ba8;
+  --primitive-color-jewel-moss: #658c6e;
+  --primitive-color-jewel-ember: #a65446;
+  --primitive-color-jewel-ember-light: #e08b7d;
+  --primitive-color-jewel-slate: #5a8591;
+  --primitive-color-jewel-ochre: #ad8247;
+
+  /* Alpha (Tints, Shadows & Overlays) */
+  --primitive-color-alpha-gold-08: rgba(200, 164, 110, 0.08);
+  --primitive-color-alpha-gold-18: rgba(200, 164, 110, 0.18);
+  --primitive-color-alpha-gold-25: rgba(230, 200, 138, 0.25);
+  --primitive-color-alpha-gold-38: rgba(200, 164, 110, 0.38);
+  --primitive-color-alpha-shadow-25: rgba(6, 4, 2, 0.25);
+  --primitive-color-alpha-shadow-50: rgba(6, 4, 2, 0.5);
+  --primitive-color-alpha-scrim-72: rgba(6, 4, 2, 0.72);
+
+  /* ==========================================================================
+     LAYOUT, BORDERS & EFFECTS
+     ========================================================================== */
+
+  /* Spacing (4pt / 8pt Grid) */
+  --primitive-spacing-xs: 4px;
+  --primitive-spacing-sm: 8px;
+  --primitive-spacing-md: 12px;
+  --primitive-spacing-lg: 16px;
+  --primitive-spacing-xl: 24px;
+  --primitive-spacing-2xl: 32px;
+
+  /* Border Radius */
+  --primitive-radius-xs: 4px;
+  --primitive-radius-sm: 8px;
+  --primitive-radius-md: 12px;
+  --primitive-radius-lg: 16px;
+  --primitive-radius-full: 999px;
+
+  /* Stroke Weight */
+  --primitive-stroke-thin: 1px;
+  --primitive-stroke-medium: 2px;
+  --primitive-stroke-thick: 3px;
+
+  /* Opacity */
+  --primitive-opacity-15: 0.15;
+  --primitive-opacity-50: 0.5;
+
+  /* Z-Index Layers */
+  --primitive-z-base: 0;
+  --primitive-z-sticky: 10;
+  --primitive-z-dropdown: 100;
+  --primitive-z-modal: 200;
+  --primitive-z-toast: 300;
+  --primitive-z-tooltip: 400;
+  --primitive-z-popover: 500;
+  --primitive-z-drawer: 600;
+  --primitive-z-fullscreen: 700;
+
+  /* ==========================================================================
+     TYPOGRAPHY PRIMITIVES
+     ========================================================================== */
+
+  /* Font Families */
+  --primitive-font-family-display: "Cinzel", Georgia, serif;
+  --primitive-font-family-serif: "Alegreya", Georgia, serif;
+  --primitive-font-family-sans:
+    "Space Grotesk", system-ui, -apple-system, sans-serif;
+  --primitive-font-family-mono:
+    "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Font Sizes */
+  --primitive-font-size-xs: 0.75rem; /* 12px */
+  --primitive-font-size-sm: 0.875rem; /* 14px */
+  --primitive-font-size-md: 1rem; /* 16px */
+  --primitive-font-size-lg: 1.25rem; /* 20px */
+  --primitive-font-size-xl: 1.5rem; /* 24px */
+  --primitive-font-size-2xl: 1.75rem; /* 28px */
+
+  /* Font Weights */
+  --primitive-font-weight-regular: 400;
+  --primitive-font-weight-medium: 500;
+  --primitive-font-weight-semibold: 600;
+  --primitive-font-weight-bold: 700;
+
+  /* Line Heights */
+  --primitive-line-height-xs: 1rem; /* 16px */
+  --primitive-line-height-sm: 1.25rem; /* 20px */
+  --primitive-line-height-md: 1.5rem; /* 24px */
+  --primitive-line-height-lg: 1.75rem; /* 28px */
+  --primitive-line-height-xl: 2rem; /* 32px */
+  --primitive-line-height-2xl: 2.25rem; /* 36px */
+
+  /* Motion Durations */
+  --primitive-duration-fast: 120ms;
+  --primitive-duration-normal: 200ms;
+  --primitive-duration-slow: 320ms;
+  --primitive-duration-pulse: 1600ms;
+
+  /* Motion Easing Curves */
+  --primitive-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+  --primitive-easing-decelerate: cubic-bezier(0, 0, 0.2, 1);
+  --primitive-easing-accelerate: cubic-bezier(0.4, 0, 1, 1);
+  --primitive-easing-sine: ease-in-out;
+}

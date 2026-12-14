@@ -1,0 +1,312 @@
+/* ==========================================================================
+   SHARED UI CONTROLS & PATTERNS (Low-specificity base layer)
+   ========================================================================== */
+
+:where(button, input, textarea, select) {
+  font: inherit;
+}
+
+/* Buttons */
+:where(button) {
+  font-family: var(--font-ui);
+  font-size: var(--text-size-ui);
+  font-weight: var(--font-weight-heading);
+  line-height: var(--line-height-ui);
+  color: var(--accent-hover);
+  border: var(--primitive-stroke-thin) solid var(--border-strong);
+  border-radius: var(--radius-control);
+  background: linear-gradient(180deg, var(--bg-elevated), var(--bg-surface));
+  cursor: pointer;
+}
+
+.button,
+:where(button) {
+  padding: var(--gap-control) var(--pad-card);
+  transition:
+    transform var(--transition-control),
+    box-shadow var(--transition-control),
+    border-color var(--transition-control),
+    background-color var(--transition-control);
+}
+
+.button:disabled,
+:where(button):disabled {
+  opacity: var(--opacity-disabled);
+  cursor: not-allowed;
+}
+
+.button:hover:enabled,
+:where(button):hover:enabled {
+  transform: translateY(-1px);
+  border-color: var(--accent-primary);
+  box-shadow: 0 6px 18px var(--accent-wash-medium);
+}
+
+/* Primary CTA Variant (e.g., "Next: Class →") */
+.button--primary {
+  color: var(--text-inverse);
+  border-color: var(--accent-primary);
+  background: var(--accent-primary);
+}
+
+.button--primary:hover:enabled {
+  border-color: var(--accent-hover);
+  background: var(--accent-hover);
+}
+
+/* Ghost & Danger Button Variants */
+button.ghost,
+.button--ghost {
+  padding: var(--gap-tight) var(--gap-element);
+  font-family: var(--font-ui);
+  font-size: var(--text-size-ui);
+  font-weight: var(--font-weight-heading);
+  color: var(--text-secondary);
+  background: transparent;
+  border: var(--primitive-stroke-thin) solid var(--border-subtle);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+  transition:
+    color var(--transition-control),
+    border-color var(--transition-control),
+    background-color var(--transition-control);
+}
+
+.ghost:hover:enabled,
+.button--ghost:hover:enabled {
+  border-color: var(--border-strong);
+  color: var(--accent-hover);
+  background: var(--accent-wash-subtle);
+}
+
+.button--danger {
+  color: var(--danger-text);
+  border-color: var(--danger-border);
+  background: var(--danger-bg);
+}
+
+.button--danger:hover:enabled {
+  border-color: var(--danger-border-strong);
+  background: var(--danger-bg-hover);
+}
+
+/* Badges & Filter Pills */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-tight);
+  padding: var(--gap-tight) var(--gap-element);
+  font-family: var(--font-data);
+  font-size: var(--text-size-caption);
+  font-weight: var(--font-weight-ui);
+  line-height: var(--line-height-caption);
+  color: var(--text-secondary);
+  background: var(--bg-void);
+  border: var(--primitive-stroke-thin) solid var(--border-subtle);
+  border-radius: var(--radius-pill);
+}
+
+.filter-pill {
+  padding: var(--gap-tight) var(--gap-element);
+  font-family: var(--font-ui);
+  font-size: var(--text-size-caption);
+  font-weight: var(--font-weight-ui);
+  color: var(--text-secondary);
+  background: transparent;
+  border: var(--primitive-stroke-thin) solid var(--border-subtle);
+  border-radius: var(--radius-pill);
+}
+
+.filter-pill:is(.active, [aria-pressed="true"]) {
+  color: var(--accent-hover);
+  border-color: var(--accent-primary);
+  background: var(--accent-wash-subtle);
+}
+
+/* Inputs & Form Fields */
+.text-input,
+:where(input:not([type="checkbox"], [type="radio"]), textarea, select) {
+  color: var(--text-primary);
+  background: var(--bg-void);
+  border: var(--primitive-stroke-thin) solid var(--border-subtle);
+  border-radius: var(--radius-control);
+}
+
+:where(.text-input, input, textarea, select):focus-visible {
+  outline: var(--primitive-stroke-medium) solid var(--accent-hover);
+  outline-offset: 2px;
+  border-color: var(--accent-primary);
+  box-shadow: var(--focus-ring);
+}
+
+.compact-control,
+.compact-controls :is(input, textarea) {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 1.75rem;
+  padding: var(--gap-tight) var(--gap-control);
+  color: var(--text-primary);
+  background: var(--bg-void);
+  border: var(--primitive-stroke-thin) solid var(--border-subtle);
+  border-radius: var(--radius-tight);
+}
+
+.form-field {
+  display: grid;
+  min-width: 0;
+  gap: var(--gap-tight);
+}
+
+.form-field--span-2 {
+  grid-column: span 2;
+}
+
+.form-field > span {
+  font-family: var(--font-data);
+  font-size: var(--text-size-caption);
+  font-weight: var(--font-weight-ui);
+  line-height: var(--line-height-caption);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.form-field input,
+.form-field select,
+.form-field textarea {
+  width: 100%;
+  padding: var(--gap-control) var(--gap-element);
+  font-family: var(--font-ui);
+  font-size: var(--text-size-ui);
+  line-height: var(--line-height-ui);
+  color: var(--text-primary);
+  background: var(--bg-void);
+  border: var(--primitive-stroke-thin) solid var(--border-subtle);
+  border-radius: var(--radius-control);
+}
+
+/* Typography & Utility Helpers */
+.status-text {
+  font-size: var(--text-size-caption);
+  line-height: var(--line-height-caption);
+  color: var(--text-muted);
+}
+
+.meta-text,
+.meta-count,
+.meta-time {
+  font-family: var(--font-data);
+  font-size: var(--text-size-caption);
+  line-height: var(--line-height-caption);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+.meta-count,
+.meta-time {
+  margin-left: auto;
+}
+
+.empty-state {
+  margin: var(--pad-panel) 0;
+  font-family: var(--font-narrative);
+  font-size: var(--text-size-title-card);
+  line-height: var(--line-height-title-card);
+  font-style: italic;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.mono {
+  font-family: var(--font-data);
+  font-variant-numeric: tabular-nums;
+}
+
+.scroll-area {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+/* Add to controls.css */
+:where(input[type="checkbox"], input[type="radio"]) {
+  accent-color: var(--accent-primary);
+  cursor: pointer;
+}
+
+.alert {
+  padding: var(--gap-control) var(--gap-element);
+  font-family: var(--font-ui);
+  font-size: var(--text-size-ui);
+  line-height: var(--line-height-ui);
+  color: var(--text-secondary);
+  background: var(--bg-void);
+  border: var(--primitive-stroke-thin) solid var(--border-subtle);
+  border-radius: var(--radius-control);
+}
+
+.alert--danger {
+  color: var(--danger-text);
+  border-color: var(--danger-border);
+  background: var(--danger-bg);
+}
+
+/* ==========================================================================
+   TAB BARS (Add to controls.css)
+   ========================================================================== */
+
+.game-tabs {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  padding: 0 var(--gap-element);
+  border-bottom: var(--primitive-stroke-thin) solid var(--border-subtle);
+  background: color-mix(in srgb, var(--bg-surface) 82%, var(--bg-void));
+}
+
+.game-tabs [role="tab"] {
+  position: relative;
+  min-width: 0;
+  padding: var(--gap-element) var(--pad-card);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-heading);
+  font-size: var(--text-size-caption);
+  font-weight: var(--font-weight-heading);
+  line-height: var(--line-height-caption);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color var(--transition-control);
+}
+
+.game-tabs [role="tab"]:hover:enabled {
+  transform: none;
+  box-shadow: none;
+  color: var(--text-primary);
+}
+
+.game-tabs :where([role="tab"])::after {
+  content: "";
+  position: absolute;
+  inset-inline: var(--gap-element);
+  bottom: calc(var(--primitive-stroke-thin) * -1);
+  height: var(--primitive-stroke-medium);
+  background: transparent;
+  transition: background-color var(--transition-control);
+}
+
+.game-tabs [role="tab"][aria-selected="true"] {
+  color: var(--accent-hover);
+}
+
+.game-tabs :where([role="tab"][aria-selected="true"])::after {
+  background: var(--accent-primary);
+}
+
+.game-tabs [role="tab"]:focus-visible {
+  outline: var(--primitive-stroke-medium) solid var(--accent-hover);
+  outline-offset: -3px;
+}

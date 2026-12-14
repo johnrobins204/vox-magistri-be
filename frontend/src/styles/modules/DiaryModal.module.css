@@ -1,0 +1,71 @@
+/* ==========================================================================
+   GAME DIARY MODAL (Component-scoped chronicle entries)
+   Pair with global classes: <div className="modal modal--lg"> + .modal-scroll
+   ========================================================================== */
+
+.entry {
+  display: grid;
+  gap: var(--gap-tight);
+  padding-bottom: var(--gap-grid);
+  border-bottom: var(--primitive-stroke-thin) solid var(--border-subtle);
+}
+
+.entry:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.entryHeader {
+  display: flex;
+  align-items: baseline;
+  gap: var(--gap-control);
+}
+
+.speaker {
+  font-family: var(--font-heading);
+  font-size: var(--text-size-caption);
+  font-weight: var(--font-weight-heading);
+  line-height: var(--line-height-caption);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--speaker-dm);
+}
+
+.player .speaker {
+  color: var(--speaker-player);
+}
+
+.timestamp {
+  margin-left: auto;
+  font-family: var(--font-data);
+  font-size: var(--text-size-caption);
+  line-height: var(--line-height-caption);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+.body {
+  margin: 0;
+  font-family: var(--font-narrative);
+  font-size: var(--text-size-body);
+  line-height: var(--line-height-body);
+  color: var(--speaker-dm-text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Illuminated Cinzel Drop-Cap for DM Narration */
+.dm .body::first-letter {
+  font-family: var(--font-heading);
+  font-size: 1.5em;
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
+  color: var(--speaker-dm-initial);
+  padding-right: 0.08em;
+}
+
+/* Italicized Player Journal Entries */
+.player .body {
+  font-style: italic;
+  color: var(--speaker-player-text);
+}

@@ -1,0 +1,255 @@
+/* ==========================================================================
+   GUIDED CHARACTER WIZARD (9-step schema-driven builder)
+   Pair with global classes: <div className="modal modal--2xl"> + .modal-scroll + .modal-actions
+   ========================================================================== */
+
+.wizard {
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  gap: var(--gap-grid);
+}
+
+/* Horizontal 9-Step Progress Strip */
+.stepNav {
+  min-width: 0;
+  overflow-x: auto;
+  padding-bottom: var(--gap-tight);
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.stepList {
+  min-width: max-content;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(9, minmax(7.5rem, 1fr));
+  gap: var(--gap-control);
+  scroll-behavior: smooth;
+}
+
+.stepItem {
+  position: relative;
+  min-width: 0;
+  padding: var(--gap-control) var(--gap-element);
+  font-family: var(--font-heading);
+  font-size: var(--text-size-caption);
+  font-weight: var(--font-weight-heading);
+  line-height: 1.25;
+  letter-spacing: 0.04em;
+  text-align: center;
+  color: var(--text-muted);
+  background: var(--bg-void);
+  border: var(--primitive-stroke-thin) solid var(--border-subtle);
+  border-radius: var(--radius-control);
+  transition:
+    color var(--transition-control),
+    border-color var(--transition-control),
+    background-color var(--transition-control);
+}
+
+.stepItem::before {
+  content: "";
+  position: absolute;
+  inset-inline: var(--gap-element);
+  inset-block-end: 0;
+  block-size: var(--primitive-stroke-medium);
+  background: transparent;
+}
+
+.stepItem[aria-current="step"] {
+  color: var(--accent-hover);
+  border-color: var(--accent-primary);
+  background: var(--accent-wash-medium);
+}
+
+.stepItem[aria-current="step"]::before {
+  background: var(--accent-primary);
+}
+
+/* Active Step Heading (receives programmatic focus on step change) */
+.stepHeading {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(
+    var(--text-size-title-card),
+    2.2vw,
+    var(--text-size-title-display)
+  );
+  font-weight: var(--font-weight-heading);
+  line-height: var(--line-height-title-section);
+  letter-spacing: 0.06em;
+  color: var(--accent-hover);
+}
+
+.stepHeading:focus-visible {
+  border-radius: var(--radius-tight);
+  outline: var(--primitive-stroke-medium) solid var(--accent-hover);
+  outline-offset: 4px;
+  box-shadow: var(--focus-ring);
+}
+
+/* Step Field Grids */
+.stepBody {
+  min-width: 0;
+}
+
+.fields {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--gap-grid);
+}
+
+.wizard[data-step="0"] .fields,
+.wizard[data-step="2"] .fields,
+.wizard[data-step="3"] .fields {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.wizard[data-step="8"] .fields {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+}
+
+.fields :is(fieldset, :global(.form-field), textarea, select) {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.fields :global(.form-field) > span,
+.fields legend,
+.wizard button {
+  overflow-wrap: anywhere;
+}
+
+.fields :global(.form-field):has(textarea) {
+  grid-column: 1 / -1;
+}
+
+/* Dynamic Schema Collections, Lists & Maps */
+.fields :is(.collection, .list, .map) {
+  grid-column: 1 / -1;
+}
+
+.collection,
+.list,
+.map,
+.collectionItem {
+  min-inline-size: 0;
+  margin: 0;
+  padding: var(--pad-card);
+  background: var(--bg-void);
+  border: var(--primitive-stroke-thin) solid var(--border-subtle);
+  border-radius: var(--radius-card);
+}
+
+:is(.collection, .list, .map) > legend,
+.collectionItem > legend {
+  margin: 0;
+  padding-inline: var(--gap-control);
+  font-family: var(--font-heading);
+  font-size: var(--text-size-ui);
+  font-weight: var(--font-weight-heading);
+  line-height: var(--line-height-ui);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent-primary);
+}
+
+.collection,
+.list,
+.map {
+  display: grid;
+  align-content: start;
+  gap: var(--gap-element);
+}
+
+.collectionItem,
+:is(.list, .map) > div {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--gap-element);
+}
+
+.collectionItem {
+  background:
+    linear-gradient(180deg, var(--bg-void), transparent), var(--bg-elevated);
+}
+
+.collectionItem
+  > :is(.collection, .list, .map, :global(.form-field):has(textarea)) {
+  grid-column: 1 / -1;
+}
+
+:is(.collectionItem, .list > div, .map > div) > button:last-child {
+  justify-self: start;
+  align-self: end;
+}
+
+:is(.collection, .list, .map, .collectionItem) > button {
+  justify-self: start;
+}
+
+.wizard button:disabled {
+  border-color: var(--border-subtle);
+  color: var(--text-muted);
+  opacity: var(--opacity-disabled);
+  box-shadow: none;
+}
+
+/* Footer Action Alignment (Previous on left, Next + Save grouped on right) */
+.footerActions > :nth-child(2) {
+  margin-inline-start: auto;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 760px) {
+  .wizard,
+  .fields,
+  .wizard[data-step] .fields,
+  .collectionItem,
+  :is(.list, .map) > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fields > * {
+    grid-column: 1;
+  }
+
+  .stepList {
+    grid-template-columns: repeat(9, minmax(8.5rem, 1fr));
+  }
+
+  .collection,
+  .list,
+  .map,
+  .collectionItem {
+    padding: var(--gap-element);
+  }
+}
+
+@media (max-width: 520px) {
+  .footerActions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--gap-control);
+  }
+
+  .footerActions > :nth-child(2) {
+    margin-inline-start: 0;
+  }
+
+  .footerActions > :last-child {
+    grid-column: 1 / -1;
+  }
+
+  .footerActions > button {
+    width: 100%;
+  }
+}

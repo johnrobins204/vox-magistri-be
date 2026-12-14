@@ -201,11 +201,19 @@ async def get_message_status(
     }
     try:
         queue_pos = inference.queue_position(message_id)
-    except Exception:
+    except Exception as exc:  # noqa: BLE001  # Optional status data must not fail the request.
+        logger.warning(
+            "queue_position.unavailable",
+            extra={"message_id": message_id, "error_type": type(exc).__name__},
+        )
         queue_pos = None
     try:
         eta_seconds = inference.estimate_wait(message_id)
-    except Exception:
+    except Exception as exc:  # noqa: BLE001  # Optional status data must not fail the request.
+        logger.warning(
+            "estimate_wait.unavailable",
+            extra={"message_id": message_id, "error_type": type(exc).__name__},
+        )
         eta_seconds = None
     if queue_pos is not None:
         resp["queue_position"] = queue_pos

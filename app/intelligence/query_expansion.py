@@ -17,6 +17,6 @@ def expand_query_for_5e(query: str, generate: Callable[[str], str]) -> list[str]
         ]
         logger.info("query_expansion.completed", extra={"term_count": len(expanded_terms)})
         return expanded_terms
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001  # Expansion is an optional fail-soft enhancement.
         logger.warning("query_expansion.failed", extra={"error_type": type(exc).__name__})
         return []

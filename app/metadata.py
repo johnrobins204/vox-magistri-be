@@ -14,8 +14,6 @@ def _installed_version(package: str) -> str | None:
         return version(package)
     except PackageNotFoundError:
         return None
-    except Exception:
-        return None
 
 
 def _frontend_version(package: str) -> str | None:
@@ -24,21 +22,18 @@ def _frontend_version(package: str) -> str | None:
         lock = json.loads(lock_path.read_text(encoding="utf-8"))
         entry = lock["packages"][f"node_modules/{package}"]
         return entry["version"]
-    except Exception:
+    except (OSError, UnicodeError, json.JSONDecodeError, KeyError, TypeError):
         return None
 
 
 def _python_version() -> str | None:
-    try:
-        return platform.python_version()
-    except Exception:
-        return None
+    return platform.python_version()
 
 
 def _safe_installed_version(package: str) -> str | None:
     try:
         return _installed_version(package)
-    except Exception:
+    except Exception:  # noqa: BLE001  # About metadata must remain available on package errors.
         return None
 
 

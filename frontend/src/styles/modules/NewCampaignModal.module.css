@@ -1,0 +1,91 @@
+/* ==========================================================================
+   NEW CAMPAIGN MODAL (Component-scoped form & entity checklist)
+   Pair with global classes: <div className="modal"> + .modal-scroll + .modal-actions--end
+   ========================================================================== */
+
+.characterSummary {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: var(--text-size-ui);
+  line-height: var(--line-height-ui);
+  color: var(--text-secondary);
+}
+
+.characterSummary strong {
+  font-weight: var(--font-weight-heading);
+  color: var(--accent-hover);
+}
+
+.form {
+  display: grid;
+  gap: var(--gap-element);
+}
+
+.fieldLabel,
+.entitiesFieldset legend {
+  font-family: var(--font-ui);
+  font-size: var(--text-size-ui);
+  font-weight: var(--font-weight-heading);
+  line-height: var(--line-height-ui);
+  color: var(--text-primary);
+}
+
+.entitiesFieldset legend {
+  padding: 0 var(--gap-tight);
+}
+
+.promptInput {
+  min-height: 8rem;
+  padding: var(--gap-control) var(--gap-element);
+  font-family: var(--font-ui);
+  font-size: var(--text-size-ui);
+  line-height: var(--line-height-ui);
+  resize: vertical;
+}
+
+.generateButton {
+  justify-self: start;
+}
+
+.entitiesFieldset {
+  display: grid;
+  gap: var(--gap-tight);
+  margin: 0;
+  padding: var(--gap-element);
+  background: var(--bg-void);
+  border: var(--primitive-stroke-thin) solid var(--border-subtle);
+  border-radius: var(--radius-control);
+}
+
+.entityRow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--gap-control);
+  padding: var(--gap-tight) var(--gap-control);
+  border-radius: var(--radius-tight);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: background-color var(--transition-control);
+}
+
+.entityRow:hover {
+  background: var(--bg-elevated);
+}
+
+.entityType {
+  font-family: var(--font-data);
+  font-size: var(--text-size-caption);
+  font-weight: var(--font-weight-ui);
+  line-height: var(--line-height-caption);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.emptyNote {
+  margin: 0;
+  font-size: var(--text-size-ui);
+  line-height: var(--line-height-ui);
+  color: var(--text-muted);
+}

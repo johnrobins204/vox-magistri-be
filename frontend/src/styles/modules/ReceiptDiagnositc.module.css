@@ -1,0 +1,38 @@
+/* ==========================================================================
+   RECEIPT / DIAGNOSTIC EVIDENCE (Component-scoped)
+   ========================================================================== */
+
+.summary {
+  display: grid;
+  gap: var(--gap-tight);
+  padding-top: var(--gap-tight);
+  overflow-wrap: anywhere;
+}
+
+.diagnostic {
+  font-family: var(--font-ui);
+  font-size: var(--text-size-ui);
+  line-height: var(--line-height-ui);
+  color: var(--text-muted);
+}
+
+.evidence {
+  max-width: 100%;
+}
+
+.evidence pre {
+  max-height: 18rem;
+  max-width: 100%;
+  margin: 0;
+  padding: var(--gap-element);
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: var(--font-data);
+  font-size: var(--text-size-caption);
+  line-height: var(--line-height-caption);
+  color: var(--text-secondary);
+  background: var(--bg-void);
+  border: var(--primitive-stroke-thin) solid var(--border-subtle);
+  border-radius: var(--radius-control);
+}

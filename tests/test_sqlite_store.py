@@ -383,7 +383,7 @@ def test_store_is_usable_across_threads(store):
         try:
             store.create_session("s0")
             store.create_message("s0", "m0", {"content": "from thread"})
-        except BaseException as exc:
+        except BaseException as exc:  # noqa: BLE001  # Report failures from the worker thread.
             errors.append(exc)
 
     t = threading.Thread(target=first_session)
@@ -399,7 +399,7 @@ def test_store_is_usable_across_threads(store):
         try:
             for j in range(10):
                 store.create_message("bulk", f"t{i}-{j}", {"content": f"{i}/{j}"})
-        except BaseException as exc:
+        except BaseException as exc:  # noqa: BLE001  # Report failures from the worker thread.
             errors.append(exc)
 
     threads = [threading.Thread(target=writer, args=(i,)) for i in range(8)]

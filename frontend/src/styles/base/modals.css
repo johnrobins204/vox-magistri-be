@@ -1,0 +1,172 @@
+/* ==========================================================================
+   MODAL DIALOG SYSTEM
+   ========================================================================== */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: grid;
+  place-items: center;
+  padding: var(--pad-panel);
+  background: var(--overlay-scrim);
+  backdrop-filter: blur(4px);
+  animation: fade-in var(--motion-duration-enter) var(--motion-ease-enter);
+}
+
+.modal {
+  /* Configurable hooks — override inline or via size modifiers */
+  --modal-width: 480px;
+  --modal-max-height: min(85dvh, 760px);
+
+  width: min(var(--modal-width), 100%);
+  max-height: var(--modal-max-height);
+  padding: var(--pad-panel);
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-grid);
+  background: var(--bg-surface);
+  border: var(--primitive-stroke-thin) solid var(--border-strong);
+  border-radius: var(--radius-shell);
+  box-shadow: 0 24px 48px var(--overlay-shadow-lg);
+  animation: slide-down-in var(--motion-duration-enter) var(--motion-ease-enter);
+}
+
+/* Size Modifiers */
+.modal--sm {
+  --modal-width: 380px;
+}
+
+.modal--lg {
+  --modal-width: 680px;
+}
+
+.modal--xl {
+  --modal-width: 880px;
+}
+
+/* Optional Header Slot */
+.modal-header {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--gap-element);
+}
+
+.modal-header h2,
+.modal-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--text-size-title-card);
+  font-weight: var(--font-weight-heading);
+  line-height: var(--line-height-title-card);
+  letter-spacing: -0.01em;
+  color: var(--accent-hover);
+}
+
+.modal-icon {
+  flex-shrink: 0;
+  font-size: var(--text-size-title-section);
+  line-height: 1;
+  color: var(--accent-primary);
+}
+
+.modal-close {
+  margin-left: auto;
+  padding: var(--gap-tight) var(--gap-control);
+}
+
+/* Flexible Body / Scroll Region (works with or without header/footer) */
+.modal-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-grid);
+  padding-right: var(--gap-tight);
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.modal-body {
+  margin: 0;
+  font-family: var(--font-narrative);
+  font-size: var(--text-size-body);
+  line-height: var(--line-height-body);
+  color: var(--text-primary);
+}
+
+/* Subtle Dashed Footer Note (generalized from .modal-roadmap) */
+.modal-footnote {
+  margin: 0;
+  padding-top: var(--gap-element);
+  border-top: var(--primitive-stroke-thin) dashed var(--border-subtle);
+  font-family: var(--font-narrative);
+  font-size: var(--text-size-ui);
+  line-height: var(--line-height-ui);
+  font-style: italic;
+  color: var(--text-muted);
+}
+
+/* Optional Footer Actions Slot */
+.modal-actions {
+  flex-shrink: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--gap-element);
+  padding-top: var(--pad-card);
+  border-top: var(--primitive-stroke-thin) solid var(--border-subtle);
+}
+
+.modal-actions--end {
+  justify-content: flex-end;
+}
+
+.modal-header-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--gap-control);
+}
+
+/* Add to the bottom of modals.css */
+@media (max-width: 640px) {
+  .modal-backdrop {
+    padding: var(--gap-element);
+  }
+
+  .modal {
+    max-height: calc(100dvh - var(--pad-panel));
+    padding: var(--pad-card);
+  }
+}
+
+/* Add to modals.css */
+.modal--2xl {
+  --modal-width: 1120px;
+}
+
+/* Add to controls.css */
+.form-field:has(input[type="checkbox"]) {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-control);
+  min-height: 2.5rem;
+  padding: var(--gap-control) var(--gap-element);
+  background: var(--bg-void);
+  border: var(--primitive-stroke-thin) solid var(--border-subtle);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+}
+
+.form-field:has(input[type="checkbox"]) > input {
+  flex: 0 0 auto;
+}
+
+.form-field:has(input[type="checkbox"]) > span {
+  color: var(--text-secondary);
+}

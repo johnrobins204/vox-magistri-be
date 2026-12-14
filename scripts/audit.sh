@@ -180,18 +180,16 @@ Only analyzer-complete sections may be treated as findings. TOOL-ERROR sections 
 EOF
 
   if [[ "$py_count" -gt 0 ]]; then
-    local pyvenv="$TMP_DIR/pyvenv"
-    python3 -m venv "$pyvenv"
-    "$pyvenv/bin/pip" install -q ruff==0.9.10 radon==6.0.1 vulture==2.14
-    report_command "Ruff structural diagnostics" "$py_count" \
-      "$pyvenv/bin/ruff" check "${py_paths[@]}" \
-      --select C901,PLR,B,F401,F841 --output-format concise || tool_errors=$((tool_errors + 1))
-    report_command "Radon complexity" "$py_count" \
-      "$pyvenv/bin/radon" cc "${py_paths[@]}" -s -a -n C || tool_errors=$((tool_errors + 1))
-    report_command "Vulture dead code" "$py_count" \
-      "$pyvenv/bin/vulture" "${py_paths[@]}" --min-confidence 80 \
-      || tool_errors=$((tool_errors + 1))
-  fi
+  local pyvenv="$HOME/vox-magistri-be/venv-dnd-server"
+  report_command "Ruff structural diagnostics" "$py_count" \
+    "$pyvenv/bin/ruff" check "${py_paths[@]}" \
+    --select C901,PLR,B,F401,F841 --output-format concise || tool_errors=$((tool_errors + 1))
+  report_command "Radon complexity" "$py_count" \
+    "$pyvenv/bin/radon" cc "${py_paths[@]}" -s -a -n C || tool_errors=$((tool_errors + 1))
+  report_command "Vulture dead code" "$py_count" \
+    "$pyvenv/bin/vulture" "${py_paths[@]}" --min-confidence 80 \
+    || tool_errors=$((tool_errors + 1))
+fi
 
   if [[ "$js_count" -gt 0 ]]; then
     cat >"$TMP_DIR/biome.json" <<'EOF'

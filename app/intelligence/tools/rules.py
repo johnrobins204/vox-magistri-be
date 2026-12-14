@@ -236,7 +236,7 @@ def run(args: str, context: dict) -> dict[str, Any]:
                     and (embedding_dimensions is None or len(candidate) == embedding_dimensions)
                 ):
                     query_vector = [float(value) for value in candidate]
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001  # Embedding is optional for lexical lookup.
                 logger.warning(
                     "rules.embedding_failed",
                     extra={"error_type": type(exc).__name__},
@@ -264,7 +264,7 @@ def run(args: str, context: dict) -> dict[str, Any]:
                 chosen = select_rules(combined_question, catalog, budget)
         except WorkflowCancelled:
             raise
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001  # Query expansion must not block lexical fallback.
             logger.warning(
                 "rules.query_expansion_failed",
                 extra={"error_type": type(exc).__name__},

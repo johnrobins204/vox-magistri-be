@@ -25,6 +25,7 @@ from app.schemas.turn import (
     TurnDraftPreviewResp,
     TurnWorkflowAction,
 )
+from app.services.logger import get_logger
 from app.services.opening_narration import build_opening_narration_prompt
 from app.services.turn.turn_draft_service import (
     TurnDraftConflictError,
@@ -45,6 +46,7 @@ router = APIRouter(
     tags=["turn"],
     dependencies=[Depends(require_local_token)],
 )
+logger = get_logger(__name__)
 
 
 @dataclass
@@ -144,7 +146,11 @@ async def _open_session_locked(
     elif world_store is not None:
         try:
             current_rows = world_store.list_entities(session_id=session_id, status="canon")
-        except Exception:
+        except Exception as exc:  # noqa: BLE001  # Opening narration remains available fail-soft.
+            logger.warning(
+                "opening.world_entities_unavailable",
+                extra={"session_id": session_id, "error_type": type(exc).__name__},
+            )
             current_rows = []
         by_id = {entity["id"]: entity for entity in current_rows}
         world_entities = [by_id[entity_id] for entity_id in selected_ids if entity_id in by_id]
@@ -245,5 +251,5 @@ async def turn_workflow(
         return workflow.commit_draft(session_id, action.draft_id, action.revision)
     except HTTPException:
         raise
-    except Exception as exc:
+    except (TurnDraftConflictError, TurnDraftServiceError, TurnWorkflowError, KeyError) as exc:
         _raise_turn_error(exc)

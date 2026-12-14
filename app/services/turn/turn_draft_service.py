@@ -215,7 +215,9 @@ class TurnDraftService:
             guidance = ["Review the draft; validation and samples are not authoritative."]
         try:
             self._preview_whole_plan(session_id, draft)
-        except Exception as exc:
+        except (
+            Exception  # noqa: BLE001  # Preview collaborators return one validation contract.
+        ) as exc:
             message = str(exc)
             validation = TurnDraftValidation(
                 valid=False,

@@ -436,7 +436,7 @@ class OllamaInferenceService:
                 self._detect_mentions(job, reply_id, text)
         except InferenceCancelled:
             self._cancel_job(job, force=True)
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001  # Isolate failures to keep the worker loop alive.
             self._fail_job(job, exc)
 
     def _cancel_job(self, job: InferenceJob, *, force: bool = False, log: bool = False) -> bool:
@@ -562,7 +562,7 @@ class OllamaInferenceService:
                 "completed",
                 {"turn_identity": turn_identity, "narrative_only": True},
             )
-        except Exception:
+        except Exception:  # noqa: BLE001  # Declaration linkage is best-effort after narration.
             logger.warning(
                 "narrate.last_turn_declaration_link_failed",
                 extra={"session_id": job.session_id, "turn_identity": turn_identity},
@@ -585,7 +585,7 @@ class OllamaInferenceService:
                 reply_message_id=reply_id,
                 retryable=False,
             )
-        except Exception:
+        except Exception:  # noqa: BLE001  # Durable display retry metadata is best-effort.
             logger.warning(
                 "narrate.last_turn_display_save_failed",
                 extra={"session_id": job.session_id, "turn_identity": turn_identity},
@@ -705,7 +705,7 @@ class OllamaInferenceService:
         try:
             setup = job.store.get_campaign_setup(job.session_id)
             return setup["prompt"] if setup is not None else None
-        except Exception:
+        except Exception:  # noqa: BLE001  # Campaign context is optional prompt input.
             logger.warning(
                 "campaign_setup.unavailable",
                 extra={"session_id": job.session_id, "message_id": job.message_id},
@@ -743,7 +743,7 @@ class OllamaInferenceService:
             return messages
         try:
             entities = self._world_store.list_entities(job.session_id)
-        except Exception:
+        except Exception:  # noqa: BLE001  # World guidance is optional prompt input.
             logger.warning(
                 "world.unavailable",
                 extra={"session_id": job.session_id, "message_id": job.message_id},
@@ -858,7 +858,7 @@ class OllamaInferenceService:
                     "duration_ms": int((time.perf_counter() - started) * 1000),
                 },
             )
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001  # Mining must never change completed reply status.
             logger.warning(
                 "world.detect_failed",
                 extra={
@@ -1075,7 +1075,7 @@ class OllamaInferenceService:
                 "ws.generate_tokens.done",
                 extra={"session_id": session_id, "message_id": message_id},
             )
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001  # The stream boundary must emit a user-safe error.
             logger.error(
                 "ws.generate_tokens.failed",
                 extra={

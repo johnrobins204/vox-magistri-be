@@ -1,0 +1,197 @@
+@import "./primitive.css";
+
+:root {
+  /* ==========================================================================
+     SURFACES & BACKGROUNDS
+     ========================================================================== */
+  --bg-void: var(--primitive-color-umber-950);
+  --bg-canvas: var(--primitive-color-umber-900);
+  --bg-surface: var(--primitive-color-umber-850);
+  --bg-elevated: var(--primitive-color-umber-800);
+
+  /* ==========================================================================
+     BORDERS
+     ========================================================================== */
+  --border-subtle: color-mix(
+    in srgb,
+    var(--primitive-color-sand-600) 45%,
+    transparent
+  );
+  --border-strong: var(--primitive-color-sand-600);
+  --border-accent: var(--primitive-color-gold-500);
+
+  /* ==========================================================================
+     TEXT COLORS
+     ========================================================================== */
+  --text-primary: var(--primitive-color-parchment-100);
+  --text-secondary: var(--primitive-color-sand-300);
+  --text-muted: var(--primitive-color-sand-400);
+  --text-inverse: var(--primitive-color-umber-950);
+
+  /* ==========================================================================
+     ACCENTS & INTERACTIVE STATES
+     ========================================================================== */
+  --accent-primary: var(--primitive-color-gold-500);
+  --accent-hover: var(--primitive-color-gold-400);
+  --accent-wash-subtle: var(--primitive-color-alpha-gold-08);
+  --accent-wash-medium: var(--primitive-color-alpha-gold-18);
+  --accent-wash-strong: var(--primitive-color-alpha-gold-25);
+  --accent-ring: var(--primitive-color-alpha-gold-38);
+
+  /* ==========================================================================
+     CYCLING CARD TINTS (5-SLOT ROTATION)
+     ========================================================================== */
+  --card-tint-cat1: var(--primitive-color-jewel-amethyst);
+  --card-tint-cat2: var(--primitive-color-jewel-moss);
+  --card-tint-cat3: var(--primitive-color-jewel-ember);
+  --card-tint-cat4: var(--primitive-color-jewel-slate);
+  --card-tint-cat5: var(--primitive-color-jewel-ochre);
+
+  /* ==========================================================================
+     OVERLAYS & EFFECTS
+     ========================================================================== */
+  --overlay-scrim: var(--primitive-color-alpha-scrim-72);
+  --overlay-shadow-sm: var(--primitive-color-alpha-shadow-25);
+  --overlay-shadow-lg: var(--primitive-color-alpha-shadow-50);
+  --opacity-disabled: var(--primitive-opacity-50);
+
+  /* ==========================================================================
+     SPACING & RADII
+     ========================================================================== */
+  --gap-tight: var(--primitive-spacing-xs);
+  --gap-control: var(--primitive-spacing-sm);
+  --gap-element: var(--primitive-spacing-md);
+  --gap-grid: var(--primitive-spacing-lg);
+  --pad-card: var(--primitive-spacing-lg);
+  --pad-panel: var(--primitive-spacing-xl);
+  --gap-section: var(--primitive-spacing-2xl);
+
+  --radius-shell: var(--primitive-radius-lg);
+  --radius-card: var(--primitive-radius-md);
+  --radius-control: var(--primitive-radius-sm);
+  --radius-pill: var(--primitive-radius-full);
+
+  /* ==========================================================================
+     TYPOGRAPHY ROLES
+     ========================================================================== */
+  /* Font Families */
+  --font-heading: var(--primitive-font-family-display);
+  --font-narrative: var(--primitive-font-family-serif);
+  --font-ui: var(--primitive-font-family-sans);
+  --font-data: var(--primitive-font-family-mono);
+
+  /* Font Sizes */
+  --text-size-caption: var(--primitive-font-size-xs);
+  --text-size-ui: var(--primitive-font-size-sm);
+  --text-size-body: var(--primitive-font-size-md);
+  --text-size-title-card: var(--primitive-font-size-lg);
+  --text-size-title-section: var(--primitive-font-size-xl);
+  --text-size-title-display: var(--primitive-font-size-2xl);
+
+  /* Font Weights */
+  --font-weight-ui: var(--primitive-font-weight-medium);
+  --font-weight-body: var(--primitive-font-weight-regular);
+  --font-weight-heading: var(--primitive-font-weight-semibold);
+  --font-weight-strong: var(--primitive-font-weight-bold);
+
+  /* Line Heights */
+  --line-height-caption: var(--primitive-line-height-xs);
+  --line-height-ui: var(--primitive-line-height-sm);
+  --line-height-body: var(--primitive-line-height-md);
+  --line-height-title-card: var(--primitive-line-height-lg);
+  --line-height-title-section: var(--primitive-line-height-xl);
+  --line-height-title-display: var(--primitive-line-height-2xl);
+
+  /* Motion Roles */
+
+  /* Semantic Motion Roles */
+  --motion-duration-control: var(--primitive-duration-fast);
+  --motion-duration-enter: var(--primitive-duration-normal);
+  --motion-duration-panel: var(--primitive-duration-slow);
+  --motion-duration-ambient: var(--primitive-duration-pulse);
+
+  --motion-ease-control: var(--primitive-easing-standard);
+  --motion-ease-enter: var(--primitive-easing-decelerate);
+  --motion-ease-exit: var(--primitive-easing-accelerate);
+
+  /* Ready-to-use Transition Shorthands */
+  --transition-control: var(--motion-duration-control)
+    var(--motion-ease-control);
+  --transition-card: var(--motion-duration-enter) var(--motion-ease-control);
+
+  /* Destructive / Danger States (built on jewel-ember #a65446) */
+  --danger-text: var(--primitive-color-jewel-ember-light);
+  --danger-border: color-mix(
+    in srgb,
+    var(--primitive-color-jewel-ember) 65%,
+    transparent
+  );
+  --danger-border-strong: var(--primitive-color-jewel-ember);
+  --danger-bg: color-mix(
+    in srgb,
+    var(--primitive-color-jewel-ember) 28%,
+    transparent
+  );
+  --danger-bg-hover: color-mix(
+    in srgb,
+    var(--primitive-color-jewel-ember) 42%,
+    transparent
+  );
+
+  /* Tight Control Radius & Focus Ring */
+  --radius-tight: var(--primitive-radius-xs);
+  --focus-ring: 0 0 0 var(--primitive-stroke-thick) var(--accent-ring);
+
+  /* Z-Index Roles */
+  --z-sticky: var(--primitive-z-sticky);
+  --z-dropdown: var(--primitive-z-dropdown);
+  --z-modal: var(--primitive-z-modal);
+  --z-toast: var(--primitive-z-toast);
+
+  /* Chronicle & Log Speaker Roles */
+  --speaker-dm: var(--accent-primary);
+  --speaker-dm-initial: var(--accent-hover);
+  --speaker-dm-text: var(--text-primary);
+
+  --speaker-player: color-mix(
+    in srgb,
+    var(--primitive-color-jewel-slate) 70%,
+    var(--primitive-color-parchment-100)
+  );
+  --speaker-player-text: var(--text-secondary);
+}
+
+.modal-header-actions .modal-close {
+  margin-left: 0;
+}
+
+/* Shared Keyframes (wired to existing spacing & opacity primitives) */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slide-down-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--primitive-spacing-xs) * -1));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: var(--primitive-opacity-50);
+  }
+  50% {
+    opacity: 1;
+  }
+}

@@ -233,7 +233,7 @@ class ToolService:
                     )
                 except ActionEconomyError as exc:
                     raise ToolError(str(exc)) from None
-                except Exception:
+                except Exception:  # noqa: BLE001  # Mutation internals must not leak tool callers.
                     raise ToolError("Mutation could not be committed") from None
                 audit_id = committed["audit"]["id"]
                 damage = pending["amount"]

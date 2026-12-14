@@ -1,0 +1,177 @@
+/* ==========================================================================
+   MACRO LAYOUT SHELL, BOARD GRID & PANEL CONTAINERS
+   ========================================================================== */
+
+:where(#root) {
+  height: 100dvh;
+  padding: clamp(var(--gap-control), 1.6vw, var(--pad-panel));
+  display: flex;
+  overflow: hidden;
+}
+
+/* Outer Application Frame */
+.playboard {
+  flex: 1;
+  min-width: 0;
+  max-width: 1440px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  gap: var(--gap-grid);
+  overflow: hidden;
+}
+
+/* 3-Column Playboard Workspace */
+.board-grid {
+  min-height: 0;
+  min-width: 0;
+  display: grid;
+  grid-template-areas: "hero table tools";
+  grid-template-columns: 250px minmax(0, 1fr) 280px;
+  gap: var(--gap-grid);
+  overflow: hidden;
+}
+
+.board-grid > * {
+  min-width: 0;
+  min-height: 0;
+}
+
+/* Named Grid Regions */
+.character-rail {
+  grid-area: hero;
+}
+
+.thread,
+.free-chat {
+  grid-area: table;
+}
+
+.conversation-window {
+  grid-area: table;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  overflow: hidden;
+}
+
+.conversation-window > .thread {
+  grid-area: auto;
+  min-height: 0;
+}
+
+.right-rail {
+  grid-area: tools;
+  min-height: 0;
+  padding: var(--pad-card);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--gap-grid);
+  overflow: hidden;
+}
+
+.zone-heading {
+  grid-column: 1 / -1;
+}
+
+/* Scrollable Workspace Controllers */
+.game-tools-workspace {
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.campaign-explorer-controller {
+  min-height: 0;
+  height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+/* Elevated Panel Chrome */
+.panel {
+  min-width: 0;
+  min-height: 0;
+  background: linear-gradient(180deg, var(--bg-elevated), var(--bg-surface));
+  border: var(--primitive-stroke-thin) solid var(--border-subtle);
+  border-radius: var(--radius-shell);
+  box-shadow: 0 8px 24px var(--overlay-shadow-sm);
+}
+
+.panel h2 {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--text-size-ui);
+  font-weight: var(--font-weight-heading);
+  line-height: var(--line-height-ui);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent-primary);
+}
+
+/* Universal Stack & Row Helpers */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-element);
+}
+
+.stack--tight {
+  gap: var(--gap-tight);
+}
+
+.stack--section {
+  gap: var(--gap-section);
+}
+
+.cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-control);
+}
+
+.split-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-element);
+}
+
+/* ==========================================================================
+   RESPONSIVE SHELL & BOARD COLLAPSE
+   ========================================================================== */
+
+@media (max-width: 1080px) {
+  html,
+  body,
+  :where(#root),
+  .playboard {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+
+  .board-grid {
+    grid-template-areas:
+      "table"
+      "hero"
+      "tools";
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    overflow: visible;
+  }
+
+  .right-rail {
+    height: min(32rem, 70dvh);
+    max-height: none;
+  }
+}
+
+@media (max-height: 700px) and (min-width: 1081px) {
+  .right-rail {
+    max-height: 68dvh;
+  }
+}
