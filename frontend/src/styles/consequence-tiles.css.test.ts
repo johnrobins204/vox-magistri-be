@@ -17,7 +17,7 @@ describe('consequence tile presentation', () => {
     expect(source).toMatch(
       /grid-template-columns:\s*repeat\(auto-fit,\s*minmax\(min\(100%,\s*14rem\),\s*1fr\)\)/,
     )
-    expect(source).toMatch(/@media \(max-width: 520px\)[\s\S]*grid-template-columns:\s*1fr/)
+    expect(source).toMatch(/@media \(max-width: 520px\)[\s\S]*grid-template-columns:\s*minmax\(0,\s*1fr\)/)
     expect(source).toContain('min-width: 0')
     expect(source).toContain('overflow-wrap: anywhere')
   })
@@ -25,13 +25,13 @@ describe('consequence tile presentation', () => {
   it('distinguishes selected, hover, focus, disabled and loading states', () => {
     const source = css()
 
-    expect(source).toContain('.consequence-tile[aria-pressed="true"]')
+    expect(source).toContain(':global(.consequence-tile)[aria-pressed="true"]')
     expect(source).toMatch(
-      /\.consequence-tile\[aria-pressed="true"\]::(?:before|after)[\s\S]*content:\s*["']/
+      /:global\(\.consequence-tile\)\[aria-pressed="true"\]::(?:before|after)[\s\S]*content:\s*["']/
     )
-    expect(source).toContain('.consequence-tile:hover:enabled')
-    expect(source).toContain('.consequence-tile:focus-visible')
-    expect(source).toContain('.consequence-tile:disabled')
+    expect(source).toContain(':global(.consequence-tile):hover:enabled')
+    expect(source).toContain(':global(.consequence-tile):focus-visible')
+    expect(source).toContain(':global(.consequence-tile):disabled')
     expect(source).toContain('[data-catalog-state="loading"]')
     expect(source).toContain('prefers-reduced-motion: reduce')
   })
@@ -49,9 +49,9 @@ describe('consequence tile presentation', () => {
     ]) {
       expect(source).toContain(selector)
     }
-    expect(source).toMatch(/\.consequence-tile-label[\s\S]*font-family:\s*var\(--display\)/)
+    expect(source).toMatch(/\.consequence-tile-label[\s\S]*font-family:\s*var\(--font-heading\)/)
     expect(source).toMatch(/\.consequence-tile-summary[\s\S]*line-height:/)
-    expect(source).toMatch(/\.consequence-tile-provenance[\s\S]*font-family:\s*var\(--mono\)/)
+    expect(source).toMatch(/\.consequence-tile-provenance[\s\S]*font-family:\s*var\(--font-data\)/)
   })
 
   it('styles non-actionable empty, error and unavailable states explicitly', () => {

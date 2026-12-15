@@ -1,4 +1,4 @@
-import type { ToolInfo } from '../types'
+import type { ToolInfo } from '../../types'
 
 /**
  * Text after the leading "/" when the draft is a slash token (no whitespace yet),

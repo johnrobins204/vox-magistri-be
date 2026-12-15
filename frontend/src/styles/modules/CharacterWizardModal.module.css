@@ -272,4 +272,14 @@
     width: 100%;
   }
   }
+
+@media (prefers-reduced-motion: reduce) {
+  :global(.wizard-steps) {
+    scroll-behavior: auto;
+  }
+
+  :global(.wizard-step) {
+    transition: none;
+  }
+}
 }

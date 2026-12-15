@@ -2,7 +2,7 @@ import {
   createWorldEntity,
   type WorldEntityCreatePayload,
 } from './api'
-import type { WorldEntity } from '../types'
+import type { WorldEntity } from '../../types'
 
 export interface ManualWorldPinDraft extends WorldEntityCreatePayload {
   name: string

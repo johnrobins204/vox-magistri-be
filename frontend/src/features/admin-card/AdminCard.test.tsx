@@ -2,7 +2,7 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it } from "vitest";
-import { AdminCard } from "../../components/campaign/AdminCard";
+import { AdminCard } from "./AdminCard";
 import type { Message } from "../../types";
 
 describe("AdminCard durable receipts", () => {

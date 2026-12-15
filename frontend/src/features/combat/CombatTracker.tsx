@@ -6,8 +6,8 @@ import {
   removeEncounterParticipant,
   startEncounter,
   updateEncounterParticipant,
-} from "../../lib/api";
-import type { Character } from "../../lib/character";
+} from "../../shared/lib/api";
+import type { Character } from "../../shared/lib/character";
 import type {
   CombatSide,
   Encounter,

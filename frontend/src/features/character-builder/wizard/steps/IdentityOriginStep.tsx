@@ -3,7 +3,7 @@ import {
   TextField,
   type CharacterWizardStepProps,
 } from '../characterWizardTypes'
-import { getSpecies } from '../../../../lib/api'
+import { getSpecies } from '../../../../shared/lib/api'
 import { toSpeciesConsequenceTiles } from '../catalogAdapters'
 import { ConsequenceSelector } from '../ConsequenceSelector'
 

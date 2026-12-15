@@ -2,7 +2,7 @@
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { newCharacter, type Character } from '../../lib/character'
+import { newCharacter, type Character } from '../../shared/lib/character'
 import type { ClassCatalogEntry } from '../../types'
 import { CharacterCreator } from './CharacterCreator'
 
@@ -53,8 +53,8 @@ const classCatalog: ClassCatalogEntry[] = [
   },
 ]
 
-vi.mock('../../lib/api', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../lib/api')>()
+vi.mock('../../shared/lib/api', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../shared/lib/api')>()
   return {
     ...actual,
     getClasses: vi.fn(async () => classCatalog),

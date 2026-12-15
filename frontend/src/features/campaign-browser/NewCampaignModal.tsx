@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import type { Character } from '../../lib/character'
+import type { Character } from '../../shared/lib/character'
 import type { CampaignSetup, WorldEntity } from '../../types'
 import '../../styles/modules/NewCampaignModal.module.css'
 

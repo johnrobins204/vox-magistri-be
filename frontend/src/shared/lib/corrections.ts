@@ -1,4 +1,4 @@
-import type { Message, MessageRevision } from '../types'
+import type { Message, MessageRevision } from '../../types'
 
 /** A message is canon unless it was explicitly marked not canon (ADR-0011). */
 export function isCanon(message: Message): boolean {

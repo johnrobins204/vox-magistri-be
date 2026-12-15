@@ -4,7 +4,7 @@ import {
   deleteWorldEntity,
   getWorldEntities,
   updateWorldEntity,
-} from "../../lib/api";
+} from "../../shared/lib/api";
 import type { EntityKind, EntityStatus, WorldEntity } from "../../types";
 import type {
   ActiveTab,

@@ -1,4 +1,4 @@
-import type { TurnCommitResultResponse } from "../../lib/api";
+import type { TurnCommitResultResponse } from "../../shared/lib/api";
 import type { Message } from "../../types";
 
 export interface CanonToggleProps {

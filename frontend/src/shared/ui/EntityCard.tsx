@@ -1,9 +1,9 @@
 import type { CSSProperties } from "react";
-import type { WorldEntity } from "../../../types";
+import type { WorldEntity } from "../../types";
 import {
   ENTITY_KIND_LABELS,
   ENTITY_STATUS_LABELS,
-} from "../../../lib/worldEntity";
+} from "../lib/worldEntity";
 
 export interface EntityCardProps {
   entity: WorldEntity;

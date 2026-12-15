@@ -1,4 +1,4 @@
-import { isCanon } from "../../../lib/corrections";
+import { isCanon } from "../../../shared/lib/corrections";
 import type { CanonToggleProps } from "../types";
 
 export function CanonToggle({ message, onToggle }: CanonToggleProps) {

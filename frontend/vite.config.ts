@@ -1,5 +1,5 @@
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { defineConfig } from 'vitest/config'
 
 const apiProxy = {
   '/api': {
@@ -11,6 +11,9 @@ const apiProxy = {
 
 export default defineConfig({
   plugins: [react()],
+  test: {
+    setupFiles: ['./src/test-setup.ts'],
+  },
   server: {
     proxy: apiProxy,
   },

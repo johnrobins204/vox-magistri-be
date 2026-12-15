@@ -1,4 +1,4 @@
-import { ABILITY_KEYS } from '../../../../lib/character'
+import { ABILITY_KEYS } from '../../../../shared/lib/character'
 import {
   NumberField,
   NumberMapField,

@@ -1,4 +1,4 @@
-import { ABILITY_KEYS, modifier, type Character } from '../../lib/character'
+import { ABILITY_KEYS, modifier, type Character } from '../../shared/lib/character'
 
 interface CharacterPanelProps {
   character: Character

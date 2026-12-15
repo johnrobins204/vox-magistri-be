@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Message, WsEvent } from "../types";
+import { toWebSocketUrl } from "../shared/lib/config";
 
 export type SocketConnectionState = "connecting" | "open" | "closed" | "error";
 
@@ -40,11 +41,11 @@ const IDLE_QUEUE: SessionQueueStatus = {
   queuePosition: null,
   estimatedWaitSeconds: null,
 };
+const WS_CONNECTING_STATE = 0;
 const WS_OPEN_STATE = 1;
 
 function defaultBuildSocketUrl(sessionId: string): string {
-  const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
-  return `${protocol}//${window.location.host}/ws/sessions/${encodeURIComponent(sessionId)}`;
+  return toWebSocketUrl(sessionId);
 }
 
 function defaultSocketFactory(url: string): SessionSocketLike {
@@ -241,11 +242,19 @@ export function useSessionSocket({
 
     return () => {
       disposed = true;
+      const prevOnOpen = socket.onopen;
       socket.onopen = null;
       socket.onmessage = null;
       socket.onerror = null;
       socket.onclose = null;
-      socket.close();
+      if (socket.readyState === WS_OPEN_STATE) {
+        socket.close();
+      } else if (socket.readyState === WS_CONNECTING_STATE) {
+        socket.onopen = (ev) => {
+          prevOnOpen?.(ev);
+          socket.close();
+        };
+      }
       if (socketRef.current === socket) {
         socketRef.current = null;
       }

@@ -1,4 +1,4 @@
-import type { Message, MessageKind } from '../types'
+import type { Message, MessageKind } from '../../types'
 
 const ADMIN: MessageKind = 'admin'
 export type TranscriptView = 'story' | 'admin'

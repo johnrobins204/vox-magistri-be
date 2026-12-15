@@ -2,7 +2,7 @@
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { newCharacter, type Character } from './lib/character'
+import { newCharacter, type Character } from './shared/lib/character'
 import type { CharacterResp } from './types'
 import App from './App'
 import {
@@ -13,10 +13,10 @@ import {
   openSession,
   startTurnDraft,
   updateMessage,
-} from './lib/api'
-import { openSessionSocket } from './lib/ws'
+} from './shared/lib/api'
+import { openSessionSocket } from './shared/lib/ws'
 
-vi.mock('./lib/api', () => ({
+vi.mock('./shared/lib/api', () => ({
   createSession: vi.fn(),
   generateCampaignPrompt: vi.fn(),
   getIntelStatus: vi.fn(async () => ({
@@ -37,7 +37,7 @@ vi.mock('./lib/api', () => ({
   commitTurnDraft: vi.fn(),
 }))
 
-vi.mock('./lib/ws', () => ({
+vi.mock('./shared/lib/ws', () => ({
   openSessionSocket: vi.fn(() => ({
     close: vi.fn(),
     sendUserMessage: vi.fn(),
@@ -47,12 +47,12 @@ vi.mock('./lib/ws', () => ({
   })),
 }))
 
-vi.mock('./components/character/CharacterCreator', () => ({
+vi.mock('./features/character-builder/CharacterCreator', () => ({
   CharacterCreator: ({ open }: { open: boolean }) => (
     open ? <div role="dialog" aria-label="Character Builder">Builder</div> : null
   ),
 }))
-vi.mock('./components/CombatTracker', () => ({
+vi.mock('./features/combat/CombatTracker', () => ({
   CombatTracker: ({
     onCharacterUpdate,
   }: {
@@ -67,18 +67,18 @@ vi.mock('./components/CombatTracker', () => ({
     </button>
   ),
 }))
-vi.mock('./components/CampaignExplorer', () => ({
+vi.mock('./features/campaign-browser/CampaignExplorer', () => ({
   CampaignExplorer: ({ onCombatOpen }: { onCombatOpen: () => void }) => (
     <button type="button" onClick={onCombatOpen}>Open combat</button>
   ),
 }))
-vi.mock('./components/NarrativeLog', () => ({ NarrativeLog: () => <div /> }))
-vi.mock('./components/Composer', () => ({ Composer: () => <div /> }))
-vi.mock('./components/DiaryModal', () => ({ DiaryModal: () => null }))
-vi.mock('./components/FeatureModal', () => ({ FeatureModal: () => null }))
-vi.mock('./components/WorldBuilderModal', () => ({ WorldBuilderModal: () => null }))
-vi.mock('./components/shell/AboutModal', () => ({ default: () => null, AboutModal: () => null }))
-vi.mock('./components/NewCampaignModal', () => ({
+vi.mock('./features/session/NarrativeLog', () => ({ NarrativeLog: () => <div /> }))
+vi.mock('./features/session/Composer', () => ({ Composer: () => <div /> }))
+vi.mock('./features/diary-browser/DiaryModal', () => ({ DiaryModal: () => null }))
+vi.mock('./shared/shell/FeatureModal', () => ({ FeatureModal: () => null }))
+vi.mock('./features/world-builder', () => ({ WorldBuilderModal: () => null }))
+vi.mock('./shared/shell/AboutModal', () => ({ default: () => null, AboutModal: () => null }))
+vi.mock('./features/campaign-browser/NewCampaignModal', () => ({
   NewCampaignModal: ({ open }: { open: boolean }) => (
     open ? <div data-new-campaign-open /> : null
   ),

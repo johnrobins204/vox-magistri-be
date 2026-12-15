@@ -5,7 +5,7 @@ import { PLACEHOLDER_CHARACTER } from './character'
 import type {
   CampaignPromptSuggestionReq,
   CampaignSetup,
-} from '../types'
+} from '../../types'
 
 afterEach(() => {
   vi.unstubAllGlobals()

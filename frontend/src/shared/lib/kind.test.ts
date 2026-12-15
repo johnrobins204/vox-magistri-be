@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { projectTranscript } from './kind'
-import type { Message } from '../types'
+import type { Message } from '../../types'
 
 function message(id: string, kind?: 'narrative' | 'admin'): Message {
   return {

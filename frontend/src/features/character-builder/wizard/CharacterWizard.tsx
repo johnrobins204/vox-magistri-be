@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import '../../../styles/modules/CharacterWizardModal.module.css'
-import { normalizeCharacter, type Character } from '../../../lib/character'
+import { normalizeCharacter, type Character } from '../../../shared/lib/character'
 import {
   STEP_HEADINGS,
   setCharacterPath,
@@ -199,14 +199,18 @@ function validationErrors(character: Character): string[] {
   number('economy_profile.combat_stats.armor_class', combat.armor_class, 0, 30)
   timestamp('economy_profile.resources.updated_at', character.economy_profile.resources.updated_at)
   for (const collection of ['features', 'inventory_charges'] as const) {
-    Object.entries(character.economy_profile.resources[collection]).forEach(([key, resource]) => {
+    Object.entries(character.economy_profile.resources[collection]).forEach(([key, rawResource]) => {
       const path = `economy_profile.resources.${collection}.${key}`
       if (!key) errors.push(`${path} has an empty key`)
-      timestamp(`${path}.updated_at`, resource.updated_at)
-      number(`${path}.remaining`, resource.remaining, 0)
-      number(`${path}.maximum`, resource.maximum, 0)
-      if (resource.remaining > resource.maximum) errors.push(`${path}.remaining exceeds maximum`)
-      if (!recharge.has(resource.recharge_on)) errors.push(`${path}.recharge_on has an invalid value`)
+      const resource = (rawResource ?? {}) as Record<string, unknown>
+      const updatedAt = typeof resource.updated_at === 'string' ? resource.updated_at : ''
+      const remaining = typeof resource.remaining === 'number' ? resource.remaining : 0
+      const maximum = typeof resource.maximum === 'number' ? resource.maximum : 0
+      timestamp(`${path}.updated_at`, updatedAt)
+      number(`${path}.remaining`, remaining, 0)
+      number(`${path}.maximum`, maximum, 0)
+      if (remaining > maximum) errors.push(`${path}.remaining exceeds maximum`)
+      if (!recharge.has(String(resource.recharge_on ?? ''))) errors.push(`${path}.recharge_on has an invalid value`)
     })
   }
 

@@ -2,15 +2,15 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { newCharacter } from "../../lib/character";
+import { newCharacter } from "../../shared/lib/character";
 import {
   getEncounter,
   startEncounter,
   updateEncounterParticipant,
-} from "../../lib/api";
+} from "../../shared/lib/api";
 import { CombatTracker } from "./CombatTracker";
 
-vi.mock("../../lib/api", () => ({
+vi.mock("../../shared/lib/api", () => ({
   getEncounter: vi.fn(),
   startEncounter: vi.fn(),
   advanceEncounter: vi.fn(),

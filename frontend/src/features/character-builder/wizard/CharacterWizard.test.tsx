@@ -2,7 +2,7 @@
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { newCharacter, type Character } from '../../../lib/character'
+import { newCharacter, type Character } from '../../../shared/lib/character'
 import type { ClassCatalogEntry } from '../../../types'
 import { CharacterWizard } from './CharacterWizard'
 
@@ -80,7 +80,7 @@ const catalogMocks = vi.hoisted(() => ({
   getClasses: vi.fn(async () => classCatalog),
 }))
 
-vi.mock('../../../lib/api', () => catalogMocks)
+vi.mock('../../../shared/lib/api', () => catalogMocks)
 
 const STEP_HEADINGS = [
   'Identity & Origin',

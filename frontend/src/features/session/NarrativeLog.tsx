@@ -1,22 +1,22 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Message, WorldEntity } from "../../types";
-import type { TurnCommitResultResponse } from "../../lib/api";
-import { canCorrect, isCanon, isEdited } from "../../lib/corrections";
+import type { TurnCommitResultResponse } from "../../shared/lib/api";
+import { canCorrect, isCanon, isEdited } from "../../shared/lib/corrections";
 import {
   isAdmin,
   projectTranscript,
   replyIndex,
   type TranscriptView,
-} from "../../lib/kind";
-import { segmentText } from "../../lib/mentions";
-import { placeEntityCard } from "../../lib/entityCard";
+} from "../../shared/lib/kind";
+import { segmentText } from "../../shared/lib/mentions";
+import { placeEntityCard } from "../../shared/lib/entityCard";
 import { AdminCard, CanonToggle } from "../admin-card/AdminCard";
-import { EntityCard } from "../../components/shared/ui/EntityCard";
+import { EntityCard } from "../../shared/ui/EntityCard";
 import {
   prepareManualWorldPin,
   type ManualWorldPinDraft,
   type ManualWorldPinResult,
-} from "../../lib/manualWorldPin";
+} from "../../shared/lib/manualWorldPin";
 
 interface NarrativeLogProps {
   messages: Message[];

@@ -4,10 +4,10 @@ import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Message } from './types'
 import App from './App'
-import { createSession, generateCampaignPrompt, listMessages, openSession } from './lib/api'
-import { newCharacter } from './lib/character'
+import { createSession, generateCampaignPrompt, listMessages, openSession } from './shared/lib/api'
+import { newCharacter } from './shared/lib/character'
 
-vi.mock('./lib/api', () => ({
+vi.mock('./shared/lib/api', () => ({
   createSession: vi.fn(),
   generateCampaignPrompt: vi.fn(),
   getIntelStatus: vi.fn(async () => ({
@@ -30,7 +30,7 @@ vi.mock('./lib/api', () => ({
   commitTurnDraft: vi.fn(),
 }))
 
-vi.mock('./lib/ws', () => ({
+vi.mock('./shared/lib/ws', () => ({
   openSessionSocket: vi.fn(() => ({
     close: vi.fn(),
     sendUserMessage: vi.fn(),
@@ -40,24 +40,24 @@ vi.mock('./lib/ws', () => ({
   })),
 }))
 
-vi.mock('./components/NarrativeLog', () => ({
+vi.mock('./features/session/NarrativeLog', () => ({
   NarrativeLog: ({ messages }: { messages: Message[] }) => (
     <div className="thread-log">{messages.map((message) => <span key={message.id}>{message.content}</span>)}</div>
   ),
 }))
-vi.mock('./components/Composer', () => ({
+vi.mock('./features/session/Composer', () => ({
   Composer: ({ draft, onDraftChange }: { draft: string; onDraftChange: (value: string) => void }) => (
     <textarea aria-label="Campaign workspace draft" value={draft} onChange={(event) => onDraftChange(event.target.value)} />
   ),
 }))
-vi.mock('./components/character/CharacterPanel', () => ({ CharacterPanel: () => null }))
-vi.mock('./components/character/CharacterCreator', () => ({ CharacterCreator: () => null }))
-vi.mock('./components/CombatTracker', () => ({ CombatTracker: () => null }))
-vi.mock('./components/CampaignExplorer', () => ({ CampaignExplorer: () => null }))
-vi.mock('./components/DiaryModal', () => ({ DiaryModal: () => null }))
-vi.mock('./components/FeatureModal', () => ({ FeatureModal: () => null }))
-vi.mock('./components/WorldBuilderModal', () => ({ WorldBuilderModal: () => null }))
-vi.mock('./components/shell/AboutModal', () => ({ default: () => null, AboutModal: () => null }))
+vi.mock('./features/character-builder/CharacterPanel', () => ({ CharacterPanel: () => null }))
+vi.mock('./features/character-builder/CharacterCreator', () => ({ CharacterCreator: () => null }))
+vi.mock('./features/combat/CombatTracker', () => ({ CombatTracker: () => null }))
+vi.mock('./features/campaign-browser/CampaignExplorer', () => ({ CampaignExplorer: () => null }))
+vi.mock('./features/diary-browser/DiaryModal', () => ({ DiaryModal: () => null }))
+vi.mock('./shared/shell/FeatureModal', () => ({ FeatureModal: () => null }))
+vi.mock('./features/world-builder', () => ({ WorldBuilderModal: () => null }))
+vi.mock('./shared/shell/AboutModal', () => ({ default: () => null, AboutModal: () => null }))
 
 const oldMessage: Message = {
   id: 'old-message',

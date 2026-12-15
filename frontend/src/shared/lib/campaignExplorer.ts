@@ -1,4 +1,4 @@
-import type { CampaignNote, EntityKind, WorldEntity } from '../types'
+import type { CampaignNote, EntityKind, WorldEntity } from '../../types'
 
 export type ExplorerNode =
   | {

@@ -1,4 +1,4 @@
-import type { CharacterResp } from "../types";
+import type { CharacterResp } from "../../types";
 
 export type Character = CharacterResp;
 

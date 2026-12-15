@@ -9,7 +9,7 @@ import type {
   CharacterWondrousItem,
 } from '../../../../types'
 import { useCallback, useRef } from 'react'
-import { getWeapons } from '../../../../lib/api'
+import { getWeapons } from '../../../../shared/lib/api'
 import {
   BooleanField,
   CollectionEditor,

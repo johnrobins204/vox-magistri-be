@@ -4,7 +4,7 @@ import {
   createCampaignNote,
   deleteCampaignNote,
   updateCampaignNote,
-} from '../../lib/api'
+} from '../../shared/lib/api'
 
 export interface CampaignNoteEditorProps {
   sessionId: string

@@ -1,4 +1,4 @@
-import type { EntityKind, EntityStatus } from "../types";
+import type { EntityKind, EntityStatus } from "../../types";
 
 export const ENTITY_KIND_LABELS: Record<EntityKind, string> = {
   npc: "NPC",

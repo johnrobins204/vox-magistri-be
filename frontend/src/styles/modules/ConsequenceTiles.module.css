@@ -249,4 +249,14 @@
     display: none;
   }
   }
+
+@media (prefers-reduced-motion: reduce) {
+  :global(.consequence-tile) {
+    transition: none;
+  }
+
+  :global(.consequence-tile):hover:enabled {
+    transform: none;
+  }
+}
 }

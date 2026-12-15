@@ -3,11 +3,11 @@ import { act, useState } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Composer } from './Composer'
-import type { TurnDraftPlan } from '../../lib/api'
-import { getTools } from '../../lib/api'
+import type { TurnDraftPlan } from '../../shared/lib/api'
+import { getTools } from '../../shared/lib/api'
 
-vi.mock('../../lib/api', async () => {
-  const actual = await vi.importActual<typeof import('../../lib/api')>('../../lib/api')
+vi.mock('../../shared/lib/api', async () => {
+  const actual = await vi.importActual<typeof import('../../shared/lib/api')>('../../shared/lib/api')
   return { ...actual, getTools: vi.fn() }
 })
 

@@ -5,10 +5,10 @@ import {
   REFERENCE_NODES,
   searchCampaignExplorerNodes,
   searchCampaignNotes,
-} from "../../lib/campaignExplorer";
-import { getCampaignNotes } from "../../lib/api";
+} from "../../shared/lib/campaignExplorer";
+import { getCampaignNotes } from "../../shared/lib/api";
 import type { CampaignNote, WorldEntity } from "../../types";
-import { CampaignNoteEditor } from "../../components/campaign/CampaignNoteEditor";
+import { CampaignNoteEditor } from "./CampaignNoteEditor";
 import { ReferenceBrowser } from "../compendium-browser/ReferenceBrowser";
 
 export interface CampaignExplorerProps {

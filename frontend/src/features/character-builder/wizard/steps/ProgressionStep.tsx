@@ -7,7 +7,7 @@ import {
   TextField,
   type CharacterWizardStepProps,
 } from '../characterWizardTypes'
-import { getClasses } from '../../../../lib/api'
+import { getClasses } from '../../../../shared/lib/api'
 import { toClassConsequenceTiles } from '../catalogAdapters'
 import { ConsequenceSelector } from '../ConsequenceSelector'
 

@@ -1,5 +1,5 @@
 import { toWebSocketUrl } from './config'
-import type { WsEvent } from '../types'
+import type { WsEvent } from '../../types'
 
 interface SessionSocketHandlers {
   onEvent: (event: WsEvent) => void

@@ -57,7 +57,7 @@ export function SpellcastingStep({ draft, onPatch }: CharacterWizardStepProps) {
               void nextPath
               renameSlot(key, String(value))
             }} />
-            <SlotFields path={`spellcasting.slots.${key}`} pool={pool} onPatch={onPatch} />
+            <SlotFields path={`spellcasting.slots.${key}`} pool={pool as CharacterSpellSlotPool} onPatch={onPatch} />
             <button
               type="button"
               onClick={() => onPatch('spellcasting.slots', Object.fromEntries(

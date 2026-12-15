@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type { Message } from "../../types";
-import { isAdmin, replyIndex } from "../../lib/kind";
+import { isAdmin, replyIndex } from "../../shared/lib/kind";
 import "../../styles/modules/DiaryModal.module.css";
 
 interface DiaryModalProps {

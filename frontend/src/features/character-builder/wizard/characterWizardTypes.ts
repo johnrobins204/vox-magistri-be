@@ -1,5 +1,5 @@
 import { createElement, type ReactNode } from 'react'
-import type { Character } from '../../../lib/character'
+import type { Character } from '../../../shared/lib/character'
 
 export interface CharacterWizardStepProps {
   draft: Character

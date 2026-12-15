@@ -2,7 +2,7 @@
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { newCharacter, type Character } from '../../../lib/character'
+import { newCharacter, type Character } from '../../../shared/lib/character'
 import { CharacterWizard } from './CharacterWizard'
 import { FIELD_OWNERSHIP, STEP_HEADINGS } from './characterWizardTypes'
 

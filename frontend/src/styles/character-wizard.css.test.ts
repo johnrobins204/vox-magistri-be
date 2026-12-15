@@ -8,7 +8,7 @@ const css = () => readFileSync(
   'utf8',
 )
 const component = () => readFileSync(
-  new URL('../components/character/wizard/CharacterWizard.tsx', import.meta.url),
+  new URL('../features/character-builder/wizard/CharacterWizard.tsx', import.meta.url),
   'utf8',
 )
 
@@ -45,7 +45,7 @@ describe('character wizard presentation', () => {
     const source = css()
 
     expect(source).toContain('[aria-current="step"]')
-    expect(source).toContain('[data-wizard-heading]:focus-visible')
+    expect(source).toContain(':global(.wizard-step-heading):focus-visible')
     expect(source).toContain(':disabled')
     expect(source).toContain('prefers-reduced-motion: reduce')
     expect(source).not.toContain('.consequence-tile')
@@ -54,9 +54,9 @@ describe('character wizard presentation', () => {
   it('reflows wizard and modal chrome without fixed-width overflow', () => {
     const source = css()
 
-    expect(source).toMatch(/@media \(max-width: 760px\)[\s\S]*\.wizard-step-fields\s*\{[^}]*grid-template-columns:\s*1fr/)
-    expect(source).toMatch(/@media \(max-width: 760px\)[\s\S]*\.wizard-collection-item\s*\{[^}]*grid-template-columns:\s*1fr/)
-    expect(source).toMatch(/@media \(max-width: 520px\)[\s\S]*\.modal-actions/)
+    expect(source).toMatch(/@media \(max-width: 760px\)[\s\S]*\.wizard-step-fields[\s\S]*grid-template-columns:\s*minmax\(0,\s*1fr\)/)
+    expect(source).toMatch(/@media \(max-width: 760px\)[\s\S]*\.wizard-collection-item[\s\S]*grid-template-columns:\s*minmax\(0,\s*1fr\)/)
+    expect(source).toMatch(/@media \(max-width: 520px\)[\s\S]*\.wizard-footer-actions/)
     expect(source).not.toMatch(
       /(?:^|\n)\s*\.(?:button|modal|form-field)(?:\s|[{,])/,
     )

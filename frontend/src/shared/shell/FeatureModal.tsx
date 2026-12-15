@@ -1,4 +1,4 @@
-import { Modal } from "../shared/ui/Modal";
+import { Modal } from "../ui/Modal";
 
 export type FeatureKey = "campaign-builder" | "dice-log" | "settings";
 

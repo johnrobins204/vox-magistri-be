@@ -1,0 +1,118 @@
+src/features/session/NarrativeLog.tsx:21:interface NarrativeLogProps {
+src/features/session/NarrativeLog.tsx-22-  messages: Message[];
+src/features/session/NarrativeLog.tsx-23-  entities: WorldEntity[];
+src/features/session/NarrativeLog.tsx-24-  isSending: boolean;
+src/features/session/NarrativeLog.tsx-25-  narrativeOnly?: boolean;
+src/features/session/NarrativeLog.tsx-26-  sessionId?: string;
+src/features/session/NarrativeLog.tsx-27-  onManualPin?: (draft: ManualWorldPinDraft) => Promise<void>;
+src/features/session/NarrativeLog.tsx-28-  onOpenEntityInWorldBuilder?: (entityId: string) => void;
+src/features/session/NarrativeLog.tsx-29-  onToggleCanon: (message: Message) => void;
+src/features/session/NarrativeLog.tsx-30-  onEdit: (message: Message, text: string) => void;
+src/features/session/NarrativeLog.tsx-31-  onRegenerate: (message: Message) => void;
+src/features/session/NarrativeLog.tsx-32-  commitResult?: TurnCommitResultResponse | null;
+src/features/session/NarrativeLog.tsx-33-  narrationUnavailable?: boolean;
+src/features/session/NarrativeLog.tsx-34-  onRetryNarration?: () => void;
+src/features/session/NarrativeLog.tsx-35-}
+src/features/session/NarrativeLog.tsx-36-
+--
+src/features/session/NarrativeLog.tsx:93:interface BubbleProps {
+src/features/session/NarrativeLog.tsx-94-  message: Message;
+src/features/session/NarrativeLog.tsx-95-  entities: WorldEntity[];
+src/features/session/NarrativeLog.tsx-96-  isSending: boolean;
+src/features/session/NarrativeLog.tsx-97-  sessionId?: string;
+src/features/session/NarrativeLog.tsx-98-  onManualPin?: (draft: ManualWorldPinDraft) => Promise<void>;
+src/features/session/NarrativeLog.tsx-99-  onToggleCanon: (message: Message) => void;
+src/features/session/NarrativeLog.tsx-100-  onEdit: (message: Message, text: string) => void;
+src/features/session/NarrativeLog.tsx-101-  onRegenerate: (message: Message) => void;
+src/features/session/NarrativeLog.tsx-102-  activeMarkId: string | null;
+src/features/session/NarrativeLog.tsx-103-  openEntityMark: (
+src/features/session/NarrativeLog.tsx-104-    entity: WorldEntity,
+src/features/session/NarrativeLog.tsx-105-    trigger: HTMLElement,
+src/features/session/NarrativeLog.tsx-106-    markId: string,
+src/features/session/NarrativeLog.tsx-107-  ) => void;
+src/features/session/NarrativeLog.tsx-108-  toggleEntityMark: (
+--
+src/features/session/Composer.tsx:13:export interface ComposerProps {
+src/features/session/Composer.tsx-14-  mode: "chat" | "turn";
+src/features/session/Composer.tsx-15-  draft: string;
+src/features/session/Composer.tsx-16-  onDraftChange: (value: string) => void;
+src/features/session/Composer.tsx-17-  onSubmit?: () => void;
+src/features/session/Composer.tsx-18-  onPreview?: () => void;
+src/features/session/Composer.tsx-19-  onCommit?: () => void;
+src/features/session/Composer.tsx-20-  onCancel?: () => void;
+src/features/session/Composer.tsx-21-  onRestart?: () => void;
+src/features/session/Composer.tsx-22-  onStart?: () => void;
+src/features/session/Composer.tsx-23-  canSend?: boolean;
+src/features/session/Composer.tsx-24-  inFlight?: boolean;
+src/features/session/Composer.tsx-25-  commitLocked?: boolean;
+src/features/session/Composer.tsx-26-  errorText?: string;
+src/features/session/Composer.tsx-27-  preview?: unknown;
+src/features/session/Composer.tsx-28-  plan?: TurnDraftPlan;
+--
+src/features/character-builder/CharacterPanel.tsx:3:interface CharacterPanelProps {
+src/features/character-builder/CharacterPanel.tsx-4-  character: Character
+src/features/character-builder/CharacterPanel.tsx-5-}
+src/features/character-builder/CharacterPanel.tsx-6-
+src/features/character-builder/CharacterPanel.tsx-7-export function CharacterPanel({ character }: CharacterPanelProps) {
+src/features/character-builder/CharacterPanel.tsx-8-  const hpPct = character.hit_points.maximum > 0
+src/features/character-builder/CharacterPanel.tsx-9-    ? Math.round((character.hit_points.current / character.hit_points.maximum) * 100)
+src/features/character-builder/CharacterPanel.tsx-10-    : 0
+src/features/character-builder/CharacterPanel.tsx-11-  const level = character.progression.classes.reduce((total, entry) => total + entry.level, 0)
+src/features/character-builder/CharacterPanel.tsx-12-  const primaryClass = character.progression.classes[0]?.class_slug ?? ''
+src/features/character-builder/CharacterPanel.tsx-13-  const summary = [
+src/features/character-builder/CharacterPanel.tsx-14-    `Level ${level}`,
+src/features/character-builder/CharacterPanel.tsx-15-    character.identity.species_slug,
+src/features/character-builder/CharacterPanel.tsx-16-    primaryClass,
+src/features/character-builder/CharacterPanel.tsx-17-  ].filter(Boolean).join(' · ')
+src/features/character-builder/CharacterPanel.tsx-18-
+--
+src/shared/shell/FeatureModal.tsx:5:export interface FeatureModalProps {
+src/shared/shell/FeatureModal.tsx-6-  feature: FeatureKey | null;
+src/shared/shell/FeatureModal.tsx-7-  onClose: () => void;
+src/shared/shell/FeatureModal.tsx-8-}
+src/shared/shell/FeatureModal.tsx-9-
+src/shared/shell/FeatureModal.tsx-10-const FEATURES: Record<
+src/shared/shell/FeatureModal.tsx-11-  FeatureKey,
+src/shared/shell/FeatureModal.tsx-12-  { icon: string; title: string; body: string; roadmap: string }
+src/shared/shell/FeatureModal.tsx-13-> = {
+src/shared/shell/FeatureModal.tsx-14-  "campaign-builder": {
+src/shared/shell/FeatureModal.tsx-15-    icon: "📜",
+src/shared/shell/FeatureModal.tsx-16-    title: "Campaign Builder",
+src/shared/shell/FeatureModal.tsx-17-    body: "Weave quests, arcs, and consequences into a campaign spine. Track hooks, NPCs, and what the party has set in motion.",
+src/shared/shell/FeatureModal.tsx-18-    roadmap:
+src/shared/shell/FeatureModal.tsx-19-      "Quest guidance exists in the prompt pipeline (quest_guide.py); structured campaign state is part of REQ-0015.",
+src/shared/shell/FeatureModal.tsx-20-  },
+--
+src/features/world-builder/types.ts:4:export interface WorldBuilderModalProps {
+src/features/world-builder/types.ts-5-  open: boolean;
+src/features/world-builder/types.ts-6-  sessionId: string | null;
+src/features/world-builder/types.ts-7-  entities: WorldEntity[];
+src/features/world-builder/types.ts-8-  focusEntityId?: string | null;
+src/features/world-builder/types.ts-9-  onFocusCleared?: () => void;
+src/features/world-builder/types.ts-10-  onClose: () => void;
+src/features/world-builder/types.ts-11-  onEntitiesChange: React.Dispatch<React.SetStateAction<WorldEntity[]>>;
+src/features/world-builder/types.ts-12-}
+src/features/world-builder/types.ts-13-
+src/features/world-builder/types.ts-14-export type ActiveTab = "discoveries" | "canon";
+src/features/world-builder/types.ts-15-
+src/features/world-builder/types.ts-16-export type FormState =
+src/features/world-builder/types.ts-17-  | { mode: "create" }
+src/features/world-builder/types.ts-18-  | { mode: "edit"; entity: WorldEntity; presetStatus?: EntityStatus };
+src/features/world-builder/types.ts-19-
+--
+src/features/campaign-browser/NewCampaignModal.tsx:6:export interface NewCampaignModalProps {
+src/features/campaign-browser/NewCampaignModal.tsx-7-  open: boolean
+src/features/campaign-browser/NewCampaignModal.tsx-8-  character: Character | null
+src/features/campaign-browser/NewCampaignModal.tsx-9-  entities: WorldEntity[]
+src/features/campaign-browser/NewCampaignModal.tsx-10-  pendingSessionId: string | null
+src/features/campaign-browser/NewCampaignModal.tsx-11-  onClose: () => void
+src/features/campaign-browser/NewCampaignModal.tsx-12-  onGenerate: (brief: string, selectedIds: string[]) => Promise<string>
+src/features/campaign-browser/NewCampaignModal.tsx-13-  onStart: (setup: CampaignSetup) => Promise<void>
+src/features/campaign-browser/NewCampaignModal.tsx-14-}
+src/features/campaign-browser/NewCampaignModal.tsx-15-
+src/features/campaign-browser/NewCampaignModal.tsx-16-const PROMPT_MAX = 8000
+src/features/campaign-browser/NewCampaignModal.tsx-17-const SELECTION_MAX = 12
+src/features/campaign-browser/NewCampaignModal.tsx-18-
+src/features/campaign-browser/NewCampaignModal.tsx-19-export function NewCampaignModal({
+src/features/campaign-browser/NewCampaignModal.tsx-20-  open,
+src/features/campaign-browser/NewCampaignModal.tsx-21-  character,

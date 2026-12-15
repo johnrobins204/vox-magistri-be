@@ -3,11 +3,11 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AboutModal } from "./AboutModal";
-import { getAboutMetadata } from "../../lib/api";
+import { getAboutMetadata } from "../lib/api";
 
 vi.mock("../lib/api", async () => {
   const actual =
-    await vi.importActual<typeof import("../../lib/api")>("../lib/api");
+    await vi.importActual<typeof import("../lib/api")>("../lib/api");
   return {
     ...actual,
     getAboutMetadata: vi.fn(),
@@ -116,7 +116,7 @@ describe("AboutModel", () => {
     );
     vi.stubGlobal("fetch", fetchMock);
     const { getAboutMetadata: fetchAboutMetadata } =
-      await vi.importActual<typeof import("../../lib/api")>("../lib/api");
+      await vi.importActual<typeof import("../lib/api")>("../lib/api");
 
     await expect(fetchAboutMetadata()).rejects.toThrow("About unavailable");
     expect(fetchMock).toHaveBeenCalledWith("/api/v1/about");

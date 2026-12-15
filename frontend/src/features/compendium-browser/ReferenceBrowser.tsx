@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { getCreatures, getRules } from "../../lib/api";
+import { getCreatures, getRules } from "../../shared/lib/api";
 import type { Creature, Rule } from "../../types";
 
 export interface ReferenceBrowserProps {

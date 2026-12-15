@@ -12,10 +12,10 @@ import {
   restartTurnDraft,
   startTurnDraft,
   updateTurnDraft,
-} from './lib/api'
-import { openSessionSocket } from './lib/ws'
+} from './shared/lib/api'
+import { openSessionSocket } from './shared/lib/ws'
 
-vi.mock('./lib/api', () => ({
+vi.mock('./shared/lib/api', () => ({
   createSession: vi.fn(async () => ({ session_id: 's1', capabilities: {} })),
   generateCampaignPrompt: vi.fn(),
   getIntelStatus: vi.fn(async () => ({ model_loaded: true, queue_position: null, estimated_wait_seconds: null })),
@@ -30,19 +30,19 @@ vi.mock('./lib/api', () => ({
   restartTurnDraft: vi.fn(async () => ({ status: 'restarted', draft: { draft_id: 'd2', session_id: 's1', revision: 1, lifecycle: 'active', prompt: '', plan: { steps: [] }, validation: { valid: true, errors: [], guidance: [] } } })),
   commitTurnDraft: vi.fn(async () => ({ status: 'authorized', draft: { draft_id: 'd1', session_id: 's1', revision: 2, lifecycle: 'committed', prompt: '', plan: { steps: [] }, validation: { valid: true, errors: [], guidance: [] } } })),
 }))
-vi.mock('./lib/ws', () => ({ openSessionSocket: vi.fn((_session, handlers) => {
+vi.mock('./shared/lib/ws', () => ({ openSessionSocket: vi.fn((_session, handlers) => {
   queueMicrotask(() => handlers.onOpen())
   return { handlers, close: vi.fn(), sendUserMessage: vi.fn(), sendRegenerate: vi.fn(), sendStatus: vi.fn(), sendCancel: vi.fn() }
 }) }))
-vi.mock('./components/character/CharacterPanel', () => ({ CharacterPanel: () => null }))
-vi.mock('./components/character/CharacterCreator', () => ({ CharacterCreator: () => null }))
-vi.mock('./components/CombatTracker', () => ({ CombatTracker: () => null }))
-vi.mock('./components/CampaignExplorer', () => ({ CampaignExplorer: () => null }))
-vi.mock('./components/DiaryModal', () => ({ DiaryModal: () => null }))
-vi.mock('./components/FeatureModal', () => ({ FeatureModal: () => null }))
-vi.mock('./components/WorldBuilderModal', () => ({ WorldBuilderModal: () => null }))
-vi.mock('./components/shell/AboutModal', () => ({ default: () => null, AboutModal: () => null }))
-vi.mock('./components/NewCampaignModal', () => ({ NewCampaignModal: () => null }))
+vi.mock('./features/character-builder/CharacterPanel', () => ({ CharacterPanel: () => null }))
+vi.mock('./features/character-builder/CharacterCreator', () => ({ CharacterCreator: () => null }))
+vi.mock('./features/combat/CombatTracker', () => ({ CombatTracker: () => null }))
+vi.mock('./features/campaign-browser/CampaignExplorer', () => ({ CampaignExplorer: () => null }))
+vi.mock('./features/diary-browser/DiaryModal', () => ({ DiaryModal: () => null }))
+vi.mock('./shared/shell/FeatureModal', () => ({ FeatureModal: () => null }))
+vi.mock('./features/world-builder', () => ({ WorldBuilderModal: () => null }))
+vi.mock('./shared/shell/AboutModal', () => ({ default: () => null, AboutModal: () => null }))
+vi.mock('./features/campaign-browser/NewCampaignModal', () => ({ NewCampaignModal: () => null }))
 
 describe('App turn lifecycle', () => {
   let container: HTMLDivElement

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { isCharacter, newCharacter, type Character } from "../../lib/character";
+import { isCharacter, newCharacter, type Character } from "../../shared/lib/character";
 import { CharacterWizard } from "./wizard/CharacterWizard";
 import "../../styles/modules/CharacterCreatorModal.module.css";
 

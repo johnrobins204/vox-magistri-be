@@ -160,7 +160,7 @@ describe('four-layer CSS architecture', () => {
     })
 
     expect(staticCssImportOwners(receiptPath)).toEqual([
-      'components/campaign/AdminCard.tsx',
+      'features/admin-card/AdminCard.tsx',
     ])
     expect.soft(globalReceiptSelectors).toEqual([])
   })

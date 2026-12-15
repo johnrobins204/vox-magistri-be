@@ -5,7 +5,7 @@
  * `[a-z0-9]+` runs) and `_known_labels` (name + aliases). Change both together.
  * Pure: no React, no DOM, no logging, no state.
  */
-import type { WorldEntity } from '../types'
+import type { WorldEntity } from '../../types'
 
 export interface Segment {
   text: string

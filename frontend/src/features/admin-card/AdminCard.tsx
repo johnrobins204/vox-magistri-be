@@ -1,10 +1,13 @@
 import { useState } from "react";
-import { isCanon } from "../../lib/corrections";
+import { isCanon } from "../../shared/lib/corrections";
 import "../../styles/modules/ReceiptDiagnostic.module.css";
 import { buildAdminCardViewModel } from "./adminCardLogic";
 import { CanonToggle } from "./components/CanonToggle";
 import { ReceiptSummary } from "./components/ReceiptSummary";
 import type { AdminCardProps } from "./types";
+
+// src/features/admin-card/AdminCard.tsx
+export { CanonToggle } from "./components/CanonToggle";
 
 /** One collapsible card per admin command: header = command, body = reply (ADR-0015). */
 export function AdminCard({

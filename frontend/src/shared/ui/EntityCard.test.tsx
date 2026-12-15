@@ -1,8 +1,8 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import type { WorldEntity } from "../../../types";
-import { placeEntityCard, type PlacementRect } from "../../../lib/entityCard";
-import { EntityCard } from "./EntityCard";
+import type { WorldEntity } from "../../types";
+import { placeEntityCard, type PlacementRect } from "../lib/entityCard";
+import { EntityCard } from "../../shared/ui/EntityCard";
 
 const entity: WorldEntity = {
   id: "entity-1",

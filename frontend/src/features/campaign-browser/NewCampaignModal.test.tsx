@@ -2,8 +2,8 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { NewCampaignModal } from "../../components/campaign/NewCampaignModal";
-import { newCharacter, PLACEHOLDER_CHARACTER } from "../../lib/character";
+import { NewCampaignModal } from "./NewCampaignModal";
+import { newCharacter, PLACEHOLDER_CHARACTER } from "../../shared/lib/character";
 import type { WorldEntity } from "../../types";
 
 function setValue(element: HTMLTextAreaElement, value: string) {
