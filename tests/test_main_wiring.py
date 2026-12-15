@@ -71,7 +71,7 @@ def test_main_rejects_non_sqlite_url(no_logs_no_server):
     no_logs_no_server.setattr(main_module, "build_services", _must_not_be_reached)
     no_logs_no_server.setattr(main_module, "_run_uvicorn", _must_not_be_reached)
 
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match=".+"):
         main_module.main(["--no-tools"])
 
 

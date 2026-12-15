@@ -39,5 +39,5 @@ def test_campaign_note_validation_and_unknown_parents():
 
     store.create_session("s1")
     note = store.create_note(session_id="s1", title="A", content="")
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match=".+"):
         store.update_note(note["id"], {"session_id": "s1"})

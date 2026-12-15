@@ -190,7 +190,7 @@ def _queue_full(svc, monkeypatch) -> None:
 
 
 @pytest.mark.parametrize(
-    "prior_status, prior_meta",
+    ("prior_status", "prior_meta"),
     [("completed", None), ("cancelled", None), ("error", {"error": "boom"})],
 )
 def test_regenerate_queue_full_restores_user_message(

@@ -102,7 +102,8 @@ def test_backlog_items_match_schema():
         assert isinstance(item["restatement"], str)
         assert item["restatement"].strip() == item["restatement"]
         assert item["restatement"]
-        assert "\n" not in item["restatement"] and "\r" not in item["restatement"]
+        assert "\n" not in item["restatement"]
+        assert "\r" not in item["restatement"]
         assert item["status"] in STATUSES
         assert all(TASK_PREFIX.match(t) for t in item["tasks"])
         if item["spec_path"]:
@@ -151,10 +152,13 @@ def test_generated_log_round_trips_every_canonical_item_in_order():
 
 def _assert_canonical_workflow_guidance(text):
     lowered = text.lower()
-    assert ".github/BACKLOG.json" in text and "canonical" in lowered
+    assert ".github/BACKLOG.json" in text
+    assert "canonical" in lowered
     assert "docs/requirements/LOG.md" in text
-    assert "generated" in lowered and "read-only" in lowered
-    assert "scripts/backlog.py" in text and "sync --check" in text
+    assert "generated" in lowered
+    assert "read-only" in lowered
+    assert "scripts/backlog.py" in text
+    assert "sync --check" in text
     assert re.search(
         r"(?:only|must)[\s\S]{0,120}scripts/backlog\.py|"
         r"scripts/backlog\.py[\s\S]{0,120}(?:only|must)",

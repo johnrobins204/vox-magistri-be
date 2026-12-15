@@ -50,8 +50,7 @@ class Character(MutableDomainModel):
 
     @model_validator(mode="after")
     def _clamp_hp(self) -> Character:
-        if self.hit_points.current > self.hit_points.maximum:
-            self.hit_points.current = self.hit_points.maximum
+        self.hit_points.current = min(self.hit_points.current, self.hit_points.maximum)
         return self
 
     @property

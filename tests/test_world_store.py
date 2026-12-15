@@ -36,7 +36,8 @@ def test_create_get_roundtrip(store):
     created = store.create_entity(name="Aldric")
 
     assert set(created) == ENTITY_KEYS
-    assert isinstance(created["id"], str) and created["id"]
+    assert isinstance(created["id"], str)
+    assert created["id"]
     assert created["kind"] == "other"
     assert created["aliases"] == []
     assert created["notes"] == ""
@@ -90,7 +91,7 @@ def test_update_partial(store):
 def test_update_rejects_non_editable_keys(store, key):
     created = store.create_entity(name="Aldric")
 
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match=".+"):
         store.update_entity(created["id"], {"name": "Changed", key: "x"})
 
     assert store.get_entity(created["id"]) == created

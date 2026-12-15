@@ -15,9 +15,9 @@ def test_optional_embedding_settings():
         ).embedding_dimensions
         == 768
     )
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match=".+"):
         OllamaSettings(embedding_dimensions=0)
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match=".+"):
         OllamaSettings(embedding_dimensions=-1)
 
 

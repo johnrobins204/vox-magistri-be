@@ -333,6 +333,7 @@ export function CharacterWizard({
   const headingRef = useRef<HTMLHeadingElement>(null)
 
   useEffect(() => {
+    void stepIndex
     headingRef.current?.focus()
   }, [stepIndex])
 

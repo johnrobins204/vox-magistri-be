@@ -133,7 +133,8 @@ def test_single_word_rules():
     assert _names(d) == ["Harpers' Haven"]
     # A closing single quote is not a possessive, and a bare comma does not start a sentence.
     names = _names(detect_mentions("They called him 'Harl' The Captain said.", []))
-    assert "Harl" in names and all("'" not in n for n in names)
+    assert "Harl" in names
+    assert all("'" not in n for n in names)
     d = detect_mentions("We left the inn, Marta said.", [])
     assert _names(d) == ["Marta"]
     # Opening a quotation after a comma starts a sentence; mid-sentence quotes do not.

@@ -302,7 +302,8 @@ def test_ambiguous_substring_lists_at_most_five_names():
     with pytest.raises(ToolError) as info:
         run("blade", context(rng, weapons=weapons))
     message = str(info.value)
-    assert "Blade A" in message and "Blade E" in message
+    assert "Blade A" in message
+    assert "Blade E" in message
     assert "Blade F" not in message
     assert rng.calls == []
 

@@ -73,7 +73,7 @@ def test_make_default_repos_memory_url_creates_no_file(tmp_path, monkeypatch):
     ],
 )
 def test_make_default_repos_rejects_unsupported_urls(url):
-    with pytest.raises(ValueError) as excinfo:
+    with pytest.raises(ValueError, match=".+") as excinfo:
         make_default_repos(url)
 
     assert "secret" not in str(excinfo.value)

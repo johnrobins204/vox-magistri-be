@@ -99,7 +99,7 @@ def test_case_insensitive_and_whitespace():
 
 
 @pytest.mark.parametrize(
-    "expr, message",
+    ("expr", "message"),
     [
         ("0d6", "Dice count must be 1-100"),
         ("101d6", "Dice count must be 1-100"),

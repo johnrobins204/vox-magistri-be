@@ -1,3 +1,4 @@
+import pytest
 from app.models.encounter import CombatParticipant, EncounterState
 from app.repos import SqliteSessionStore
 from app.schemas.mutations import DamageCommand
@@ -73,19 +74,17 @@ def test_missing_inactive_stale_and_wrong_link_fail_without_writes():
     service = GameMutationService(store)
     before_character = store.get_character("s-1")
     before_audit = store.list_mutation_audit("s-1")
-    try:
+    with pytest.raises(MutationError) as exc_info:
         service.mutate("s-1", DamageCommand(amount=1, participant_id="missing"))
-    except MutationError as exc:
-        assert exc.status_code == 404
+    assert exc_info.value.status_code == 404
     assert store.get_character("s-1") == before_character
     assert store.list_mutation_audit("s-1") == before_audit
 
     stale = encounter(hp=3)
     store.save_encounter("s-1", stale)
-    try:
+    with pytest.raises(MutationError) as exc_info:
         service.mutate("s-1", DamageCommand(amount=1, participant_id="part-linked"))
-    except MutationError as exc:
-        assert exc.status_code == 409
+    assert exc_info.value.status_code == 409
     assert store.get_character("s-1")["hit_points"]["current"] == 10
     assert store.get_encounter("s-1")["participants"][0]["hp_current"] == 3
     assert store.list_mutation_audit("s-1") == []
@@ -94,9 +93,8 @@ def test_missing_inactive_stale_and_wrong_link_fail_without_writes():
     inactive["active"] = False
     inactive["active_participant_id"] = None
     store.save_encounter("s-1", inactive)
-    try:
+    with pytest.raises(MutationError) as exc_info:
         service.mutate("s-1", DamageCommand(amount=1, participant_id="part-linked"))
-    except MutationError as exc:
-        assert exc.status_code == 400
+    assert exc_info.value.status_code == 400
     assert store.list_mutation_audit("s-1") == []
     store.close()

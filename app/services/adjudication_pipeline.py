@@ -11,6 +11,7 @@ from app.intelligence.adjudication import (
     parse_adjudicator_output,
     parse_narrator_output,
 )
+from app.intelligence.workflows.contracts import WorkflowSubmission
 from app.intelligence.prompts import (
     NarratorVoiceParams,
     build_adjudication_narrator_prompt,
@@ -292,8 +293,6 @@ class AdjudicationPipeline:
         selected_voice = voice if voice is not None else self._default_voice()
         if not isinstance(selected_voice, NarratorVoiceParams):
             raise TypeError("voice must be a NarratorVoiceParams")
-        from app.intelligence.workflows import WorkflowSubmission
-
         output = self.inference.submit_workflow(
             WorkflowSubmission(
                 workflow="adjudication_narration",

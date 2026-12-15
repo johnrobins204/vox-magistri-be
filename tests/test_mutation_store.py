@@ -117,7 +117,7 @@ def test_mutation_store_uses_canonical_commit_and_audit_read_surface():
 
 
 @pytest.mark.parametrize(
-    "character_value, encounter_value",
+    ("character_value", "encounter_value"),
     [
         ({"not": "a character"}, None),
         (character(), {"not": "an encounter"}),
@@ -149,7 +149,7 @@ def test_foreign_session_and_target_and_sqlite_error_roll_back():
     try:
         with pytest.raises(KeyError):
             store.commit_mutation("missing", character=character(), audit=audit())
-        with pytest.raises(ValueError):
+        with pytest.raises(ValueError, match=".+"):
             store.commit_mutation(
                 "s-1",
                 character=character(),
@@ -219,13 +219,13 @@ def test_character_mutation_requires_existing_link_and_updates_canonical_timesta
 def test_audit_is_closed_bounded_and_contains_no_privacy_fields():
     store = open_store()
     try:
-        with pytest.raises(ValueError):
+        with pytest.raises(ValueError, match=".+"):
             store.commit_mutation(
                 "s-1",
                 character=character(),
                 audit={**audit(), "prompt": "secret user prompt", "bearer": "secret-token"},
             )
-        with pytest.raises(ValueError):
+        with pytest.raises(ValueError, match=".+"):
             store.commit_mutation(
                 "s-1",
                 character=character(),

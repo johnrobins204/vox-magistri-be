@@ -66,7 +66,7 @@ def test_duplicate_steps_in_registered_workflow_are_rejected(monkeypatch):
 
 
 @pytest.mark.parametrize(
-    "field,value", [("generations", 0), ("generations", 4), ("retries", -1), ("retries", 4)]
+    ("field", "value"), [("generations", 0), ("generations", 4), ("retries", -1), ("retries", 4)]
 )
 def test_generation_and_retry_bounds_fail_before_execution(field, value):
     with pytest.raises(ValidationError):

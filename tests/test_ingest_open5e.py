@@ -151,7 +151,7 @@ def test_t16_overlay_replaces_only_provided_fields():
 
 def test_t17_ids_match_format_and_duplicates_raise():
     entries = [_weapon("Longsword!", "srd-2024"), _weapon("Longsword!", "srd-2024")]
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match=".+"):
         weapons.build_records(entries)
 
     names = ["Crossbow, hand", "War Pick", "  Quarterstaff  ", "Club (Light)"]
@@ -182,7 +182,7 @@ def test_t19_entry_limit_is_inclusive():
     at_limit = [record(i) for i in range(2000)]
     assert core.check_budget(at_limit)
 
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match=".+"):
         core.check_budget(at_limit + [record(2000)])
 
 
@@ -194,7 +194,7 @@ def test_t19_byte_limit_is_inclusive(monkeypatch):
     assert core.check_budget(records)
 
     monkeypatch.setattr(config, "MAX_BYTES", size - 1)
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match=".+"):
         core.check_budget(records)
 
 
@@ -207,7 +207,7 @@ def test_t19_failed_budget_writes_nothing(tmp_path, monkeypatch):
     )
     out = tmp_path / "weapons.json"
 
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match=".+"):
         weapons.ingest(snapshot, out)
 
     assert not out.exists()
@@ -216,7 +216,7 @@ def test_t19_failed_budget_writes_nothing(tmp_path, monkeypatch):
 def test_t20_dataset_without_consumer_is_rejected(tmp_path):
     snapshot = _write_snapshot(tmp_path / "snap", "no_such_dataset", [])
 
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match=".+"):
         ingest_open5e._dispatch_ingest("no_such_dataset", snapshot, tmp_path / "out.json")
 
 

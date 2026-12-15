@@ -118,7 +118,7 @@ def test_resolve_documents_passes_dict_documents_through(documents):
 def test_resolve_documents_unknown_key_raises_naming_both_keys(documents):
     entry = _raw_rule("Shortbow", "a5e-missing", key="a5e-missing_shortbow")
 
-    with pytest.raises(ValueError) as excinfo:
+    with pytest.raises(ValueError, match=".+") as excinfo:
         rules_conditions.resolve_documents([entry], documents)
 
     assert "a5e-missing" in str(excinfo.value)
@@ -281,9 +281,9 @@ def test_weapons_duplicate_names_in_one_srd_document_still_raise():
         _weapon("Longsword", "srd-2014", "srd-2014_longsword_c"),
     ]
 
-    with pytest.raises(ValueError, match="no free id"):
-        from scripts.ingestion import weapons
+    from scripts.ingestion import weapons
 
+    with pytest.raises(ValueError, match="no free id"):
         weapons.build_records(entries)
 
 

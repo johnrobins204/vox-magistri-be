@@ -44,7 +44,7 @@ export const CampaignExplorer: React.FC<CampaignExplorerProps> = ({
       ? (window.localStorage.getItem("vox.session_id") ?? "")
       : "");
 
-  const reloadNotes = () => {
+  const reloadNotes = useCallback(() => {
     const requestId = ++notesRequestId.current;
     if (!sessionId) {
       setNotes([]);
@@ -74,7 +74,7 @@ export const CampaignExplorer: React.FC<CampaignExplorerProps> = ({
       .finally(() => {
         if (requestId === notesRequestId.current) setNotesLoading(false);
       });
-  };
+  }, [sessionId]);
 
   useEffect(() => {
     setNotes([]);
@@ -82,7 +82,7 @@ export const CampaignExplorer: React.FC<CampaignExplorerProps> = ({
     setCreatingNote(false);
     setReferenceCatalog(null);
     reloadNotes();
-  }, [sessionId]);
+  }, [reloadNotes]);
 
   const nodes = useMemo(
     () => buildCampaignExplorerNodes(entities, includeRejected),

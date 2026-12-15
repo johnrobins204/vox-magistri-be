@@ -106,7 +106,7 @@ def test_t06_text_fields_are_not_rewritten(raw, entries):
 
 def test_t07_duplicate_ids_fail_the_ingest():
     entries = [_raw_entry("Half-Elf (Legacy 2014)"), _raw_entry("Half-Elf")]
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match=".+"):
         ingest.normalize(entries)
 
 

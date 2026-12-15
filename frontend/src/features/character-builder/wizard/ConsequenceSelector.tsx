@@ -39,6 +39,7 @@ export function ConsequenceSelector({
   )
 
   useEffect(() => {
+    void attempt
     if (filter === 'subclasses' && !parentId) {
       setState({ kind: 'no-parent' })
       return

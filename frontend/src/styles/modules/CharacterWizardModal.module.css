@@ -198,15 +198,6 @@
 }
 
 :is(
-  :global(.wizard-collection-item),
-  :global(.wizard-list) > div,
-  :global(.wizard-map) > div
-) > button:last-child {
-  justify-self: start;
-  align-self: end;
-}
-
-:is(
   :global(.wizard-collection),
   :global(.wizard-list),
   :global(.wizard-map),
@@ -220,6 +211,15 @@
   color: var(--text-muted);
   opacity: var(--opacity-disabled);
   box-shadow: none;
+}
+
+:is(
+  :global(.wizard-collection-item),
+  :global(.wizard-list) > div,
+  :global(.wizard-map) > div
+) > button:last-child {
+  justify-self: start;
+  align-self: end;
 }
 
 /* Footer Action Alignment (Previous on left, Next + Save grouped on right) */

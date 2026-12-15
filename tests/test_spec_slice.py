@@ -38,8 +38,10 @@ risks
 
 def test_slice_keeps_only_the_requested_package():
     out = slicer.build_slice(SAMPLE, "WP-2")
-    assert "id: SPEC-9999" in out and "intro line" in out
-    assert "test two" in out and "body two" in out
+    assert "id: SPEC-9999" in out
+    assert "intro line" in out
+    assert "test two" in out
+    assert "body two" in out
     for dropped in ("test one", "body one", "long copied requirement", "risks"):
         assert dropped not in out
 

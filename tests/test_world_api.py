@@ -55,7 +55,8 @@ def test_create(client):
     assert minimal["session_id"] is None
     for key in ("created_at", "updated_at"):
         ts = datetime.fromisoformat(minimal[key])
-        assert ts.utcoffset() is not None and ts.utcoffset().total_seconds() == 0
+        assert ts.utcoffset() is not None
+        assert ts.utcoffset().total_seconds() == 0
 
     full = _create(
         client,

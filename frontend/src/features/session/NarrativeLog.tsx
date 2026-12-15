@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Message, WorldEntity } from "../../types";
 import type { TurnCommitResultResponse } from "../../shared/lib/api";
 import { canCorrect, isCanon, isEdited } from "../../shared/lib/corrections";
@@ -516,12 +516,12 @@ export function NarrativeLog({
     [visible],
   );
 
-  const cancelEntityLeave = () => {
+  const cancelEntityLeave = useCallback(() => {
     if (leaveTimerRef.current) {
       clearTimeout(leaveTimerRef.current);
       leaveTimerRef.current = null;
     }
-  };
+  }, []);
 
   const openEntityMark = (
     entity: WorldEntity,
@@ -566,12 +566,15 @@ export function NarrativeLog({
     });
   };
 
-  const dismissEntityCard = (restoreFocus: boolean) => {
-    cancelEntityLeave();
-    const trigger = activeMark?.trigger ?? null;
-    setActiveMark(null);
-    if (restoreFocus) trigger?.focus();
-  };
+  const dismissEntityCard = useCallback(
+    (restoreFocus: boolean) => {
+      cancelEntityLeave();
+      const trigger = activeMark?.trigger ?? null;
+      setActiveMark(null);
+      if (restoreFocus) trigger?.focus();
+    },
+    [activeMark, cancelEntityLeave],
+  );
 
   useEffect(() => {
     setActiveMark((current) => {
@@ -628,7 +631,7 @@ export function NarrativeLog({
     return () => {
       document.removeEventListener("pointerdown", handlePointerDown);
     };
-  }, [activeMark]);
+  }, [activeMark, dismissEntityCard]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -647,9 +650,11 @@ export function NarrativeLog({
       document.removeEventListener("keydown", handleKeyDown);
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, []);
+  }, [cancelEntityLeave]);
 
   useEffect(() => {
+    void visible;
+    void isSending;
     if (typeof logRef.current?.scrollTo === "function") {
       logRef.current.scrollTo({ top: logRef.current.scrollHeight });
     }

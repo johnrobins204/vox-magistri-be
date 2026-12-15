@@ -202,7 +202,7 @@ def test_duplicate_session_rolls_back_canonical_character_replacement():
 def test_invalid_character_creation_leaves_no_session_character_or_link():
     store = SqliteSessionStore(":memory:")
     try:
-        with pytest.raises(ValueError):
+        with pytest.raises(ValueError, match=".+"):
             store.create_session("s", character={**ARIA, "id": ""})
         with store._db.read() as conn:
             assert conn.execute("SELECT COUNT(*) FROM sessions").fetchone()[0] == 0

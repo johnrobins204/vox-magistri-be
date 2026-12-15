@@ -17,7 +17,7 @@ export const ReferenceBrowser: React.FC<ReferenceBrowserProps> = ({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const reload = () => {
+  const reload = React.useCallback(() => {
     setLoading(true);
     setError("");
     const request = catalog === "rules" ? getRules() : getCreatures();
@@ -32,12 +32,12 @@ export const ReferenceBrowser: React.FC<ReferenceBrowserProps> = ({
         ),
       )
       .finally(() => setLoading(false));
-  };
+  }, [catalog]);
 
   useEffect(() => {
     setQuery("");
     reload();
-  }, [catalog]);
+  }, [reload]);
 
   const entries = useMemo(() => {
     const source = catalog === "rules" ? rules : creatures;

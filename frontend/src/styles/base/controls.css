@@ -282,7 +282,7 @@ button.ghost,
   transition: color var(--transition-control);
 }
 
-.game-tabs [role="tab"]:hover:enabled {
+:where(.game-tabs) [role="tab"]:hover:enabled {
   transform: none;
   box-shadow: none;
   color: var(--text-primary);

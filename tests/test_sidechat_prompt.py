@@ -14,7 +14,8 @@ from app.services.tool_service import ToolService
 def test_s1_tool_guide_names_every_discovered_tool():
     ts = ToolService(discover_on_init=True)
     guide = ts.build_tool_guide()
-    assert isinstance(guide, str) and guide
+    assert isinstance(guide, str)
+    assert guide
     tools = ts.list_tools()
     assert tools
     for name in tools:

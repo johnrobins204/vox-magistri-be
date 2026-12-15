@@ -44,7 +44,8 @@ def _turn(svc, store, content: str) -> dict:
     message, created, queued = submit_user_message(
         store=store, inference=svc, session_id="s1", payload={"content": content}
     )
-    assert created and queued
+    assert created
+    assert queued
     wait_idle(svc)
     return message
 

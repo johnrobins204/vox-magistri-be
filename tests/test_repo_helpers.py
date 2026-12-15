@@ -268,7 +268,7 @@ def test_validated_draft_identity_and_draft_update_boundaries():
     assert explicit.plan.steps[0].action_id == "attack"
     assert explicit.revision == 4
 
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match=".+"):
         validated_turn_draft([])
     with pytest.raises(ValidationError):
         prepare_turn_draft_update(original, prompt=None, plan=None, validation={"bad": True})
@@ -325,13 +325,13 @@ def test_character_encounter_and_economy_preparation_and_rejections():
     assert prepare_economy(None) is None
 
     for bad in (None, [], "character"):
-        with pytest.raises(ValueError):
+        with pytest.raises(ValueError, match=".+"):
             prepare_character(bad)
     for bad in ([], "encounter", 3):
-        with pytest.raises(ValueError):
+        with pytest.raises(ValueError, match=".+"):
             prepare_encounter(bad)
     for bad in ([], "economy", 3):
-        with pytest.raises(ValueError):
+        with pytest.raises(ValueError, match=".+"):
             prepare_economy(bad)
     with pytest.raises(ValueError, match="too large"):
         prepare_economy({"blob": "x" * 65537})

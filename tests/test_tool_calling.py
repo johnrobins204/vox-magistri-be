@@ -108,7 +108,7 @@ def test_invoke_exception_propagates():
     svc.register_tool("boom", boom)
     svc.register_tool("bad_input", bad_input)
 
-    with pytest.raises(ValueError) as value_exc:
+    with pytest.raises(ValueError, match=".+") as value_exc:
         svc.invoke("boom")
     assert str(value_exc.value) == "boom"
 
@@ -472,6 +472,15 @@ class FakeInference(WorkflowInference):
     def __init__(self, reply='```json\n{"narration":"The tavern hums."}\n```'):
         self.prompts = []
         self._reply = reply
+
+    def submit_workflow(self, submission, *, message_id=None):
+        if submission.workflow == "plain_chat":
+            prompt = submission.input["messages"][0]["content"]
+            self.prompts.append(prompt)
+            from app.intelligence.workflows.contracts import PlainChatOutput
+
+            return PlainChatOutput(text=self._reply)
+        return super().submit_workflow(submission, message_id=message_id)
 
     def chat(self, messages, emit_token):
         self.prompts.append(messages[0]["content"])

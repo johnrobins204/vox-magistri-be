@@ -68,7 +68,8 @@ def test_t07_system_prompt_full_order_and_voice_line():
 def test_t08_system_prompt_empty_voice_configs_add_nothing():
     base = build_system_prompt(Settings().prompts, {})
 
-    assert isinstance(base, str) and base
+    assert isinstance(base, str)
+    assert base
     assert DM_ROLE_PROMPT in base
     assert DEFAULT_VOICE_LINE in base
     assert base == "\n\n".join([DM_ROLE_PROMPT, DEFAULT_VOICE_LINE])

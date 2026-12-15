@@ -57,7 +57,7 @@ def _context(store, session_id="s1", **extra):
 
 # T-1.1
 @pytest.mark.parametrize(
-    "score, expected",
+    ("score", "expected"),
     [(1, -5), (8, -1), (9, -1), (10, 0), (11, 0), (12, 1), (20, 5), (30, 10)],
 )
 def test_ability_modifier_floor_formula(score, expected):

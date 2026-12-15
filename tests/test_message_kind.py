@@ -146,7 +146,7 @@ def test_client_meta_cannot_set_narrative_only(session_store):
 
 # T-12
 @pytest.mark.parametrize(
-    "extra, stored_flag",
+    ("extra", "stored_flag"),
     [
         ({"narrative_only": True}, True),
         ({"narrative_only": False}, None),

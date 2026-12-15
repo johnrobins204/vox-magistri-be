@@ -94,11 +94,11 @@ def test_invalid_calls_write_nothing(seeded):
         seeded.update_message("s", "nope", content="x")
     with pytest.raises(KeyError):
         seeded.update_message("unknown", "m", content="x")
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match=".+"):
         seeded.update_message("s", "m")
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match=".+"):
         seeded.update_message("s", "m", meta={"revisions": []})
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match=".+"):
         seeded.update_message("s", "m", content="B", reason="bogus")
     with pytest.raises(TypeError):
         seeded.update_message("s", "m", meta={"bad": object()})

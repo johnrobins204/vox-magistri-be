@@ -37,7 +37,8 @@ def test_add_creates_item_and_log_row(cli, capsys):
     assert item["restatement"] == "The app MUST x / y. Now"
     assert item["status"] == "in_progress"
     assert item["tasks"] == cli.DEFAULT_TASKS
-    assert item["adr_id"] is None and item["spec_path"] is None
+    assert item["adr_id"] is None
+    assert item["spec_path"] is None
     assert item["follow_ups"] == []
     assert cli.REQ_LOG.read_text(encoding="utf-8") == cli.render_log(cli._load())
     assert cli.REQ_LOG.read_text().count(f"| {new_id} |") == 1
@@ -117,7 +118,8 @@ def test_followup_and_add_task(cli):
     cli.add_followup(new_id, "later")
     cli.add_task(new_id, "do more")
     item = cli._item(cli._load(), new_id)
-    assert item["follow_ups"] == ["later"] and item["tasks"][-1] == "[PENDING] do more"
+    assert item["follow_ups"] == ["later"]
+    assert item["tasks"][-1] == "[PENDING] do more"
 
 
 def test_main_reports_errors_with_exit_code(cli, capsys):

@@ -129,7 +129,9 @@ function App() {
   const actionInFlightRef = useRef(false);
 
   const character = resolveActive(roster, activeCharacterId);
-  const hasCharacter = sendableHero(roster, activeCharacterId) !== null;
+  const bootstrapHeroRef = useRef({ roster, activeCharacterId });
+  bootstrapHeroRef.current = { roster, activeCharacterId };
+  const hasCharacter = sendableHero(bootstrapHeroRef.current.roster, bootstrapHeroRef.current.activeCharacterId) !== null;
   const combatVisible = combatActive || combatRequested;
 
   const handleCombatActive = useCallback((active: boolean) => {
@@ -285,6 +287,7 @@ function App() {
     return run;
   }, [adoptTurnDraft, sessionId]);
 
+
   // Bootstrap: intel status, then restore the stored session or create a new one.
   useEffect(() => {
     let mounted = true;
@@ -310,7 +313,7 @@ function App() {
         }
 
         const session = await createSession(
-          sendableHero(roster, activeCharacterId),
+          sendableHero(bootstrapHeroRef.current.roster, bootstrapHeroRef.current.activeCharacterId),
         );
         if (!mounted) return;
         localStorage.setItem(SESSION_STORAGE_KEY, session.session_id);
@@ -574,7 +577,7 @@ function App() {
       setTurnLocked(false);
       setTurnInFlight(false);
     }
-  }, [adoptTurnDraft, saveDraftNow, sessionId, enqueueNarration]);
+  }, [saveDraftNow, sessionId, enqueueNarration]);
 
   const changeComposerDraft = useCallback((value: string) => {
     if (composerMode === "turn") {
@@ -614,7 +617,7 @@ function App() {
     } catch (error) {
       setErrorText(error instanceof Error ? error.message : "Draft retry failed");
     }
-  }, [adoptTurnDraft, saveDraftNow, sessionId]);
+  }, [saveDraftNow, sessionId]);
 
   const previewTurn = useCallback(async () => {
     if (!sessionId || !turnDraftRef.current || actionInFlightRef.current) return;

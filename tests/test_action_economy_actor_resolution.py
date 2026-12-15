@@ -262,13 +262,13 @@ def test_missing_participant_owned_actor_fails_before_rng(linked, operation):
     rng = ScriptedRng([10])
     service = ActionEconomyService()
 
+    call = {
+        "prepare": lambda: service.prepare_plan(plan, state, rng=rng),
+        "preview_static": lambda: service.preview(plan, state, resolve=False, rng=rng),
+    }.get(operation, lambda: service.preview(plan, state, resolve=True, rng=rng))
+
     with pytest.raises(ActionEconomyError):
-        if operation == "prepare":
-            service.prepare_plan(plan, state, rng=rng)
-        elif operation == "preview_static":
-            service.preview(plan, state, resolve=False, rng=rng)
-        else:
-            service.preview(plan, state, resolve=True, rng=rng)
+        call()
 
     assert rng.calls == []
 

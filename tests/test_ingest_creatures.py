@@ -287,7 +287,7 @@ def test_t3_empty_lists_are_emitted_and_traits_keep_raw_order():
 def test_t3_unknown_action_type_raises_naming_it():
     raw = _raw_creature("Odd", SRD_2024, actions=[_action("Weird", "MYSTERY", 1)])
 
-    with pytest.raises(ValueError) as excinfo:
+    with pytest.raises(ValueError, match=".+") as excinfo:
         creatures.build_records([raw])
 
     assert "MYSTERY" in str(excinfo.value)

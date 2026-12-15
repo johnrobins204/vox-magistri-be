@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { listCharacters } from '../../shared/lib/api'
 import type { CharacterResp } from '../../types'
 
@@ -19,7 +19,7 @@ export function CharacterRosterModal({ open, onClose }: CharacterRosterModalProp
   const focusAfterInspection = useRef<string | null>(null)
   openRef.current = open
 
-  const loadCharacters = async () => {
+  const loadCharacters = useCallback(async () => {
     const currentRequest = ++requestId.current
     setLoading(true)
     setError(null)
@@ -38,7 +38,7 @@ export function CharacterRosterModal({ open, onClose }: CharacterRosterModalProp
         setLoading(false)
       }
     }
-  }
+  }, [])
 
   useEffect(() => {
     if (!open) {
@@ -55,9 +55,7 @@ export function CharacterRosterModal({ open, onClose }: CharacterRosterModalProp
     if (loadedForOpen.current) return
     loadedForOpen.current = true
     void loadCharacters()
-    // The closed-to-open transition is the only automatic reload trigger.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open])
+  }, [open, loadCharacters])
 
   useEffect(() => {
     if (!open) return

@@ -180,5 +180,5 @@ def test_runtime_drops_invalid_duplicate_and_orphan_entries(tmp_path, caplog):
 def test_strict_catalog_validation_rejects_bad_entries_and_relationships(tmp_path, entries):
     path = _write(tmp_path, entries)
 
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match=".+"):
         validate_classes_catalog(path)

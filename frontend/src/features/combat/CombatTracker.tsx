@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   advanceEncounter,
   endEncounter,
@@ -45,10 +45,13 @@ export function CombatTracker({
   );
   const [loadError, setLoadError] = useState("");
   const [loadVersion, setLoadVersion] = useState(0);
+  const onActiveChangeRef = useRef(onActiveChange);
+  onActiveChangeRef.current = onActiveChange;
 
   useEffect(() => {
+    void loadVersion;
     if (!sessionId) {
-      if (onActiveChange) onActiveChange(false);
+      onActiveChangeRef.current?.(false);
       return;
     }
     let mounted = true;
@@ -56,7 +59,7 @@ export function CombatTracker({
     setLoadError("");
     setEncounter(null);
     setSetup([]);
-    if (onActiveChange) onActiveChange(false);
+    onActiveChangeRef.current?.(false);
     void getEncounter(sessionId)
       .then((value) => {
         if (mounted) {
@@ -67,7 +70,7 @@ export function CombatTracker({
       .catch((error) => {
         if (mounted) {
           setEncounter(null);
-          if (onActiveChange) onActiveChange(false);
+          onActiveChangeRef.current?.(false);
           setLoadError(
             error instanceof Error ? error.message : "Failed to load encounter",
           );

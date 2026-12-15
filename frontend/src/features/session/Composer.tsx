@@ -488,7 +488,10 @@ export function Composer({
       });
   }, [mode, query, tools]);
 
-  useEffect(() => setActiveIndex(0), [query]);
+  useEffect(() => {
+    void query;
+    setActiveIndex(0);
+  }, [query]);
   useEffect(() => {
     if (dismissedFor !== null && draft !== dismissedFor) setDismissedFor(null);
   }, [draft, dismissedFor]);

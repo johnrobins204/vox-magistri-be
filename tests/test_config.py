@@ -45,7 +45,7 @@ def test_environment_override_keeps_nested_lookup_case_insensitive(monkeypatch):
 def test_invalid_typed_environment_override_fails_validation(monkeypatch):
     monkeypatch.setenv("VOX_MAGISTRI_SERVER__PORT", "not-a-port")
 
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match=".+"):
         get_settings()
 
 

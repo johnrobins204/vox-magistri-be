@@ -363,7 +363,7 @@ async def test_ws_send_does_not_swallow_non_disconnect_errors():
         async def send_json(self, data, mode="text"):
             raise ValueError("boom")
 
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match=".+"):
         await ws_send(BoomSocket(), {"a": 1})
 
     class RecordingSocket:

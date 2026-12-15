@@ -117,7 +117,7 @@ def test_missing_optional_character_and_encounter_are_explicit_empty_values():
     ],
 )
 def test_state_rejects_non_json_values(bad_value):
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match=".+"):
         assemble_adjudication_state(
             "Check",
             bad_value,

@@ -230,9 +230,9 @@ def test_commit_rejections_and_sqlite_failure_roll_back():
         before = store.get_turn_draft("s-1")
         with pytest.raises(KeyError):
             store.commit_turn("missing", draft_id="d-1", revision=1, identity="x", turn={})
-        with pytest.raises(ValueError):
+        with pytest.raises(ValueError, match=".+"):
             store.commit_turn("s-1", draft_id="foreign", revision=1, identity="y", turn={})
-        with pytest.raises(ValueError):
+        with pytest.raises(ValueError, match=".+"):
             store.commit_turn("s-1", draft_id="d-1", revision=99, identity="z", turn={})
         assert store.get_turn_draft("s-1") == before
         assert store.list_committed_turns("s-1") == []
