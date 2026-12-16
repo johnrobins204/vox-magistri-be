@@ -59,6 +59,19 @@ class SqliteSessionStore:
     def list_characters(self) -> list[dict[str, Any]]:
         return self._characters.list_characters()
 
+    def create_character(self, character: dict[str, Any]) -> dict[str, Any]:
+        return self._characters.create_character(character)
+
+    def update_character(
+        self,
+        character_id: str,
+        character: dict[str, Any],
+    ) -> dict[str, Any]:
+        return self._characters.update_character(character_id, character)
+
+    def delete_character(self, character_id: str) -> None:
+        return self._characters.delete_character(character_id)
+
     def get_turn_draft(
         self,
         session_id: str,

@@ -1,15 +1,17 @@
 """SQLite repository for canonical character records."""
 
+from datetime import UTC, datetime
 import json
 import sqlite3
 from typing import Any
 
 from app.models.character.character import Character
 from app.repos.db import SqliteDatabase
+from app.repos.repo_helpers import prepare_character
 
 
 class SqliteCharacterRepo:
-    """Read validated, freshly decoded character records."""
+    """Read and write validated canonical character records."""
 
     def __init__(self, db: SqliteDatabase) -> None:
         self._db = db
@@ -23,6 +25,56 @@ class SqliteCharacterRepo:
         if row is None:
             raise KeyError(character_id)
         return Character.model_validate(json.loads(row["data"])).model_dump(mode="json")
+
+    def create_character(self, character: dict[str, Any]) -> dict[str, Any]:
+        now = datetime.now(UTC).isoformat()
+        payload = dict(character)
+        payload["updated_at"] = now
+        character_data, character_text = prepare_character(payload)
+        character_id = character_data["id"]
+        try:
+            with self._db.transaction() as conn:
+                conn.execute(
+                    "INSERT INTO characters (id, data, created_at, updated_at) "
+                    "VALUES (?, ?, ?, ?)",
+                    (character_id, character_text, now, now),
+                )
+        except sqlite3.IntegrityError as exc:
+            raise ValueError("Character already exists") from exc
+        return character_data
+
+    def update_character(
+        self,
+        character_id: str,
+        character: dict[str, Any],
+    ) -> dict[str, Any]:
+        now = datetime.now(UTC).isoformat()
+        payload = dict(character)
+        payload["updated_at"] = now
+        character_data, character_text = prepare_character(payload)
+        if character_data["id"] != character_id:
+            raise ValueError("Character ID in payload must match path")
+        with self._db.transaction() as conn:
+            cursor = conn.execute(
+                "UPDATE characters SET data = ?, updated_at = ? WHERE id = ?",
+                (character_text, now, character_id),
+            )
+            if cursor.rowcount == 0:
+                raise KeyError(character_id)
+        return character_data
+
+    def delete_character(self, character_id: str) -> None:
+        with self._db.transaction() as conn:
+            conn.execute(
+                "DELETE FROM session_characters WHERE character_id = ?",
+                (character_id,),
+            )
+            cursor = conn.execute(
+                "DELETE FROM characters WHERE id = ?",
+                (character_id,),
+            )
+            if cursor.rowcount == 0:
+                raise KeyError(character_id)
 
     def get_session_character(
         self,
