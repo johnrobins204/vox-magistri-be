@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from datetime import datetime
 from typing import Annotated, Any, Self
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, constr, model_validator
@@ -12,6 +11,7 @@ from app.reference.creatures import Creature
 from app.reference.rules import Rule
 from app.reference.species import Species
 from app.reference.weapons import Weapon
+from app.schemas.common import UtcDatetime
 
 # ============================================================
 # Existing Models (Preserved Exactly As-Is)
@@ -187,8 +187,8 @@ class MessageResp(BaseModel):
     content: str | None = Field(None, description="Final or partial content")
     status: str = Field(..., description="Message status: queued|running|completed|error|cancelled")
     meta: dict[str, Any] | None = Field(None, description="Optional structured metadata")
-    created_at: datetime | None = Field(None, description="Creation timestamp (UTC)")
-    updated_at: datetime | None = Field(None, description="Last update timestamp (UTC)")
+    created_at: UtcDatetime | None = Field(None, description="Creation timestamp (UTC)")
+    updated_at: UtcDatetime | None = Field(None, description="Last update timestamp (UTC)")
     canon: bool = Field(True, description="False when the message is marked not canon")
 
 
@@ -210,6 +210,24 @@ class MessageStatusResp(BaseModel):
     meta: dict[str, Any] | None = Field(None, description="Optional structured metadata")
     queue_position: int | None = Field(None, description="Best-effort queue position")
     estimated_wait_seconds: float | None = Field(None, description="Best-effort ETA in seconds")
+
+
+class MessageSubmitResp(BaseModel):
+    message_id: str = Field(..., description="Server-generated message id")
+    status: str = Field(..., description="Submission status")
+    queue_position: int | None = Field(None, description="Best-effort queue position")
+
+
+class MessageQueueFullResp(BaseModel):
+    message_id: str = Field(..., description="Stored message id")
+    status: str = Field(..., description="Queue-full status")
+    retry_after: int = Field(..., description="Retry delay in seconds")
+
+
+class MessageCancelResp(BaseModel):
+    message_id: str = Field(..., description="Server-generated message id")
+    status: str = Field(..., description="Resulting message status")
+    cancelled: bool = Field(..., description="Whether cancellation was recorded")
 
 
 class MessageListResp(BaseModel):

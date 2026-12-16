@@ -1,10 +1,10 @@
 import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import * as manualPinLib from "../shared/lib/manualWorldPin";
-import type { WorldEntity } from "../types";
+import * as manualPinLib from "../lib/manualWorldPin";
+import type { WorldEntity } from "../../types";
 import { useWorkspaceShell } from "./useWorkspaceShell";
 
-vi.mock("../shared/lib/manualWorldPin", () => ({
+vi.mock("../lib/manualWorldPin", () => ({
   submitManualWorldPin: vi.fn(),
 }));
 

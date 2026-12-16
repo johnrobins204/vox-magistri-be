@@ -1,3 +1,4 @@
+// @vitest-environment node
 /// <reference types="node" />
 
 import { readFileSync, readdirSync } from 'node:fs'

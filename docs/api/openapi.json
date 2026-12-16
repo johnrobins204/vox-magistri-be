@@ -298,11 +298,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/MessageResp"
-                  },
-                  "title": "Response List Messages Api V1 Sessions  Session Id  Messages Get"
+                  "$ref": "#/components/schemas/MessageListResp"
                 }
               }
             }
@@ -367,7 +363,37 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/MessageSubmitResp"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Existing message returned for an idempotent request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageSubmitResp"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Message was stored but the inference queue is full",
+            "headers": {
+              "Retry-After": {
+                "description": "Retry delay in seconds",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageQueueFullResp"
+                }
               }
             }
           },
@@ -574,7 +600,9 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/MessageStatusResp"
+                }
               }
             }
           },
@@ -636,10 +664,12 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful Response",
+            "description": "Server-sent message events",
             "content": {
-              "application/json": {
-                "schema": {}
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                }
               }
             }
           },
@@ -704,7 +734,9 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/MessageCancelResp"
+                }
               }
             }
           },
@@ -769,7 +801,27 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/MessageSubmitResp"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Message regeneration was requested but the inference queue is full",
+            "headers": {
+              "Retry-After": {
+                "description": "Retry delay in seconds",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageQueueFullResp"
+                }
               }
             }
           },
@@ -1003,6 +1055,27 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reference/classes": {
+      "get": {
+        "tags": [
+          "reference"
+        ],
+        "summary": "List Classes",
+        "operationId": "list_classes_api_v1_reference_classes_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClassesListResp"
                 }
               }
             }
@@ -2426,118 +2499,64 @@
           }
         }
       }
-    },
-    "/api/v1/reference/classes": {
-      "get": {
-        "tags": [
-          "reference"
-        ],
-        "summary": "List Classes",
-        "operationId": "list_classes_api_v1_reference_classes_get",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ClassesListResp"
-                }
-              }
-            }
-          }
-        }
-      }
     }
   },
   "components": {
     "schemas": {
-      "AbilitiesIn": {
+      "AbilityScores-Input": {
         "properties": {
-          "STR": {
-            "type": "integer",
-            "maximum": 30.0,
-            "minimum": 1.0,
-            "title": "Str"
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
           },
-          "DEX": {
-            "type": "integer",
-            "maximum": 30.0,
-            "minimum": 1.0,
-            "title": "Dex"
-          },
-          "CON": {
-            "type": "integer",
-            "maximum": 30.0,
-            "minimum": 1.0,
-            "title": "Con"
-          },
-          "INT": {
-            "type": "integer",
-            "maximum": 30.0,
-            "minimum": 1.0,
-            "title": "Int"
-          },
-          "WIS": {
-            "type": "integer",
-            "maximum": 30.0,
-            "minimum": 1.0,
-            "title": "Wis"
-          },
-          "CHA": {
-            "type": "integer",
-            "maximum": 30.0,
-            "minimum": 1.0,
-            "title": "Cha"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "STR",
-          "DEX",
-          "CON",
-          "INT",
-          "WIS",
-          "CHA"
-        ],
-        "title": "AbilitiesIn"
-      },
-      "AbilityScores": {
-        "properties": {
           "strength": {
             "type": "integer",
+            "maximum": 30.0,
+            "minimum": 0.0,
             "title": "Strength",
             "default": 10
           },
           "dexterity": {
             "type": "integer",
+            "maximum": 30.0,
+            "minimum": 0.0,
             "title": "Dexterity",
             "default": 10
           },
           "constitution": {
             "type": "integer",
+            "maximum": 30.0,
+            "minimum": 0.0,
             "title": "Constitution",
             "default": 10
           },
           "intelligence": {
             "type": "integer",
+            "maximum": 30.0,
+            "minimum": 0.0,
             "title": "Intelligence",
             "default": 10
           },
           "wisdom": {
             "type": "integer",
+            "maximum": 30.0,
+            "minimum": 0.0,
             "title": "Wisdom",
             "default": 10
           },
           "charisma": {
             "type": "integer",
+            "maximum": 30.0,
+            "minimum": 0.0,
             "title": "Charisma",
             "default": 10
           }
         },
         "additionalProperties": false,
         "type": "object",
-        "title": "AbilityScores"
+        "title": "AbilityScores",
+        "description": "The six mutable ability scores for a character."
       },
       "AboutMetadata": {
         "properties": {
@@ -2623,6 +2642,81 @@
         ],
         "title": "AboutMetadata"
       },
+      "ActionStep": {
+        "properties": {
+          "ruleset": {
+            "type": "string",
+            "const": "5.5e",
+            "title": "Ruleset",
+            "default": "5.5e"
+          },
+          "tool": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tool"
+          },
+          "args": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Args"
+          },
+          "target_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Id"
+          },
+          "target_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Target Ids"
+          },
+          "kind": {
+            "type": "string",
+            "const": "action",
+            "title": "Kind",
+            "default": "action"
+          },
+          "action_id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "title": "Action Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "action_id"
+        ],
+        "title": "ActionStep"
+      },
       "AddConditionCommand": {
         "properties": {
           "participant_id": {
@@ -2683,6 +2777,217 @@
           "condition"
         ],
         "title": "AddConditionCommand"
+      },
+      "ArmorItem": {
+        "properties": {
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "item_slug": {
+            "type": "string",
+            "title": "Item Slug",
+            "default": ""
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Name"
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Quantity",
+            "default": 1
+          },
+          "unit_weight_lb": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Unit Weight Lb",
+            "default": 0.0
+          },
+          "unit_value_gp": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Unit Value Gp",
+            "default": 0.0
+          },
+          "rarity": {
+            "type": "string",
+            "enum": [
+              "common",
+              "uncommon",
+              "rare",
+              "very_rare",
+              "legendary",
+              "artifact",
+              "unique"
+            ],
+            "title": "Rarity",
+            "default": "common"
+          },
+          "magical": {
+            "type": "boolean",
+            "title": "Magical",
+            "default": false
+          },
+          "requires_attunement": {
+            "type": "boolean",
+            "title": "Requires Attunement",
+            "default": false
+          },
+          "attuned": {
+            "type": "boolean",
+            "title": "Attuned",
+            "default": false
+          },
+          "container_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Container Id"
+          },
+          "notes": {
+            "type": "string",
+            "title": "Notes",
+            "default": ""
+          },
+          "armor_slug": {
+            "type": "string",
+            "title": "Armor Slug",
+            "default": ""
+          },
+          "armor_category": {
+            "type": "string",
+            "enum": [
+              "light",
+              "medium",
+              "heavy",
+              "shield"
+            ],
+            "title": "Armor Category",
+            "default": "light"
+          },
+          "equipped": {
+            "type": "boolean",
+            "title": "Equipped",
+            "default": false
+          },
+          "base_ac": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Base Ac",
+            "default": 11
+          },
+          "ac_bonus": {
+            "type": "integer",
+            "title": "Ac Bonus",
+            "default": 0
+          },
+          "min_strength": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Min Strength",
+            "default": 0
+          },
+          "stealth_disadvantage": {
+            "type": "boolean",
+            "title": "Stealth Disadvantage",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "ArmorItem",
+        "description": "Mutable armor or shield instance."
+      },
+      "BonusStep": {
+        "properties": {
+          "ruleset": {
+            "type": "string",
+            "const": "5.5e",
+            "title": "Ruleset",
+            "default": "5.5e"
+          },
+          "tool": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tool"
+          },
+          "args": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Args"
+          },
+          "target_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Id"
+          },
+          "target_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Target Ids"
+          },
+          "kind": {
+            "type": "string",
+            "const": "bonus",
+            "title": "Kind",
+            "default": "bonus"
+          },
+          "action_id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "title": "Action Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "action_id"
+        ],
+        "title": "BonusStep"
       },
       "CampaignNoteCreateReq": {
         "properties": {
@@ -2904,12 +3209,136 @@
         ],
         "title": "CancelTurnAction"
       },
-      "CharacterIn": {
+      "CastStep": {
         "properties": {
-          "id": {
+          "ruleset": {
+            "type": "string",
+            "const": "5.5e",
+            "title": "Ruleset",
+            "default": "5.5e"
+          },
+          "tool": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tool"
+          },
+          "args": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Args"
+          },
+          "target_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Id"
+          },
+          "target_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Target Ids"
+          },
+          "kind": {
+            "type": "string",
+            "const": "cast",
+            "title": "Kind",
+            "default": "cast"
+          },
+          "spell_id": {
             "type": "string",
             "maxLength": 64,
-            "title": "Id",
+            "minLength": 1,
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "title": "Spell Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "spell_id"
+        ],
+        "title": "CastStep"
+      },
+      "CharacterIdentity": {
+        "properties": {
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "species_slug": {
+            "type": "string",
+            "maxLength": 64,
+            "pattern": "^(?:|[a-z0-9]+(?:-[a-z0-9]+)*)$",
+            "title": "Species Slug",
+            "default": ""
+          },
+          "subspecies_slug": {
+            "type": "string",
+            "maxLength": 64,
+            "pattern": "^(?:|[a-z0-9]+(?:-[a-z0-9]+)*)$",
+            "title": "Subspecies Slug",
+            "default": ""
+          },
+          "background_slug": {
+            "type": "string",
+            "maxLength": 64,
+            "pattern": "^(?:|[a-z0-9]+(?:-[a-z0-9]+)*)$",
+            "title": "Background Slug",
+            "default": ""
+          },
+          "alignment": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "lawful_good",
+                  "neutral_good",
+                  "chaotic_good",
+                  "lawful_neutral",
+                  "true_neutral",
+                  "chaotic_neutral",
+                  "lawful_evil",
+                  "neutral_evil",
+                  "chaotic_evil",
+                  "unaligned"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alignment"
+          },
+          "pronouns": {
+            "type": "string",
+            "maxLength": 80,
+            "title": "Pronouns",
             "default": ""
           },
           "name": {
@@ -2918,79 +3347,192 @@
             "minLength": 1,
             "title": "Name"
           },
-          "lineage": {
+          "age": {
             "type": "string",
-            "maxLength": 60,
-            "title": "Lineage",
+            "maxLength": 80,
+            "title": "Age",
             "default": ""
           },
-          "species_id": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 64,
-                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Species Id"
-          },
-          "char_class": {
+          "height": {
             "type": "string",
             "maxLength": 40,
-            "title": "Char Class",
+            "title": "Height",
             "default": ""
           },
-          "level": {
-            "type": "integer",
-            "maximum": 20.0,
-            "minimum": 1.0,
-            "title": "Level"
+          "weight": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Weight",
+            "default": ""
           },
-          "hp_current": {
-            "type": "integer",
-            "maximum": 999.0,
-            "minimum": 0.0,
-            "title": "Hp Current"
+          "eyes": {
+            "type": "string",
+            "maxLength": 80,
+            "title": "Eyes",
+            "default": ""
           },
-          "hp_max": {
-            "type": "integer",
-            "maximum": 999.0,
-            "minimum": 1.0,
-            "title": "Hp Max"
+          "skin": {
+            "type": "string",
+            "maxLength": 80,
+            "title": "Skin",
+            "default": ""
           },
-          "ac": {
-            "type": "integer",
-            "maximum": 30.0,
-            "minimum": 0.0,
-            "title": "Ac"
+          "hair": {
+            "type": "string",
+            "maxLength": 80,
+            "title": "Hair",
+            "default": ""
           },
-          "abilities": {
-            "$ref": "#/components/schemas/AbilitiesIn"
+          "appearance": {
+            "type": "string",
+            "maxLength": 2000,
+            "title": "Appearance",
+            "default": ""
           },
-          "conditions": {
+          "personality_traits": {
             "items": {
               "type": "string",
-              "maxLength": 40
+              "maxLength": 300,
+              "minLength": 1
             },
             "type": "array",
-            "maxItems": 8,
-            "title": "Conditions"
+            "maxItems": 10,
+            "title": "Personality Traits"
+          },
+          "ideals": {
+            "items": {
+              "type": "string",
+              "maxLength": 300,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Ideals"
+          },
+          "bonds": {
+            "items": {
+              "type": "string",
+              "maxLength": 300,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Bonds"
+          },
+          "flaws": {
+            "items": {
+              "type": "string",
+              "maxLength": 300,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Flaws"
+          },
+          "backstory": {
+            "type": "string",
+            "maxLength": 10000,
+            "title": "Backstory",
+            "default": ""
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "name",
-          "level",
-          "hp_current",
-          "hp_max",
-          "ac",
-          "abilities"
+          "name"
         ],
-        "title": "CharacterIn"
+        "title": "CharacterIdentity",
+        "description": "Biographical state and catalog selections for a character."
+      },
+      "CharacterIn": {
+        "properties": {
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Id"
+          },
+          "identity": {
+            "$ref": "#/components/schemas/CharacterIdentity"
+          },
+          "proficiencies": {
+            "$ref": "#/components/schemas/CharacterProficiencies"
+          },
+          "hit_points": {
+            "$ref": "#/components/schemas/HitPoints"
+          },
+          "ac": {
+            "type": "integer",
+            "maximum": 30.0,
+            "minimum": 0.0,
+            "title": "Ac",
+            "default": 10
+          },
+          "abilities": {
+            "$ref": "#/components/schemas/AbilityScores-Input"
+          },
+          "conditions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 8,
+            "title": "Conditions"
+          },
+          "treasure": {
+            "$ref": "#/components/schemas/Treasure-Input"
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 4000,
+            "title": "Notes",
+            "default": ""
+          },
+          "inventory": {
+            "$ref": "#/components/schemas/InventoryLedger"
+          },
+          "mounts_and_vehicles": {
+            "items": {
+              "$ref": "#/components/schemas/MountOrVehicle"
+            },
+            "type": "array",
+            "title": "Mounts And Vehicles"
+          },
+          "strongholds": {
+            "items": {
+              "$ref": "#/components/schemas/StrongholdAsset-Input"
+            },
+            "type": "array",
+            "title": "Strongholds"
+          },
+          "ruleset": {
+            "type": "string",
+            "const": "5.5e",
+            "title": "Ruleset",
+            "default": "5.5e"
+          },
+          "economy_profile": {
+            "$ref": "#/components/schemas/PersistentEconomyProfile"
+          },
+          "spellcasting": {
+            "$ref": "#/components/schemas/SpellcastingProfile"
+          },
+          "progression": {
+            "$ref": "#/components/schemas/CharacterProgression"
+          },
+          "skills": {
+            "$ref": "#/components/schemas/CharacterSkills"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "CharacterIn",
+        "description": "Canonical session-character request shape."
       },
       "CharacterListResp": {
         "properties": {
@@ -3045,6 +3587,188 @@
           "audit_id"
         ],
         "title": "CharacterMutationResult"
+      },
+      "CharacterProficiencies": {
+        "properties": {
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "saving_throws": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "strength",
+                "dexterity",
+                "constitution",
+                "intelligence",
+                "wisdom",
+                "charisma"
+              ]
+            },
+            "type": "array",
+            "uniqueItems": true,
+            "title": "Saving Throws"
+          },
+          "half_skills": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "acrobatics",
+                "animal_handling",
+                "arcana",
+                "athletics",
+                "deception",
+                "history",
+                "insight",
+                "intimidation",
+                "investigation",
+                "medicine",
+                "nature",
+                "perception",
+                "performance",
+                "persuasion",
+                "religion",
+                "sleight_of_hand",
+                "stealth",
+                "survival"
+              ]
+            },
+            "type": "array",
+            "uniqueItems": true,
+            "title": "Half Skills"
+          },
+          "skills": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "acrobatics",
+                "animal_handling",
+                "arcana",
+                "athletics",
+                "deception",
+                "history",
+                "insight",
+                "intimidation",
+                "investigation",
+                "medicine",
+                "nature",
+                "perception",
+                "performance",
+                "persuasion",
+                "religion",
+                "sleight_of_hand",
+                "stealth",
+                "survival"
+              ]
+            },
+            "type": "array",
+            "uniqueItems": true,
+            "title": "Skills"
+          },
+          "expertise": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "acrobatics",
+                "animal_handling",
+                "arcana",
+                "athletics",
+                "deception",
+                "history",
+                "insight",
+                "intimidation",
+                "investigation",
+                "medicine",
+                "nature",
+                "perception",
+                "performance",
+                "persuasion",
+                "religion",
+                "sleight_of_hand",
+                "stealth",
+                "survival"
+              ]
+            },
+            "type": "array",
+            "uniqueItems": true,
+            "title": "Expertise"
+          },
+          "armor": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "uniqueItems": true,
+            "title": "Armor"
+          },
+          "weapons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "uniqueItems": true,
+            "title": "Weapons"
+          },
+          "tools": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "uniqueItems": true,
+            "title": "Tools"
+          },
+          "languages": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "uniqueItems": true,
+            "title": "Languages"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "CharacterProficiencies"
+      },
+      "CharacterProgression": {
+        "properties": {
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "classes": {
+            "items": {
+              "$ref": "#/components/schemas/ClassLevel"
+            },
+            "type": "array",
+            "title": "Classes"
+          },
+          "xp": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Xp",
+            "default": 0
+          },
+          "milestone_leveling": {
+            "type": "boolean",
+            "title": "Milestone Leveling",
+            "default": true
+          },
+          "feats": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Feats"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "CharacterProgression",
+        "description": "Tracks class levels, XP, feats, and limited-use features."
       },
       "CharacterResp": {
         "properties": {
@@ -3136,6 +3860,443 @@
         "title": "CharacterResp",
         "description": "Canonical backend character read representation."
       },
+      "CharacterSkills": {
+        "properties": {
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "misc_skill_bonuses": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "propertyNames": {
+              "enum": [
+                "acrobatics",
+                "animal_handling",
+                "arcana",
+                "athletics",
+                "deception",
+                "history",
+                "insight",
+                "intimidation",
+                "investigation",
+                "medicine",
+                "nature",
+                "perception",
+                "performance",
+                "persuasion",
+                "religion",
+                "sleight_of_hand",
+                "stealth",
+                "survival"
+              ]
+            },
+            "type": "object",
+            "title": "Misc Skill Bonuses"
+          },
+          "misc_save_bonuses": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "propertyNames": {
+              "enum": [
+                "strength",
+                "dexterity",
+                "constitution",
+                "intelligence",
+                "wisdom",
+                "charisma"
+              ]
+            },
+            "type": "object",
+            "title": "Misc Save Bonuses"
+          },
+          "passive_bonuses": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "propertyNames": {
+              "enum": [
+                "acrobatics",
+                "animal_handling",
+                "arcana",
+                "athletics",
+                "deception",
+                "history",
+                "insight",
+                "intimidation",
+                "investigation",
+                "medicine",
+                "nature",
+                "perception",
+                "performance",
+                "persuasion",
+                "religion",
+                "sleight_of_hand",
+                "stealth",
+                "survival"
+              ]
+            },
+            "type": "object",
+            "title": "Passive Bonuses"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "CharacterSkills",
+        "description": "Character-specific adjustments to checks and passive scores."
+      },
+      "CheckStep": {
+        "properties": {
+          "ruleset": {
+            "type": "string",
+            "const": "5.5e",
+            "title": "Ruleset",
+            "default": "5.5e"
+          },
+          "tool": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tool"
+          },
+          "args": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Args"
+          },
+          "target_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Id"
+          },
+          "target_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Target Ids"
+          },
+          "kind": {
+            "type": "string",
+            "const": "check",
+            "title": "Kind",
+            "default": "check"
+          },
+          "ability": {
+            "type": "string",
+            "enum": [
+              "strength",
+              "dexterity",
+              "constitution",
+              "intelligence",
+              "wisdom",
+              "charisma"
+            ],
+            "title": "Ability"
+          },
+          "skill": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Skill"
+          },
+          "dc": {
+            "type": "integer",
+            "maximum": 30.0,
+            "minimum": 1.0,
+            "title": "Dc"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ability",
+          "dc"
+        ],
+        "title": "CheckStep"
+      },
+      "ClassCatalogEntry": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Name"
+          },
+          "edition": {
+            "type": "string",
+            "const": "5.5e",
+            "title": "Edition"
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Source"
+          },
+          "publisher": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Publisher"
+          },
+          "third_party": {
+            "type": "boolean",
+            "const": false,
+            "title": "Third Party"
+          },
+          "source_key": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Source Key"
+          },
+          "parent_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Id"
+          },
+          "facts": {
+            "items": {
+              "$ref": "#/components/schemas/ClassFact"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Facts"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "edition",
+          "source",
+          "publisher",
+          "third_party",
+          "source_key",
+          "facts"
+        ],
+        "title": "ClassCatalogEntry"
+      },
+      "ClassFact": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "hit_die",
+              "feature"
+            ],
+            "title": "Kind"
+          },
+          "value": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Value"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 20.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "value"
+        ],
+        "title": "ClassFact"
+      },
+      "ClassLevel": {
+        "properties": {
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "class_slug": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Class Slug"
+          },
+          "subclass_slug": {
+            "type": "string",
+            "title": "Subclass Slug",
+            "default": ""
+          },
+          "level": {
+            "type": "integer",
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Level",
+            "default": 1
+          },
+          "hit_die_sides": {
+            "type": "integer",
+            "maximum": 12.0,
+            "minimum": 4.0,
+            "title": "Hit Die Sides",
+            "default": 8
+          },
+          "hit_dice_used": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Hit Dice Used",
+            "default": 0
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "class_slug"
+        ],
+        "title": "ClassLevel",
+        "description": "Single class track supporting single-class and multiclass characters."
+      },
+      "ClassesListResp": {
+        "properties": {
+          "classes": {
+            "items": {
+              "$ref": "#/components/schemas/ClassCatalogEntry"
+            },
+            "type": "array",
+            "title": "Classes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "classes"
+        ],
+        "title": "ClassesListResp",
+        "description": "Read-only class and subclass catalog envelope."
+      },
+      "CombatParticipant": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "side": {
+            "$ref": "#/components/schemas/CombatSide",
+            "default": "hostile"
+          },
+          "initiative": {
+            "type": "integer",
+            "maximum": 99.0,
+            "minimum": -10.0,
+            "title": "Initiative"
+          },
+          "hp_current": {
+            "type": "integer",
+            "maximum": 999.0,
+            "minimum": 0.0,
+            "title": "Hp Current"
+          },
+          "hp_max": {
+            "type": "integer",
+            "maximum": 999.0,
+            "minimum": 1.0,
+            "title": "Hp Max"
+          },
+          "conditions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 8,
+            "title": "Conditions"
+          },
+          "character_link": {
+            "type": "boolean",
+            "title": "Character Link",
+            "default": false
+          },
+          "order": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Order",
+            "default": 0
+          },
+          "npc_profile": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NPCProfile-Output"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "initiative",
+          "hp_current",
+          "hp_max"
+        ],
+        "title": "CombatParticipant"
+      },
       "CombatSide": {
         "type": "string",
         "enum": [
@@ -3216,6 +4377,182 @@
           "committed_at"
         ],
         "title": "CommittedTurnResp"
+      },
+      "ConsumableItem": {
+        "properties": {
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "item_slug": {
+            "type": "string",
+            "title": "Item Slug",
+            "default": ""
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Name"
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Quantity",
+            "default": 1
+          },
+          "unit_weight_lb": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Unit Weight Lb",
+            "default": 0.0
+          },
+          "unit_value_gp": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Unit Value Gp",
+            "default": 0.0
+          },
+          "rarity": {
+            "type": "string",
+            "enum": [
+              "common",
+              "uncommon",
+              "rare",
+              "very_rare",
+              "legendary",
+              "artifact",
+              "unique"
+            ],
+            "title": "Rarity",
+            "default": "common"
+          },
+          "magical": {
+            "type": "boolean",
+            "title": "Magical",
+            "default": false
+          },
+          "requires_attunement": {
+            "type": "boolean",
+            "title": "Requires Attunement",
+            "default": false
+          },
+          "attuned": {
+            "type": "boolean",
+            "title": "Attuned",
+            "default": false
+          },
+          "container_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Container Id"
+          },
+          "notes": {
+            "type": "string",
+            "title": "Notes",
+            "default": ""
+          },
+          "consumable_category": {
+            "type": "string",
+            "enum": [
+              "potion",
+              "scroll",
+              "ammunition",
+              "ration",
+              "poison",
+              "kit_supply",
+              "other"
+            ],
+            "title": "Consumable Category",
+            "default": "other"
+          },
+          "effect_summary": {
+            "type": "string",
+            "title": "Effect Summary",
+            "default": ""
+          },
+          "heal_dice": {
+            "type": "string",
+            "title": "Heal Dice",
+            "default": ""
+          },
+          "spell_slug": {
+            "type": "string",
+            "title": "Spell Slug",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "ConsumableItem",
+        "description": "Stackable consumable item with quantity decrement helper."
+      },
+      "ContainerItem": {
+        "properties": {
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "item_slug": {
+            "type": "string",
+            "title": "Item Slug",
+            "default": ""
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Name"
+          },
+          "tare_weight_lb": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Tare Weight Lb",
+            "default": 0.0
+          },
+          "capacity_lb": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Capacity Lb",
+            "default": 30.0
+          },
+          "weight_reduction_factor": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Weight Reduction Factor",
+            "default": 1.0
+          },
+          "notes": {
+            "type": "string",
+            "title": "Notes",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "ContainerItem",
+        "description": "Backpack, pouch, chest, or extradimensional bag (e.g. Bag of Holding)."
       },
       "Creature": {
         "properties": {
@@ -3321,7 +4658,7 @@
             "title": "Speed"
           },
           "ability_scores": {
-            "$ref": "#/components/schemas/AbilityScores"
+            "$ref": "#/components/schemas/app__reference__creatures__AbilityScores"
           },
           "saving_throws": {
             "additionalProperties": {
@@ -3463,6 +4800,48 @@
         "title": "CreatureListResp",
         "description": "Read-only creature catalog envelope."
       },
+      "CurrencyPurse": {
+        "properties": {
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "cp": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Cp",
+            "default": 0
+          },
+          "sp": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Sp",
+            "default": 0
+          },
+          "ep": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Ep",
+            "default": 0
+          },
+          "gp": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Gp",
+            "default": 0
+          },
+          "pp": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Pp",
+            "default": 0
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "CurrencyPurse"
+      },
       "DamageCommand": {
         "properties": {
           "participant_id": {
@@ -3523,707 +4902,6 @@
           "amount"
         ],
         "title": "DamageCommand"
-      },
-      "DraftActionStep": {
-        "properties": {
-          "ruleset": {
-            "type": "string",
-            "const": "5.5e",
-            "title": "Ruleset",
-            "default": "5.5e"
-          },
-          "tool": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 64,
-                "minLength": 1
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Tool"
-          },
-          "args": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 200
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Args"
-          },
-          "target_id": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 64,
-                "minLength": 1
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Target Id"
-          },
-          "target_ids": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array",
-            "maxItems": 20,
-            "title": "Target Ids"
-          },
-          "kind": {
-            "type": "string",
-            "const": "action",
-            "title": "Kind",
-            "default": "action"
-          },
-          "action_id": {
-            "type": "string",
-            "maxLength": 64,
-            "minLength": 1,
-            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
-            "title": "Action Id"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "action_id"
-        ],
-        "title": "DraftActionStep"
-      },
-      "DraftBonusStep": {
-        "properties": {
-          "ruleset": {
-            "type": "string",
-            "const": "5.5e",
-            "title": "Ruleset",
-            "default": "5.5e"
-          },
-          "tool": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 64,
-                "minLength": 1
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Tool"
-          },
-          "args": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 200
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Args"
-          },
-          "target_id": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 64,
-                "minLength": 1
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Target Id"
-          },
-          "target_ids": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array",
-            "maxItems": 20,
-            "title": "Target Ids"
-          },
-          "kind": {
-            "type": "string",
-            "const": "bonus",
-            "title": "Kind",
-            "default": "bonus"
-          },
-          "action_id": {
-            "type": "string",
-            "maxLength": 64,
-            "minLength": 1,
-            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
-            "title": "Action Id"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "action_id"
-        ],
-        "title": "DraftBonusStep"
-      },
-      "DraftCastStep": {
-        "properties": {
-          "ruleset": {
-            "type": "string",
-            "const": "5.5e",
-            "title": "Ruleset",
-            "default": "5.5e"
-          },
-          "tool": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 64,
-                "minLength": 1
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Tool"
-          },
-          "args": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 200
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Args"
-          },
-          "target_id": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 64,
-                "minLength": 1
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Target Id"
-          },
-          "target_ids": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array",
-            "maxItems": 20,
-            "title": "Target Ids"
-          },
-          "kind": {
-            "type": "string",
-            "const": "cast",
-            "title": "Kind",
-            "default": "cast"
-          },
-          "spell_id": {
-            "type": "string",
-            "maxLength": 64,
-            "minLength": 1,
-            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
-            "title": "Spell Id"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "spell_id"
-        ],
-        "title": "DraftCastStep"
-      },
-      "DraftCheckStep": {
-        "properties": {
-          "ruleset": {
-            "type": "string",
-            "const": "5.5e",
-            "title": "Ruleset",
-            "default": "5.5e"
-          },
-          "tool": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 64,
-                "minLength": 1
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Tool"
-          },
-          "args": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 200
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Args"
-          },
-          "target_id": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 64,
-                "minLength": 1
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Target Id"
-          },
-          "target_ids": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array",
-            "maxItems": 20,
-            "title": "Target Ids"
-          },
-          "kind": {
-            "type": "string",
-            "const": "check",
-            "title": "Kind",
-            "default": "check"
-          },
-          "ability": {
-            "type": "string",
-            "enum": [
-              "strength",
-              "dexterity",
-              "constitution",
-              "intelligence",
-              "wisdom",
-              "charisma"
-            ],
-            "title": "Ability"
-          },
-          "skill": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 40,
-                "minLength": 1
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Skill"
-          },
-          "dc": {
-            "type": "integer",
-            "maximum": 30.0,
-            "minimum": 1.0,
-            "title": "Dc"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "ability",
-          "dc"
-        ],
-        "title": "DraftCheckStep"
-      },
-      "DraftEndTurnStep": {
-        "properties": {
-          "ruleset": {
-            "type": "string",
-            "const": "5.5e",
-            "title": "Ruleset",
-            "default": "5.5e"
-          },
-          "tool": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 64,
-                "minLength": 1
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Tool"
-          },
-          "args": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 200
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Args"
-          },
-          "target_id": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 64,
-                "minLength": 1
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Target Id"
-          },
-          "target_ids": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array",
-            "maxItems": 20,
-            "title": "Target Ids"
-          },
-          "kind": {
-            "type": "string",
-            "const": "end-turn",
-            "title": "Kind",
-            "default": "end-turn"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "title": "DraftEndTurnStep"
-      },
-      "DraftMoveStep": {
-        "properties": {
-          "ruleset": {
-            "type": "string",
-            "const": "5.5e",
-            "title": "Ruleset",
-            "default": "5.5e"
-          },
-          "tool": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 64,
-                "minLength": 1
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Tool"
-          },
-          "args": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 200
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Args"
-          },
-          "target_id": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 64,
-                "minLength": 1
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Target Id"
-          },
-          "target_ids": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array",
-            "maxItems": 20,
-            "title": "Target Ids"
-          },
-          "kind": {
-            "type": "string",
-            "const": "move",
-            "title": "Kind",
-            "default": "move"
-          },
-          "distance_feet": {
-            "type": "integer",
-            "maximum": 300.0,
-            "minimum": 0.0,
-            "title": "Distance Feet"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "distance_feet"
-        ],
-        "title": "DraftMoveStep"
-      },
-      "DraftReactionStep": {
-        "properties": {
-          "ruleset": {
-            "type": "string",
-            "const": "5.5e",
-            "title": "Ruleset",
-            "default": "5.5e"
-          },
-          "tool": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 64,
-                "minLength": 1
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Tool"
-          },
-          "args": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 200
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Args"
-          },
-          "target_id": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 64,
-                "minLength": 1
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Target Id"
-          },
-          "target_ids": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array",
-            "maxItems": 20,
-            "title": "Target Ids"
-          },
-          "kind": {
-            "type": "string",
-            "const": "reaction",
-            "title": "Kind",
-            "default": "reaction"
-          },
-          "action_id": {
-            "type": "string",
-            "maxLength": 64,
-            "minLength": 1,
-            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
-            "title": "Action Id"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "action_id"
-        ],
-        "title": "DraftReactionStep"
-      },
-      "DraftResourceStep": {
-        "properties": {
-          "ruleset": {
-            "type": "string",
-            "const": "5.5e",
-            "title": "Ruleset",
-            "default": "5.5e"
-          },
-          "tool": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 64,
-                "minLength": 1
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Tool"
-          },
-          "args": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 200
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Args"
-          },
-          "target_id": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 64,
-                "minLength": 1
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Target Id"
-          },
-          "target_ids": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array",
-            "maxItems": 20,
-            "title": "Target Ids"
-          },
-          "kind": {
-            "type": "string",
-            "const": "resource",
-            "title": "Kind",
-            "default": "resource"
-          },
-          "resource_id": {
-            "type": "string",
-            "maxLength": 64,
-            "minLength": 1,
-            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
-            "title": "Resource Id"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "resource_id"
-        ],
-        "title": "DraftResourceStep"
-      },
-      "DraftSaveStep": {
-        "properties": {
-          "ruleset": {
-            "type": "string",
-            "const": "5.5e",
-            "title": "Ruleset",
-            "default": "5.5e"
-          },
-          "tool": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 64,
-                "minLength": 1
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Tool"
-          },
-          "args": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 200
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Args"
-          },
-          "target_id": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 64,
-                "minLength": 1
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Target Id"
-          },
-          "target_ids": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array",
-            "maxItems": 20,
-            "title": "Target Ids"
-          },
-          "kind": {
-            "type": "string",
-            "const": "save",
-            "title": "Kind",
-            "default": "save"
-          },
-          "ability": {
-            "type": "string",
-            "enum": [
-              "strength",
-              "dexterity",
-              "constitution",
-              "intelligence",
-              "wisdom",
-              "charisma"
-            ],
-            "title": "Ability"
-          },
-          "dc": {
-            "type": "integer",
-            "maximum": 30.0,
-            "minimum": 1.0,
-            "title": "Dc"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "ability",
-          "dc"
-        ],
-        "title": "DraftSaveStep"
       },
       "EconomyCombatStats": {
         "properties": {
@@ -4315,114 +4993,63 @@
       },
       "EncounterParticipantIn": {
         "properties": {
-          "name": {
-            "type": "string",
-            "maxLength": 60,
-            "minLength": 1,
-            "title": "Name"
-          },
-          "side": {
-            "$ref": "#/components/schemas/CombatSide"
-          },
-          "initiative": {
-            "type": "integer",
-            "maximum": 99.0,
-            "minimum": -10.0,
-            "title": "Initiative"
-          },
-          "hp_current": {
-            "type": "integer",
-            "maximum": 999.0,
-            "minimum": 0.0,
-            "title": "Hp Current"
-          },
-          "hp_max": {
-            "type": "integer",
-            "maximum": 999.0,
-            "minimum": 1.0,
-            "title": "Hp Max"
-          },
-          "conditions": {
-            "items": {
-              "type": "string",
-              "maxLength": 40
-            },
-            "type": "array",
-            "maxItems": 8,
-            "title": "Conditions"
-          },
-          "character_link": {
-            "type": "boolean",
-            "title": "Character Link",
-            "default": false
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "name",
-          "side",
-          "initiative",
-          "hp_current",
-          "hp_max"
-        ],
-        "title": "EncounterParticipantIn"
-      },
-      "EncounterParticipantResp": {
-        "properties": {
-          "name": {
-            "type": "string",
-            "maxLength": 60,
-            "minLength": 1,
-            "title": "Name"
-          },
-          "side": {
-            "$ref": "#/components/schemas/CombatSide"
-          },
-          "initiative": {
-            "type": "integer",
-            "maximum": 99.0,
-            "minimum": -10.0,
-            "title": "Initiative"
-          },
-          "hp_current": {
-            "type": "integer",
-            "maximum": 999.0,
-            "minimum": 0.0,
-            "title": "Hp Current"
-          },
-          "hp_max": {
-            "type": "integer",
-            "maximum": 999.0,
-            "minimum": 1.0,
-            "title": "Hp Max"
-          },
-          "conditions": {
-            "items": {
-              "type": "string",
-              "maxLength": 40
-            },
-            "type": "array",
-            "maxItems": 8,
-            "title": "Conditions"
-          },
-          "character_link": {
-            "type": "boolean",
-            "title": "Character Link",
-            "default": false
-          },
           "id": {
             "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
             "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "side": {
+            "$ref": "#/components/schemas/CombatSide",
+            "default": "hostile"
+          },
+          "initiative": {
+            "type": "integer",
+            "maximum": 99.0,
+            "minimum": -10.0,
+            "title": "Initiative"
+          },
+          "hp_current": {
+            "type": "integer",
+            "maximum": 999.0,
+            "minimum": 0.0,
+            "title": "Hp Current"
+          },
+          "hp_max": {
+            "type": "integer",
+            "maximum": 999.0,
+            "minimum": 1.0,
+            "title": "Hp Max"
+          },
+          "conditions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 8,
+            "title": "Conditions"
+          },
+          "character_link": {
+            "type": "boolean",
+            "title": "Character Link",
+            "default": false
           },
           "order": {
             "type": "integer",
-            "title": "Order"
+            "minimum": 0.0,
+            "title": "Order",
+            "default": 0
           },
           "npc_profile": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/NPCProfile"
+                "$ref": "#/components/schemas/NPCProfile-Input"
               },
               {
                 "type": "null"
@@ -4434,33 +5061,37 @@
         "type": "object",
         "required": [
           "name",
-          "side",
           "initiative",
           "hp_current",
-          "hp_max",
-          "id",
-          "order"
+          "hp_max"
         ],
-        "title": "EncounterParticipantResp"
+        "title": "EncounterParticipantIn",
+        "description": "Canonical encounter-participant request shape."
       },
       "EncounterResp": {
         "properties": {
           "id": {
             "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
             "title": "Id"
           },
           "active": {
             "type": "boolean",
-            "title": "Active"
+            "title": "Active",
+            "default": true
           },
           "round": {
             "type": "integer",
-            "title": "Round"
+            "minimum": 1.0,
+            "title": "Round",
+            "default": 1
           },
           "active_participant_id": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 64
               },
               {
                 "type": "null"
@@ -4470,9 +5101,10 @@
           },
           "participants": {
             "items": {
-              "$ref": "#/components/schemas/EncounterParticipantResp"
+              "$ref": "#/components/schemas/CombatParticipant"
             },
             "type": "array",
+            "maxItems": 30,
             "title": "Participants"
           },
           "ruleset": {
@@ -4492,13 +5124,75 @@
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "id",
-          "active",
-          "round",
-          "active_participant_id",
           "participants"
         ],
-        "title": "EncounterResp"
+        "title": "EncounterResp",
+        "description": "Canonical encounter response shape."
+      },
+      "EndTurnStep": {
+        "properties": {
+          "ruleset": {
+            "type": "string",
+            "const": "5.5e",
+            "title": "Ruleset",
+            "default": "5.5e"
+          },
+          "tool": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tool"
+          },
+          "args": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Args"
+          },
+          "target_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Id"
+          },
+          "target_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Target Ids"
+          },
+          "kind": {
+            "type": "string",
+            "const": "end-turn",
+            "title": "Kind",
+            "default": "end-turn"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "EndTurnStep"
       },
       "EntityKind": {
         "type": "string",
@@ -4520,6 +5214,67 @@
           "rejected"
         ],
         "title": "EntityStatus"
+      },
+      "EquipSlot": {
+        "type": "string",
+        "enum": [
+          "main_hand",
+          "off_hand",
+          "two_hand",
+          "armor",
+          "shield",
+          "head",
+          "neck",
+          "cloak",
+          "hands",
+          "ring_1",
+          "ring_2",
+          "waist",
+          "feet",
+          "none"
+        ],
+        "title": "EquipSlot"
+      },
+      "EquipmentLoadout": {
+        "properties": {
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "weapons": {
+            "items": {
+              "$ref": "#/components/schemas/WeaponItem"
+            },
+            "type": "array",
+            "title": "Weapons"
+          },
+          "armor": {
+            "items": {
+              "$ref": "#/components/schemas/ArmorItem"
+            },
+            "type": "array",
+            "title": "Armor"
+          },
+          "wondrous_items": {
+            "items": {
+              "$ref": "#/components/schemas/WondrousItem"
+            },
+            "type": "array",
+            "title": "Wondrous Items"
+          },
+          "max_attuned_items": {
+            "type": "integer",
+            "maximum": 6.0,
+            "minimum": 1.0,
+            "title": "Max Attuned Items",
+            "default": 3
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "EquipmentLoadout",
+        "description": "Manages equipped weapons, armor, shield, wondrous gear, and attunement."
       },
       "FiniteActionEconomy": {
         "properties": {
@@ -4628,6 +5383,114 @@
         ],
         "title": "HealCommand"
       },
+      "HirelingRetainer": {
+        "properties": {
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Name"
+          },
+          "role": {
+            "type": "string",
+            "title": "Role",
+            "default": ""
+          },
+          "wage_gp_per_day": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Wage Gp Per Day",
+            "default": 0.2
+          },
+          "loyalty": {
+            "type": "integer",
+            "maximum": 20.0,
+            "minimum": 0.0,
+            "title": "Loyalty",
+            "default": 10
+          },
+          "notes": {
+            "type": "string",
+            "title": "Notes",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "HirelingRetainer"
+      },
+      "HitPoints": {
+        "properties": {
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "current": {
+            "type": "integer",
+            "maximum": 999.0,
+            "minimum": 0.0,
+            "title": "Current",
+            "default": 10
+          },
+          "maximum": {
+            "type": "integer",
+            "maximum": 999.0,
+            "minimum": 1.0,
+            "title": "Maximum",
+            "default": 10
+          },
+          "temporary": {
+            "type": "integer",
+            "maximum": 999.0,
+            "minimum": 0.0,
+            "title": "Temporary",
+            "default": 0
+          },
+          "hit_dice_current": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Hit Dice Current"
+          },
+          "hit_dice_max": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Hit Dice Max"
+          },
+          "death_successes": {
+            "type": "integer",
+            "maximum": 3.0,
+            "minimum": 0.0,
+            "title": "Death Successes",
+            "default": 0
+          },
+          "death_failures": {
+            "type": "integer",
+            "maximum": 3.0,
+            "minimum": 0.0,
+            "title": "Death Failures",
+            "default": 0
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "HitPoints"
+      },
       "IntelligenceStatusResp": {
         "properties": {
           "model_loaded": {
@@ -4671,6 +5534,175 @@
           "model_loaded": true,
           "queue_position": 2
         }
+      },
+      "InventoryItemBase": {
+        "properties": {
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "item_slug": {
+            "type": "string",
+            "title": "Item Slug",
+            "default": ""
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Name"
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Quantity",
+            "default": 1
+          },
+          "unit_weight_lb": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Unit Weight Lb",
+            "default": 0.0
+          },
+          "unit_value_gp": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Unit Value Gp",
+            "default": 0.0
+          },
+          "rarity": {
+            "type": "string",
+            "enum": [
+              "common",
+              "uncommon",
+              "rare",
+              "very_rare",
+              "legendary",
+              "artifact",
+              "unique"
+            ],
+            "title": "Rarity",
+            "default": "common"
+          },
+          "magical": {
+            "type": "boolean",
+            "title": "Magical",
+            "default": false
+          },
+          "requires_attunement": {
+            "type": "boolean",
+            "title": "Requires Attunement",
+            "default": false
+          },
+          "attuned": {
+            "type": "boolean",
+            "title": "Attuned",
+            "default": false
+          },
+          "container_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Container Id"
+          },
+          "notes": {
+            "type": "string",
+            "title": "Notes",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "InventoryItemBase",
+        "description": "Shared mutable fields for all carried or stored items."
+      },
+      "InventoryLedger": {
+        "properties": {
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "equipment": {
+            "$ref": "#/components/schemas/EquipmentLoadout"
+          },
+          "consumables": {
+            "items": {
+              "$ref": "#/components/schemas/ConsumableItem"
+            },
+            "type": "array",
+            "title": "Consumables"
+          },
+          "general_items": {
+            "items": {
+              "$ref": "#/components/schemas/InventoryItemBase"
+            },
+            "type": "array",
+            "title": "General Items"
+          },
+          "quest_items": {
+            "items": {
+              "$ref": "#/components/schemas/QuestItem"
+            },
+            "type": "array",
+            "title": "Quest Items"
+          },
+          "containers": {
+            "items": {
+              "$ref": "#/components/schemas/ContainerItem"
+            },
+            "type": "array",
+            "title": "Containers"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "InventoryLedger",
+        "description": "Unified mutable inventory container for a character or party."
+      },
+      "KnownSpell": {
+        "properties": {
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "spell_slug": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "title": "Spell Slug"
+          },
+          "prepared": {
+            "type": "boolean",
+            "title": "Prepared",
+            "default": false
+          },
+          "always_prepared": {
+            "type": "boolean",
+            "title": "Always Prepared",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "spell_slug"
+        ],
+        "title": "KnownSpell"
       },
       "LevelUpCommand": {
         "properties": {
@@ -4748,6 +5780,32 @@
         ],
         "title": "LevelUpCommand"
       },
+      "MessageCancelResp": {
+        "properties": {
+          "message_id": {
+            "type": "string",
+            "title": "Message Id",
+            "description": "Server-generated message id"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "description": "Resulting message status"
+          },
+          "cancelled": {
+            "type": "boolean",
+            "title": "Cancelled",
+            "description": "Whether cancellation was recorded"
+          }
+        },
+        "type": "object",
+        "required": [
+          "message_id",
+          "status",
+          "cancelled"
+        ],
+        "title": "MessageCancelResp"
+      },
       "MessageCreateReq": {
         "properties": {
           "client_message_id": {
@@ -4816,6 +5874,89 @@
           "narrative_only": false,
           "role": "user"
         }
+      },
+      "MessageListResp": {
+        "properties": {
+          "messages": {
+            "items": {
+              "$ref": "#/components/schemas/MessageResp"
+            },
+            "type": "array",
+            "title": "Messages"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor",
+            "description": "Cursor for next page (opaque)"
+          },
+          "total": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total",
+            "description": "Optional total count (if available)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "messages"
+        ],
+        "title": "MessageListResp",
+        "example": {
+          "messages": [
+            {
+              "client_message_id": "client-123",
+              "content": "A band of goblins springs from the underbrush...",
+              "created_at": "2026-09-26T12:34:56Z",
+              "id": "a1b2c3d4-...",
+              "meta": {
+                "length_tokens": 42
+              },
+              "role": "assistant",
+              "status": "completed",
+              "updated_at": "2026-09-26T12:35:10Z"
+            }
+          ],
+          "total": 1
+        }
+      },
+      "MessageQueueFullResp": {
+        "properties": {
+          "message_id": {
+            "type": "string",
+            "title": "Message Id",
+            "description": "Stored message id"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "description": "Queue-full status"
+          },
+          "retry_after": {
+            "type": "integer",
+            "title": "Retry After",
+            "description": "Retry delay in seconds"
+          }
+        },
+        "type": "object",
+        "required": [
+          "message_id",
+          "status",
+          "retry_after"
+        ],
+        "title": "MessageQueueFullResp"
       },
       "MessageResp": {
         "properties": {
@@ -4930,6 +6071,104 @@
           "updated_at": "2026-09-26T12:35:10Z"
         }
       },
+      "MessageStatusResp": {
+        "properties": {
+          "message_id": {
+            "type": "string",
+            "title": "Message Id",
+            "description": "Server-generated message id"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "description": "Message status: queued|running|completed|error|cancelled"
+          },
+          "meta": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meta",
+            "description": "Optional structured metadata"
+          },
+          "queue_position": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Queue Position",
+            "description": "Best-effort queue position"
+          },
+          "estimated_wait_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimated Wait Seconds",
+            "description": "Best-effort ETA in seconds"
+          }
+        },
+        "type": "object",
+        "required": [
+          "message_id",
+          "status"
+        ],
+        "title": "MessageStatusResp",
+        "example": {
+          "estimated_wait_seconds": 12.5,
+          "message_id": "a1b2c3d4-...",
+          "meta": {
+            "priority": "normal"
+          },
+          "queue_position": 3,
+          "status": "queued"
+        }
+      },
+      "MessageSubmitResp": {
+        "properties": {
+          "message_id": {
+            "type": "string",
+            "title": "Message Id",
+            "description": "Server-generated message id"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "description": "Submission status"
+          },
+          "queue_position": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Queue Position",
+            "description": "Best-effort queue position"
+          }
+        },
+        "type": "object",
+        "required": [
+          "message_id",
+          "status"
+        ],
+        "title": "MessageSubmitResp"
+      },
       "MessageUpdateReq": {
         "properties": {
           "content": {
@@ -4961,6 +6200,173 @@
         "additionalProperties": false,
         "type": "object",
         "title": "MessageUpdateReq"
+      },
+      "MountOrVehicle": {
+        "properties": {
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Name"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "mount",
+              "land_vehicle",
+              "water_vehicle",
+              "air_vehicle"
+            ],
+            "title": "Kind",
+            "default": "mount"
+          },
+          "creature_slug": {
+            "type": "string",
+            "title": "Creature Slug",
+            "default": ""
+          },
+          "armor_class": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Armor Class",
+            "default": 10
+          },
+          "max_hp": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Max Hp",
+            "default": 15
+          },
+          "current_hp": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Current Hp",
+            "default": 15
+          },
+          "speed_ft": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Speed Ft",
+            "default": 60
+          },
+          "carrying_capacity_lb": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Carrying Capacity Lb",
+            "default": 480.0
+          },
+          "crew_required": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Crew Required",
+            "default": 0
+          },
+          "passenger_capacity": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Passenger Capacity",
+            "default": 1
+          },
+          "stabled_location": {
+            "type": "string",
+            "title": "Stabled Location",
+            "default": ""
+          },
+          "notes": {
+            "type": "string",
+            "title": "Notes",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "MountOrVehicle",
+        "description": "Mutable mount or vehicle owned by a character or party."
+      },
+      "MoveStep": {
+        "properties": {
+          "ruleset": {
+            "type": "string",
+            "const": "5.5e",
+            "title": "Ruleset",
+            "default": "5.5e"
+          },
+          "tool": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tool"
+          },
+          "args": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Args"
+          },
+          "target_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Id"
+          },
+          "target_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Target Ids"
+          },
+          "kind": {
+            "type": "string",
+            "const": "move",
+            "title": "Kind",
+            "default": "move"
+          },
+          "distance_feet": {
+            "type": "integer",
+            "maximum": 300.0,
+            "minimum": 0.0,
+            "title": "Distance Feet"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "distance_feet"
+        ],
+        "title": "MoveStep"
       },
       "MovementState": {
         "properties": {
@@ -5076,42 +6482,66 @@
         ],
         "title": "MutationAuditRecord"
       },
-      "NPCProfile": {
+      "NPCProfile-Input": {
         "properties": {
           "updated_at": {
             "type": "string",
             "format": "date-time",
             "title": "Updated At"
           },
-          "spellcasting": {
-            "additionalProperties": true,
-            "type": "object",
-            "title": "Spellcasting"
+          "abilities": {
+            "$ref": "#/components/schemas/AbilityScores-Input"
           },
-          "features": {
-            "additionalProperties": true,
-            "type": "object",
-            "title": "Features"
+          "progression": {
+            "$ref": "#/components/schemas/CharacterProgression"
           },
           "proficiencies": {
-            "additionalProperties": true,
-            "type": "object",
-            "title": "Proficiencies"
+            "$ref": "#/components/schemas/CharacterProficiencies"
           },
-          "checks_and_saves": {
-            "additionalProperties": true,
-            "type": "object",
-            "title": "Checks And Saves"
+          "skills": {
+            "$ref": "#/components/schemas/CharacterSkills"
+          },
+          "spellcasting": {
+            "$ref": "#/components/schemas/SpellcastingProfile"
           },
           "combat_stats": {
             "$ref": "#/components/schemas/EconomyCombatStats"
           },
-          "inventory_charges": {
-            "additionalProperties": {
-              "type": "integer"
-            },
-            "type": "object",
-            "title": "Inventory Charges"
+          "resources": {
+            "$ref": "#/components/schemas/PersistentResourceState"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "NPCProfile"
+      },
+      "NPCProfile-Output": {
+        "properties": {
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "abilities": {
+            "$ref": "#/components/schemas/app__models__character__ability__AbilityScores"
+          },
+          "progression": {
+            "$ref": "#/components/schemas/CharacterProgression"
+          },
+          "proficiencies": {
+            "$ref": "#/components/schemas/CharacterProficiencies"
+          },
+          "skills": {
+            "$ref": "#/components/schemas/CharacterSkills"
+          },
+          "spellcasting": {
+            "$ref": "#/components/schemas/SpellcastingProfile"
+          },
+          "combat_stats": {
+            "$ref": "#/components/schemas/EconomyCombatStats"
+          },
+          "resources": {
+            "$ref": "#/components/schemas/PersistentResourceState"
           }
         },
         "additionalProperties": false,
@@ -5188,6 +6618,90 @@
         ],
         "title": "ParticipantEconomyState"
       },
+      "PersistentEconomyProfile": {
+        "properties": {
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "combat_stats": {
+            "$ref": "#/components/schemas/EconomyCombatStats"
+          },
+          "resources": {
+            "$ref": "#/components/schemas/PersistentResourceState"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "PersistentEconomyProfile"
+      },
+      "PersistentResource": {
+        "properties": {
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "remaining": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Remaining"
+          },
+          "maximum": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Maximum"
+          },
+          "recharge_on": {
+            "type": "string",
+            "enum": [
+              "none",
+              "turn",
+              "dawn",
+              "short_rest",
+              "long_rest"
+            ],
+            "title": "Recharge On",
+            "default": "none"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "remaining",
+          "maximum"
+        ],
+        "title": "PersistentResource",
+        "description": "One bounded, typed limited-use resource."
+      },
+      "PersistentResourceState": {
+        "properties": {
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "features": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/PersistentResource"
+            },
+            "type": "object",
+            "title": "Features"
+          },
+          "inventory_charges": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/PersistentResource"
+            },
+            "type": "object",
+            "title": "Inventory Charges"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "PersistentResourceState",
+        "description": "Canonical limited-use state shared by Character and NPC actors."
+      },
       "PlanProgress": {
         "properties": {
           "updated_at": {
@@ -5238,6 +6752,201 @@
           "revision"
         ],
         "title": "PreviewDraftAction"
+      },
+      "QuestItem": {
+        "properties": {
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "item_slug": {
+            "type": "string",
+            "title": "Item Slug",
+            "default": ""
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Name"
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Quantity",
+            "default": 1
+          },
+          "unit_weight_lb": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Unit Weight Lb",
+            "default": 0.0
+          },
+          "unit_value_gp": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Unit Value Gp",
+            "default": 0.0
+          },
+          "rarity": {
+            "type": "string",
+            "enum": [
+              "common",
+              "uncommon",
+              "rare",
+              "very_rare",
+              "legendary",
+              "artifact",
+              "unique"
+            ],
+            "title": "Rarity",
+            "default": "common"
+          },
+          "magical": {
+            "type": "boolean",
+            "title": "Magical",
+            "default": false
+          },
+          "requires_attunement": {
+            "type": "boolean",
+            "title": "Requires Attunement",
+            "default": false
+          },
+          "attuned": {
+            "type": "boolean",
+            "title": "Attuned",
+            "default": false
+          },
+          "container_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Container Id"
+          },
+          "notes": {
+            "type": "string",
+            "title": "Notes",
+            "default": ""
+          },
+          "quest_slug": {
+            "type": "string",
+            "title": "Quest Slug",
+            "default": ""
+          },
+          "origin_location": {
+            "type": "string",
+            "title": "Origin Location",
+            "default": ""
+          },
+          "is_key_item": {
+            "type": "boolean",
+            "title": "Is Key Item",
+            "default": true
+          },
+          "revealed_lore": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Revealed Lore"
+          },
+          "handed_over_to": {
+            "type": "string",
+            "title": "Handed Over To",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "QuestItem",
+        "description": "Plot-critical or key narrative item tracked across the campaign."
+      },
+      "ReactionStep": {
+        "properties": {
+          "ruleset": {
+            "type": "string",
+            "const": "5.5e",
+            "title": "Ruleset",
+            "default": "5.5e"
+          },
+          "tool": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tool"
+          },
+          "args": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Args"
+          },
+          "target_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Id"
+          },
+          "target_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Target Ids"
+          },
+          "kind": {
+            "type": "string",
+            "const": "reaction",
+            "title": "Kind",
+            "default": "reaction"
+          },
+          "action_id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "title": "Action Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "action_id"
+        ],
+        "title": "ReactionStep"
       },
       "RemoveConditionCommand": {
         "properties": {
@@ -5299,6 +7008,81 @@
           "condition"
         ],
         "title": "RemoveConditionCommand"
+      },
+      "ResourceStep": {
+        "properties": {
+          "ruleset": {
+            "type": "string",
+            "const": "5.5e",
+            "title": "Ruleset",
+            "default": "5.5e"
+          },
+          "tool": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tool"
+          },
+          "args": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Args"
+          },
+          "target_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Id"
+          },
+          "target_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Target Ids"
+          },
+          "kind": {
+            "type": "string",
+            "const": "resource",
+            "title": "Kind",
+            "default": "resource"
+          },
+          "resource_id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "title": "Resource Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "resource_id"
+        ],
+        "title": "ResourceStep"
       },
       "RestartTurnAction": {
         "properties": {
@@ -5419,6 +7203,93 @@
         ],
         "title": "RuleListResp",
         "description": "Read-only rules catalog envelope."
+      },
+      "SaveStep": {
+        "properties": {
+          "ruleset": {
+            "type": "string",
+            "const": "5.5e",
+            "title": "Ruleset",
+            "default": "5.5e"
+          },
+          "tool": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tool"
+          },
+          "args": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Args"
+          },
+          "target_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Id"
+          },
+          "target_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Target Ids"
+          },
+          "kind": {
+            "type": "string",
+            "const": "save",
+            "title": "Kind",
+            "default": "save"
+          },
+          "ability": {
+            "type": "string",
+            "enum": [
+              "strength",
+              "dexterity",
+              "constitution",
+              "intelligence",
+              "wisdom",
+              "charisma"
+            ],
+            "title": "Ability"
+          },
+          "dc": {
+            "type": "integer",
+            "maximum": 30.0,
+            "minimum": 1.0,
+            "title": "Dc"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ability",
+          "dc"
+        ],
+        "title": "SaveStep"
       },
       "SessionCreateReq": {
         "properties": {
@@ -5596,6 +7467,108 @@
         "title": "SpeciesListResp",
         "description": "Read-only species catalog envelope."
       },
+      "SpellSlotPool": {
+        "properties": {
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "slot_level": {
+            "type": "integer",
+            "maximum": 9.0,
+            "minimum": 1.0,
+            "title": "Slot Level"
+          },
+          "max_slots": {
+            "type": "integer",
+            "maximum": 10.0,
+            "minimum": 0.0,
+            "title": "Max Slots",
+            "default": 0
+          },
+          "used_slots": {
+            "type": "integer",
+            "maximum": 10.0,
+            "minimum": 0.0,
+            "title": "Used Slots",
+            "default": 0
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "slot_level"
+        ],
+        "title": "SpellSlotPool",
+        "description": "Tracks max and expended spell slots for a single slot level."
+      },
+      "SpellcastingProfile": {
+        "properties": {
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "spellcasting_ability": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "strength",
+                  "dexterity",
+                  "constitution",
+                  "intelligence",
+                  "wisdom",
+                  "charisma"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spellcasting Ability"
+          },
+          "slots": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/SpellSlotPool"
+            },
+            "type": "object",
+            "title": "Slots"
+          },
+          "pact_slots": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SpellSlotPool"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "spells": {
+            "items": {
+              "$ref": "#/components/schemas/KnownSpell"
+            },
+            "type": "array",
+            "title": "Spells"
+          },
+          "dc_bonus": {
+            "type": "integer",
+            "title": "Dc Bonus",
+            "default": 0
+          },
+          "attack_bonus": {
+            "type": "integer",
+            "title": "Attack Bonus",
+            "default": 0
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "SpellcastingProfile",
+        "description": "Mutable spellcasting state: slots, pact magic, known/prepared spells, DC."
+      },
       "StartTurnAction": {
         "properties": {
           "action": {
@@ -5665,6 +7638,178 @@
           "desc"
         ],
         "title": "StatEntry"
+      },
+      "StrongholdAsset-Input": {
+        "properties": {
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Name"
+          },
+          "asset_type": {
+            "type": "string",
+            "title": "Asset Type",
+            "default": "bastion"
+          },
+          "location": {
+            "type": "string",
+            "title": "Location",
+            "default": ""
+          },
+          "treasury": {
+            "$ref": "#/components/schemas/Treasure-Input"
+          },
+          "upkeep_gp_per_tenday": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Upkeep Gp Per Tenday",
+            "default": 0.0
+          },
+          "facilities": {
+            "items": {
+              "$ref": "#/components/schemas/StrongholdFacility"
+            },
+            "type": "array",
+            "title": "Facilities"
+          },
+          "retainers": {
+            "items": {
+              "$ref": "#/components/schemas/HirelingRetainer"
+            },
+            "type": "array",
+            "title": "Retainers"
+          },
+          "notes": {
+            "type": "string",
+            "title": "Notes",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "StrongholdAsset",
+        "description": "Bastion, tavern, keep, or guildhall controlled by the party or character."
+      },
+      "StrongholdAsset-Output": {
+        "properties": {
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Name"
+          },
+          "asset_type": {
+            "type": "string",
+            "title": "Asset Type",
+            "default": "bastion"
+          },
+          "location": {
+            "type": "string",
+            "title": "Location",
+            "default": ""
+          },
+          "treasury": {
+            "$ref": "#/components/schemas/Treasure-Output"
+          },
+          "upkeep_gp_per_tenday": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Upkeep Gp Per Tenday",
+            "default": 0.0
+          },
+          "facilities": {
+            "items": {
+              "$ref": "#/components/schemas/StrongholdFacility"
+            },
+            "type": "array",
+            "title": "Facilities"
+          },
+          "retainers": {
+            "items": {
+              "$ref": "#/components/schemas/HirelingRetainer"
+            },
+            "type": "array",
+            "title": "Retainers"
+          },
+          "notes": {
+            "type": "string",
+            "title": "Notes",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "StrongholdAsset",
+        "description": "Bastion, tavern, keep, or guildhall controlled by the party or character."
+      },
+      "StrongholdFacility": {
+        "properties": {
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Name"
+          },
+          "facility_type": {
+            "type": "string",
+            "title": "Facility Type",
+            "default": ""
+          },
+          "tier": {
+            "type": "integer",
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Tier",
+            "default": 1
+          },
+          "operational": {
+            "type": "boolean",
+            "title": "Operational",
+            "default": true
+          },
+          "notes": {
+            "type": "string",
+            "title": "Notes",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "StrongholdFacility"
       },
       "TempHpCommand": {
         "properties": {
@@ -5856,6 +8001,62 @@
             }
           ]
         }
+      },
+      "Treasure-Input": {
+        "properties": {
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "purse": {
+            "$ref": "#/components/schemas/CurrencyPurse"
+          },
+          "valuables": {
+            "items": {
+              "$ref": "#/components/schemas/ValuablesEntry-Input"
+            },
+            "type": "array",
+            "title": "Valuables"
+          },
+          "coin_weight_divisor": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Coin Weight Divisor",
+            "default": 50
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "Treasure"
+      },
+      "Treasure-Output": {
+        "properties": {
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "purse": {
+            "$ref": "#/components/schemas/CurrencyPurse"
+          },
+          "valuables": {
+            "items": {
+              "$ref": "#/components/schemas/ValuablesEntry-Output"
+            },
+            "type": "array",
+            "title": "Valuables"
+          },
+          "coin_weight_divisor": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Coin Weight Divisor",
+            "default": 50
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "Treasure"
       },
       "TurnCommitResultResp": {
         "properties": {
@@ -6119,45 +8320,45 @@
             "items": {
               "oneOf": [
                 {
-                  "$ref": "#/components/schemas/DraftMoveStep"
+                  "$ref": "#/components/schemas/MoveStep"
                 },
                 {
-                  "$ref": "#/components/schemas/DraftActionStep"
+                  "$ref": "#/components/schemas/ActionStep"
                 },
                 {
-                  "$ref": "#/components/schemas/DraftBonusStep"
+                  "$ref": "#/components/schemas/BonusStep"
                 },
                 {
-                  "$ref": "#/components/schemas/DraftReactionStep"
+                  "$ref": "#/components/schemas/ReactionStep"
                 },
                 {
-                  "$ref": "#/components/schemas/DraftCheckStep"
+                  "$ref": "#/components/schemas/CheckStep"
                 },
                 {
-                  "$ref": "#/components/schemas/DraftSaveStep"
+                  "$ref": "#/components/schemas/SaveStep"
                 },
                 {
-                  "$ref": "#/components/schemas/DraftCastStep"
+                  "$ref": "#/components/schemas/CastStep"
                 },
                 {
-                  "$ref": "#/components/schemas/DraftResourceStep"
+                  "$ref": "#/components/schemas/ResourceStep"
                 },
                 {
-                  "$ref": "#/components/schemas/DraftEndTurnStep"
+                  "$ref": "#/components/schemas/EndTurnStep"
                 }
               ],
               "discriminator": {
                 "propertyName": "kind",
                 "mapping": {
-                  "action": "#/components/schemas/DraftActionStep",
-                  "bonus": "#/components/schemas/DraftBonusStep",
-                  "cast": "#/components/schemas/DraftCastStep",
-                  "check": "#/components/schemas/DraftCheckStep",
-                  "end-turn": "#/components/schemas/DraftEndTurnStep",
-                  "move": "#/components/schemas/DraftMoveStep",
-                  "reaction": "#/components/schemas/DraftReactionStep",
-                  "resource": "#/components/schemas/DraftResourceStep",
-                  "save": "#/components/schemas/DraftSaveStep"
+                  "action": "#/components/schemas/ActionStep",
+                  "bonus": "#/components/schemas/BonusStep",
+                  "cast": "#/components/schemas/CastStep",
+                  "check": "#/components/schemas/CheckStep",
+                  "end-turn": "#/components/schemas/EndTurnStep",
+                  "move": "#/components/schemas/MoveStep",
+                  "reaction": "#/components/schemas/ReactionStep",
+                  "resource": "#/components/schemas/ResourceStep",
+                  "save": "#/components/schemas/SaveStep"
                 }
               }
             },
@@ -6372,6 +8573,149 @@
         ],
         "title": "ValidationError"
       },
+      "ValuablesCategory": {
+        "type": "string",
+        "enum": [
+          "gem",
+          "art_object",
+          "trade_good",
+          "bullion",
+          "other"
+        ],
+        "title": "ValuablesCategory"
+      },
+      "ValuablesEntry-Input": {
+        "properties": {
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "category": {
+            "$ref": "#/components/schemas/ValuablesCategory",
+            "default": "other"
+          },
+          "unit_value_gp": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+              }
+            ],
+            "title": "Unit Value Gp",
+            "default": "0"
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Quantity",
+            "default": 1
+          },
+          "unit_weight_lb": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+              }
+            ],
+            "title": "Unit Weight Lb",
+            "default": "0"
+          },
+          "appraised": {
+            "type": "boolean",
+            "title": "Appraised",
+            "default": true
+          },
+          "notes": {
+            "type": "string",
+            "title": "Notes",
+            "default": ""
+          },
+          "location": {
+            "type": "string",
+            "title": "Location",
+            "default": "carried"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "ValuablesEntry"
+      },
+      "ValuablesEntry-Output": {
+        "properties": {
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "category": {
+            "$ref": "#/components/schemas/ValuablesCategory",
+            "default": "other"
+          },
+          "unit_value_gp": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Unit Value Gp",
+            "default": "0"
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Quantity",
+            "default": 1
+          },
+          "unit_weight_lb": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Unit Weight Lb",
+            "default": "0"
+          },
+          "appraised": {
+            "type": "boolean",
+            "title": "Appraised",
+            "default": true
+          },
+          "notes": {
+            "type": "string",
+            "title": "Notes",
+            "default": ""
+          },
+          "location": {
+            "type": "string",
+            "title": "Location",
+            "default": "carried"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "ValuablesEntry"
+      },
       "Weapon": {
         "properties": {
           "id": {
@@ -6499,6 +8843,152 @@
         ],
         "title": "Weapon"
       },
+      "WeaponItem": {
+        "properties": {
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "item_slug": {
+            "type": "string",
+            "title": "Item Slug",
+            "default": ""
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Name"
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Quantity",
+            "default": 1
+          },
+          "unit_weight_lb": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Unit Weight Lb",
+            "default": 0.0
+          },
+          "unit_value_gp": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Unit Value Gp",
+            "default": 0.0
+          },
+          "rarity": {
+            "type": "string",
+            "enum": [
+              "common",
+              "uncommon",
+              "rare",
+              "very_rare",
+              "legendary",
+              "artifact",
+              "unique"
+            ],
+            "title": "Rarity",
+            "default": "common"
+          },
+          "magical": {
+            "type": "boolean",
+            "title": "Magical",
+            "default": false
+          },
+          "requires_attunement": {
+            "type": "boolean",
+            "title": "Requires Attunement",
+            "default": false
+          },
+          "attuned": {
+            "type": "boolean",
+            "title": "Attuned",
+            "default": false
+          },
+          "container_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Container Id"
+          },
+          "notes": {
+            "type": "string",
+            "title": "Notes",
+            "default": ""
+          },
+          "weapon_slug": {
+            "type": "string",
+            "title": "Weapon Slug",
+            "default": ""
+          },
+          "equipped_slot": {
+            "$ref": "#/components/schemas/EquipSlot",
+            "default": "none"
+          },
+          "damage_dice": {
+            "type": "string",
+            "title": "Damage Dice",
+            "default": "1d4"
+          },
+          "damage_type": {
+            "type": "string",
+            "title": "Damage Type",
+            "default": "bludgeoning"
+          },
+          "versatile_dice": {
+            "type": "string",
+            "title": "Versatile Dice",
+            "default": ""
+          },
+          "weapon_properties": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Weapon Properties"
+          },
+          "range_normal": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Range Normal",
+            "default": 5
+          },
+          "range_long": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Range Long",
+            "default": 5
+          },
+          "attack_bonus": {
+            "type": "integer",
+            "title": "Attack Bonus",
+            "default": 0
+          },
+          "damage_bonus": {
+            "type": "integer",
+            "title": "Damage Bonus",
+            "default": 0
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "WeaponItem",
+        "description": "Mutable weapon instance referencing canonical weapon stats by slug."
+      },
       "WeaponListResp": {
         "properties": {
           "weapons": {
@@ -6516,6 +9006,137 @@
         ],
         "title": "WeaponListResp",
         "description": "Read-only weapons catalog envelope."
+      },
+      "WondrousItem": {
+        "properties": {
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "item_slug": {
+            "type": "string",
+            "title": "Item Slug",
+            "default": ""
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Name"
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Quantity",
+            "default": 1
+          },
+          "unit_weight_lb": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Unit Weight Lb",
+            "default": 0.0
+          },
+          "unit_value_gp": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Unit Value Gp",
+            "default": 0.0
+          },
+          "rarity": {
+            "type": "string",
+            "enum": [
+              "common",
+              "uncommon",
+              "rare",
+              "very_rare",
+              "legendary",
+              "artifact",
+              "unique"
+            ],
+            "title": "Rarity",
+            "default": "common"
+          },
+          "magical": {
+            "type": "boolean",
+            "title": "Magical",
+            "default": false
+          },
+          "requires_attunement": {
+            "type": "boolean",
+            "title": "Requires Attunement",
+            "default": false
+          },
+          "attuned": {
+            "type": "boolean",
+            "title": "Attuned",
+            "default": false
+          },
+          "container_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Container Id"
+          },
+          "notes": {
+            "type": "string",
+            "title": "Notes",
+            "default": ""
+          },
+          "equipped_slot": {
+            "$ref": "#/components/schemas/EquipSlot",
+            "default": "none"
+          },
+          "max_charges": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Charges"
+          },
+          "charges_remaining": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Charges Remaining"
+          },
+          "recharge_formula": {
+            "type": "string",
+            "title": "Recharge Formula",
+            "default": ""
+          },
+          "ac_bonus": {
+            "type": "integer",
+            "title": "Ac Bonus",
+            "default": 0
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "WondrousItem",
+        "description": "Equippable wondrous gear, rings, staffs, or charged magic items."
       },
       "WorldEntityCreateReq": {
         "properties": {
@@ -6728,132 +9349,97 @@
         ],
         "title": "WorldEntityResp"
       },
-      "ClassFact": {
+      "app__models__character__ability__AbilityScores": {
         "properties": {
-          "kind": {
+          "updated_at": {
             "type": "string",
-            "enum": [
-              "hit_die",
-              "feature"
-            ],
-            "title": "Kind"
+            "format": "date-time",
+            "title": "Updated At"
           },
-          "value": {
-            "type": "string",
-            "minLength": 1,
-            "title": "Value"
+          "strength": {
+            "type": "integer",
+            "maximum": 30.0,
+            "minimum": 0.0,
+            "title": "Strength",
+            "default": 10
           },
-          "level": {
-            "anyOf": [
-              {
-                "type": "integer",
-                "maximum": 20.0,
-                "minimum": 1.0
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Level"
+          "dexterity": {
+            "type": "integer",
+            "maximum": 30.0,
+            "minimum": 0.0,
+            "title": "Dexterity",
+            "default": 10
+          },
+          "constitution": {
+            "type": "integer",
+            "maximum": 30.0,
+            "minimum": 0.0,
+            "title": "Constitution",
+            "default": 10
+          },
+          "intelligence": {
+            "type": "integer",
+            "maximum": 30.0,
+            "minimum": 0.0,
+            "title": "Intelligence",
+            "default": 10
+          },
+          "wisdom": {
+            "type": "integer",
+            "maximum": 30.0,
+            "minimum": 0.0,
+            "title": "Wisdom",
+            "default": 10
+          },
+          "charisma": {
+            "type": "integer",
+            "maximum": 30.0,
+            "minimum": 0.0,
+            "title": "Charisma",
+            "default": 10
           }
         },
         "additionalProperties": false,
         "type": "object",
-        "required": [
-          "kind",
-          "value"
-        ],
-        "title": "ClassFact"
+        "title": "AbilityScores",
+        "description": "The six mutable ability scores for a character."
       },
-      "ClassCatalogEntry": {
+      "app__reference__creatures__AbilityScores": {
         "properties": {
-          "id": {
-            "type": "string",
-            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
-            "title": "Id"
+          "strength": {
+            "type": "integer",
+            "title": "Strength",
+            "default": 10
           },
-          "name": {
-            "type": "string",
-            "minLength": 1,
-            "title": "Name"
+          "dexterity": {
+            "type": "integer",
+            "title": "Dexterity",
+            "default": 10
           },
-          "edition": {
-            "type": "string",
-            "const": "5.5e",
-            "title": "Edition"
+          "constitution": {
+            "type": "integer",
+            "title": "Constitution",
+            "default": 10
           },
-          "source": {
-            "type": "string",
-            "minLength": 1,
-            "title": "Source"
+          "intelligence": {
+            "type": "integer",
+            "title": "Intelligence",
+            "default": 10
           },
-          "publisher": {
-            "type": "string",
-            "minLength": 1,
-            "title": "Publisher"
+          "wisdom": {
+            "type": "integer",
+            "title": "Wisdom",
+            "default": 10
           },
-          "third_party": {
-            "type": "boolean",
-            "const": false,
-            "title": "Third Party"
-          },
-          "source_key": {
-            "type": "string",
-            "minLength": 1,
-            "title": "Source Key"
-          },
-          "parent_id": {
-            "anyOf": [
-              {
-                "type": "string",
-                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Parent Id"
-          },
-          "facts": {
-            "items": {
-              "$ref": "#/components/schemas/ClassFact"
-            },
-            "type": "array",
-            "minItems": 1,
-            "title": "Facts"
+          "charisma": {
+            "type": "integer",
+            "title": "Charisma",
+            "default": 10
           }
         },
         "additionalProperties": false,
         "type": "object",
-        "required": [
-          "id",
-          "name",
-          "edition",
-          "source",
-          "publisher",
-          "third_party",
-          "source_key",
-          "facts"
-        ],
-        "title": "ClassCatalogEntry"
-      },
-      "ClassesListResp": {
-        "properties": {
-          "classes": {
-            "items": {
-              "$ref": "#/components/schemas/ClassCatalogEntry"
-            },
-            "type": "array",
-            "title": "Classes"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "classes"
-        ],
-        "title": "ClassesListResp",
-        "description": "Read-only class and subclass catalog envelope."
+        "title": "AbilityScores"
       }
     }
   }

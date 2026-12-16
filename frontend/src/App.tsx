@@ -17,8 +17,8 @@ import { NewCampaignModal } from "./features/campaign-browser/NewCampaignModal";
 import { useTurnsLogic } from "./features/turns";
 import { sortEntriesByNewest } from "./features/session/useSessionSocket";
 import { useCampaignRoster } from "./features/campaign-browser/useCampaignRoster";
-import { useSessionSync } from "./hooks/useSessionSync";
-import { useWorkspaceShell } from "./hooks/useWorkspaceShell";
+import { useSessionSync } from "./features/session/useSessionSync";
+import { useWorkspaceShell } from "./shared/shell/useWorkspaceShell";
 
 const SESSION_STORAGE_KEY = "vox.session_id";
 
@@ -34,10 +34,13 @@ function App() {
   const bootstrapHeroRef = useRef<{
     roster: Character[];
     activeCharacterId: string | null;
-  }>({
-    roster: loadRoster(),
-    activeCharacterId: loadActiveId(),
-  });
+  } | null>(null);
+  if (bootstrapHeroRef.current === null) {
+    bootstrapHeroRef.current = {
+      roster: loadRoster(),
+      activeCharacterId: loadActiveId(),
+    };
+  }
 
   const handleSessionChanged = useCallback((nextSessionId: string) => {
     turnSessionRef.current = nextSessionId;

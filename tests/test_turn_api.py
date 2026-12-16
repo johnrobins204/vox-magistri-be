@@ -54,7 +54,9 @@ def test_opening_is_grounded_persisted_and_idempotent(client, app, monkeypatch):
     assert second.status_code == 200
     assert second.json() == first.json()
 
-    messages = client.get(f"/api/v1/sessions/{session_id}/messages", headers=AUTH).json()
+    messages = client.get(f"/api/v1/sessions/{session_id}/messages", headers=AUTH).json()[
+        "messages"
+    ]
     assistants = [message for message in messages if message["role"] == "assistant"]
     assert len(assistants) == 1
     assert assistants[0]["meta"]["kind"] == "narrative"
@@ -139,7 +141,9 @@ def test_opening_model_failure_is_502_and_retry_creates_one(client, app, monkeyp
     assert failed.status_code == 502
     assert failed.json() == {"detail": "Inference request failed"}
 
-    messages = client.get(f"/api/v1/sessions/{session_id}/messages", headers=AUTH).json()
+    messages = client.get(f"/api/v1/sessions/{session_id}/messages", headers=AUTH).json()[
+        "messages"
+    ]
     assert not [message for message in messages if message["role"] == "assistant"]
 
     monkeypatch.setattr(inference, "generate", lambda prompt: "Recovered opening")
@@ -149,7 +153,9 @@ def test_opening_model_failure_is_502_and_retry_creates_one(client, app, monkeyp
     assert second.status_code == 200
     assert second.json() == first.json()
 
-    messages = client.get(f"/api/v1/sessions/{session_id}/messages", headers=AUTH).json()
+    messages = client.get(f"/api/v1/sessions/{session_id}/messages", headers=AUTH).json()[
+        "messages"
+    ]
     openings = [
         message
         for message in messages
@@ -221,7 +227,9 @@ def test_concurrent_opening_calls_persist_one_narrative(client, app, monkeypatch
 
     assert [response.status_code for response in responses] == [200, 200]
     assert calls["count"] == 1
-    messages = client.get(f"/api/v1/sessions/{session_id}/messages", headers=AUTH).json()
+    messages = client.get(f"/api/v1/sessions/{session_id}/messages", headers=AUTH).json()[
+        "messages"
+    ]
     openings = [
         message
         for message in messages
@@ -541,7 +549,9 @@ def test_turn_workflow_records_admin_interview_and_reload_is_server_owned(client
     assert repeated.status_code == 200
     assert repeated.json()["draft"]["draft_id"] == draft["draft_id"]
 
-    messages = client.get(f"/api/v1/sessions/{session_id}/messages", headers=AUTH).json()
+    messages = client.get(f"/api/v1/sessions/{session_id}/messages", headers=AUTH).json()[
+        "messages"
+    ]
     interview = [
         message for message in messages if message["meta"].get("draft_id") == draft["draft_id"]
     ]
@@ -728,7 +738,9 @@ def test_commit_rejects_invalid_planner_fallback_without_calling_narrator(client
     assert response.status_code == 400
     assert response.json()["detail"] == "Draft validation failed"
 
-    messages = client.get(f"/api/v1/sessions/{session_id}/messages", headers=AUTH).json()
+    messages = client.get(f"/api/v1/sessions/{session_id}/messages", headers=AUTH).json()[
+        "messages"
+    ]
     finals = [row for row in messages if row["meta"].get("final_intent")]
     receipts = [row for row in messages if row["meta"].get("receipt")]
     assert finals == []

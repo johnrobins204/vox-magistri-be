@@ -9,7 +9,7 @@ managing campaigns and playing through the FastAPI backend.
 - Character creation, rosters, and character details
 - Guided full-character wizard and reference-backed consequence selection
 - Narrative/admin chat and server-owned turn drafting, preview, and commit
-- Session persistence, REST SSE streaming, and real-time WebSocket events
+- Session persistence and real-time WebSocket events
 - World entities, campaign notes, manual pins, and contextual entity cards
 - Encounter and combat tracking
 - Class, species, weapon, creature, and rules-reference browsing
@@ -67,12 +67,11 @@ npm run preview  # Preview the production build
 ## Structure
 
 - `src/App.tsx`: campaign, session, playboard, and turn lifecycle
-- `src/features/`: feature-owned session, combat, campaign, character, world, and
-  reference components with their focused tests
-- `src/hooks/`: campaign, character-roster, turn, and WebSocket lifecycle hooks
+- `src/features/`: feature-owned session, combat, campaign, character, world,
+  reference, and turn components plus their hooks and focused tests
 - `src/shared/lib/config.ts`: API URL/token and WebSocket URL derivation
 - `src/shared/lib/api.ts`: typed REST calls
-- `src/shared/lib/ws.ts`: typed WS connector and event forwarding
+- `src/features/session/useSessionSocket.ts`: production WebSocket lifecycle and event forwarding
 - `src/shared/lib/`: character documents, corrections, mentions, roster, slash,
   streaming, and world helpers
 - `src/shared/shell/`: application shell, menu, and About UI

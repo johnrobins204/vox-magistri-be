@@ -12,15 +12,12 @@ import {
   getWorldEntities,
   listMessages,
   updateMessage,
-} from "../shared/lib/api";
-import { isCanon } from "../shared/lib/corrections";
-import { sendableHero } from "../shared/lib/roster";
-import type { Character } from "../shared/lib/character";
-import type { Message, WorldEntity, WsEvent } from "../types";
-import {
-  sortEntriesByNewest,
-  useSessionSocket,
-} from "../features/session/useSessionSocket";
+} from "../../shared/lib/api";
+import { isCanon } from "../../shared/lib/corrections";
+import { sendableHero } from "../../shared/lib/roster";
+import type { Character } from "../../shared/lib/character";
+import type { Message, WorldEntity, WsEvent } from "../../types";
+import { sortEntriesByNewest, useSessionSocket } from "./useSessionSocket";
 
 export interface UseSessionSyncParams {
   sessionStorageKey: string;

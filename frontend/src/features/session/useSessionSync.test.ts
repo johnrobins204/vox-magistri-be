@@ -1,9 +1,9 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import * as api from "../shared/lib/api";
-import * as corrections from "../shared/lib/corrections";
-import * as rosterLib from "../shared/lib/roster";
-import type { Message } from "../types";
+import * as api from "../../shared/lib/api";
+import * as corrections from "../../shared/lib/corrections";
+import * as rosterLib from "../../shared/lib/roster";
+import type { Message } from "../../types";
 import { useSessionSync } from "./useSessionSync";
 
 const socketState = {
@@ -27,7 +27,7 @@ vi.mock("./useSessionSocket", () => ({
   useSessionSocket: vi.fn(() => socketState),
 }));
 
-vi.mock("../shared/lib/api", () => ({
+vi.mock("../../shared/lib/api", () => ({
   createSession: vi.fn(),
   getIntelStatus: vi.fn(),
   getWorldEntities: vi.fn(),

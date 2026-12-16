@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import {
   updateTurnDraft,
   type TurnDraft,
@@ -145,18 +145,28 @@ export function useDraftSync({
     setSaveError(false);
   }, []);
 
-  return {
-    turnDraftRef,
-    desiredPromptRef,
-    desiredPlanRef,
-    desiredVersionRef,
-    clientPlanEditedRef,
-    draftSaving,
-    saveError,
-    setSaveError,
-    adoptTurnDraft,
-    saveDraftNow,
-    clearDraftRefs,
-    resetDraftSync,
-  };
+  return useMemo(
+    () => ({
+      turnDraftRef,
+      desiredPromptRef,
+      desiredPlanRef,
+      desiredVersionRef,
+      clientPlanEditedRef,
+      draftSaving,
+      saveError,
+      setSaveError,
+      adoptTurnDraft,
+      saveDraftNow,
+      clearDraftRefs,
+      resetDraftSync,
+    }),
+    [
+      draftSaving,
+      saveError,
+      adoptTurnDraft,
+      saveDraftNow,
+      clearDraftRefs,
+      resetDraftSync,
+    ],
+  );
 }

@@ -44,15 +44,15 @@ narration/adjudication. The React client is in `frontend/` within this repositor
 - `app/intelligence/tools/` — Pluggable roll, attack, encounter, monster, rules,
   and narration tools. Follow `.github/instructions/tools.instructions.md`.
 - `frontend/src/` — React/Vite application organized by `features/`, `shared/`,
-  `hooks/`, and `styles/`.
+  and `styles/`.
 
 ## Known gaps / traps (verified, not guesses)
 - Tool discovery goes through `app.intelligence.tools.discover_tool_modules`, called by `ToolService.reload_tools()`; `tool_handler.get_registry()` shares it. Import failures are logged, not swallowed.
 - All Ollama/model traffic must go through the public `OllamaInferenceService` interface so chat, narration, tools, and future callers share the serialization lock. Never reach into `.client`/`._client` or add another HTTP/model entry point. Add a regression test that fails if a new path bypasses the service.
 - The inference service supports queued streaming, cancellation, health probes,
-  one-shot generation, embeddings, and registered ephemeral workflows. REST SSE
-  and WebSocket subscribers consume the same worker-owned events; they do not
-  call Ollama directly.
+  one-shot generation, embeddings, and registered ephemeral workflows. The
+  backend SSE route and WebSocket subscribers consume the same worker-owned
+  events; the React client uses WebSocket. They do not call Ollama directly.
 - App shutdown uses the FastAPI lifespan handler in `app/factory.py` to close
   inference resources and the SQLite repository. Do not reintroduce
   deprecated `@app.on_event` hooks.

@@ -261,11 +261,12 @@ export function useTurnsLogic({
     }
   }, [sessionId, setErrorText, sync]);
 
+  const { resetDraftSync, clearDraftRefs } = sync;
   const resetForSession = useCallback(
     (nextSessionId: string, initialDraft: string) => {
       turnSessionRef.current = nextSessionId;
-      sync.resetDraftSync();
-      sync.clearDraftRefs(initialDraft);
+      resetDraftSync();
+      clearDraftRefs(initialDraft);
       setComposerMode("chat");
       setTurnPreview(null);
       setTurnValidation(null);
@@ -273,7 +274,7 @@ export function useTurnsLogic({
       setTurnLocked(false);
       setTurnInFlight(false);
     },
-    [sync, turnSessionRef],
+    [clearDraftRefs, resetDraftSync, turnSessionRef],
   );
 
   return {

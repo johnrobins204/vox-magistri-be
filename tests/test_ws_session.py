@@ -70,13 +70,16 @@ def test_ws_user_message_is_stored_with_reply_semantics(stub_client, stub_svc):
     assert done == {"type": "done", "message_id": user["id"], "reply_id": reply["id"]}
 
     listed = stub_client.get(f"/api/v1/sessions/{sid}/messages", headers=AUTH).json()
-    assert len(listed) == 2
-    assert listed[0]["role"] == "user"
-    assert listed[0]["content"] == "hello"
-    assert listed[0]["status"] == "completed"
-    assert listed[1]["role"] == "assistant"
-    assert listed[1]["meta"]["reply_to"] == listed[0]["id"]
-    assert [m["id"] for m in listed] == [user["id"], reply["id"]]
+    messages = listed["messages"]
+    assert listed["next_cursor"] is None
+    assert listed["total"] == 2
+    assert len(messages) == 2
+    assert messages[0]["role"] == "user"
+    assert messages[0]["content"] == "hello"
+    assert messages[0]["status"] == "completed"
+    assert messages[1]["role"] == "assistant"
+    assert messages[1]["meta"]["reply_to"] == messages[0]["id"]
+    assert [m["id"] for m in messages] == [user["id"], reply["id"]]
 
     snap = stub_client.get(f"/api/v1/intel/sessions/{sid}/snapshot", headers=AUTH).json()
     assert [e["id"] for e in snap["entries"]] == [user["id"], reply["id"]]
@@ -88,7 +91,10 @@ def test_ws_sees_messages_created_via_rest(stub_client, stub_svc):
     stub_client.post(f"/api/v1/sessions/{sid}/messages", json={"content": "hi"}, headers=AUTH)
     wait_idle(stub_svc)
     listed_ids = [
-        m["id"] for m in stub_client.get(f"/api/v1/sessions/{sid}/messages", headers=AUTH).json()
+        m["id"]
+        for m in stub_client.get(f"/api/v1/sessions/{sid}/messages", headers=AUTH).json()[
+            "messages"
+        ]
     ]
 
     with stub_client.websocket_connect(_ws_url(sid)) as ws:
@@ -380,6 +386,52 @@ async def test_ws_send_does_not_swallow_non_disconnect_errors():
     assert recorder.sent[0]["t"].startswith("2026-01-01")
 
 
+async def test_ws_send_projects_message_timestamps_through_utc_response_model():
+    class RecordingSocket:
+        def __init__(self):
+            self.sent = []
+
+        async def send_json(self, data, mode="text"):
+            self.sent.append(data)
+
+    recorder = RecordingSocket()
+    await ws_send(
+        recorder,
+        {
+            "type": "snapshot",
+            "session_id": "s1",
+            "entries": [
+                {
+                    "id": "m1",
+                    "status": "completed",
+                    "created_at": datetime(2026, 1, 1, 12, 0, 0),
+                    "updated_at": datetime(2026, 1, 1, 12, 0, 1),
+                }
+            ],
+            "snapshot_at": 1695841234.567,
+        },
+    )
+    await ws_send(
+        recorder,
+        {
+            "type": "entry",
+            "entry": {
+                "id": "m2",
+                "status": "running",
+                "created_at": datetime(2026, 1, 1, 12, 0, 2),
+                "updated_at": datetime(2026, 1, 1, 12, 0, 3),
+            },
+        },
+    )
+
+    snapshot_message = recorder.sent[0]["entries"][0]
+    entry_message = recorder.sent[1]["entry"]
+    assert snapshot_message["created_at"] == "2026-01-01T12:00:00Z"
+    assert snapshot_message["updated_at"] == "2026-01-01T12:00:01Z"
+    assert entry_message["created_at"] == "2026-01-01T12:00:02Z"
+    assert entry_message["updated_at"] == "2026-01-01T12:00:03Z"
+
+
 # SPEC-0052 WP-3
 class RecordingSocket:
     def __init__(self):
@@ -443,6 +495,7 @@ async def test_ws_reply_wait_uses_wakeup_and_preserves_event_order(monkeypatch):
         "id": "a1",
         "role": "assistant",
         "content": "world",
+        "status": "completed",
         "meta": {"reply_to": "u1"},
     }
     subscription = WakeableSubscription(
@@ -491,12 +544,33 @@ async def test_ws_reply_wait_timeout_is_async_bounded_and_unsubscribes(monkeypat
     assert inference.unsubscribed == [("u1", subscription)]
 
 
+async def test_ws_done_without_durable_reply_sends_error(monkeypatch):
+    user = {"id": "u1", "role": "user", "content": "hello"}
+    subscription = WakeableSubscription(
+        [[SimpleNamespace(kind="done", text=None, reply_id="a1", error=None)]]
+    )
+    inference = ReplyInference(subscription)
+    socket = RecordingSocket()
+    monkeypatch.setattr(ws_api, "_reply_timeout_seconds", lambda _inference: 1.0)
+
+    await ws_api._await_reply(socket, ReplyStore(user), inference, "s1", user)
+
+    assert socket.events == [
+        {
+            "type": "error",
+            "message_id": "u1",
+            "message": "Completed message has no durable reply",
+        }
+    ]
+
+
 async def test_ws_reply_wait_uses_late_durable_terminal_after_timeout(monkeypatch):
     user = {"id": "u1", "role": "user", "content": "hello"}
     reply = {
         "id": "a1",
         "role": "assistant",
         "content": "world",
+        "status": "completed",
         "meta": {"reply_to": "u1"},
     }
     subscription = WakeableSubscription([])
@@ -510,6 +584,25 @@ async def test_ws_reply_wait_uses_late_durable_terminal_after_timeout(monkeypatc
     assert [event["type"] for event in socket.events] == ["entry", "done"]
     assert socket.events[1] == {"type": "done", "message_id": "u1", "reply_id": "a1"}
     assert inference.unsubscribed == [("u1", subscription)]
+
+
+async def test_ws_completed_without_durable_reply_sends_error_after_timeout(monkeypatch):
+    user = {"id": "u1", "role": "user", "content": "hello"}
+    subscription = WakeableSubscription([])
+    inference = ReplyInference(subscription)
+    socket = RecordingSocket()
+    store = ReplyStore(user, terminal="completed")
+    monkeypatch.setattr(ws_api, "_reply_timeout_seconds", lambda _inference: 0.01)
+
+    await ws_api._await_reply(socket, store, inference, "s1", user)
+
+    assert socket.events == [
+        {
+            "type": "error",
+            "message_id": "u1",
+            "message": "Completed message has no durable reply",
+        }
+    ]
 
 
 @pytest.mark.parametrize("outcome", ["normal", "failure", "cancelled"])

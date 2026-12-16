@@ -2139,6 +2139,23 @@
         "Re-run the frontend build and repository gate after the unrelated in-progress frontend refactor restores missing exports/paths; current failures include broken imports and moved components outside REQ-0092.",
         "Resolved module ownership follow-up at the relocated About, Diary, NewCampaign, and AdminCard owners; final repository build/gate still waits on the unrelated in-progress component refactor and SPEC-0075 size failure."
       ]
+    },
+    {
+      "id": "REQ-0093",
+      "title": "Conform implementation to PAT-ARCH-005",
+      "restatement": "The implementation MUST conform to accepted PAT-ARCH-005 without weakening it. JSON routes MUST expose explicit response models and collection envelopes; 204, SSE, and WebSocket responses MUST remain documented exceptions. The obsolete custom /turn validation handler MUST be removed or equivalent validation MUST be moved to Pydantic. The OpenAPI snapshot MUST be complete and drift-detecting. Frontend consumers MUST use the canonical message envelope and MUST NOT retain compatibility fallback. Work MUST use the narrowest pre-launch shape and proceed test-first, while preserving unrelated work and avoiding broad historical documentation edits; only required architecture, spec, and backlog artifacts MAY be changed by this workflow.",
+      "status": "in_progress",
+      "created_at": "2026-12-15",
+      "updated_at": "2026-12-15",
+      "adr_id": null,
+      "spec_path": null,
+      "tasks": [
+        "[COMPLETE] Restate requirement",
+        "[IN_PROGRESS] Architecture review",
+        "[PENDING] Spec drafting",
+        "[PENDING] Implementation"
+      ],
+      "follow_ups": []
     }
   ]
 }

@@ -120,9 +120,7 @@ export async function listMessages(sessionId: string): Promise<MessageListResp> 
   const response = await fetch(url, {
     headers: authHeaders(),
   })
-  // Backend currently returns a bare array; SPEC-0010 will wrap it in {"messages": [...]}.
-  const body = await parseJson<MessageListResp | MessageListResp['messages']>(response)
-  return Array.isArray(body) ? { messages: body } : body
+  return parseJson<MessageListResp>(response)
 }
 
 export interface WorldEntityCreatePayload {

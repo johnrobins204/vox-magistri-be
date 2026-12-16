@@ -130,6 +130,21 @@ def test_t32_affected_models_preserve_defaults_payloads_and_examples():
         assert model.model_json_schema()["example"] == expected
 
 
+def test_message_resp_normalizes_naive_timestamps_to_utc():
+    message = MessageResp.model_validate(
+        {
+            "id": "message-naive",
+            "status": "completed",
+            "created_at": "2026-09-26T12:34:56",
+            "updated_at": "2026-09-26T12:35:10",
+        }
+    )
+
+    dumped = message.model_dump(mode="json")
+    assert dumped["created_at"] == "2026-09-26T12:34:56Z"
+    assert dumped["updated_at"] == "2026-09-26T12:35:10Z"
+
+
 def test_t33_target_modules_build_without_pydantic_migration_warnings(monkeypatch):
     monkeypatch.setenv("VOX_MAGISTRI_APP__MAX_TURNS", "9")
     result = subprocess.run(

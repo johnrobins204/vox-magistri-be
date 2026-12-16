@@ -126,7 +126,10 @@ def test_status_and_messages_endpoints_after_reply(svc, store, monkeypatch):
 
         list_resp = c.get("/api/v1/sessions/s1/messages", headers=headers)
         assert list_resp.status_code == 200
-        items = list_resp.json()
+        body = list_resp.json()
+        assert body["next_cursor"] is None
+        assert body["total"] == 2
+        items = body["messages"]
         assert len(items) == 2
         assert items[1]["role"] == "assistant"
         assert items[1]["meta"]["reply_to"] == "u1"

@@ -13,8 +13,13 @@ from app.deps import (
     require_local_token,
 )
 from app.schemas.v1 import (
+    MessageCancelResp,
     MessageCreateReq,
+    MessageListResp,
+    MessageQueueFullResp,
     MessageResp,
+    MessageStatusResp,
+    MessageSubmitResp,
     MessageUpdateReq,
     SessionCreateReq,
     SessionCreateResp,
@@ -101,7 +106,7 @@ async def create_session(
 
 @router.get(
     "/sessions/{session_id}/messages",
-    response_model=list[MessageResp],
+    response_model=MessageListResp,
     dependencies=[Depends(require_local_token)],
 )
 async def list_messages(
@@ -111,7 +116,7 @@ async def list_messages(
     session = store.get_session(session_id)
     if session is None:
         raise HTTPException(status_code=404, detail="Session not found")
-    return session
+    return MessageListResp(messages=session, next_cursor=None, total=len(session))
 
 
 @router.get(
@@ -171,6 +176,8 @@ async def patch_message(
 
 @router.get(
     "/sessions/{session_id}/messages/{message_id}/status",
+    response_model=MessageStatusResp,
+    response_model_exclude_none=True,
     dependencies=[Depends(require_local_token)],
 )
 async def get_message_status(
@@ -234,6 +241,13 @@ async def get_message_status(
 
 @router.get(
     "/sessions/{session_id}/messages/{message_id}/stream",
+    response_class=StreamingResponse,
+    responses={
+        200: {
+            "content": {"text/event-stream": {"schema": {"type": "string"}}},
+            "description": "Server-sent message events",
+        }
+    },
     dependencies=[Depends(require_local_token)],
 )
 async def stream_message(
@@ -316,6 +330,7 @@ def _frame(event: str, payload: dict[str, Any]) -> str:
 
 @router.post(
     "/sessions/{session_id}/messages/{message_id}/cancel",
+    response_model=MessageCancelResp,
     dependencies=[Depends(require_local_token)],
 )
 async def cancel_message(
@@ -347,7 +362,24 @@ async def cancel_message(
 
 @router.post(
     "/sessions/{session_id}/messages",
+    response_model=MessageSubmitResp,
     status_code=status.HTTP_202_ACCEPTED,
+    responses={
+        200: {
+            "model": MessageSubmitResp,
+            "description": "Existing message returned for an idempotent request",
+        },
+        429: {
+            "model": MessageQueueFullResp,
+            "description": "Message was stored but the inference queue is full",
+            "headers": {
+                "Retry-After": {
+                    "description": "Retry delay in seconds",
+                    "schema": {"type": "integer"},
+                }
+            },
+        },
+    },
     dependencies=[Depends(require_local_token)],
 )
 async def post_message(
@@ -398,7 +430,20 @@ async def post_message(
 
 @router.post(
     "/sessions/{session_id}/messages/{message_id}/regenerate",
+    response_model=MessageSubmitResp,
     status_code=status.HTTP_202_ACCEPTED,
+    responses={
+        429: {
+            "model": MessageQueueFullResp,
+            "description": "Message regeneration was requested but the inference queue is full",
+            "headers": {
+                "Retry-After": {
+                    "description": "Retry delay in seconds",
+                    "schema": {"type": "integer"},
+                }
+            },
+        }
+    },
     dependencies=[Depends(require_local_token)],
 )
 async def regenerate_message(

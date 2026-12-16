@@ -17,6 +17,7 @@ from fastapi.encoders import jsonable_encoder
 
 from app.config import get_settings
 from app.deps import get_inference_service, get_session_store, is_valid_local_token
+from app.schemas.v1 import MessageResp, SessionSnapshotResp
 from app.services.logger import get_logger
 from app.services.messages import (
     MAX_INPUT_CHARS,
@@ -43,10 +44,25 @@ def _reply_timeout_seconds(inference) -> float:
 
 
 async def ws_send(ws: WebSocket, payload: dict[str, Any]) -> None:
-    # Stored messages hold datetimes; jsonable_encoder makes them JSON-safe.
+    projected = copy.deepcopy(payload)
+    event_type = projected.get("type")
+    if event_type == "snapshot":
+        snapshot = SessionSnapshotResp.model_validate(
+            {key: value for key, value in projected.items() if key != "type"}
+        )
+        projected = {
+            "type": "snapshot",
+            **snapshot.model_dump(mode="json", exclude_unset=True),
+        }
+    elif event_type == "entry":
+        projected["entry"] = MessageResp.model_validate(projected["entry"]).model_dump(
+            mode="json", exclude_unset=True
+        )
+
+    # Stored messages hold datetimes; jsonable_encoder makes other values JSON-safe.
     # Errors are not swallowed: a disconnect reaches the handler's outer except, anything
     # else is a bug and propagates.
-    await ws.send_json(jsonable_encoder(copy.deepcopy(payload)))
+    await ws.send_json(jsonable_encoder(projected))
 
 
 async def _send_error(ws: WebSocket, message: str, message_id: str | None = None) -> None:
@@ -174,14 +190,20 @@ async def _await_reply(
         status = stored["status"]
         if status == "completed":
             reply = find_reply(store, session_id, user_id)
-            if reply is not None:
-                await ws_send(ws, {"type": "entry", "entry": reply})
+            if reply is None:
+                await _send_error(
+                    ws,
+                    "Completed message has no durable reply",
+                    message_id=user_id,
+                )
+                return True
+            await ws_send(ws, {"type": "entry", "entry": reply})
             await ws_send(
                 ws,
                 {
                     "type": "done",
                     "message_id": user_id,
-                    "reply_id": reply["id"] if reply else None,
+                    "reply_id": reply["id"],
                 },
             )
             return True
@@ -221,20 +243,26 @@ async def _await_reply(
                             )
                         elif kind == "done":
                             reply = find_reply(store, session_id, user_id)
-                            if reply is not None:
-                                reply_event: dict[str, Any] = {
-                                    "type": "entry",
-                                    "entry": reply,
-                                }
-                                if traces:
-                                    reply_event["traces"] = copy.deepcopy(traces)
-                                await ws_send(ws, reply_event)
+                            if reply is None:
+                                await _send_error(
+                                    ws,
+                                    "Completed message has no durable reply",
+                                    message_id=user_id,
+                                )
+                                return
+                            reply_event: dict[str, Any] = {
+                                "type": "entry",
+                                "entry": reply,
+                            }
+                            if traces:
+                                reply_event["traces"] = copy.deepcopy(traces)
+                            await ws_send(ws, reply_event)
                             await ws_send(
                                 ws,
                                 {
                                     "type": "done",
                                     "message_id": user_id,
-                                    "reply_id": event.reply_id or (reply["id"] if reply else None),
+                                    "reply_id": reply["id"],
                                 },
                             )
                             return

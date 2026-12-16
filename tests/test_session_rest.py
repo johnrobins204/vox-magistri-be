@@ -44,7 +44,10 @@ def test_rest_post_message_idempotent(stub_client, stub_svc):
     assert "status" in second.json()
 
     wait_idle(stub_svc)
-    messages = stub_client.get(f"/api/v1/sessions/{sid}/messages", headers=AUTH).json()
+    body = stub_client.get(f"/api/v1/sessions/{sid}/messages", headers=AUTH).json()
+    messages = body["messages"]
+    assert body["next_cursor"] is None
+    assert body["total"] == 2
     assert len(messages) == 2
     assert [m["role"] for m in messages] == ["user", "assistant"]
 
@@ -62,8 +65,8 @@ def test_message_resp_exposes_canon(stub_client, stub_svc):
     assert one.status_code == 200
     assert one.json()["canon"] is True
     assert listed.status_code == 200
-    assert len(listed.json()) == 2
-    assert all(m["canon"] is True for m in listed.json())
+    assert len(listed.json()["messages"]) == 2
+    assert all(m["canon"] is True for m in listed.json()["messages"])
 
 
 def test_rest_post_message_queue_full_returns_429(session_store):
@@ -94,7 +97,43 @@ def test_session_routes_keep_store_available_during_lifespan(stub_svc, session_s
         response = client.get(f"/api/v1/sessions/{sid}/messages", headers=AUTH)
 
         assert response.status_code == 200
-        assert response.json() == []
+        assert response.json() == {"messages": [], "next_cursor": None, "total": 0}
+
+
+def test_session_message_routes_have_explicit_openapi_response_models(stub_client):
+    paths = stub_client.app.openapi()["paths"]
+    prefix = "/api/v1/sessions/{session_id}/messages"
+
+    assert paths[prefix]["get"]["responses"]["200"]["content"]["application/json"]["schema"] == {
+        "$ref": "#/components/schemas/MessageListResp"
+    }
+    assert paths[f"{prefix}/{{message_id}}/status"]["get"]["responses"]["200"]["content"][
+        "application/json"
+    ]["schema"] == {"$ref": "#/components/schemas/MessageStatusResp"}
+    assert paths[f"{prefix}/{{message_id}}/cancel"]["post"]["responses"]["200"]["content"][
+        "application/json"
+    ]["schema"] == {"$ref": "#/components/schemas/MessageCancelResp"}
+
+    post_responses = paths[prefix]["post"]["responses"]
+    assert post_responses["200"]["content"]["application/json"]["schema"] == {
+        "$ref": "#/components/schemas/MessageSubmitResp"
+    }
+    assert post_responses["202"]["content"]["application/json"]["schema"] == {
+        "$ref": "#/components/schemas/MessageSubmitResp"
+    }
+    assert post_responses["429"]["content"]["application/json"]["schema"] == {
+        "$ref": "#/components/schemas/MessageQueueFullResp"
+    }
+    assert post_responses["429"]["headers"]["Retry-After"]["schema"] == {"type": "integer"}
+
+    regenerate_responses = paths[f"{prefix}/{{message_id}}/regenerate"]["post"]["responses"]
+    assert regenerate_responses["202"]["content"]["application/json"]["schema"] == {
+        "$ref": "#/components/schemas/MessageSubmitResp"
+    }
+    assert regenerate_responses["429"]["content"]["application/json"]["schema"] == {
+        "$ref": "#/components/schemas/MessageQueueFullResp"
+    }
+    assert regenerate_responses["429"]["headers"]["Retry-After"]["schema"] == {"type": "integer"}
 
 
 def test_rest_post_message_too_long_is_400(stub_client, session_store):

@@ -43,7 +43,7 @@ def test_snapshot_matches_rest_message_list(stub_client, stub_svc):
     wait_idle(stub_svc)
 
     snapshot = stub_client.get(f"/api/v1/intel/sessions/{sid}/snapshot", headers=AUTH).json()
-    listed = stub_client.get(f"/api/v1/sessions/{sid}/messages", headers=AUTH).json()
+    listed = stub_client.get(f"/api/v1/sessions/{sid}/messages", headers=AUTH).json()["messages"]
 
     assert [e["id"] for e in snapshot["entries"]] == [m["id"] for m in listed]
 

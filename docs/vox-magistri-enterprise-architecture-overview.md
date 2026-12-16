@@ -41,7 +41,7 @@ is the design pattern for a controlled AI application:
 ```mermaid
 flowchart LR
     U[Player] --> C[React client]
-    C -->|REST / SSE / WebSocket| A[FastAPI boundary]
+    C -->|REST / WebSocket| A[FastAPI boundary]
     A --> D[Domain and turn services]
     A --> I[Inference service]
     D --> S[(SQLite)]
@@ -57,7 +57,7 @@ flowchart LR
 
 The React client provides the campaign and game interaction layer. It obtains
 state through typed REST calls and receives model progress and results through
-SSE or WebSocket events
+WebSocket events
 ([frontend guide](../frontend/README.md), [API wiring](../app/factory.py)).
 
 ### 2. Application and domain boundary
@@ -105,13 +105,14 @@ material ([message helpers](../app/services/messages.py)).
 
 ### 5. Integration
 
-The application exposes three delivery patterns:
+The backend exposes three delivery patterns, while the React client uses REST
+for state operations and WebSocket for live inference events:
 
 | Interface | Purpose |
 |---|---|
 | REST API | Session, campaign, reference, world, encounter, mutation, and turn operations |
-| SSE | Ordered inference events for one submitted message |
-| WebSocket | Live tokens, status, cancellation, and durable result events |
+| SSE | Backend endpoint for ordered inference events for one submitted message; not used by the React client |
+| WebSocket | Current client transport for live tokens, status, cancellation, and durable result events |
 
 The contracts are versioned and checked in
 ([OpenAPI](api/openapi.json), [WebSocket contract](api/websocket.md)).
@@ -165,16 +166,16 @@ boundaries exist.
 
 | Area | What is evidenced | What is not yet evidenced |
 |---|---|---|
-| Access | Some routes require a bearer-token-shaped header; input/output use typed models ([service dependencies](../app/deps.py)). | Validated enterprise identity, roles, token verification, secrets management, workload identity |
+| Access | Routes requiring local access validate a bearer token against the configured `auth.local_dev_token`; input/output use typed models ([service dependencies](../app/deps.py)). | Enterprise identity, roles, scoped authorization, secrets management, workload identity |
 | AI control | One inference boundary, bounded prompt inputs, explicit source attribution, cancellation and failure handling | Model-risk assessment, adversarial testing, output policy, evaluation suite, human-oversight policy |
 | Data | Durable local state, migrations, canon history, mutation and turn records | Classification, retention, deletion, backup/restore, encryption, residency, privacy assessment |
 | Operations | CI checks and local startup/shutdown handling | Production telemetry, SLOs, runbooks, incident response, capacity tests, HA/DR |
 | Governance | Decisions, patterns, contracts, and specifications are versioned beside code ([pattern index](patterns/INDEX.md)) | Enterprise ownership, approval workflow, control mapping, regulatory accountability |
 
-> **Important:** The local token dependency currently checks token shape rather
-> than authenticating that token against an identity or configured credential
-> ([service dependencies](../app/deps.py)). It must not be described as
-> production authentication.
+> **Important:** The local token dependency compares the supplied token with a
+> configured shared credential ([service dependencies](../app/deps.py)). It
+> does not establish user identity, provide roles, or constitute production
+> authentication.
 
 ## Leadership decisions and discussion prompts
 

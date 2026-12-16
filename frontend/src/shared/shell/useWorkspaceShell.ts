@@ -5,13 +5,13 @@ import {
   type Dispatch,
   type SetStateAction,
 } from "react";
-import type { FeatureKey } from "../shared/shell/FeatureModal";
-import type { MenuAction } from "../shared/shell/Menu";
+import type { FeatureKey } from "./FeatureModal";
+import type { MenuAction } from "./Menu";
 import {
   submitManualWorldPin,
   type ManualWorldPinDraft,
-} from "../shared/lib/manualWorldPin";
-import type { WorldEntity } from "../types";
+} from "../lib/manualWorldPin";
+import type { WorldEntity } from "../../types";
 
 export interface UseWorkspaceShellParams {
   sessionId: string;

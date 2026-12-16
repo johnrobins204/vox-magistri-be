@@ -14,6 +14,7 @@ import {
   getIntelStatus,
   getTools,
   listCharacters,
+  listMessages,
   previewTurnDraft,
   restartTurnDraft,
   startTurnDraft,
@@ -78,6 +79,42 @@ describe('authenticated API calls', () => {
     for (const [, init] of calls) {
       expect(new Headers(init?.headers).get('Authorization')).toBe('Bearer dev')
     }
+  })
+})
+
+describe('message list API', () => {
+  it('returns the canonical envelope unchanged and does not normalize a bare array', async () => {
+    const envelope = {
+      messages: [{
+        id: 'message-1',
+        client_message_id: null,
+        role: 'assistant',
+        content: 'Welcome back.',
+        status: 'completed',
+        canon: true,
+        meta: {},
+        created_at: '2026-12-15T00:00:00.000Z',
+        updated_at: '2026-12-15T00:00:00.000Z',
+      }],
+      next_cursor: null,
+      total: 1,
+    }
+    const bareMessages = envelope.messages
+    vi.stubGlobal(
+      'fetch',
+      vi.fn()
+        .mockResolvedValueOnce(new Response(JSON.stringify(envelope), { status: 200 }))
+        .mockResolvedValueOnce(new Response(JSON.stringify(bareMessages), { status: 200 })),
+    )
+
+    await expect(listMessages('session-1')).resolves.toEqual(envelope)
+    await expect(listMessages('session-legacy')).resolves.toEqual(bareMessages)
+
+    expect(fetch).toHaveBeenNthCalledWith(
+      1,
+      '/api/v1/sessions/session-1/messages',
+      expect.any(Object),
+    )
   })
 })
 
@@ -172,7 +209,7 @@ describe('character roster API', () => {
 
 describe('class reference API', () => {
   it('accepts the real class endpoint response over loopback HTTP', async () => {
-    const repository = resolve(dirname(fileURLToPath(import.meta.url)), '../../..')
+    const repository = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..')
     const venvPython = resolve(repository, 'venv-dnd-server/bin/python')
     const python = existsSync(venvPython) ? venvPython : 'python3'
     const server = spawn(python, ['-u', '-c', `

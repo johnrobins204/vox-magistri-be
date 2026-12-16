@@ -1,9 +1,7 @@
 # app/schemas/world.py
-from datetime import UTC, datetime
 from typing import Annotated, Any
 
 from pydantic import (
-    AfterValidator,
     BaseModel,
     ConfigDict,
     Field,
@@ -11,6 +9,7 @@ from pydantic import (
     model_validator,
 )
 
+from app.schemas.common import UtcDatetime
 from app.type_defs import EntityKind, EntityStatus
 
 NAME_MAX = 120
@@ -18,14 +17,6 @@ ALIAS_MAX = 60
 ALIASES_MAX = 20
 NOTES_MAX = 1000
 
-
-def _as_utc(value: datetime) -> datetime:
-    value = value if value.tzinfo is not None else value.replace(tzinfo=UTC)
-    return value.astimezone(UTC)
-
-
-# PAT-ARCH-005: the store keeps naive-UTC; the API edge emits aware UTC.
-UtcDatetime = Annotated[datetime, AfterValidator(_as_utc)]
 
 Name = Annotated[str, StringConstraints(min_length=1, max_length=NAME_MAX)]
 Alias = Annotated[str, StringConstraints(min_length=1, max_length=ALIAS_MAX)]

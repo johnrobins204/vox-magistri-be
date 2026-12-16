@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Message, WsEvent } from "../../types";
-import { toWebSocketUrl } from "../../shared/lib/config";
+import { openSessionSocket } from "../../shared/lib/ws";
 
 export type SocketConnectionState = "connecting" | "open" | "closed" | "error";
 
@@ -57,11 +57,51 @@ const WS_CONNECTING_STATE = 0;
 const WS_OPEN_STATE = 1;
 
 function defaultBuildSocketUrl(sessionId: string): string {
-  return toWebSocketUrl(sessionId);
+  return sessionId;
 }
 
-function defaultSocketFactory(url: string): SessionSocketLike {
-  return new WebSocket(url) as unknown as SessionSocketLike;
+function defaultSocketFactory(sessionId: string): SessionSocketLike {
+  const like: SessionSocketLike = {
+    readyState: WS_CONNECTING_STATE,
+    onopen: null,
+    onmessage: null,
+    onerror: null,
+    onclose: null,
+    send: (raw: string) => {
+      const msg = JSON.parse(raw) as Record<string, unknown>;
+      if (msg.action === "user_message") {
+        underlying.sendUserMessage(
+          String(msg.text ?? ""),
+          String(msg.client_message_id ?? ""),
+          Boolean(msg.narrative_only),
+        );
+      } else if (msg.action === "status") {
+        underlying.sendStatus();
+      } else if (msg.action === "regenerate") {
+        underlying.sendRegenerate(String(msg.message_id ?? ""));
+      } else if (msg.action === "cancel") {
+        underlying.sendCancel(String(msg.message_id ?? ""));
+      }
+    },
+    close: () => underlying.close(),
+  };
+  const underlying = openSessionSocket(sessionId, {
+    onOpen: () => {
+      like.readyState = WS_OPEN_STATE;
+      like.onopen?.({});
+    },
+    onEvent: (event) => {
+      like.onmessage?.({ data: JSON.stringify(event) });
+    },
+    onError: (err) => {
+      like.onerror?.(err);
+    },
+    onClose: () => {
+      like.readyState = 3;
+      like.onclose?.({});
+    },
+  });
+  return like;
 }
 
 export function sortEntriesByNewest(messages: Message[]): Message[] {
@@ -111,13 +151,23 @@ export function useSessionSocket({
 
   const socketRef = useRef<SessionSocketLike | null>(null);
   const callbacksRef = useRef({
+    buildSocketUrl,
+    socketFactory,
     onTurnDone,
     onEvent,
     onOpen,
     onClose,
     onError,
   });
-  callbacksRef.current = { onTurnDone, onEvent, onOpen, onClose, onError };
+  callbacksRef.current = {
+    buildSocketUrl,
+    socketFactory,
+    onTurnDone,
+    onEvent,
+    onOpen,
+    onClose,
+    onError,
+  };
 
   const upsertOptimisticEntry = useCallback((entry: Message) => {
     setEntries((prev) => mergeMessageEntry(prev, entry));
@@ -184,7 +234,7 @@ export function useSessionSocket({
     setQueueStatus(IDLE_QUEUE);
     setSocketError(null);
 
-    const socket = socketFactory(buildSocketUrl(sessionId));
+    const socket = callbacksRef.current.socketFactory(callbacksRef.current.buildSocketUrl(sessionId));
     socketRef.current = socket;
 
     socket.onopen = () => {
@@ -368,7 +418,7 @@ export function useSessionSocket({
         socketRef.current = null;
       }
     };
-  }, [sessionId, buildSocketUrl, socketFactory]);
+  }, [sessionId]);
 
   return {
     connectionState,

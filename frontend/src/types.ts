@@ -431,6 +431,8 @@ export interface OpeningNarrationResp {
 
 export interface MessageListResp {
   messages: Message[];
+  next_cursor?: string | null;
+  total?: number | null;
 }
 
 export type EntityKind =
@@ -731,9 +733,3 @@ export type ModalKind =
   | "characterCreator"
   | "characterRoster"
   | "speciesBrowser";
-
-export interface TurnDraft {
-  text: string;
-  selected_entity_ids: string[];
-  editing_message_id: string | null;
-}

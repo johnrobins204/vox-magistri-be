@@ -69,7 +69,7 @@ def test_patch_canon_false_on_user_message_is_visible_in_get_and_list(api):
     assert resp.status_code == 200
     assert resp.json()["canon"] is False
     one = client.get(f"{MSG}/u1", headers=AUTH).json()
-    listed = {m["id"]: m for m in client.get(MSG, headers=AUTH).json()}
+    listed = {m["id"]: m for m in client.get(MSG, headers=AUTH).json()["messages"]}
     assert one["canon"] is False
     assert listed["u1"]["canon"] is False
     assert listed["a1"]["canon"] is True
