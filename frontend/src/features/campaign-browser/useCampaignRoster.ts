@@ -156,18 +156,45 @@ export function useCampaignRoster({
     [character.id, roster, startNewSession],
   );
 
+  const syncCharacterRecord = useCallback(
+    (saved: Character) => {
+      const nextRoster = upsertCharacter(roster, saved);
+      saveRoster(nextRoster);
+      setRoster(nextRoster);
+    },
+    [roster],
+  );
+
   const handleSelectCharacter = useCallback(
-    (id: string) => {
-      if (id === character.id) return;
-      const target = roster.find((c) => c.id === id);
-      if (
-        !target ||
-        !window.confirm(`Start a new tale with ${target.identity.name}?`)
-      )
+    (idOrHero: string | Character) => {
+      const target =
+        typeof idOrHero === "string"
+          ? roster.find((c) => c.id === idOrHero)
+          : idOrHero;
+      if (!target || target.id === character.id) return;
+      if (!window.confirm(`Start a new tale with ${target.identity.name}?`))
         return;
+      if (typeof idOrHero !== "string") {
+        const nextRoster = upsertCharacter(roster, idOrHero);
+        saveRoster(nextRoster);
+        setRoster(nextRoster);
+      }
       startNewSession(target);
     },
     [character.id, roster, startNewSession],
+  );
+
+  const removeCharacterRecord = useCallback(
+    (id: string) => {
+      const nextRoster = removeCharacter(roster, id);
+      saveRoster(nextRoster);
+      setRoster(nextRoster);
+      if (id === character.id) {
+        saveActiveId(null);
+        setActiveCharacterId(null);
+      }
+    },
+    [character.id, roster],
   );
 
   const handleDeleteCharacter = useCallback(
@@ -222,6 +249,8 @@ export function useCampaignRoster({
     startNewSession,
     handleGenerateCampaignPrompt,
     handleStartCampaign,
+    syncCharacterRecord,
+    removeCharacterRecord,
     handleSaveCharacter,
     handleSelectCharacter,
     handleDeleteCharacter,

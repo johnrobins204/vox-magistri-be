@@ -7,7 +7,6 @@ import {
   TextField,
   type CharacterWizardStepProps,
 } from '../characterWizardTypes'
-import { ConsequenceSelector } from '../ConsequenceSelector'
 
 const ABILITIES = ['strength', 'dexterity', 'constitution', 'intelligence', 'wisdom', 'charisma']
 
@@ -48,7 +47,6 @@ export function SpellcastingStep({ draft, onPatch }: CharacterWizardStepProps) {
     <div className="wizard-step-fields">
       <TextField path="spellcasting.updated_at" label="Spellcasting updated at" value={spellcasting.updated_at} onPatch={onPatch} />
       <SelectField path="spellcasting.spellcasting_ability" label="Spellcasting ability" value={spellcasting.spellcasting_ability ?? ''} options={ABILITIES} onPatch={onPatch} nullable />
-      <ConsequenceSelector label="Spell slot" selectedId="" onSelect={() => undefined} />
       <fieldset className="wizard-map">
         <legend>Spell slot pools</legend>
         {Object.entries(spellcasting.slots).map(([key, pool]) => (
@@ -89,7 +87,6 @@ export function SpellcastingStep({ draft, onPatch }: CharacterWizardStepProps) {
           <button type="button" onClick={() => onPatch('spellcasting.pact_slots', newSlot())}>Add pact slots</button>
         )}
       </fieldset>
-      <ConsequenceSelector label="Spell and preparation" selectedId="" onSelect={() => undefined} />
       <CollectionEditor
         path="spellcasting.spells"
         label="Spell"

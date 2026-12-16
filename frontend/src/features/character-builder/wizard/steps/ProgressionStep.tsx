@@ -20,7 +20,6 @@ export function ProgressionStep({ draft, onPatch }: CharacterWizardStepProps) {
       <TextField path="progression.updated_at" label="Progression updated at" value={draft.progression.updated_at} onPatch={onPatch} />
       <NumberField path="progression.xp" label="Experience points" value={draft.progression.xp} min={0} onPatch={onPatch} />
       <BooleanField path="progression.milestone_leveling" label="Milestone leveling" value={draft.progression.milestone_leveling} onPatch={onPatch} />
-      <ConsequenceSelector label="Feat" selectedId="" onSelect={() => undefined} />
       <StringListField path="progression.feats" label="Feat" values={draft.progression.feats} onPatch={onPatch} />
       <CollectionEditor
         path="progression.classes"

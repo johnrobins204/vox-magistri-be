@@ -209,7 +209,6 @@ export function EquipmentTreasureStep({ draft, onPatch }: CharacterWizardStepPro
         )}
       />
 
-      <ConsequenceSelector label="Armor" selectedId="" onSelect={() => undefined} />
       <CollectionEditor
         path="inventory.equipment.armor"
         label="Armor"
@@ -239,7 +238,6 @@ export function EquipmentTreasureStep({ draft, onPatch }: CharacterWizardStepPro
         )}
       />
 
-      <ConsequenceSelector label="Wondrous item" selectedId="" onSelect={() => undefined} />
       <CollectionEditor
         path="inventory.equipment.wondrous_items"
         label="Wondrous item"
@@ -265,7 +263,6 @@ export function EquipmentTreasureStep({ draft, onPatch }: CharacterWizardStepPro
         )}
       />
 
-      <ConsequenceSelector label="Consumable item" selectedId="" onSelect={() => undefined} />
       <CollectionEditor
         path="inventory.consumables"
         label="Consumable"
@@ -289,7 +286,6 @@ export function EquipmentTreasureStep({ draft, onPatch }: CharacterWizardStepPro
         )}
       />
 
-      <ConsequenceSelector label="General and quest item" selectedId="" onSelect={() => undefined} />
       <CollectionEditor
         path="inventory.general_items"
         label="General item"

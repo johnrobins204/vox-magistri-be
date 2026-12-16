@@ -7,7 +7,6 @@ import {
   TextField,
   type CharacterWizardStepProps,
 } from '../characterWizardTypes'
-import { ConsequenceSelector } from '../ConsequenceSelector'
 
 const RECHARGE = ['none', 'turn', 'dawn', 'short_rest', 'long_rest']
 
@@ -76,7 +75,6 @@ export function CombatResourcesStep({ draft, onPatch }: CharacterWizardStepProps
   const combat = draft.economy_profile.combat_stats
   return (
     <div className="wizard-step-fields">
-      <ConsequenceSelector label="Limited resource" selectedId="" onSelect={() => undefined} />
       <NumberField path="ac" label="Armor class" value={draft.ac} min={0} max={30} onPatch={onPatch} />
       <StringListField path="conditions" label="Condition" values={draft.conditions} maxItems={8} onPatch={onPatch} />
       <TextField path="hit_points.updated_at" label="Hit points updated at" value={draft.hit_points.updated_at} onPatch={onPatch} />
