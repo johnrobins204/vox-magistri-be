@@ -33,6 +33,7 @@ import type {
   CampaignPromptSuggestionResp,
   OpeningNarrationResp,
   CharacterListResp,
+  CharacterResp,
 } from '../../types'
 
 function authHeaders(): HeadersInit {
@@ -72,6 +73,51 @@ export async function listCharacters(): Promise<CharacterListResp> {
     headers: authHeaders(),
   })
   return parseJson<CharacterListResp>(response)
+}
+
+export async function getCharacter(characterId: string): Promise<CharacterResp> {
+  const url = `${getApiBaseUrl()}/api/v1/characters/${encodeURIComponent(characterId)}`
+  const response = await fetch(url, {
+    method: 'GET',
+    headers: authHeaders(),
+  })
+  return parseJson<CharacterResp>(response)
+}
+
+export async function createCharacter(character: Character): Promise<CharacterResp> {
+  const url = `${getApiBaseUrl()}/api/v1/characters`
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: authHeaders(),
+    body: JSON.stringify(character),
+  })
+  return parseJson<CharacterResp>(response)
+}
+
+export async function updateCharacter(
+  characterId: string,
+  character: Character,
+): Promise<CharacterResp> {
+  const url = `${getApiBaseUrl()}/api/v1/characters/${encodeURIComponent(characterId)}`
+  const response = await fetch(url, {
+    method: 'PUT',
+    headers: authHeaders(),
+    body: JSON.stringify(character),
+  })
+  return parseJson<CharacterResp>(response)
+}
+
+export async function deleteCharacter(characterId: string): Promise<void> {
+  const url = `${getApiBaseUrl()}/api/v1/characters/${encodeURIComponent(characterId)}`
+  const response = await fetch(url, {
+    method: 'DELETE',
+    headers: {
+      Authorization: `Bearer ${getApiToken()}`,
+    },
+  })
+  if (!response.ok) {
+    await parseJson(response)
+  }
 }
 
 export async function createSession(

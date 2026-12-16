@@ -2,12 +2,15 @@
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { newCharacter } from '../../shared/lib/character'
 import type { CharacterResp } from '../../types'
-import { listCharacters } from '../../shared/lib/api'
+import { deleteCharacter, listCharacters, updateCharacter } from '../../shared/lib/api'
 import { CharacterRosterModal } from './CharacterRosterModal'
 
 vi.mock('../../shared/lib/api', () => ({
   listCharacters: vi.fn(),
+  updateCharacter: vi.fn(),
+  deleteCharacter: vi.fn(),
 }))
 
 const timestamp = '2026-12-13T12:00:00Z'
@@ -361,5 +364,76 @@ describe('CharacterRosterModal', () => {
     act(() => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })))
     expect(onClose).toHaveBeenCalledTimes(1)
     expect(listCharacters).toHaveBeenCalledTimes(1)
+  })
+
+  it('supports DB-backed edit, delete, and bring-to-table actions when manageable', async () => {
+    const baseHero = newCharacter()
+    const hero = {
+      ...baseHero,
+      id: 'hero-db-1',
+      identity: { ...baseHero.identity, name: 'Lyra' },
+    }
+    const updatedHero = {
+      ...hero,
+      identity: { ...hero.identity, name: 'Lyra Storm' },
+    }
+    vi.mocked(listCharacters).mockResolvedValue({ characters: [hero] })
+    vi.mocked(updateCharacter).mockResolvedValue(updatedHero)
+    vi.mocked(deleteCharacter).mockResolvedValue(undefined)
+
+    const onSelect = vi.fn()
+    const onCharacterSaved = vi.fn()
+    const onCharacterDeleted = vi.fn()
+
+    await act(async () => root.render(
+      <CharacterRosterModal
+        open
+        activeId={null}
+        onSelect={onSelect}
+        onCharacterSaved={onCharacterSaved}
+        onCharacterDeleted={onCharacterDeleted}
+        onClose={vi.fn()}
+      />,
+    ))
+
+    await act(async () => {
+      container.querySelector<HTMLButtonElement>('[aria-label="Bring Lyra to table"]')!.click()
+    })
+    expect(onSelect).toHaveBeenCalledWith(hero)
+
+    await act(async () => {
+      container.querySelector<HTMLButtonElement>('[aria-label="Edit Lyra"]')!.click()
+    })
+    const nameInput = container.querySelector<HTMLInputElement>('[data-character-path="identity.name"]')!
+    await act(async () => {
+      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!
+      setter.call(nameInput, 'Lyra Storm')
+      nameInput.dispatchEvent(new Event('input', { bubbles: true }))
+      nameInput.dispatchEvent(new Event('change', { bubbles: true }))
+    })
+    for (let step = 0; step < 8; step += 1) {
+      await act(async () => {
+        const nextBtn = Array.from(container.querySelectorAll<HTMLButtonElement>('button'))
+          .find((b) => b.textContent?.trim() === 'Next')!
+        nextBtn.click()
+      })
+    }
+    await act(async () => {
+      const recordBtn = Array.from(container.querySelectorAll<HTMLButtonElement>('button'))
+        .find((b) => b.textContent?.trim() === 'Save character')!
+      recordBtn.click()
+    })
+    expect(updateCharacter).toHaveBeenCalledWith('hero-db-1', expect.objectContaining({
+      id: 'hero-db-1',
+      identity: expect.objectContaining({ name: 'Lyra Storm' }),
+    }))
+    expect(onCharacterSaved).toHaveBeenCalledWith(updatedHero)
+
+    await act(async () => {
+      container.querySelector<HTMLButtonElement>('[aria-label="Delete Lyra Storm"]')!.click()
+    })
+    expect(deleteCharacter).toHaveBeenCalledWith('hero-db-1')
+    expect(onCharacterDeleted).toHaveBeenCalledWith('hero-db-1')
+    expect(container.textContent).toContain('No characters in this roster.')
   })
 })

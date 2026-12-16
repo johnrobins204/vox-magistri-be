@@ -27,11 +27,8 @@ export function IdentityOriginStep({ draft, onPatch }: CharacterWizardStepProps)
         onSelect={(id) => onPatch('identity.species_slug', id)}
       />
       <TextField path="identity.species_slug" label="Species slug" value={draft.identity.species_slug} onPatch={onPatch} maxLength={64} />
-      <ConsequenceSelector label="Lineage" selectedId="" onSelect={() => undefined} />
       <TextField path="identity.subspecies_slug" label="Subspecies slug" value={draft.identity.subspecies_slug} onPatch={onPatch} maxLength={64} />
-      <ConsequenceSelector label="Background" selectedId="" onSelect={() => undefined} />
       <TextField path="identity.background_slug" label="Background slug" value={draft.identity.background_slug} onPatch={onPatch} maxLength={64} />
-      <ConsequenceSelector label="Alignment" selectedId="" onSelect={() => undefined} />
       <SelectField path="identity.alignment" label="Alignment" value={draft.identity.alignment ?? ''} options={ALIGNMENTS} onPatch={onPatch} nullable />
       <TextField path="identity.pronouns" label="Pronouns" value={draft.identity.pronouns} onPatch={onPatch} maxLength={80} />
       <TextField path="identity.age" label="Age" value={draft.identity.age} onPatch={onPatch} maxLength={80} />

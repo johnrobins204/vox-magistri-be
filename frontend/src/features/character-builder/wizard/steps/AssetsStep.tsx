@@ -14,7 +14,6 @@ import {
   TextField,
   type CharacterWizardStepProps,
 } from '../characterWizardTypes'
-import { ConsequenceSelector } from '../ConsequenceSelector'
 
 const TRANSPORT_KINDS = ['mount', 'land_vehicle', 'water_vehicle', 'air_vehicle']
 const VALUABLE_CATEGORIES = ['gem', 'art_object', 'trade_good', 'bullion', 'other']
@@ -73,7 +72,6 @@ function AssetTreasure({
 export function AssetsStep({ draft, onPatch }: CharacterWizardStepProps) {
   return (
     <div className="wizard-step-fields">
-      <ConsequenceSelector label="Mount and vehicle" selectedId="" onSelect={() => undefined} />
       <CollectionEditor
         path="mounts_and_vehicles"
         label="Mount or vehicle"
@@ -115,8 +113,6 @@ export function AssetsStep({ draft, onPatch }: CharacterWizardStepProps) {
         )}
       />
 
-      <ConsequenceSelector label="Stronghold and facility" selectedId="" onSelect={() => undefined} />
-      <ConsequenceSelector label="Retainer" selectedId="" onSelect={() => undefined} />
       <CollectionEditor
         path="strongholds"
         label="Stronghold"

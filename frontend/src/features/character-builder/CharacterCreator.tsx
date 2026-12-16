@@ -1,6 +1,11 @@
 import { useEffect, useState } from "react";
+import {
+  createCharacter,
+  deleteCharacter,
+  updateCharacter,
+} from "../../shared/lib/api";
 import { isCharacter, newCharacter, type Character } from "../../shared/lib/character";
-import { CharacterWizard } from "./wizard/CharacterWizard";
+import { CharacterEditor } from "./editor/CharacterEditor";
 import "../../styles/modules/CharacterCreatorModal.module.css";
 
 interface CharacterCreatorProps {
@@ -12,6 +17,7 @@ interface CharacterCreatorProps {
   onDelete: (id: string) => void;
   onClose: () => void;
   onBrowseAll?: () => void;
+  persistToApi?: boolean;
 }
 
 const readableSlug = (slug: string) =>
@@ -29,11 +35,16 @@ export function CharacterCreator({
   onSelect,
   onDelete,
   onClose,
+  persistToApi = false,
 }: CharacterCreatorProps) {
   const [editing, setEditing] = useState<Character | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (open) setEditing(null);
+    if (open) {
+      setEditing(null);
+      setSaveError(null);
+    }
   }, [open]);
 
   useEffect(() => {
@@ -51,7 +62,40 @@ export function CharacterCreator({
   const isExisting =
     editing !== null &&
     validRoster.some((character) => character.id === editing.id);
-  const startEdit = (character: Character) => setEditing(character);
+  const startEdit = (character: Character) => {
+    setSaveError(null);
+    setEditing(character);
+  };
+
+  const handleSave = async (character: Character) => {
+    setSaveError(null);
+    if (persistToApi) {
+      try {
+        const saved = isExisting
+          ? await updateCharacter(character.id, character)
+          : await createCharacter(character);
+        onSave(isCharacter(saved) ? saved : character);
+        setEditing(null);
+      } catch (cause) {
+        setSaveError(cause instanceof Error ? cause.message : "Unable to save character");
+      }
+      return;
+    }
+    onSave(character);
+    setEditing(null);
+  };
+
+  const handleDelete = async (id: string) => {
+    if (persistToApi) {
+      try {
+        await deleteCharacter(id);
+      } catch (cause) {
+        setSaveError(cause instanceof Error ? cause.message : "Unable to delete character");
+        return;
+      }
+    }
+    onDelete(id);
+  };
 
   return (
     <div
@@ -83,6 +127,10 @@ export function CharacterCreator({
             ✕
           </button>
         </header>
+
+        {saveError ? (
+          <p className="empty-state" role="alert">{saveError}</p>
+        ) : null}
 
         {editing === null ? (
           <>
@@ -145,7 +193,7 @@ export function CharacterCreator({
                         <button
                           type="button"
                           className="ghost roster-delete"
-                          onClick={() => onDelete(character.id)}
+                          onClick={() => void handleDelete(character.id)}
                           title="Retire this hero"
                         >
                           🗑
@@ -172,13 +220,12 @@ export function CharacterCreator({
           </>
         ) : (
           <div className="modal-scroll scroll-area">
-            <CharacterWizard
+            <CharacterEditor
               initialCharacter={editing}
               existing={isExisting}
               onCancel={() => setEditing(null)}
               onSave={(character) => {
-                onSave(character);
-                setEditing(null);
+                void handleSave(character);
               }}
             />
           </div>

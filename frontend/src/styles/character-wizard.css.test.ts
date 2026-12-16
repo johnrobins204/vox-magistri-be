@@ -9,7 +9,7 @@ const css = () => readFileSync(
   'utf8',
 )
 const component = () => readFileSync(
-  new URL('../features/character-builder/wizard/CharacterWizard.tsx', import.meta.url),
+  new URL('../features/character-builder/editor/CharacterEditor.tsx', import.meta.url),
   'utf8',
 )
 

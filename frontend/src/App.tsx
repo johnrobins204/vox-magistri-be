@@ -252,6 +252,7 @@ function App() {
         open={shell.creatorOpen}
         roster={campaignRoster.roster}
         activeId={campaignRoster.character.id}
+        persistToApi
         onSave={campaignRoster.handleSaveCharacter}
         onSelect={campaignRoster.handleSelectCharacter}
         onDelete={campaignRoster.handleDeleteCharacter}
@@ -259,6 +260,10 @@ function App() {
       />
       <CharacterRosterModal
         open={shell.rosterOpen}
+        activeId={campaignRoster.character.id}
+        onSelect={campaignRoster.handleSelectCharacter}
+        onCharacterSaved={campaignRoster.syncCharacterRecord}
+        onCharacterDeleted={campaignRoster.removeCharacterRecord}
         onClose={shell.closeRoster}
       />
       <NewCampaignModal
