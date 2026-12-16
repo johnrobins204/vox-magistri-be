@@ -55,6 +55,7 @@ export function useSessionSync({
   const narrationRequestedRef = useRef<Set<string>>(new Set());
   const narrationIdentityRef = useRef<string | null>(null);
   const narrationClientIdRef = useRef<string | null>(null);
+  const narrationServerIdRef = useRef<string | null>(null);
 
   const loadEntitiesForSession = useCallback(
     async (targetSessionId: string) => {
@@ -72,19 +73,30 @@ export function useSessionSync({
     (event: WsEvent) => {
       if (event.type === "entry" && event.entry.role === "user") {
         setActiveMessageId(event.entry.id);
+        if (
+          narrationClientIdRef.current === event.entry.client_message_id
+        ) {
+          narrationServerIdRef.current = event.entry.id;
+        }
       } else if (event.type === "error") {
         setErrorText(event.message);
         setIsSending(false);
         if (
-          narrationIdentityRef.current &&
+          narrationClientIdRef.current &&
           (!event.message_id ||
-            narrationClientIdRef.current === event.message_id)
+            narrationServerIdRef.current === event.message_id)
         ) {
           setNarrationUnavailable(true);
           narrationClientIdRef.current = null;
+          narrationServerIdRef.current = null;
         }
       } else if (event.type === "cancelled") {
         setIsSending(false);
+        if (narrationServerIdRef.current === event.message_id) {
+          setNarrationUnavailable(true);
+          narrationClientIdRef.current = null;
+          narrationServerIdRef.current = null;
+        }
       }
     },
     [setErrorText],
@@ -94,8 +106,9 @@ export function useSessionSync({
     (doneEvent: { message_id: string; reply_id?: string }) => {
       setIsSending(false);
       if (sessionId) void loadEntitiesForSession(sessionId);
-      if (narrationClientIdRef.current === doneEvent.message_id) {
+      if (narrationServerIdRef.current === doneEvent.message_id) {
         narrationClientIdRef.current = null;
+        narrationServerIdRef.current = null;
         setNarrationUnavailable(false);
       }
     },
@@ -104,14 +117,14 @@ export function useSessionSync({
 
   const handleSocketClose = useCallback(() => {
     setIsSending(false);
-    if (narrationIdentityRef.current) setNarrationUnavailable(true);
+    if (narrationClientIdRef.current) setNarrationUnavailable(true);
   }, []);
 
   const handleSocketError = useCallback(
     (message: string) => {
       setErrorText(message);
       setIsSending(false);
-      if (narrationIdentityRef.current) setNarrationUnavailable(true);
+      if (narrationClientIdRef.current) setNarrationUnavailable(true);
     },
     [setErrorText],
   );
@@ -208,6 +221,7 @@ export function useSessionSync({
     narrationRequestedRef.current = new Set();
     narrationIdentityRef.current = null;
     narrationClientIdRef.current = null;
+    narrationServerIdRef.current = null;
   }, []);
 
   const enqueueNarration = useCallback(
@@ -230,6 +244,7 @@ export function useSessionSync({
         return;
       }
       narrationClientIdRef.current = clientMessageId;
+      narrationServerIdRef.current = null;
       narrationRequestedRef.current.add(identity);
       setNarrationUnavailable(false);
       setIsSending(true);

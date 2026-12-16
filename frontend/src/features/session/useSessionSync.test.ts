@@ -4,6 +4,7 @@ import * as api from "../../shared/lib/api";
 import * as corrections from "../../shared/lib/corrections";
 import * as rosterLib from "../../shared/lib/roster";
 import type { Message } from "../../types";
+import { useSessionSocket } from "./useSessionSocket";
 import { useSessionSync } from "./useSessionSync";
 
 const socketState = {
@@ -13,7 +14,9 @@ const socketState = {
     queuePosition: null as number | null,
     estimatedWaitSeconds: null as number | null,
   },
-  sendUserMessage: vi.fn(() => true),
+  sendUserMessage: vi.fn(
+    (_text: string, _clientMessageId: string, _narrativeOnly: boolean) => true,
+  ),
   sendStatus: vi.fn(() => true),
   sendRegenerate: vi.fn(() => true),
   sendCancel: vi.fn(() => true),
@@ -217,5 +220,62 @@ describe("useSessionSync", () => {
       canon: false,
     });
     expect(socketState.upsertOptimisticEntry).toHaveBeenCalledWith(updated);
+  });
+
+  it("correlates narration terminal events by the persisted server id", async () => {
+    vi.mocked(api.getIntelStatus).mockResolvedValue({
+      model_loaded: true,
+      queue_position: null,
+      estimated_wait_seconds: null,
+    } as never);
+    vi.mocked(api.createSession).mockResolvedValue({
+      session_id: "sess-1",
+    } as never);
+    vi.mocked(api.listMessages).mockResolvedValue({ messages: [] } as never);
+    vi.mocked(api.getWorldEntities).mockResolvedValue({
+      entities: [],
+    } as never);
+
+    const { result } = setup();
+    await waitFor(() => {
+      expect(result.current.sessionId).toBe("sess-1");
+    });
+
+    act(() => {
+      result.current.enqueueNarration("turn:1");
+    });
+    const clientId = socketState.sendUserMessage.mock.calls.at(-1)?.[1];
+    const options = vi.mocked(useSessionSocket).mock.calls.at(-1)?.[0];
+    expect(clientId).toEqual(expect.any(String));
+    expect(options).toBeDefined();
+
+    act(() => {
+      options?.onEvent?.({
+        type: "entry",
+        entry: {
+          id: "server-user-1",
+          client_message_id: clientId,
+          role: "user",
+          content: "/narrate last-turn",
+          status: "queued",
+          canon: true,
+          meta: {},
+          created_at: "2026-12-15T00:00:00.000Z",
+          updated_at: "2026-12-15T00:00:00.000Z",
+        },
+      });
+      options?.onTurnDone?.({
+        message_id: "server-user-1",
+        reply_id: "server-reply-1",
+      });
+    });
+
+    expect(result.current.narrationUnavailable).toBe(false);
+
+    act(() => {
+      options?.onClose?.();
+    });
+
+    expect(result.current.narrationUnavailable).toBe(false);
   });
 });
