@@ -12,8 +12,8 @@ from app.repos import SqliteSessionStore
 from app.services.messages import regenerate_reply, submit_user_message
 from app.services.tool_service import ToolService
 from app.type_defs import MessageKind
-from tests.session_helpers import AUTH, FakeInference, make_stub_service, wait_idle
-from tests.test_slash_dispatch import ScriptedRng, _post
+from tests.fixtures.session_helpers import AUTH, FakeInference, make_stub_service, wait_idle
+from tests.tools.test_slash_dispatch import ScriptedRng, _post
 
 NARRATIVE = MessageKind.NARRATIVE
 ADMIN = MessageKind.ADMIN
@@ -21,7 +21,7 @@ ADMIN = MessageKind.ADMIN
 
 @pytest.fixture
 def slash_env(monkeypatch):
-    """Copy of tests/test_slash_dispatch.py::slash_env (REST + worker, recording chat stub)."""
+    """Copy of tests/tools/test_slash_dispatch.py::slash_env (REST + worker, recording chat stub)."""
     ts = ToolService(discover_on_init=True, default_context={"rng": ScriptedRng([3, 4])})
     svc = make_stub_service(tool_service=ts)
     ts.default_context["inference"] = svc

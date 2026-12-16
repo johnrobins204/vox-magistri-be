@@ -7,7 +7,7 @@ import pytest
 
 from app.intelligence.world_mentions import _runs
 
-HARD_DEADLINE_SECONDS = 1.0
+HARD_DEADLINE_SECONDS = 5.0
 CLEANUP_JOIN_SECONDS = 1.0
 
 

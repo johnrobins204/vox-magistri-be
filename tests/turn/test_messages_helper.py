@@ -5,7 +5,7 @@ import pytest
 
 from app.repos import SqliteSessionStore
 from app.services.messages import build_snapshot, submit_user_message
-from tests.session_helpers import FakeInference, make_stub_service, wait_idle
+from tests.fixtures.session_helpers import FakeInference, make_stub_service, wait_idle
 
 
 def _store_with_session(session_id: str = "s1") -> SqliteSessionStore:
@@ -49,7 +49,7 @@ def test_submit_creates_user_message_and_enqueues():
 
 def test_submit_forces_user_role_and_strips_reserved_meta(session_store):
     from app.services.messages import submit_user_message
-    from tests.session_helpers import FakeInference
+    from tests.fixtures.session_helpers import FakeInference
 
     session_store.create_session("s1")
     message, created, _queued = submit_user_message(

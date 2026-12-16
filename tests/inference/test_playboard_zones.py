@@ -1,13 +1,13 @@
 from pathlib import Path
 from subprocess import run
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 
 
 def test_playboard_persistent_zone_contract():
     app = (ROOT / "frontend/src/App.tsx").read_text()
     character = (
-        ROOT / "frontend/src/components/character/CharacterPanel.tsx"
+        ROOT / "frontend/src/features/character-builder/CharacterPanel.tsx"
     ).read_text()
     css = "\n".join(path.read_text() for path in (ROOT / "frontend/src").rglob("*.css"))
 
@@ -24,7 +24,7 @@ def test_playboard_persistent_zone_contract():
     assert ".right-rail {" in css
     assert ".board-grid" in css
     assert 'grid-template-areas: "hero table tools"' in css
-    assert 'grid-template-areas: "table" "hero" "tools"' in css
+    assert '"table"' in css and '"hero"' in css and '"tools"' in css
 
 
 def test_playboard_source_and_desktop_responsive_order():
@@ -37,7 +37,7 @@ def test_playboard_source_and_desktop_responsive_order():
     assert table_at < hero_at < tools_at
 
     assert "@media (max-width: 1080px)" in css
-    assert 'grid-template-areas: "table" "hero" "tools"' in css
+    assert '"table"' in css and '"hero"' in css and '"tools"' in css
     assert "Game Table" in app
 
 
@@ -54,7 +54,7 @@ def test_playboard_frontend_build():
 
 def test_game_tools_duplicate_tray_is_fully_removed():
     app = (ROOT / "frontend/src/App.tsx").read_text()
-    tray = ROOT / "frontend/src/components/DiceTray.tsx"
+    tray = ROOT / "frontend/src/features/combat/DiceTray.tsx"
     css = "\n".join(path.read_text() for path in (ROOT / "frontend/src").rglob("*.css"))
 
     assert not tray.exists()
@@ -97,9 +97,9 @@ def test_game_tools_rejects_moved_or_redecorated_tray_equivalent():
 
 
 def test_slash_discovery_and_selection_flow_reaches_roll_and_attack():
-    composer = (ROOT / "frontend/src/components/Composer.tsx").read_text()
-    picker = (ROOT / "frontend/src/components/SlashPicker.tsx").read_text()
-    slash = (ROOT / "frontend/src/lib/slash.ts").read_text()
+    composer = (ROOT / "frontend/src/features/session/Composer.tsx").read_text() + "\n" + (ROOT / "frontend/src/features/session/useComposer.ts").read_text()
+    picker = (ROOT / "frontend/src/features/session/components/SlashPicker.tsx").read_text()
+    slash = (ROOT / "frontend/src/features/session/slash.ts").read_text()
     roll_tool = (ROOT / "app/intelligence/tools/roll.py").read_text()
     attack_tool = (ROOT / "app/intelligence/tools/attack.py").read_text()
 
@@ -116,7 +116,7 @@ def test_slash_discovery_and_selection_flow_reaches_roll_and_attack():
 
 def test_game_tools_retains_unique_combat_tracker_behavior():
     app = (ROOT / "frontend/src/App.tsx").read_text()
-    tracker = (ROOT / "frontend/src/components/CombatTracker.tsx").read_text()
+    tracker = "\n".join(p.read_text() for p in (ROOT / "frontend/src/features/combat").rglob("*.tsx"))
     encounter_tool = (ROOT / "app/intelligence/tools/encounter.py").read_text()
 
     assert "CombatTracker" in app

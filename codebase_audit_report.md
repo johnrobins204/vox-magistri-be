@@ -1,7 +1,7 @@
 # Deterministic Codebase Audit Report
-- **Generated:** 2026-12-15 01:29:42 UTC
+- **Generated:** 2026-12-16 22:12:09 UTC
 - **Root:** vox-magistri-be
-- **Owned files:** 494
+- **Owned files:** 559
 - **Scope contract:** docs/audit/audit-scope.json
 
 Only analyzer-complete sections may be treated as findings. TOOL-ERROR sections are inventory evidence, not code defects.
@@ -11,49 +11,44 @@ Only analyzer-complete sections may be treated as findings. TOOL-ERROR sections 
 | Extension | Files | Lines |
 | :--- | ---: | ---: |
 | `.css` | 33 | 4,151 |
-| `.py` | 361 | 64,952 |
-| `.ts` | 42 | 6,145 |
-| `.tsx` | 58 | 12,389 |
-| **Total** | **494** | **87,637** |
+| `.py` | 378 | 66,974 |
+| `.ts` | 73 | 10,247 |
+| `.tsx` | 75 | 10,892 |
+| **Total** | **559** | **92,264** |
 
 ### Top 15 largest owned files
 
 | Lines | File |
 | ---: | :--- |
-| 1,389 | `tests/test_patterns.py` |
+| 1,463 | `tests/architecture/test_patterns.py` |
 | 1,155 | `app/services/inference_service.py` |
-| 1,104 | `frontend/src/App.tsx` |
-| 924 | `tests/test_prompt_canonical_package.py` |
-| 886 | `tests/test_req0079_domain_boundaries.py` |
-| 875 | `frontend/src/features/session/NarrativeLog.tsx` |
-| 759 | `tests/test_tool_calling.py` |
-| 755 | `tests/test_store_migration.py` |
-| 754 | `tests/test_ws_session.py` |
+| 924 | `tests/inference/test_prompt_canonical_package.py` |
+| 886 | `tests/architecture/test_req0079_domain_boundaries.py` |
+| 847 | `tests/api/test_ws_session.py` |
+| 759 | `tests/tools/test_tool_calling.py` |
+| 756 | `tests/repos/test_store_migration.py` |
+| 747 | `tests/api/test_turn_api.py` |
 | 740 | `app/repos/turns.py` |
-| 739 | `frontend/src/types.ts` |
-| 735 | `tests/test_turn_api.py` |
-| 735 | `tests/test_repo_helpers.py` |
-| 730 | `tests/test_slash_dispatch.py` |
-| 724 | `tests/test_inference_streaming.py` |
+| 735 | `tests/repos/test_repo_helpers.py` |
+| 735 | `frontend/src/types.ts` |
+| 730 | `tests/tools/test_slash_dispatch.py` |
+| 690 | `tests/inference/test_inference_streaming.py` |
+| 677 | `frontend/src/shared/lib/api.ts` |
+| 583 | `tests/action_economy/test_action_economy_package.py` |
 
 ## Ruff structural diagnostics (app)
 
 ```text
 app/api/v1/campaign.py:53:36: PLR2004 Magic value used in comparison, consider replacing `8000` with a constant variable
-app/api/v1/session.py:239:11: C901 `stream_message` is too complex (16 > 10)
-app/api/v1/session.py:251:15: C901 `events` is too complex (13 > 10)
-app/api/v1/session.py:251:15: PLR0912 Too many branches (14 > 12)
 app/api/v1/turn.py:96:11: C901 `_open_session_locked` is too complex (13 > 10)
 app/api/v1/turn.py:96:11: PLR0912 Too many branches (14 > 12)
-app/api/v1/ws.py:59:11: PLR0911 Too many return statements (7 > 6)
-app/api/v1/ws.py:155:11: C901 `_await_reply` is too complex (25 > 10)
-app/api/v1/ws.py:155:11: PLR0912 Too many branches (22 > 12)
-app/api/v1/ws.py:155:11: PLR0915 Too many statements (62 > 50)
-app/api/v1/ws.py:268:11: C901 `ws_session` is too complex (20 > 10)
-app/api/v1/ws.py:268:11: PLR0912 Too many branches (22 > 12)
-app/api/v1/ws.py:268:11: PLR0915 Too many statements (56 > 50)
-app/factory.py:29:5: C901 `create_app` is too complex (17 > 10)
-app/factory.py:29:5: PLR0915 Too many statements (65 > 50)
+app/api/v1/ws.py:75:11: PLR0911 Too many return statements (7 > 6)
+app/api/v1/ws.py:171:11: C901 `_await_reply` is too complex (25 > 10)
+app/api/v1/ws.py:171:11: PLR0912 Too many branches (22 > 12)
+app/api/v1/ws.py:171:11: PLR0915 Too many statements (64 > 50)
+app/api/v1/ws.py:296:11: C901 `ws_session` is too complex (20 > 10)
+app/api/v1/ws.py:296:11: PLR0912 Too many branches (22 > 12)
+app/api/v1/ws.py:296:11: PLR0915 Too many statements (56 > 50)
 app/intelligence/adjudication.py:68:5: C901 `assemble_adjudication_state` is too complex (13 > 10)
 app/intelligence/adjudication.py:68:5: PLR0913 Too many arguments in function definition (6 > 5)
 app/intelligence/adjudication.py:68:5: PLR0912 Too many branches (15 > 12)
@@ -94,11 +89,11 @@ app/intelligence/world_mentions.py:219:5: PLR0912 Too many branches (13 > 12)
 app/models/character/progression.py:71:21: PLR2004 Magic value used in comparison, consider replacing `20` with a constant variable
 app/models/conditions.py:16:24: PLR2004 Magic value used in comparison, consider replacing `40` with a constant variable
 app/models/inventory/equipment.py:52:99: PLR2004 Magic value used in comparison, consider replacing `15` with a constant variable
-app/repos/__init__.py:84:9: PLR0913 Too many arguments in function definition (6 > 5)
-app/repos/__init__.py:121:9: PLR0913 Too many arguments in function definition (8 > 5)
-app/repos/__init__.py:151:9: PLR0913 Too many arguments in function definition (14 > 5)
-app/repos/__init__.py:271:9: PLR0913 Too many arguments in function definition (6 > 5)
-app/repos/__init__.py:290:9: PLR0913 Too many arguments in function definition (7 > 5)
+app/repos/__init__.py:97:9: PLR0913 Too many arguments in function definition (6 > 5)
+app/repos/__init__.py:134:9: PLR0913 Too many arguments in function definition (8 > 5)
+app/repos/__init__.py:164:9: PLR0913 Too many arguments in function definition (14 > 5)
+app/repos/__init__.py:284:9: PLR0913 Too many arguments in function definition (6 > 5)
+app/repos/__init__.py:303:9: PLR0913 Too many arguments in function definition (7 > 5)
 app/repos/db.py:201:31: PLR2004 Magic value used in comparison, consider replacing `15` with a constant variable
 app/repos/messages.py:215:9: PLR0913 Too many arguments in function definition (6 > 5)
 app/repos/repo_helpers.py:175:33: PLR2004 Magic value used in comparison, consider replacing `65536` with a constant variable
@@ -174,13 +169,13 @@ app/services/turn/turn_workflow_display.py:103:5: PLR0913 Too many arguments in 
 app/services/turn/turn_workflow_projection.py:49:5: PLR0913 Too many arguments in function definition (6 > 5)
 app/services/world_mining.py:24:5: PLR0913 Too many arguments in function definition (6 > 5)
 app/type_defs.py:55:9: PLR0913 Too many arguments in function definition (7 > 5)
-app/type_defs.py:129:9: PLR0913 Too many arguments in function definition (6 > 5)
-app/type_defs.py:145:9: PLR0913 Too many arguments in function definition (14 > 5)
-app/type_defs.py:169:9: PLR0913 Too many arguments in function definition (8 > 5)
-app/type_defs.py:199:9: PLR0913 Too many arguments in function definition (6 > 5)
-app/type_defs.py:214:9: PLR0913 Too many arguments in function definition (8 > 5)
-app/type_defs.py:352:9: PLR0913 Too many arguments in function definition (8 > 5)
-app/type_defs.py:364:9: PLR0913 Too many arguments in function definition (6 > 5)
+app/type_defs.py:136:9: PLR0913 Too many arguments in function definition (6 > 5)
+app/type_defs.py:152:9: PLR0913 Too many arguments in function definition (14 > 5)
+app/type_defs.py:176:9: PLR0913 Too many arguments in function definition (8 > 5)
+app/type_defs.py:206:9: PLR0913 Too many arguments in function definition (6 > 5)
+app/type_defs.py:221:9: PLR0913 Too many arguments in function definition (8 > 5)
+app/type_defs.py:359:9: PLR0913 Too many arguments in function definition (8 > 5)
+app/type_defs.py:371:9: PLR0913 Too many arguments in function definition (6 > 5)
 scripts/backlog.py:265:5: C901 `main` is too complex (11 > 10)
 scripts/detect_replay.py:66:5: C901 `_scan` is too complex (11 > 10)
 scripts/ingestion/classes.py:141:5: C901 `build_class_catalog` is too complex (24 > 10)
@@ -189,11 +184,12 @@ scripts/ingestion/classes.py:141:5: PLR0915 Too many statements (68 > 50)
 scripts/ingestion/classes.py:242:41: PLR2004 Magic value used in comparison, consider replacing `20` with a constant variable
 scripts/ingestion/core.py:53:48: PLR2004 Magic value used in comparison, consider replacing `6` with a constant variable
 scripts/ingestion/creatures.py:96:48: PLR2004 Magic value used in comparison, consider replacing `6` with a constant variable
-scripts/ingestion/open5e.py:67:29: PLR2004 Magic value used in comparison, consider replacing `3` with a constant variable
+scripts/ingestion/open5e.py:90:29: PLR2004 Magic value used in comparison, consider replacing `3` with a constant variable
+scripts/ingestion/rules_conditions.py:97:5: C901 `build_records` is too complex (11 > 10)
 scripts/sync_open5e.py:65:32: PLR2004 Magic value used in comparison, consider replacing `429` with a constant variable
 scripts/sync_open5e.py:65:59: PLR2004 Magic value used in comparison, consider replacing `500` with a constant variable
 scripts/sync_open5e.py:70:34: PLR2004 Magic value used in comparison, consider replacing `400` with a constant variable
-Found 154 errors.
+Found 150 errors.
 Classification: analyzer-complete
 ```
 
@@ -267,8 +263,8 @@ Classification: analyzer-complete
     F 96:0 _open_session_locked - D (22)
     F 212:0 turn_workflow - C (12)
 /home/johnro/vox-magistri-be/app/api/v1/ws.py
-    F 155:0 _await_reply - D (24)
-    F 268:0 ws_session - D (22)
+    F 171:0 _await_reply - D (22)
+    F 296:0 ws_session - D (22)
 /home/johnro/vox-magistri-be/app/services/turn/turn_workflow_display.py
     F 7:0 build_commit_payload - C (11)
 /home/johnro/vox-magistri-be/app/services/turn/turn_draft_service.py
@@ -292,12 +288,24 @@ Classification: analyzer-complete
     M 97:4 ActionEconomyExecutor.execute - C (16)
 /home/johnro/vox-magistri-be/scripts/detect_replay.py
     F 66:0 _scan - C (20)
+/home/johnro/vox-magistri-be/scripts/audit_test_evidence.py
+    F 199:0 main - C (14)
 /home/johnro/vox-magistri-be/scripts/backlog.py
     F 265:0 main - C (11)
+/home/johnro/vox-magistri-be/scripts/ingestion/sections.py
+    F 74:0 build_records - C (19)
+/home/johnro/vox-magistri-be/scripts/ingestion/spells.py
+    F 96:0 build_records - C (16)
+    F 41:0 _transform - C (13)
 /home/johnro/vox-magistri-be/scripts/ingestion/weapons.py
     F 62:0 build_records - C (16)
+/home/johnro/vox-magistri-be/scripts/ingestion/magicitems.py
+    F 65:0 build_records - C (16)
 /home/johnro/vox-magistri-be/scripts/ingestion/rules_conditions.py
-    F 78:0 build_records - C (17)
+    F 97:0 build_records - D (23)
+    F 58:0 _transform - C (11)
+/home/johnro/vox-magistri-be/scripts/ingestion/backgrounds.py
+    F 67:0 build_records - C (16)
 /home/johnro/vox-magistri-be/scripts/ingestion/core.py
     F 211:0 build_records - C (16)
     F 189:0 _assign_ids - C (15)
@@ -309,9 +317,13 @@ Classification: analyzer-complete
     F 174:0 build_records - C (16)
     F 244:0 measure - C (15)
     F 126:0 _transform - C (11)
+/home/johnro/vox-magistri-be/scripts/ingestion/feats.py
+    F 69:0 build_records - C (16)
+/home/johnro/vox-magistri-be/scripts/ingestion/armor.py
+    F 58:0 build_records - C (16)
 
-71 blocks (classes, functions, methods) analyzed.
-Average complexity: C (16.887323943661972)
+80 blocks (classes, functions, methods) analyzed.
+Average complexity: C (16.75)
 Classification: analyzer-complete
 ```
 
@@ -336,88 +348,86 @@ Classification: analyzer-complete
 ## Python architecture boundaries (app)
 
 ```text
-Checked 143 app modules: 0 circular dependencies, 0 layer boundary violations.
+Checked 151 app modules: 0 circular dependencies, 0 layer boundary violations.
 Classification: analyzer-complete
 ```
 
 ## Ruff test hygiene
 
 ```text
-All checks passed!
+tests/inference/test_playboard_zones.py:27:5: PT018 Assertion should be broken down into multiple parts
+tests/inference/test_playboard_zones.py:40:5: PT018 Assertion should be broken down into multiple parts
+tests/world/test_manual_world_pin_frontend.py:31:5: PT018 Assertion should be broken down into multiple parts
+tests/world/test_manual_world_pin_frontend.py:54:5: PT018 Assertion should be broken down into multiple parts
+Found 4 errors.
+No fixes available (4 hidden fixes can be enabled with the `--unsafe-fixes` option).
 Classification: analyzer-complete
+```
+
+## Python test protection evidence
+
+```text
+TOOL-ERROR: Python test protection evidence exited with unexpected status2.
+TOOL-ERROR: Missing mutation evidence: /home/johnro/vox-magistri-be/mutmut.txt
+Classification: tool-error
 ```
 
 ## Biome frontend diagnostics
 
 ```text
-/home/johnro/vox-magistri-be/frontend/src/features/campaign-browser/NewCampaignModal.tsx:90:35 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
+/home/johnro/vox-magistri-be/frontend/src/features/campaign-browser/useNewCampaignModal.ts:66:47 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
 
   ! Excessive complexity of 20 detected (max: 15).
   
-    88 │   }
-    89 │ 
-  > 90 │   const handleGenerate = async () => {
-       │                                   ^^^
-    91 │     if (generating || starting || locked) return
-    92 │     const brief = prompt
+    64 │   );
+    65 │ 
+  > 66 │   const handleGenerate = useCallback(async () => {
+       │                                               ^^^
+    67 │     if (generating || starting || locked) return;
+    68 │     const brief = prompt;
   
   i Please refactor this function to reduce its complexity score from 20 to the max allowed complexity 15.
   
 
-/home/johnro/vox-magistri-be/frontend/src/features/campaign-browser/NewCampaignModal.tsx:114:48 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
+/home/johnro/vox-magistri-be/frontend/src/features/campaign-browser/useNewCampaignModal.ts:94:30 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
 
   ! Excessive complexity of 18 detected (max: 15).
   
-    112 │   }
-    113 │ 
-  > 114 │   const handleStart = async (event: FormEvent) => {
-        │                                                ^^^
-    115 │     event.preventDefault()
-    116 │     if (starting || generating || !prompt.trim()) {
+    93 │   const handleStart = useCallback(
+  > 94 │     async (event: FormEvent) => {
+       │                              ^^^
+    95 │       event.preventDefault();
+    96 │       if (starting || generating || !prompt.trim()) {
   
   i Please refactor this function to reduce its complexity score from 18 to the max allowed complexity 15.
   
 
-/home/johnro/vox-magistri-be/frontend/src/features/campaign-browser/NewCampaignModal.tsx:19:17 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
+/home/johnro/vox-magistri-be/frontend/src/features/character-builder/editor/characterValidation.ts:168:98 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
 
   ! Excessive complexity of 20 detected (max: 15).
   
-    17 │ const SELECTION_MAX = 12
-    18 │ 
-  > 19 │ export function NewCampaignModal({
-       │                 ^^^^^^^^^^^^^^^^
-    20 │   open,
-    21 │   character,
+    166 │   timestamp('economy_profile.resources.updated_at', character.economy_profile.resources.updated_at)
+    167 │   for (const collection of ['features', 'inventory_charges'] as const) {
+  > 168 │     Object.entries(character.economy_profile.resources[collection]).forEach(([key, rawResource]) => {
+        │                                                                                                  ^^^
+    169 │       const path = `economy_profile.resources.${collection}.${key}`
+    170 │       if (!key) errors.push(`${path} has an empty key`)
   
   i Please refactor this function to reduce its complexity score from 20 to the max allowed complexity 15.
   
 
-/home/johnro/vox-magistri-be/frontend/src/features/campaign-browser/CampaignExplorer.tsx:28:4 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
+/home/johnro/vox-magistri-be/frontend/src/features/character-builder/editor/characterValidation.ts:34:17 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
 
-  ! Excessive complexity of 23 detected (max: 15).
+  ! Excessive complexity of 26 detected (max: 15).
   
-    26 │   onEntitySelect,
-    27 │   onCombatOpen,
-  > 28 │ }) => {
-       │    ^^^
-    29 │   const [searchQuery, setSearchQuery] = useState("");
-    30 │   const [includeRejected, setIncludeRejected] = useState(false);
+    32 │ ])
+    33 │ 
+  > 34 │ export function validationErrors(character: Character): string[] {
+       │                 ^^^^^^^^^^^^^^^^
+    35 │   const errors: string[] = []
+    36 │   const required = (path: string, value: string, max?: number) => {
   
-  i Please refactor this function to reduce its complexity score from 23 to the max allowed complexity 15.
-  
-
-/home/johnro/vox-magistri-be/frontend/src/features/character-builder/CharacterRosterModal.tsx:10:17 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
-
-  ! Excessive complexity of 25 detected (max: 15).
-  
-     8 │ }
-     9 │ 
-  > 10 │ export function CharacterRosterModal({ open, onClose }: CharacterRosterModalProps) {
-       │                 ^^^^^^^^^^^^^^^^^^^^
-    11 │   const [characters, setCharacters] = useState<CharacterResp[] | null>(null)
-    12 │   const [loading, setLoading] = useState(false)
-  
-  i Please refactor this function to reduce its complexity score from 25 to the max allowed complexity 15.
+  i Please refactor this function to reduce its complexity score from 26 to the max allowed complexity 15.
   
 
 /home/johnro/vox-magistri-be/frontend/src/features/character-builder/wizard/ConsequenceSelector.tsx:24:17 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
@@ -434,284 +444,234 @@ Classification: analyzer-complete
   i Please refactor this function to reduce its complexity score from 22 to the max allowed complexity 15.
   
 
-/home/johnro/vox-magistri-be/frontend/src/App.tsx:233:27 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
-
-  ! Excessive complexity of 37 detected (max: 15).
-  
-    231 │     }
-    232 │     const operationSession = sessionId;
-  > 233 │     const run = (async () => {
-        │                           ^^^
-    234 │       while (true) {
-    235 │         const server = turnDraftRef.current;
-  
-  i Please refactor this function to reduce its complexity score from 37 to the max allowed complexity 15.
-  
-
-/home/johnro/vox-magistri-be/frontend/src/App.tsx:295:28 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
+/home/johnro/vox-magistri-be/frontend/src/features/character-builder/CharacterRosterModal.tsx:125:52 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
 
   ! Excessive complexity of 28 detected (max: 15).
   
-    293 │     let mounted = true;
-    294 │ 
-  > 295 │     const start = async () => {
-        │                            ^^^
-    296 │       try {
-    297 │         const intel = await getIntelStatus();
+    123 │                   <div hidden={selected !== undefined}>
+    124 │                     <ul className="roster-list">
+  > 125 │                       {characters?.map((candidate) => (
+        │                                                    ^^^
+    126 │                         <li
+    127 │                           key={candidate.id}
   
   i Please refactor this function to reduce its complexity score from 28 to the max allowed complexity 15.
   
 
-/home/johnro/vox-magistri-be/frontend/src/App.tsx:387:33 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
-
-  ! Excessive complexity of 42 detected (max: 15).
-  
-    385 │         if (narrationIdentityRef.current) setNarrationUnavailable(true);
-    386 │       },
-  > 387 │       onEvent: (event: WsEvent) => {
-        │                                 ^^^
-    388 │         if (!mounted) return;
-    389 │         if (event.type === "snapshot") {
-  
-  i Please refactor this function to reduce its complexity score from 42 to the max allowed complexity 15.
-  
-
-/home/johnro/vox-magistri-be/frontend/src/App.tsx:532:44 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
-
-  ! Excessive complexity of 23 detected (max: 15).
-  
-    530 │   }, [enqueueNarration]);
-    531 │ 
-  > 532 │   const submitDraft = useCallback(async () => {
-        │                                            ^^^
-    533 │     if (!sessionId || !turnDraftRef.current || actionInFlightRef.current) return;
-    534 │     actionInFlightRef.current = true;
-  
-  i Please refactor this function to reduce its complexity score from 23 to the max allowed complexity 15.
-  
-
-/home/johnro/vox-magistri-be/frontend/src/App.tsx:622:44 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
-
-  ! Excessive complexity of 18 detected (max: 15).
-  
-    620 │   }, [saveDraftNow, sessionId]);
-    621 │ 
-  > 622 │   const previewTurn = useCallback(async () => {
-        │                                            ^^^
-    623 │     if (!sessionId || !turnDraftRef.current || actionInFlightRef.current) return;
-    624 │     actionInFlightRef.current = true;
-  
-  i Please refactor this function to reduce its complexity score from 18 to the max allowed complexity 15.
-  
-
-/home/johnro/vox-magistri-be/frontend/src/App.tsx:650:43 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
-
-  ! Excessive complexity of 18 detected (max: 15).
-  
-    648 │   }, [adoptTurnDraft, saveDraftNow, sessionId]);
-    649 │ 
-  > 650 │   const cancelTurn = useCallback(async () => {
-        │                                           ^^^
-    651 │     if (!sessionId || !turnDraftRef.current || actionInFlightRef.current) return;
-    652 │     actionInFlightRef.current = true;
-  
-  i Please refactor this function to reduce its complexity score from 18 to the max allowed complexity 15.
-  
-
-/home/johnro/vox-magistri-be/frontend/src/App.tsx:689:44 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
-
-  ! Excessive complexity of 18 detected (max: 15).
-  
-    687 │   }, [adoptTurnDraft, saveDraftNow, sessionId]);
-    688 │ 
-  > 689 │   const restartTurn = useCallback(async () => {
-        │                                            ^^^
-    690 │     if (!sessionId || !turnDraftRef.current || actionInFlightRef.current) return;
-    691 │     actionInFlightRef.current = true;
-  
-  i Please refactor this function to reduce its complexity score from 18 to the max allowed complexity 15.
-  
-
-/home/johnro/vox-magistri-be/frontend/src/features/character-builder/wizard/CharacterWizard.tsx:202:98 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
-
-  ! Excessive complexity of 20 detected (max: 15).
-  
-    200 │   timestamp('economy_profile.resources.updated_at', character.economy_profile.resources.updated_at)
-    201 │   for (const collection of ['features', 'inventory_charges'] as const) {
-  > 202 │     Object.entries(character.economy_profile.resources[collection]).forEach(([key, rawResource]) => {
-        │                                                                                                  ^^^
-    203 │       const path = `economy_profile.resources.${collection}.${key}`
-    204 │       if (!key) errors.push(`${path} has an empty key`)
-  
-  i Please refactor this function to reduce its complexity score from 20 to the max allowed complexity 15.
-  
-
-/home/johnro/vox-magistri-be/frontend/src/features/character-builder/wizard/CharacterWizard.tsx:68:10 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
-
-  ! Excessive complexity of 26 detected (max: 15).
-  
-    66 │ ])
-    67 │ 
-  > 68 │ function validationErrors(character: Character): string[] {
-       │          ^^^^^^^^^^^^^^^^
-    69 │   const errors: string[] = []
-    70 │   const required = (path: string, value: string, max?: number) => {
-  
-  i Please refactor this function to reduce its complexity score from 26 to the max allowed complexity 15.
-  
-
-/home/johnro/vox-magistri-be/frontend/src/features/compendium-browser/ReferenceBrowser.tsx:13:4 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
-
-  ! Excessive complexity of 19 detected (max: 15).
-  
-    11 │   catalog,
-    12 │   onClose,
-  > 13 │ }) => {
-       │    ^^^
-    14 │   const [rules, setRules] = useState<Rule[]>([]);
-    15 │   const [creatures, setCreatures] = useState<Creature[]>([]);
-  
-  i Please refactor this function to reduce its complexity score from 19 to the max allowed complexity 15.
-  
-
-/home/johnro/vox-magistri-be/frontend/src/features/combat/CombatTracker.tsx:366:33 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
-
-  ! Excessive complexity of 17 detected (max: 15).
-  
-    364 │               type="button"
-    365 │               className="ghost"
-  > 366 │               onClick={async () => {
-        │                                 ^^^
-    367 │                 setBusy(true);
-    368 │                 try {
-  
-  i Please refactor this function to reduce its complexity score from 17 to the max allowed complexity 15.
-  
-
-/home/johnro/vox-magistri-be/frontend/src/features/session/Composer.tsx:192:36 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
-
-  ! Excessive complexity of 26 detected (max: 15).
-  
-    190 │         </p>
-    191 │         <ol className="plan-steps">
-  > 192 │           {steps.map((step, index) => (
-        │                                    ^^^
-    193 │             <li key={`${step.kind}-${index}`} className="plan-step">
-    194 │               <div className="plan-step-heading">
-  
-  i Please refactor this function to reduce its complexity score from 26 to the max allowed complexity 15.
-  
-
-/home/johnro/vox-magistri-be/frontend/src/features/session/Composer.tsx:520:69 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
-
-  ! Excessive complexity of 24 detected (max: 15).
-  
-    518 │   };
-    519 │ 
-  > 520 │   const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-        │                                                                     ^^^
-    521 │     if (mode !== "chat") return;
-    522 │     if (open) {
-  
-  i Please refactor this function to reduce its complexity score from 24 to the max allowed complexity 15.
-  
-
-/home/johnro/vox-magistri-be/frontend/src/features/session/Composer.tsx:442:17 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
-
-  ! Excessive complexity of 50 detected (max: 15).
-  
-    440 │ }
-    441 │ 
-  > 442 │ export function Composer({
-        │                 ^^^^^^^^
-    443 │   mode,
-    444 │   draft,
-  
-  i Please refactor this function to reduce its complexity score from 50 to the max allowed complexity 15.
-  
-
-/home/johnro/vox-magistri-be/frontend/src/hooks/useSessionSocket.ts:131:35 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
-
-  ! Excessive complexity of 18 detected (max: 15).
-  
-    129 │     };
-    130 │ 
-  > 131 │     socket.onmessage = (rawEvent) => {
-        │                                   ^^^
-    132 │       if (disposed) return;
-    133 │ 
-  
-  i Please refactor this function to reduce its complexity score from 18 to the max allowed complexity 15.
-  
-
-/home/johnro/vox-magistri-be/frontend/src/hooks/useTurnDraft.ts:96:34 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
-
-  ! Excessive complexity of 28 detected (max: 15).
-  
-    94 │     }
-    95 │ 
-  > 96 │     const runSaveLoop = async () => {
-       │                                  ^^^
-    97 │       setIsSaving(true);
-    98 │       setSaveError(null);
-  
-  i Please refactor this function to reduce its complexity score from 28 to the max allowed complexity 15.
-  
-
-/home/johnro/vox-magistri-be/frontend/src/features/session/NarrativeLog.tsx:117:10 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
+/home/johnro/vox-magistri-be/frontend/src/features/character-builder/CharacterRosterModal.tsx:18:17 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
 
   ! Excessive complexity of 33 detected (max: 15).
   
-    115 │ }
-    116 │ 
-  > 117 │ function Bubble({
-        │          ^^^^^^
-    118 │   message,
-    119 │   entities,
+    16 │ }
+    17 │ 
+  > 18 │ export function CharacterRosterModal({
+       │                 ^^^^^^^^^^^^^^^^^^^^
+    19 │   open,
+    20 │   onClose,
   
   i Please refactor this function to reduce its complexity score from 33 to the max allowed complexity 15.
   
 
-/home/johnro/vox-magistri-be/frontend/src/features/session/NarrativeLog.tsx:478:47 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
+/home/johnro/vox-magistri-be/frontend/src/features/compendium-browser/ReferenceBrowser.tsx:9:4 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
 
-  ! Excessive complexity of 18 detected (max: 15).
+  ! Excessive complexity of 19 detected (max: 15).
   
-    476 │   const replies = useMemo(() => replyIndex(messages), [messages]);
-    477 │ 
-  > 478 │   const { visible, hiddenCount } = useMemo(() => {
-        │                                               ^^^
-    479 │     if (activeView === "admin") {
-    480 │       return { visible: messages, hiddenCount: 0 };
+     7 │   catalog,
+     8 │   onClose,
+   > 9 │ }) => {
+       │    ^^^
+    10 │   const { query, loading, error, entries, setQuery, reload } =
+    11 │     useReferenceBrowser(catalog);
   
-  i Please refactor this function to reduce its complexity score from 18 to the max allowed complexity 15.
+  i Please refactor this function to reduce its complexity score from 19 to the max allowed complexity 15.
   
 
-/home/johnro/vox-magistri-be/frontend/src/features/session/NarrativeLog.tsx:725:33 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
+/home/johnro/vox-magistri-be/frontend/src/features/session/Composer.tsx:9:17 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
+
+  ! Excessive complexity of 34 detected (max: 15).
+  
+     7 │ export type { ComposerProps } from "./types";
+     8 │ 
+   > 9 │ export function Composer({
+       │                 ^^^^^^^^
+    10 │   mode,
+    11 │   draft,
+  
+  i Please refactor this function to reduce its complexity score from 34 to the max allowed complexity 15.
+  
+
+/home/johnro/vox-magistri-be/frontend/src/features/session/NarrativeLog.tsx:97:37 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
 
   ! Excessive complexity of 27 detected (max: 15).
   
-    723 │           </p>
-    724 │         ) : (
-  > 725 │           visible.map((message) => {
-        │                                 ^^^
-    726 │             if (isAdmin(message)) {
-    727 │               if (message.role === "user") {
+    95 │           </p>
+    96 │         ) : (
+  > 97 │           log.visible.map((message) => {
+       │                                     ^^^
+    98 │             if (isAdmin(message)) {
+    99 │               if (message.role === "user") {
   
   i Please refactor this function to reduce its complexity score from 27 to the max allowed complexity 15.
   
 
-/home/johnro/vox-magistri-be/frontend/src/features/session/NarrativeLog.tsx:436:17 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
+/home/johnro/vox-magistri-be/frontend/src/features/session/NarrativeLog.tsx:12:17 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
+
+  ! Excessive complexity of 16 detected (max: 15).
+  
+    10 │ import { useNarrativeLog } from "./useNarrativeLog";
+    11 │ 
+  > 12 │ export function NarrativeLog({
+       │                 ^^^^^^^^^^^^
+    13 │   messages: all,
+    14 │   entities,
+  
+  i Please refactor this function to reduce its complexity score from 16 to the max allowed complexity 15.
+  
+
+/home/johnro/vox-magistri-be/frontend/src/features/session/components/PlanStepFields.tsx:7:17 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
+
+  ! Excessive complexity of 17 detected (max: 15).
+  
+    5 │ import { ABILITIES, STEP_KINDS } from "../sessionLogic";
+    6 │ 
+  > 7 │ export function PlanStepFields({
+      │                 ^^^^^^^^^^^^^^
+    8 │   step,
+    9 │   index,
+  
+  i Please refactor this function to reduce its complexity score from 17 to the max allowed complexity 15.
+  
+
+/home/johnro/vox-magistri-be/frontend/src/features/session/components/NarrativeBubble.tsx:12:17 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
+
+  ! Excessive complexity of 33 detected (max: 15).
+  
+    10 │ import type { NarrativeBubbleProps, PinStatus } from "../types";
+    11 │ 
+  > 12 │ export function NarrativeBubble({
+       │                 ^^^^^^^^^^^^^^^
+    13 │   message,
+    14 │   entities,
+  
+  i Please refactor this function to reduce its complexity score from 33 to the max allowed complexity 15.
+  
+
+/home/johnro/vox-magistri-be/frontend/src/features/session/useComposer.ts:80:69 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
+
+  ! Excessive complexity of 17 detected (max: 15).
+  
+    78 │   };
+    79 │ 
+  > 80 │   const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+       │                                                                     ^^^
+    81 │     if (mode !== "chat" || !open) return;
+    82 │     if (event.key === "ArrowDown") {
+  
+  i Please refactor this function to reduce its complexity score from 17 to the max allowed complexity 15.
+  
+
+/home/johnro/vox-magistri-be/frontend/src/features/session/useNarrativeLog.ts:54:47 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
+
+  ! Excessive complexity of 16 detected (max: 15).
+  
+    52 │   const replies = useMemo(() => replyIndex(messages), [messages]);
+    53 │ 
+  > 54 │   const { visible, hiddenCount } = useMemo(() => {
+       │                                               ^^^
+    55 │     if (activeView === "admin" || expanded || messages.length === 0) {
+    56 │       return { visible: messages, hiddenCount: 0 };
+  
+  i Please refactor this function to reduce its complexity score from 16 to the max allowed complexity 15.
+  
+
+/home/johnro/vox-magistri-be/frontend/src/features/session/useSessionSocket.ts:247:35 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
+
+  ! Excessive complexity of 19 detected (max: 15).
+  
+    245 │     };
+    246 │ 
+  > 247 │     socket.onmessage = (rawEvent) => {
+        │                                   ^^^
+    248 │       if (disposed) return;
+    249 │ 
+  
+  i Please refactor this function to reduce its complexity score from 19 to the max allowed complexity 15.
+  
+
+/home/johnro/vox-magistri-be/frontend/src/features/session/useSessionSocket.ts:221:3 lint/correctness/useExhaustiveDependencies ━━━━━━━━━━
+
+  ! This hook does not specify all of its dependencies: streamingByMessageId[event.message_id]
+  
+    219 │   );
+    220 │ 
+  > 221 │   useEffect(() => {
+        │   ^^^^^^^^^
+    222 │     if (!sessionId) {
+    223 │       setConnectionState("closed");
+  
+  i This dependency is not specified in the hook dependency list.
+  
+    284 │         case "token": {
+    285 │           const nextContent =
+  > 286 │             (streamingByMessageId[event.message_id] ?? "") + event.content;
+        │              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    287 │           setStreamingByMessageId((prev) => ({
+    288 │             ...prev,
+  
+
+/home/johnro/vox-magistri-be/frontend/src/features/turns/draftSync.ts:63:27 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
+
+  ! Excessive complexity of 37 detected (max: 15).
+  
+    61 │     }
+    62 │     const operationSession = sessionId;
+  > 63 │     const run = (async () => {
+       │                           ^^^
+    64 │       while (true) {
+    65 │         const server = turnDraftRef.current;
+  
+  i Please refactor this function to reduce its complexity score from 37 to the max allowed complexity 15.
+  
+
+/home/johnro/vox-magistri-be/frontend/src/features/turns/turnsLogic.ts:57:7 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
 
   ! Excessive complexity of 26 detected (max: 15).
   
-    434 │ }
-    435 │ 
-  > 436 │ export function NarrativeLog({
-        │                 ^^^^^^^^^^^^
-    437 │   messages: all,
-    438 │   entities,
+    55 │       action: (draftId: string, revision: number) => Promise<void>,
+    56 │       options?: { requireDraft?: boolean; lockDuringSave?: boolean },
+  > 57 │     ) => {
+       │       ^^^
+    58 │       if (!sessionId || actionInFlightRef.current) return;
+    59 │       const current = sync.turnDraftRef.current;
   
   i Please refactor this function to reduce its complexity score from 26 to the max allowed complexity 15.
+  
+
+/home/johnro/vox-magistri-be/frontend/src/features/session/useSessionSync.ts:73:22 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
+
+  ! Excessive complexity of 18 detected (max: 15).
+  
+    72 │   const handleSocketEvent = useCallback(
+  > 73 │     (event: WsEvent) => {
+       │                      ^^^
+    74 │       if (event.type === "entry" && event.entry.role === "user") {
+    75 │         setActiveMessageId(event.entry.id);
+  
+  i Please refactor this function to reduce its complexity score from 18 to the max allowed complexity 15.
+  
+
+/home/johnro/vox-magistri-be/frontend/src/features/session/useSessionSync.ts:143:28 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
+
+  ! Excessive complexity of 28 detected (max: 15).
+  
+    141 │   useEffect(() => {
+    142 │     let mounted = true;
+  > 143 │     const start = async () => {
+        │                            ^^^
+    144 │       try {
+    145 │         const intel = await getIntelStatus();
+  
+  i Please refactor this function to reduce its complexity score from 28 to the max allowed complexity 15.
   
 
 /home/johnro/vox-magistri-be/frontend/src/shared/lib/manualWorldPin.ts:45:10 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
@@ -728,8 +688,8 @@ Classification: analyzer-complete
   i Please refactor this function to reduce its complexity score from 17 to the max allowed complexity 15.
   
 
-Checked 100 files in 21ms. No fixes applied.
-Found 27 warnings.
+Checked 148 files in 34ms. No fixes applied.
+Found 22 warnings.
 Classification: analyzer-complete
 ```
 
@@ -737,7 +697,14 @@ Classification: analyzer-complete
 
 ```text
 
-✔ no dependency violations found (118 modules, 347 dependencies cruised)
+  warn no-orphans: src/shared/lib/streaming.ts
+    -
+
+  error shared-no-feature-imports: src/shared/lib/character.audit.test.ts → src/features/session/sessionCharacter.ts
+    -
+
+
+x 2 dependency violations (1 errors, 1 warnings). 167 modules, 531 dependencies cruised.
 
 Classification: analyzer-complete
 ```
@@ -745,61 +712,262 @@ Classification: analyzer-complete
 ## Wallace stylesheet metrics
 
 ```text
-───────────────────────────────────────────────────────────
-Lines of Code │ Filesize │ Rules │ Selectors │ Declarations
-25            │ 1.8KB    │ 0     │ 0         │ 0
-───────────────────────────────────────────────────────────
+TOOL-ERROR: Wallace stylesheet metrics exited with unexpected status2.
+Error: ENOENT: no such file or directory, open '/home/johnro/vox-magistri-be/home/johnro/vox-magistri-be/frontend/src/index.css'
+    at async open (node:internal/fs/promises:637:25)
+    at async readFile (node:internal/fs/promises:1249:14)
+    at async Xh (/home/johnro/.npm/_npx/69394da83b82915a/node_modules/wallace-cli/dist/cli.cjs:36:521)
+    at async Ka (/home/johnro/.npm/_npx/69394da83b82915a/node_modules/wallace-cli/dist/cli.cjs:36:230)
+FAILED: /home/johnro/vox-magistri-be/frontend/src/index.css
+Error: ENOENT: no such file or directory, open '/home/johnro/vox-magistri-be/home/johnro/vox-magistri-be/frontend/src/styles/modules/CharacterWizardModal.module.css'
+    at async open (node:internal/fs/promises:637:25)
+    at async readFile (node:internal/fs/promises:1249:14)
+    at async Xh (/home/johnro/.npm/_npx/69394da83b82915a/node_modules/wallace-cli/dist/cli.cjs:36:521)
+    at async Ka (/home/johnro/.npm/_npx/69394da83b82915a/node_modules/wallace-cli/dist/cli.cjs:36:230)
+FAILED: /home/johnro/vox-magistri-be/frontend/src/styles/modules/CharacterWizardModal.module.css
+Error: ENOENT: no such file or directory, open '/home/johnro/vox-magistri-be/home/johnro/vox-magistri-be/frontend/src/styles/modules/CharacterCreatorModal.module.css'
+    at async open (node:internal/fs/promises:637:25)
+    at async readFile (node:internal/fs/promises:1249:14)
+    at async Xh (/home/johnro/.npm/_npx/69394da83b82915a/node_modules/wallace-cli/dist/cli.cjs:36:521)
+    at async Ka (/home/johnro/.npm/_npx/69394da83b82915a/node_modules/wallace-cli/dist/cli.cjs:36:230)
+FAILED: /home/johnro/vox-magistri-be/frontend/src/styles/modules/CharacterCreatorModal.module.css
+Error: ENOENT: no such file or directory, open '/home/johnro/vox-magistri-be/home/johnro/vox-magistri-be/frontend/src/styles/modules/ReceiptDiagnostic.module.css'
+    at async open (node:internal/fs/promises:637:25)
+    at async readFile (node:internal/fs/promises:1249:14)
+    at async Xh (/home/johnro/.npm/_npx/69394da83b82915a/node_modules/wallace-cli/dist/cli.cjs:36:521)
+    at async Ka (/home/johnro/.npm/_npx/69394da83b82915a/node_modules/wallace-cli/dist/cli.cjs:36:230)
+FAILED: /home/johnro/vox-magistri-be/frontend/src/styles/modules/ReceiptDiagnostic.module.css
+Error: ENOENT: no such file or directory, open '/home/johnro/vox-magistri-be/home/johnro/vox-magistri-be/frontend/src/styles/modules/NewCampaignModal.module.css'
+    at async open (node:internal/fs/promises:637:25)
+    at async readFile (node:internal/fs/promises:1249:14)
+    at async Xh (/home/johnro/.npm/_npx/69394da83b82915a/node_modules/wallace-cli/dist/cli.cjs:36:521)
+    at async Ka (/home/johnro/.npm/_npx/69394da83b82915a/node_modules/wallace-cli/dist/cli.cjs:36:230)
+FAILED: /home/johnro/vox-magistri-be/frontend/src/styles/modules/NewCampaignModal.module.css
+Error: ENOENT: no such file or directory, open '/home/johnro/vox-magistri-be/home/johnro/vox-magistri-be/frontend/src/styles/modules/SpeciesBrowserModal.module.css'
+    at async open (node:internal/fs/promises:637:25)
+    at async readFile (node:internal/fs/promises:1249:14)
+    at async Xh (/home/johnro/.npm/_npx/69394da83b82915a/node_modules/wallace-cli/dist/cli.cjs:36:521)
+    at async Ka (/home/johnro/.npm/_npx/69394da83b82915a/node_modules/wallace-cli/dist/cli.cjs:36:230)
+FAILED: /home/johnro/vox-magistri-be/frontend/src/styles/modules/SpeciesBrowserModal.module.css
+Error: ENOENT: no such file or directory, open '/home/johnro/vox-magistri-be/home/johnro/vox-magistri-be/frontend/src/styles/modules/ConsequenceTiles.module.css'
+    at async open (node:internal/fs/promises:637:25)
+    at async readFile (node:internal/fs/promises:1249:14)
+    at async Xh (/home/johnro/.npm/_npx/69394da83b82915a/node_modules/wallace-cli/dist/cli.cjs:36:521)
+    at async Ka (/home/johnro/.npm/_npx/69394da83b82915a/node_modules/wallace-cli/dist/cli.cjs:36:230)
+FAILED: /home/johnro/vox-magistri-be/frontend/src/styles/modules/ConsequenceTiles.module.css
+Error: ENOENT: no such file or directory, open '/home/johnro/vox-magistri-be/home/johnro/vox-magistri-be/frontend/src/styles/modules/WorldBuilderModal.module.css'
+    at async open (node:internal/fs/promises:637:25)
+    at async readFile (node:internal/fs/promises:1249:14)
+    at async Xh (/home/johnro/.npm/_npx/69394da83b82915a/node_modules/wallace-cli/dist/cli.cjs:36:521)
+    at async Ka (/home/johnro/.npm/_npx/69394da83b82915a/node_modules/wallace-cli/dist/cli.cjs:36:230)
+FAILED: /home/johnro/vox-magistri-be/frontend/src/styles/modules/WorldBuilderModal.module.css
+Error: ENOENT: no such file or directory, open '/home/johnro/vox-magistri-be/home/johnro/vox-magistri-be/frontend/src/styles/modules/AboutModal.module.css'
+    at async open (node:internal/fs/promises:637:25)
+    at async readFile (node:internal/fs/promises:1249:14)
+    at async Xh (/home/johnro/.npm/_npx/69394da83b82915a/node_modules/wallace-cli/dist/cli.cjs:36:521)
+    at async Ka (/home/johnro/.npm/_npx/69394da83b82915a/node_modules/wallace-cli/dist/cli.cjs:36:230)
+FAILED: /home/johnro/vox-magistri-be/frontend/src/styles/modules/AboutModal.module.css
+Error: ENOENT: no such file or directory, open '/home/johnro/vox-magistri-be/home/johnro/vox-magistri-be/frontend/src/styles/modules/DiaryModal.module.css'
+    at async open (node:internal/fs/promises:637:25)
+    at async readFile (node:internal/fs/promises:1249:14)
+    at async Xh (/home/johnro/.npm/_npx/69394da83b82915a/node_modules/wallace-cli/dist/cli.cjs:36:521)
+    at async Ka (/home/johnro/.npm/_npx/69394da83b82915a/node_modules/wallace-cli/dist/cli.cjs:36:230)
+FAILED: /home/johnro/vox-magistri-be/frontend/src/styles/modules/DiaryModal.module.css
+Error: ENOENT: no such file or directory, open '/home/johnro/vox-magistri-be/home/johnro/vox-magistri-be/frontend/src/styles/base/layout.css'
+    at async open (node:internal/fs/promises:637:25)
+    at async readFile (node:internal/fs/promises:1249:14)
+    at async Xh (/home/johnro/.npm/_npx/69394da83b82915a/node_modules/wallace-cli/dist/cli.cjs:36:521)
+    at async Ka (/home/johnro/.npm/_npx/69394da83b82915a/node_modules/wallace-cli/dist/cli.cjs:36:230)
+FAILED: /home/johnro/vox-magistri-be/frontend/src/styles/base/layout.css
+Error: ENOENT: no such file or directory, open '/home/johnro/vox-magistri-be/home/johnro/vox-magistri-be/frontend/src/styles/base/controls.css'
+    at async open (node:internal/fs/promises:637:25)
+    at async readFile (node:internal/fs/promises:1249:14)
+    at async Xh (/home/johnro/.npm/_npx/69394da83b82915a/node_modules/wallace-cli/dist/cli.cjs:36:521)
+    at async Ka (/home/johnro/.npm/_npx/69394da83b82915a/node_modules/wallace-cli/dist/cli.cjs:36:230)
+FAILED: /home/johnro/vox-magistri-be/frontend/src/styles/base/controls.css
+Error: ENOENT: no such file or directory, open '/home/johnro/vox-magistri-be/home/johnro/vox-magistri-be/frontend/src/styles/base/primitive.css'
+    at async open (node:internal/fs/promises:637:25)
+    at async readFile (node:internal/fs/promises:1249:14)
+    at async Xh (/home/johnro/.npm/_npx/69394da83b82915a/node_modules/wallace-cli/dist/cli.cjs:36:521)
+    at async Ka (/home/johnro/.npm/_npx/69394da83b82915a/node_modules/wallace-cli/dist/cli.cjs:36:230)
+FAILED: /home/johnro/vox-magistri-be/frontend/src/styles/base/primitive.css
+Error: ENOENT: no such file or directory, open '/home/johnro/vox-magistri-be/home/johnro/vox-magistri-be/frontend/src/styles/base/base.css'
+    at async open (node:internal/fs/promises:637:25)
+    at async readFile (node:internal/fs/promises:1249:14)
+    at async Xh (/home/johnro/.npm/_npx/69394da83b82915a/node_modules/wallace-cli/dist/cli.cjs:36:521)
+    at async Ka (/home/johnro/.npm/_npx/69394da83b82915a/node_modules/wallace-cli/dist/cli.cjs:36:230)
+FAILED: /home/johnro/vox-magistri-be/frontend/src/styles/base/base.css
+Error: ENOENT: no such file or directory, open '/home/johnro/vox-magistri-be/home/johnro/vox-magistri-be/frontend/src/styles/base/semantic.css'
+    at async open (node:internal/fs/promises:637:25)
+    at async readFile (node:internal/fs/promises:1249:14)
+    at async Xh (/home/johnro/.npm/_npx/69394da83b82915a/node_modules/wallace-cli/dist/cli.cjs:36:521)
+    at async Ka (/home/johnro/.npm/_npx/69394da83b82915a/node_modules/wallace-cli/dist/cli.cjs:36:230)
+FAILED: /home/johnro/vox-magistri-be/frontend/src/styles/base/semantic.css
+Error: ENOENT: no such file or directory, open '/home/johnro/vox-magistri-be/home/johnro/vox-magistri-be/frontend/src/styles/base/modals.css'
+    at async open (node:internal/fs/promises:637:25)
+    at async readFile (node:internal/fs/promises:1249:14)
+    at async Xh (/home/johnro/.npm/_npx/69394da83b82915a/node_modules/wallace-cli/dist/cli.cjs:36:521)
+    at async Ka (/home/johnro/.npm/_npx/69394da83b82915a/node_modules/wallace-cli/dist/cli.cjs:36:230)
+FAILED: /home/johnro/vox-magistri-be/frontend/src/styles/base/modals.css
+Error: ENOENT: no such file or directory, open '/home/johnro/vox-magistri-be/home/johnro/vox-magistri-be/frontend/src/styles/components/SceneBar.css'
+    at async open (node:internal/fs/promises:637:25)
+    at async readFile (node:internal/fs/promises:1249:14)
+    at async Xh (/home/johnro/.npm/_npx/69394da83b82915a/node_modules/wallace-cli/dist/cli.cjs:36:521)
+    at async Ka (/home/johnro/.npm/_npx/69394da83b82915a/node_modules/wallace-cli/dist/cli.cjs:36:230)
+FAILED: /home/johnro/vox-magistri-be/frontend/src/styles/components/SceneBar.css
+Error: ENOENT: no such file or directory, open '/home/johnro/vox-magistri-be/home/johnro/vox-magistri-be/frontend/src/styles/components/AdminCard.css'
+    at async open (node:internal/fs/promises:637:25)
+    at async readFile (node:internal/fs/promises:1249:14)
+    at async Xh (/home/johnro/.npm/_npx/69394da83b82915a/node_modules/wallace-cli/dist/cli.cjs:36:521)
+    at async Ka (/home/johnro/.npm/_npx/69394da83b82915a/node_modules/wallace-cli/dist/cli.cjs:36:230)
+FAILED: /home/johnro/vox-magistri-be/frontend/src/styles/components/AdminCard.css
+Error: ENOENT: no such file or directory, open '/home/johnro/vox-magistri-be/home/johnro/vox-magistri-be/frontend/src/styles/components/SlashPicker.css'
+    at async open (node:internal/fs/promises:637:25)
+    at async readFile (node:internal/fs/promises:1249:14)
+    at async Xh (/home/johnro/.npm/_npx/69394da83b82915a/node_modules/wallace-cli/dist/cli.cjs:36:521)
+    at async Ka (/home/johnro/.npm/_npx/69394da83b82915a/node_modules/wallace-cli/dist/cli.cjs:36:230)
+FAILED: /home/johnro/vox-magistri-be/frontend/src/styles/components/SlashPicker.css
+Error: ENOENT: no such file or directory, open '/home/johnro/vox-magistri-be/home/johnro/vox-magistri-be/frontend/src/styles/components/Roster.css'
+    at async open (node:internal/fs/promises:637:25)
+    at async readFile (node:internal/fs/promises:1249:14)
+    at async Xh (/home/johnro/.npm/_npx/69394da83b82915a/node_modules/wallace-cli/dist/cli.cjs:36:521)
+    at async Ka (/home/johnro/.npm/_npx/69394da83b82915a/node_modules/wallace-cli/dist/cli.cjs:36:230)
+FAILED: /home/johnro/vox-magistri-be/frontend/src/styles/components/Roster.css
+Error: ENOENT: no such file or directory, open '/home/johnro/vox-magistri-be/home/johnro/vox-magistri-be/frontend/src/styles/components/NarrativeLogCorrections.css'
+    at async open (node:internal/fs/promises:637:25)
+    at async readFile (node:internal/fs/promises:1249:14)
+    at async Xh (/home/johnro/.npm/_npx/69394da83b82915a/node_modules/wallace-cli/dist/cli.cjs:36:521)
+    at async Ka (/home/johnro/.npm/_npx/69394da83b82915a/node_modules/wallace-cli/dist/cli.cjs:36:230)
+FAILED: /home/johnro/vox-magistri-be/frontend/src/styles/components/NarrativeLogCorrections.css
+Error: ENOENT: no such file or directory, open '/home/johnro/vox-magistri-be/home/johnro/vox-magistri-be/frontend/src/styles/components/NarrativeLogComposer.css'
+    at async open (node:internal/fs/promises:637:25)
+    at async readFile (node:internal/fs/promises:1249:14)
+    at async Xh (/home/johnro/.npm/_npx/69394da83b82915a/node_modules/wallace-cli/dist/cli.cjs:36:521)
+    at async Ka (/home/johnro/.npm/_npx/69394da83b82915a/node_modules/wallace-cli/dist/cli.cjs:36:230)
+FAILED: /home/johnro/vox-magistri-be/frontend/src/styles/components/NarrativeLogComposer.css
+Error: ENOENT: no such file or directory, open '/home/johnro/vox-magistri-be/home/johnro/vox-magistri-be/frontend/src/styles/components/CharacterRail.css'
+    at async open (node:internal/fs/promises:637:25)
+    at async readFile (node:internal/fs/promises:1249:14)
+    at async Xh (/home/johnro/.npm/_npx/69394da83b82915a/node_modules/wallace-cli/dist/cli.cjs:36:521)
+    at async Ka (/home/johnro/.npm/_npx/69394da83b82915a/node_modules/wallace-cli/dist/cli.cjs:36:230)
+FAILED: /home/johnro/vox-magistri-be/frontend/src/styles/components/CharacterRail.css
+Error: ENOENT: no such file or directory, open '/home/johnro/vox-magistri-be/home/johnro/vox-magistri-be/frontend/src/styles/components/CampaignExplorer.css'
+    at async open (node:internal/fs/promises:637:25)
+    at async readFile (node:internal/fs/promises:1249:14)
+    at async Xh (/home/johnro/.npm/_npx/69394da83b82915a/node_modules/wallace-cli/dist/cli.cjs:36:521)
+    at async Ka (/home/johnro/.npm/_npx/69394da83b82915a/node_modules/wallace-cli/dist/cli.cjs:36:230)
+FAILED: /home/johnro/vox-magistri-be/frontend/src/styles/components/CampaignExplorer.css
+Error: ENOENT: no such file or directory, open '/home/johnro/vox-magistri-be/home/johnro/vox-magistri-be/frontend/src/styles/components/NarrativeLogEntityMark.css'
+    at async open (node:internal/fs/promises:637:25)
+    at async readFile (node:internal/fs/promises:1249:14)
+    at async Xh (/home/johnro/.npm/_npx/69394da83b82915a/node_modules/wallace-cli/dist/cli.cjs:36:521)
+    at async Ka (/home/johnro/.npm/_npx/69394da83b82915a/node_modules/wallace-cli/dist/cli.cjs:36:230)
+FAILED: /home/johnro/vox-magistri-be/frontend/src/styles/components/NarrativeLogEntityMark.css
+Error: ENOENT: no such file or directory, open '/home/johnro/vox-magistri-be/home/johnro/vox-magistri-be/frontend/src/styles/components/NarrativeLog.css'
+    at async open (node:internal/fs/promises:637:25)
+    at async readFile (node:internal/fs/promises:1249:14)
+    at async Xh (/home/johnro/.npm/_npx/69394da83b82915a/node_modules/wallace-cli/dist/cli.cjs:36:521)
+    at async Ka (/home/johnro/.npm/_npx/69394da83b82915a/node_modules/wallace-cli/dist/cli.cjs:36:230)
+FAILED: /home/johnro/vox-magistri-be/frontend/src/styles/components/NarrativeLog.css
+Error: ENOENT: no such file or directory, open '/home/johnro/vox-magistri-be/home/johnro/vox-magistri-be/frontend/src/styles/components/Menu.css'
+    at async open (node:internal/fs/promises:637:25)
+    at async readFile (node:internal/fs/promises:1249:14)
+    at async Xh (/home/johnro/.npm/_npx/69394da83b82915a/node_modules/wallace-cli/dist/cli.cjs:36:521)
+    at async Ka (/home/johnro/.npm/_npx/69394da83b82915a/node_modules/wallace-cli/dist/cli.cjs:36:230)
+FAILED: /home/johnro/vox-magistri-be/frontend/src/styles/components/Menu.css
+Error: ENOENT: no such file or directory, open '/home/johnro/vox-magistri-be/home/johnro/vox-magistri-be/frontend/src/styles/components/CampaignNoteEditor.css'
+    at async open (node:internal/fs/promises:637:25)
+    at async readFile (node:internal/fs/promises:1249:14)
+    at async Xh (/home/johnro/.npm/_npx/69394da83b82915a/node_modules/wallace-cli/dist/cli.cjs:36:521)
+    at async Ka (/home/johnro/.npm/_npx/69394da83b82915a/node_modules/wallace-cli/dist/cli.cjs:36:230)
+FAILED: /home/johnro/vox-magistri-be/frontend/src/styles/components/CampaignNoteEditor.css
+Error: ENOENT: no such file or directory, open '/home/johnro/vox-magistri-be/home/johnro/vox-magistri-be/frontend/src/styles/components/ReferenceBrowser.css'
+    at async open (node:internal/fs/promises:637:25)
+    at async readFile (node:internal/fs/promises:1249:14)
+    at async Xh (/home/johnro/.npm/_npx/69394da83b82915a/node_modules/wallace-cli/dist/cli.cjs:36:521)
+    at async Ka (/home/johnro/.npm/_npx/69394da83b82915a/node_modules/wallace-cli/dist/cli.cjs:36:230)
+FAILED: /home/johnro/vox-magistri-be/frontend/src/styles/components/ReferenceBrowser.css
+Error: ENOENT: no such file or directory, open '/home/johnro/vox-magistri-be/home/johnro/vox-magistri-be/frontend/src/styles/components/NarrativeLogBubble.css'
+    at async open (node:internal/fs/promises:637:25)
+    at async readFile (node:internal/fs/promises:1249:14)
+    at async Xh (/home/johnro/.npm/_npx/69394da83b82915a/node_modules/wallace-cli/dist/cli.cjs:36:521)
+    at async Ka (/home/johnro/.npm/_npx/69394da83b82915a/node_modules/wallace-cli/dist/cli.cjs:36:230)
+FAILED: /home/johnro/vox-magistri-be/frontend/src/styles/components/NarrativeLogBubble.css
+Error: ENOENT: no such file or directory, open '/home/johnro/vox-magistri-be/home/johnro/vox-magistri-be/frontend/src/styles/components/Combat.css'
+    at async open (node:internal/fs/promises:637:25)
+    at async readFile (node:internal/fs/promises:1249:14)
+    at async Xh (/home/johnro/.npm/_npx/69394da83b82915a/node_modules/wallace-cli/dist/cli.cjs:36:521)
+    at async Ka (/home/johnro/.npm/_npx/69394da83b82915a/node_modules/wallace-cli/dist/cli.cjs:36:230)
+FAILED: /home/johnro/vox-magistri-be/frontend/src/styles/components/Combat.css
+Error: ENOENT: no such file or directory, open '/home/johnro/vox-magistri-be/home/johnro/vox-magistri-be/frontend/src/styles/components/RollCards.css'
+    at async open (node:internal/fs/promises:637:25)
+    at async readFile (node:internal/fs/promises:1249:14)
+    at async Xh (/home/johnro/.npm/_npx/69394da83b82915a/node_modules/wallace-cli/dist/cli.cjs:36:521)
+    at async Ka (/home/johnro/.npm/_npx/69394da83b82915a/node_modules/wallace-cli/dist/cli.cjs:36:230)
+FAILED: /home/johnro/vox-magistri-be/frontend/src/styles/components/RollCards.css
+Error: ENOENT: no such file or directory, open '/home/johnro/vox-magistri-be/home/johnro/vox-magistri-be/frontend/src/styles/components/NarrativeLogEntityCard.css'
+    at async open (node:internal/fs/promises:637:25)
+    at async readFile (node:internal/fs/promises:1249:14)
+    at async Xh (/home/johnro/.npm/_npx/69394da83b82915a/node_modules/wallace-cli/dist/cli.cjs:36:521)
+    at async Ka (/home/johnro/.npm/_npx/69394da83b82915a/node_modules/wallace-cli/dist/cli.cjs:36:230)
+FAILED: /home/johnro/vox-magistri-be/frontend/src/styles/components/NarrativeLogEntityCard.css
+CSS ANALYZER COVERAGE
+Expected files: 33
+Analyzed files: 0
+Failed files: 33
+Coverage: 0.0%
 
-Comments                     42B    (2 items)
-Embedded Content              0B    (0 items)
+AGGREGATE CSS METRICS
+rules: 0
+selectors: 0
+declarations: 0
+important: 0
+id_selectors: 0
+empty_rules: 0
+media_queries: 0
+bytes: 0
 
-Rulesets             Most common      Average      Maximum
-Selectors / rule               0            0            0
-Declarations / rule            0            0            0
-Empty rules                                              0
+TOP 10 SELECTOR COMPLEXITY HOTSPOTS
 
-Selectors            Most common      Average      Maximum
-Complexity                     0            0            0
-Specificity                0/0/0        0/0/0        0/0/0
+TOP 10 LARGEST STYLESHEETS
 
-                           Total       Unique        Ratio
-All Selectors                  0            0         0.0%
-ID Selectors                   0            0         0.0%
-Accessibility                  0            0         0.0%
-Vendor prefixed                0            0         0.0%
+SPECIFICITY HOTSPOTS
 
-AtRules                    Total       Unique     Unique %
-@media                         0            0         0.0%
-@supports                      0            0         0.0%
-@font-face                     0            0         0.0%
-@import                       24           24       100.0%
-@keyframes                     0            0         0.0%
-@container                     0            0         0.0%
-@property                      0            0         0.0%
-
-Declarations               Total       Unique     Unique %
-All Declarations               0            0         0.0%
-!important                     0
-
-Properties                 Total       Unique     Unique %
-All Properties                 0            0         0.0%
-Custom Properties              0            0         0.0%
-Vendor Prefixed                0            0         0.0%
-Browserhacks                   0            0         0.0%
-
-Values                     Total       Unique     Unique %
-Colors                         0            0         0.0%
-Gradients                      0            0         0.0%
-Font-sizes                     0            0         0.0%
-Font-families                  0            0         0.0%
-Line-heights                   0            0         0.0%
-Text-shadows                   0            0         0.0%
-Box-shadows                    0            0         0.0%
-Z-indexes                      0            0         0.0%
-Vendor Prefixed                0            0         0.0%
-Browserhacks                   0            0         0.0%
-Units                          0            0         0.0%
-Classification: analyzer-complete
+ANALYSIS FAILURES
+/home/johnro/vox-magistri-be/frontend/src/index.css
+/home/johnro/vox-magistri-be/frontend/src/styles/modules/CharacterWizardModal.module.css
+/home/johnro/vox-magistri-be/frontend/src/styles/modules/CharacterCreatorModal.module.css
+/home/johnro/vox-magistri-be/frontend/src/styles/modules/ReceiptDiagnostic.module.css
+/home/johnro/vox-magistri-be/frontend/src/styles/modules/NewCampaignModal.module.css
+/home/johnro/vox-magistri-be/frontend/src/styles/modules/SpeciesBrowserModal.module.css
+/home/johnro/vox-magistri-be/frontend/src/styles/modules/ConsequenceTiles.module.css
+/home/johnro/vox-magistri-be/frontend/src/styles/modules/WorldBuilderModal.module.css
+/home/johnro/vox-magistri-be/frontend/src/styles/modules/AboutModal.module.css
+/home/johnro/vox-magistri-be/frontend/src/styles/modules/DiaryModal.module.css
+/home/johnro/vox-magistri-be/frontend/src/styles/base/layout.css
+/home/johnro/vox-magistri-be/frontend/src/styles/base/controls.css
+/home/johnro/vox-magistri-be/frontend/src/styles/base/primitive.css
+/home/johnro/vox-magistri-be/frontend/src/styles/base/base.css
+/home/johnro/vox-magistri-be/frontend/src/styles/base/semantic.css
+/home/johnro/vox-magistri-be/frontend/src/styles/base/modals.css
+/home/johnro/vox-magistri-be/frontend/src/styles/components/SceneBar.css
+/home/johnro/vox-magistri-be/frontend/src/styles/components/AdminCard.css
+/home/johnro/vox-magistri-be/frontend/src/styles/components/SlashPicker.css
+/home/johnro/vox-magistri-be/frontend/src/styles/components/Roster.css
+/home/johnro/vox-magistri-be/frontend/src/styles/components/NarrativeLogCorrections.css
+/home/johnro/vox-magistri-be/frontend/src/styles/components/NarrativeLogComposer.css
+/home/johnro/vox-magistri-be/frontend/src/styles/components/CharacterRail.css
+/home/johnro/vox-magistri-be/frontend/src/styles/components/CampaignExplorer.css
+/home/johnro/vox-magistri-be/frontend/src/styles/components/NarrativeLogEntityMark.css
+/home/johnro/vox-magistri-be/frontend/src/styles/components/NarrativeLog.css
+/home/johnro/vox-magistri-be/frontend/src/styles/components/Menu.css
+/home/johnro/vox-magistri-be/frontend/src/styles/components/CampaignNoteEditor.css
+/home/johnro/vox-magistri-be/frontend/src/styles/components/ReferenceBrowser.css
+/home/johnro/vox-magistri-be/frontend/src/styles/components/NarrativeLogBubble.css
+/home/johnro/vox-magistri-be/frontend/src/styles/components/Combat.css
+/home/johnro/vox-magistri-be/frontend/src/styles/components/RollCards.css
+/home/johnro/vox-magistri-be/frontend/src/styles/components/NarrativeLogEntityCard.css
+Classification: tool-error
 ```
 
 ## Stylelint stylesheet diagnostics
@@ -842,6 +1010,14 @@ Clone found (javascript):
 Clone found (javascript):
  - [1m[32mfrontend/src/features/session/Composer.test.tsx[39m[22m [45:2 - 165:6] (120 lines, 1314 tokens)
    [1m[32mfrontend/src/features/session/Composer.test.tsx[39m[22m [45:8 - 45:5]
+
+Clone found (typescript):
+ - [1m[32mfrontend/src/features/session/useSessionSync.test.ts[39m[22m [180:54 - 194:4] (14 lines, 148 tokens)
+   [1m[32mfrontend/src/features/session/useSessionSync.test.ts[39m[22m [147:52 - 137:2]
+
+Clone found (typescript):
+ - [1m[32mfrontend/src/features/session/useSessionSync.test.ts[39m[22m [225:66 - 241:9] (16 lines, 185 tokens)
+   [1m[32mfrontend/src/features/session/useSessionSync.test.ts[39m[22m [147:52 - 140:13]
 
 Clone found (tsx):
  - [1m[32mfrontend/src/features/combat/CombatTracker.test.tsx[39m[22m [98:13 - 111:2] (13 lines, 94 tokens)
@@ -888,7 +1064,7 @@ Clone found (tsx):
    [1m[32mfrontend/src/features/campaign-browser/NewCampaignModal.test.tsx[39m[22m [46:19 - 62:14]
 
 Clone found (typescript):
- - [1m[32mfrontend/src/shared/lib/api.test.ts[39m[22m [241:2 - 269:3] (28 lines, 217 tokens)
+ - [1m[32mfrontend/src/shared/lib/api.test.ts[39m[22m [278:2 - 306:3] (28 lines, 217 tokens)
    [1m[32mfrontend/src/features/character-builder/wizard/catalogAdapters.test.ts[39m[22m [87:2 - 115:7]
 
 Clone found (javascript):
@@ -896,364 +1072,392 @@ Clone found (javascript):
    [1m[32mfrontend/src/shared/ui/EntityCard.test.tsx[39m[22m [62:2 - 94:7]
 
 Clone found (tsx):
- - [1m[32mfrontend/src/App.characterRoster.test.tsx[39m[22m [133:6 - 159:3] (26 lines, 188 tokens)
-   [1m[32mfrontend/src/features/character-builder/CharacterRosterModal.test.tsx[39m[22m [44:4 - 70:2]
+ - [1m[32mfrontend/src/App.characterRoster.test.tsx[39m[22m [135:6 - 161:3] (26 lines, 188 tokens)
+   [1m[32mfrontend/src/features/character-builder/CharacterRosterModal.test.tsx[39m[22m [47:4 - 73:2]
 
 Clone found (tsx):
- - [1m[32mfrontend/src/App.characterRoster.test.tsx[39m[22m [217:2 - 244:6] (27 lines, 162 tokens)
-   [1m[32mfrontend/src/features/character-builder/CharacterRosterModal.test.tsx[39m[22m [170:7 - 197:9]
+ - [1m[32mfrontend/src/App.characterRoster.test.tsx[39m[22m [219:2 - 246:6] (27 lines, 162 tokens)
+   [1m[32mfrontend/src/features/character-builder/CharacterRosterModal.test.tsx[39m[22m [173:7 - 200:9]
 
 Clone found (tsx):
- - [1m[32mfrontend/src/App.turnLifecycle.test.tsx[39m[22m [152:2 - 164:6] (12 lines, 122 tokens)
-   [1m[32mfrontend/src/App.turnLifecycle.test.tsx[39m[22m [133:2 - 145:5]
+ - [1m[32mfrontend/src/App.turnLifecycle.test.tsx[39m[22m [154:2 - 166:6] (12 lines, 122 tokens)
+   [1m[32mfrontend/src/App.turnLifecycle.test.tsx[39m[22m [135:2 - 147:5]
 
 Clone found (tsx):
- - [1m[32mfrontend/src/App.turnLifecycle.test.tsx[39m[22m [413:14 - 426:9] (13 lines, 170 tokens)
-   [1m[32mfrontend/src/App.turnLifecycle.test.tsx[39m[22m [383:12 - 198:18]
+ - [1m[32mfrontend/src/App.turnLifecycle.test.tsx[39m[22m [415:14 - 428:9] (13 lines, 170 tokens)
+   [1m[32mfrontend/src/App.turnLifecycle.test.tsx[39m[22m [385:12 - 200:18]
 
 Clone found (tsx):
  - [1m[32mfrontend/src/App.newCampaign.test.tsx[39m[22m [25:2 - 43:34] (18 lines, 164 tokens)
    [1m[32mfrontend/src/App.characterRoster.test.tsx[39m[22m [32:2 - 50:48]
 
-Clone found (tsx):
- - [1m[32mfrontend/src/App.newCampaign.test.tsx[39m[22m [52:1 - 62:6] (10 lines, 248 tokens)
-   [1m[32mfrontend/src/App.turnLifecycle.test.tsx[39m[22m [36:2 - 81:3]
+Clone found (python):
+ - [1m[32mtests/inference/test_inference_reply.py[39m[22m [200:25 - 212:51] (12 lines, 128 tokens)
+   [1m[32mtests/inference/test_inference_reply.py[39m[22m [83:7 - 95:35]
+
+Clone found (python):
+ - [1m[32mtests/inference/test_narrative_only_prompt.py[39m[22m [84:6 - 94:15] (10 lines, 88 tokens)
+   [1m[32mtests/inference/test_narrative_only_prompt.py[39m[22m [63:8 - 73:9]
+
+Clone found (python):
+ - [1m[32mtests/inference/test_narrative_only_prompt.py[39m[22m [210:49 - 220:5] (10 lines, 79 tokens)
+   [1m[32mtests/inference/test_narrative_only_prompt.py[39m[22m [171:59 - 182:20]
+
+Clone found (python):
+ - [1m[32mtests/inference/test_canon_prompt.py[39m[22m [16:1 - 34:7] (18 lines, 135 tokens)
+   [1m[32mtests/inference/test_narrative_only_prompt.py[39m[22m [124:1 - 142:4]
+
+Clone found (python):
+ - [1m[32mtests/inference/test_prompt_pipeline.py[39m[22m [34:5 - 44:15] (10 lines, 75 tokens)
+   [1m[32mtests/inference/test_narrative_only_prompt.py[39m[22m [132:5 - 142:32]
+
+Clone found (python):
+ - [1m[32mtests/inference/test_prompt_pipeline.py[39m[22m [361:5 - 371:7] (10 lines, 113 tokens)
+   [1m[32mtests/inference/test_prompt_pipeline.py[39m[22m [339:5 - 349:7]
+
+Clone found (python):
+ - [1m[32mtests/architecture/test_code_habits_inventory.py[39m[22m [109:5 - 121:7] (12 lines, 86 tokens)
+   [1m[32mtests/architecture/test_code_habits_inventory.py[39m[22m [86:5 - 99:5]
+
+Clone found (python):
+ - [1m[32mtests/architecture/test_req0079_ws_generation_fence.py[39m[22m [89:14 - 101:20] (12 lines, 114 tokens)
+   [1m[32mtests/architecture/test_req0079_ws_generation_fence.py[39m[22m [62:14 - 74:13]
 
 Clone found (python):
- - [1m[32mtests/test_session_character_api.py[39m[22m [16:6 - 28:15] (12 lines, 90 tokens)
-   [1m[32mtests/test_character_section.py[39m[22m [18:2 - 30:2]
+ - [1m[32mtests/action_economy/test_action_economy_store.py[39m[22m [16:9 - 37:2] (21 lines, 146 tokens)
+   [1m[32mtests/action_economy/test_action_economy_cleanup.py[39m[22m [86:2 - 108:2]
 
 Clone found (python):
- - [1m[32mtests/test_turn_commit_workflow.py[39m[22m [405:12 - 416:15] (11 lines, 83 tokens)
-   [1m[32mtests/test_turn_commit_workflow.py[39m[22m [350:13 - 361:14]
+ - [1m[32mtests/action_economy/test_action_economy_store.py[39m[22m [178:10 - 192:2] (14 lines, 95 tokens)
+   [1m[32mtests/action_economy/test_action_economy_cleanup.py[39m[22m [94:7 - 38:13]
 
 Clone found (python):
- - [1m[32mtests/test_inference_streaming.py[39m[22m [392:64 - 424:2] (32 lines, 303 tokens)
-   [1m[32mtests/test_inference_streaming.py[39m[22m [335:63 - 367:11]
+ - [1m[32mtests/action_economy/test_action_economy_store.py[39m[22m [299:2 - 332:2] (33 lines, 223 tokens)
+   [1m[32mtests/action_economy/test_action_economy_cleanup.py[39m[22m [86:2 - 48:2]
 
 Clone found (python):
- - [1m[32mtests/test_session_character_store.py[39m[22m [12:1 - 29:7] (17 lines, 151 tokens)
-   [1m[32mtests/test_world_injection.py[39m[22m [24:1 - 42:4]
+ - [1m[32mtests/action_economy/test_action_economy_package.py[39m[22m [150:7 - 165:2] (15 lines, 104 tokens)
+   [1m[32mtests/action_economy/test_action_economy_cleanup.py[39m[22m [94:7 - 39:3]
 
 Clone found (python):
- - [1m[32mtests/test_turn_audit_characterization.py[39m[22m [37:14 - 72:2] (35 lines, 234 tokens)
-   [1m[32mtests/test_turn_commit_workflow.py[39m[22m [128:6 - 165:2]
+ - [1m[32mtests/action_economy/test_action_economy_package.py[39m[22m [263:2 - 288:12] (25 lines, 145 tokens)
+   [1m[32mtests/action_economy/test_action_economy_package.py[39m[22m [210:2 - 233:2]
 
 Clone found (python):
- - [1m[32mtests/test_turn_store.py[39m[22m [240:9 - 254:30] (14 lines, 108 tokens)
-   [1m[32mtests/test_session_character_store.py[39m[22m [217:5 - 231:33]
+ - [1m[32mtests/action_economy/test_action_economy_package.py[39m[22m [318:9 - 333:15] (15 lines, 96 tokens)
+   [1m[32mtests/action_economy/test_action_economy_package.py[39m[22m [195:2 - 210:18]
 
 Clone found (python):
- - [1m[32mtests/test_turn_store.py[39m[22m [384:25 - 396:33] (12 lines, 93 tokens)
-   [1m[32mtests/test_session_character_store.py[39m[22m [219:18 - 231:33]
+ - [1m[32mtests/action_economy/test_action_economy_package.py[39m[22m [333:13 - 347:7] (14 lines, 92 tokens)
+   [1m[32mtests/action_economy/test_action_economy_package.py[39m[22m [211:17 - 224:2]
 
 Clone found (python):
- - [1m[32mtests/test_action_economy_store.py[39m[22m [16:9 - 37:2] (21 lines, 146 tokens)
-   [1m[32mtests/test_action_economy_cleanup.py[39m[22m [86:2 - 108:2]
+ - [1m[32mtests/action_economy/test_action_economy_package.py[39m[22m [406:69 - 430:12] (24 lines, 165 tokens)
+   [1m[32mtests/action_economy/test_action_economy_package.py[39m[22m [140:67 - 38:13]
 
 Clone found (python):
- - [1m[32mtests/test_action_economy_store.py[39m[22m [178:10 - 192:2] (14 lines, 95 tokens)
-   [1m[32mtests/test_action_economy_cleanup.py[39m[22m [94:7 - 38:13]
+ - [1m[32mtests/action_economy/test_action_economy_package.py[39m[22m [428:3 - 482:14] (54 lines, 360 tokens)
+   [1m[32mtests/action_economy/test_action_economy_package.py[39m[22m [171:2 - 224:2]
 
 Clone found (python):
- - [1m[32mtests/test_action_economy_store.py[39m[22m [299:2 - 332:2] (33 lines, 223 tokens)
-   [1m[32mtests/test_action_economy_cleanup.py[39m[22m [86:2 - 48:2]
+ - [1m[32mtests/action_economy/test_action_economy_package.py[39m[22m [497:17 - 557:9] (60 lines, 406 tokens)
+   [1m[32mtests/action_economy/test_action_economy_package.py[39m[22m [288:2 - 226:9]
 
 Clone found (python):
- - [1m[32mtests/test_reference_classes_loader.py[39m[22m [16:1 - 44:6] (28 lines, 108 tokens)
-   [1m[32mtests/test_reference_classes_route.py[39m[22m [6:1 - 34:75]
+ - [1m[32mtests/action_economy/test_action_economy_resolutions.py[39m[22m [132:5 - 143:10] (11 lines, 88 tokens)
+   [1m[32mtests/action_economy/test_action_economy_resolutions.py[39m[22m [106:5 - 117:5]
 
 Clone found (python):
- - [1m[32mtests/test_inference_reply.py[39m[22m [198:25 - 210:51] (12 lines, 128 tokens)
-   [1m[32mtests/test_inference_reply.py[39m[22m [84:7 - 96:35]
+ - [1m[32mtests/action_economy/test_action_economy_attack.py[39m[22m [5:1 - 15:10] (10 lines, 99 tokens)
+   [1m[32mtests/action_economy/test_action_economy_store.py[39m[22m [4:1 - 14:6]
 
 Clone found (python):
- - [1m[32mtests/test_action_economy_package.py[39m[22m [34:1 - 44:62] (10 lines, 99 tokens)
-   [1m[32mtests/test_session_character_api.py[39m[22m [63:1 - 73:52]
+ - [1m[32mtests/action_economy/test_action_economy_attack.py[39m[22m [14:11 - 48:6] (34 lines, 223 tokens)
+   [1m[32mtests/action_economy/test_action_economy_cleanup.py[39m[22m [85:5 - 48:2]
 
 Clone found (python):
- - [1m[32mtests/test_action_economy_package.py[39m[22m [150:7 - 165:2] (15 lines, 104 tokens)
-   [1m[32mtests/test_action_economy_cleanup.py[39m[22m [94:7 - 39:3]
+ - [1m[32mtests/action_economy/test_action_economy_attack.py[39m[22m [187:12 - 220:18] (33 lines, 228 tokens)
+   [1m[32mtests/action_economy/test_action_economy_attack.py[39m[22m [13:2 - 47:2]
 
 Clone found (python):
- - [1m[32mtests/test_action_economy_package.py[39m[22m [263:2 - 288:12] (25 lines, 145 tokens)
-   [1m[32mtests/test_action_economy_package.py[39m[22m [210:2 - 233:2]
+ - [1m[32mtests/action_economy/test_action_economy_attack.py[39m[22m [218:17 - 235:2] (17 lines, 114 tokens)
+   [1m[32mtests/action_economy/test_action_economy_package.py[39m[22m [208:15 - 226:9]
 
 Clone found (python):
- - [1m[32mtests/test_action_economy_package.py[39m[22m [318:9 - 333:15] (15 lines, 96 tokens)
-   [1m[32mtests/test_action_economy_package.py[39m[22m [195:2 - 210:18]
+ - [1m[32mtests/action_economy/test_action_economy_resources.py[39m[22m [20:1 - 30:8] (10 lines, 84 tokens)
+   [1m[32mtests/action_economy/test_action_economy_resolutions.py[39m[22m [9:1 - 19:4]
 
 Clone found (python):
- - [1m[32mtests/test_action_economy_package.py[39m[22m [333:13 - 347:7] (14 lines, 92 tokens)
-   [1m[32mtests/test_action_economy_package.py[39m[22m [211:17 - 224:2]
+ - [1m[32mtests/action_economy/test_action_economy_actor_resolution.py[39m[22m [1:1 - 11:6] (10 lines, 86 tokens)
+   [1m[32mtests/action_economy/test_action_economy_attack.py[39m[22m [3:1 - 12:4]
 
 Clone found (python):
- - [1m[32mtests/test_action_economy_package.py[39m[22m [406:69 - 430:12] (24 lines, 165 tokens)
-   [1m[32mtests/test_action_economy_package.py[39m[22m [140:67 - 38:13]
+ - [1m[32mtests/action_economy/test_action_economy_actor_resolution.py[39m[22m [8:2 - 21:19] (13 lines, 92 tokens)
+   [1m[32mtests/action_economy/test_action_economy_resources.py[39m[22m [17:2 - 19:68]
 
 Clone found (python):
- - [1m[32mtests/test_action_economy_package.py[39m[22m [428:3 - 482:14] (54 lines, 360 tokens)
-   [1m[32mtests/test_action_economy_package.py[39m[22m [171:2 - 224:2]
+ - [1m[32mtests/action_economy/test_action_economy_actor_resolution.py[39m[22m [45:3 - 69:12] (24 lines, 168 tokens)
+   [1m[32mtests/action_economy/test_action_economy_package.py[39m[22m [298:3 - 322:2]
 
 Clone found (python):
- - [1m[32mtests/test_action_economy_package.py[39m[22m [497:17 - 557:9] (60 lines, 406 tokens)
-   [1m[32mtests/test_action_economy_package.py[39m[22m [288:2 - 226:9]
+ - [1m[32mtests/action_economy/test_action_economy_actor_resolution.py[39m[22m [70:2 - 88:12] (18 lines, 117 tokens)
+   [1m[32mtests/action_economy/test_action_economy_attack.py[39m[22m [236:17 - 254:2]
 
 Clone found (python):
- - [1m[32mtests/test_turn_commit_adjudication.py[39m[22m [109:2 - 120:7] (11 lines, 85 tokens)
-   [1m[32mtests/test_turn_commit_adjudication.py[39m[22m [72:2 - 83:9]
+ - [1m[32mtests/action_economy/test_action_economy_actor_resolution.py[39m[22m [127:2 - 151:3] (24 lines, 165 tokens)
+   [1m[32mtests/action_economy/test_action_economy_cleanup.py[39m[22m [86:2 - 432:3]
 
 Clone found (python):
- - [1m[32mtests/test_store_migration.py[39m[22m [76:14 - 93:13] (17 lines, 143 tokens)
-   [1m[32mtests/test_world_injection.py[39m[22m [25:9 - 42:17]
+ - [1m[32mtests/action_economy/test_action_economy_actor_resolution.py[39m[22m [159:3 - 173:11] (14 lines, 90 tokens)
+   [1m[32mtests/action_economy/test_action_economy_package.py[39m[22m [212:3 - 226:9]
 
 Clone found (python):
- - [1m[32mtests/test_store_migration.py[39m[22m [225:2 - 235:13] (10 lines, 88 tokens)
-   [1m[32mtests/test_store_migration.py[39m[22m [200:5 - 210:12]
+ - [1m[32mtests/action_economy/test_action_economy_actor_resolution.py[39m[22m [179:2 - 199:3] (20 lines, 143 tokens)
+   [1m[32mtests/action_economy/test_action_economy_package.py[39m[22m [302:3 - 69:2]
 
 Clone found (python):
- - [1m[32mtests/test_repos_sessions_messages.py[39m[22m [24:2 - 49:7] (25 lines, 142 tokens)
-   [1m[32mtests/test_repos_turns_world.py[39m[22m [32:9 - 57:7]
+ - [1m[32mtests/action_economy/test_action_economy_service.py[39m[22m [61:12 - 77:12] (16 lines, 98 tokens)
+   [1m[32mtests/action_economy/test_action_economy_service.py[39m[22m [20:2 - 36:15]
 
 Clone found (python):
- - [1m[32mtests/test_open5e_attribution.py[39m[22m [49:4 - 62:4] (13 lines, 108 tokens)
-   [1m[32mtests/test_ingest_open5e.py[39m[22m [38:2 - 50:2]
+ - [1m[32mtests/action_economy/test_action_economy_executor.py[39m[22m [9:1 - 22:10] (13 lines, 102 tokens)
+   [1m[32mtests/action_economy/test_action_economy_actor_resolution.py[39m[22m [8:1 - 19:68]
 
 Clone found (python):
- - [1m[32mtests/test_repo_helpers.py[39m[22m [686:2 - 702:5] (16 lines, 119 tokens)
-   [1m[32mtests/test_repo_helpers.py[39m[22m [664:2 - 680:9]
+ - [1m[32mtests/action_economy/test_action_economy_executor.py[39m[22m [22:10 - 46:3] (24 lines, 163 tokens)
+   [1m[32mtests/action_economy/test_action_economy_actor_resolution.py[39m[22m [126:2 - 39:3]
 
 Clone found (python):
- - [1m[32mtests/test_narrative_only_prompt.py[39m[22m [84:6 - 94:15] (10 lines, 88 tokens)
-   [1m[32mtests/test_narrative_only_prompt.py[39m[22m [63:8 - 73:9]
+ - [1m[32mtests/action_economy/test_action_economy_executor.py[39m[22m [56:3 - 86:2] (30 lines, 203 tokens)
+   [1m[32mtests/action_economy/test_action_economy_package.py[39m[22m [175:3 - 204:2]
 
 Clone found (python):
- - [1m[32mtests/test_narrative_only_prompt.py[39m[22m [131:1 - 142:4] (11 lines, 96 tokens)
-   [1m[32mtests/test_world_injection.py[39m[22m [55:1 - 66:6]
+ - [1m[32mtests/action_economy/test_action_economy_executor.py[39m[22m [99:17 - 118:5] (19 lines, 120 tokens)
+   [1m[32mtests/action_economy/test_action_economy_package.py[39m[22m [206:2 - 224:2]
 
 Clone found (python):
- - [1m[32mtests/test_narrative_only_prompt.py[39m[22m [210:49 - 220:5] (10 lines, 79 tokens)
-   [1m[32mtests/test_narrative_only_prompt.py[39m[22m [171:59 - 182:20]
+ - [1m[32mtests/action_economy/test_action_economy_executor.py[39m[22m [154:2 - 208:2] (54 lines, 367 tokens)
+   [1m[32mtests/action_economy/test_action_economy_package.py[39m[22m [295:2 - 174:2]
 
 Clone found (python):
- - [1m[32mtests/test_slash_dispatch.py[39m[22m [38:5 - 48:8] (10 lines, 87 tokens)
-   [1m[32mtests/test_roll.py[39m[22m [19:5 - 29:4]
+ - [1m[32mtests/action_economy/test_action_economy_reset.py[39m[22m [15:5 - 37:14] (22 lines, 147 tokens)
+   [1m[32mtests/action_economy/test_action_economy_cleanup.py[39m[22m [94:7 - 438:16]
 
 Clone found (python):
- - [1m[32mtests/test_slash_dispatch.py[39m[22m [202:14 - 221:14] (19 lines, 152 tokens)
-   [1m[32mtests/test_slash_dispatch.py[39m[22m [131:4 - 150:8]
+ - [1m[32mtests/action_economy/test_action_economy_reset.py[39m[22m [29:9 - 66:2] (37 lines, 255 tokens)
+   [1m[32mtests/action_economy/test_action_economy_package.py[39m[22m [296:13 - 210:18]
 
 Clone found (python):
- - [1m[32mtests/test_campaign_validation.py[39m[22m [51:47 - 61:10] (10 lines, 80 tokens)
-   [1m[32mtests/test_campaign_validation.py[39m[22m [41:44 - 50:2]
+ - [1m[32mtests/action_economy/test_action_economy_reset.py[39m[22m [70:2 - 127:4] (57 lines, 368 tokens)
+   [1m[32mtests/action_economy/test_action_economy_package.py[39m[22m [295:2 - 237:2]
 
 Clone found (python):
- - [1m[32mtests/test_attack_tool.py[39m[22m [26:1 - 42:6] (16 lines, 97 tokens)
-   [1m[32mtests/test_roll.py[39m[22m [13:1 - 29:4]
+ - [1m[32mtests/action_economy/test_action_economy_reset.py[39m[22m [198:5 - 212:2] (14 lines, 87 tokens)
+   [1m[32mtests/action_economy/test_action_economy_attack.py[39m[22m [52:5 - 66:3]
 
 Clone found (python):
- - [1m[32mtests/test_character_wiring.py[39m[22m [25:5 - 41:2] (16 lines, 147 tokens)
-   [1m[32mtests/test_world_injection.py[39m[22m [24:2 - 42:4]
+ - [1m[32mtests/repos/test_store_migration.py[39m[22m [76:14 - 93:4] (17 lines, 141 tokens)
+   [1m[32mtests/repos/test_session_character_store.py[39m[22m [13:9 - 29:7]
 
 Clone found (python):
- - [1m[32mtests/test_character_wiring.py[39m[22m [52:1 - 63:8] (11 lines, 96 tokens)
-   [1m[32mtests/test_world_injection.py[39m[22m [55:1 - 66:6]
+ - [1m[32mtests/repos/test_store_migration.py[39m[22m [226:2 - 237:13] (11 lines, 95 tokens)
+   [1m[32mtests/repos/test_store_migration.py[39m[22m [200:5 - 211:12]
 
 Clone found (python):
- - [1m[32mtests/test_character_wiring.py[39m[22m [63:1 - 77:7] (14 lines, 84 tokens)
-   [1m[32mtests/test_world_injection.py[39m[22m [81:1 - 95:7]
+ - [1m[32mtests/repos/test_repos_sessions_messages.py[39m[22m [24:2 - 49:7] (25 lines, 142 tokens)
+   [1m[32mtests/repos/test_repos_turns_world.py[39m[22m [32:9 - 57:7]
 
 Clone found (python):
- - [1m[32mtests/test_rules_hybrid_search.py[39m[22m [104:9 - 120:7] (16 lines, 102 tokens)
-   [1m[32mtests/test_rules_hybrid_search.py[39m[22m [62:9 - 78:9]
+ - [1m[32mtests/repos/test_repo_helpers.py[39m[22m [686:2 - 702:5] (16 lines, 119 tokens)
+   [1m[32mtests/repos/test_repo_helpers.py[39m[22m [664:2 - 680:9]
 
 Clone found (python):
- - [1m[32mtests/test_action_economy_resolutions.py[39m[22m [132:5 - 143:10] (11 lines, 88 tokens)
-   [1m[32mtests/test_action_economy_resolutions.py[39m[22m [106:5 - 117:5]
+ - [1m[32mtests/adjudication/test_turn_commit_adjudication.py[39m[22m [109:2 - 120:7] (11 lines, 85 tokens)
+   [1m[32mtests/adjudication/test_turn_commit_adjudication.py[39m[22m [72:2 - 83:9]
 
 Clone found (python):
- - [1m[32mtests/test_ws_session.py[39m[22m [201:19 - 211:5] (10 lines, 80 tokens)
-   [1m[32mtests/test_ws_session.py[39m[22m [185:4 - 195:90]
+ - [1m[32mtests/encounter/test_encounter_tool_service.py[39m[22m [8:1 - 18:70] (10 lines, 97 tokens)
+   [1m[32mtests/encounter/test_encounter_tool.py[39m[22m [38:1 - 48:20]
 
 Clone found (python):
- - [1m[32mtests/test_ws_session.py[39m[22m [236:6 - 248:13] (12 lines, 130 tokens)
-   [1m[32mtests/test_ws_session.py[39m[22m [214:2 - 226:12]
+ - [1m[32mtests/tools/test_slash_dispatch.py[39m[22m [38:5 - 48:8] (10 lines, 87 tokens)
+   [1m[32mtests/tools/test_roll.py[39m[22m [19:5 - 29:4]
 
 Clone found (python):
- - [1m[32mtests/test_ws_session.py[39m[22m [662:1 - 687:61] (25 lines, 197 tokens)
-   [1m[32mtests/test_message_corrections_api.py[39m[22m [204:1 - 229:58]
+ - [1m[32mtests/tools/test_slash_dispatch.py[39m[22m [202:14 - 221:14] (19 lines, 152 tokens)
+   [1m[32mtests/tools/test_slash_dispatch.py[39m[22m [131:4 - 150:8]
 
 Clone found (python):
- - [1m[32mtests/test_action_economy_attack.py[39m[22m [5:1 - 15:10] (10 lines, 99 tokens)
-   [1m[32mtests/test_action_economy_store.py[39m[22m [4:1 - 14:6]
+ - [1m[32mtests/tools/test_attack_tool.py[39m[22m [26:1 - 42:6] (16 lines, 97 tokens)
+   [1m[32mtests/tools/test_roll.py[39m[22m [13:1 - 29:4]
 
 Clone found (python):
- - [1m[32mtests/test_action_economy_attack.py[39m[22m [14:11 - 48:6] (34 lines, 223 tokens)
-   [1m[32mtests/test_action_economy_cleanup.py[39m[22m [85:5 - 48:2]
+ - [1m[32mtests/tools/test_tool_calling.py[39m[22m [457:5 - 469:6] (12 lines, 94 tokens)
+   [1m[32mtests/adjudication/test_adjudication_pipeline.py[39m[22m [36:5 - 48:4]
 
 Clone found (python):
- - [1m[32mtests/test_action_economy_attack.py[39m[22m [187:12 - 220:18] (33 lines, 228 tokens)
-   [1m[32mtests/test_action_economy_attack.py[39m[22m [13:2 - 47:2]
+ - [1m[32mtests/tools/test_roll_character.py[39m[22m [28:1 - 42:84] (14 lines, 103 tokens)
+   [1m[32mtests/tools/test_slash_dispatch.py[39m[22m [35:1 - 43:66]
 
 Clone found (python):
- - [1m[32mtests/test_action_economy_attack.py[39m[22m [218:17 - 235:2] (17 lines, 114 tokens)
-   [1m[32mtests/test_action_economy_package.py[39m[22m [208:15 - 226:9]
+ - [1m[32mtests/tools/test_narrate_last_turn.py[39m[22m [54:1 - 67:10] (13 lines, 102 tokens)
+   [1m[32mtests/tools/test_tool_calling.py[39m[22m [456:1 - 469:14]
 
 Clone found (python):
- - [1m[32mtests/test_action_economy_resources.py[39m[22m [20:1 - 30:8] (10 lines, 84 tokens)
-   [1m[32mtests/test_action_economy_resolutions.py[39m[22m [9:1 - 19:4]
+ - [1m[32mtests/tools/test_narrate_last_turn.py[39m[22m [258:2 - 268:5] (10 lines, 97 tokens)
+   [1m[32mtests/tools/test_narrate_last_turn.py[39m[22m [197:2 - 208:7]
 
 Clone found (python):
- - [1m[32mtests/test_action_economy_actor_resolution.py[39m[22m [1:1 - 11:6] (10 lines, 86 tokens)
-   [1m[32mtests/test_action_economy_attack.py[39m[22m [3:1 - 12:4]
+ - [1m[32mtests/api/test_session_character_api.py[39m[22m [27:2 - 48:2] (21 lines, 131 tokens)
+   [1m[32mtests/action_economy/test_action_economy_legacy.py[39m[22m [118:2 - 138:2]
 
 Clone found (python):
- - [1m[32mtests/test_action_economy_actor_resolution.py[39m[22m [8:2 - 21:19] (13 lines, 92 tokens)
-   [1m[32mtests/test_action_economy_resources.py[39m[22m [17:2 - 19:68]
+ - [1m[32mtests/api/test_session_character_api.py[39m[22m [63:1 - 73:52] (10 lines, 99 tokens)
+   [1m[32mtests/action_economy/test_action_economy_package.py[39m[22m [34:1 - 44:62]
 
 Clone found (python):
- - [1m[32mtests/test_action_economy_actor_resolution.py[39m[22m [45:3 - 69:12] (24 lines, 168 tokens)
-   [1m[32mtests/test_action_economy_package.py[39m[22m [298:3 - 322:2]
+ - [1m[32mtests/api/test_ws_session.py[39m[22m [207:19 - 217:5] (10 lines, 80 tokens)
+   [1m[32mtests/api/test_ws_session.py[39m[22m [191:4 - 201:90]
 
 Clone found (python):
- - [1m[32mtests/test_action_economy_actor_resolution.py[39m[22m [70:2 - 88:12] (18 lines, 117 tokens)
-   [1m[32mtests/test_action_economy_attack.py[39m[22m [236:17 - 254:2]
+ - [1m[32mtests/api/test_ws_session.py[39m[22m [242:6 - 254:13] (12 lines, 130 tokens)
+   [1m[32mtests/api/test_ws_session.py[39m[22m [220:2 - 232:12]
 
 Clone found (python):
- - [1m[32mtests/test_action_economy_actor_resolution.py[39m[22m [127:2 - 151:3] (24 lines, 165 tokens)
-   [1m[32mtests/test_action_economy_cleanup.py[39m[22m [86:2 - 432:3]
+ - [1m[32mtests/api/test_ws_session.py[39m[22m [755:1 - 780:61] (25 lines, 197 tokens)
+   [1m[32mtests/api/test_message_corrections_api.py[39m[22m [204:1 - 229:58]
 
 Clone found (python):
- - [1m[32mtests/test_action_economy_actor_resolution.py[39m[22m [159:3 - 173:11] (14 lines, 90 tokens)
-   [1m[32mtests/test_action_economy_package.py[39m[22m [212:3 - 226:9]
+ - [1m[32mtests/ingestion/test_open5e_attribution.py[39m[22m [49:4 - 62:4] (13 lines, 108 tokens)
+   [1m[32mtests/ingestion/test_ingest_open5e.py[39m[22m [38:2 - 50:2]
 
 Clone found (python):
- - [1m[32mtests/test_action_economy_actor_resolution.py[39m[22m [179:2 - 199:3] (20 lines, 143 tokens)
-   [1m[32mtests/test_action_economy_package.py[39m[22m [302:3 - 69:2]
+ - [1m[32mtests/ingestion/test_ingest_rules.py[39m[22m [66:11 - 81:15] (15 lines, 129 tokens)
+   [1m[32mtests/ingestion/test_open5e_attribution.py[39m[22m [47:53 - 51:18]
 
 Clone found (python):
- - [1m[32mtests/test_action_economy_legacy.py[39m[22m [118:2 - 138:2] (20 lines, 129 tokens)
-   [1m[32mtests/test_session_character_api.py[39m[22m [27:2 - 48:2]
+ - [1m[32mtests/reference/test_reference_classes_loader.py[39m[22m [16:1 - 44:6] (28 lines, 108 tokens)
+   [1m[32mtests/api/test_reference_classes_route.py[39m[22m [6:1 - 34:75]
 
 Clone found (python):
- - [1m[32mtests/test_canon_prompt.py[39m[22m [16:1 - 34:7] (18 lines, 135 tokens)
-   [1m[32mtests/test_narrative_only_prompt.py[39m[22m [124:1 - 66:6]
+ - [1m[32mtests/reference/test_rules_hybrid_search.py[39m[22m [104:9 - 120:7] (16 lines, 102 tokens)
+   [1m[32mtests/reference/test_rules_hybrid_search.py[39m[22m [62:9 - 78:9]
 
 Clone found (python):
- - [1m[32mtests/test_code_habits_inventory.py[39m[22m [109:5 - 121:7] (12 lines, 86 tokens)
-   [1m[32mtests/test_code_habits_inventory.py[39m[22m [86:5 - 99:5]
+ - [1m[32mtests/reference/test_reference_species_loader.py[39m[22m [126:12 - 138:68] (12 lines, 113 tokens)
+   [1m[32mtests/reference/test_reference_species_loader.py[39m[22m [113:4 - 125:64]
 
 Clone found (python):
- - [1m[32mtests/test_campaign_setup_narrator.py[39m[22m [22:5 - 40:4] (18 lines, 106 tokens)
-   [1m[32mtests/test_character_wiring.py[39m[22m [59:5 - 95:7]
+ - [1m[32mtests/turn/test_turn_commit_workflow.py[39m[22m [405:12 - 416:15] (11 lines, 83 tokens)
+   [1m[32mtests/turn/test_turn_commit_workflow.py[39m[22m [350:13 - 361:14]
 
 Clone found (python):
- - [1m[32mtests/test_campaign_setup_narrator.py[39m[22m [117:56 - 127:17] (10 lines, 98 tokens)
-   [1m[32mtests/test_campaign_setup_narrator.py[39m[22m [40:63 - 50:12]
+ - [1m[32mtests/turn/test_turn_audit_characterization.py[39m[22m [37:14 - 72:2] (35 lines, 234 tokens)
+   [1m[32mtests/turn/test_turn_commit_workflow.py[39m[22m [128:6 - 165:2]
 
 Clone found (python):
- - [1m[32mtests/test_reference_species_loader.py[39m[22m [126:12 - 138:68] (12 lines, 113 tokens)
-   [1m[32mtests/test_reference_species_loader.py[39m[22m [113:4 - 125:64]
+ - [1m[32mtests/turn/test_turn_store.py[39m[22m [240:9 - 254:30] (14 lines, 108 tokens)
+   [1m[32mtests/repos/test_session_character_store.py[39m[22m [216:5 - 230:33]
 
 Clone found (python):
- - [1m[32mtests/test_roll_character.py[39m[22m [28:1 - 42:84] (14 lines, 103 tokens)
-   [1m[32mtests/test_slash_dispatch.py[39m[22m [35:1 - 43:66]
+ - [1m[32mtests/turn/test_turn_store.py[39m[22m [384:25 - 396:33] (12 lines, 93 tokens)
+   [1m[32mtests/repos/test_session_character_store.py[39m[22m [218:18 - 230:33]
 
 Clone found (python):
- - [1m[32mtests/test_narrate_last_turn.py[39m[22m [54:1 - 67:10] (13 lines, 102 tokens)
-   [1m[32mtests/test_tool_calling.py[39m[22m [456:1 - 469:14]
+ - [1m[32mtests/turn/test_message_kind.py[39m[22m [26:3 - 44:6] (18 lines, 186 tokens)
+   [1m[32mtests/tools/test_slash_dispatch.py[39m[22m [52:2 - 70:4]
 
 Clone found (python):
- - [1m[32mtests/test_narrate_last_turn.py[39m[22m [258:2 - 268:5] (10 lines, 97 tokens)
-   [1m[32mtests/test_narrate_last_turn.py[39m[22m [197:2 - 208:7]
+ - [1m[32mtests/turn/test_turn_draft_service.py[39m[22m [191:8 - 209:9] (18 lines, 96 tokens)
+   [1m[32mtests/turn/test_turn_draft_service.py[39m[22m [150:2 - 168:7]
 
 Clone found (python):
- - [1m[32mtests/test_message_kind.py[39m[22m [25:5 - 44:6] (19 lines, 225 tokens)
-   [1m[32mtests/test_slash_dispatch.py[39m[22m [51:5 - 70:4]
+ - [1m[32mtests/turn/test_mutation_store.py[39m[22m [157:13 - 173:29] (16 lines, 112 tokens)
+   [1m[32mtests/repos/test_session_character_store.py[39m[22m [215:11 - 230:33]
 
 Clone found (python):
- - [1m[32mtests/test_turn_draft_service.py[39m[22m [191:8 - 209:9] (18 lines, 96 tokens)
-   [1m[32mtests/test_turn_draft_service.py[39m[22m [150:2 - 168:7]
+ - [1m[32mtests/character/test_character_section.py[39m[22m [18:2 - 30:2] (12 lines, 89 tokens)
+   [1m[32mtests/api/test_session_character_api.py[39m[22m [16:6 - 28:15]
 
 Clone found (python):
- - [1m[32mtests/test_regenerate_worker.py[39m[22m [43:1 - 53:7] (10 lines, 89 tokens)
-   [1m[32mtests/test_world_detection_worker.py[39m[22m [95:1 - 105:12]
+ - [1m[32mtests/character/test_character_wiring.py[39m[22m [25:5 - 41:2] (16 lines, 147 tokens)
+   [1m[32mtests/repos/test_session_character_store.py[39m[22m [12:2 - 29:7]
 
 Clone found (python):
- - [1m[32mtests/test_prompt_pipeline.py[39m[22m [34:5 - 44:15] (10 lines, 75 tokens)
-   [1m[32mtests/test_narrative_only_prompt.py[39m[22m [132:5 - 142:32]
+ - [1m[32mtests/character/test_character_wiring.py[39m[22m [52:1 - 63:8] (11 lines, 96 tokens)
+   [1m[32mtests/inference/test_narrative_only_prompt.py[39m[22m [131:1 - 142:4]
 
 Clone found (python):
- - [1m[32mtests/test_prompt_pipeline.py[39m[22m [361:5 - 371:7] (10 lines, 113 tokens)
-   [1m[32mtests/test_prompt_pipeline.py[39m[22m [339:5 - 349:7]
+ - [1m[32mtests/character/test_character_dice_dispatch.py[39m[22m [29:7 - 45:16] (16 lines, 101 tokens)
+   [1m[32mtests/tools/test_roll_character.py[39m[22m [25:1 - 29:4]
 
 Clone found (python):
- - [1m[32mtests/test_action_economy_service.py[39m[22m [61:12 - 77:12] (16 lines, 98 tokens)
-   [1m[32mtests/test_action_economy_service.py[39m[22m [20:2 - 36:15]
+ - [1m[32mtests/character/test_character_dice_dispatch.py[39m[22m [52:7 - 64:4] (12 lines, 110 tokens)
+   [1m[32mtests/tools/test_slash_dispatch.py[39m[22m [586:2 - 597:11]
 
 Clone found (python):
- - [1m[32mtests/test_action_economy_executor.py[39m[22m [9:1 - 22:10] (13 lines, 102 tokens)
-   [1m[32mtests/test_action_economy_actor_resolution.py[39m[22m [8:1 - 19:68]
+ - [1m[32mtests/campaign/test_campaign_validation.py[39m[22m [51:47 - 61:10] (10 lines, 80 tokens)
+   [1m[32mtests/campaign/test_campaign_validation.py[39m[22m [41:44 - 50:2]
 
 Clone found (python):
- - [1m[32mtests/test_action_economy_executor.py[39m[22m [22:10 - 46:3] (24 lines, 163 tokens)
-   [1m[32mtests/test_action_economy_actor_resolution.py[39m[22m [126:2 - 39:3]
+ - [1m[32mtests/campaign/test_campaign_setup_narrator.py[39m[22m [22:5 - 40:4] (18 lines, 106 tokens)
+   [1m[32mtests/character/test_character_wiring.py[39m[22m [59:5 - 77:7]
 
 Clone found (python):
- - [1m[32mtests/test_action_economy_executor.py[39m[22m [56:3 - 86:2] (30 lines, 203 tokens)
-   [1m[32mtests/test_action_economy_package.py[39m[22m [175:3 - 204:2]
+ - [1m[32mtests/campaign/test_campaign_setup_narrator.py[39m[22m [117:56 - 127:17] (10 lines, 98 tokens)
+   [1m[32mtests/campaign/test_campaign_setup_narrator.py[39m[22m [40:63 - 50:12]
 
 Clone found (python):
- - [1m[32mtests/test_action_economy_executor.py[39m[22m [99:17 - 118:5] (19 lines, 120 tokens)
-   [1m[32mtests/test_action_economy_package.py[39m[22m [206:2 - 224:2]
+ - [1m[32mtests/world/test_world_injection.py[39m[22m [24:1 - 42:17] (18 lines, 154 tokens)
+   [1m[32mtests/repos/test_session_character_store.py[39m[22m [12:1 - 93:13]
 
 Clone found (python):
- - [1m[32mtests/test_action_economy_executor.py[39m[22m [154:2 - 208:2] (54 lines, 367 tokens)
-   [1m[32mtests/test_action_economy_package.py[39m[22m [295:2 - 174:2]
+ - [1m[32mtests/world/test_world_injection.py[39m[22m [55:1 - 66:6] (11 lines, 96 tokens)
+   [1m[32mtests/inference/test_narrative_only_prompt.py[39m[22m [131:1 - 142:4]
 
 Clone found (python):
- - [1m[32mtests/test_character_dice_dispatch.py[39m[22m [29:7 - 45:16] (16 lines, 101 tokens)
-   [1m[32mtests/test_roll_character.py[39m[22m [25:1 - 29:4]
+ - [1m[32mtests/world/test_world_injection.py[39m[22m [81:1 - 95:7] (14 lines, 84 tokens)
+   [1m[32mtests/character/test_character_wiring.py[39m[22m [63:1 - 77:7]
 
 Clone found (python):
- - [1m[32mtests/test_character_dice_dispatch.py[39m[22m [52:7 - 64:4] (12 lines, 110 tokens)
-   [1m[32mtests/test_slash_dispatch.py[39m[22m [586:2 - 597:11]
+ - [1m[32mtests/world/test_world_detection_worker.py[39m[22m [95:1 - 105:12] (10 lines, 89 tokens)
+   [1m[32mtests/inference/test_regenerate_worker.py[39m[22m [43:1 - 53:7]
 
 Clone found (python):
- - [1m[32mtests/test_ingest_rules.py[39m[22m [66:11 - 81:15] (15 lines, 129 tokens)
-   [1m[32mtests/test_open5e_attribution.py[39m[22m [47:53 - 51:18]
+ - [1m[32mscripts/ingestion/feats.py[39m[22m [51:52 - 62:7] (11 lines, 101 tokens)
+   [1m[32mscripts/ingestion/armor.py[39m[22m [43:42 - 54:3]
 
 Clone found (python):
- - [1m[32mtests/test_mutation_store.py[39m[22m [157:13 - 173:29] (16 lines, 112 tokens)
-   [1m[32mtests/test_session_character_store.py[39m[22m [216:11 - 231:33]
+ - [1m[32mscripts/ingestion/feats.py[39m[22m [65:10 - 75:66] (10 lines, 94 tokens)
+   [1m[32mscripts/ingestion/armor.py[39m[22m [54:11 - 64:74]
 
 Clone found (python):
- - [1m[32mtests/test_action_economy_reset.py[39m[22m [15:5 - 37:14] (22 lines, 147 tokens)
-   [1m[32mtests/test_action_economy_cleanup.py[39m[22m [94:7 - 438:16]
+ - [1m[32mscripts/ingestion/feats.py[39m[22m [79:8 - 110:55] (31 lines, 374 tokens)
+   [1m[32mscripts/ingestion/armor.py[39m[22m [68:8 - 99:56]
 
 Clone found (python):
- - [1m[32mtests/test_action_economy_reset.py[39m[22m [29:9 - 66:2] (37 lines, 255 tokens)
-   [1m[32mtests/test_action_economy_package.py[39m[22m [296:13 - 210:18]
+ - [1m[32mscripts/ingestion/feats.py[39m[22m [112:5 - 135:69] (23 lines, 228 tokens)
+   [1m[32mscripts/ingestion/armor.py[39m[22m [101:5 - 124:70]
 
 Clone found (python):
- - [1m[32mtests/test_action_economy_reset.py[39m[22m [70:2 - 127:4] (57 lines, 368 tokens)
-   [1m[32mtests/test_action_economy_package.py[39m[22m [295:2 - 237:2]
+ - [1m[32mscripts/ingestion/feats.py[39m[22m [139:8 - 150:8] (11 lines, 85 tokens)
+   [1m[32mscripts/ingestion/armor.py[39m[22m [128:8 - 139:8]
 
 Clone found (python):
- - [1m[32mtests/test_action_economy_reset.py[39m[22m [198:5 - 212:2] (14 lines, 87 tokens)
-   [1m[32mtests/test_action_economy_attack.py[39m[22m [52:5 - 66:3]
+ - [1m[32mscripts/ingestion/feats.py[39m[22m [150:8 - 167:2] (17 lines, 181 tokens)
+   [1m[32mscripts/ingestion/armor.py[39m[22m [139:8 - 156:2]
 
 Clone found (python):
- - [1m[32mtests/test_req0079_ws_generation_fence.py[39m[22m [89:14 - 101:20] (12 lines, 114 tokens)
-   [1m[32mtests/test_req0079_ws_generation_fence.py[39m[22m [62:14 - 74:13]
+ - [1m[32mscripts/ingestion/creatures.py[39m[22m [150:2 - 180:77] (30 lines, 270 tokens)
+   [1m[32mscripts/ingestion/armor.py[39m[22m [34:2 - 64:74]
 
 Clone found (python):
- - [1m[32mtests/test_encounter_tool_service.py[39m[22m [8:1 - 18:70] (10 lines, 97 tokens)
-   [1m[32mtests/test_encounter_tool.py[39m[22m [38:1 - 48:20]
+ - [1m[32mscripts/ingestion/creatures.py[39m[22m [184:12 - 206:6] (22 lines, 296 tokens)
+   [1m[32mscripts/ingestion/armor.py[39m[22m [68:8 - 90:10]
 
 Clone found (python):
- - [1m[32mtests/test_adjudication_pipeline.py[39m[22m [36:5 - 48:4] (12 lines, 94 tokens)
-   [1m[32mtests/test_tool_calling.py[39m[22m [457:5 - 469:6]
+ - [1m[32mscripts/ingestion/creatures.py[39m[22m [217:5 - 235:16] (18 lines, 187 tokens)
+   [1m[32mscripts/ingestion/armor.py[39m[22m [101:5 - 119:7]
 
 Clone found (python):
  - [1m[32mscripts/ingestion/core.py[39m[22m [11:27 - 24:6] (13 lines, 89 tokens)
@@ -1268,44 +1472,116 @@ Clone found (python):
    [1m[32mscripts/ingestion/creatures.py[39m[22m [127:2 - 140:12]
 
 Clone found (python):
- - [1m[32mscripts/ingestion/rules_conditions.py[39m[22m [58:2 - 74:8] (16 lines, 166 tokens)
-   [1m[32mscripts/ingestion/creatures.py[39m[22m [154:2 - 170:4]
+ - [1m[32mscripts/ingestion/backgrounds.py[39m[22m [39:7 - 62:14] (23 lines, 211 tokens)
+   [1m[32mscripts/ingestion/feats.py[39m[22m [39:9 - 54:3]
 
 Clone found (python):
- - [1m[32mscripts/ingestion/rules_conditions.py[39m[22m [93:2 - 104:2] (11 lines, 162 tokens)
-   [1m[32mscripts/ingestion/creatures.py[39m[22m [186:2 - 197:2]
+ - [1m[32mscripts/ingestion/backgrounds.py[39m[22m [61:13 - 73:72] (12 lines, 108 tokens)
+   [1m[32mscripts/ingestion/feats.py[39m[22m [63:2 - 64:74]
 
 Clone found (python):
- - [1m[32mscripts/ingestion/rules_conditions.py[39m[22m [104:2 - 121:8] (17 lines, 178 tokens)
-   [1m[32mscripts/ingestion/creatures.py[39m[22m [197:11 - 214:8]
+ - [1m[32mscripts/ingestion/backgrounds.py[39m[22m [77:14 - 108:61] (31 lines, 374 tokens)
+   [1m[32mscripts/ingestion/armor.py[39m[22m [68:8 - 99:56]
 
 Clone found (python):
- - [1m[32mscripts/ingestion/rules_conditions.py[39m[22m [125:2 - 142:7] (17 lines, 161 tokens)
-   [1m[32mscripts/ingestion/creatures.py[39m[22m [218:2 - 235:16]
+ - [1m[32mscripts/ingestion/backgrounds.py[39m[22m [110:5 - 133:75] (23 lines, 228 tokens)
+   [1m[32mscripts/ingestion/armor.py[39m[22m [101:5 - 124:70]
+
+Clone found (python):
+ - [1m[32mscripts/ingestion/backgrounds.py[39m[22m [137:14 - 148:14] (11 lines, 85 tokens)
+   [1m[32mscripts/ingestion/armor.py[39m[22m [128:8 - 139:8]
+
+Clone found (python):
+ - [1m[32mscripts/ingestion/backgrounds.py[39m[22m [148:14 - 165:2] (17 lines, 181 tokens)
+   [1m[32mscripts/ingestion/armor.py[39m[22m [139:8 - 156:2]
+
+Clone found (python):
+ - [1m[32mscripts/ingestion/rules_conditions.py[39m[22m [77:2 - 93:8] (16 lines, 166 tokens)
+   [1m[32mscripts/ingestion/armor.py[39m[22m [38:2 - 54:4]
+
+Clone found (python):
+ - [1m[32mscripts/ingestion/rules_conditions.py[39m[22m [128:2 - 156:8] (28 lines, 340 tokens)
+   [1m[32mscripts/ingestion/armor.py[39m[22m [70:2 - 98:8]
+
+Clone found (python):
+ - [1m[32mscripts/ingestion/rules_conditions.py[39m[22m [165:2 - 183:8] (18 lines, 165 tokens)
+   [1m[32mscripts/ingestion/armor.py[39m[22m [102:2 - 120:13]
+
+Clone found (python):
+ - [1m[32mscripts/ingestion/rules_conditions.py[39m[22m [213:8 - 230:2] (17 lines, 177 tokens)
+   [1m[32mscripts/ingestion/armor.py[39m[22m [139:2 - 156:2]
+
+Clone found (python):
+ - [1m[32mscripts/ingestion/magicitems.py[39m[22m [41:12 - 71:72] (30 lines, 270 tokens)
+   [1m[32mscripts/ingestion/armor.py[39m[22m [34:2 - 64:74]
+
+Clone found (python):
+ - [1m[32mscripts/ingestion/magicitems.py[39m[22m [75:13 - 106:61] (31 lines, 374 tokens)
+   [1m[32mscripts/ingestion/armor.py[39m[22m [68:8 - 99:56]
+
+Clone found (python):
+ - [1m[32mscripts/ingestion/magicitems.py[39m[22m [135:13 - 146:13] (11 lines, 85 tokens)
+   [1m[32mscripts/ingestion/armor.py[39m[22m [128:8 - 139:8]
+
+Clone found (python):
+ - [1m[32mscripts/ingestion/magicitems.py[39m[22m [146:13 - 163:2] (17 lines, 181 tokens)
+   [1m[32mscripts/ingestion/armor.py[39m[22m [139:8 - 156:2]
 
 Clone found (python):
  - [1m[32mscripts/ingestion/weapons.py[39m[22m [29:11 - 42:9] (13 lines, 142 tokens)
    [1m[32mscripts/ingestion/core.py[39m[22m [35:15 - 48:13]
 
 Clone found (python):
- - [1m[32mscripts/ingestion/weapons.py[39m[22m [38:2 - 68:75] (30 lines, 270 tokens)
-   [1m[32mscripts/ingestion/creatures.py[39m[22m [150:2 - 180:77]
+ - [1m[32mscripts/ingestion/weapons.py[39m[22m [38:16 - 68:75] (30 lines, 271 tokens)
+   [1m[32mscripts/ingestion/armor.py[39m[22m [34:26 - 64:74]
 
 Clone found (python):
  - [1m[32mscripts/ingestion/weapons.py[39m[22m [72:10 - 103:57] (31 lines, 374 tokens)
-   [1m[32mscripts/ingestion/creatures.py[39m[22m [184:12 - 215:75]
+   [1m[32mscripts/ingestion/armor.py[39m[22m [68:8 - 99:56]
 
 Clone found (python):
- - [1m[32mscripts/ingestion/weapons.py[39m[22m [105:5 - 124:13] (19 lines, 191 tokens)
-   [1m[32mscripts/ingestion/creatures.py[39m[22m [217:5 - 143:8]
+ - [1m[32mscripts/ingestion/weapons.py[39m[22m [105:5 - 128:71] (23 lines, 228 tokens)
+   [1m[32mscripts/ingestion/armor.py[39m[22m [101:5 - 124:70]
 
 Clone found (python):
  - [1m[32mscripts/ingestion/weapons.py[39m[22m [145:10 - 162:2] (17 lines, 189 tokens)
-   [1m[32mscripts/ingestion/creatures.py[39m[22m [327:12 - 344:2]
+   [1m[32mscripts/ingestion/creatures.py[39m[22m [327:12 - 156:2]
 
 Clone found (python):
- - [1m[32mscripts/ingestion/config.py[39m[22m [30:2 - 63:2] (33 lines, 132 tokens)
+ - [1m[32mscripts/ingestion/config.py[39m[22m [36:2 - 69:2] (33 lines, 132 tokens)
    [1m[32mscripts/ingestion/creatures.py[39m[22m [9:2 - 44:26]
+
+Clone found (python):
+ - [1m[32mscripts/ingestion/spells.py[39m[22m [72:3 - 102:67] (30 lines, 270 tokens)
+   [1m[32mscripts/ingestion/armor.py[39m[22m [34:2 - 64:74]
+
+Clone found (python):
+ - [1m[32mscripts/ingestion/spells.py[39m[22m [106:9 - 137:56] (31 lines, 374 tokens)
+   [1m[32mscripts/ingestion/armor.py[39m[22m [68:8 - 99:56]
+
+Clone found (python):
+ - [1m[32mscripts/ingestion/spells.py[39m[22m [139:5 - 162:70] (23 lines, 254 tokens)
+   [1m[32mscripts/ingestion/armor.py[39m[22m [101:5 - 131:75]
+
+Clone found (python):
+ - [1m[32mscripts/ingestion/spells.py[39m[22m [166:9 - 177:9] (11 lines, 85 tokens)
+   [1m[32mscripts/ingestion/armor.py[39m[22m [128:8 - 139:8]
+
+Clone found (python):
+ - [1m[32mscripts/ingestion/spells.py[39m[22m [177:9 - 194:2] (17 lines, 181 tokens)
+   [1m[32mscripts/ingestion/armor.py[39m[22m [139:8 - 156:2]
+
+Clone found (python):
+ - [1m[32mscripts/ingestion/sections.py[39m[22m [49:1 - 68:15] (19 lines, 202 tokens)
+   [1m[32mscripts/ingestion/feats.py[39m[22m [43:1 - 54:3]
+
+Clone found (python):
+ - [1m[32mscripts/ingestion/sections.py[39m[22m [70:12 - 80:73] (10 lines, 91 tokens)
+   [1m[32mscripts/ingestion/armor.py[39m[22m [54:2 - 64:74]
+
+Clone found (python):
+ - [1m[32mscripts/ingestion/sections.py[39m[22m [90:11 - 121:35] (31 lines, 374 tokens)
+   [1m[32mscripts/ingestion/armor.py[39m[22m [68:8 - 99:56]
 
 Clone found (python):
  - [1m[32mapp/services/action_economy/action_economy_executor.py[39m[22m [418:5 - 429:77] (11 lines, 135 tokens)
@@ -1324,10 +1600,6 @@ Clone found (python):
    [1m[32mapp/services/action_economy/action_economy_executor.py[39m[22m [97:8 - 108:16]
 
 Clone found (python):
- - [1m[32mapp/api/v1/session.py[39m[22m [321:15 - 332:3] (11 lines, 122 tokens)
-   [1m[32mapp/api/v1/session.py[39m[22m [239:15 - 251:6]
-
-Clone found (python):
  - [1m[32mapp/intelligence/tools/monster.py[39m[22m [34:1 - 47:4] (13 lines, 92 tokens)
    [1m[32mapp/services/turn/turn_plan_guide.py[39m[22m [16:9 - 29:6]
 
@@ -1344,40 +1616,64 @@ Clone found (python):
    [1m[32mapp/intelligence/encounter_schema.py[39m[22m [53:5 - 64:4]
 
 Clone found (python):
- - [1m[32mapp/repos/__init__.py[39m[22m [67:9 - 77:7] (10 lines, 97 tokens)
+ - [1m[32mapp/repos/__init__.py[39m[22m [80:9 - 90:7] (10 lines, 97 tokens)
    [1m[32mapp/repos/turns.py[39m[22m [339:7 - 349:12]
 
 Clone found (python):
- - [1m[32mapp/repos/__init__.py[39m[22m [82:9 - 94:7] (12 lines, 115 tokens)
+ - [1m[32mapp/repos/__init__.py[39m[22m [95:9 - 107:7] (12 lines, 115 tokens)
    [1m[32mapp/repos/turns.py[39m[22m [366:7 - 378:3]
 
 Clone found (python):
- - [1m[32mapp/repos/__init__.py[39m[22m [121:5 - 133:7] (12 lines, 121 tokens)
+ - [1m[32mapp/repos/__init__.py[39m[22m [134:5 - 146:7] (12 lines, 121 tokens)
    [1m[32mapp/repos/turns.py[39m[22m [436:5 - 448:32]
 
 Clone found (python):
- - [1m[32mapp/repos/__init__.py[39m[22m [149:14 - 162:20] (13 lines, 189 tokens)
-   [1m[32mapp/repos/turns.py[39m[22m [687:9 - 700:15]
+ - [1m[32mapp/repos/__init__.py[39m[22m [162:14 - 175:7] (13 lines, 176 tokens)
+   [1m[32mapp/repos/turns.py[39m[22m [687:9 - 700:4]
 
 Clone found (python):
- - [1m[32mapp/repos/__init__.py[39m[22m [169:12 - 186:4] (17 lines, 89 tokens)
+ - [1m[32mapp/repos/__init__.py[39m[22m [182:12 - 199:4] (17 lines, 89 tokens)
    [1m[32mapp/repos/turns.py[39m[22m [707:21 - 723:5]
 
 Clone found (python):
  - [1m[32mapp/repos/messages.py[39m[22m [213:13 - 225:25] (12 lines, 109 tokens)
-   [1m[32mapp/repos/__init__.py[39m[22m [269:5 - 281:7]
+   [1m[32mapp/repos/__init__.py[39m[22m [282:5 - 294:7]
 
 Clone found (python):
  - [1m[32mapp/repos/world.py[39m[22m [45:2 - 58:10] (13 lines, 127 tokens)
-   [1m[32mapp/repos/__init__.py[39m[22m [288:9 - 301:7]
+   [1m[32mapp/repos/__init__.py[39m[22m [301:9 - 314:7]
+
+Clone found (python):
+ - [1m[32mapp/reference/feats.py[39m[22m [21:5 - 31:5] (10 lines, 85 tokens)
+   [1m[32mapp/reference/armor.py[39m[22m [11:6 - 21:9]
+
+Clone found (python):
+ - [1m[32mapp/reference/creatures.py[39m[22m [32:9 - 42:5] (10 lines, 85 tokens)
+   [1m[32mapp/reference/armor.py[39m[22m [11:6 - 21:9]
 
 Clone found (python):
  - [1m[32mapp/reference/rules.py[39m[22m [11:5 - 21:12] (10 lines, 85 tokens)
-   [1m[32mapp/reference/creatures.py[39m[22m [32:9 - 42:5]
+   [1m[32mapp/reference/armor.py[39m[22m [11:6 - 21:9]
+
+Clone found (python):
+ - [1m[32mapp/reference/magicitems.py[39m[22m [11:10 - 22:7] (11 lines, 95 tokens)
+   [1m[32mapp/reference/armor.py[39m[22m [11:6 - 32:13]
+
+Clone found (python):
+ - [1m[32mapp/reference/conditions.py[39m[22m [11:10 - 21:4] (10 lines, 88 tokens)
+   [1m[32mapp/reference/armor.py[39m[22m [11:6 - 21:4]
 
 Clone found (python):
  - [1m[32mapp/reference/weapons.py[39m[22m [12:7 - 22:12] (10 lines, 85 tokens)
-   [1m[32mapp/reference/creatures.py[39m[22m [32:9 - 42:5]
+   [1m[32mapp/reference/armor.py[39m[22m [11:6 - 21:9]
+
+Clone found (python):
+ - [1m[32mapp/reference/spells.py[39m[22m [11:6 - 21:6] (10 lines, 85 tokens)
+   [1m[32mapp/reference/armor.py[39m[22m [11:6 - 21:9]
+
+Clone found (python):
+ - [1m[32mapp/reference/sections.py[39m[22m [11:8 - 21:7] (10 lines, 85 tokens)
+   [1m[32mapp/reference/armor.py[39m[22m [11:6 - 21:9]
 
 Clone found (python):
  - [1m[32mapp/services/game_mutation_service.py[39m[22m [256:9 - 266:11] (10 lines, 103 tokens)
@@ -1385,36 +1681,36 @@ Clone found (python):
 
 Clone found (python):
  - [1m[32mapp/type_defs.py[39m[22m [55:5 - 65:2] (10 lines, 122 tokens)
-   [1m[32mapp/repos/__init__.py[39m[22m [290:5 - 301:7]
+   [1m[32mapp/repos/__init__.py[39m[22m [303:5 - 314:7]
 
 Clone found (python):
- - [1m[32mapp/type_defs.py[39m[22m [145:5 - 156:2] (11 lines, 185 tokens)
-   [1m[32mapp/repos/turns.py[39m[22m [689:5 - 700:15]
+ - [1m[32mapp/type_defs.py[39m[22m [152:5 - 163:2] (11 lines, 185 tokens)
+   [1m[32mapp/repos/turns.py[39m[22m [689:5 - 175:20]
 
 Clone found (python):
- - [1m[32mapp/type_defs.py[39m[22m [169:5 - 180:2] (11 lines, 120 tokens)
+ - [1m[32mapp/type_defs.py[39m[22m [176:5 - 187:2] (11 lines, 120 tokens)
    [1m[32mapp/repos/turns.py[39m[22m [436:5 - 448:32]
 
 Clone found (python):
- - [1m[32mapp/type_defs.py[39m[22m [213:5 - 228:6] (15 lines, 133 tokens)
-   [1m[32mapp/type_defs.py[39m[22m [168:2 - 181:4]
+ - [1m[32mapp/type_defs.py[39m[22m [220:5 - 235:6] (15 lines, 133 tokens)
+   [1m[32mapp/type_defs.py[39m[22m [175:2 - 188:4]
 
 [90m┌────────────[39m[90m┬────────────────[39m[90m┬─────────────[39m[90m┬──────────────[39m[90m┬──────────────[39m[90m┬──────────────────[39m[90m┬───────────────────┐[39m
 [90m│[39m[31m Format     [39m[90m│[39m[31m Files analyzed [39m[90m│[39m[31m Total lines [39m[90m│[39m[31m Total tokens [39m[90m│[39m[31m Clones found [39m[90m│[39m[31m Duplicated lines [39m[90m│[39m[31m Duplicated tokens [39m[90m│[39m
 [90m├────────────[39m[90m┼────────────────[39m[90m┼─────────────[39m[90m┼──────────────[39m[90m┼──────────────[39m[90m┼──────────────────[39m[90m┼───────────────────┤[39m
-[90m│[39m javascript [90m│[39m 54             [90m│[39m 5404        [90m│[39m 56148        [90m│[39m 3            [90m│[39m 223 (4.13%)      [90m│[39m 2446 (4.36%)      [90m│[39m
+[90m│[39m javascript [90m│[39m 70             [90m│[39m 5159        [90m│[39m 52988        [90m│[39m 3            [90m│[39m 223 (4.32%)      [90m│[39m 2446 (4.62%)      [90m│[39m
 [90m├────────────[39m[90m┼────────────────[39m[90m┼─────────────[39m[90m┼──────────────[39m[90m┼──────────────[39m[90m┼──────────────────[39m[90m┼───────────────────┤[39m
-[90m│[39m tsx        [90m│[39m 57             [90m│[39m 11228       [90m│[39m 114243       [90m│[39m 22           [90m│[39m 370 (3.3%)       [90m│[39m 3087 (2.7%)       [90m│[39m
+[90m│[39m tsx        [90m│[39m 74             [90m│[39m 10817       [90m│[39m 106171       [90m│[39m 21           [90m│[39m 360 (3.33%)      [90m│[39m 2839 (2.67%)      [90m│[39m
 [90m├────────────[39m[90m┼────────────────[39m[90m┼─────────────[39m[90m┼──────────────[39m[90m┼──────────────[39m[90m┼──────────────────[39m[90m┼───────────────────┤[39m
-[90m│[39m typescript [90m│[39m 38             [90m│[39m 6093        [90m│[39m 54840        [90m│[39m 1            [90m│[39m 28 (0.46%)       [90m│[39m 217 (0.4%)        [90m│[39m
+[90m│[39m typescript [90m│[39m 69             [90m│[39m 10158       [90m│[39m 93596        [90m│[39m 3            [90m│[39m 58 (0.57%)       [90m│[39m 550 (0.59%)       [90m│[39m
 [90m├────────────[39m[90m┼────────────────[39m[90m┼─────────────[39m[90m┼──────────────[39m[90m┼──────────────[39m[90m┼──────────────────[39m[90m┼───────────────────┤[39m
 [90m│[39m css        [90m│[39m 33             [90m│[39m 4118        [90m│[39m 25144        [90m│[39m 1            [90m│[39m 12 (0.29%)       [90m│[39m 115 (0.46%)       [90m│[39m
 [90m├────────────[39m[90m┼────────────────[39m[90m┼─────────────[39m[90m┼──────────────[39m[90m┼──────────────[39m[90m┼──────────────────[39m[90m┼───────────────────┤[39m
-[90m│[39m python     [90m│[39m 351            [90m│[39m 62035       [90m│[39m 546714       [90m│[39m 120          [90m│[39m 2090 (3.37%)     [90m│[39m 16575 (3.03%)     [90m│[39m
+[90m│[39m python     [90m│[39m 368            [90m│[39m 63966       [90m│[39m 563995       [90m│[39m 151          [90m│[39m 2683 (4.19%)     [90m│[39m 22593 (4.01%)     [90m│[39m
 [90m├────────────[39m[90m┼────────────────[39m[90m┼─────────────[39m[90m┼──────────────[39m[90m┼──────────────[39m[90m┼──────────────────[39m[90m┼───────────────────┤[39m
-[90m│[39m [1mTotal:[22m     [90m│[39m 533            [90m│[39m 88878       [90m│[39m 797089       [90m│[39m 147          [90m│[39m 2723 (3.06%)     [90m│[39m 22440 (2.82%)     [90m│[39m
+[90m│[39m [1mTotal:[22m     [90m│[39m 614            [90m│[39m 94218       [90m│[39m 841894       [90m│[39m 179          [90m│[39m 3336 (3.54%)     [90m│[39m 28543 (3.39%)     [90m│[39m
 [90m└────────────[39m[90m┴────────────────[39m[90m┴─────────────[39m[90m┴──────────────[39m[90m┴──────────────[39m[90m┴──────────────────[39m[90m┴───────────────────┘[39m
-[90mFound 147 clones.[39m
-[3m[90mDetection time:[39m[23m: 6.227s
+[90mFound 179 clones.[39m
+[3m[90mDetection time:[39m[23m: 8.796s
 Classification: analyzer-complete
 ```

@@ -12,7 +12,7 @@ from app.reference.creatures import Creature
 from app.repos import make_default_repos
 from app.services.build_services import build_services
 
-RAW_CREATURES_PATH = Path(__file__).resolve().parents[1] / "app" / "reference" / "creatures.json"
+RAW_CREATURES_PATH = Path(__file__).resolve().parents[2] / "app" / "reference" / "creatures.json"
 
 
 def _build():

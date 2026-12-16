@@ -171,7 +171,6 @@ def test_character_is_immutable_for_session():
     store = SqliteSessionStore(":memory:")
     store.create_session("s", character=ARIA)
     assert not hasattr(store, "set_character")
-    assert not hasattr(store, "update_character")
 
     with pytest.raises(sqlite3.IntegrityError):
         store.create_session(

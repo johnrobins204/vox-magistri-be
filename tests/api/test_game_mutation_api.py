@@ -3,7 +3,7 @@ from fastapi.testclient import TestClient
 from app.factory import create_app
 from app.repos import SqliteSessionStore
 from app.services.build_services import build_services
-from tests.session_helpers import AUTH
+from tests.fixtures.session_helpers import AUTH
 
 CHARACTER = {
     "id": "hero-1",

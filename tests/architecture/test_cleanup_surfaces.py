@@ -7,7 +7,7 @@ import re
 import subprocess
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 APP = ROOT / "app"
 REMOVED_LOCAL_ALIASES = {
     "add_condition_mutator",
@@ -96,11 +96,12 @@ def test_wp1_tracked_references_are_nonruntime_prose_or_output():
         path
         for path in completed.stdout.splitlines()
         if not path.startswith(("docs/", ".github/"))
-        and path not in {"tests/test_cleanup_surfaces.py"}
+        and path not in {"tests/architecture/test_cleanup_surfaces.py"}
     }
     assert references == {
         ".gitignore",
-        "frontend/src/components/FeatureModal.tsx",
+        "frontend/props.txt",
+        "frontend/src/shared/shell/FeatureModal.tsx",
         "scripts/pack_py.sh",
     }
 

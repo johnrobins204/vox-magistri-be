@@ -791,76 +791,6 @@
         }
       }
     },
-<<<<<<< Updated upstream
-=======
-    "/api/v1/sessions/{session_id}/messages/{message_id}/stream": {
-      "get": {
-        "tags": [
-          "sessions"
-        ],
-        "summary": "Stream Message",
-        "operationId": "stream_message_api_v1_sessions__session_id__messages__message_id__stream_get",
-        "parameters": [
-          {
-            "name": "session_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Session Id"
-            }
-          },
-          {
-            "name": "message_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Message Id"
-            }
-          },
-          {
-            "name": "authorization",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Authorization"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Server-sent message events",
-            "content": {
-              "text/event-stream": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
->>>>>>> Stashed changes
     "/api/v1/sessions/{session_id}/messages/{message_id}/cancel": {
       "post": {
         "tags": [
@@ -1237,8 +1167,6 @@
         }
       }
     },
-<<<<<<< Updated upstream
-=======
     "/api/v1/reference/backgrounds": {
       "get": {
         "tags": [
@@ -1260,7 +1188,6 @@
         }
       }
     },
->>>>>>> Stashed changes
     "/api/v1/reference/classes": {
       "get": {
         "tags": [
@@ -3113,8 +3040,6 @@
         "title": "ArmorItem",
         "description": "Mutable armor or shield instance."
       },
-<<<<<<< Updated upstream
-=======
       "Background": {
         "properties": {
           "id": {
@@ -3237,7 +3162,6 @@
         "title": "BackgroundListResp",
         "description": "Read-only backgrounds catalog envelope."
       },
->>>>>>> Stashed changes
       "BonusStep": {
         "properties": {
           "ruleset": {

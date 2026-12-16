@@ -26,8 +26,8 @@ from app.reference.rules import Rule
 from app.repos import SqliteSessionStore, make_default_repos
 from app.services.build_services import build_services
 from app.services.tool_service import ToolService
-from tests.creature_fixtures import make_creature
-from tests.session_helpers import AUTH, make_stub_service, wait_idle
+from tests.fixtures.creature_fixtures import make_creature
+from tests.fixtures.session_helpers import AUTH, make_stub_service, wait_idle
 
 JOIN_TIMEOUT = 5.0
 
@@ -49,7 +49,7 @@ class ScriptedRng:
 def slash_env(monkeypatch):
     """REST + worker with the real discovered registry; `client.chat` is a recording stub."""
     ts = ToolService(discover_on_init=True, default_context={"rng": ScriptedRng([3, 4])})
-    svc = make_stub_service(tool_service=ts)
+    svc = make_stub_service(tool_service=ts, queue_maxsize=8)
     ts.default_context["inference"] = svc
     chat_calls: list[list[dict]] = []
 

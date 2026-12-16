@@ -1,52 +1,14 @@
-import React, { useEffect, useMemo, useState } from "react";
-import { getCreatures, getRules } from "../../shared/lib/api";
-import type { Creature, Rule } from "../../types";
-
-export interface ReferenceBrowserProps {
-  catalog: "rules" | "creatures";
-  onClose: () => void;
-}
+import type React from "react";
+import { ReferenceEntryCard } from "./components/ReferenceEntryCard";
+import type { ReferenceBrowserProps } from "./types";
+import { useReferenceBrowser } from "./useCompendiumBrowser";
 
 export const ReferenceBrowser: React.FC<ReferenceBrowserProps> = ({
   catalog,
   onClose,
 }) => {
-  const [rules, setRules] = useState<Rule[]>([]);
-  const [creatures, setCreatures] = useState<Creature[]>([]);
-  const [query, setQuery] = useState("");
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-
-  const reload = React.useCallback(() => {
-    setLoading(true);
-    setError("");
-    const request = catalog === "rules" ? getRules() : getCreatures();
-    request
-      .then((entries) => {
-        if (catalog === "rules") setRules(entries as Rule[]);
-        else setCreatures(entries as Creature[]);
-      })
-      .catch((caught) =>
-        setError(
-          caught instanceof Error ? caught.message : "Reference unavailable",
-        ),
-      )
-      .finally(() => setLoading(false));
-  }, [catalog]);
-
-  useEffect(() => {
-    setQuery("");
-    reload();
-  }, [reload]);
-
-  const entries = useMemo(() => {
-    const source = catalog === "rules" ? rules : creatures;
-    const trimmed = query.trim().toLowerCase();
-    if (!trimmed) return source;
-    return source.filter((entry) =>
-      `${entry.name} ${entry.id}`.toLowerCase().includes(trimmed),
-    );
-  }, [catalog, rules, creatures, query]);
+  const { query, loading, error, entries, setQuery, reload } =
+    useReferenceBrowser(catalog);
 
   return (
     <div
@@ -85,22 +47,11 @@ export const ReferenceBrowser: React.FC<ReferenceBrowserProps> = ({
               </p>
             ) : null}
             {entries.map((entry) => (
-              <article key={entry.id}>
-                <h3>{entry.name}</h3>
-                {catalog === "rules" ? (
-                  <p>{(entry as Rule).description}</p>
-                ) : (
-                  <p>
-                    CR {(entry as Creature).cr}
-                    {(entry as Creature).armor_class != null
-                      ? ` · AC ${(entry as Creature).armor_class}`
-                      : ""}
-                    {(entry as Creature).hit_points != null
-                      ? ` · HP ${(entry as Creature).hit_points}`
-                      : ""}
-                  </p>
-                )}
-              </article>
+              <ReferenceEntryCard
+                key={entry.id}
+                catalog={catalog}
+                entry={entry}
+              />
             ))}
           </div>
         </>

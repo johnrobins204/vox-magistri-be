@@ -19,7 +19,7 @@ from app.reference.species import load_species
 from app.repos import SqliteSessionStore, make_default_repos
 from app.services.build_services import build_services
 from app.services.tool_service import ToolService
-from tests.session_helpers import make_stub_service, wait_idle
+from tests.fixtures.session_helpers import make_stub_service, wait_idle
 
 ARIA = Character.model_validate(
     {

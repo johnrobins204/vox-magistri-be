@@ -18,7 +18,7 @@ from app.intelligence.prompts import (
 from app.intelligence.voice_config import load_voice_configs
 from app.services.messages import submit_user_message
 from app.services.tool_service import ToolService
-from tests.session_helpers import AUTH, make_stub_service, wait_idle
+from tests.fixtures.session_helpers import AUTH, make_stub_service, wait_idle
 
 VOICE_LINE = (
     "VOICE: TONE:neutral|PERSONA:classic_dm|VERBOSITY:normal|SENSE:balanced|CONSEQ:moderate"

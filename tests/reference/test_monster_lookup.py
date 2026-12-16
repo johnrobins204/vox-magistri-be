@@ -7,7 +7,7 @@ import pytest
 from app.intelligence.monster_blocks import find_creature
 from app.intelligence.tools import ToolError
 from app.reference.creatures import CREATURES_PATH, Creature
-from tests.creature_fixtures import make_creature
+from tests.fixtures.creature_fixtures import make_creature
 
 
 @pytest.fixture(scope="module")

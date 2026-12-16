@@ -15,7 +15,7 @@ from app.repos import (
 from app.services.build_services import build_services
 from app.type_defs import SessionStore
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = Path(__file__).resolve().parents[2]
 APP_DIR = REPO_ROOT / "app"
 
 
@@ -118,6 +118,9 @@ def test_session_store_protocol_includes_message_and_encounter_contract():
         "get_character",
         "get_character_by_id",
         "list_characters",
+        "create_character",
+        "update_character",
+        "delete_character",
         "get_campaign_setup",
         "get_encounter",
         "save_encounter",

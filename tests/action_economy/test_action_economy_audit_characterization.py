@@ -20,7 +20,7 @@ from app.services.action_economy.action_economy_executor import (
 from app.services.action_economy.action_economy_service import ActionEconomyService
 from app.services.action_economy.action_economy_transitions import ActionEconomyError
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 
 
 class ScriptedRng:

@@ -200,6 +200,7 @@ def test_t01_v1_file_db_keeps_rows_and_gains_character_column(tmp_path, caplog):
     _make_v1_db(path)
 
     with caplog.at_level(logging.INFO, logger=LOGGER_NAME):
+        caplog.clear()
         database = SqliteDatabase(path)
     try:
         with database.read() as conn:
@@ -225,6 +226,7 @@ def test_t02_reopen_migrated_file_is_a_noop(tmp_path, caplog):
     SqliteDatabase(path).close()
 
     with caplog.at_level(logging.INFO, logger=LOGGER_NAME):
+        caplog.clear()
         database = SqliteDatabase(path)
     try:
         with database.read() as conn:
@@ -374,8 +376,7 @@ def test_t1_3_invalid_backfill_rolls_back_without_advancing_version(
         assert conn.execute("SELECT COUNT(*) FROM characters").fetchone() == (0,)
         assert (
             conn.execute(
-                "SELECT 1 FROM sqlite_master WHERE type = 'table' "
-                "AND name = 'session_characters'"
+                "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'session_characters'"
             ).fetchone()
             is None
         )

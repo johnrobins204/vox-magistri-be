@@ -183,7 +183,7 @@ def test_draft_request_models_preserve_prompt_whitespace():
 
 
 def test_named_turn_surfaces_have_no_duplicate_draft_steps_or_adapter():
-    root = Path(__file__).parents[1]
+    root = Path(__file__).parents[2]
     named_files = [
         root / "app/schemas/action_economy.py",
         root / "app/schemas/turn.py",

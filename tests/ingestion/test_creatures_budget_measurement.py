@@ -11,7 +11,7 @@ import pytest
 
 from scripts.ingestion import config, creatures, io
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 DATA_DIR = ROOT / "dnd_data"
 OUTPUT = DATA_DIR / "_budget_creatures.json"
 

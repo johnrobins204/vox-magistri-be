@@ -5,7 +5,7 @@ from fastapi.testclient import TestClient
 from app.factory import create_app
 from app.models.character import Character
 from app.repos import SqliteSessionStore
-from tests.session_helpers import AUTH
+from tests.fixtures.session_helpers import AUTH
 
 
 class _Inference:

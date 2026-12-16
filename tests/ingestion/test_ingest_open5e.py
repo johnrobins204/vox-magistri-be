@@ -14,7 +14,7 @@ import pytest
 from scripts.ingestion import attribution, config, core, io, weapons
 from scripts.ingestion import open5e as ingest_open5e
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 
 ID_PATTERN = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 

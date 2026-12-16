@@ -18,7 +18,7 @@ from app.intelligence.intent_normalizer import normalize_intent
 from app.intelligence.tools import ToolError, encounter
 from app.reference.creatures import Creature
 from app.services.tool_service import ToolService
-from tests.creature_fixtures import make_creature
+from tests.fixtures.creature_fixtures import make_creature
 
 EXPECTED_ENCOUNTER_FIELDS = frozenset(
     {

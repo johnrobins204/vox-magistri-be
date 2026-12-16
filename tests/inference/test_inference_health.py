@@ -1,7 +1,7 @@
 from fastapi.testclient import TestClient
 
 from app.factory import create_app
-from tests.session_helpers import AUTH, make_stub_service
+from tests.fixtures.session_helpers import AUTH, make_stub_service
 
 
 def test_status_uses_real_probe_and_updates_model_loaded(monkeypatch):

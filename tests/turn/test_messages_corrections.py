@@ -12,7 +12,7 @@ from app.services.messages import (
     find_reply,
     regenerate_reply,
 )
-from tests.session_helpers import FakeInference
+from tests.fixtures.session_helpers import FakeInference
 
 
 def _seed(store, *, user_status: str = "completed") -> None:

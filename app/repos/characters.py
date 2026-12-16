@@ -1,8 +1,8 @@
 """SQLite repository for canonical character records."""
 
-from datetime import UTC, datetime
 import json
 import sqlite3
+from datetime import UTC, datetime
 from typing import Any
 
 from app.models.character.character import Character
@@ -26,7 +26,7 @@ class SqliteCharacterRepo:
             raise KeyError(character_id)
         return Character.model_validate(json.loads(row["data"])).model_dump(mode="json")
 
-    def create_character(self, character: dict[str, Any]) -> dict[str, Any]:
+    def create_character(self, character: dict[str, object]) -> dict[str, Any]:
         now = datetime.now(UTC).isoformat()
         payload = dict(character)
         payload["updated_at"] = now
@@ -46,7 +46,7 @@ class SqliteCharacterRepo:
     def update_character(
         self,
         character_id: str,
-        character: dict[str, Any],
+        character: dict[str, object],
     ) -> dict[str, Any]:
         now = datetime.now(UTC).isoformat()
         payload = dict(character)

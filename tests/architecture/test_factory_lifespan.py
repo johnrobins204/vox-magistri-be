@@ -5,7 +5,7 @@ from fastapi.testclient import TestClient
 
 import app.factory as factory
 from app.factory import create_app
-from tests.session_helpers import AUTH
+from tests.fixtures.session_helpers import AUTH
 
 
 class LifecycleInference:

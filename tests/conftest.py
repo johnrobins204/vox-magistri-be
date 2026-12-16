@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 from app.factory import create_app
 from app.repos import SqliteSessionStore, make_default_repos
 from app.services.build_services import build_services
-from tests.session_helpers import make_stub_service
+from tests.fixtures.session_helpers import make_stub_service
 
 
 @pytest.fixture

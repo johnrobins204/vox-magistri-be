@@ -5,7 +5,7 @@ from pathlib import Path
 
 from app.reference.creatures import CREATURES_PATH, Creature
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 
 
 def _records() -> list[dict]:

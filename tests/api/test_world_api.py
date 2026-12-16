@@ -12,7 +12,7 @@ from app.factory import create_app
 from app.repos import make_default_repos
 from app.services.build_services import build_services
 from app.type_defs import EntityKind, EntityStatus
-from tests.session_helpers import AUTH
+from tests.fixtures.session_helpers import AUTH
 
 ENTITIES = "/api/v1/world/entities"
 

@@ -14,10 +14,10 @@ scope retains test-only directions below.
   mutations MUST go only through `scripts/backlog.py`; never read or hand-edit
   either aggregate file. `add` and `set` regenerate the full LOG; `sync`
   regenerates it and `sync --check` checks for drift. Keep the script, schema
-  constants and `tests/test_backlog_schema.py` in sync.
-- `tests/test_patterns.py` is the pattern linter; add a check there when a pattern gains
+  constants and `tests/architecture/test_backlog_schema.py` in sync.
+- `tests/architecture/test_patterns.py` is the pattern linter; add a check there when a pattern gains
   a checkable rule, and list it in `docs/patterns/INDEX.md`.
-- For backlog workflow changes, first run `./venv-dnd-server/bin/python -m pytest -q tests/test_backlog_cli.py tests/test_backlog_schema.py`.
+- For backlog workflow changes, first run `./venv-dnd-server/bin/python -m pytest -q tests/architecture/test_backlog_cli.py tests/architecture/test_backlog_schema.py`.
 - Gate before declaring done with `scripts/gate.sh`, which runs `pytest -q`,
   `ruff check app tests scripts`, `black --check app tests scripts`, then
   `npm ci`, `npm run test` and `npm run build` in `frontend/`. CI runs the same

@@ -85,18 +85,18 @@ class SessionStore(Protocol):
     def create_session(
         self,
         session_id: str,
-        character: dict[str, Any] | None = None,
+        character: dict[str, object] | None = None,
         campaign_setup: dict[str, Any] | None = None,
     ) -> None: ...
     def get_campaign_setup(self, session_id: str) -> dict[str, Any] | None: ...
     def get_character(self, session_id: str) -> dict[str, Any] | None: ...
     def get_character_by_id(self, character_id: str) -> dict[str, Any]: ...
     def list_characters(self) -> list[dict[str, Any]]: ...
-    def create_character(self, character: dict[str, Any]) -> dict[str, Any]: ...
+    def create_character(self, character: dict[str, object]) -> dict[str, Any]: ...
     def update_character(
         self,
         character_id: str,
-        character: dict[str, Any],
+        character: dict[str, object],
     ) -> dict[str, Any]: ...
     def delete_character(self, character_id: str) -> None: ...
     def get_encounter(self, session_id: str) -> dict[str, Any] | None: ...
@@ -109,7 +109,7 @@ class SessionStore(Protocol):
         self,
         session_id: str,
         *,
-        character: dict[str, Any] | None | object = ...,
+        character: dict[str, object] | None | object = ...,
         encounter: dict[str, Any] | None | object = ...,
         audit: dict[str, Any] | None = None,
     ) -> dict[str, Any]: ...
@@ -117,7 +117,7 @@ class SessionStore(Protocol):
         self,
         session_id: str,
         *,
-        character: dict[str, Any] | None | object = ...,
+        character: dict[str, object] | None | object = ...,
         encounter: dict[str, Any] | None | object = ...,
         audit: dict[str, Any] | None = None,
     ) -> dict[str, Any]: ...
@@ -160,7 +160,7 @@ class SessionStore(Protocol):
         turn: dict[str, Any] | None = None,
         prepared_turn: dict[str, Any] | None = None,
         immutable_turn: dict[str, Any] | None = None,
-        character: dict[str, Any] | None | object = ...,
+        character: dict[str, object] | None | object = ...,
         encounter: dict[str, Any] | None | object = ...,
         economy: dict[str, Any] | None | object = ...,
         audit: dict[str, Any] | None = None,

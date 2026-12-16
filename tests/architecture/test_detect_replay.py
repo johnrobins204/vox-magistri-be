@@ -11,7 +11,7 @@ from pathlib import Path
 
 from app.repos import SqliteSessionStore
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "scripts" / "detect_replay.py"
 
 _spec = importlib.util.spec_from_file_location("detect_replay", SCRIPT)

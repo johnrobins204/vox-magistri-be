@@ -13,7 +13,7 @@ import pytest
 
 from app.services.messages import RESERVED_META_KEYS
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 APP = ROOT / "app"
 TESTS = ROOT / "tests"
 TOOLS = APP / "intelligence" / "tools"
@@ -113,7 +113,7 @@ def test_req_0094_websocket_only_historical_links_remain_resolvable():
             ROOT / "docs" / "adr",
         ),
         (
-            TESTS / "test_ws_session.py",
+            TESTS / "api" / "test_ws_session.py",
             "SPEC-0052",
             ROOT / "docs" / "specs",
         ),
@@ -526,7 +526,7 @@ def test_pat_arch_013_no_slash_text_sniffing():
     # T-21 (SPEC-0021): the frontend classifies messages by meta.kind, never by a leading '/'.
     # lib/slash.ts is the one exception: it parses the composer draft, not a message.
     frontend_src = ROOT / "frontend" / "src"
-    allowed = frontend_src / "lib" / "slash.ts"
+    allowed = frontend_src / "features" / "session" / "slash.ts"
     offenders = [
         path.relative_to(ROOT).as_posix()
         for pattern in ("*.ts", "*.tsx")

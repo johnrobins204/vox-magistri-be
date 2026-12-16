@@ -7,7 +7,7 @@ import pytest
 
 from app.deps import get_session_store
 from app.models.character.character import Character
-from tests.session_helpers import AUTH
+from tests.fixtures.session_helpers import AUTH
 
 
 def _character(**changes):

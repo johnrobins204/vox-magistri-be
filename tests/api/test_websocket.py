@@ -1,4 +1,4 @@
-from tests.session_helpers import AUTH
+from tests.fixtures.session_helpers import AUTH
 
 
 def test_plain_websocket_message_does_not_commit_a_turn(client, app):

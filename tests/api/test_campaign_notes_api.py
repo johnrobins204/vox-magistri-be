@@ -1,7 +1,7 @@
 from datetime import UTC, datetime, timedelta
 
 from app.deps import get_world_store
-from tests.session_helpers import AUTH
+from tests.fixtures.session_helpers import AUTH
 
 NOTES = "/api/v1/world/notes"
 

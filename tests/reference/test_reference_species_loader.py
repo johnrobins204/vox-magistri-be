@@ -1,6 +1,6 @@
 """SPEC-0011 WP-2: Species model and fail-soft loader in app/reference/species.py (T-09..T-18).
 
-Mirrors the voice config loader tests in tests/test_prompt_builders.py (T-18..T-22).
+Mirrors the voice config loader tests in tests/inference/test_prompt_builders.py (T-18..T-22).
 No test opens a network connection or needs Ollama.
 """
 

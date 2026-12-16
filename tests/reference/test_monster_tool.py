@@ -20,10 +20,10 @@ from app.intelligence.prompts import (
 from app.intelligence.tools import ToolError
 from app.intelligence.tools import monster as monster_tool
 from app.intelligence.workflows import PlainChatOutput
-from tests.creature_fixtures import make_creature
+from tests.fixtures.creature_fixtures import make_creature
 
 TOOL_LOGGER = "app.intelligence.tools.monster"
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 
 GOBLIN = make_creature("Goblin", "5.5e", id="goblin", armor_class=15, hit_points=7)
 RED_DRAGON = make_creature("Red Dragon", "5.5e", id="red-dragon")

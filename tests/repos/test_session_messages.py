@@ -6,7 +6,7 @@ from fastapi import Response
 from app.api.v1.session import post_message
 from app.schemas.v1 import MessageCreateReq
 from app.services.messages import submit_user_message
-from tests.session_helpers import AUTH, FakeInference
+from tests.fixtures.session_helpers import AUTH, FakeInference
 
 
 def test_rest_shared_submission_ignores_client_kind(session_store):

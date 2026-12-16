@@ -1,4 +1,4 @@
-from tests.session_helpers import AUTH
+from tests.fixtures.session_helpers import AUTH
 
 
 def test_app_builds_with_default_services(app):

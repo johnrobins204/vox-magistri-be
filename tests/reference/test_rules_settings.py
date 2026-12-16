@@ -6,7 +6,7 @@ import pytest
 
 from app.config import PromptSettings, Settings
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 
 
 # T-01

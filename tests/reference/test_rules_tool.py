@@ -19,10 +19,10 @@ from app.intelligence.tools import ToolError
 from app.intelligence.tools import rules as rules_tool
 from app.intelligence.workflows import WorkflowExecutor, resolve_workflow
 from app.reference.rules import Rule
-from tests.session_helpers import make_stub_service
+from tests.fixtures.session_helpers import make_stub_service
 
 TOOL_LOGGER = "app.intelligence.tools.rules"
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 
 OPP_DESC = (
     "When a creature you can see leaves your reach, you may use your reaction to make a melee "

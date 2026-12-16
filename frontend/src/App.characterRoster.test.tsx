@@ -52,7 +52,7 @@ vi.mock('./features/character-builder/CharacterCreator', () => ({
     open ? <div role="dialog" aria-label="Character Builder">Builder</div> : null
   ),
 }))
-vi.mock('./features/combat/CombatTracker', () => ({
+vi.mock('./features/combat', () => ({
   CombatTracker: ({
     onCharacterUpdate,
   }: {
@@ -72,9 +72,11 @@ vi.mock('./features/campaign-browser/CampaignExplorer', () => ({
     <button type="button" onClick={onCombatOpen}>Open combat</button>
   ),
 }))
-vi.mock('./features/session/NarrativeLog', () => ({ NarrativeLog: () => <div /> }))
-vi.mock('./features/session/Composer', () => ({ Composer: () => <div /> }))
-vi.mock('./features/diary-browser/DiaryModal', () => ({ DiaryModal: () => null }))
+vi.mock('./features/session', async () => {
+  const actual = await vi.importActual<typeof import('./features/session')>('./features/session')
+  return { ...actual, NarrativeLog: () => <div />, Composer: () => <div /> }
+})
+vi.mock('./features/diary-browser', () => ({ DiaryModal: () => null }))
 vi.mock('./shared/shell/FeatureModal', () => ({ FeatureModal: () => null }))
 vi.mock('./features/world-builder', () => ({ WorldBuilderModal: () => null }))
 vi.mock('./shared/shell/AboutModal', () => ({ default: () => null, AboutModal: () => null }))

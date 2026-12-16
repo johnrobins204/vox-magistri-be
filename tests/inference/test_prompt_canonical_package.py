@@ -155,7 +155,7 @@ def test_workflow_facade_exports_pure_canonical_builders():
     for name in supported:
         assert hasattr(prompts, name)
 
-    root = Path(__file__).resolve().parents[1]
+    root = Path(__file__).resolve().parents[2]
     workflow_source = (root / "app/intelligence/prompts/workflow.py").read_text(encoding="utf-8")
     assert "app.config" not in workflow_source
     assert "get_settings" not in workflow_source
@@ -171,7 +171,7 @@ def test_workflow_facade_exports_pure_canonical_builders():
 
 
 def test_migrated_chat_callers_import_only_the_facade():
-    root = Path(__file__).resolve().parents[1]
+    root = Path(__file__).resolve().parents[2]
     migrated = [
         "app/services/inference_service.py",
         "app/services/tool_service.py",
@@ -186,7 +186,7 @@ def test_migrated_chat_callers_import_only_the_facade():
 
 
 def test_migrated_one_shot_callers_import_only_the_facade():
-    root = Path(__file__).resolve().parents[1]
+    root = Path(__file__).resolve().parents[2]
     migrated = [
         "app/services/adjudication_pipeline.py",
         "app/api/v1/campaign.py",

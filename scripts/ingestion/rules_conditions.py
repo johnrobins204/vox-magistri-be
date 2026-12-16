@@ -1,11 +1,13 @@
-"""Rules- and conditions-specific Open5e projection and ingestion."""
+"""Rules and conditions Open5e projection and ingestion."""
 
 from pathlib import Path
 
 from app.services.logger import get_logger
 from scripts.ingestion import attribution, config, core, io
 
-TEXT_PROJECTION = (
+DATASETS = ("conditions", "rules")
+
+PROJECTION = (
     "id",
     "name",
     "edition",
@@ -15,17 +17,11 @@ TEXT_PROJECTION = (
     "source_key",
     "description",
 )
-PROJECTION = {
-    "rules": TEXT_PROJECTION,
-    "conditions": TEXT_PROJECTION,
-}
-DATASETS = frozenset(PROJECTION)
 
 log = get_logger(__name__)
 
 
 def resolve_documents(entries: list[dict], documents: dict[str, dict]) -> list[dict]:
-    """Replace string document references without mutating input records."""
     resolved: list[dict] = []
     for entry in entries:
         document = entry["document"]
@@ -37,22 +33,45 @@ def resolve_documents(entries: list[dict], documents: dict[str, dict]) -> list[d
     return resolved
 
 
-def _description(raw: dict, document_key: str) -> str:
-    for block in raw.get("descriptions", []):
-        if block["document"]["key"] == document_key:
-            return block["desc"]
-    raise ValueError(f"no description for {raw['key']!r} in document {document_key!r}")
+def _expand_conditions(entries: list[dict], documents: dict[str, dict]) -> list[dict]:
+    expanded: list[dict] = []
+    for raw in entries:
+        doc = raw.get("document")
+        doc_key = doc["key"] if isinstance(doc, dict) else doc
+        if doc_key != "core":
+            continue
+        for block in raw.get("descriptions", []):
+            block_doc = block.get("document")
+            target_key = block_doc["key"] if isinstance(block_doc, dict) else block_doc
+            if target_key in config.DEFAULT_DOCUMENTS and target_key in documents:
+                expanded.append(
+                    {
+                        **raw,
+                        "key": f"{target_key}_{raw['key']}",
+                        "document": documents[target_key],
+                        "desc": block["desc"],
+                    }
+                )
+    return expanded
 
 
-def _transform(dataset: str, raw: dict, document_key: str) -> dict:
+def _transform(dataset: str, raw: dict) -> dict:
+    desc = raw.get("desc")
+    if not isinstance(desc, str) and dataset == "conditions" and isinstance(raw.get("descriptions"), list):
+        doc = raw.get("document")
+        doc_key = doc["key"] if isinstance(doc, dict) else doc
+        for block in raw["descriptions"]:
+            block_doc = block.get("document")
+            target_key = block_doc["key"] if isinstance(block_doc, dict) else block_doc
+            if target_key == doc_key and isinstance(block.get("desc"), str):
+                desc = block["desc"]
+                break
+    if not isinstance(desc, str):
+        raise ValueError(f"desc of {raw['key']!r} is not a string")
+    result: dict = {"description": desc}
     if dataset == "rules":
-        if not isinstance(raw["desc"], str):
-            raise ValueError(f"desc of {raw['key']!r} is not a string")
-        return {
-            "description": raw["desc"],
-            "id_fallbacks": [core._slug(raw["key"])],
-        }
-    return {"description": _description(raw, document_key)}
+        result["id_fallbacks"] = [core._slug(raw["key"])]
+    return result
 
 
 def _flatten(dataset: str, raw: dict) -> dict:
@@ -71,7 +90,7 @@ def _flatten(dataset: str, raw: dict) -> dict:
         "third_party": document_key not in config.EDITION_BY_DOCUMENT,
         "source_key": raw["key"],
         "document_key": document_key,
-        **_transform(dataset, raw, document_key),
+        **_transform(dataset, raw),
     }
 
 
@@ -82,10 +101,26 @@ def build_records(
     overlays: list[dict] | None = None,
     allowlist: list[str] | None = None,
 ) -> list[dict]:
-    """Project allowlisted text entries and assign stable repository ids."""
+    """Project allowlisted rules or conditions and assign stable repository ids."""
     if dataset not in DATASETS:
-        raise ValueError(f"unsupported text dataset {dataset!r}")
-    allowed = config.DOCUMENT_ALLOWLIST[dataset] if allowlist is None else allowlist
+        raise ValueError(f"unsupported dataset {dataset!r}")
+    if dataset == "conditions" and any(
+        (e["document"]["key"] if isinstance(e.get("document"), dict) else e.get("document"))
+        == "core"
+        for e in entries
+    ):
+        documents = io._load_documents(config.SNAPSHOT_DIR) or {}
+        entries = _expand_conditions(entries, documents)
+
+    allowed = (
+        (
+            config.DEFAULT_DOCUMENTS
+            if dataset == "conditions"
+            else config.DOCUMENT_ALLOWLIST[dataset]
+        )
+        if allowlist is None
+        else allowlist
+    )
     kept, dropped = core.filter_allowlisted(entries, allowed)
     if dropped:
         log.info("ingest.allowlist_dropped", extra={"dataset": dataset, "dropped": dropped})
@@ -101,7 +136,7 @@ def build_records(
     records: list[dict] = []
     matched: set[str] = set()
     for record in flat:
-        projected = {key: record[key] for key in PROJECTION[dataset]}
+        projected = {key: record[key] for key in PROJECTION}
         if record["id"] in overlay_by_id:
             projected.update(overlay_by_id[record["id"]])
             matched.add(record["id"])
@@ -110,7 +145,7 @@ def build_records(
 
     seen: set[str] = set()
     for record in records:
-        if not core._ID_PATTERN.match(record["id"]):
+        if not core._ID_PATTERN.fullmatch(record["id"]):
             raise ValueError(f"invalid id {record['id']!r}")
         if record["id"] in seen:
             raise ValueError(f"duplicate id {record['id']!r}")
@@ -119,7 +154,12 @@ def build_records(
 
 
 def measure_projection(dataset: str, entries: list[dict]) -> dict:
-    """Size a text projection for each SRD allowlist."""
+    """Size a rules or conditions projection for each SRD allowlist."""
+    documents = io._load_documents(config.SNAPSHOT_DIR) or {}
+    if dataset == "conditions":
+        entries = _expand_conditions(entries, documents)
+    elif documents:
+        entries = resolve_documents(entries, documents)
 
     def measure_for(allowlist: list[str]) -> dict:
         records = build_records(dataset, entries, allowlist=allowlist)
@@ -145,27 +185,32 @@ def ingest(
     out_path: Path,
     overlay_path: Path | None = None,
 ) -> int:
-    """Generate an allowlisted text dataset and attribution offline."""
-    if dataset not in config.CONSUMERS:
-        raise ValueError(f"{dataset!r} has no consumer in CONSUMERS; not ingesting")
+    """Generate the allowlisted rules or conditions catalog and attribution offline."""
     if dataset not in DATASETS:
-        raise ValueError(f"unsupported text dataset {dataset!r}")
+        raise ValueError(f"unsupported dataset {dataset!r}")
     snapshot_dir = Path(snapshot_dir)
     out_path = Path(out_path)
     entries = io.read_json(snapshot_dir / f"{dataset}.json")
-    allowed = config.DOCUMENT_ALLOWLIST[dataset]
     documents = io._load_documents(snapshot_dir)
     if documents is None:
         raise ValueError(
             f"{config.DOCUMENTS_FILE} is missing in {snapshot_dir}; "
             "run python -m scripts.sync_open5e"
         )
-    entries = resolve_documents(entries, documents)
+
+    if dataset == "conditions":
+        allowed = list(config.DEFAULT_DOCUMENTS)
+        entries = _expand_conditions(entries, documents)
+    else:
+        allowed = config.DOCUMENT_ALLOWLIST[dataset]
+        entries = resolve_documents(entries, documents)
+
     records = build_records(
         dataset,
         entries,
         reserved=io._load_reserved(out_path),
         overlays=io._load_overlays(dataset, overlay_path),
+        allowlist=allowed,
     )
     text = core.check_budget(records)
 

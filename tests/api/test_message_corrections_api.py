@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 
 from app.factory import create_app
 from app.services.messages import MAX_INPUT_CHARS
-from tests.session_helpers import AUTH, FakeInference, wait_idle
+from tests.fixtures.session_helpers import AUTH, FakeInference, wait_idle
 
 
 def _seed(store, *, user_status: str = "completed", reply_status: str = "completed") -> None:

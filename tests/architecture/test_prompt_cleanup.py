@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = Path(__file__).resolve().parents[2]
 APP_DIR = REPO_ROOT / "app"
 VOICE_CONFIGS_DIR = APP_DIR / "intelligence" / "voice_configs"
 DEAD_BUILDERS = (

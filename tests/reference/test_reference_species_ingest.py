@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "scripts" / "ingest_species.py"
 CONSULTANT = ROOT / "docs" / "from_consultant" / "dnd_all_species_full_list.json"
 CHECKED_IN = ROOT / "app" / "reference" / "species.json"

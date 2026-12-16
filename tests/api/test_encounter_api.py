@@ -1,4 +1,4 @@
-from tests.session_helpers import AUTH
+from tests.fixtures.session_helpers import AUTH
 
 BASE = "/api/v1/sessions"
 

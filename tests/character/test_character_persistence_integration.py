@@ -18,9 +18,9 @@ from app.services.build_services import build_services
 from app.services.encounter_service import EncounterService
 from app.services.game_mutation_service import GameMutationService
 from app.services.opening_narration import build_opening_narration_prompt
-from tests.session_helpers import AUTH
+from tests.fixtures.session_helpers import AUTH
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 
 
 def _character() -> dict:

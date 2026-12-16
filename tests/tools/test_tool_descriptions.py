@@ -13,7 +13,7 @@ from app.intelligence.tools import discover_tool_modules
 from app.repos import make_default_repos
 from app.services.build_services import build_services
 from app.services.tool_service import ToolService
-from tests.session_helpers import AUTH
+from tests.fixtures.session_helpers import AUTH
 
 KNOWN_TOOLS = {"narrate", "rules", "monster", "attack", "roll"}
 ID_MARKERS = ("REQ-", "SPEC-", "ADR-")

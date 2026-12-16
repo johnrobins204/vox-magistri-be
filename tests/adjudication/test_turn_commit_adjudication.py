@@ -7,7 +7,7 @@ from app.schemas.adjudication import (
 from app.schemas.turn import TurnDraftCommitReq
 from app.services.adjudication_pipeline import PipelineResult
 from app.services.turn.turn_workflow_service import TurnWorkflowService
-from tests.test_turn_commit_workflow import DraftStore, Economy, Tools
+from tests.turn.test_turn_commit_workflow import DraftStore, Economy, Tools
 
 
 class FakePipeline:

@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 APP = ROOT / "app"
 REVIEW = ROOT / "docs" / "reviews" / "REQ-0062-code-habits-baseline.md"
 RUFF = ROOT / "venv-dnd-server" / "bin" / "ruff"
@@ -34,8 +34,8 @@ APPROVED_BLE001_NOQA_FILES = {
     "app/services/inference_service.py",
     "app/services/tool_service.py",
     "app/services/turn/turn_draft_service.py",
-    "tests/test_slash_dispatch.py",
-    "tests/test_sqlite_store.py",
+    "tests/tools/test_slash_dispatch.py",
+    "tests/repos/test_sqlite_store.py",
 }
 
 

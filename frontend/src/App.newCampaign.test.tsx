@@ -52,9 +52,12 @@ vi.mock('./features/session/Composer', () => ({
 }))
 vi.mock('./features/character-builder/CharacterPanel', () => ({ CharacterPanel: () => null }))
 vi.mock('./features/character-builder/CharacterCreator', () => ({ CharacterCreator: () => null }))
-vi.mock('./features/combat/CombatTracker', () => ({ CombatTracker: () => null }))
-vi.mock('./features/campaign-browser/CampaignExplorer', () => ({ CampaignExplorer: () => null }))
-vi.mock('./features/diary-browser/DiaryModal', () => ({ DiaryModal: () => null }))
+vi.mock('./features/combat', () => ({ CombatTracker: () => null }))
+vi.mock('./features/campaign-browser', async () => {
+  const actual = await vi.importActual<typeof import('./features/campaign-browser')>('./features/campaign-browser');
+  return { ...actual, CampaignExplorer: () => null };
+})
+vi.mock('./features/diary-browser', () => ({ DiaryModal: () => null }))
 vi.mock('./shared/shell/FeatureModal', () => ({ FeatureModal: () => null }))
 vi.mock('./features/world-builder', () => ({ WorldBuilderModal: () => null }))
 vi.mock('./shared/shell/AboutModal', () => ({ default: () => null, AboutModal: () => null }))

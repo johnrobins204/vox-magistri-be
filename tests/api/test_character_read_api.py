@@ -1,7 +1,7 @@
 """Canonical character read/list API contract (SPEC-0069 WP-3)."""
 
 from app.models.character.character import Character
-from tests.session_helpers import AUTH
+from tests.fixtures.session_helpers import AUTH
 
 
 def _character(character_id: str, name: str) -> dict:

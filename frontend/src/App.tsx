@@ -2,22 +2,26 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CharacterCreator } from "./features/character-builder/CharacterCreator";
 import { CharacterPanel } from "./features/character-builder/CharacterPanel";
 import { CharacterRosterModal } from "./features/character-builder/CharacterRosterModal";
-import { Composer } from "./features/session/Composer";
-import { CombatTracker } from "./features/combat/CombatTracker";
-import { CampaignExplorer } from "./features/campaign-browser/CampaignExplorer";
-import { DiaryModal } from "./features/diary-browser/DiaryModal";
+import { CombatTracker } from "./features/combat";
+import { DiaryModal } from "./features/diary-browser";
 import { FeatureModal } from "./shared/shell/FeatureModal";
 import { WorldBuilderModal } from "./features/world-builder";
-import { NarrativeLog } from "./features/session/NarrativeLog";
 import { SceneBar } from "./shared/ui/SceneBar";
 import { loadActiveId, loadRoster } from "./shared/lib/roster";
 import type { Character } from "./shared/lib/character";
 import { AboutModal } from "./shared/shell/AboutModal";
-import { NewCampaignModal } from "./features/campaign-browser/NewCampaignModal";
 import { useTurnsLogic } from "./features/turns";
-import { sortEntriesByNewest } from "./features/session/useSessionSocket";
-import { useCampaignRoster } from "./features/campaign-browser/useCampaignRoster";
-import { useSessionSync } from "./features/session/useSessionSync";
+import {
+  CampaignExplorer,
+  NewCampaignModal,
+  useCampaignRoster,
+} from "./features/campaign-browser";
+import {
+  Composer,
+  NarrativeLog,
+  sortEntriesByNewest,
+  useSessionSync,
+} from "./features/session";
 import { useWorkspaceShell } from "./shared/shell/useWorkspaceShell";
 
 const SESSION_STORAGE_KEY = "vox.session_id";

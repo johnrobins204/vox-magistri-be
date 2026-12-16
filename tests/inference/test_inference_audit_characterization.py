@@ -12,9 +12,9 @@ import pytest
 
 from app.repos import SqliteSessionStore
 from app.services.inference_service import InferenceEventKind
-from tests.session_helpers import make_stub_service, wait_idle
+from tests.fixtures.session_helpers import make_stub_service, wait_idle
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 APP = ROOT / "app"
 
 

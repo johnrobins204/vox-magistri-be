@@ -11,12 +11,12 @@ from app.intelligence.adjudication import (
     parse_adjudicator_output,
     parse_narrator_output,
 )
-from app.intelligence.workflows.contracts import WorkflowSubmission
 from app.intelligence.prompts import (
     NarratorVoiceParams,
     build_adjudication_narrator_prompt,
     build_adjudication_prompt,
 )
+from app.intelligence.workflows.contracts import WorkflowSubmission
 from app.schemas.adjudication import (
     AdjudicationOutcome,
     AdjudicationState,

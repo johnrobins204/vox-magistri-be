@@ -5,7 +5,7 @@ from pathlib import Path
 
 from app.reference.rules import Rule
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 RULES_FILE = ROOT / "app" / "reference" / "rules.json"
 ATTRIBUTION_FILE = ROOT / "app" / "reference" / "ATTRIBUTION.md"
 # Upstream keys: srd_* for SRD 5.1 (2014), srd-2024_* for SRD 5.2.

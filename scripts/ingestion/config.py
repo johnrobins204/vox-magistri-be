@@ -20,12 +20,17 @@ EDITION_BY_DOCUMENT = {SRD_2014: "5e", SRD_2024: "5.5e"}
 DEFAULT_DOCUMENTS = [SRD_2014, SRD_2024]
 
 DOCUMENT_ALLOWLIST: dict[str, list[str]] = {
-    "conditions": DEFAULT_DOCUMENTS,
-    "creatures": DEFAULT_DOCUMENTS,
-    "rules": DEFAULT_DOCUMENTS,
-    "weapons": DEFAULT_DOCUMENTS,
-    "classes": [SRD_2024],
+    "armor": DEFAULT_DOCUMENTS,
     "backgrounds": DEFAULT_DOCUMENTS,
+    "classes": [SRD_2024],
+    "conditions": ["core"],
+    "creatures": DEFAULT_DOCUMENTS,
+    "feats": DEFAULT_DOCUMENTS,
+    "magicitems": DEFAULT_DOCUMENTS,
+    "rules": DEFAULT_DOCUMENTS,
+    "sections": ["wotc-srd"],
+    "spells": DEFAULT_DOCUMENTS,
+    "weapons": DEFAULT_DOCUMENTS,
 }
 PROJECTION: dict[str, tuple[str, ...]] = {
     "creatures": (
@@ -64,9 +69,15 @@ PROJECTION: dict[str, tuple[str, ...]] = {
     ),
 }
 CONSUMERS: dict[str, str] = {
-    "creatures": "GET /api/v1/reference/creatures",
-    "rules": "GET /api/v1/reference/rules",
-    "weapons": "GET /api/v1/reference/weapons",
-    "classes": "GET /api/v1/reference/classes",
+    "armor": "GET /api/v1/reference/armor",
     "backgrounds": "GET /api/v1/reference/backgrounds",
+    "classes": "GET /api/v1/reference/classes",
+    "conditions": "GET /api/v1/reference/conditions",
+    "creatures": "GET /api/v1/reference/creatures",
+    "feats": "GET /api/v1/reference/feats",
+    "magicitems": "GET /api/v1/reference/magicitems",
+    "rules": "GET /api/v1/reference/rules",
+    "sections": "GET /api/v1/reference/sections",
+    "spells": "GET /api/v1/reference/spells",
+    "weapons": "GET /api/v1/reference/weapons",
 }

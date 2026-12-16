@@ -16,7 +16,7 @@ from starlette.websockets import WebSocketDisconnect
 from app.api.v1 import ws as ws_api
 from app.api.v1.ws import ws_send
 from app.factory import create_app
-from tests.session_helpers import AUTH, FakeInference, wait_idle
+from tests.fixtures.session_helpers import AUTH, FakeInference, wait_idle
 
 
 def _new_session(client) -> str:

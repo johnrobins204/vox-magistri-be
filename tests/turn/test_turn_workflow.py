@@ -6,7 +6,7 @@ from app.intelligence.tools import narrate
 from app.repos import SqliteSessionStore
 from app.services.inference_lifecycle import classify_job_dispatch
 from app.services.inference_service import InferenceJob
-from tests.session_helpers import make_stub_service
+from tests.fixtures.session_helpers import make_stub_service
 
 
 class NarrateTools:

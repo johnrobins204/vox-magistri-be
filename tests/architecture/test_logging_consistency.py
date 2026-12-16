@@ -5,7 +5,7 @@ from types import SimpleNamespace
 
 from app.services import logger as logger_module
 
-APP_DIR = Path(__file__).resolve().parent.parent / "app"
+APP_DIR = Path(__file__).resolve().parents[2] / "app"
 LOGGER_MODULE = APP_DIR / "services" / "logger.py"
 TOOL_SERVICE = APP_DIR / "services" / "tool_service.py"
 

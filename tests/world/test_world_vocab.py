@@ -8,7 +8,7 @@ import pytest
 from app.config import Settings, WorldSettings
 from app.type_defs import EntityKind, EntityStatus, WorldStore
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 
 
 # T-01

@@ -10,7 +10,7 @@ import pytest
 
 from app.intelligence.prompts import build_chat_messages
 from app.services.messages import find_reply, regenerate_reply, submit_user_message
-from tests.session_helpers import make_stub_service, wait_idle
+from tests.fixtures.session_helpers import make_stub_service, wait_idle
 
 SYSTEM = "SYS"
 KW = {"max_field_len": 1000}

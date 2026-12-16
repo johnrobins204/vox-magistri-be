@@ -10,7 +10,7 @@ import pytest
 
 from app.config import WorldSettings
 from app.services.messages import submit_user_message
-from tests.session_helpers import make_stub_service, wait_idle
+from tests.fixtures.session_helpers import make_stub_service, wait_idle
 
 
 @pytest.fixture

@@ -22,8 +22,8 @@ from app.reference.rules import Rule
 from app.repos import make_default_repos
 from app.services.build_services import build_services
 from app.services.tool_service import ToolService, UnknownToolError
-from tests.creature_fixtures import make_creature
-from tests.session_helpers import AUTH
+from tests.fixtures.creature_fixtures import make_creature
+from tests.fixtures.session_helpers import AUTH
 
 
 def test_discovery_registers_narrate():

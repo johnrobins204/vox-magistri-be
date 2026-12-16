@@ -2,7 +2,7 @@
 
 import json
 
-from tests.session_helpers import AUTH, wait_idle
+from tests.fixtures.session_helpers import AUTH, wait_idle
 
 
 def _new_session(client) -> str:

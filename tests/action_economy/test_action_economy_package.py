@@ -27,7 +27,7 @@ EXPECTED_PUBLIC_NAMES = [
     "Ruleset",
 ]
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 PACKAGE = ROOT / "app" / "models" / "action_economy"
 
 

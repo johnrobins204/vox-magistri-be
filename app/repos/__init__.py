@@ -32,7 +32,7 @@ class SqliteSessionStore:
     def create_session(
         self,
         session_id: str,
-        character: dict[str, Any] | None = None,
+        character: dict[str, object] | None = None,
         campaign_setup: dict[str, Any] | None = None,
     ) -> None:
         return self._sessions.create_session(session_id, character, campaign_setup)
@@ -59,13 +59,13 @@ class SqliteSessionStore:
     def list_characters(self) -> list[dict[str, Any]]:
         return self._characters.list_characters()
 
-    def create_character(self, character: dict[str, Any]) -> dict[str, Any]:
+    def create_character(self, character: dict[str, object]) -> dict[str, Any]:
         return self._characters.create_character(character)
 
     def update_character(
         self,
         character_id: str,
-        character: dict[str, Any],
+        character: dict[str, object],
     ) -> dict[str, Any]:
         return self._characters.update_character(character_id, character)
 
@@ -172,7 +172,7 @@ class SqliteSessionStore:
         turn: dict[str, Any] | None = None,
         prepared_turn: dict[str, Any] | None = None,
         immutable_turn: dict[str, Any] | None = None,
-        character: dict[str, Any] | None | object = TURN_MUTATION_UNSET,
+        character: dict[str, object] | None | object = TURN_MUTATION_UNSET,
         encounter: dict[str, Any] | None | object = TURN_MUTATION_UNSET,
         economy: dict[str, Any] | None | object = TURN_MUTATION_UNSET,
         audit: dict[str, Any] | None = None,
@@ -200,7 +200,7 @@ class SqliteSessionStore:
         self,
         session_id: str,
         *,
-        character: dict[str, Any] | None | object = SESSION_MUTATION_UNSET,
+        character: dict[str, object] | None | object = SESSION_MUTATION_UNSET,
         encounter: dict[str, Any] | None | object = SESSION_MUTATION_UNSET,
         audit: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
@@ -215,7 +215,7 @@ class SqliteSessionStore:
         self,
         session_id: str,
         *,
-        character: dict[str, Any] | None | object = SESSION_MUTATION_UNSET,
+        character: dict[str, object] | None | object = SESSION_MUTATION_UNSET,
         encounter: dict[str, Any] | None | object = SESSION_MUTATION_UNSET,
         audit: dict[str, Any] | None = None,
     ) -> dict[str, Any]:

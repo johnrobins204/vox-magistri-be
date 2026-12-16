@@ -3,7 +3,7 @@ import re
 import subprocess
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 
 CANONICAL_INSTRUCTIONS = ROOT / ".github" / "copilot-instructions.md"
 AGENT_DIRECTORY = ROOT / ".github" / "agents"
@@ -95,7 +95,13 @@ def test_partial_gate_remains_pytest_only() -> None:
     assert "npm run build" not in branch
 
     result = subprocess.run(
-        ["scripts/gate.sh", "tests/test_agent_configuration.py", "-k", "full_gate"],
+        [
+            "scripts/gate.sh",
+            "tests/architecture/test_agent_configuration.py",
+            "-k",
+            "full_gate",
+            "--no-cov",
+        ],
         cwd=ROOT,
         check=False,
         capture_output=True,

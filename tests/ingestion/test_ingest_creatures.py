@@ -11,7 +11,7 @@ import pytest
 
 from scripts.ingestion import config, core, creatures
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 
 SRD_2014 = "srd-2014"
 SRD_2024 = "srd-2024"
@@ -299,7 +299,7 @@ def test_t4_allowlist_is_srd_only_and_consumer_is_named():
 
     assert set(allowed) <= {SRD_2014, SRD_2024}
     assert SRD_2024 in allowed
-    assert "/monster" in config.CONSUMERS["creatures"]
+    assert "/api/v1/reference/creatures" in config.CONSUMERS["creatures"]
 
 
 # T-4

@@ -3,18 +3,18 @@
 import ast
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 
 FIXTURE_FILES = (
-    "tests/test_action_economy_cleanup.py",
-    "tests/test_action_economy_package.py",
-    "tests/test_action_economy_executor.py",
-    "tests/test_action_economy_store.py",
-    "tests/test_action_economy_attack.py",
-    "tests/test_action_economy_reset.py",
-    "tests/test_action_economy_actor_resolution.py",
-    "tests/test_turn_workflow_service.py",
-    "tests/test_turn_commit_workflow.py",
+    "tests/action_economy/test_action_economy_cleanup.py",
+    "tests/action_economy/test_action_economy_package.py",
+    "tests/action_economy/test_action_economy_executor.py",
+    "tests/action_economy/test_action_economy_store.py",
+    "tests/action_economy/test_action_economy_attack.py",
+    "tests/action_economy/test_action_economy_reset.py",
+    "tests/action_economy/test_action_economy_actor_resolution.py",
+    "tests/turn/test_turn_workflow_service.py",
+    "tests/turn/test_turn_commit_workflow.py",
 )
 
 IDENTITY_FIELDS = {

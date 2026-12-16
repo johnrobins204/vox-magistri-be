@@ -16,7 +16,7 @@ from fastapi.testclient import TestClient
 from app.factory import create_app
 from app.repos import SqliteSessionStore
 from app.services.tool_service import ToolService
-from tests.session_helpers import AUTH, make_stub_service, wait_idle
+from tests.fixtures.session_helpers import AUTH, make_stub_service, wait_idle
 
 F1 = (
     "You push open the door of the Rusty Anchor and the noise of the tavern washes over you. "

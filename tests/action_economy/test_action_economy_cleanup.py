@@ -16,7 +16,7 @@ from app.services.action_economy.action_economy_service import ActionEconomyServ
 
 
 def test_action_economy_models_have_no_compatibility_bridges():
-    repository = Path(__file__).parents[1]
+    repository = Path(__file__).parents[2]
 
     assert not (repository / "app/models/action_economy/legacy.py").exists()
     assert not hasattr(Character, "persistent_resources")
@@ -29,7 +29,7 @@ def test_action_economy_models_have_no_compatibility_bridges():
 
 
 def test_action_economy_source_has_no_legacy_projectors_or_serializers():
-    repository = Path(__file__).parents[1]
+    repository = Path(__file__).parents[2]
     package = repository / "app/models/action_economy"
     source = "\n".join(path.read_text() for path in package.glob("*.py"))
 

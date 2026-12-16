@@ -6,7 +6,7 @@ import pytest
 
 from app.intelligence.monster_blocks import render_stat_block
 from app.reference.creatures import CREATURES_PATH, Creature
-from tests.creature_fixtures import make_creature
+from tests.fixtures.creature_fixtures import make_creature
 
 _HEADINGS = {"Traits", "Actions", "Bonus Actions", "Reactions", "Legendary Actions"}
 

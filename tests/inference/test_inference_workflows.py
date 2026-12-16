@@ -17,7 +17,7 @@ from app.intelligence.workflows.registry import RegisteredStep, resolve_workflow
 from app.repos import SqliteSessionStore
 from app.services import inference_service as inference_service_module
 from app.services.turn.turn_plan_guide import TurnPlanGuide
-from tests.session_helpers import make_stub_service, wait_idle
+from tests.fixtures.session_helpers import make_stub_service, wait_idle
 
 
 class RecordingProvider:
@@ -294,7 +294,7 @@ def test_remaining_one_generation_paths_use_registered_submission(monkeypatch):
     finally:
         asyncio.run(service.shutdown())
 
-    assert resolved == ["plain_chat", "plain_chat", "plain_chat"]
+    assert resolved == ["plain_chat", "plain_chat", "adjudication_narration"]
     assert monster_result == {
         "text": "monster reply",
         "meta": {"tool": "monster", "source": "training", "creature_ids": []},
@@ -304,12 +304,19 @@ def test_remaining_one_generation_paths_use_registered_submission(monkeypatch):
         "text": "The lantern gutters.",
         "meta": {"tool": "narrate"},
     }
-    for subscription in subscriptions.values():
-        assert [event.kind for event in subscription.drain()] == [
+    for message_id in ("monster-message", "planner-message"):
+        assert [event.kind for event in subscriptions[message_id].drain()] == [
             "trace",
             "token",
             "trace",
         ]
+    assert [event.kind for event in subscriptions["narrate-message"].drain()] == [
+        "trace",
+        "trace",
+        "trace",
+        "token",
+        "trace",
+    ]
 
 
 def test_remaining_one_generation_paths_preserve_failure_contracts(monkeypatch):
@@ -355,5 +362,12 @@ def test_no_state_narration_failure_uses_legacy_fallback_and_live_trace(monkeypa
         "meta": {"tool": "narrate"},
     }
     events = subscriber.drain()
-    assert [event.kind for event in events] == ["trace", "trace"]
-    assert [event.trace["state"] for event in events] == ["running", "failed"]
+    assert [event.kind for event in events] == ["trace"] * 6
+    assert [event.trace["state"] for event in events] == [
+        "running",
+        "succeeded",
+        "running",
+        "failed",
+        "running",
+        "failed",
+    ]

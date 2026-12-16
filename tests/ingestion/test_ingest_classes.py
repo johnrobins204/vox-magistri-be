@@ -5,7 +5,7 @@ import pytest
 
 from scripts.ingestion import classes, open5e
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 # Independently transcribed from the census tables in class-reference-audit.md.
 SOURCE_KEY_BY_SLUG = {
     "barbarian": ("Barbarian", None, "D12", "Rage", 1),

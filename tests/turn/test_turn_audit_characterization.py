@@ -16,7 +16,7 @@ from app.schemas.turn import TurnDraftCommitReq
 from app.services.turn.turn_draft_service import TurnDraftService
 from app.services.turn.turn_workflow_service import TurnWorkflowError, TurnWorkflowService
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 PLAN = {
     "actor_id": "hero",
     "ruleset": "5.5e",

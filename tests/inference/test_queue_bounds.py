@@ -1,5 +1,5 @@
 from app.services import inference_service as inf
-from tests.session_helpers import make_stub_service
+from tests.fixtures.session_helpers import make_stub_service
 
 
 def test_enqueue_returns_false_when_queue_full(monkeypatch, session_store):

@@ -181,6 +181,188 @@ report_command() {
   return "$status"
 }
 
+audit_css_wallace() {
+  local -a files=("$@")
+  local output_dir="$TMP_DIR/wallace"
+  local file output index=0
+  local failed=0
+
+  mkdir -p "$output_dir"
+
+  for file in "${files[@]}"; do
+    output="$output_dir/$index.json"
+
+    if ! npx --yes wallace-cli@3.0.0 \
+      "$file" --json \
+      < /dev/null > "$output"; then
+
+      echo "FAILED: $file"
+      failed=$((failed + 1))
+      rm -f "$output"
+    elif ! python3 -m json.tool \
+      "$output" > /dev/null; then
+
+      echo "INVALID JSON: $file"
+      failed=$((failed + 1))
+      rm -f "$output"
+    fi
+
+    index=$((index + 1))
+  done
+
+  python3 - "$output_dir" "${files[@]}" <<'PY'
+import json
+import sys
+from pathlib import Path
+
+output_dir = Path(sys.argv[1])
+files = sys.argv[2:]
+
+totals = {
+    "rules": 0,
+    "selectors": 0,
+    "declarations": 0,
+    "important": 0,
+    "id_selectors": 0,
+    "empty_rules": 0,
+    "media_queries": 0,
+    "bytes": 0,
+}
+
+results = []
+errors = []
+
+def metric(data, *keys):
+    value = data
+    for key in keys:
+        if not isinstance(value, dict) or key not in value:
+            raise KeyError(".".join(keys))
+        value = value[key]
+    if not isinstance(value, (int, float)) or isinstance(value, bool):
+        raise TypeError(".".join(keys))
+    return value
+
+for index, filename in enumerate(files):
+    path = output_dir / f"{index}.json"
+
+    if not path.exists():
+        errors.append(filename)
+        continue
+
+    try:
+        data = json.loads(path.read_text())
+
+        row = {
+            "file": filename,
+            "rules": metric(data, "rules", "total"),
+            "selectors": metric(data, "selectors", "total"),
+            "declarations": metric(data, "declarations", "total"),
+            "important": metric(
+                data, "declarations", "importants", "total"
+            ),
+            "id_selectors": metric(
+                data, "selectors", "id", "total"
+            ),
+            "empty_rules": metric(
+                data, "rules", "empty", "total"
+            ),
+            "media_queries": metric(
+                data, "atrules", "media", "total"
+            ),
+            "bytes": metric(data, "stylesheet", "size"),
+            "max_complexity": metric(
+                data, "selectors", "complexity", "max"
+            ),
+            "max_specificity": data[
+                "selectors"
+            ]["specificity"]["max"],
+        }
+
+        if (
+            not isinstance(row["max_specificity"], list)
+            or len(row["max_specificity"]) != 3
+            or not all(
+                isinstance(x, int) and x >= 0
+                for x in row["max_specificity"]
+            )
+        ):
+            raise ValueError("Invalid specificity tuple")
+
+        results.append(row)
+
+        for key in totals:
+            totals[key] += row[key]
+
+    except (KeyError, TypeError, ValueError) as exc:
+        errors.append(f"{filename}: {exc}")
+
+expected = len(files)
+successful = len(results)
+
+print("CSS ANALYZER COVERAGE")
+print(f"Expected files: {expected}")
+print(f"Analyzed files: {successful}")
+print(f"Failed files: {len(errors)}")
+
+if expected:
+    print(f"Coverage: {successful / expected * 100:.1f}%")
+
+print()
+print("AGGREGATE CSS METRICS")
+
+for key, value in totals.items():
+    print(f"{key}: {value}")
+
+print()
+print("TOP 10 SELECTOR COMPLEXITY HOTSPOTS")
+
+for row in sorted(
+    results,
+    key=lambda x: x["max_complexity"],
+    reverse=True,
+)[:10]:
+    print(
+        f'{row["max_complexity"]:>4} '
+        f'{row["file"]}'
+    )
+
+print()
+print("TOP 10 LARGEST STYLESHEETS")
+
+for row in sorted(
+    results,
+    key=lambda x: x["bytes"],
+    reverse=True,
+)[:10]:
+    print(
+        f'{row["bytes"]:>8} bytes '
+        f'{row["file"]}'
+    )
+
+print()
+print("SPECIFICITY HOTSPOTS")
+
+for row in sorted(
+    results,
+    key=lambda x: tuple(x["max_specificity"]),
+    reverse=True,
+)[:10]:
+    specificity = ",".join(
+        map(str, row["max_specificity"])
+    )
+    print(f'{specificity:>10} {row["file"]}')
+
+if errors:
+    print()
+    print("ANALYSIS FAILURES")
+    for error in errors:
+        print(error)
+
+if expected == 0 or errors:
+    sys.exit(2)
+PY
+}
+
 run_audit() {
   mapfile -t OWNED_PATHS < <(collect_scope)
   local total_count="${#OWNED_PATHS[@]}"
@@ -396,6 +578,23 @@ PY
       --select B,F401,F841,PT --output-format concise || tool_errors=$((tool_errors + 1))
   fi
 
+  if [[ "$py_app_count" -gt 0 ]]; then
+    local coverage_file="${AUDIT_COVERAGE_FILE:-$AUDIT_ROOT/coverage.json}"
+    local mutmut_file="${AUDIT_MUTMUT_FILE:-$AUDIT_ROOT/mutmut.txt}"
+    local mutmut_stats="${AUDIT_MUTMUT_STATS:-$AUDIT_ROOT/mutmut-stats.json}"
+
+    report_command "Python test protection evidence" "$py_app_count" \
+      env \
+        AUDIT_ROOT="$AUDIT_ROOT" \
+        AUDIT_COVERAGE_FILE="$coverage_file" \
+        AUDIT_MUTMUT_FILE="$mutmut_file" \
+        AUDIT_MUTMUT_STATS="$mutmut_stats" \
+        python3 "$SCRIPT_DIR/audit_test_evidence.py" \
+        "${py_app_paths[@]}" \
+      || tool_errors=$((tool_errors + 1))
+  fi
+
+
   if [[ "$js_count" -gt 0 ]]; then
     cat >"$TMP_DIR/biome.json" <<'EOF'
 {
@@ -479,9 +678,8 @@ module.exports = {
 };
 EOF
     report_command "Wallace stylesheet metrics" "$css_count" \
-      bash -c 'cd "$1" && shift && npx --yes wallace-cli@3.0.0 "$@"' \
-      bash "$AUDIT_ROOT" "${css_paths[@]#$AUDIT_ROOT/}" \
-      || tool_errors=$((tool_errors + 1))
+  audit_css_wallace "${css_paths[@]}" \
+  || tool_errors=$((tool_errors + 1))
 
     report_command "Stylelint stylesheet diagnostics" "$css_count" \
       bash -c 'cd "$1" && shift && npx --yes stylelint@16.20.0 "${@:2}" --config "$1"' \

@@ -63,7 +63,7 @@ def test_canonical_character_model_ownership_surfaces_are_structurally_stable():
     assert annotations["skills"] is CharacterSkills
     assert AbilityScores.__module__ == "app.models.character.ability"
 
-    root = Path(__file__).parents[1]
+    root = Path(__file__).parents[2]
     consumers = (
         root / "app/models/character/character.py",
         root / "app/models/action_economy/actors.py",

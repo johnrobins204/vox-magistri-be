@@ -3,7 +3,7 @@ import json
 import re
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 BACKLOG = ROOT / ".github" / "BACKLOG.json"
 REQ_LOG = ROOT / "docs" / "requirements" / "LOG.md"
 REQUIREMENTS_README = ROOT / "docs" / "requirements" / "README.md"
@@ -222,6 +222,6 @@ def test_agent_guidance_documents_canonical_workflow_and_retains_commands():
     test_guidance = AGENT_GUIDANCE[4].read_text()
     targeted = (
         "./venv-dnd-server/bin/python -m pytest -q "
-        "tests/test_backlog_cli.py tests/test_backlog_schema.py"
+        "tests/architecture/test_backlog_cli.py tests/architecture/test_backlog_schema.py"
     )
     assert test_guidance.index(targeted) < test_guidance.index("scripts/gate.sh")

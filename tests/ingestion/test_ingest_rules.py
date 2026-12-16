@@ -17,7 +17,7 @@ from app.reference.loader import load_entries
 from app.reference.rules import Rule
 from scripts.ingestion import config, rules_conditions
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 
 ID_PATTERN = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 CC_BY = [{"name": "Creative Commons Attribution 4.0", "key": "cc-by-40"}]
@@ -148,7 +148,7 @@ def test_build_records_rules_projection_verbatim_text_and_mappings(documents):
         "source_key",
         "description",
     }
-    assert set(rules_conditions.PROJECTION["rules"]) == expected_keys
+    assert set(rules_conditions.PROJECTION) == expected_keys
     for record in records:
         assert set(record) == expected_keys
         for absent in (
@@ -302,5 +302,5 @@ def test_conditions_keep_verbatim_descriptions_and_projection(documents):
 
     records = rules_conditions.build_records("conditions", [entry])
 
-    assert set(records[0]) == set(rules_conditions.PROJECTION["conditions"])
+    assert set(records[0]) == set(rules_conditions.PROJECTION)
     assert records[0]["description"] == VERBATIM

@@ -16,7 +16,7 @@ import pytest
 
 from scripts.ingestion import backgrounds, classes, creatures, rules_conditions, weapons
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 APP_DIR = ROOT / "app"
 REFERENCE_DIR = APP_DIR / "reference"
 SCRIPTS_DIR = ROOT / "scripts"
@@ -27,14 +27,19 @@ UPSTREAM_HOST = b"api.open5e.com"
 LEGACY_INGEST_MODULE = b"scripts.ingest_open5e"
 LEGACY_INGEST_NAME = "ingest_open5e"
 FOCUSED_INGESTION_MODULES = {
+    "armor.py",
     "attribution.py",
     "backgrounds.py",
     "classes.py",
     "config.py",
     "core.py",
     "creatures.py",
+    "feats.py",
     "io.py",
+    "magicitems.py",
     "rules_conditions.py",
+    "sections.py",
+    "spells.py",
     "weapons.py",
 }
 GENERATED_DATASETS = ("backgrounds", "weapons", "creatures", "classes", "rules", "conditions")
@@ -42,7 +47,7 @@ GENERATED_DATASET_BASELINES = tuple(
     dataset for dataset in GENERATED_DATASETS if (REFERENCE_DIR / f"{dataset}.json").exists()
 )
 GENERATED_SUPPORT_FILES = ("ATTRIBUTION.md", "LICENSE-OGL.txt")
-RULES_BYTE_BASELINE = "cb29097bfd0a57d82b0c917ebccfd551435a5e175a1a20a6a3471697ff647658"
+RULES_BYTE_BASELINE = "d8f1a4ba4a46f7a0f942ff845de4e7406dbfc1b556a9ceb4ab10d0c8c4a0caf2"
 OPEN5E_DOMAIN_FUNCTIONS = {
     "_action_item",
     "_action_lists",
@@ -81,10 +86,16 @@ OPEN5E_DOMAIN_FUNCTIONS = {
 }
 
 OPEN5E_MODELS: dict[str, tuple[str, str]] = {
+    "armor": ("app.reference.armor", "Armor"),
     "backgrounds": ("app.reference.backgrounds", "Background"),
-    "weapons": ("app.reference.weapons", "Weapon"),
-    "rules": ("app.reference.rules", "Rule"),
+    "conditions": ("app.reference.conditions", "Condition"),
     "creatures": ("app.reference.creatures", "Creature"),
+    "feats": ("app.reference.feats", "Feat"),
+    "magicitems": ("app.reference.magicitems", "MagicItem"),
+    "rules": ("app.reference.rules", "Rule"),
+    "sections": ("app.reference.sections", "Section"),
+    "spells": ("app.reference.spells", "Spell"),
+    "weapons": ("app.reference.weapons", "Weapon"),
 }
 
 REFERENCE_FILES = sorted(REFERENCE_DIR.glob("*.json"))

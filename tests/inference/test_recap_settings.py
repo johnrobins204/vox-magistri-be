@@ -6,7 +6,7 @@ import pytest
 
 from app.config import AppSettings, Settings
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 
 
 def test_recap_budget_chars_default_and_bounds():

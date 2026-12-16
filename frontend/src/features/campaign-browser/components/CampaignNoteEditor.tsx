@@ -1,18 +1,10 @@
 import React, { useEffect, useState } from 'react'
-import type { CampaignNote } from '../../types'
 import {
   createCampaignNote,
   deleteCampaignNote,
   updateCampaignNote,
-} from '../../shared/lib/api'
-
-export interface CampaignNoteEditorProps {
-  sessionId: string
-  note: CampaignNote | null
-  onSaved: (note: CampaignNote) => void
-  onDeleted: (noteId: string) => void
-  onCancel: () => void
-}
+} from '../../../shared/lib/api'
+import type { CampaignNoteEditorProps } from '../types'
 
 export const CampaignNoteEditor: React.FC<CampaignNoteEditorProps> = ({
   sessionId,

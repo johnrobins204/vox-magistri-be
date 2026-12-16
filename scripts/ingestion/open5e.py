@@ -11,28 +11,43 @@ import sys
 from pathlib import Path
 
 from scripts.ingestion import (
+    armor,
     backgrounds,
     classes,
     config,
     creatures,
+    feats,
     io,
+    magicitems,
     rules_conditions,
+    sections,
+    spells,
     weapons,
 )
 
 _INGEST_OWNERS = {
+    "armor": armor,
     "backgrounds": backgrounds,
     "classes": classes,
     "conditions": rules_conditions,
     "creatures": creatures,
+    "feats": feats,
+    "magicitems": magicitems,
     "rules": rules_conditions,
+    "sections": sections,
+    "spells": spells,
     "weapons": weapons,
 }
 _MEASURE_OWNERS = {
+    "armor": armor,
     "backgrounds": backgrounds,
     "conditions": rules_conditions,
     "creatures": creatures,
+    "feats": feats,
+    "magicitems": magicitems,
     "rules": rules_conditions,
+    "sections": sections,
+    "spells": spells,
     "weapons": weapons,
 }
 
@@ -50,17 +65,22 @@ def _dispatch_ingest(
         return owner.ingest_classes(snapshot_dir, out_path)
     if owner is rules_conditions:
         return owner.ingest(dataset, snapshot_dir, out_path, overlay_path)
-    if owner is backgrounds or owner is creatures or owner is weapons:
+    if owner is not None:
         return owner.ingest(snapshot_dir, out_path, overlay_path)
     raise ValueError(f"{dataset!r} has no ingestion owner")
 
 
 def _dispatch_measure(dataset: str) -> dict:
     entries = io.read_json(config.SNAPSHOT_DIR / f"{dataset}.json")
+    documents = io._load_documents(config.SNAPSHOT_DIR)
+    if documents is not None and dataset != "sections":
+        from scripts.ingestion import core
+
+        entries = core.resolve_documents(entries, documents)
     owner = _MEASURE_OWNERS.get(dataset)
     if owner is rules_conditions:
         return owner.measure_projection(dataset, entries)
-    if owner is backgrounds or owner is creatures or owner is weapons:
+    if owner is not None:
         return owner.measure_projection(entries)
     raise ValueError(f"{dataset!r} has no measurement owner")
 

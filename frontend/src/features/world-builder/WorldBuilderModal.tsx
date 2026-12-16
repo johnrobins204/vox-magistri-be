@@ -1,5 +1,5 @@
 import type React from "react";
-import "./WorldBuilderModal.module.css";
+import "../../styles/modules/WorldBuilderModal.module.css";
 import { CanonLoreTab } from "./components/CanonLoreTab";
 import { DiscoveriesTab } from "./components/DiscoveriesTab";
 import { EntityForm } from "./components/EntityForm";

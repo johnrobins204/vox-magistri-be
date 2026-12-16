@@ -11,7 +11,7 @@ import pytest
 
 from scripts.ingestion import attribution, config, weapons
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 
 SRD_2014 = "srd-2014"
 SRD_2024 = "srd-2024"

@@ -10,9 +10,9 @@ from pydantic import ValidationError
 
 from app.reference.creatures import CREATURES_PATH, AbilityScores, Creature, StatEntry
 from scripts.ingestion import creatures
-from tests.creature_fixtures import make_creature
+from tests.fixtures.creature_fixtures import make_creature
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 
 FULL_ENTRY = {
     "id": "sewer-warden-5e",

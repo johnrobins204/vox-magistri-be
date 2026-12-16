@@ -9,7 +9,7 @@ from app.factory import create_app
 from app.reference.rules import Rule
 from app.repos import SqliteSessionStore
 from app.services.tool_service import ToolService
-from tests.session_helpers import AUTH, make_stub_service, wait_idle
+from tests.fixtures.session_helpers import AUTH, make_stub_service, wait_idle
 
 
 class _SpyStore(SqliteSessionStore):

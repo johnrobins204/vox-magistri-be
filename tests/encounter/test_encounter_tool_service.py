@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from app.reference.creatures import Creature
 from app.services.tool_service import ToolService
-from tests.creature_fixtures import make_creature
+from tests.fixtures.creature_fixtures import make_creature
 
 
 class RecordingRng:

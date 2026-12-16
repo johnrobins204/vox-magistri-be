@@ -1,6 +1,6 @@
 """Canonical character create/update/delete API contract."""
 
-from tests.session_helpers import AUTH
+from tests.fixtures.session_helpers import AUTH
 
 
 def _character(character_id: str, name: str, notes: str = "") -> dict:

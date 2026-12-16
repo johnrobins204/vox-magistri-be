@@ -1,13 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import {
-  createCharacter,
-  deleteCharacter,
-  listCharacters,
-  updateCharacter,
-} from '../../shared/lib/api'
 import { isCharacter, newCharacter, type Character } from '../../shared/lib/character'
 import type { CharacterResp } from '../../types'
 import { CharacterEditor } from './editor/CharacterEditor'
+import { RosterDetailView } from './roster/RosterDetailView'
+import { useRosterModal } from './roster/useRosterModal'
 
 interface CharacterRosterModalProps {
   open: boolean
@@ -30,134 +25,36 @@ export function CharacterRosterModal({
   manageable = false,
   initialCreate = false,
 }: CharacterRosterModalProps) {
-  const [characters, setCharacters] = useState<CharacterResp[] | null>(null)
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const [mutationError, setMutationError] = useState<string | null>(null)
-  const [selectedId, setSelectedId] = useState<string | null>(null)
-  const [editing, setEditing] = useState<{ character: Character; existing: boolean } | null>(null)
-  const requestId = useRef(0)
-  const openRef = useRef(open)
-  const loadedForOpen = useRef(false)
-  const rowRefs = useRef(new Map<string, HTMLButtonElement>())
-  const focusAfterInspection = useRef<string | null>(null)
-  openRef.current = open
-
   const canManage = manageable || Boolean(onSelect || onCharacterSaved || onCharacterDeleted)
-
-  const loadRoster = useCallback(async () => {
-    const currentRequest = ++requestId.current
-    setLoading(true)
-    setError(null)
-    setCharacters(null)
-    setSelectedId(null)
-
-    try {
-      const response = await listCharacters()
-      if (openRef.current && currentRequest === requestId.current) {
-        setCharacters(response.characters)
-        setLoading(false)
-      }
-    } catch (cause) {
-      if (openRef.current && currentRequest === requestId.current) {
-        setError(cause instanceof Error ? cause.message : 'Unable to load character roster')
-        setLoading(false)
-      }
-    }
-  }, [])
-
-  useEffect(() => {
-    if (!open) {
-      loadedForOpen.current = false
-      requestId.current += 1
-      setCharacters(null)
-      setLoading(false)
-      setError(null)
-      setMutationError(null)
-      setSelectedId(null)
-      setEditing(null)
-      focusAfterInspection.current = null
-      return
-    }
-
-    if (loadedForOpen.current) return
-    loadedForOpen.current = true
-    if (initialCreate && canManage) {
-      setEditing({ character: newCharacter(), existing: false })
-    }
-    void loadRoster()
-  }, [open, loadRoster, initialCreate, canManage])
-
-  useEffect(() => {
-    if (!open || editing !== null) return
-    const onEscape = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return
-      if (selectedId !== null) {
-        focusAfterInspection.current = selectedId
-        setSelectedId(null)
-      } else {
-        onClose()
-      }
-    }
-    document.addEventListener('keydown', onEscape)
-    return () => document.removeEventListener('keydown', onEscape)
-  }, [open, selectedId, editing, onClose])
-
-  useEffect(() => {
-    if (selectedId !== null || focusAfterInspection.current === null) return
-    rowRefs.current.get(focusAfterInspection.current)?.focus()
-    focusAfterInspection.current = null
-  }, [selectedId])
+  const {
+    characters,
+    loading,
+    error,
+    mutationError,
+    setMutationError,
+    selectedId,
+    setSelectedId,
+    editing,
+    setEditing,
+    rowRefs,
+    loadRoster,
+    backToRoster,
+    handlePersistCharacter,
+    handleRemoveCharacter,
+  } = useRosterModal({
+    open,
+    onClose,
+    onCharacterSaved,
+    onCharacterDeleted,
+    canManage,
+    initialCreate,
+  })
 
   if (!open) return null
 
-  const selected = selectedId === null
+  const selected: CharacterResp | undefined = selectedId === null
     ? undefined
     : characters?.find((candidate) => candidate.id === selectedId)
-  const selectedLevel = selected?.progression.classes.reduce(
-    (total, entry) => total + entry.level,
-    0,
-  ) ?? 0
-  const selectedPrimaryClass = selected?.progression.classes[0]?.class_slug ?? ''
-
-  const handlePersistCharacter = async (draft: Character) => {
-    if (!editing) return
-    setMutationError(null)
-    try {
-      const saved = editing.existing
-        ? await updateCharacter(draft.id, draft)
-        : await createCharacter(draft)
-      setCharacters((current) => {
-        const list = current ?? []
-        const exists = list.some((item) => item.id === saved.id)
-        return exists
-          ? list.map((item) => (item.id === saved.id ? saved : item))
-          : [...list, saved].sort((a, b) => a.id.localeCompare(b.id))
-      })
-      setEditing(null)
-      if (isCharacter(saved)) {
-        onCharacterSaved?.(saved)
-      }
-    } catch (cause) {
-      setMutationError(cause instanceof Error ? cause.message : 'Unable to save character')
-    }
-  }
-
-  const handleRemoveCharacter = async (candidate: CharacterResp) => {
-    setMutationError(null)
-    try {
-      await deleteCharacter(candidate.id)
-      setCharacters((current) =>
-        current ? current.filter((item) => item.id !== candidate.id) : current,
-      )
-      if (selectedId === candidate.id) {
-        setSelectedId(null)
-      }
-      onCharacterDeleted?.(candidate.id)
-    } catch (cause) {
-      setMutationError(cause instanceof Error ? cause.message : 'Unable to delete character')
-    }
-  }
 
   const title = editing
     ? (editing.existing ? `Edit ${editing.character.identity.name || 'Character'}` : 'New Character')
@@ -291,56 +188,14 @@ export function CharacterRosterModal({
                     </ul>
                   </div>
                   {selected ? (
-                    <section>
-                      <div className="roster-detail-actions">
-                        <button
-                          type="button"
-                          className="ghost"
-                          onClick={() => {
-                            focusAfterInspection.current = selected.id
-                            setSelectedId(null)
-                          }}
-                        >
-                          Back to roster
-                        </button>
-                        {canManage && isCharacter(selected) ? (
-                          <>
-                            {onSelect && selected.id !== activeId ? (
-                              <button
-                                type="button"
-                                className="button"
-                                onClick={() => onSelect(selected)}
-                              >
-                                Bring to Table
-                              </button>
-                            ) : null}
-                            <button
-                              type="button"
-                              className="ghost"
-                              onClick={() => setEditing({ character: selected, existing: true })}
-                            >
-                              Edit Sheet
-                            </button>
-                          </>
-                        ) : null}
-                      </div>
-                      <section data-character-summary>
-                        <h3>{selected.identity.name}</h3>
-                        <p>
-                          Level {selectedLevel}
-                          {selected.identity.species_slug ? ` · ${selected.identity.species_slug}` : ''}
-                          {selectedPrimaryClass ? ` ${selectedPrimaryClass}` : ''}
-                        </p>
-                        <p>HP {selected.hit_points.current} / {selected.hit_points.maximum} · AC {selected.ac}</p>
-                        <p>
-                          STR {selected.abilities.strength} · DEX {selected.abilities.dexterity} ·
-                          {' '}CON {selected.abilities.constitution} · INT {selected.abilities.intelligence} ·
-                          {' '}WIS {selected.abilities.wisdom} · CHA {selected.abilities.charisma}
-                        </p>
-                        <p>{selected.conditions.join(', ')}</p>
-                      </section>
-                      <pre data-character-details>{JSON.stringify(selected, null, 2)}</pre>
-                    </section>
+                    <RosterDetailView
+                      selected={selected}
+                      activeId={activeId}
+                      canManage={canManage}
+                      onBack={() => backToRoster(selected.id)}
+                      onSelect={onSelect}
+                      onEdit={(character) => setEditing({ character, existing: true })}
+                    />
                   ) : null}
                 </>
               )}

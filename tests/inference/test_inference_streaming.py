@@ -13,7 +13,7 @@ from app.services.build_services import build_services
 from app.services.inference_service import InferenceCancelled, InferenceEvent
 from app.services.tool_service import ToolService
 from app.type_defs import InferenceEventKind
-from tests.session_helpers import make_stub_service, wait_idle
+from tests.fixtures.session_helpers import make_stub_service, wait_idle
 
 
 @pytest.fixture

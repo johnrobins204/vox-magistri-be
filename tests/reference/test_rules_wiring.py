@@ -12,7 +12,7 @@ from app.reference.rules import Rule
 from app.repos import make_default_repos
 from app.services.build_services import build_services
 
-RAW_RULES_PATH = Path(__file__).resolve().parents[1] / "app" / "reference" / "rules.json"
+RAW_RULES_PATH = Path(__file__).resolve().parents[2] / "app" / "reference" / "rules.json"
 
 
 def _build():
