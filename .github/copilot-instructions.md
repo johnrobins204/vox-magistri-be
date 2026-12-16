@@ -4,26 +4,68 @@ FastAPI backend for an AI Dungeon Master server. A local Ollama model generates
 narration/adjudication. The React client is in `frontend/` within this repository.
 
 ## Architecture
-- `app/main.py` — CLI entrypoint (`python -m app.main`). Wires repos → services → FastAPI app, then runs uvicorn.
-- `app/factory.py` — `create_app(services=...)` builds the FastAPI app, registers routers, CORS, startup/shutdown hooks.
-- `app/config.py` — Typed Pydantic `Settings` loaded from root `settings.json` (namespaces: ollama, app, server, tools, prompts, world, database, auth, logging). Use `get_settings()` / `get_namespace()` / `get()`, never read `settings.json` directly elsewhere.
-- `app/deps.py` — Service-locator pattern: `set_services()` is called once by `create_app`; routers pull services via `get_inference_service()`, `get_session_store()`, `get_tool_service()`. There is no per-request DB session dependency yet.
-- `app/services/build_services.py` — Constructs the services dict (`session`, `tool`, `inference`) from repos + settings.
-- `app/services/repos.py` — holds `SqliteSessionStore` (stdlib `sqlite3`), the only session store. It implements the `SessionStore` Protocol in `app/type_defs.py`, and every transport (REST, the single WebSocket, `/intel` snapshot) uses it via `get_session_store()`. Sessions and messages persist across restarts. The path comes from `settings.json` `database.url` (default `sqlite:///./dnd.db`; `:memory:` in tests) and is passed to `make_default_repos(database_url)` by `app/main.py`. On open, in-flight `queued`/`running` messages are marked `error`. Session ids are uuid strings. The `sessions` table has a nullable `character` JSON column, set once at create and read by `get_character`; the schema is a `user_version` migration ladder (PAT-ARCH-008).
-- `app/api/v1/*` — Routers: `session.py` (REST session CRUD; `POST /api/v1/sessions` takes an optional `character` body, plus message CRUD), `ws.py` (the only WebSocket, `/api/v1/ws/sessions/{session_id}`), `intelligence.py` (tool/inference endpoints, plus `/api/v1/intel/sessions/{session_id}/snapshot`). All prefixed `/api/v1/...`. `app/services/messages.py` holds the shared "submit user message" and "snapshot" helpers used by REST and WS.
-- `app/intelligence/` — Prompting, Ollama client (`client.py`, uses `httpx`), and the tool-call pipeline (`tool_handler.py`, `prompting.py`, `prompt_builders.py`).
-- `app/intelligence/tools/` — Pluggable tools (`roll.py`, `narrate.py`); contract in `.github/instructions/tools.instructions.md`.
+- `app/main.py` — CLI entrypoint (`python -m app.main`). Builds repositories and
+  services, creates the FastAPI app, then runs uvicorn.
+- `app/factory.py` — `create_app(services=...)` builds the FastAPI app, stores
+  collaborators on `app.state.services`, registers routers and CORS, and owns
+  lifespan startup/shutdown cleanup.
+- `app/config.py` — Typed Pydantic `Settings` loaded from root `settings.json`
+  (namespaces: ollama, app, server, tools, prompts, world, database, auth,
+  logging). Use `get_settings()` / `get_namespace()` / `get()`, never read
+  `settings.json` directly elsewhere.
+- `app/deps.py` — FastAPI dependency providers. Request handlers receive named
+  collaborators through `Depends`; providers normally resolve from
+  `request.app.state.services`. `set_services()` maintains the module fallback
+  for non-request callers and existing tests.
+- `app/services/build_services.py` — Constructs the runtime service dictionary:
+  session/world repositories plus encounter, tool, inference, reference,
+  mutation, turn-workflow, and turn-draft collaborators.
+- `app/repos/` — `SqliteSessionStore` is the composed `SessionStore` facade over
+  focused session, message, character, turn, and world repositories. The shared
+  `SqliteDatabase` in `app/repos/db.py` owns the stdlib `sqlite3` connection,
+  lock, migrations, recovery, and close lifecycle. Every conversation transport
+  uses the facade through `get_session_store()`.
+- Persistence — The default database URL is `sqlite:///./dnd.db`; tests use
+  `:memory:`. Sessions and messages survive restarts, interrupted `queued` /
+  `running` messages are marked `error` on open, and the schema follows the
+  `user_version` migration ladder (PAT-ARCH-008). Characters are canonical rows
+  in `characters`, linked to sessions through `session_characters`; the legacy
+  `sessions.character` column is not the runtime authority.
+- `app/api/v1/*` — Versioned REST, SSE, and WebSocket adapters. Session, opening,
+  turn-draft/commit, encounter, mutation, character, world, reference,
+  intelligence/tool, campaign, and About routes are all registered in
+  `app/factory.py`. The only WebSocket is
+  `/api/v1/ws/sessions/{session_id}`. Shared submission, correction, regeneration,
+  and snapshot logic belongs in `app/services/messages.py`, not in transports.
+- `app/intelligence/` — Ollama client, registered inference workflows, stream
+  orchestration, adjudication, and slash-tool dispatch. Canonical prompt text
+  lives below `app/intelligence/prompts/`; production callers import its
+  facade. `app/intelligence/client.py` owns HTTP/NDJSON Ollama transport.
+- `app/intelligence/tools/` — Pluggable roll, attack, encounter, monster, rules,
+  and narration tools. Follow `.github/instructions/tools.instructions.md`.
+- `frontend/src/` — React/Vite application organized by `features/`, `shared/`,
+  `hooks/`, and `styles/`.
 
 ## Known gaps / traps (verified, not guesses)
 - Tool discovery goes through `app.intelligence.tools.discover_tool_modules`, called by `ToolService.reload_tools()`; `tool_handler.get_registry()` shares it. Import failures are logged, not swallowed.
 - All Ollama/model traffic must go through the public `OllamaInferenceService` interface so chat, narration, tools, and future callers share the serialization lock. Never reach into `.client`/`._client` or add another HTTP/model entry point. Add a regression test that fails if a new path bypasses the service.
-- `data/` (the unused SQLAlchemy layer) was deleted under REQ-0005; recover its models for REQ-0015 with `git show 0365f2bf23789f85fef4b89595abd6056b35a1a5:data/models.py`.
-- `app/factory.py` uses deprecated FastAPI `@app.on_event` hooks (works today, but expect a future migration to lifespan handlers).
+- The inference service supports queued streaming, cancellation, health probes,
+  one-shot generation, embeddings, and registered ephemeral workflows. REST SSE
+  and WebSocket subscribers consume the same worker-owned events; they do not
+  call Ollama directly.
+- App shutdown uses the FastAPI lifespan handler in `app/factory.py` to close
+  inference resources and the SQLite repository. Do not reintroduce
+  deprecated `@app.on_event` hooks.
 
 ## Conventions
-- Errors: wrap risky I/O in `try/except Exception` and `logger.exception(...)`, don't let startup/shutdown crash the process.
+- Errors: catch the narrow failures an operation can handle. At true lifecycle
+  or transport boundaries, a broad exception may be used only when it is
+  immediately logged with `logger.exception(...)` and the boundary explicitly
+  remains fail-soft.
 - Logging: use `app.services.logger.get_logger(__name__)`, not the stdlib `logging` module directly. Logs are JSON-formatted.
-- Services/repos are passed around as plain `dict`s (`services.get("inference")` or dict/attr dual access) — not a DI framework.
+- Services are composed as a plain dictionary, while FastAPI routes receive
+  named collaborators through `Depends`. Do not add a new service locator or
+  per-route construction path.
 - Settings: add new config under the right namespace in both `app/config.py` (Pydantic model) and `settings.json` (actual values).
 
 ### Code-habit rules (REQ-0062)
@@ -45,7 +87,8 @@ narration/adjudication. The React client is in `frontend/` within this repositor
 - Tests: `pytest` (config in `pyproject.toml`, tests live in `tests/`). Use the `app`/`client` fixtures in `tests/conftest.py` (builds a real app with `:memory:` SQLite repos, no network/Ollama required).
 - Lint/format: `ruff check app tests scripts` and `black --check app tests scripts`.
 - Frontend: `npm ci`, `npm run test` (`vitest run`) and `npm run build` in `frontend/`.
-  Frontend-local React/TypeScript scope: [.github/instructions/frontend.instructions.md](.github/instructions/frontend.instructions.md).
+  Frontend-local React/TypeScript scope:
+  [.github/instructions/frontend.instructions.md](instructions/frontend.instructions.md).
 - CI (`.github/workflows/ci.yml`) runs the same Python and frontend scopes; run `scripts/gate.sh` locally before declaring work done. It runs pytest, ruff, black, then frontend install/test/build, and prints one line per passing step.
 - Do not call a feature complete because its isolated helpers have tests. Verify that production wiring has a real caller, exercise the end-to-end or integration path where practical, and record any manual-only gap as incomplete rather than implying runtime coverage.
 
@@ -95,7 +138,7 @@ accepted status is never inferred from a draft.
 
 ## Token-lean workflow rules
 Repository-wide policy for agent configuration follows
-[PAT-ARCH-024](docs/patterns/architecture/PAT-ARCH-024-agent-configuration-layers.md).
+[PAT-ARCH-024](../docs/patterns/architecture/PAT-ARCH-024-agent-configuration-layers.md).
 Keep one canonical instruction source, use narrow scoped guidance, preserve
 distinct role/tool contracts, and verify changes with executable evidence.
 Consult `docs/patterns/INDEX.md` before new architecture, specs, or code;

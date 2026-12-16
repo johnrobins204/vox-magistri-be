@@ -23,8 +23,11 @@ export interface UseSessionSocketOptions {
   sessionId: string | null;
   buildSocketUrl?: (sessionId: string) => string;
   socketFactory?: (url: string) => SessionSocketLike;
-  onTurnDone?: (event: { message_id: string; reply_id: string }) => void;
+  onTurnDone?: (event: { message_id: string; reply_id?: string }) => void;
   onEvent?: (event: WsEvent) => void;
+  onOpen?: () => void;
+  onClose?: () => void;
+  onError?: (message: string) => void;
 }
 
 export interface UseSessionSocketResult {
@@ -34,7 +37,16 @@ export interface UseSessionSocketResult {
   queueStatus: SessionQueueStatus;
   socketError: string | null;
   sendJson: (payload: unknown) => boolean;
+  sendUserMessage: (
+    text: string,
+    clientMessageId: string,
+    narrativeOnly: boolean,
+  ) => boolean;
+  sendStatus: () => boolean;
+  sendRegenerate: (messageId: string) => boolean;
+  sendCancel: (messageId: string) => boolean;
   upsertOptimisticEntry: (entry: Message) => void;
+  setEntries: React.Dispatch<React.SetStateAction<Message[]>>;
 }
 
 const IDLE_QUEUE: SessionQueueStatus = {
@@ -52,6 +64,10 @@ function defaultSocketFactory(url: string): SessionSocketLike {
   return new WebSocket(url) as unknown as SessionSocketLike;
 }
 
+export function sortEntriesByNewest(messages: Message[]): Message[] {
+  return [...messages].sort((a, b) => a.created_at.localeCompare(b.created_at));
+}
+
 function mergeMessageEntry(prev: Message[], incoming: Message): Message[] {
   const index = prev.findIndex(
     (m) =>
@@ -60,11 +76,17 @@ function mergeMessageEntry(prev: Message[], incoming: Message): Message[] {
         m.client_message_id === incoming.client_message_id),
   );
   if (index === -1) {
-    return [...prev, incoming];
+    return sortEntriesByNewest([...prev, incoming]);
   }
   const next = [...prev];
   next[index] = incoming;
-  return next;
+  return sortEntriesByNewest(next);
+}
+
+function removePendingReply(prev: Message[], messageId: string): Message[] {
+  const pendingId = `pending:${messageId}`;
+  const filtered = prev.filter((entry) => entry.id !== pendingId);
+  return filtered.length === prev.length ? prev : sortEntriesByNewest(filtered);
 }
 
 export function useSessionSocket({
@@ -73,6 +95,9 @@ export function useSessionSocket({
   socketFactory = defaultSocketFactory,
   onTurnDone,
   onEvent,
+  onOpen,
+  onClose,
+  onError,
 }: UseSessionSocketOptions): UseSessionSocketResult {
   const [connectionState, setConnectionState] =
     useState<SocketConnectionState>("closed");
@@ -85,8 +110,14 @@ export function useSessionSocket({
   const [socketError, setSocketError] = useState<string | null>(null);
 
   const socketRef = useRef<SessionSocketLike | null>(null);
-  const callbacksRef = useRef({ onTurnDone, onEvent });
-  callbacksRef.current = { onTurnDone, onEvent };
+  const callbacksRef = useRef({
+    onTurnDone,
+    onEvent,
+    onOpen,
+    onClose,
+    onError,
+  });
+  callbacksRef.current = { onTurnDone, onEvent, onOpen, onClose, onError };
 
   const upsertOptimisticEntry = useCallback((entry: Message) => {
     setEntries((prev) => mergeMessageEntry(prev, entry));
@@ -102,6 +133,40 @@ export function useSessionSocket({
     );
     return true;
   }, []);
+
+  const sendUserMessage = useCallback(
+    (text: string, clientMessageId: string, narrativeOnly: boolean): boolean =>
+      sendJson({
+        action: "user_message",
+        text,
+        client_message_id: clientMessageId,
+        narrative_only: narrativeOnly,
+      }),
+    [sendJson],
+  );
+
+  const sendStatus = useCallback(
+    (): boolean => sendJson({ action: "status" }),
+    [sendJson],
+  );
+
+  const sendRegenerate = useCallback(
+    (messageId: string): boolean =>
+      sendJson({
+        action: "regenerate",
+        message_id: messageId,
+      }),
+    [sendJson],
+  );
+
+  const sendCancel = useCallback(
+    (messageId: string): boolean =>
+      sendJson({
+        action: "cancel",
+        message_id: messageId,
+      }),
+    [sendJson],
+  );
 
   useEffect(() => {
     if (!sessionId) {
@@ -126,6 +191,7 @@ export function useSessionSocket({
       if (disposed) return;
       setConnectionState("open");
       setSocketError(null);
+      callbacksRef.current.onOpen?.();
     };
 
     socket.onmessage = (rawEvent) => {
@@ -135,6 +201,8 @@ export function useSessionSocket({
       try {
         event = JSON.parse(rawEvent.data) as WsEvent;
       } catch {
+        setSocketError("Invalid event payload from server");
+        callbacksRef.current.onError?.("Invalid event payload from server");
         return;
       }
 
@@ -142,7 +210,7 @@ export function useSessionSocket({
 
       switch (event.type) {
         case "snapshot":
-          setEntries(event.entries);
+          setEntries(sortEntriesByNewest(event.entries));
           setStreamingByMessageId({});
           setQueueStatus(IDLE_QUEUE);
           break;
@@ -163,20 +231,54 @@ export function useSessionSocket({
           }
           break;
 
-        case "token":
+        case "token": {
+          const nextContent =
+            (streamingByMessageId[event.message_id] ?? "") + event.content;
           setStreamingByMessageId((prev) => ({
             ...prev,
             [event.message_id]: (prev[event.message_id] ?? "") + event.content,
           }));
+          setEntries((prev) => {
+            const pendingId = `pending:${event.message_id}`;
+            const existingPending = prev.find(
+              (entry) => entry.id === pendingId,
+            );
+            const accumulated = existingPending
+              ? existingPending.content + event.content
+              : nextContent;
+            const now = new Date().toISOString();
+            const nextMessage: Message = existingPending
+              ? { ...existingPending, content: accumulated, updated_at: now }
+              : {
+                  id: pendingId,
+                  client_message_id: null,
+                  role: "assistant",
+                  content: accumulated,
+                  status: "running",
+                  canon: true,
+                  meta: { reply_to: event.message_id },
+                  created_at: now,
+                  updated_at: now,
+                };
+            return mergeMessageEntry(prev, nextMessage);
+          });
           break;
+        }
 
         case "done":
           setStreamingByMessageId((prev) => {
             const next = { ...prev };
             delete next[event.message_id];
-            delete next[event.reply_id];
+            if (event.reply_id) delete next[event.reply_id];
             return next;
           });
+          setEntries((prev) =>
+            sortEntriesByNewest(
+              removePendingReply(prev, event.message_id).map((m) =>
+                m.id === event.message_id ? { ...m, status: "completed" } : m,
+              ),
+            ),
+          );
           setQueueStatus(IDLE_QUEUE);
           callbacksRef.current.onTurnDone?.({
             message_id: event.message_id,
@@ -199,8 +301,10 @@ export function useSessionSocket({
             return next;
           });
           setEntries((prev) =>
-            prev.map((m) =>
-              m.id === event.message_id ? { ...m, status: "cancelled" } : m,
+            sortEntriesByNewest(
+              removePendingReply(prev, event.message_id).map((m) =>
+                m.id === event.message_id ? { ...m, status: "cancelled" } : m,
+              ),
             ),
           );
           setQueueStatus(IDLE_QUEUE);
@@ -208,6 +312,7 @@ export function useSessionSocket({
 
         case "error":
           setSocketError(event.message);
+          callbacksRef.current.onError?.(event.message);
           if (event.message_id) {
             setStreamingByMessageId((prev) => {
               if (!(event.message_id! in prev)) return prev;
@@ -216,8 +321,10 @@ export function useSessionSocket({
               return next;
             });
             setEntries((prev) =>
-              prev.map((m) =>
-                m.id === event.message_id ? { ...m, status: "error" } : m,
+              sortEntriesByNewest(
+                removePendingReply(prev, event.message_id!).map((m) =>
+                  m.id === event.message_id ? { ...m, status: "error" } : m,
+                ),
               ),
             );
           }
@@ -229,7 +336,8 @@ export function useSessionSocket({
     socket.onerror = () => {
       if (disposed) return;
       setConnectionState("error");
-      setSocketError("Session WebSocket error");
+      setSocketError("WebSocket error");
+      callbacksRef.current.onError?.("WebSocket error");
     };
 
     socket.onclose = () => {
@@ -238,6 +346,7 @@ export function useSessionSocket({
       if (socketRef.current === socket) {
         socketRef.current = null;
       }
+      callbacksRef.current.onClose?.();
     };
 
     return () => {
@@ -268,6 +377,11 @@ export function useSessionSocket({
     queueStatus,
     socketError,
     sendJson,
+    sendUserMessage,
+    sendStatus,
+    sendRegenerate,
+    sendCancel,
     upsertOptimisticEntry,
+    setEntries,
   };
 }
