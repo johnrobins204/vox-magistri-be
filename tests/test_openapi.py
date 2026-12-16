@@ -40,3 +40,10 @@ def test_character_openapi_matches_checked_in_contract(client):
         assert (
             runtime["components"]["schemas"][schema] == checked_in["components"]["schemas"][schema]
         )
+
+
+def test_openapi_has_no_retired_event_stream_route_or_mime(client):
+    spec = client.app.openapi()
+    retired_suffix = "/messages/" + "{message_id}" + "/str" + "eam"
+    assert not any(path.endswith(retired_suffix) for path in spec["paths"])
+    assert "text/" + "event-stream" not in str(spec)

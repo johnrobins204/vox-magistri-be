@@ -31,7 +31,7 @@ narration/adjudication. The React client is in `frontend/` within this repositor
   `user_version` migration ladder (PAT-ARCH-008). Characters are canonical rows
   in `characters`, linked to sessions through `session_characters`; the legacy
   `sessions.character` column is not the runtime authority.
-- `app/api/v1/*` — Versioned REST, SSE, and WebSocket adapters. Session, opening,
+- `app/api/v1/*` — Versioned REST and WebSocket adapters. Session, opening,
   turn-draft/commit, encounter, mutation, character, world, reference,
   intelligence/tool, campaign, and About routes are all registered in
   `app/factory.py`. The only WebSocket is
@@ -51,8 +51,8 @@ narration/adjudication. The React client is in `frontend/` within this repositor
 - All Ollama/model traffic must go through the public `OllamaInferenceService` interface so chat, narration, tools, and future callers share the serialization lock. Never reach into `.client`/`._client` or add another HTTP/model entry point. Add a regression test that fails if a new path bypasses the service.
 - The inference service supports queued streaming, cancellation, health probes,
   one-shot generation, embeddings, and registered ephemeral workflows. The
-  backend SSE route and WebSocket subscribers consume the same worker-owned
-  events; the React client uses WebSocket. They do not call Ollama directly.
+  only the WebSocket adapter consumes live worker-owned events. It does not call
+  Ollama directly.
 - App shutdown uses the FastAPI lifespan handler in `app/factory.py` to close
   inference resources and the SQLite repository. Do not reintroduce
   deprecated `@app.on_event` hooks.

@@ -26,6 +26,15 @@ LEGACY_REPOS = APP / "services" / "repos.py"
 SQLITE_DB = APP / "repos" / "db.py"
 REPO_HELPERS = APP / "repos" / "repo_helpers.py"
 PRINT_ALLOWED: set[Path] = set()
+CURRENT_DOCS = (
+    ROOT / ".github" / "copilot-instructions.md",
+    ROOT / "README.md",
+    ROOT / "docs" / "api" / "openapi.json",
+    ROOT / "docs" / "api" / "websocket.md",
+    ROOT / "docs" / "patterns" / "INDEX.md",
+    ROOT / "docs" / "patterns" / "architecture" / "PAT-ARCH-015-unified-ollama-streaming.md",
+    ROOT / "docs" / "vox-magistri-enterprise-architecture-overview.md",
+)
 
 
 def _parse(path: Path) -> ast.Module:
@@ -59,6 +68,71 @@ def _importers(files, banned: tuple[str, ...]) -> list[str]:
 
 def _py(directory: Path):
     return sorted(directory.rglob("*.py"))
+
+
+def test_req_0094_websocket_only_active_inventory_has_no_retired_transport_markers():
+    forbidden = (
+        "text/" + "event-stream",
+        "StreamingResponse",
+        "_frame(",
+        "Server-Sent",
+        '"/sessions/{session_id}/messages/{message_id}/stream"',
+    )
+    standalone_sse = re.compile(r"\bS" + r"S" + r"E\b")
+    active_files = [*_py(APP), *(_path for _path in _py(TESTS) if _path.name != "test_patterns.py")]
+    active_files.extend(CURRENT_DOCS)
+    offenders = [
+        f"{path.relative_to(ROOT)}: {marker}"
+        for path in active_files
+        if path.exists()
+        for marker in forbidden
+        if marker in path.read_text(encoding="utf-8")
+    ]
+    offenders.extend(
+        f"{path.relative_to(ROOT)}: standalone SSE term"
+        for path in active_files
+        if path.exists() and standalone_sse.search(path.read_text(encoding="utf-8"))
+    )
+    assert offenders == []
+
+
+def test_req_0094_websocket_only_historical_links_remain_resolvable():
+    references = (
+        (
+            ROOT
+            / "docs"
+            / "patterns"
+            / "architecture"
+            / "PAT-ARCH-003-prompt-pipeline-in-worker.md",
+            "ADR-0024",
+            ROOT / "docs" / "adr",
+        ),
+        (
+            ROOT / "docs" / "patterns" / "architecture" / "PAT-ARCH-004-slash-tools-in-worker.md",
+            "ADR-0024",
+            ROOT / "docs" / "adr",
+        ),
+        (
+            TESTS / "test_ws_session.py",
+            "SPEC-0052",
+            ROOT / "docs" / "specs",
+        ),
+        (
+            ROOT / "docs" / "adr" / "0057-registered-ephemeral-inference-workflows.md",
+            "SPEC-0075",
+            ROOT / "docs" / "specs",
+        ),
+        (
+            CURRENT_DOCS[5],
+            "ADR-0064",
+            ROOT / "docs" / "adr",
+        ),
+    )
+    for source, target, directory in references:
+        assert source.exists()
+        assert target in source.read_text(encoding="utf-8")
+        filename_prefix = target if target.startswith("SPEC-") else target.removeprefix("ADR-")
+        assert any(directory.glob(f"{filename_prefix}-*.md"))
 
 
 def test_pat_code_001_no_stdlib_logging_or_print_in_app():

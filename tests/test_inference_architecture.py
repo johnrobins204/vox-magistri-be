@@ -159,7 +159,7 @@ def test_reply_insert_or_revision_and_source_completion_share_one_transaction():
     assert not _calls(append_reply, "update_message_status")
 
 
-def test_rest_and_websocket_publish_the_complete_trace_subscription_shape():
+def test_websocket_is_the_only_live_trace_subscriber():
     service_tree = ast.parse(_source("app/services/inference_service.py"))
     record_trace = _function(service_tree, "_record_workflow_trace")
     assert any(
@@ -194,29 +194,28 @@ def test_rest_and_websocket_publish_the_complete_trace_subscription_shape():
         for node in ast.walk(_function(service_tree, "_publish"))
     )
 
-    for path, function_name in (
-        ("app/api/v1/session.py", "stream_message"),
-        ("app/api/v1/ws.py", "_await_reply"),
-    ):
-        transport = _function(ast.parse(_source(path)), function_name)
-        subscriptions = _calls(transport, "subscribe")
-        assert subscriptions
-        assert any(
-            keyword.arg == "include_traces"
-            and isinstance(keyword.value, ast.Constant)
-            and keyword.value.value is True
-            for call in subscriptions
-            for keyword in call.keywords
-        )
+    live_subscribers = []
+    for path in Path("app/api").rglob("*.py"):
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        for function in (
+            node
+            for node in ast.walk(tree)
+            if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef)
+        ):
+            if _calls(function, "subscribe"):
+                live_subscribers.append((path.as_posix(), function.name))
+    assert live_subscribers == [("app/api/v1/ws.py", "_await_reply")]
 
-    rest_tree = ast.parse(_source("app/api/v1/session.py"))
-    rest_stream = _function(rest_tree, "stream_message")
-    assert any(
-        isinstance(node, ast.Constant) and node.value == "trace"
-        for node in ast.walk(rest_stream)
-        if isinstance(node, ast.Constant)
-    )
     ws_tree = ast.parse(_source("app/api/v1/ws.py"))
+    transport = _function(ws_tree, "_await_reply")
+    subscriptions = _calls(transport, "subscribe")
+    assert any(
+        keyword.arg == "include_traces"
+        and isinstance(keyword.value, ast.Constant)
+        and keyword.value.value is True
+        for call in subscriptions
+        for keyword in call.keywords
+    )
     ws_reply = _function(ws_tree, "_await_reply")
     assert any(
         isinstance(node, ast.Subscript)

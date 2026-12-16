@@ -1,10 +1,9 @@
 # app/api/v1/session.py (top imports)
-import json
 from typing import Annotated, Any
 from uuid import uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, Response, status
-from fastapi.responses import JSONResponse, StreamingResponse
+from fastapi.responses import JSONResponse
 
 from app.deps import (
     get_inference_service,
@@ -237,95 +236,6 @@ async def get_message_status(
         },
     )
     return resp
-
-
-@router.get(
-    "/sessions/{session_id}/messages/{message_id}/stream",
-    response_class=StreamingResponse,
-    responses={
-        200: {
-            "content": {"text/event-stream": {"schema": {"type": "string"}}},
-            "description": "Server-sent message events",
-        }
-    },
-    dependencies=[Depends(require_local_token)],
-)
-async def stream_message(
-    session_id: str,
-    message_id: str,
-    store: Annotated[SessionStore, Depends(get_session_store)],
-    inference: Annotated[InferenceService, Depends(get_inference_service)],
-):
-    if store.get_session(session_id) is None:
-        raise HTTPException(status_code=404, detail="Session not found")
-    message = store.get_message(session_id, message_id)
-    if message is None:
-        raise HTTPException(status_code=404, detail="Message not found")
-
-    async def events():
-        subscription = inference.subscribe(message_id, include_traces=True)
-        drained = subscription.drain()
-        waited = False
-        try:
-            while True:
-                if not drained:
-                    stored = store.get_message(session_id, message_id)
-                    if stored is not None and stored.get("status") in {
-                        "completed",
-                        "error",
-                        "cancelled",
-                    }:
-                        status = stored["status"]
-                        if status == "completed":
-                            from app.services.messages import find_reply
-
-                            reply = find_reply(store, session_id, message_id)
-                            yield _frame(
-                                "done",
-                                {
-                                    "message_id": message_id,
-                                    "reply_id": reply["id"] if reply is not None else None,
-                                },
-                            )
-                        elif status == "error":
-                            yield _frame(
-                                "error",
-                                {
-                                    "message_id": message_id,
-                                    "error": (stored.get("meta") or {}).get("error"),
-                                },
-                            )
-                        else:
-                            yield _frame("cancelled", {"message_id": message_id})
-                        return
-                    if waited:
-                        return
-                    drained = await subscription.wait()
-                    waited = True
-                    continue
-                for event in drained:
-                    payload = {"message_id": event.message_id}
-                    if event.text is not None:
-                        payload["text"] = event.text
-                    if event.reply_id is not None:
-                        payload["reply_id"] = event.reply_id
-                    if event.error is not None:
-                        payload["error"] = event.error
-                    if event.trace is not None:
-                        payload["trace"] = event.trace
-                    yield _frame(str(event.kind), payload)
-                    if str(event.kind) in {"done", "cancelled", "error"}:
-                        return
-                drained = await subscription.wait()
-                waited = True
-        finally:
-            inference.unsubscribe(message_id, subscription)
-
-    return StreamingResponse(events(), media_type="text/event-stream")
-
-
-def _frame(event: str, payload: dict[str, Any]) -> str:
-    return f"event: {event}\ndata: {json.dumps(payload, separators=(',', ':'))}\n\n"
 
 
 @router.post(

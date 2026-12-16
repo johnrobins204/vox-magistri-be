@@ -6,12 +6,12 @@ supersedes: null
 superseded_by: null
 ---
 
-# One worker-owned, cancellable Ollama stream for every transport
+# One worker-owned, cancellable Ollama stream for WebSocket
 
 ## Problem
 
-Independent REST and WebSocket inference paths can overlap model calls, create different
-prompt pipelines, serialize different terminal events, or cancel only queued work.
+Independent inference paths can overlap model calls, create different prompt
+pipelines, serialize different terminal events, or cancel only queued work.
 
 ## Context
 
@@ -27,9 +27,9 @@ PAT-ARCH-001 (transports are adapters), PAT-ARCH-003 (worker-built prompts), PAT
    stream, checks a thread-safe cancellation signal between chunks, persists the final
    reply, and marks the user message terminal.
 3. The service publishes ordered per-message `token`, `done`, `error`, and `cancelled`
-   events through one thread-safe channel. REST SSE and WebSocket are subscribers and do
-   not call Ollama or accumulate the authoritative reply themselves.
-4. Cancellation from either transport enters `OllamaInferenceService.cancel`. A running
+   events through one thread-safe channel. The WebSocket adapter is the sole live
+   subscriber and does not call Ollama or accumulate the authoritative reply itself.
+4. Cancellation from REST or WebSocket enters `OllamaInferenceService.cancel`. A running
    stream closes on the next chunk and reaches the same cancelled terminal state as an
    unstarted queued job.
 5. Health endpoints call a service probe; neither configuration presence nor the
@@ -41,12 +41,13 @@ PAT-ARCH-001 (transports are adapters), PAT-ARCH-003 (worker-built prompts), PAT
 
 ## Consequences
 
-- One prompt, queue, model lock, event sequence, and reply writer across transports.
+- One prompt, queue, model lock, event sequence, and reply writer with one live
+  transport.
 - Event replay after reconnect is intentionally absent; the store remains the recovery
   source.
 - Streaming tests use an in-process fake NDJSON client and require no Ollama process.
 
 ## Examples
 
-See ADR-0024 and `REQ-0007`. Implementation examples do not exist until the requirement is
-implemented.
+See ADR-0064 for the WebSocket-only transport decision, ADR-0024 for the retained
+worker/model boundary, and `REQ-0007` plus `REQ-0094`.

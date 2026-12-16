@@ -1,5 +1,4 @@
 import asyncio
-import json
 import logging
 import threading
 
@@ -300,7 +299,7 @@ def test_plain_chat_rest_path_uses_workflow_once_and_publishes_live_traces(svc, 
         assert all("hello" not in str(event.trace) for event in events if event.trace)
 
 
-def test_plain_chat_rest_sse_proves_trace_then_committed_terminal(svc, store, monkeypatch):
+def test_plain_chat_websocket_proves_trace_then_committed_terminal(svc, store, monkeypatch):
     calls = []
     build_started = threading.Event()
     release_build = threading.Event()
@@ -310,7 +309,7 @@ def test_plain_chat_rest_sse_proves_trace_then_committed_terminal(svc, store, mo
 
     def stream(messages, **kwargs):
         calls.append(messages)
-        yield "sse reply"
+        yield "websocket reply"
 
     def blocked_build_messages(job, dispatch):
         build_started.set()
@@ -332,54 +331,47 @@ def test_plain_chat_rest_sse_proves_trace_then_committed_terminal(svc, store, mo
             release_build.set()
 
     with TestClient(app) as c:
-        submitted = c.post(
-            "/api/v1/sessions/s1/messages",
-            headers=AUTH,
-            json={"content": "secret prompt", "client_message_id": "sse-client"},
-        )
-        assert submitted.status_code == 202
-        user_id = submitted.json()["message_id"]
-        assert build_started.wait(timeout=2)
-        releaser = threading.Thread(target=release_after_subscribe)
-        releaser.start()
-
-        with c.stream(
-            "GET",
-            f"/api/v1/sessions/s1/messages/{user_id}/stream",
-            headers=AUTH,
-        ) as response:
-            lines = iter(response.iter_lines())
-            first = [next(lines), next(lines)]
-            assert first[0] == "event: trace"
-            running = json.loads(first[1].removeprefix("data: "))
-            assert running["trace"]["state"] == "running"
-            assert "secret prompt" not in str(running)
-            rest = list(lines)
-
-        frames = []
-        for line in first + rest:
-            if line.startswith("event: "):
-                frames.append({"event": line.removeprefix("event: ")})
-            elif line.startswith("data: "):
-                frames[-1]["data"] = json.loads(line.removeprefix("data: "))
+        with c.websocket_connect("/api/v1/ws/sessions/s1?token=dev") as websocket:
+            websocket.receive_json()
+            websocket.send_json(
+                {
+                    "action": "user_message",
+                    "text": "secret prompt",
+                    "client_message_id": "websocket-client",
+                }
+            )
+            user_event = websocket.receive_json()
+            user_id = user_event["entry"]["id"]
+            assert build_started.wait(timeout=2)
+            releaser = threading.Thread(target=release_after_subscribe)
+            releaser.start()
+            token = websocket.receive_json()
+            reply_event = websocket.receive_json()
+            done = websocket.receive_json()
 
         assert len(calls) == 1
-        assert [frame["event"] for frame in frames] == ["trace", "token", "trace", "done"]
-        terminal_index = next(i for i, frame in enumerate(frames) if frame["event"] == "done")
-        assert terminal_index == len(frames) - 1
-        assert any(frame.get("event") == "trace" for frame in frames[:terminal_index])
-        assert frames[-1]["data"]["reply_id"] is not None
+        assert token == {
+            "type": "token",
+            "message_id": user_id,
+            "content": "websocket reply",
+        }
+        assert [trace["state"] for trace in reply_event["traces"]] == [
+            "running",
+            "succeeded",
+        ]
+        assert "secret prompt" not in str(reply_event["traces"])
+        assert done["reply_id"] is not None
         user = store.get_message("s1", user_id)
         reply = next(
             message for message in store.list_messages("s1") if message["role"] == "assistant"
         )
         assert user["status"] == "completed"
-        assert reply["id"] == frames[-1]["data"]["reply_id"]
+        assert reply["id"] == done["reply_id"]
         assert reply["meta"] == {"reply_to": user_id, "kind": "admin"}
     releaser.join(timeout=2)
 
 
-def test_plain_chat_rest_late_subscriber_receives_only_terminal_state(svc, store, monkeypatch):
+def test_plain_chat_late_websocket_attachment_reads_durable_state(svc, store, monkeypatch):
     monkeypatch.setattr(
         svc._client,
         "chat_stream",
@@ -400,18 +392,13 @@ def test_plain_chat_rest_late_subscriber_receives_only_terminal_state(svc, store
             message for message in store.list_messages("s1") if message["role"] == "assistant"
         )
 
-        with c.stream(
-            "GET",
-            f"/api/v1/sessions/s1/messages/{user_id}/stream",
-            headers=AUTH,
-        ) as response:
-            frames = list(response.iter_lines())
+        with c.websocket_connect("/api/v1/ws/sessions/s1?token=dev") as websocket:
+            snapshot = websocket.receive_json()
 
     assert committed["status"] == "completed"
     assert reply["meta"]["reply_to"] == user_id
-    events = [line.removeprefix("event: ") for line in frames if line.startswith("event: ")]
-    assert events == ["done"]
-    assert events[-1] == "done"
+    assert snapshot["type"] == "snapshot"
+    assert [entry["id"] for entry in snapshot["entries"]] == ["u1", user_id, reply["id"]]
 
 
 def test_rules_training_fallback_uses_production_workflow_and_commits_metadata(store, monkeypatch):

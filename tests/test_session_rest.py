@@ -1,5 +1,6 @@
-"""REST message routes and removal of /api/v1/stream (SPEC-0004, WP-2, items 6-11)."""
+"""REST message routes and removal of retired session streaming routes."""
 
+import asyncio
 import uuid
 
 import pytest
@@ -7,7 +8,8 @@ from fastapi.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
 
 from app.factory import create_app
-from tests.session_helpers import AUTH, FakeInference, wait_idle
+from app.repos import SqliteSessionStore
+from tests.session_helpers import AUTH, FakeInference, make_stub_service, wait_idle
 
 
 def _new_session(client: TestClient) -> str:
@@ -164,9 +166,12 @@ def _route_paths(routes):
             yield from _route_paths(inner.routes)
 
 
-def test_stream_endpoint_removed(stub_client):
+def test_retired_stream_endpoints_are_removed(stub_client):
     # app.routes only lists the wrapper for included routers, so walk into them.
-    assert "/api/v1/stream" not in set(_route_paths(stub_client.app.routes))
+    paths = set(_route_paths(stub_client.app.routes))
+    assert "/api/v1/stream" not in paths
+    retired_suffix = "/messages/" + "{message_id}" + "/str" + "eam"
+    assert not any(path.endswith(retired_suffix) for path in paths)
 
     with pytest.raises(WebSocketDisconnect), stub_client.websocket_connect("/api/v1/stream"):
         pass
@@ -176,3 +181,28 @@ def test_stream_endpoint_removed(stub_client):
         stub_client.websocket_connect("/api/v1/stream", headers=AUTH),
     ):
         pass
+
+
+def test_cancel_rest_adapter_validates_ids_and_delegates():
+    store = SqliteSessionStore(":memory:")
+    store.create_session("s1")
+    store.create_message("s1", "u1", {"role": "user", "content": "hello"}, status="running")
+    service = make_stub_service()
+    try:
+        with TestClient(create_app(services={"inference": service, "session": store})) as client:
+            missing = client.post(
+                "/api/v1/sessions/missing/messages/u1/cancel",
+                headers=AUTH,
+            )
+            assert missing.status_code == 404
+
+            response = client.post(
+                "/api/v1/sessions/s1/messages/u1/cancel",
+                headers=AUTH,
+            )
+            assert response.status_code == 200
+            assert response.json()["cancelled"] is True
+            assert store.get_message("s1", "u1")["status"] == "cancelled"
+    finally:
+        asyncio.run(service.shutdown())
+        store.close()

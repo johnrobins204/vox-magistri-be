@@ -13,7 +13,7 @@ from app.services.build_services import build_services
 from app.services.inference_service import InferenceCancelled, InferenceEvent
 from app.services.tool_service import ToolService
 from app.type_defs import InferenceEventKind
-from tests.session_helpers import AUTH, make_stub_service, wait_idle
+from tests.session_helpers import make_stub_service, wait_idle
 
 
 @pytest.fixture
@@ -282,17 +282,31 @@ def test_trace_events_precede_terminal_and_are_redacted(service, store, monkeypa
 
 
 def test_plain_chat_websocket_sends_trace_before_committed_terminal(service, store, monkeypatch):
+    build_started = threading.Event()
+    subscribed = threading.Event()
     release = threading.Event()
     calls = []
+    original_build_messages = service._build_chat_job_messages
+    original_subscribe = service.subscribe
 
     def stream(messages, **kwargs):
         calls.append(messages)
-        assert release.wait(timeout=2)
         yield "ws reply"
 
+    def blocked_build_messages(job, dispatch):
+        build_started.set()
+        assert release.wait(timeout=2)
+        return original_build_messages(job, dispatch)
+
+    def recording_subscribe(message_id, *, include_traces=False):
+        subscription = original_subscribe(message_id, include_traces=include_traces)
+        subscribed.set()
+        return subscription
+
     monkeypatch.setattr(service._client, "chat_stream", stream)
+    monkeypatch.setattr(service, "_build_chat_job_messages", blocked_build_messages)
+    monkeypatch.setattr(service, "subscribe", recording_subscribe)
     app = create_app(services={"inference": service, "session": store})
-    timer = threading.Timer(0.1, release.set)
 
     with TestClient(app) as client:
         with client.websocket_connect("/api/v1/ws/sessions/s1?token=dev") as websocket:
@@ -305,7 +319,9 @@ def test_plain_chat_websocket_sends_trace_before_committed_terminal(service, sto
                 }
             )
             entry = websocket.receive_json()
-            timer.start()
+            assert build_started.wait(timeout=2)
+            assert subscribed.wait(timeout=2)
+            release.set()
             terminal_sequence = [
                 websocket.receive_json(),
                 websocket.receive_json(),
@@ -329,64 +345,6 @@ def test_plain_chat_websocket_sends_trace_before_committed_terminal(service, sto
         assert store.get_message("s1", user_id)["status"] == "completed"
         assert reply["content"] == "ws reply"
         assert reply["meta"] == {"reply_to": user_id, "kind": "admin"}
-    timer.cancel()
-
-
-def test_production_rest_sse_delivers_live_trace_for_migrated_tool(monkeypatch):
-    repos = make_default_repos()
-    store = repos["session"]
-    store.create_session("s1")
-    services = build_services(repos, enable_tool_discovery=True)
-    service = services["inference"]
-    prompt_started = threading.Event()
-    release_prompt = threading.Event()
-    subscribed = threading.Event()
-    original_build_prompt = monster.build_monster_prompt
-    original_subscribe = service.subscribe
-
-    def blocked_prompt(text):
-        prompt_started.set()
-        assert release_prompt.wait(timeout=2)
-        return original_build_prompt(text)
-
-    def recording_subscribe(message_id, *, include_traces=False):
-        subscription = original_subscribe(message_id, include_traces=include_traces)
-        subscribed.set()
-        return subscription
-
-    monkeypatch.setattr(monster, "build_monster_prompt", blocked_prompt)
-    monkeypatch.setattr(service, "subscribe", recording_subscribe)
-    monkeypatch.setattr(service._client, "chat", lambda messages, **kwargs: "tool reply")
-    app = create_app(services=services)
-
-    def release_after_subscribe():
-        if subscribed.wait(timeout=2):
-            release_prompt.set()
-
-    releaser = threading.Thread(target=release_after_subscribe)
-    with TestClient(app) as client:
-        submitted = client.post(
-            "/api/v1/sessions/s1/messages",
-            headers=AUTH,
-            json={"content": "/monster Zorbax"},
-        )
-        message_id = submitted.json()["message_id"]
-        assert prompt_started.wait(timeout=2)
-        releaser.start()
-
-        with client.stream(
-            "GET",
-            f"/api/v1/sessions/s1/messages/{message_id}/stream",
-            headers=AUTH,
-        ) as response:
-            frames = list(response.iter_lines())
-        completed_status = store.get_message("s1", message_id)["status"]
-
-    releaser.join(timeout=2)
-    assert subscribed.is_set()
-    events = [line.removeprefix("event: ") for line in frames if line.startswith("event: ")]
-    assert events == ["trace", "token", "trace", "done"]
-    assert completed_status == "completed"
 
 
 def test_production_websocket_delivers_live_trace_for_migrated_tool(monkeypatch):
@@ -444,7 +402,7 @@ def test_production_websocket_delivers_live_trace_for_migrated_tool(monkeypatch)
     assert completed_status == "completed"
 
 
-def test_rules_rest_sse_delivers_registered_workflow_trace_before_terminal(monkeypatch):
+def test_rules_websocket_delivers_registered_workflow_trace_before_terminal(monkeypatch):
     store = SqliteSessionStore(":memory:")
     store.create_session("s1")
     tools = ToolService(
@@ -481,31 +439,39 @@ def test_rules_rest_sse_delivers_registered_workflow_trace_before_terminal(monke
 
     releaser = threading.Thread(target=release_after_subscribe)
     try:
-        with TestClient(app) as client:
-            submitted = client.post(
-                "/api/v1/sessions/s1/messages",
-                headers=AUTH,
-                json={"content": "/rules an uncatalogued rule"},
+        with (
+            TestClient(app) as client,
+            client.websocket_connect("/api/v1/ws/sessions/s1?token=dev") as websocket,
+        ):
+            websocket.receive_json()
+            websocket.send_json(
+                {
+                    "action": "user_message",
+                    "text": "/rules an uncatalogued rule",
+                }
             )
-            assert submitted.status_code == 202
-            message_id = submitted.json()["message_id"]
+            user = websocket.receive_json()["entry"]
             assert workflow_started.wait(timeout=2)
             releaser.start()
-
-            with client.stream(
-                "GET",
-                f"/api/v1/sessions/s1/messages/{message_id}/stream",
-                headers=AUTH,
-            ) as response:
-                lines = list(response.iter_lines())
+            token = websocket.receive_json()
+            reply = websocket.receive_json()
+            done = websocket.receive_json()
     finally:
         release_workflow.set()
         releaser.join(timeout=2)
         asyncio.run(service.shutdown())
         store.close()
 
-    events = [line.removeprefix("event: ") for line in lines if line.startswith("event: ")]
-    assert events == ["trace", "token", "trace", "done"]
+    assert token == {
+        "type": "token",
+        "message_id": user["id"],
+        "content": "streamed rules",
+    }
+    assert [trace["state"] for trace in reply["traces"]] == [
+        "running",
+        "succeeded",
+    ]
+    assert done == {"type": "done", "message_id": user["id"], "reply_id": reply["entry"]["id"]}
     assert subscribed.is_set()
 
 

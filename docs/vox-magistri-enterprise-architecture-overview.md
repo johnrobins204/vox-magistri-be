@@ -105,13 +105,12 @@ material ([message helpers](../app/services/messages.py)).
 
 ### 5. Integration
 
-The backend exposes three delivery patterns, while the React client uses REST
-for state operations and WebSocket for live inference events:
+The backend uses two delivery patterns, with REST for state operations and
+WebSocket as the sole live inference transport:
 
 | Interface | Purpose |
 |---|---|
 | REST API | Session, campaign, reference, world, encounter, mutation, and turn operations |
-| SSE | Backend endpoint for ordered inference events for one submitted message; not used by the React client |
 | WebSocket | Current client transport for live tokens, status, cancellation, and durable result events |
 
 The contracts are versioned and checked in

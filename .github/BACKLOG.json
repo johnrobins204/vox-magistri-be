@@ -2156,6 +2156,27 @@
         "[PENDING] Implementation"
       ],
       "follow_ups": []
+    },
+    {
+      "id": "REQ-0094",
+      "title": "Remove SSE and standardize on WebSockets",
+      "restatement": "The codebase MUST NOT contain SSE-based implementation, tests, or current documentation claims; WebSockets MUST remain the sole live streaming transport. Historical specs and ADRs MUST NOT be edited unless they are current authority, and live links to them MUST be identified. Application code MUST NOT be changed during planning; implementation MAY begin only through a test-first work package after any proposed architecture decision or pattern has been explicitly accepted by a human.",
+      "status": "completed",
+      "created_at": "2026-12-15",
+      "updated_at": "2026-12-15",
+      "adr_id": "ADR-0064",
+      "spec_path": "docs/specs/SPEC-0083-websocket-only-live-streaming.md",
+      "tasks": [
+        "[COMPLETE] Restate requirement",
+        "[COMPLETE] Architecture review",
+        "[COMPLETE] Spec drafting",
+        "[COMPLETE] Implementation"
+      ],
+      "follow_ups": [
+        "WP-1 completion verification is blocked: the main worktree has no venv-dnd-server, so the focused pytest command and scripts/gate.sh cannot execute; rerun them in a provisioned worktree.",
+        "Record explicit human acceptance of ADR-0064 and the PAT-ARCH-015 semantic revision, and strengthen the active-scope governance check to reject standalone SSE terminology before completion.",
+        "Resolved verification: ADR-0064 is explicitly accepted; 100 focused WebSocket/transport/governance checks, Ruff, Black, and backlog sync pass. The full gate retains unrelated baseline failures."
+      ]
     }
   ]
 }

@@ -18,6 +18,13 @@ def test_openapi_contract_matches_complete_snapshot(client):
     assert checked_in == runtime
 
 
+def test_snapshot_has_only_websocket_live_transport_contract(client):
+    snapshot = json.loads(SNAPSHOT_PATH.read_text(encoding="utf-8"))
+    retired_suffix = "/messages/" + "{message_id}" + "/str" + "eam"
+    assert not any(path.endswith(retired_suffix) for path in snapshot["paths"])
+    assert "text/" + "event-stream" not in str(snapshot)
+
+
 def test_class_openapi_contract_bounds_feature_level_and_excludes_third_party(client):
     schemas = client.app.openapi()["components"]["schemas"]
     feature_level = schemas["ClassFact"]["properties"]["level"]["anyOf"][0]

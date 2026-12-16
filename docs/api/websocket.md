@@ -2,6 +2,9 @@
 
 Endpoint: `ws://host/api/v1/ws/sessions/{session_id}`
 
+This is the application's sole live streaming transport. REST endpoints submit,
+cancel, and read durable state but do not deliver live inference events.
+
 ## Local connection authentication
 
 Browser clients append `token`, exactly once, as a URL-encoded query parameter:

@@ -15,7 +15,7 @@ campaign tools, characters, combat tracking, and reference browsing.
 - Combat tracking and auditable game-state mutations
 - Curated class, species, weapon, creature, and rules-reference data
 - Slash tools for rolls, attacks, encounters, monsters, rules, and narration
-- REST and WebSocket session updates
+- REST session operations and WebSocket live session updates
 - React/Vite client with browser-based tests
 - SQLite persistence across backend restarts
 
@@ -132,8 +132,8 @@ history. Delete it to start with an empty local database.
 
 The backend exposes versioned endpoints under `/api/v1`, including:
 
-- `/sessions`: session creation, messages, SSE streaming, corrections,
-  regeneration, and cancellation
+- `/sessions`: session creation, messages, corrections, regeneration, and
+  cancellation
 - `/sessions/{session_id}/opening`: idempotent opening narration
 - `/sessions/{session_id}/turn-workflow`: turn draft, preview, restart, cancel,
   and commit operations
