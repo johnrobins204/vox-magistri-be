@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { MutableRefObject } from "react";
-import type { TurnDraft } from "../types";
+import type { TurnDraft } from "../../types";
 
 export const EMPTY_TURN_DRAFT: TurnDraft = {
   text: "",

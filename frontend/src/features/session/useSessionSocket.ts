@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Message, WsEvent } from "../types";
-import { toWebSocketUrl } from "../shared/lib/config";
+import type { Message, WsEvent } from "../../types";
+import { toWebSocketUrl } from "../../shared/lib/config";
 
 export type SocketConnectionState = "connecting" | "open" | "closed" | "error";
 

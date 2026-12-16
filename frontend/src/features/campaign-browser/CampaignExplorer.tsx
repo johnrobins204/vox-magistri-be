@@ -11,7 +11,7 @@ import {
   REFERENCE_NODES,
   searchCampaignExplorerNodes,
   searchCampaignNotes,
-} from "../../shared/lib/campaignExplorer";
+} from "./campaignExplorer";
 import { getCampaignNotes } from "../../shared/lib/api";
 import type { CampaignNote, WorldEntity } from "../../types";
 import { CampaignNoteEditor } from "./CampaignNoteEditor";

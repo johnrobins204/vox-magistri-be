@@ -15,8 +15,8 @@ import type { Character } from "./shared/lib/character";
 import { AboutModal } from "./shared/shell/AboutModal";
 import { NewCampaignModal } from "./features/campaign-browser/NewCampaignModal";
 import { useTurnsLogic } from "./features/turns";
-import { sortEntriesByNewest } from "./hooks/useSessionSocket";
-import { useCampaignRoster } from "./hooks/useCampaignRoster";
+import { sortEntriesByNewest } from "./features/session/useSessionSocket";
+import { useCampaignRoster } from "./features/campaign-browser/useCampaignRoster";
 import { useSessionSync } from "./hooks/useSessionSync";
 import { useWorkspaceShell } from "./hooks/useWorkspaceShell";
 

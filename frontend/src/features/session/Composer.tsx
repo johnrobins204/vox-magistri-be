@@ -6,7 +6,7 @@ import {
   type TurnDraftPlanStep,
   type TurnPlanAbility,
 } from "../../shared/lib/api";
-import { applyToolSelection, filterTools, slashQuery } from "../../shared/lib/slash";
+import { applyToolSelection, filterTools, slashQuery } from "./slash";
 import type { ToolInfo } from "../../types";
 import { SlashPicker } from "./SlashPicker";
 

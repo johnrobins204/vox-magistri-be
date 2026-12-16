@@ -11,7 +11,7 @@ import {
   generateCampaignPrompt,
   listMessages,
   openSession,
-} from "../shared/lib/api";
+} from "../../shared/lib/api";
 import {
   loadActiveId,
   loadRoster,
@@ -21,9 +21,9 @@ import {
   saveRoster,
   sendableHero,
   upsertCharacter,
-} from "../shared/lib/roster";
-import type { Character } from "../shared/lib/character";
-import type { CampaignSetup, Message } from "../types";
+} from "../../shared/lib/roster";
+import type { Character } from "../../shared/lib/character";
+import type { CampaignSetup, Message } from "../../types";
 
 export interface UseCampaignRosterParams {
   sessionStorageKey: string;

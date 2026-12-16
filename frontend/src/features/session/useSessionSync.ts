@@ -17,7 +17,10 @@ import { isCanon } from "../shared/lib/corrections";
 import { sendableHero } from "../shared/lib/roster";
 import type { Character } from "../shared/lib/character";
 import type { Message, WorldEntity, WsEvent } from "../types";
-import { sortEntriesByNewest, useSessionSocket } from "./useSessionSocket";
+import {
+  sortEntriesByNewest,
+  useSessionSocket,
+} from "../features/session/useSessionSocket";
 
 export interface UseSessionSyncParams {
   sessionStorageKey: string;

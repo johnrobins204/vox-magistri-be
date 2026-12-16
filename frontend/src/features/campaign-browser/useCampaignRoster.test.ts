@@ -1,9 +1,9 @@
 import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import * as api from "../shared/lib/api";
-import * as rosterLib from "../shared/lib/roster";
-import type { Character } from "../shared/lib/character";
-import { useCampaignRoster } from "./useCampaignRoster";
+import * as api from "../../shared/lib/api";
+import * as rosterLib from "../../shared/lib/roster";
+import type { Character } from "../../shared/lib/character";
+import { useCampaignRoster } from "../../hooks/useCampaignRoster";
 
 vi.mock("../shared/lib/api", () => ({
   createSession: vi.fn(),

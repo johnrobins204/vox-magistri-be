@@ -7,11 +7,12 @@ managing campaigns and playing through the FastAPI backend.
 
 - Campaign creation, restoration, and switching
 - Character creation, rosters, and character details
-- Narrative chat and server-owned turn drafting, preview, and commit
-- Session persistence and real-time WebSocket events
+- Guided full-character wizard and reference-backed consequence selection
+- Narrative/admin chat and server-owned turn drafting, preview, and commit
+- Session persistence, REST SSE streaming, and real-time WebSocket events
 - World entities, campaign notes, manual pins, and contextual entity cards
 - Encounter and combat tracking
-- Species, weapon, creature, and rules-reference browsing
+- Class, species, weapon, creature, and rules-reference browsing
 - Slash-tool selection and roll/attack result cards
 - Narrative corrections and reply regeneration
 
@@ -66,10 +67,16 @@ npm run preview  # Preview the production build
 ## Structure
 
 - `src/App.tsx`: campaign, session, playboard, and turn lifecycle
-- `src/components/`: game UI, dialogs, world tools, and reference views
-- `src/lib/config.ts`: API URL/token and WebSocket URL derivation
-- `src/lib/api.ts`: typed REST calls
-- `src/lib/ws.ts`: typed WS connector + event forwarding
+- `src/features/`: feature-owned session, combat, campaign, character, world, and
+  reference components with their focused tests
+- `src/hooks/`: campaign, character-roster, turn, and WebSocket lifecycle hooks
+- `src/shared/lib/config.ts`: API URL/token and WebSocket URL derivation
+- `src/shared/lib/api.ts`: typed REST calls
+- `src/shared/lib/ws.ts`: typed WS connector and event forwarding
+- `src/shared/lib/`: character documents, corrections, mentions, roster, slash,
+  streaming, and world helpers
+- `src/shared/shell/`: application shell, menu, and About UI
+- `src/shared/ui/`: reusable UI primitives and scene-level components
 - `src/types.ts`: shared client-side contract types
 - `src/index.css`: the one global stylesheet import owner
 - `src/styles/base/`: primitive, semantic, and shared component-layer styles
