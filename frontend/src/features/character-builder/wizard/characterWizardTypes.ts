@@ -1,9 +1,10 @@
 import { createElement, type ReactNode } from 'react'
-import type { Character } from '../../../shared/lib/character'
+import { setCharacterPath, type Character, type CharacterPath, type CharacterPathValue } from '../../../shared/lib/character'
+export { setCharacterPath }
 
 export interface CharacterWizardStepProps {
   draft: Character
-  onPatch: (path: string, value: unknown) => void
+  onPatch: <P extends CharacterPath>(path: P, value: CharacterPathValue<P>) => void
 }
 
 export const STEP_HEADINGS = [
@@ -191,21 +192,6 @@ const ownership: Array<{ heading: (typeof STEP_HEADINGS)[number], paths: string[
 
 export const FIELD_OWNERSHIP = ownership
 
-export function setCharacterPath(character: Character, path: string, value: unknown): Character {
-  const parts = path.split('.')
-  const clone = structuredClone(character)
-  let cursor: Record<string, unknown> | unknown[] = clone as unknown as Record<string, unknown>
-  for (const part of parts.slice(0, -1)) {
-    cursor = (Array.isArray(cursor) ? cursor[Number(part)] : cursor[part]) as
-      | Record<string, unknown>
-      | unknown[]
-  }
-  const final = parts.at(-1)!
-  if (Array.isArray(cursor)) cursor[Number(final)] = value
-  else cursor[final] = value
-  return clone
-}
-
 interface BaseFieldProps {
   path: string
   label: string
@@ -228,7 +214,7 @@ export function TextField({
       maxLength,
       rows: multiline ? 4 : undefined,
       onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
-        onPatch(path, nullable && event.target.value === '' ? null : event.target.value),
+        onPatch(path as CharacterPath, (nullable && event.target.value === '' ? null : event.target.value) as never),
     }))
 }
 
@@ -251,7 +237,7 @@ export function NumberField({
       max,
       step,
       onChange: (event: React.ChangeEvent<HTMLInputElement>) =>
-        onPatch(path, nullable && event.target.value === '' ? null : Number(event.target.value)),
+        onPatch(path as CharacterPath, (nullable && event.target.value === '' ? null : Number(event.target.value)) as never),
     }))
 }
 
@@ -264,16 +250,18 @@ export function BooleanField({
       'data-character-path': path,
       checked: value,
       onChange: (event: React.ChangeEvent<HTMLInputElement>) =>
-        onPatch(path, event.target.checked),
+        onPatch(path as CharacterPath, (event.target.checked) as never),
     }),
     createElement('span', null, label))
 }
+
+export type SelectOption = string | { value: string; label: string }
 
 export function SelectField({
   path, label, value, options, onPatch, nullable = false,
 }: BaseFieldProps & {
   value: string
-  options: readonly string[]
+  options: readonly SelectOption[]
   nullable?: boolean
 }) {
   return createElement('label', { className: 'form-field' },
@@ -282,10 +270,10 @@ export function SelectField({
       'data-character-path': path,
       value,
       onChange: (event: React.ChangeEvent<HTMLSelectElement>) =>
-        onPatch(path, nullable && event.target.value === '' ? null : event.target.value),
+        onPatch(path as CharacterPath, (nullable && event.target.value === '' ? null : event.target.value) as never),
     },
     nullable ? createElement('option', { value: '' }, '—') : null,
-    ...options.map((option) => createElement('option', { key: option, value: option }, option))))
+    ...options.map((option) => { const v = typeof option === 'string' ? option : option.value; const l = typeof option === 'string' ? option : option.label; return createElement('option', { key: v, value: v }, l); })))
 }
 
 export function StringListField({
@@ -302,12 +290,12 @@ export function StringListField({
       }),
       createElement('button', {
         type: 'button',
-        onClick: () => onPatch(path, values.filter((_, candidate) => candidate !== index)),
+        onClick: () => onPatch(path as CharacterPath, (values.filter((_, candidate) => candidate !== index)) as never),
       }, `Remove ${label} ${index + 1}`))),
     createElement('button', {
       type: 'button',
       disabled: maxItems !== undefined && values.length >= maxItems,
-      onClick: () => onPatch(path, [...values, '']),
+      onClick: () => onPatch(path as CharacterPath, ([...values, '']) as never),
     }, `Add ${label}`))
 }
 
@@ -317,7 +305,7 @@ export function NumberMapField({
   const rename = (oldKey: string, newKey: string) => {
     if (newKey === oldKey) return
     const entries = Object.entries(value).filter(([key]) => key !== oldKey)
-    onPatch(path, Object.fromEntries([...entries, [newKey, value[oldKey]]]))
+    onPatch(path as CharacterPath, Object.fromEntries([...entries, [newKey, value[oldKey]]]) as never)
   }
   return createElement('fieldset', { className: 'wizard-map' },
     createElement('legend', null, label),
@@ -338,13 +326,14 @@ export function NumberMapField({
       }),
       createElement('button', {
         type: 'button',
-        onClick: () => onPatch(path, Object.fromEntries(
-          Object.entries(value).filter(([candidate]) => candidate !== key),
-        )),
+        onClick: () => onPatch(
+          path as CharacterPath,
+          Object.fromEntries(Object.entries(value).filter(([candidate]) => candidate !== key)) as never,
+        ),
       }, `Remove ${key || label}`))),
     createElement('button', {
       type: 'button',
-      onClick: () => onPatch(path, { ...value, [`new_${Object.keys(value).length + 1}`]: 0 }),
+      onClick: () => onPatch(path as CharacterPath, { ...value, [`new_${Object.keys(value).length + 1}`]: 0 } as never),
     }, `Add ${label}`))
 }
 
@@ -367,10 +356,10 @@ export function CollectionEditor<T>({
     renderItem(value, index),
     createElement('button', {
       type: 'button',
-      onClick: () => onPatch(path, values.filter((_, candidate) => candidate !== index)),
+      onClick: () => onPatch(path as CharacterPath, (values.filter((_, candidate) => candidate !== index)) as never),
     }, `Remove ${label} ${index + 1}`))),
     createElement('button', {
       type: 'button',
-      onClick: () => onPatch(path, [...values, createValue()]),
+      onClick: () => onPatch(path as CharacterPath, ([...values, createValue()]) as never),
     }, `Add ${label}`))
 }

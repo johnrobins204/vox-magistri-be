@@ -3,6 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException
 
 from app.deps import get_reference
 from app.schemas.v1 import (
+    BackgroundListResp,
     ClassesListResp,
     CreatureListResp,
     RuleListResp,
@@ -11,6 +12,13 @@ from app.schemas.v1 import (
 )
 
 router = APIRouter(prefix="/api/v1/reference", tags=["reference"])
+
+
+@router.get("/backgrounds", response_model=BackgroundListResp)
+def list_backgrounds(reference=Depends(get_reference)):
+    if not reference or reference.get("backgrounds") is None:
+        raise HTTPException(status_code=503, detail="Reference data unavailable")
+    return {"backgrounds": reference["backgrounds"]}
 
 
 @router.get("/classes", response_model=ClassesListResp)

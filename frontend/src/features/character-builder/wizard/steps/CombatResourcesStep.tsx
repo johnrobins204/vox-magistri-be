@@ -16,7 +16,7 @@ function ResourceMap({
   values,
   onPatch,
 }: {
-  path: string
+  path: 'economy_profile.resources.features' | 'economy_profile.resources.inventory_charges'
   label: string
   values: Record<string, CharacterPersistentResource>
   onPatch: CharacterWizardStepProps['onPatch']

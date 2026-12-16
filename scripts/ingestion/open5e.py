@@ -11,6 +11,7 @@ import sys
 from pathlib import Path
 
 from scripts.ingestion import (
+    backgrounds,
     classes,
     config,
     creatures,
@@ -20,6 +21,7 @@ from scripts.ingestion import (
 )
 
 _INGEST_OWNERS = {
+    "backgrounds": backgrounds,
     "classes": classes,
     "conditions": rules_conditions,
     "creatures": creatures,
@@ -27,6 +29,7 @@ _INGEST_OWNERS = {
     "weapons": weapons,
 }
 _MEASURE_OWNERS = {
+    "backgrounds": backgrounds,
     "conditions": rules_conditions,
     "creatures": creatures,
     "rules": rules_conditions,
@@ -47,7 +50,7 @@ def _dispatch_ingest(
         return owner.ingest_classes(snapshot_dir, out_path)
     if owner is rules_conditions:
         return owner.ingest(dataset, snapshot_dir, out_path, overlay_path)
-    if owner is creatures or owner is weapons:
+    if owner is backgrounds or owner is creatures or owner is weapons:
         return owner.ingest(snapshot_dir, out_path, overlay_path)
     raise ValueError(f"{dataset!r} has no ingestion owner")
 
@@ -57,7 +60,7 @@ def _dispatch_measure(dataset: str) -> dict:
     owner = _MEASURE_OWNERS.get(dataset)
     if owner is rules_conditions:
         return owner.measure_projection(dataset, entries)
-    if owner is creatures or owner is weapons:
+    if owner is backgrounds or owner is creatures or owner is weapons:
         return owner.measure_projection(entries)
     raise ValueError(f"{dataset!r} has no measurement owner")
 

@@ -6,6 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints, constr, mo
 
 from app.models.character.character import Character
 from app.models.encounter import CombatParticipant, EncounterState
+from app.reference.backgrounds import Background
 from app.reference.classes import ClassCatalogEntry
 from app.reference.creatures import Creature
 from app.reference.rules import Rule
@@ -360,6 +361,14 @@ class SessionSnapshotResp(BaseModel):
 # ============================================================
 # Reference Data (SPEC-0011, PAT-ARCH-005 envelope)
 # ============================================================
+
+
+class BackgroundListResp(BaseModel):
+    """Read-only backgrounds catalog envelope."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    backgrounds: list[Background]
 
 
 class SpeciesListResp(BaseModel):

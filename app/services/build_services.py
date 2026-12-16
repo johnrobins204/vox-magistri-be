@@ -3,6 +3,7 @@
 from typing import Any
 
 from app.config import get_settings
+from app.reference.backgrounds import load_backgrounds
 from app.reference.classes import load_classes
 from app.reference.creatures import CREATURES_PATH, Creature
 from app.reference.loader import load_entries
@@ -42,6 +43,7 @@ def build_services(repos: dict[str, Any], enable_tool_discovery: bool = True) ->
     )
 
     reference = {
+        "backgrounds": load_backgrounds(),
         "classes": load_classes(),
         "species": load_species(),
         "weapons": load_entries(WEAPONS_PATH, Weapon, "weapons"),

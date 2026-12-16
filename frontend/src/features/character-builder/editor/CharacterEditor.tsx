@@ -1,3 +1,4 @@
+import type { CharacterPath, CharacterPathValue } from '../../../shared/lib/character'
 import { useEffect, useRef, useState } from 'react'
 import '../../../styles/modules/CharacterWizardModal.module.css'
 import { normalizeCharacter, type Character } from '../../../shared/lib/character'
@@ -345,7 +346,7 @@ export function CharacterEditor({
     return () => document.removeEventListener('keydown', cancel)
   }, [onCancel])
 
-  const patch = (path: string, value: unknown) => {
+  const patch = <P extends CharacterPath>(path: P, value: CharacterPathValue<P>) => {
     setDraft((current) => setCharacterPath(current, path, value))
     setError('')
   }

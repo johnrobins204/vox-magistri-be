@@ -25,6 +25,7 @@ DOCUMENT_ALLOWLIST: dict[str, list[str]] = {
     "rules": DEFAULT_DOCUMENTS,
     "weapons": DEFAULT_DOCUMENTS,
     "classes": [SRD_2024],
+    "backgrounds": DEFAULT_DOCUMENTS,
 }
 PROJECTION: dict[str, tuple[str, ...]] = {
     "creatures": (
@@ -63,8 +64,9 @@ PROJECTION: dict[str, tuple[str, ...]] = {
     ),
 }
 CONSUMERS: dict[str, str] = {
-    "creatures": "/monster tool (REQ-0031)",
-    "rules": "/rules tool (REQ-0024)",
+    "creatures": "GET /api/v1/reference/creatures",
+    "rules": "GET /api/v1/reference/rules",
     "weapons": "GET /api/v1/reference/weapons",
-    "classes": "read-only class and subclass selection (REQ-0088)",
+    "classes": "GET /api/v1/reference/classes",
+    "backgrounds": "GET /api/v1/reference/backgrounds",
 }

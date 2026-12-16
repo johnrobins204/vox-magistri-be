@@ -507,7 +507,7 @@ export function isCharacter(value: unknown): value is Character {
   );
 }
 
-function formatSlugLabel(slug: string): string {
+export function formatSlugLabel(slug: string): string {
   return slug
     .split(/[-_]+/)
     .filter(Boolean)
@@ -535,4 +535,43 @@ export function formatClassSummary(character: CharacterResp): string {
       return `${base}${sub} ${entry.level}`;
     })
     .join(" / ");
+}
+
+type Primitive = string | number | boolean | bigint | symbol | null | undefined;
+
+export type Path<T, Depth extends number[] = []> =
+  Depth["length"] extends 8 ? never :
+  T extends Primitive ? never :
+  T extends ReadonlyArray<infer Item> ? `${number}` | `${number}.${Path<Item, [...Depth, 1]>}` :
+  T extends object ? {
+    [K in keyof T & string]: K | (Path<T[K], [...Depth, 1]> extends infer Sub extends string ? `${K}.${Sub}` : never)
+  }[keyof T & string] : never;
+
+export type PathValue<T, P extends string> =
+  P extends `${infer Head}.${infer Tail}` ?
+    Head extends keyof T ? PathValue<T[Head], Tail> :
+    T extends ReadonlyArray<infer Item> ? (Head extends `${number}` ? PathValue<Item, Tail> : never) :
+    T extends Record<string, infer Val> ? PathValue<Val, Tail> : never :
+  P extends keyof T ? T[P] :
+  T extends ReadonlyArray<infer Item> ? (P extends `${number}` ? Item : never) :
+  T extends Record<string, infer Val> ? Val : never;
+
+export type CharacterPath = Path<Character>;
+export type CharacterPathValue<P extends CharacterPath> = PathValue<Character, P>;
+
+export function setCharacterPath<P extends CharacterPath>(
+  character: Character,
+  path: P,
+  value: CharacterPathValue<P>,
+): Character {
+  const parts = String(path).split(".");
+  const clone = structuredClone(character);
+  let cursor: Record<string, unknown> | unknown[] = clone as unknown as Record<string, unknown>;
+  for (const part of parts.slice(0, -1)) {
+    cursor = (Array.isArray(cursor) ? cursor[Number(part)] : cursor[part]) as Record<string, unknown> | unknown[];
+  }
+  const final = parts.at(-1)!;
+  if (Array.isArray(cursor)) cursor[Number(final)] = value;
+  else cursor[final] = value;
+  return clone;
 }

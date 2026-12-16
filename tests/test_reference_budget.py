@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pytest
 
-from scripts.ingestion import classes, creatures, rules_conditions, weapons
+from scripts.ingestion import backgrounds, classes, creatures, rules_conditions, weapons
 
 ROOT = Path(__file__).resolve().parents[1]
 APP_DIR = ROOT / "app"
@@ -28,6 +28,7 @@ LEGACY_INGEST_MODULE = b"scripts.ingest_open5e"
 LEGACY_INGEST_NAME = "ingest_open5e"
 FOCUSED_INGESTION_MODULES = {
     "attribution.py",
+    "backgrounds.py",
     "classes.py",
     "config.py",
     "core.py",
@@ -36,7 +37,7 @@ FOCUSED_INGESTION_MODULES = {
     "rules_conditions.py",
     "weapons.py",
 }
-GENERATED_DATASETS = ("weapons", "creatures", "classes", "rules", "conditions")
+GENERATED_DATASETS = ("backgrounds", "weapons", "creatures", "classes", "rules", "conditions")
 GENERATED_DATASET_BASELINES = tuple(
     dataset for dataset in GENERATED_DATASETS if (REFERENCE_DIR / f"{dataset}.json").exists()
 )
@@ -80,6 +81,7 @@ OPEN5E_DOMAIN_FUNCTIONS = {
 }
 
 OPEN5E_MODELS: dict[str, tuple[str, str]] = {
+    "backgrounds": ("app.reference.backgrounds", "Background"),
     "weapons": ("app.reference.weapons", "Weapon"),
     "rules": ("app.reference.rules", "Rule"),
     "creatures": ("app.reference.creatures", "Creature"),
@@ -93,6 +95,8 @@ def _entry_count(path: Path) -> int:
 
 
 def _ingest_generated_dataset(dataset: str, snapshot_dir: Path, output: Path) -> int:
+    if dataset == "backgrounds":
+        return backgrounds.ingest(snapshot_dir, output)
     if dataset == "classes":
         return classes.ingest_classes(snapshot_dir, output)
     if dataset == "creatures":
