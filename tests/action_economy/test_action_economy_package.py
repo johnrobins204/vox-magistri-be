@@ -12,6 +12,13 @@ from pydantic import BaseModel
 import app.models.action_economy as action_economy
 from app.models.character.character import Character
 from app.models.encounter import EncounterState
+from tests.fixtures.action_economy_helpers import (
+    character_document,
+    encounter_document,
+    npc_profile_document,
+    participant_document,
+)
+from tests.fixtures.session_helpers import without_updated_at as _without_updated_at
 
 EXPECTED_PUBLIC_NAMES = [
     "EconomyCombatStats",
@@ -29,16 +36,6 @@ EXPECTED_PUBLIC_NAMES = [
 
 ROOT = Path(__file__).resolve().parents[2]
 PACKAGE = ROOT / "app" / "models" / "action_economy"
-
-
-def _without_updated_at(value):
-    if isinstance(value, dict):
-        return {
-            key: _without_updated_at(item) for key, item in value.items() if key != "updated_at"
-        }
-    if isinstance(value, list):
-        return [_without_updated_at(item) for item in value]
-    return value
 
 
 def test_root_public_exports_are_exact_and_match_wildcard_imports():
@@ -139,99 +136,21 @@ def test_action_economy_layout_uses_the_approved_package_split():
 
 def test_character_encounter_and_npc_documents_keep_their_exact_shapes():
     character = Character.model_validate(
-        {
-            "id": "hero-1",
-            "identity": {
-                "species_slug": "",
-                "subspecies_slug": "",
-                "background_slug": "",
-                "alignment": None,
-                "pronouns": "",
-                "name": "Aria",
-                "age": "",
-                "height": "",
-                "weight": "",
-                "eyes": "",
-                "skin": "",
-                "hair": "",
-                "appearance": "",
-                "personality_traits": [],
-                "ideals": [],
-                "bonds": [],
-                "flaws": [],
-                "backstory": "",
-            },
-            "hit_points": {
-                "current": 8,
-                "maximum": 10,
-                "temporary": 0,
-                "hit_dice_current": {},
-                "hit_dice_max": {},
-                "death_successes": 0,
-                "death_failures": 0,
-            },
-            "abilities": {
-                "strength": 10,
-                "dexterity": 10,
-                "constitution": 10,
-                "intelligence": 10,
-                "wisdom": 10,
-                "charisma": 10,
-            },
-            "proficiencies": {
-                "saving_throws": [],
-                "half_skills": [],
-                "skills": [],
-                "expertise": [],
-                "armor": [],
-                "weapons": [],
-                "tools": [],
-                "languages": ["Common"],
-            },
-            "progression": {
-                "classes": [],
-                "xp": 0,
-                "milestone_leveling": True,
-                "feats": [],
-            },
-            "skills": {
-                "misc_skill_bonuses": {},
-                "misc_save_bonuses": {},
-                "passive_bonuses": {},
-            },
-            "spellcasting": {
-                "spellcasting_ability": None,
-                "slots": {},
-                "pact_slots": None,
-                "spells": [],
-                "dc_bonus": 0,
-                "attack_bonus": 0,
-            },
-            "economy_profile": {
-                "combat_stats": {
-                    "speed_walk": 30,
-                    "speed_fly": 0,
-                    "speed_swim": 0,
-                    "speed_climb": 0,
-                    "speed_burrow": 0,
-                    "armor_class": 10,
-                    "initiative_bonus": 0,
-                    "passive_perception": 10,
-                    "passive_investigation": 10,
-                    "passive_insight": 10,
-                },
+        character_document(
+            name="Aria",
+            current_hp=8,
+            economy_profile={
                 "resources": {
-                    "features": {},
                     "inventory_charges": {
                         "potion": {
                             "remaining": 1,
                             "maximum": 1,
                             "recharge_on": "none",
                         }
-                    },
-                },
+                    }
+                }
             },
-        }
+        )
     )
     character_shape = character.model_dump(mode="json")
 
@@ -285,81 +204,31 @@ def test_character_encounter_and_npc_documents_keep_their_exact_shapes():
         },
     }
 
-    participant = {
-        "id": "wolf",
-        "name": "Wolf",
-        "side": "hostile",
-        "initiative": 10,
-        "hp_current": 7,
-        "hp_max": 7,
-        "npc_profile": {
-            "abilities": {
-                "strength": 10,
-                "dexterity": 10,
-                "constitution": 10,
-                "intelligence": 10,
-                "wisdom": 10,
-                "charisma": 10,
-            },
-            "progression": {
-                "classes": [],
-                "xp": 0,
-                "milestone_leveling": True,
-                "feats": [],
-            },
-            "proficiencies": {
-                "saving_throws": [],
-                "half_skills": [],
-                "skills": [],
-                "expertise": [],
-                "armor": [],
-                "weapons": [],
-                "tools": [],
-                "languages": ["Common"],
-            },
-            "skills": {
-                "misc_skill_bonuses": {},
-                "misc_save_bonuses": {},
-                "passive_bonuses": {},
-            },
-            "spellcasting": {
-                "spellcasting_ability": None,
-                "slots": {},
-                "pact_slots": None,
-                "spells": [],
-                "dc_bonus": 0,
-                "attack_bonus": 0,
-            },
-            "combat_stats": {
-                "speed_walk": 30,
-                "speed_fly": 0,
-                "speed_swim": 0,
-                "speed_climb": 0,
-                "speed_burrow": 0,
-                "armor_class": 10,
-                "initiative_bonus": 0,
-                "passive_perception": 10,
-                "passive_investigation": 10,
-                "passive_insight": 10,
-            },
-            "resources": {
+    participant = participant_document(
+        participant_id="wolf",
+        name="Wolf",
+        side="hostile",
+        initiative=10,
+        hp_current=7,
+        hp_max=7,
+        npc_profile=npc_profile_document(
+            resources={
                 "features": {
                     "bite": {
                         "remaining": 1,
                         "maximum": 1,
                         "recharge_on": "none",
                     }
-                },
-                "inventory_charges": {},
-            },
-        },
-    }
+                }
+            }
+        ),
+    )
     encounter = EncounterState.model_validate(
-        {
-            "id": "encounter-1",
-            "round": 2,
-            "participants": [participant],
-        }
+        encounter_document(
+            encounter_id="encounter-1",
+            round_number=2,
+            participants=[participant],
+        )
     )
     encounter_shape = encounter.model_dump(mode="json")
 
@@ -405,78 +274,9 @@ def test_character_encounter_and_npc_documents_keep_their_exact_shapes():
 
 def test_representative_json_documents_round_trip_at_json_value_equality():
     character = Character.model_validate(
-        {
-            "id": "hero-1",
-            "identity": {
-                "species_slug": "",
-                "subspecies_slug": "",
-                "background_slug": "",
-                "alignment": None,
-                "pronouns": "",
-                "name": "Aria",
-                "age": "",
-                "height": "",
-                "weight": "",
-                "eyes": "",
-                "skin": "",
-                "hair": "",
-                "appearance": "",
-                "personality_traits": [],
-                "ideals": [],
-                "bonds": [],
-                "flaws": [],
-                "backstory": "",
-            },
-            "abilities": {
-                "strength": 10,
-                "dexterity": 10,
-                "constitution": 10,
-                "intelligence": 10,
-                "wisdom": 10,
-                "charisma": 10,
-            },
-            "proficiencies": {
-                "saving_throws": [],
-                "half_skills": [],
-                "skills": [],
-                "expertise": [],
-                "armor": [],
-                "weapons": [],
-                "tools": [],
-                "languages": ["Common"],
-            },
-            "progression": {
-                "classes": [],
-                "xp": 0,
-                "milestone_leveling": True,
-                "feats": [],
-            },
-            "skills": {
-                "misc_skill_bonuses": {},
-                "misc_save_bonuses": {},
-                "passive_bonuses": {},
-            },
-            "spellcasting": {
-                "spellcasting_ability": None,
-                "slots": {},
-                "pact_slots": None,
-                "spells": [],
-                "dc_bonus": 0,
-                "attack_bonus": 0,
-            },
-            "economy_profile": {
-                "combat_stats": {
-                    "speed_walk": 30,
-                    "speed_fly": 0,
-                    "speed_swim": 0,
-                    "speed_climb": 0,
-                    "speed_burrow": 0,
-                    "armor_class": 10,
-                    "initiative_bonus": 0,
-                    "passive_perception": 10,
-                    "passive_investigation": 10,
-                    "passive_insight": 10,
-                },
+        character_document(
+            name="Aria",
+            economy_profile={
                 "resources": {
                     "features": {
                         "second-wind": {
@@ -484,87 +284,36 @@ def test_representative_json_documents_round_trip_at_json_value_equality():
                             "maximum": 1,
                             "recharge_on": "short_rest",
                         }
-                    },
-                    "inventory_charges": {},
-                },
+                    }
+                }
             },
-        }
+        )
     )
     encounter = EncounterState.model_validate(
-        {
-            "id": "encounter-1",
-            "participants": [
-                {
-                    "id": "wolf",
-                    "name": "Wolf",
-                    "side": "hostile",
-                    "initiative": 10,
-                    "hp_current": 7,
-                    "hp_max": 7,
-                    "npc_profile": {
-                        "abilities": {
-                            "strength": 10,
-                            "dexterity": 10,
-                            "constitution": 10,
-                            "intelligence": 10,
-                            "wisdom": 10,
-                            "charisma": 10,
-                        },
-                        "progression": {
-                            "classes": [],
-                            "xp": 0,
-                            "milestone_leveling": True,
-                            "feats": [],
-                        },
-                        "proficiencies": {
-                            "saving_throws": [],
-                            "half_skills": [],
-                            "skills": [],
-                            "expertise": [],
-                            "armor": [],
-                            "weapons": [],
-                            "tools": [],
-                            "languages": ["Common"],
-                        },
-                        "skills": {
-                            "misc_skill_bonuses": {},
-                            "misc_save_bonuses": {},
-                            "passive_bonuses": {},
-                        },
-                        "spellcasting": {
-                            "spellcasting_ability": None,
-                            "slots": {},
-                            "pact_slots": None,
-                            "spells": [],
-                            "dc_bonus": 0,
-                            "attack_bonus": 0,
-                        },
-                        "combat_stats": {
-                            "speed_walk": 30,
-                            "speed_fly": 0,
-                            "speed_swim": 0,
-                            "speed_climb": 0,
-                            "speed_burrow": 0,
-                            "armor_class": 10,
-                            "initiative_bonus": 0,
-                            "passive_perception": 10,
-                            "passive_investigation": 10,
-                            "passive_insight": 10,
-                        },
-                        "resources": {
-                            "features": {},
+        encounter_document(
+            encounter_id="encounter-1",
+            participants=[
+                participant_document(
+                    participant_id="wolf",
+                    name="Wolf",
+                    side="hostile",
+                    initiative=10,
+                    hp_current=7,
+                    hp_max=7,
+                    npc_profile=npc_profile_document(
+                        resources={
                             "inventory_charges": {
                                 "charge": {
                                     "remaining": 2,
                                     "maximum": 2,
                                     "recharge_on": "none",
                                 }
-                            },
-                        },
-                    },
-                }
+                            }
+                        }
+                    ),
+                )
             ],
-        }
+        )
     )
 
     for model, model_type in ((character, Character), (encounter, EncounterState)):

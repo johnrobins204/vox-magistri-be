@@ -4,16 +4,7 @@ from app.models.encounter import CombatParticipant, EncounterState
 from app.schemas.action_economy import ActionEconomyPlan
 from app.services.action_economy.action_economy_resolutions import resolve_check, resolve_save
 from app.services.action_economy.action_economy_service import ActionEconomyService
-
-
-class ScriptedRng:
-    def __init__(self, values):
-        self.values = list(values)
-        self.calls = []
-
-    def randint(self, low, high):
-        self.calls.append((low, high))
-        return self.values.pop(0)
+from tests.fixtures.random_helpers import ScriptedRng
 
 
 def test_check_save_server_modifiers_dc_and_advantage_are_deterministic():

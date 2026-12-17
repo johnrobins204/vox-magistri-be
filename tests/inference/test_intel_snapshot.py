@@ -2,13 +2,8 @@
 
 import json
 
+from tests.fixtures.api_helpers import create_session as _new_session
 from tests.fixtures.session_helpers import AUTH, wait_idle
-
-
-def _new_session(client) -> str:
-    resp = client.post("/api/v1/sessions", headers=AUTH)
-    assert resp.status_code == 201
-    return resp.json()["session_id"]
 
 
 def test_snapshot_reflects_rest_messages(stub_client, stub_svc):

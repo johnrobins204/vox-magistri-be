@@ -11,34 +11,9 @@ from app.reference.classes import (
     load_classes,
     validate_classes_catalog,
 )
+from tests.fixtures.reference_fixtures import EXPECTED_CLASS_IDS as EXPECTED_IDS
 
 LOGGER_NAME = "app.reference.classes"
-EXPECTED_IDS = {
-    "barbarian",
-    "bard",
-    "champion",
-    "circle-of-the-land",
-    "cleric",
-    "college-of-lore",
-    "draconic-sorcery",
-    "druid",
-    "evoker",
-    "fiend-patron",
-    "fighter",
-    "hunter",
-    "life-domain",
-    "monk",
-    "oath-of-devotion",
-    "paladin",
-    "path-of-the-berserker",
-    "ranger",
-    "rogue",
-    "sorcerer",
-    "thief",
-    "warlock",
-    "warrior-of-the-open-hand",
-    "wizard",
-}
 
 
 def _fact(kind="feature", value="Feature", level=1):

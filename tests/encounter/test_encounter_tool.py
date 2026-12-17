@@ -18,7 +18,7 @@ from app.intelligence.intent_normalizer import normalize_intent
 from app.intelligence.tools import ToolError, encounter
 from app.reference.creatures import Creature
 from app.services.tool_service import ToolService
-from tests.fixtures.creature_fixtures import make_creature
+from tests.fixtures.creature_fixtures import RecordingRng, make_creature
 
 EXPECTED_ENCOUNTER_FIELDS = frozenset(
     {
@@ -33,16 +33,6 @@ EXPECTED_ENCOUNTER_FIELDS = frozenset(
         "cr_max",
     }
 )
-
-
-class RecordingRng:
-    def __init__(self, selection: Creature) -> None:
-        self.selection = selection
-        self.candidates: list[Creature] | None = None
-
-    def choice(self, candidates: list[Creature]) -> Creature:
-        self.candidates = candidates
-        return self.selection
 
 
 def _creatures_with_crs(*values: float) -> list[Creature]:

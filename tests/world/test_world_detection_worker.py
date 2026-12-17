@@ -14,9 +14,10 @@ from app.repos import SqliteSessionStore
 from app.services import inference_service
 from app.services.build_services import build_services
 from app.services.inference_service import OllamaInferenceService
-from app.services.messages import correct_message, find_reply, regenerate_reply, submit_user_message
+from app.services.messages import correct_message, find_reply, regenerate_reply
 from app.services.tool_service import ToolService
 from tests.fixtures.session_helpers import make_stub_service, wait_idle
+from tests.fixtures.session_helpers import submit_turn as _turn
 
 LOGGER = "app.services.inference_service"
 F1 = (
@@ -90,16 +91,6 @@ def _narrate_svc(make_svc, **kwargs):
     svc = make_svc(tool_service=ts, **kwargs)
     ts.default_context["inference"] = svc
     return svc
-
-
-def _turn(svc, store, content: str) -> dict:
-    message, created, queued = submit_user_message(
-        store=store, inference=svc, session_id="s1", payload={"content": content}
-    )
-    assert created
-    assert queued
-    wait_idle(svc)
-    return message
 
 
 def _regenerate(svc, store, reply_id: str) -> None:

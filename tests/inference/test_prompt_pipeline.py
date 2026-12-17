@@ -3,7 +3,6 @@
 Worker, REST and WS tests with a recording stub for `client.chat`; no network, no Ollama.
 """
 
-import asyncio
 import copy
 import logging
 
@@ -18,7 +17,8 @@ from app.intelligence.prompts import (
 from app.intelligence.voice_config import load_voice_configs
 from app.services.messages import submit_user_message
 from app.services.tool_service import ToolService
-from tests.fixtures.session_helpers import AUTH, make_stub_service, wait_idle
+from tests.fixtures.session_helpers import AUTH, add_completed_message, wait_idle
+from tests.fixtures.session_helpers import record_chat as _recording_chat
 
 VOICE_LINE = (
     "VOICE: TONE:neutral|PERSONA:classic_dm|VERBOSITY:normal|SENSE:balanced|CONSEQ:moderate"
@@ -29,49 +29,17 @@ def _expected_system() -> str:
     return build_sidechat_system_prompt(load_voice_configs())
 
 
-def _recording_chat(svc, monkeypatch) -> list[list[dict]]:
-    """Replace client.chat with a recorder; each reply is 'reply-N' for the Nth call."""
-    calls: list[list[dict]] = []
-
-    def _chat(messages, **kw):
-        calls.append(copy.deepcopy(messages))
-        return f"reply-{len(calls)}"
-
-    monkeypatch.setattr(svc._client, "chat", _chat)
-    return calls
-
-
-def _add_completed(store, session_id: str, message_id: str, role: str, content: str) -> None:
-    store.create_message(session_id, message_id, {"role": role, "content": content})
-    store.update_message_status(session_id, message_id, "completed")
-
-
 @pytest.fixture
-def make_svc():
-    """Build services with real settings; each one is shut down after the test."""
-    services = []
-
-    def _make(**settings_kwargs):
-        svc = make_stub_service(**settings_kwargs)
-        services.append(svc)
-        return svc
-
-    yield _make
-    for svc in services:
-        asyncio.run(svc.shutdown())
-
-
-@pytest.fixture
-def svc(make_svc):
-    return make_svc()
+def svc(stub_service_factory):
+    return stub_service_factory()
 
 
 # T-23
 def test_worker_sends_built_message_list(svc, session_store, monkeypatch):
     calls = _recording_chat(svc, monkeypatch)
     session_store.create_session("s1")
-    _add_completed(session_store, "s1", "u0", "user", "earlier question")
-    _add_completed(session_store, "s1", "a0", "assistant", "earlier answer")
+    add_completed_message(session_store, "s1", "u0", "user", "earlier question")
+    add_completed_message(session_store, "s1", "a0", "assistant", "earlier answer")
     session_store.create_message("s1", "u1", {"role": "user", "content": "hello"})
 
     svc.enqueue(session_id="s1", message_id="u1", prompt="hello", store=session_store)
@@ -107,8 +75,10 @@ def test_plain_job_uses_sidechat_system_message(svc, session_store, monkeypatch)
     assert calls[0][-1] == {"role": "user", "content": "hello"}
 
 
-def test_sidechat_includes_active_encounter(make_svc, session_store, monkeypatch, caplog):
-    svc = make_svc()
+def test_sidechat_includes_active_encounter(
+    stub_service_factory, session_store, monkeypatch, caplog
+):
+    svc = stub_service_factory()
     calls = _recording_chat(svc, monkeypatch)
     session_store.create_session("s1")
     session_store.save_encounter(
@@ -149,9 +119,11 @@ def test_sidechat_includes_active_encounter(make_svc, session_store, monkeypatch
     assert "Aria (player): HP 5/10" not in caplog.text
 
 
-def test_narrator_and_sidechat_both_include_active_encounter(make_svc, session_store, monkeypatch):
+def test_narrator_and_sidechat_both_include_active_encounter(
+    stub_service_factory, session_store, monkeypatch
+):
     tool_service = ToolService(discover_on_init=False)
-    svc = make_svc(tool_service=tool_service)
+    svc = stub_service_factory(tool_service=tool_service)
     tool_service.default_context["inference"] = svc
     calls = _recording_chat(svc, monkeypatch)
     session_store.create_session("s1")
@@ -196,10 +168,10 @@ def test_narrator_and_sidechat_both_include_active_encounter(make_svc, session_s
 
 
 def test_narrate_includes_only_older_recap_with_counts_only_log(
-    make_svc, session_store, monkeypatch, caplog
+    stub_service_factory, session_store, monkeypatch, caplog
 ):
     tool_service = ToolService(discover_on_init=False)
-    svc = make_svc(
+    svc = stub_service_factory(
         tool_service=tool_service,
         app=AppSettings(max_turns=2, recap_budget_chars=1500),
     )
@@ -369,14 +341,14 @@ def test_ws_back_to_back_second_request_sees_first_reply(stub_client, stub_svc, 
 
 
 # T-26
-def test_settings_limits_are_honoured(make_svc, session_store, monkeypatch):
-    svc = make_svc(app=AppSettings(max_turns=2, max_field_len=10))
+def test_settings_limits_are_honoured(stub_service_factory, session_store, monkeypatch):
+    svc = stub_service_factory(app=AppSettings(max_turns=2, max_field_len=10))
     calls = _recording_chat(svc, monkeypatch)
     session_store.create_session("s1")
-    _add_completed(session_store, "s1", "u0", "user", "old-zero")
-    _add_completed(session_store, "s1", "a0", "assistant", "old-one")
-    _add_completed(session_store, "s1", "u1", "user", "A" * 40)
-    _add_completed(session_store, "s1", "a1", "assistant", "B" * 40)
+    add_completed_message(session_store, "s1", "u0", "user", "old-zero")
+    add_completed_message(session_store, "s1", "a0", "assistant", "old-one")
+    add_completed_message(session_store, "s1", "u1", "user", "A" * 40)
+    add_completed_message(session_store, "s1", "a1", "assistant", "B" * 40)
     current = "the current question is long"
     session_store.create_message("s1", "cur", {"role": "user", "content": current})
 
@@ -412,8 +384,8 @@ def test_prompt_text_is_never_logged(svc, session_store, monkeypatch, caplog):
     sentinel = "SENTINEL-7f3a"
     calls = _recording_chat(svc, monkeypatch)
     session_store.create_session("s1")
-    _add_completed(session_store, "s1", "u0", "user", f"question {sentinel}")
-    _add_completed(session_store, "s1", "a0", "assistant", "answer")
+    add_completed_message(session_store, "s1", "u0", "user", f"question {sentinel}")
+    add_completed_message(session_store, "s1", "a0", "assistant", "answer")
     session_store.create_message("s1", "u1", {"role": "user", "content": f"hello {sentinel}"})
 
     with caplog.at_level(logging.INFO):
@@ -434,9 +406,9 @@ def test_prompt_text_is_never_logged(svc, session_store, monkeypatch, caplog):
 
 
 # T-29
-def test_service_survives_empty_voice_config(make_svc, session_store, monkeypatch):
+def test_service_survives_empty_voice_config(stub_service_factory, session_store, monkeypatch):
     monkeypatch.setattr("app.services.inference_service.load_voice_configs", lambda: {})
-    svc = make_svc()
+    svc = stub_service_factory()
     calls = _recording_chat(svc, monkeypatch)
     session_store.create_session("s1")
     session_store.create_message("s1", "u1", {"role": "user", "content": "hello"})

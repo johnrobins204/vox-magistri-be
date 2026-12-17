@@ -15,6 +15,7 @@ from pydantic import ValidationError
 import app.repos.db as db_module
 from app.repos import SqliteSessionStore
 from app.repos.db import SqliteDatabase
+from tests.fixtures.character_fixtures import aria_document
 
 LOGGER_NAME = "app.repos.db"
 
@@ -72,22 +73,7 @@ WORLD_ENTITIES_DDL = (
     "NULL, updated_at TEXT NOT NULL)"
 )
 
-LEGACY_CHARACTER = {
-    "id": "hero-legacy",
-    "identity": {"name": "Aria", "species_slug": "elf"},
-    "progression": {"classes": [{"class_slug": "ranger", "level": 3}]},
-    "hit_points": {"current": 24, "maximum": 28, "temporary": 0},
-    "ac": 14,
-    "abilities": {
-        "strength": 12,
-        "dexterity": 16,
-        "constitution": 13,
-        "intelligence": 11,
-        "wisdom": 15,
-        "charisma": 10,
-    },
-    "conditions": ["Blessed"],
-}
+LEGACY_CHARACTER = aria_document(character_id="hero-legacy")
 
 
 def _raw_version(path):

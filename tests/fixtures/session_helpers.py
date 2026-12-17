@@ -1,12 +1,16 @@
 """Shared helpers for the session tests (SPEC-0004). Plain module; no fixtures."""
 
+import threading
 import time
+from copy import deepcopy
+from queue import Full
 from typing import Any
 
 import pytest
 
 from app.config import OllamaSettings, Settings
 from app.services.inference_service import OllamaInferenceService
+from app.services.messages import submit_user_message
 
 # Configured local-development token used by authenticated test requests.
 AUTH = {"Authorization": "Bearer dev"}
@@ -31,6 +35,90 @@ def wait_idle(svc, timeout: float = 5.0) -> None:
         if time.monotonic() > deadline:
             pytest.fail("inference worker did not become idle")
         time.sleep(0.01)
+
+
+def record_chat(svc, monkeypatch, *, reply_text: str | None = None) -> list[list[dict]]:
+    calls: list[list[dict]] = []
+
+    def chat(messages, **_kwargs):
+        calls.append(deepcopy(messages))
+        return reply_text if reply_text is not None else f"reply-{len(calls)}"
+
+    monkeypatch.setattr(svc._client, "chat", chat)
+    return calls
+
+
+def capture_prompts(svc, monkeypatch, *, reply_text="again reply"):
+    prompts = []
+
+    def chat(messages, **_kwargs):
+        prompts.append([(message["role"], message["content"]) for message in messages])
+        return reply_text
+
+    monkeypatch.setattr(svc._client, "chat", chat)
+    return prompts
+
+
+def submit_turn(svc, store, content: str, *, session_id="s1"):
+    message, created, queued = submit_user_message(
+        store=store,
+        inference=svc,
+        session_id=session_id,
+        payload={"content": content},
+    )
+    assert created
+    assert queued
+    wait_idle(svc)
+    return message
+
+
+class BlockingChat:
+    def __init__(self, *, reply_text="gen", timeout=5.0):
+        self.reply_text = reply_text
+        self.timeout = timeout
+        self.release = threading.Event()
+        self.first_in = threading.Event()
+        self.active = 0
+        self.max_active = 0
+        self._lock = threading.Lock()
+
+    def __call__(self, _messages, **_kwargs):
+        with self._lock:
+            self.active += 1
+            self.max_active = max(self.max_active, self.active)
+        self.first_in.set()
+        self.release.wait(self.timeout)
+        with self._lock:
+            self.active -= 1
+        return self.reply_text
+
+
+def add_completed_message(store, session_id, message_id, role, content) -> None:
+    store.create_message(session_id, message_id, {"role": role, "content": content})
+    store.update_message_status(session_id, message_id, "completed")
+
+
+def without_updated_at(value):
+    if isinstance(value, dict):
+        return {
+            key: without_updated_at(item) for key, item in value.items() if key != "updated_at"
+        }
+    if isinstance(value, list):
+        return [without_updated_at(item) for item in value]
+    return value
+
+
+def queue_full_until_released(svc, monkeypatch):
+    state = {"full": True}
+    accept = svc._queue.put_nowait
+
+    def put_nowait(job):
+        if state["full"]:
+            raise Full
+        accept(job)
+
+    monkeypatch.setattr(svc._queue, "put_nowait", put_nowait)
+    return state
 
 
 class FakeInference:

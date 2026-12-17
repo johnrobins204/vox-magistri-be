@@ -5,6 +5,7 @@ import pytest
 from app.models.character.character import Character
 from app.models.encounter import CombatParticipant, EncounterState
 from app.repos import SqliteSessionStore
+from tests.fixtures.repository_fixtures import FailingConnection
 
 
 def character():
@@ -158,23 +159,10 @@ def test_foreign_session_and_target_and_sqlite_error_roll_back():
 
         real_conn = store._db.conn
 
-        class FailingConnection:
-            def __enter__(self):
-                return self
-
-            def __exit__(self, exc_type, exc, traceback):
-                if exc_type is not None:
-                    real_conn.rollback()
-                    return False
-                real_conn.commit()
-                return False
-
-            def execute(self, sql, params=()):
-                if "INSERT INTO mutation_audit" in sql:
-                    raise sqlite3.OperationalError("injected")
-                return real_conn.execute(sql, params)
-
-        store._db._conn = FailingConnection()
+        store._db._conn = FailingConnection(
+            real_conn,
+            should_fail=lambda sql, params: "INSERT INTO mutation_audit" in sql,
+        )
         try:
             with pytest.raises(sqlite3.OperationalError):
                 store.commit_mutation("s-1", character=character_with_hp(1), audit=audit())

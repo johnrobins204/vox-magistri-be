@@ -15,7 +15,6 @@ from app.intelligence.client import IntelligenceError
 from app.intelligence.tool_handler import get_registry
 from app.intelligence.tools import ToolError
 from app.intelligence.tools import narrate as narrate_tool
-from app.intelligence.workflows import WorkflowExecutor, resolve_workflow
 from app.models.character import Character
 from app.models.encounter import EncounterState
 from app.reference.rules import Rule
@@ -24,6 +23,7 @@ from app.services.build_services import build_services
 from app.services.tool_service import ToolService, UnknownToolError
 from tests.fixtures.creature_fixtures import make_creature
 from tests.fixtures.session_helpers import AUTH
+from tests.fixtures.workflow_helpers import WorkflowInference
 
 
 def test_discovery_registers_narrate():
@@ -451,19 +451,6 @@ def test_invoke_openapi_exposes_closed_args_only_contract(client):
     assert any(
         p["in"] == "header" and p["name"] == "authorization" for p in session_messages["parameters"]
     )
-
-
-class WorkflowInference:
-    def submit_workflow(self, submission, *, message_id=None):
-        assert submission.workflow == "adjudication_narration"
-        committed = []
-        result = WorkflowExecutor(self).execute(
-            resolve_workflow(submission),
-            submission,
-            commit=committed.append,
-        )
-        assert committed == [result]
-        return committed[0]
 
 
 class FakeInference(WorkflowInference):

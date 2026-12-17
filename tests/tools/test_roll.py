@@ -6,24 +6,9 @@ from app.intelligence.tools import ToolError
 from app.intelligence.tools import roll as roll_tool
 from app.intelligence.tools.roll import evaluate, run
 from app.services.tool_service import ToolService
+from tests.fixtures.random_helpers import ScriptedRng
 
 TOO_LONG = "Expression too long (max 64 characters)"
-
-
-class ScriptedRng:
-    """Scripted random source: randint(1, sides) pops the next scripted value.
-
-    Records every call so tests can prove that invalid input never reaches the rng.
-    """
-
-    def __init__(self, values):
-        self._values = list(values)
-        self.calls = []
-
-    def randint(self, a, b):
-        assert a == 1
-        self.calls.append((a, b))
-        return self._values.pop(0)
 
 
 def test_empty_args_rolls_one_d20():

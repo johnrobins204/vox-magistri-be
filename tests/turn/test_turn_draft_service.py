@@ -10,6 +10,7 @@ from app.services.turn.turn_draft_service import (
     TurnDraftServiceError,
 )
 from app.type_defs import TurnDraftLifecycleProtocol, TurnPlanGuideProtocol
+from tests.fixtures.turn_helpers import attack_both_plan
 
 
 def service_for_unit(preview_collaborator=None):
@@ -150,19 +151,7 @@ def test_preview_receives_shared_step_metadata_and_targets():
     draft = service_for_unit(preview).start_turn(
         "s1",
         "Attack both goblins",
-        plan={
-            "actor_id": "hero",
-            "steps": [
-                {
-                    "kind": "action",
-                    "action_id": "attack",
-                    "tool": "attack",
-                    "args": "sword vs 12",
-                    "target_id": "goblin-1",
-                    "target_ids": ["goblin-1", "goblin-2"],
-                }
-            ],
-        },
+        plan=attack_both_plan(),
     )
 
     assert draft.validation.valid is True
@@ -191,19 +180,7 @@ def test_preview_preflight_receives_shared_step_metadata_and_targets():
     draft = service.start_turn(
         "s1",
         "Attack both goblins",
-        plan={
-            "actor_id": "hero",
-            "steps": [
-                {
-                    "kind": "action",
-                    "action_id": "attack",
-                    "tool": "attack",
-                    "args": "sword vs 12",
-                    "target_id": "goblin-1",
-                    "target_ids": ["goblin-1", "goblin-2"],
-                }
-            ],
-        },
+        plan=attack_both_plan(),
     )
 
     response = service.preview("s1", draft.draft_id, draft.revision)

@@ -4,10 +4,7 @@ A recording `client.chat` stands in for Ollama. Each test uses a real `:memory:`
 """
 
 import asyncio
-import copy
 import logging
-
-import pytest
 
 from app.config import Settings, WorldSettings
 from app.intelligence.prompts import (
@@ -19,24 +16,11 @@ from app.intelligence.voice_config import load_voice_configs
 from app.repos import SqliteSessionStore, make_default_repos
 from app.services.build_services import build_services
 from app.services.tool_service import ToolService
-from tests.fixtures.session_helpers import make_stub_service, wait_idle
+from tests.fixtures.character_fixtures import aria_document
+from tests.fixtures.session_helpers import record_chat as _recording_chat
+from tests.fixtures.session_helpers import wait_idle
 
-ARIA = {
-    "id": "hero-1",
-    "identity": {"name": "Aria", "species_slug": "elf"},
-    "progression": {"classes": [{"class_slug": "ranger", "level": 3}]},
-    "hit_points": {"current": 24, "maximum": 28, "temporary": 0},
-    "ac": 14,
-    "abilities": {
-        "strength": 12,
-        "dexterity": 16,
-        "constitution": 13,
-        "intelligence": 11,
-        "wisdom": 15,
-        "charisma": 10,
-    },
-    "conditions": ["Blessed"],
-}
+ARIA = aria_document()
 
 
 def _baseline_system() -> str:
@@ -50,17 +34,6 @@ def _character_section() -> str:
 def _line(entity) -> str:
     # The single entity line inside a one-entity world section (header and footer excluded).
     return build_world_section([entity]).splitlines()[1]
-
-
-def _recording_chat(svc, monkeypatch) -> list[list[dict]]:
-    calls: list[list[dict]] = []
-
-    def _chat(messages, **kw):
-        calls.append(copy.deepcopy(messages))
-        return f"reply-{len(calls)}"
-
-    monkeypatch.setattr(svc._client, "chat", _chat)
-    return calls
 
 
 class _SpyWorldStore(SqliteSessionStore):
@@ -78,22 +51,8 @@ class _RaisingWorldStore(SqliteSessionStore):
         raise RuntimeError("world store unavailable")
 
 
-@pytest.fixture
-def make_svc():
-    services = []
-
-    def _make(**settings_kwargs):
-        svc = make_stub_service(**settings_kwargs)
-        services.append(svc)
-        return svc
-
-    yield _make
-    for svc in services:
-        asyncio.run(svc.shutdown())
-
-
 # T-35
-def test_canon_injected_after_character(make_svc, session_store, monkeypatch):
+def test_canon_injected_after_character(stub_service_factory, session_store, monkeypatch):
     session_store.create_session("s1", character=ARIA)
     session_store.create_message("s1", "u1", {"role": "user", "content": "hello"})
     canon = session_store.create_entity(
@@ -101,7 +60,9 @@ def test_canon_injected_after_character(make_svc, session_store, monkeypatch):
     )
     session_store.create_entity(name="Ashfall", kind="place", notes="x", status="pending")
     session_store.create_entity(name="Veyra", kind="person", notes="y", status="rejected")
-    svc = make_svc(world_store=session_store, world=WorldSettings(entity_budget_chars=1500))
+    svc = stub_service_factory(
+        world_store=session_store, world=WorldSettings(entity_budget_chars=1500)
+    )
     calls = _recording_chat(svc, monkeypatch)
 
     svc.enqueue(session_id="s1", message_id="u1", prompt="hello", store=session_store)
@@ -116,14 +77,16 @@ def test_canon_injected_after_character(make_svc, session_store, monkeypatch):
 
 
 # T-36
-def test_scope(make_svc, session_store, monkeypatch):
+def test_scope(stub_service_factory, session_store, monkeypatch):
     session_store.create_session("s1")
     session_store.create_session("s2")
     session_store.create_message("s1", "u1", {"role": "user", "content": "hello"})
     session_store.create_entity(name="GlobalKeep", notes="shared")
     session_store.create_entity(name="MineHall", notes="here", session_id="s1")
     session_store.create_entity(name="TheirTower", notes="there", session_id="s2")
-    svc = make_svc(world_store=session_store, world=WorldSettings(entity_budget_chars=1500))
+    svc = stub_service_factory(
+        world_store=session_store, world=WorldSettings(entity_budget_chars=1500)
+    )
     calls = _recording_chat(svc, monkeypatch)
 
     svc.enqueue(session_id="s1", message_id="u1", prompt="hello", store=session_store)
@@ -136,10 +99,10 @@ def test_scope(make_svc, session_store, monkeypatch):
 
 
 # T-37
-def test_budget_zero_skips(make_svc, monkeypatch):
+def test_budget_zero_skips(stub_service_factory, monkeypatch):
     store = _SpyWorldStore(":memory:")
     ts = ToolService(discover_on_init=True, default_context={})
-    svc = make_svc(
+    svc = stub_service_factory(
         tool_service=ts,
         world_store=store,
         world=WorldSettings(entity_budget_chars=0, detect_mentions=False),
@@ -166,7 +129,7 @@ def test_budget_zero_skips(make_svc, monkeypatch):
 
 
 # T-38
-def test_recent_turns_drive_selection(make_svc, session_store, monkeypatch):
+def test_recent_turns_drive_selection(stub_service_factory, session_store, monkeypatch):
     # Equal-length lines so the budget that fits exactly one entity fits either one.
     session_store.create_session("s1")
     session_store.create_message(
@@ -180,7 +143,9 @@ def test_recent_turns_drive_selection(make_svc, session_store, monkeypatch):
     assert len(_line(corvin)) == len(_line(dorian))
     session_store.create_message("s1", "now", {"role": "user", "content": "What happens next?"})
     budget = len(_line(corvin)) + 1
-    svc = make_svc(world_store=session_store, world=WorldSettings(entity_budget_chars=budget))
+    svc = stub_service_factory(
+        world_store=session_store, world=WorldSettings(entity_budget_chars=budget)
+    )
     calls = _recording_chat(svc, monkeypatch)
 
     svc.enqueue(session_id="s1", message_id="now", prompt="What happens next?", store=session_store)
@@ -192,19 +157,23 @@ def test_recent_turns_drive_selection(make_svc, session_store, monkeypatch):
 
 
 # T-39
-def test_fail_soft_and_none(make_svc, monkeypatch, caplog):
+def test_fail_soft_and_none(stub_service_factory, monkeypatch, caplog):
     store = _RaisingWorldStore(":memory:")
     try:
         store.create_session("s1")
         store.create_message("s1", "u1", {"role": "user", "content": "hello"})
-        svc = make_svc(world_store=None, world=WorldSettings(entity_budget_chars=1500))
+        svc = stub_service_factory(
+            world_store=None, world=WorldSettings(entity_budget_chars=1500)
+        )
         calls = _recording_chat(svc, monkeypatch)
         svc.enqueue(session_id="s1", message_id="u1", prompt="hello", store=store)
         wait_idle(svc)
         assert calls[0][0]["content"] == _baseline_system()
         assert store.get_message("s1", "u1")["status"] == "completed"
 
-        svc_raising = make_svc(world_store=store, world=WorldSettings(entity_budget_chars=1500))
+        svc_raising = stub_service_factory(
+            world_store=store, world=WorldSettings(entity_budget_chars=1500)
+        )
         calls_raising = _recording_chat(svc_raising, monkeypatch)
         with caplog.at_level(logging.WARNING):
             svc_raising.enqueue(session_id="s1", message_id="u1", prompt="hello", store=store)
@@ -219,13 +188,15 @@ def test_fail_soft_and_none(make_svc, monkeypatch, caplog):
 
 
 # T-40
-def test_log_counts_only(make_svc, session_store, monkeypatch, caplog):
+def test_log_counts_only(stub_service_factory, session_store, monkeypatch, caplog):
     sentinel = "SENTINEL-w0rld"
     session_store.create_session("s1")
     session_store.create_message("s1", "u1", {"role": "user", "content": "hello"})
     session_store.create_entity(name=sentinel, notes=sentinel, status="canon")
     session_store.create_entity(name="Ashfall", notes=sentinel, status="pending")
-    svc = make_svc(world_store=session_store, world=WorldSettings(entity_budget_chars=1500))
+    svc = stub_service_factory(
+        world_store=session_store, world=WorldSettings(entity_budget_chars=1500)
+    )
     calls = _recording_chat(svc, monkeypatch)
 
     with caplog.at_level(logging.INFO):

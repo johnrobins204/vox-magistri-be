@@ -19,18 +19,9 @@ from app.services.action_economy.action_economy_executor import (
 )
 from app.services.action_economy.action_economy_service import ActionEconomyService
 from app.services.action_economy.action_economy_transitions import ActionEconomyError
+from tests.fixtures.random_helpers import ScriptedRng
 
 ROOT = Path(__file__).resolve().parents[2]
-
-
-class ScriptedRng:
-    def __init__(self, values: list[int]) -> None:
-        self.values = list(values)
-        self.calls: list[tuple[int, int]] = []
-
-    def randint(self, low: int, high: int) -> int:
-        self.calls.append((low, high))
-        return self.values.pop(0)
 
 
 def character() -> Character:

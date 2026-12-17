@@ -5,7 +5,6 @@ import asyncio
 import inspect
 import threading
 from datetime import datetime
-from queue import Full
 from types import SimpleNamespace
 
 import pytest
@@ -16,17 +15,19 @@ from starlette.websockets import WebSocketDisconnect
 from app.api.v1 import ws as ws_api
 from app.api.v1.ws import ws_send
 from app.factory import create_app
-from tests.fixtures.session_helpers import AUTH, FakeInference, wait_idle
-
-
-def _new_session(client) -> str:
-    resp = client.post("/api/v1/sessions", headers=AUTH)
-    assert resp.status_code == 201
-    return resp.json()["session_id"]
-
-
-def _ws_url(sid: str) -> str:
-    return f"/api/v1/ws/sessions/{sid}?token=dev"
+from tests.fixtures.api_helpers import create_session as _new_session
+from tests.fixtures.api_helpers import websocket_url as _ws_url
+from tests.fixtures.session_helpers import (
+    AUTH,
+    FakeInference,
+    wait_idle,
+)
+from tests.fixtures.session_helpers import (
+    capture_prompts as _capture_prompts,
+)
+from tests.fixtures.session_helpers import (
+    queue_full_until_released as _queue_full_until_released,
+)
 
 
 # 17
@@ -750,31 +751,6 @@ def test_ws_regenerate_queue_full_sends_error_with_user_id(session_store):
     assert "queue full" in err["message"]
     assert err["message_id"] == user_id
     assert status_evt["type"] == "status"
-
-
-def _queue_full_until_released(svc, monkeypatch) -> dict:
-    """The real enqueue sees a full queue while state["full"] is True."""
-    state = {"full": True}
-    accept = svc._queue.put_nowait
-
-    def put_nowait(job):
-        if state["full"]:
-            raise Full
-        accept(job)
-
-    monkeypatch.setattr(svc._queue, "put_nowait", put_nowait)
-    return state
-
-
-def _capture_prompts(svc, monkeypatch) -> list:
-    prompts: list = []
-
-    def chat(messages, **kw):
-        prompts.append([(m["role"], m["content"]) for m in messages])
-        return "again reply"
-
-    monkeypatch.setattr(svc._client, "chat", chat)
-    return prompts
 
 
 def test_ws_regenerate_queue_full_keeps_user_turn_in_next_prompt(

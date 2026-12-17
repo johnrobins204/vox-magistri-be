@@ -7,6 +7,7 @@ from app.intelligence.tools.attack import HELP, damage_expression, run
 from app.intelligence.tools.roll import evaluate
 from app.reference.loader import load_entries
 from app.reference.weapons import WEAPONS_PATH, Weapon
+from tests.fixtures.random_helpers import ScriptedRng
 
 ARIA = {
     "identity": {"name": "ARIA"},
@@ -21,22 +22,6 @@ ARIA = {
         "charisma": 10,
     },
 }
-
-
-class ScriptedRng:
-    """Scripted random source: randint(1, sides) pops the next scripted value.
-
-    Records every call so tests can prove that invalid input never reaches the rng.
-    """
-
-    def __init__(self, values):
-        self._values = list(values)
-        self.calls = []
-
-    def randint(self, a, b):
-        assert a == 1
-        self.calls.append((a, b))
-        return self._values.pop(0)
 
 
 class StubStore:

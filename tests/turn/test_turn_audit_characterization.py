@@ -15,6 +15,7 @@ from app.repos import SqliteSessionStore
 from app.schemas.turn import TurnDraftCommitReq
 from app.services.turn.turn_draft_service import TurnDraftService
 from app.services.turn.turn_workflow_service import TurnWorkflowError, TurnWorkflowService
+from tests.fixtures.turn_helpers import turn_encounter_document
 
 ROOT = Path(__file__).resolve().parents[2]
 PLAN = {
@@ -33,46 +34,7 @@ PLAN = {
 
 
 class CharacterizingEconomy:
-    encounter = {
-        "id": "encounter-1",
-        "active": True,
-        "round": 1,
-        "active_participant_id": "hero",
-        "participants": [
-            {
-                "id": "hero",
-                "name": "Hero",
-                "side": "player",
-                "initiative": 10,
-                "hp_current": 10,
-                "hp_max": 10,
-                "conditions": [],
-                "character_link": True,
-                "order": 0,
-                "npc_profile": None,
-            }
-        ],
-        "ruleset": "5.5e",
-        "actor_economies": {
-            "hero": {
-                "participant_id": "hero",
-                "ruleset": "5.5e",
-                "movement": {
-                    "walk_remaining": 30,
-                    "fly_remaining": 0,
-                    "swim_remaining": 0,
-                    "climb_remaining": 0,
-                    "burrow_remaining": 0,
-                },
-                "finite": {
-                    "action_remaining": 1,
-                    "bonus_remaining": 1,
-                    "reaction_remaining": 1,
-                },
-                "plan": {"total_steps": 0, "completed_steps": 0},
-            }
-        },
-    }
+    encounter = turn_encounter_document()
 
     def prepare_plan(self, session_id: str, plan: Any, **_: Any) -> SimpleNamespace:
         return SimpleNamespace(

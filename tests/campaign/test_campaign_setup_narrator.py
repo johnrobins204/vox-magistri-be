@@ -1,46 +1,27 @@
 """Narrator-only campaign setup continuity (SPEC-0039 WP-5)."""
 
-import asyncio
-import copy
 import logging
-
-import pytest
 
 from app.intelligence.prompts import build_campaign_system_section
 from app.repos import SqliteSessionStore
 from app.services.tool_service import ToolService
-from tests.fixtures.session_helpers import make_stub_service, wait_idle
+from tests.fixtures.session_helpers import record_chat, wait_idle
 
 
 def _recording_chat(svc, monkeypatch):
-    calls = []
-
-    def _chat(messages, **kwargs):
-        calls.append(copy.deepcopy(messages))
-        return "The harbor gate closes beneath a silver moon."
-
-    monkeypatch.setattr(svc._client, "chat", _chat)
-    return calls
+    return record_chat(
+        svc,
+        monkeypatch,
+        reply_text="The harbor gate closes beneath a silver moon.",
+    )
 
 
-@pytest.fixture
-def make_svc():
-    services = []
-
-    def _make(**settings_kwargs):
-        svc = make_stub_service(**settings_kwargs)
-        services.append(svc)
-        return svc
-
-    yield _make
-    for svc in services:
-        asyncio.run(svc.shutdown())
-
-
-def test_narrate_uses_persisted_campaign_in_prompt_and_world_query(make_svc, monkeypatch):
+def test_narrate_uses_persisted_campaign_in_prompt_and_world_query(
+    stub_service_factory, monkeypatch
+):
     store = SqliteSessionStore(":memory:")
     tool_service = ToolService(discover_on_init=False)
-    svc = make_svc(tool_service=tool_service, world_store=store)
+    svc = stub_service_factory(tool_service=tool_service, world_store=store)
     tool_service.default_context["inference"] = svc
     calls = _recording_chat(svc, monkeypatch)
 
@@ -85,9 +66,9 @@ def test_narrate_uses_persisted_campaign_in_prompt_and_world_query(make_svc, mon
         store.close()
 
 
-def test_plain_side_chat_does_not_get_campaign_setup(make_svc, monkeypatch):
+def test_plain_side_chat_does_not_get_campaign_setup(stub_service_factory, monkeypatch):
     store = SqliteSessionStore(":memory:")
-    svc = make_svc(world_store=store)
+    svc = stub_service_factory(world_store=store)
     calls = _recording_chat(svc, monkeypatch)
 
     try:
@@ -114,10 +95,10 @@ def test_plain_side_chat_does_not_get_campaign_setup(make_svc, monkeypatch):
         store.close()
 
 
-def test_linked_entity_remains_one_uncloned_canon_candidate(make_svc, monkeypatch):
+def test_linked_entity_remains_one_uncloned_canon_candidate(stub_service_factory, monkeypatch):
     store = SqliteSessionStore(":memory:")
     tool_service = ToolService(discover_on_init=False)
-    svc = make_svc(tool_service=tool_service, world_store=store)
+    svc = stub_service_factory(tool_service=tool_service, world_store=store)
     tool_service.default_context["inference"] = svc
     calls = _recording_chat(svc, monkeypatch)
 
@@ -164,10 +145,12 @@ def test_linked_entity_remains_one_uncloned_canon_candidate(make_svc, monkeypatc
         store.close()
 
 
-def test_narrative_reply_is_normal_and_prompt_absent_from_logs(make_svc, monkeypatch, caplog):
+def test_narrative_reply_is_normal_and_prompt_absent_from_logs(
+    stub_service_factory, monkeypatch, caplog
+):
     store = SqliteSessionStore(":memory:")
     tool_service = ToolService(discover_on_init=False)
-    svc = make_svc(tool_service=tool_service, world_store=store)
+    svc = stub_service_factory(tool_service=tool_service, world_store=store)
     tool_service.default_context["inference"] = svc
     calls = _recording_chat(svc, monkeypatch)
 

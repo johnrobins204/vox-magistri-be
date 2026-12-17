@@ -22,3 +22,13 @@ def make_creature(name: str, edition: str = "5.5e", **overrides) -> Creature:
         **overrides,
     }
     return Creature(**fields)
+
+
+class RecordingRng:
+    def __init__(self, selection: Creature) -> None:
+        self.selection = selection
+        self.candidates: list[Creature] | None = None
+
+    def choice(self, candidates: list[Creature]) -> Creature:
+        self.candidates = candidates
+        return self.selection

@@ -1,21 +1,17 @@
 import pytest
 
-from app.models.character.character import Character
 from app.models.encounter import CombatParticipant, EncounterState
 from app.repos import SqliteSessionStore
 from app.schemas.action_economy import ActionEconomyPlan
 from app.services.action_economy.action_economy_service import ActionEconomyService
 from app.services.action_economy.action_economy_transitions import ActionEconomyError
-
-
-class ScriptedRng:
-    def __init__(self, values):
-        self.values = list(values)
-        self.calls = []
-
-    def randint(self, low, high):
-        self.calls.append((low, high))
-        return self.values.pop(0)
+from tests.fixtures.action_economy_helpers import (
+    make_character,
+    make_encounter,
+    make_participant,
+    npc_profile_document,
+)
+from tests.fixtures.random_helpers import ScriptedRng
 
 
 def without_timestamps(value):
@@ -27,54 +23,12 @@ def without_timestamps(value):
 
 
 def npc_profile():
-    return {
-        "combat_stats": {
-            "speed_walk": 40,
-            "speed_fly": 0,
-            "speed_swim": 0,
-            "speed_climb": 0,
-            "speed_burrow": 0,
-            "armor_class": 10,
-            "initiative_bonus": 0,
-            "passive_perception": 10,
-            "passive_investigation": 10,
-            "passive_insight": 10,
-        },
-        "abilities": {
-            "strength": 16,
-            "dexterity": 14,
-            "constitution": 10,
-            "intelligence": 10,
-            "wisdom": 10,
-            "charisma": 10,
-        },
-        "progression": {
-            "classes": [],
-            "xp": 0,
-            "milestone_leveling": True,
-            "feats": [],
-        },
-        "proficiencies": {
-            "saving_throws": [],
-            "half_skills": [],
-            "skills": [],
-            "expertise": [],
-            "armor": [],
-            "weapons": [],
-            "tools": [],
-            "languages": ["Common"],
-        },
-        "skills": {
-            "misc_skill_bonuses": {},
-            "misc_save_bonuses": {"dexterity": 4, "strength": 4},
-            "passive_bonuses": {},
-        },
-        "spellcasting": {
-            "spellcasting_ability": None,
-            "slots": {
-                1: {"slot_level": 1, "max_slots": 1, "used_slots": 0},
-            },
-            "pact_slots": None,
+    return npc_profile_document(
+        combat_stats={"speed_walk": 40},
+        abilities={"strength": 16, "dexterity": 14},
+        skills={"misc_save_bonuses": {"dexterity": 4, "strength": 4}},
+        spellcasting={
+            "slots": {1: {"slot_level": 1, "max_slots": 1, "used_slots": 0}},
             "spells": [
                 {
                     "spell_slug": "magic-missile",
@@ -82,25 +36,22 @@ def npc_profile():
                     "always_prepared": False,
                 }
             ],
-            "dc_bonus": 0,
-            "attack_bonus": 0,
         },
-        "resources": {
-            "features": {},
+        resources={
             "inventory_charges": {
                 "ki-point": {
                     "remaining": 1,
                     "maximum": 1,
                     "recharge_on": "none",
                 },
-            },
+            }
         },
-    }
+    )
 
 
 def encounter(*, active_id="wolf"):
-    hero = CombatParticipant(
-        id="hero",
+    hero = make_participant(
+        participant_id="hero",
         name="Hero",
         side="player",
         initiative=20,
@@ -108,8 +59,8 @@ def encounter(*, active_id="wolf"):
         hp_max=10,
         character_link=True,
     )
-    wolf = CombatParticipant(
-        id="wolf",
+    wolf = make_participant(
+        participant_id="wolf",
         name="Wolf",
         side="hostile",
         initiative=10,
@@ -117,105 +68,38 @@ def encounter(*, active_id="wolf"):
         hp_max=8,
         npc_profile=npc_profile(),
     )
-    return EncounterState(
+    return make_encounter(
         participants=[hero, wolf],
         active_participant_id=active_id,
     )
 
 
 def session_character():
-    return Character.model_validate(
-        {
-            "identity": {
-                "species_slug": "",
-                "subspecies_slug": "",
-                "background_slug": "",
-                "alignment": None,
-                "pronouns": "",
-                "name": "Hero",
-                "age": "",
-                "height": "",
-                "weight": "",
-                "eyes": "",
-                "skin": "",
-                "hair": "",
-                "appearance": "",
-                "personality_traits": [],
-                "ideals": [],
-                "bonds": [],
-                "flaws": [],
-                "backstory": "",
-            },
-            "abilities": {
-                "strength": 10,
-                "dexterity": 18,
-                "constitution": 10,
-                "intelligence": 10,
-                "wisdom": 10,
-                "charisma": 10,
-            },
-            "economy_profile": {
-                "combat_stats": {
-                    "speed_walk": 90,
-                    "speed_fly": 0,
-                    "speed_swim": 0,
-                    "speed_climb": 0,
-                    "speed_burrow": 0,
-                    "armor_class": 10,
-                    "initiative_bonus": 0,
-                    "passive_perception": 10,
-                    "passive_investigation": 10,
-                    "passive_insight": 10,
-                },
-                "resources": {
-                    "features": {},
-                    "inventory_charges": {
-                        "ki-point": {
-                            "remaining": 9,
-                            "maximum": 9,
-                            "recharge_on": "none",
-                        },
-                    },
-                },
-            },
-            "progression": {
-                "classes": [],
-                "xp": 0,
-                "milestone_leveling": True,
-                "feats": [],
-            },
-            "proficiencies": {
-                "saving_throws": [],
-                "half_skills": [],
-                "skills": [],
-                "expertise": [],
-                "armor": [],
-                "weapons": [],
-                "tools": [],
-                "languages": ["Common"],
-            },
-            "skills": {
-                "misc_skill_bonuses": {},
-                "misc_save_bonuses": {"dexterity": 20, "strength": 20},
-                "passive_bonuses": {},
-            },
-            "spellcasting": {
-                "spellcasting_ability": None,
-                "slots": {
-                    1: {"slot_level": 1, "max_slots": 9, "used_slots": 0},
-                },
-                "pact_slots": None,
-                "spells": [
-                    {
-                        "spell_slug": "magic-missile",
-                        "prepared": True,
-                        "always_prepared": False,
+    return make_character(
+        abilities={"dexterity": 18},
+        economy_profile={
+            "combat_stats": {"speed_walk": 90},
+            "resources": {
+                "inventory_charges": {
+                    "ki-point": {
+                        "remaining": 9,
+                        "maximum": 9,
+                        "recharge_on": "none",
                     }
-                ],
-                "dc_bonus": 0,
-                "attack_bonus": 0,
+                }
             },
-        }
+        },
+        skills={"misc_save_bonuses": {"dexterity": 20, "strength": 20}},
+        spellcasting={
+            "slots": {1: {"slot_level": 1, "max_slots": 9, "used_slots": 0}},
+            "spells": [
+                {
+                    "spell_slug": "magic-missile",
+                    "prepared": True,
+                    "always_prepared": False,
+                }
+            ],
+        },
     )
 
 

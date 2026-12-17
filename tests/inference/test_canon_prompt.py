@@ -4,13 +4,13 @@ A recording `client.chat` stands in for Ollama. Each test uses a real `:memory:`
 """
 
 import asyncio
-import copy
 
 import pytest
 
 from app.config import WorldSettings
 from app.services.messages import submit_user_message
 from tests.fixtures.session_helpers import make_stub_service, wait_idle
+from tests.fixtures.session_helpers import record_chat as _recording_chat
 
 
 @pytest.fixture
@@ -18,17 +18,6 @@ def svc():
     service = make_stub_service()
     yield service
     asyncio.run(service.shutdown())
-
-
-def _recording_chat(svc, monkeypatch) -> list[list[dict]]:
-    calls: list[list[dict]] = []
-
-    def _chat(messages, **kw):
-        calls.append(copy.deepcopy(messages))
-        return f"reply-{len(calls)}"
-
-    monkeypatch.setattr(svc._client, "chat", _chat)
-    return calls
 
 
 # T-23

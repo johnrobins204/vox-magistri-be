@@ -1,0 +1,28 @@
+EXPECTED_CLASS_IDS = frozenset(
+    {
+        "barbarian",
+        "bard",
+        "champion",
+        "circle-of-the-land",
+        "cleric",
+        "college-of-lore",
+        "draconic-sorcery",
+        "druid",
+        "evoker",
+        "fiend-patron",
+        "fighter",
+        "hunter",
+        "life-domain",
+        "monk",
+        "oath-of-devotion",
+        "paladin",
+        "path-of-the-berserker",
+        "ranger",
+        "rogue",
+        "sorcerer",
+        "thief",
+        "warlock",
+        "warrior-of-the-open-hand",
+        "wizard",
+    }
+)

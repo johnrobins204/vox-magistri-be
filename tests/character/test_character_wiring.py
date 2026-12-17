@@ -4,10 +4,7 @@ A recording `client.chat` stands in for Ollama. Each test uses a real `SqliteSes
 """
 
 import asyncio
-import copy
 import logging
-
-import pytest
 
 from app.intelligence.prompts import (
     build_character_section,
@@ -19,26 +16,11 @@ from app.reference.species import load_species
 from app.repos import SqliteSessionStore, make_default_repos
 from app.services.build_services import build_services
 from app.services.tool_service import ToolService
+from tests.fixtures.character_fixtures import aria_document
 from tests.fixtures.session_helpers import make_stub_service, wait_idle
+from tests.fixtures.session_helpers import record_chat as _recording_chat
 
-ARIA = Character.model_validate(
-    {
-        "id": "hero-1",
-        "identity": {"name": "Aria", "species_slug": "elf"},
-        "progression": {"classes": [{"class_slug": "ranger", "level": 3}]},
-        "hit_points": {"current": 24, "maximum": 28, "temporary": 0},
-        "ac": 14,
-        "abilities": {
-            "strength": 12,
-            "dexterity": 16,
-            "constitution": 13,
-            "intelligence": 11,
-            "wisdom": 15,
-            "charisma": 10,
-        },
-        "conditions": ["Blessed"],
-    }
-).model_dump(mode="json")
+ARIA = Character.model_validate(aria_document()).model_dump(mode="json")
 
 
 def _expected_system() -> str:
@@ -47,31 +29,6 @@ def _expected_system() -> str:
 
 def _catalog() -> dict:
     return {s.id: s for s in load_species()}
-
-
-def _recording_chat(svc, monkeypatch) -> list[list[dict]]:
-    calls: list[list[dict]] = []
-
-    def _chat(messages, **kw):
-        calls.append(copy.deepcopy(messages))
-        return f"reply-{len(calls)}"
-
-    monkeypatch.setattr(svc._client, "chat", _chat)
-    return calls
-
-
-@pytest.fixture
-def make_svc():
-    services = []
-
-    def _make(**settings_kwargs):
-        svc = make_stub_service(**settings_kwargs)
-        services.append(svc)
-        return svc
-
-    yield _make
-    for svc in services:
-        asyncio.run(svc.shutdown())
 
 
 # T-29
@@ -99,8 +56,10 @@ def test_build_services_loads_reference_before_inference():
 
 
 # T-30
-def test_character_with_known_species_appends_section(make_svc, session_store, monkeypatch):
-    svc = make_svc(species=load_species())
+def test_character_with_known_species_appends_section(
+    stub_service_factory, session_store, monkeypatch
+):
+    svc = stub_service_factory(species=load_species())
     calls = _recording_chat(svc, monkeypatch)
     session_store.create_session("s1", character=ARIA)
     session_store.create_message("s1", "u1", {"role": "user", "content": "hello"})
@@ -118,8 +77,10 @@ def test_character_with_known_species_appends_section(make_svc, session_store, m
 
 
 # T-31
-def test_unknown_species_degrades_to_name_only(make_svc, session_store, monkeypatch, caplog):
-    svc = make_svc(species=load_species())
+def test_unknown_species_degrades_to_name_only(
+    stub_service_factory, session_store, monkeypatch, caplog
+):
+    svc = stub_service_factory(species=load_species())
     calls = _recording_chat(svc, monkeypatch)
     session_store.create_session(
         "s1",
@@ -147,8 +108,10 @@ def test_unknown_species_degrades_to_name_only(make_svc, session_store, monkeypa
 
 
 # T-32
-def test_no_character_keeps_system_message_identical(make_svc, session_store, monkeypatch, caplog):
-    svc = make_svc(species=load_species())
+def test_no_character_keeps_system_message_identical(
+    stub_service_factory, session_store, monkeypatch, caplog
+):
+    svc = stub_service_factory(species=load_species())
     calls = _recording_chat(svc, monkeypatch)
     session_store.create_session("bare")
     session_store.create_message("bare", "u1", {"role": "user", "content": "hello"})
@@ -225,9 +188,11 @@ def test_narrate_with_character_appends_section(monkeypatch):
 
 
 # T-34
-def test_character_text_never_reaches_logs(make_svc, session_store, monkeypatch, caplog):
+def test_character_text_never_reaches_logs(
+    stub_service_factory, session_store, monkeypatch, caplog
+):
     sentinel = "SENTINEL-c0de"
-    svc = make_svc(species=load_species())
+    svc = stub_service_factory(species=load_species())
     calls = _recording_chat(svc, monkeypatch)
     session_store.create_session(
         "s1",

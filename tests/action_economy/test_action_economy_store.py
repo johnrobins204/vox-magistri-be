@@ -7,6 +7,11 @@ from app.repos import SqliteSessionStore
 from app.schemas.action_economy import ActionEconomyPlan
 from app.services.action_economy.action_economy_service import ActionEconomyService
 from app.services.action_economy.action_economy_transitions import ActionEconomyError
+from tests.fixtures.action_economy_helpers import (
+    character_document,
+    make_encounter,
+    make_participant,
+)
 
 
 def open_store():
@@ -14,41 +19,11 @@ def open_store():
     store.create_session(
         "s-1",
         Character.model_validate(
-            {
-                "identity": {
-                    "species_slug": "",
-                    "subspecies_slug": "",
-                    "background_slug": "",
-                    "alignment": None,
-                    "pronouns": "",
-                    "name": "Hero",
-                    "age": "",
-                    "height": "",
-                    "weight": "",
-                    "eyes": "",
-                    "skin": "",
-                    "hair": "",
-                    "appearance": "",
-                    "personality_traits": [],
-                    "ideals": [],
-                    "bonds": [],
-                    "flaws": [],
-                    "backstory": "",
-                },
-                "hit_points": {
-                    "current": 20,
-                    "maximum": 20,
-                    "temporary": 0,
-                    "hit_dice_current": {},
-                    "hit_dice_max": {},
-                    "death_successes": 0,
-                    "death_failures": 0,
-                },
-            }
+            character_document(current_hp=20, maximum_hp=20)
         ).model_dump(mode="json"),
     )
-    participant = CombatParticipant(
-        id="hero",
+    participant = make_participant(
+        participant_id="hero",
         name="Hero",
         side="player",
         initiative=20,
@@ -56,7 +31,7 @@ def open_store():
         hp_max=20,
         character_link=True,
     )
-    encounter = EncounterState(
+    encounter = make_encounter(
         participants=[participant],
         active_participant_id="hero",
         ruleset="5.5e",
@@ -167,29 +142,7 @@ def test_failed_or_repeated_step_cannot_spend_twice():
 def test_store_rejects_noncanonical_documents_on_create_and_commit_without_writes():
     store = SqliteSessionStore(":memory:")
     canonical_character = Character.model_validate(
-        {
-            "id": "c-1",
-            "identity": {
-                "species_slug": "",
-                "subspecies_slug": "",
-                "background_slug": "",
-                "alignment": None,
-                "pronouns": "",
-                "name": "Initial",
-                "age": "",
-                "height": "",
-                "weight": "",
-                "eyes": "",
-                "skin": "",
-                "hair": "",
-                "appearance": "",
-                "personality_traits": [],
-                "ideals": [],
-                "bonds": [],
-                "flaws": [],
-                "backstory": "",
-            },
-        }
+        character_document(character_id="c-1", name="Initial")
     ).model_dump(mode="json")
     invalid_character = {**canonical_character, "noncanonical": True}
     invalid_encounter = EncounterState(
@@ -297,44 +250,14 @@ def test_missing_owned_actor_fails_before_roll_write_or_audit(monkeypatch, missi
         None
         if missing == "character"
         else Character.model_validate(
-            {
-                "identity": {
-                    "species_slug": "",
-                    "subspecies_slug": "",
-                    "background_slug": "",
-                    "alignment": None,
-                    "pronouns": "",
-                    "name": "Hero",
-                    "age": "",
-                    "height": "",
-                    "weight": "",
-                    "eyes": "",
-                    "skin": "",
-                    "hair": "",
-                    "appearance": "",
-                    "personality_traits": [],
-                    "ideals": [],
-                    "bonds": [],
-                    "flaws": [],
-                    "backstory": "",
-                },
-                "hit_points": {
-                    "current": 20,
-                    "maximum": 20,
-                    "temporary": 0,
-                    "hit_dice_current": {},
-                    "hit_dice_max": {},
-                    "death_successes": 0,
-                    "death_failures": 0,
-                },
-            }
+            character_document(current_hp=20, maximum_hp=20)
         ).model_dump(mode="json")
     )
     store.create_session("missing-actor", character)
-    encounter = EncounterState(
+    encounter = make_encounter(
         participants=[
-            CombatParticipant(
-                id="actor",
+            make_participant(
+                participant_id="actor",
                 name="Actor",
                 side="player",
                 initiative=10,

@@ -5,20 +5,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from app.services.messages import correct_message, find_reply, regenerate_reply, submit_user_message
+from app.services.messages import correct_message, find_reply, regenerate_reply
 from app.services.tool_service import ToolService
+from tests.fixtures.random_helpers import ScriptedRng
 from tests.fixtures.session_helpers import make_stub_service, wait_idle
-
-
-class ScriptedRng:
-    """Scripted random source: randint(1, sides) pops the next scripted value."""
-
-    def __init__(self, values):
-        self._values = list(values)
-
-    def randint(self, a, b):
-        assert a == 1
-        return self._values.pop(0)
+from tests.fixtures.session_helpers import submit_turn as _turn
 
 
 @pytest.fixture
@@ -38,16 +29,6 @@ def env(session_store):
         svc=svc, store=session_store, reply_text=reply_text, chat_calls=chat_calls
     )
     asyncio.run(svc.shutdown())
-
-
-def _turn(svc, store, content: str) -> dict:
-    message, created, queued = submit_user_message(
-        store=store, inference=svc, session_id="s1", payload={"content": content}
-    )
-    assert created
-    assert queued
-    wait_idle(svc)
-    return message
 
 
 def _reply(store, user_id: str) -> dict:

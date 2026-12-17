@@ -4,9 +4,9 @@ import pytest
 
 from app.intelligence.tools import ToolError
 from app.intelligence.tools.narrate import run
-from app.intelligence.workflows import WorkflowExecutor, resolve_workflow
 from app.models.character import Character
 from app.models.encounter import EncounterState
+from tests.fixtures.workflow_helpers import WorkflowInference
 
 
 class LastTurnStore:
@@ -49,19 +49,6 @@ class LastTurnStore:
         row = {"id": message_id, "session_id": session_id, "status": status, **payload}
         self.created.append(row)
         return row
-
-
-class WorkflowInference:
-    def submit_workflow(self, submission, *, message_id=None):
-        assert submission.workflow == "adjudication_narration"
-        committed = []
-        result = WorkflowExecutor(self).execute(
-            resolve_workflow(submission),
-            submission,
-            commit=committed.append,
-        )
-        assert committed == [result]
-        return committed[0]
 
 
 class Inference(WorkflowInference):

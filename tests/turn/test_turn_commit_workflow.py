@@ -3,6 +3,7 @@ import pytest
 from app.schemas.action_economy import ActionEconomyPlan
 from app.schemas.turn import TurnDraftCommitReq
 from app.services.turn.turn_workflow_service import TurnWorkflowError, TurnWorkflowService
+from tests.fixtures.turn_helpers import turn_encounter_document
 
 
 class DraftStore:
@@ -124,49 +125,7 @@ class DraftStore:
 class Economy:
     @staticmethod
     def encounter_document():
-        return {
-            "id": "e-1",
-            "active": True,
-            "round": 1,
-            "active_participant_id": "hero",
-            "participants": [
-                {
-                    "id": "hero",
-                    "name": "Hero",
-                    "side": "player",
-                    "initiative": 10,
-                    "hp_current": 10,
-                    "hp_max": 10,
-                    "conditions": [],
-                    "character_link": True,
-                    "order": 0,
-                    "npc_profile": None,
-                }
-            ],
-            "ruleset": "5.5e",
-            "actor_economies": {
-                "hero": {
-                    "participant_id": "hero",
-                    "ruleset": "5.5e",
-                    "movement": {
-                        "walk_remaining": 30,
-                        "fly_remaining": 0,
-                        "swim_remaining": 0,
-                        "climb_remaining": 0,
-                        "burrow_remaining": 0,
-                    },
-                    "finite": {
-                        "action_remaining": 1,
-                        "bonus_remaining": 1,
-                        "reaction_remaining": 1,
-                    },
-                    "plan": {
-                        "total_steps": 0,
-                        "completed_steps": 0,
-                    },
-                }
-            },
-        }
+        return turn_encounter_document(encounter_id="e-1")
 
     def prepare_plan(self, session_id, plan, **kwargs):
         self.prepared_plan = plan

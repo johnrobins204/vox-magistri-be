@@ -3,140 +3,56 @@ from copy import deepcopy
 import pytest
 
 from app.models.character.character import Character
-from app.models.encounter import CombatParticipant, EncounterState
+from app.models.encounter import EncounterState
 from app.schemas.action_economy import ActionEconomyPlan
 from app.services.action_economy.action_economy_executor import execute_plan
 from app.services.action_economy.action_economy_transitions import ActionEconomyError
-
-
-class ScriptedRng:
-    def __init__(self, values):
-        self.values = list(values)
-        self.calls = []
-
-    def randint(self, low, high):
-        self.calls.append((low, high))
-        return self.values.pop(0)
+from tests.fixtures.action_economy_helpers import (
+    make_character,
+    make_encounter,
+    make_participant,
+    npc_profile_document,
+)
+from tests.fixtures.random_helpers import ScriptedRng
 
 
 def character() -> Character:
-    return Character.model_validate(
-        {
-            "identity": {
-                "species_slug": "",
-                "subspecies_slug": "",
-                "background_slug": "",
-                "alignment": None,
-                "pronouns": "",
-                "name": "Hero",
-                "age": "",
-                "height": "",
-                "weight": "",
-                "eyes": "",
-                "skin": "",
-                "hair": "",
-                "appearance": "",
-                "personality_traits": [],
-                "ideals": [],
-                "bonds": [],
-                "flaws": [],
-                "backstory": "",
-            },
-            "hit_points": {
-                "current": 10,
-                "maximum": 10,
-                "temporary": 0,
-                "hit_dice_current": {},
-                "hit_dice_max": {},
-                "death_successes": 0,
-                "death_failures": 0,
-            },
-            "abilities": {
-                "strength": 10,
-                "dexterity": 16,
-                "constitution": 10,
-                "intelligence": 10,
-                "wisdom": 10,
-                "charisma": 10,
-            },
-            "proficiencies": {
-                "saving_throws": [],
-                "half_skills": [],
-                "skills": [],
-                "expertise": [],
-                "armor": [],
-                "weapons": [],
-                "tools": [],
-                "languages": ["Common"],
-            },
-            "progression": {
-                "classes": [],
-                "xp": 0,
-                "milestone_leveling": True,
-                "feats": [],
-            },
-            "skills": {
-                "misc_skill_bonuses": {},
-                "misc_save_bonuses": {},
-                "passive_bonuses": {},
-            },
-            "spellcasting": {
-                "spellcasting_ability": None,
-                "slots": {
-                    1: {
-                        "slot_level": 1,
-                        "max_slots": 1,
-                        "used_slots": 0,
+    return make_character(
+        abilities={"dexterity": 16},
+        spellcasting={
+            "slots": {1: {"slot_level": 1, "max_slots": 1, "used_slots": 0}},
+            "spells": [
+                {
+                    "spell_slug": "magic-missile",
+                    "prepared": True,
+                    "always_prepared": False,
+                }
+            ],
+        },
+        economy_profile={
+            "resources": {
+                "features": {
+                    "ki": {
+                        "remaining": 1,
+                        "maximum": 1,
+                        "recharge_on": "turn",
                     }
                 },
-                "pact_slots": None,
-                "spells": [
-                    {
-                        "spell_slug": "magic-missile",
-                        "prepared": True,
-                        "always_prepared": False,
+                "inventory_charges": {
+                    "ki-point": {
+                        "remaining": 1,
+                        "maximum": 1,
+                        "recharge_on": "none",
                     }
-                ],
-                "dc_bonus": 0,
-                "attack_bonus": 0,
-            },
-            "economy_profile": {
-                "combat_stats": {
-                    "speed_walk": 30,
-                    "speed_fly": 0,
-                    "speed_swim": 0,
-                    "speed_climb": 0,
-                    "speed_burrow": 0,
-                    "armor_class": 10,
-                    "initiative_bonus": 0,
-                    "passive_perception": 10,
-                    "passive_investigation": 10,
-                    "passive_insight": 10,
                 },
-                "resources": {
-                    "features": {
-                        "ki": {
-                            "remaining": 1,
-                            "maximum": 1,
-                            "recharge_on": "turn",
-                        },
-                    },
-                    "inventory_charges": {
-                        "ki-point": {
-                            "remaining": 1,
-                            "maximum": 1,
-                            "recharge_on": "none",
-                        },
-                    },
-                },
-            },
-        }
+            }
+        },
     )
 
 
 def encounter() -> EncounterState:
-    hero = CombatParticipant(
-        id="hero",
+    hero = make_participant(
+        participant_id="hero",
         name="Hero",
         side="player",
         initiative=20,
@@ -144,76 +60,26 @@ def encounter() -> EncounterState:
         hp_max=10,
         character_link=True,
     )
-    goblin = CombatParticipant(
-        id="goblin",
+    goblin = make_participant(
+        participant_id="goblin",
         name="Goblin",
         side="hostile",
         initiative=10,
         hp_current=7,
         hp_max=7,
-        npc_profile={
-            "abilities": {
-                "strength": 10,
-                "dexterity": 10,
-                "constitution": 10,
-                "intelligence": 10,
-                "wisdom": 10,
-                "charisma": 10,
-            },
-            "progression": {
-                "classes": [],
-                "xp": 0,
-                "milestone_leveling": True,
-                "feats": [],
-            },
-            "proficiencies": {
-                "saving_throws": [],
-                "half_skills": [],
-                "skills": [],
-                "expertise": [],
-                "armor": [],
-                "weapons": [],
-                "tools": [],
-                "languages": ["Common"],
-            },
-            "skills": {
-                "misc_skill_bonuses": {},
-                "misc_save_bonuses": {},
-                "passive_bonuses": {},
-            },
-            "spellcasting": {
-                "spellcasting_ability": None,
-                "slots": {},
-                "pact_slots": None,
-                "spells": [],
-                "dc_bonus": 0,
-                "attack_bonus": 0,
-            },
-            "combat_stats": {
-                "speed_walk": 30,
-                "speed_fly": 0,
-                "speed_swim": 0,
-                "speed_climb": 0,
-                "speed_burrow": 0,
-                "armor_class": 10,
-                "initiative_bonus": 0,
-                "passive_perception": 10,
-                "passive_investigation": 10,
-                "passive_insight": 10,
-            },
-            "resources": {
-                "features": {},
+        npc_profile=npc_profile_document(
+            resources={
                 "inventory_charges": {
                     "ki-point": {
                         "remaining": 1,
                         "maximum": 1,
                         "recharge_on": "none",
-                    },
-                },
-            },
-        },
+                    }
+                }
+            }
+        ),
     )
-    state = EncounterState(
+    state = make_encounter(
         participants=[hero, goblin],
         active_participant_id="hero",
     )

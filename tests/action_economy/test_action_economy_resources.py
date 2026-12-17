@@ -15,16 +15,7 @@ from app.services.action_economy.action_economy_resolutions import (
     resolve_spell,
 )
 from app.services.action_economy.action_economy_service import ActionEconomyError
-
-
-class ScriptedRng:
-    def __init__(self, values):
-        self.values = list(values)
-        self.calls = []
-
-    def randint(self, low, high):
-        self.calls.append((low, high))
-        return self.values.pop(0)
+from tests.fixtures.random_helpers import ScriptedRng
 
 
 @pytest.mark.parametrize(

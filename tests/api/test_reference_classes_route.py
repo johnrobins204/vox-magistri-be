@@ -1,34 +1,9 @@
 from fastapi.testclient import TestClient
 
 from app.factory import create_app
+from tests.fixtures.reference_fixtures import EXPECTED_CLASS_IDS as EXPECTED_IDS
 
 CLASSES_URL = "/api/v1/reference/classes"
-EXPECTED_IDS = {
-    "barbarian",
-    "bard",
-    "champion",
-    "circle-of-the-land",
-    "cleric",
-    "college-of-lore",
-    "draconic-sorcery",
-    "druid",
-    "evoker",
-    "fiend-patron",
-    "fighter",
-    "hunter",
-    "life-domain",
-    "monk",
-    "oath-of-devotion",
-    "paladin",
-    "path-of-the-berserker",
-    "ranger",
-    "rogue",
-    "sorcerer",
-    "thief",
-    "warlock",
-    "warrior-of-the-open-hand",
-    "wizard",
-}
 
 
 def test_classes_route_returns_typed_catalog_facts_provenance_and_parent_links(client):

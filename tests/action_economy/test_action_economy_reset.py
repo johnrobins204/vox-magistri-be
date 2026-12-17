@@ -2,131 +2,17 @@ from app.models.action_economy import NPCProfile, ParticipantEconomyState
 from app.models.character.character import Character
 from app.models.encounter import CombatParticipant, EncounterState
 from app.services.encounter_transitions import advance_turn
-
-
-def character_document(name="Hero"):
-    return {
-        "identity": {
-            "species_slug": "",
-            "subspecies_slug": "",
-            "background_slug": "",
-            "alignment": None,
-            "pronouns": "",
-            "name": name,
-            "age": "",
-            "height": "",
-            "weight": "",
-            "eyes": "",
-            "skin": "",
-            "hair": "",
-            "appearance": "",
-            "personality_traits": [],
-            "ideals": [],
-            "bonds": [],
-            "flaws": [],
-            "backstory": "",
-        },
-        "abilities": {
-            "strength": 10,
-            "dexterity": 10,
-            "constitution": 10,
-            "intelligence": 10,
-            "wisdom": 10,
-            "charisma": 10,
-        },
-        "progression": {
-            "classes": [],
-            "xp": 0,
-            "milestone_leveling": True,
-            "feats": [],
-        },
-        "proficiencies": {
-            "saving_throws": [],
-            "half_skills": [],
-            "skills": [],
-            "expertise": [],
-            "armor": [],
-            "weapons": [],
-            "tools": [],
-            "languages": ["Common"],
-        },
-        "skills": {
-            "misc_skill_bonuses": {},
-            "misc_save_bonuses": {},
-            "passive_bonuses": {},
-        },
-        "spellcasting": {
-            "spellcasting_ability": None,
-            "slots": {},
-            "pact_slots": None,
-            "spells": [],
-            "dc_bonus": 0,
-            "attack_bonus": 0,
-        },
-    }
-
-
-def npc_profile_document():
-    return {
-        "abilities": {
-            "strength": 10,
-            "dexterity": 10,
-            "constitution": 10,
-            "intelligence": 10,
-            "wisdom": 10,
-            "charisma": 10,
-        },
-        "progression": {
-            "classes": [],
-            "xp": 0,
-            "milestone_leveling": True,
-            "feats": [],
-        },
-        "proficiencies": {
-            "saving_throws": [],
-            "half_skills": [],
-            "skills": [],
-            "expertise": [],
-            "armor": [],
-            "weapons": [],
-            "tools": [],
-            "languages": ["Common"],
-        },
-        "skills": {
-            "misc_skill_bonuses": {},
-            "misc_save_bonuses": {},
-            "passive_bonuses": {},
-        },
-        "spellcasting": {
-            "spellcasting_ability": None,
-            "slots": {},
-            "pact_slots": None,
-            "spells": [],
-            "dc_bonus": 0,
-            "attack_bonus": 0,
-        },
-        "combat_stats": {
-            "speed_walk": 30,
-            "speed_fly": 0,
-            "speed_swim": 0,
-            "speed_climb": 0,
-            "speed_burrow": 0,
-            "armor_class": 10,
-            "initiative_bonus": 0,
-            "passive_perception": 10,
-            "passive_investigation": 10,
-            "passive_insight": 10,
-        },
-        "resources": {
-            "features": {},
-            "inventory_charges": {},
-        },
-    }
+from tests.fixtures.action_economy_helpers import (
+    character_document,
+    make_encounter,
+    make_participant,
+    npc_profile_document,
+)
 
 
 def encounter():
-    first = CombatParticipant(
-        id="hero",
+    first = make_participant(
+        participant_id="hero",
         name="Hero",
         side="player",
         initiative=20,
@@ -134,8 +20,8 @@ def encounter():
         hp_max=20,
         character_link=True,
     )
-    second = CombatParticipant(
-        id="goblin",
+    second = make_participant(
+        participant_id="goblin",
         name="Goblin",
         side="hostile",
         initiative=10,
@@ -143,7 +29,7 @@ def encounter():
         hp_max=7,
         npc_profile=npc_profile_document(),
     )
-    state = EncounterState(
+    state = make_encounter(
         participants=[first, second],
         active_participant_id="hero",
         ruleset="5.5e",

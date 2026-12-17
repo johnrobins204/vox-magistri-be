@@ -13,6 +13,7 @@ from app.models.encounter import CombatParticipant, EncounterState
 from app.schemas.action_economy import ActionEconomyPlan
 from app.services.action_economy import action_economy_service
 from app.services.action_economy.action_economy_service import ActionEconomyService
+from tests.fixtures.action_economy_helpers import make_character, make_encounter, make_participant
 
 
 def test_action_economy_models_have_no_compatibility_bridges():
@@ -70,8 +71,8 @@ def test_action_economy_service_has_no_compatibility_entry_points():
         actor_id="hero",
         steps=[{"kind": "move", "distance_feet": 5}],
     )
-    participant = CombatParticipant(
-        id="hero",
+    participant = make_participant(
+        participant_id="hero",
         name="Hero",
         side="player",
         initiative=10,
@@ -79,34 +80,11 @@ def test_action_economy_service_has_no_compatibility_entry_points():
         hp_max=10,
         character_link=True,
     )
-    encounter = EncounterState(
+    encounter = make_encounter(
         participants=[participant],
         active_participant_id="hero",
     )
-    character = Character.model_validate(
-        {
-            "identity": {
-                "species_slug": "",
-                "subspecies_slug": "",
-                "background_slug": "",
-                "alignment": None,
-                "pronouns": "",
-                "name": "Hero",
-                "age": "",
-                "height": "",
-                "weight": "",
-                "eyes": "",
-                "skin": "",
-                "hair": "",
-                "appearance": "",
-                "personality_traits": [],
-                "ideals": [],
-                "bonds": [],
-                "flaws": [],
-                "backstory": "",
-            }
-        }
-    )
+    character = make_character()
     service = ActionEconomyService()
 
     assert not hasattr(action_economy_service, "preview")

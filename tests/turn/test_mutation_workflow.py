@@ -14,6 +14,7 @@ from app.services.game_mutation_workflow import (
     GameMutationWorkflow,
 )
 from app.services.tool_service import ToolService
+from tests.fixtures.random_helpers import ScriptedRng
 
 
 def character():
@@ -59,16 +60,6 @@ def store():
     value.save_encounter("s-1", encounter())
     yield value
     value.close()
-
-
-class ScriptedRng:
-    def __init__(self, values):
-        self.values = list(values)
-        self.calls = []
-
-    def randint(self, a, b):
-        self.calls.append((a, b))
-        return self.values.pop(0)
 
 
 def weapon():

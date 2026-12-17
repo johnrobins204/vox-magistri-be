@@ -7,6 +7,7 @@ from app.intelligence.tools import ToolError
 from app.intelligence.tools import roll as roll_tool
 from app.intelligence.tools.roll import HELP, USAGE, evaluate, run
 from app.models.character.character import Character
+from tests.fixtures.random_helpers import ScriptedRng
 
 INVALID = "Invalid dice expression. Usage: /roll [NdM[kh|klK]][+/-...] (e.g. 2d6+3, adv)"
 
@@ -23,19 +24,6 @@ ARIA = Character.model_validate(
         },
     }
 )
-
-
-class ScriptedRng:
-    """Scripted random source: randint(1, sides) pops the next scripted value."""
-
-    def __init__(self, values):
-        self._values = list(values)
-        self.calls = []
-
-    def randint(self, a, b):
-        assert a == 1
-        self.calls.append((a, b))
-        return self._values.pop(0)
 
 
 class StubStore:

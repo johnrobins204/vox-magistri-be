@@ -11,7 +11,9 @@ from app.factory import create_app
 from app.models.character import Character
 from app.repos import make_default_repos
 from app.services.build_services import build_services
-from tests.fixtures.session_helpers import AUTH, wait_idle
+from tests.fixtures.api_helpers import post_message
+from tests.fixtures.random_helpers import ScriptedRng
+from tests.fixtures.session_helpers import wait_idle
 
 ARIA = Character.model_validate(
     {
@@ -27,19 +29,6 @@ ARIA = Character.model_validate(
         },
     }
 ).model_dump(mode="json")
-
-
-class ScriptedRng:
-    """Scripted random source: randint(1, sides) pops the next scripted value."""
-
-    def __init__(self, values):
-        self._values = list(values)
-        self.calls = []
-
-    def randint(self, a, b):
-        assert a == 1
-        self.calls.append((a, b))
-        return self._values.pop(0)
 
 
 @contextmanager
@@ -68,8 +57,7 @@ def _dice_env(monkeypatch, character, values):
 
 
 def _post(env, content: str):
-    resp = env.client.post("/api/v1/sessions/s1/messages", json={"content": content}, headers=AUTH)
-    assert resp.status_code == 202
+    post_message(env.client, "s1", content)
     wait_idle(env.svc)
     return env.store.list_messages("s1")
 

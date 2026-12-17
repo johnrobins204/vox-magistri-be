@@ -25,56 +25,17 @@ from app.intelligence.prompts import (
 from app.reference.rules import Rule
 from app.repos import SqliteSessionStore, make_default_repos
 from app.services.build_services import build_services
-from app.services.tool_service import ToolService
+from tests.fixtures.api_helpers import message_by_id as _by_id
+from tests.fixtures.api_helpers import post_message
 from tests.fixtures.creature_fixtures import make_creature
-from tests.fixtures.session_helpers import AUTH, make_stub_service, wait_idle
+from tests.fixtures.random_helpers import ScriptedRng
+from tests.fixtures.session_helpers import BlockingChat, make_stub_service, wait_idle
 
 JOIN_TIMEOUT = 5.0
 
 
-class ScriptedRng:
-    """Scripted random source: randint(1, sides) pops the next scripted value."""
-
-    def __init__(self, values):
-        self._values = list(values)
-        self.calls = []
-
-    def randint(self, a, b):
-        assert a == 1
-        self.calls.append((a, b))
-        return self._values.pop(0)
-
-
-@pytest.fixture
-def slash_env(monkeypatch):
-    """REST + worker with the real discovered registry; `client.chat` is a recording stub."""
-    ts = ToolService(discover_on_init=True, default_context={"rng": ScriptedRng([3, 4])})
-    svc = make_stub_service(tool_service=ts, queue_maxsize=8)
-    ts.default_context["inference"] = svc
-    chat_calls: list[list[dict]] = []
-
-    def _chat(messages, **kw):
-        chat_calls.append(messages)
-        return "stub reply"
-
-    monkeypatch.setattr(svc._client, "chat", _chat)
-    store = SqliteSessionStore(":memory:")
-    store.create_session("s1")
-    app = create_app(services={"inference": svc, "session": store, "tool": ts})
-    with TestClient(app) as client:
-        yield SimpleNamespace(ts=ts, svc=svc, store=store, client=client, chat_calls=chat_calls)
-    asyncio.run(svc.shutdown())
-    store.close()
-
-
 def _post(env, content: str):
-    resp = env.client.post("/api/v1/sessions/s1/messages", json={"content": content}, headers=AUTH)
-    assert resp.status_code == 202
-    return resp
-
-
-def _by_id(messages, message_id):
-    return next(m for m in messages if m["id"] == message_id)
+    return post_message(env.client, "s1", content)
 
 
 WS_URL = "/api/v1/ws/sessions/s1?token=dev"
@@ -129,24 +90,8 @@ def test_worker_chat_holds_the_ollama_lock(svc, session_store, monkeypatch):
 
 # T-45
 def test_generate_calls_do_not_overlap(svc, monkeypatch):
-    counter_lock = threading.Lock()
-    release = threading.Event()
-    first_in = threading.Event()
-    active = 0
-    max_active = 0
-
-    def _chat(messages, **kw):
-        nonlocal active, max_active
-        with counter_lock:
-            active += 1
-            max_active = max(max_active, active)
-        first_in.set()
-        release.wait(JOIN_TIMEOUT)
-        with counter_lock:
-            active -= 1
-        return "gen"
-
-    monkeypatch.setattr(svc._client, "chat", _chat)
+    chat = BlockingChat(timeout=JOIN_TIMEOUT)
+    monkeypatch.setattr(svc._client, "chat", chat)
     results: list[str] = []
     errors: list[BaseException] = []
 
@@ -159,17 +104,17 @@ def test_generate_calls_do_not_overlap(svc, monkeypatch):
     threads = [threading.Thread(target=_call, daemon=True) for _ in range(2)]
     for t in threads:
         t.start()
-    assert first_in.wait(JOIN_TIMEOUT), "first generate never reached the chat stub"
+    assert chat.first_in.wait(JOIN_TIMEOUT), "first generate never reached the chat stub"
     # Give a second, unlocked call time to enter the chat stub if nothing serializes it.
     time.sleep(0.2)
-    release.set()
+    chat.release.set()
     for t in threads:
         t.join(JOIN_TIMEOUT)
 
     assert not any(t.is_alive() for t in threads), "generate calls did not return"
     assert errors == []
     assert results == ["gen", "gen"]
-    assert max_active == 1
+    assert chat.max_active == 1
 
 
 def test_generate_tokens_uses_locked_service_path_off_thread(svc, monkeypatch):
@@ -200,24 +145,8 @@ def test_generate_tokens_uses_locked_service_path_off_thread(svc, monkeypatch):
 
 
 def test_worker_generate_and_generate_tokens_do_not_overlap(svc, session_store, monkeypatch):
-    counter_lock = threading.Lock()
-    release = threading.Event()
-    first_in = threading.Event()
-    active = 0
-    max_active = 0
-
-    def _chat(messages, **kw):
-        nonlocal active, max_active
-        with counter_lock:
-            active += 1
-            max_active = max(max_active, active)
-        first_in.set()
-        release.wait(JOIN_TIMEOUT)
-        with counter_lock:
-            active -= 1
-        return "gen"
-
-    monkeypatch.setattr(svc._client, "chat", _chat)
+    chat = BlockingChat(timeout=JOIN_TIMEOUT)
+    monkeypatch.setattr(svc._client, "chat", chat)
     session_store.create_session("s1")
     session_store.create_message("s1", "u1", {"role": "user", "content": "hello"})
 
@@ -233,17 +162,17 @@ def test_worker_generate_and_generate_tokens_do_not_overlap(svc, session_store, 
             ]
 
         tokens_task = asyncio.create_task(_tokens())
-        assert await asyncio.to_thread(first_in.wait, JOIN_TIMEOUT)
+        assert await asyncio.to_thread(chat.first_in.wait, JOIN_TIMEOUT)
         assert svc.enqueue(session_id="s1", message_id="u1", prompt="hello", store=session_store)
         generate_task = asyncio.create_task(asyncio.to_thread(svc.generate, "generate"))
         await asyncio.sleep(0.1)
-        release.set()
+        chat.release.set()
         result = await asyncio.gather(tokens_task, generate_task)
         await asyncio.to_thread(wait_idle, svc)
         return result
 
     assert asyncio.run(_run_concurrently()) == [["gen"], "gen"]
-    assert max_active == 1
+    assert chat.max_active == 1
     replies = [m for m in session_store.list_messages("s1") if m["role"] == "assistant"]
     assert len(replies) == 1
     assert svc._ollama_lock.locked() is False

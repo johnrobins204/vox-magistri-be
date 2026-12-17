@@ -9,6 +9,7 @@ from app.repos.db import SqliteDatabase
 from app.repos.sessions import SqliteSessionRepo
 from app.repos.turns import SqliteTurnRepo
 from app.repos.world import SqliteWorldRepo
+from tests.fixtures.repository_fixtures import repository_character, repository_encounter
 
 
 @pytest.fixture
@@ -22,36 +23,11 @@ def repositories():
 
 
 def _character(hit_points: int = 10) -> dict:
-    return {
-        "id": "char-1",
-        "identity": {"name": "Aria"},
-        "hit_points": {
-            "current": hit_points,
-            "maximum": 20,
-            "temporary": 0,
-        },
-        "conditions": ["Blessed"],
-    }
+    return repository_character(hit_points=hit_points)
 
 
 def _encounter(round_number: int = 2) -> dict:
-    return {
-        "id": "enc-1",
-        "active": True,
-        "round": round_number,
-        "active_participant_id": "part-1",
-        "participants": [
-            {
-                "id": "part-1",
-                "name": "Aria",
-                "side": "player",
-                "initiative": 15,
-                "hp_current": 10,
-                "hp_max": 20,
-                "character_link": True,
-            }
-        ],
-    }
+    return repository_encounter(round_number=round_number)
 
 
 def _draft() -> dict:

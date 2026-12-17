@@ -12,15 +12,10 @@ from app.factory import create_app
 from app.repos import make_default_repos
 from app.services.build_services import build_services
 from app.type_defs import EntityKind, EntityStatus
+from tests.fixtures.api_helpers import create_session as _new_session
 from tests.fixtures.session_helpers import AUTH
 
 ENTITIES = "/api/v1/world/entities"
-
-
-def _new_session(client) -> str:
-    resp = client.post("/api/v1/sessions", json={}, headers=AUTH)
-    assert resp.status_code == 201
-    return resp.json()["session_id"]
 
 
 def _create(client, **body) -> dict:

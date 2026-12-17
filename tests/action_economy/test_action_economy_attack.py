@@ -2,55 +2,26 @@ import copy
 
 import pytest
 
-from app.models.character.character import Character
-from app.models.encounter import CombatParticipant, EncounterState
 from app.repos import SqliteSessionStore
 from app.schemas.action_economy import ActionEconomyPlan
 from app.services.action_economy.action_economy_service import ActionEconomyService
 from app.services.action_economy.action_economy_transitions import ActionEconomyError
+from tests.fixtures.action_economy_helpers import (
+    make_character,
+    make_encounter,
+    make_participant,
+)
 
 
 def open_store():
     store = SqliteSessionStore(":memory:")
-    character = Character.model_validate(
-        {
-            "identity": {
-                "species_slug": "",
-                "subspecies_slug": "",
-                "background_slug": "",
-                "alignment": None,
-                "pronouns": "",
-                "name": "Hero",
-                "age": "",
-                "height": "",
-                "weight": "",
-                "eyes": "",
-                "skin": "",
-                "hair": "",
-                "appearance": "",
-                "personality_traits": [],
-                "ideals": [],
-                "bonds": [],
-                "flaws": [],
-                "backstory": "",
-            },
-            "hit_points": {
-                "current": 20,
-                "maximum": 20,
-                "temporary": 0,
-                "hit_dice_current": {},
-                "hit_dice_max": {},
-                "death_successes": 0,
-                "death_failures": 0,
-            },
-        }
-    )
+    character = make_character(current_hp=20, maximum_hp=20)
     store.create_session(
         "s-1",
         character.model_dump(mode="json"),
     )
-    hero = CombatParticipant(
-        id="hero",
+    hero = make_participant(
+        participant_id="hero",
         name="Hero",
         side="player",
         initiative=20,
@@ -58,8 +29,8 @@ def open_store():
         hp_max=20,
         character_link=True,
     )
-    goblin = CombatParticipant(
-        id="goblin",
+    goblin = make_participant(
+        participant_id="goblin",
         name="Goblin",
         side="hostile",
         initiative=10,
@@ -67,7 +38,7 @@ def open_store():
         hp_max=12,
         character_link=False,
     )
-    encounter = EncounterState(
+    encounter = make_encounter(
         participants=[hero, goblin],
         active_participant_id="hero",
         ruleset="5.5e",
@@ -186,78 +157,25 @@ def test_post_roll_commit_failure_changes_nothing_and_has_no_audit(monkeypatch):
 
 def test_pending_damage_preserves_actor_resource_changes_in_one_commit(monkeypatch):
     store = SqliteSessionStore(":memory:")
-    character = Character.model_validate(
-        {
-            "identity": {
-                "species_slug": "",
-                "subspecies_slug": "",
-                "background_slug": "",
-                "alignment": None,
-                "pronouns": "",
-                "name": "Hero",
-                "age": "",
-                "height": "",
-                "weight": "",
-                "eyes": "",
-                "skin": "",
-                "hair": "",
-                "appearance": "",
-                "personality_traits": [],
-                "ideals": [],
-                "bonds": [],
-                "flaws": [],
-                "backstory": "",
-            },
-            "hit_points": {
-                "current": 20,
-                "maximum": 20,
-                "temporary": 0,
-                "hit_dice_current": {},
-                "hit_dice_max": {},
-                "death_successes": 0,
-                "death_failures": 0,
-            },
-            "economy_profile": {
-                "combat_stats": {
-                    "speed_walk": 30,
-                    "speed_fly": 0,
-                    "speed_swim": 0,
-                    "speed_climb": 0,
-                    "speed_burrow": 0,
-                    "armor_class": 10,
-                    "initiative_bonus": 0,
-                    "passive_perception": 10,
-                    "passive_investigation": 10,
-                    "passive_insight": 10,
-                },
-                "resources": {
-                    "features": {},
-                    "inventory_charges": {},
-                },
-            },
-            "spellcasting": {
-                "spellcasting_ability": None,
-                "slots": {
-                    1: {"slot_level": 1, "max_slots": 1, "used_slots": 0},
-                },
-                "pact_slots": None,
-                "spells": [
-                    {
-                        "spell_slug": "magic-missile",
-                        "prepared": True,
-                        "always_prepared": False,
-                    }
-                ],
-                "dc_bonus": 0,
-                "attack_bonus": 0,
-            },
-        }
+    character = make_character(
+        current_hp=20,
+        maximum_hp=20,
+        spellcasting={
+            "slots": {1: {"slot_level": 1, "max_slots": 1, "used_slots": 0}},
+            "spells": [
+                {
+                    "spell_slug": "magic-missile",
+                    "prepared": True,
+                    "always_prepared": False,
+                }
+            ],
+        },
     )
     store.create_session("s-1", character.model_dump(mode="json"))
-    encounter = EncounterState(
+    encounter = make_encounter(
         participants=[
-            CombatParticipant(
-                id="hero",
+            make_participant(
+                participant_id="hero",
                 name="Hero",
                 side="player",
                 initiative=20,
@@ -265,8 +183,8 @@ def test_pending_damage_preserves_actor_resource_changes_in_one_commit(monkeypat
                 hp_max=20,
                 character_link=True,
             ),
-            CombatParticipant(
-                id="goblin",
+            make_participant(
+                participant_id="goblin",
                 name="Goblin",
                 side="hostile",
                 initiative=10,

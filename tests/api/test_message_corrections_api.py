@@ -1,13 +1,22 @@
 """REST message corrections: PATCH message and POST regenerate (SPEC-0016 WP-5, REQ-0027; T-40..T-45)."""
 
-from queue import Full
 
 import pytest
 from fastapi.testclient import TestClient
 
 from app.factory import create_app
 from app.services.messages import MAX_INPUT_CHARS
-from tests.fixtures.session_helpers import AUTH, FakeInference, wait_idle
+from tests.fixtures.session_helpers import (
+    AUTH,
+    FakeInference,
+    wait_idle,
+)
+from tests.fixtures.session_helpers import (
+    capture_prompts as _capture_prompts,
+)
+from tests.fixtures.session_helpers import (
+    queue_full_until_released as _queue_full_until_released,
+)
 
 
 def _seed(store, *, user_status: str = "completed", reply_status: str = "completed") -> None:
@@ -199,31 +208,6 @@ def test_regenerate_queue_full_is_429_with_retry_after(session_store):
     assert resp.json() == {"status": "queued_full", "retry_after": 5, "message_id": "u1"}
     assert resp.headers["Retry-After"] == "5"
     assert len(fake.calls) == 1
-
-
-def _queue_full_until_released(svc, monkeypatch) -> dict:
-    """The real enqueue sees a full queue while state["full"] is True."""
-    state = {"full": True}
-    accept = svc._queue.put_nowait
-
-    def put_nowait(job):
-        if state["full"]:
-            raise Full
-        accept(job)
-
-    monkeypatch.setattr(svc._queue, "put_nowait", put_nowait)
-    return state
-
-
-def _capture_prompts(svc, monkeypatch) -> list:
-    prompts: list = []
-
-    def chat(messages, **kw):
-        prompts.append([(m["role"], m["content"]) for m in messages])
-        return "again reply"
-
-    monkeypatch.setattr(svc._client, "chat", chat)
-    return prompts
 
 
 def test_regenerate_queue_full_keeps_user_turn_in_next_prompt(session_store, stub_svc, monkeypatch):

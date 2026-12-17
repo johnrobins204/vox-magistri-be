@@ -4,13 +4,12 @@ Builder tests use literal dicts. Worker tests use a recording `client.chat` and 
 """
 
 import asyncio
-import copy
 
 import pytest
 
 from app.intelligence.prompts import build_chat_messages
 from app.services.messages import find_reply, regenerate_reply, submit_user_message
-from tests.fixtures.session_helpers import make_stub_service, wait_idle
+from tests.fixtures.session_helpers import make_stub_service, record_chat, wait_idle
 
 SYSTEM = "SYS"
 KW = {"max_field_len": 1000}
@@ -129,14 +128,7 @@ def svc():
 
 
 def _recording_chat(svc, monkeypatch) -> list[list[dict]]:
-    calls: list[list[dict]] = []
-
-    def _chat(messages, **kw):
-        calls.append(copy.deepcopy(messages))
-        return f"reply-{len(calls)}"
-
-    monkeypatch.setattr(svc._client, "chat", _chat)
-    return calls
+    return record_chat(svc, monkeypatch)
 
 
 def _store_admin_and_narrative_rows(store) -> None:

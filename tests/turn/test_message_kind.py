@@ -1,44 +1,20 @@
 """SPEC-0021 WP-1: server-owned meta.kind classifies command rows and replies (PAT-ARCH-013)."""
 
-import asyncio
-from types import SimpleNamespace
 
 import pytest
-from fastapi.testclient import TestClient
 
-from app.factory import create_app
 from app.intelligence.tool_handler import NARRATIVE_TOOLS, message_kind
-from app.repos import SqliteSessionStore
 from app.services.messages import regenerate_reply, submit_user_message
-from app.services.tool_service import ToolService
 from app.type_defs import MessageKind
-from tests.fixtures.session_helpers import AUTH, FakeInference, make_stub_service, wait_idle
-from tests.tools.test_slash_dispatch import ScriptedRng, _post
+from tests.fixtures.api_helpers import post_message
+from tests.fixtures.session_helpers import AUTH, FakeInference, wait_idle
 
 NARRATIVE = MessageKind.NARRATIVE
 ADMIN = MessageKind.ADMIN
 
 
-@pytest.fixture
-def slash_env(monkeypatch):
-    """Copy of tests/tools/test_slash_dispatch.py::slash_env (REST + worker, recording chat stub)."""
-    ts = ToolService(discover_on_init=True, default_context={"rng": ScriptedRng([3, 4])})
-    svc = make_stub_service(tool_service=ts)
-    ts.default_context["inference"] = svc
-    chat_calls: list[list[dict]] = []
-
-    def _chat(messages, **kw):
-        chat_calls.append(messages)
-        return "stub reply"
-
-    monkeypatch.setattr(svc._client, "chat", _chat)
-    store = SqliteSessionStore(":memory:")
-    store.create_session("s1")
-    app = create_app(services={"inference": svc, "session": store, "tool": ts})
-    with TestClient(app) as client:
-        yield SimpleNamespace(ts=ts, svc=svc, store=store, client=client, chat_calls=chat_calls)
-    asyncio.run(svc.shutdown())
-    store.close()
+def _post(env, content: str):
+    return post_message(env.client, "s1", content)
 
 
 # T-1

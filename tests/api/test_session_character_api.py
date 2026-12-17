@@ -8,6 +8,7 @@ import pytest
 from app.deps import get_session_store
 from app.models.character.character import Character
 from tests.fixtures.session_helpers import AUTH
+from tests.fixtures.session_helpers import without_updated_at as _without_updated_at
 
 
 def _character(**changes):
@@ -58,16 +59,6 @@ def _post(client, body):
 
 def _session_count():
     return get_session_store()._conn.execute("SELECT COUNT(*) FROM sessions").fetchone()[0]
-
-
-def _without_updated_at(value):
-    if isinstance(value, dict):
-        return {
-            key: _without_updated_at(item) for key, item in value.items() if key != "updated_at"
-        }
-    if isinstance(value, list):
-        return [_without_updated_at(item) for item in value]
-    return value
 
 
 def test_no_body_or_null_character_creates_bare_session(client):

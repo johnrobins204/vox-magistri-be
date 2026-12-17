@@ -8,23 +8,10 @@ import pytest
 
 from app.repos import SqliteSessionStore
 from app.type_defs import SessionStore
+from tests.fixtures.character_fixtures import aria_document
+from tests.fixtures.repository_fixtures import FailingConnection
 
-ARIA = {
-    "id": "hero-1",
-    "identity": {"name": "Aria", "species_slug": "elf"},
-    "progression": {"classes": [{"class_slug": "ranger", "level": 3}]},
-    "hit_points": {"current": 24, "maximum": 28, "temporary": 0},
-    "ac": 14,
-    "abilities": {
-        "strength": 12,
-        "dexterity": 16,
-        "constitution": 13,
-        "intelligence": 11,
-        "wisdom": 15,
-        "charisma": 10,
-    },
-    "conditions": ["Blessed"],
-}
+ARIA = aria_document()
 
 V1_DDL = [
     "CREATE TABLE IF NOT EXISTS sessions (id TEXT PRIMARY KEY, created_at TEXT NOT NULL)",
@@ -215,23 +202,10 @@ def test_character_link_sql_failure_rolls_back_session_and_character():
     store = SqliteSessionStore(":memory:")
     real_conn = store._db.conn
 
-    class FailingConnection:
-        def __enter__(self):
-            return self
-
-        def __exit__(self, exc_type, exc, traceback):
-            if exc_type is not None:
-                real_conn.rollback()
-                return False
-            real_conn.commit()
-            return False
-
-        def execute(self, sql, params=()):
-            if "INSERT INTO session_characters" in sql:
-                raise sqlite3.OperationalError("injected")
-            return real_conn.execute(sql, params)
-
-    store._db._conn = FailingConnection()
+    store._db._conn = FailingConnection(
+        real_conn,
+        should_fail=lambda sql, params: "INSERT INTO session_characters" in sql,
+    )
     try:
         with pytest.raises(sqlite3.OperationalError):
             store.create_session("s", character=ARIA)

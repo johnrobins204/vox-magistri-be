@@ -9,13 +9,8 @@ from starlette.websockets import WebSocketDisconnect
 
 from app.factory import create_app
 from app.repos import SqliteSessionStore
+from tests.fixtures.api_helpers import create_session as _new_session
 from tests.fixtures.session_helpers import AUTH, FakeInference, make_stub_service, wait_idle
-
-
-def _new_session(client: TestClient) -> str:
-    resp = client.post("/api/v1/sessions", headers=AUTH)
-    assert resp.status_code == 201
-    return resp.json()["session_id"]
 
 
 def test_rest_post_message_response_shape(stub_client):

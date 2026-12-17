@@ -1,18 +1,7 @@
 from __future__ import annotations
 
-from app.reference.creatures import Creature
 from app.services.tool_service import ToolService
-from tests.fixtures.creature_fixtures import make_creature
-
-
-class RecordingRng:
-    def __init__(self, selection: Creature) -> None:
-        self.selection = selection
-        self.candidates: list[Creature] | None = None
-
-    def choice(self, candidates: list[Creature]) -> Creature:
-        self.candidates = candidates
-        return self.selection
+from tests.fixtures.creature_fixtures import RecordingRng, make_creature
 
 
 def test_tool_service_discovers_and_invokes_encounter_with_server_catalog() -> None:
