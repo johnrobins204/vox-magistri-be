@@ -1,7 +1,7 @@
 # Deterministic Codebase Audit Report
-- **Generated:** 2026-12-17 00:41:37 UTC
+- **Generated:** 2026-12-17 01:34:46 UTC
 - **Root:** vox-magistri-be
-- **Owned files:** 559
+- **Owned files:** 570
 - **Scope contract:** docs/audit/audit-scope.json
 
 Only analyzer-complete sections may be treated as findings. TOOL-ERROR sections are inventory evidence, not code defects.
@@ -11,10 +11,10 @@ Only analyzer-complete sections may be treated as findings. TOOL-ERROR sections 
 | Extension | Files | Lines |
 | :--- | ---: | ---: |
 | `.css` | 33 | 4,151 |
-| `.py` | 379 | 67,678 |
+| `.py` | 390 | 66,908 |
 | `.ts` | 72 | 10,224 |
 | `.tsx` | 75 | 10,892 |
-| **Total** | **559** | **92,945** |
+| **Total** | **570** | **92,175** |
 
 ### Top 15 largest owned files
 
@@ -24,97 +24,64 @@ Only analyzer-complete sections may be treated as findings. TOOL-ERROR sections 
 | 1,155 | `app/services/inference_service.py` |
 | 924 | `tests/inference/test_prompt_canonical_package.py` |
 | 886 | `tests/architecture/test_req0079_domain_boundaries.py` |
-| 847 | `tests/api/test_ws_session.py` |
-| 759 | `tests/tools/test_tool_calling.py` |
-| 756 | `tests/repos/test_store_migration.py` |
+| 823 | `tests/api/test_ws_session.py` |
 | 747 | `tests/api/test_turn_api.py` |
-| 740 | `app/repos/turns.py` |
+| 746 | `tests/tools/test_tool_calling.py` |
+| 742 | `tests/repos/test_store_migration.py` |
+| 741 | `app/repos/turns.py` |
 | 735 | `tests/repos/test_repo_helpers.py` |
 | 735 | `frontend/src/types.ts` |
-| 730 | `tests/tools/test_slash_dispatch.py` |
 | 690 | `tests/inference/test_inference_streaming.py` |
 | 677 | `frontend/src/shared/lib/api.ts` |
-| 583 | `tests/action_economy/test_action_economy_package.py` |
+| 659 | `tests/tools/test_slash_dispatch.py` |
+| 577 | `frontend/src/shared/lib/character.ts` |
 
 ## Ruff structural diagnostics (app)
 
 ```text
-app/api/v1/campaign.py:53:36: PLR2004 Magic value used in comparison, consider replacing `8000` with a constant variable
 app/api/v1/ws.py:75:11: PLR0911 Too many return statements (7 > 6)
 app/api/v1/ws.py:204:11: PLR0913 Too many arguments in function definition (6 > 5)
 app/api/v1/ws.py:204:11: PLR0911 Too many return statements (7 > 6)
 app/api/v1/ws.py:240:11: C901 `_await_reply` is too complex (11 > 10)
 app/api/v1/ws.py:317:11: PLR0913 Too many arguments in function definition (6 > 5)
-app/intelligence/adjudication.py:68:5: C901 `assemble_adjudication_state` is too complex (13 > 10)
-app/intelligence/adjudication.py:68:5: PLR0913 Too many arguments in function definition (6 > 5)
-app/intelligence/adjudication.py:68:5: PLR0912 Too many branches (15 > 12)
-app/intelligence/adjudication.py:118:29: PLR2004 Magic value used in comparison, consider replacing `20` with a constant variable
-app/intelligence/client.py:206:44: PLR2004 Magic value used in comparison, consider replacing `404` with a constant variable
-app/intelligence/encounter_mapper.py:70:26: PLR2004 Magic value used in comparison, consider replacing `20` with a constant variable
-app/intelligence/prompts/chat.py:85:5: C901 `build_bounded_canon_narrative_context` is too complex (12 > 10)
-app/intelligence/prompts/chat.py:267:25: PLR2004 Magic value used in comparison, consider replacing `2` with a constant variable
-app/intelligence/prompts/chat.py:338:5: PLR0913 Too many arguments in function definition (7 > 5)
-app/intelligence/prompts/chat.py:364:26: PLR2004 Magic value used in comparison, consider replacing `3` with a constant variable
-app/intelligence/prompts/chat.py:432:5: PLR0913 Too many arguments in function definition (15 > 5)
+app/intelligence/adjudication.py:69:5: C901 `assemble_adjudication_state` is too complex (13 > 10)
+app/intelligence/adjudication.py:69:5: PLR0913 Too many arguments in function definition (6 > 5)
+app/intelligence/adjudication.py:69:5: PLR0912 Too many branches (15 > 12)
+app/intelligence/prompts/chat.py:86:5: C901 `build_bounded_canon_narrative_context` is too complex (12 > 10)
+app/intelligence/prompts/chat.py:340:5: PLR0913 Too many arguments in function definition (7 > 5)
+app/intelligence/prompts/chat.py:434:5: PLR0913 Too many arguments in function definition (15 > 5)
 app/intelligence/prompts/formats.py:21:5: PLR0913 Too many arguments in function definition (6 > 5)
 app/intelligence/prompts/one_shot.py:30:9: PLR0911 Too many return statements (9 > 6)
-app/intelligence/prompts/workflow.py:17:91: PLR2004 Magic value used in comparison, consider replacing `3` with a constant variable
-app/intelligence/tools/attack.py:61:23: PLR2004 Magic value used in comparison, consider replacing `20` with a constant variable
-app/intelligence/tools/attack.py:165:23: PLR2004 Magic value used in comparison, consider replacing `40` with a constant variable
-app/intelligence/tools/attack.py:281:15: PLR2004 Magic value used in comparison, consider replacing `20` with a constant variable
-app/intelligence/tools/encounter.py:123:5: C901 `_parse_args` is too complex (19 > 10)
-app/intelligence/tools/encounter.py:123:5: PLR0912 Too many branches (20 > 12)
-app/intelligence/tools/encounter.py:253:26: PLR2004 Magic value used in comparison, consider replacing `20` with a constant variable
-app/intelligence/tools/narrate.py:364:33: PLR2004 Magic value used in comparison, consider replacing `6` with a constant variable
-app/intelligence/turn_plan.py:38:24: PLR2004 Magic value used in comparison, consider replacing `2` with a constant variable
-app/models/character/progression.py:71:21: PLR2004 Magic value used in comparison, consider replacing `20` with a constant variable
-app/models/conditions.py:16:24: PLR2004 Magic value used in comparison, consider replacing `40` with a constant variable
-app/models/inventory/equipment.py:52:99: PLR2004 Magic value used in comparison, consider replacing `15` with a constant variable
+app/intelligence/tools/encounter.py:124:5: C901 `_parse_args` is too complex (19 > 10)
+app/intelligence/tools/encounter.py:124:5: PLR0912 Too many branches (20 > 12)
 app/repos/__init__.py:97:9: PLR0913 Too many arguments in function definition (6 > 5)
 app/repos/__init__.py:134:9: PLR0913 Too many arguments in function definition (8 > 5)
 app/repos/__init__.py:164:9: PLR0913 Too many arguments in function definition (14 > 5)
 app/repos/__init__.py:284:9: PLR0913 Too many arguments in function definition (6 > 5)
 app/repos/__init__.py:303:9: PLR0913 Too many arguments in function definition (7 > 5)
-app/repos/db.py:201:31: PLR2004 Magic value used in comparison, consider replacing `15` with a constant variable
 app/repos/messages.py:215:9: PLR0913 Too many arguments in function definition (6 > 5)
 app/repos/repo_helpers.py:230:5: PLR0913 Too many arguments in function definition (8 > 5)
-app/repos/sessions.py:45:79: PLR2004 Magic value used in comparison, consider replacing `64` with a constant variable
-app/repos/sessions.py:331:87: PLR2004 Magic value used in comparison, consider replacing `1000` with a constant variable
-app/repos/turns.py:132:79: PLR2004 Magic value used in comparison, consider replacing `64` with a constant variable
-app/repos/turns.py:134:73: PLR2004 Magic value used in comparison, consider replacing `64` with a constant variable
-app/repos/turns.py:149:77: PLR2004 Magic value used in comparison, consider replacing `128` with a constant variable
-app/repos/turns.py:158:5: PLR0913 Too many arguments in function definition (14 > 5)
-app/repos/turns.py:368:9: PLR0913 Too many arguments in function definition (6 > 5)
-app/repos/turns.py:436:9: PLR0913 Too many arguments in function definition (8 > 5)
-app/repos/turns.py:500:9: PLR0913 Too many arguments in function definition (7 > 5)
-app/repos/turns.py:632:9: PLR0913 Too many arguments in function definition (6 > 5)
-app/repos/turns.py:689:9: PLR0913 Too many arguments in function definition (14 > 5)
+app/repos/turns.py:159:5: PLR0913 Too many arguments in function definition (14 > 5)
+app/repos/turns.py:369:9: PLR0913 Too many arguments in function definition (6 > 5)
+app/repos/turns.py:437:9: PLR0913 Too many arguments in function definition (8 > 5)
+app/repos/turns.py:501:9: PLR0913 Too many arguments in function definition (7 > 5)
+app/repos/turns.py:633:9: PLR0913 Too many arguments in function definition (6 > 5)
+app/repos/turns.py:690:9: PLR0913 Too many arguments in function definition (14 > 5)
 app/repos/world.py:47:9: PLR0913 Too many arguments in function definition (7 > 5)
-app/services/action_economy/action_economy_effects.py:139:86: PLR2004 Magic value used in comparison, consider replacing `999` with a constant variable
-app/services/action_economy/action_economy_effects.py:199:5: PLR0913 Too many arguments in function definition (7 > 5)
+app/services/action_economy/action_economy_effects.py:200:5: PLR0913 Too many arguments in function definition (7 > 5)
 app/services/action_economy/action_economy_executor.py:97:9: PLR0913 Too many arguments in function definition (11 > 5)
 app/services/action_economy/action_economy_executor.py:158:9: PLR0913 Too many arguments in function definition (11 > 5)
 app/services/action_economy/action_economy_executor.py:264:9: PLR0913 Too many arguments in function definition (6 > 5)
 app/services/action_economy/action_economy_executor.py:280:9: PLR0913 Too many arguments in function definition (11 > 5)
 app/services/action_economy/action_economy_executor.py:414:5: PLR0913 Too many arguments in function definition (12 > 5)
-app/services/action_economy/action_economy_resolutions.py:79:5: PLR0913 Too many arguments in function definition (6 > 5)
-app/services/action_economy/action_economy_resolutions.py:89:74: PLR2004 Magic value used in comparison, consider replacing `30` with a constant variable
-app/services/action_economy/action_economy_resolutions.py:119:5: PLR0913 Too many arguments in function definition (6 > 5)
-app/services/action_economy/action_economy_resolutions.py:129:74: PLR2004 Magic value used in comparison, consider replacing `30` with a constant variable
-app/services/action_economy/action_economy_resolutions.py:169:47: PLR2004 Magic value used in comparison, consider replacing `9` with a constant variable
-app/services/action_economy/action_economy_resolutions.py:247:5: PLR0913 Too many arguments in function definition (9 > 5)
+app/services/action_economy/action_economy_resolutions.py:80:5: PLR0913 Too many arguments in function definition (6 > 5)
+app/services/action_economy/action_economy_resolutions.py:120:5: PLR0913 Too many arguments in function definition (6 > 5)
+app/services/action_economy/action_economy_resolutions.py:248:5: PLR0913 Too many arguments in function definition (9 > 5)
 app/services/action_economy/action_economy_service.py:73:9: PLR0913 Too many arguments in function definition (7 > 5)
 app/services/action_economy/action_economy_service.py:158:9: PLR0913 Too many arguments in function definition (7 > 5)
 app/services/action_economy/action_economy_service.py:213:9: PLR0913 Too many arguments in function definition (8 > 5)
 app/services/action_economy/action_economy_service.py:239:9: PLR0913 Too many arguments in function definition (6 > 5)
-app/services/adjudication_pipeline.py:87:5: C901 `_fallback_outcome` is too complex (11 > 10)
-app/services/adjudication_pipeline.py:96:32: PLR2004 Magic value used in comparison, consider replacing `20` with a constant variable
-app/services/adjudication_pipeline.py:98:28: PLR2004 Magic value used in comparison, consider replacing `20` with a constant variable
-app/services/campaign_setup.py:10:19: PLR2004 Magic value used in comparison, consider replacing `12` with a constant variable
-app/services/character_mutations.py:47:26: PLR2004 Magic value used in comparison, consider replacing `8` with a constant variable
-app/services/character_mutations.py:65:16: PLR2004 Magic value used in comparison, consider replacing `20` with a constant variable
-app/services/character_mutations.py:89:22: PLR2004 Magic value used in comparison, consider replacing `20` with a constant variable
-app/services/encounter_transitions.py:168:41: PLR2004 Magic value used in comparison, consider replacing `8` with a constant variable
+app/services/adjudication_pipeline.py:88:5: C901 `_fallback_outcome` is too complex (11 > 10)
 app/services/game_mutation_service.py:103:5: PLR0913 Too many arguments in function definition (6 > 5)
 app/services/inference_service.py:739:9: PLR0913 Too many arguments in function definition (8 > 5)
 app/services/inference_service.py:874:9: PLR0913 Too many arguments in function definition (6 > 5)
@@ -135,30 +102,13 @@ app/type_defs.py:206:9: PLR0913 Too many arguments in function definition (6 > 5
 app/type_defs.py:221:9: PLR0913 Too many arguments in function definition (8 > 5)
 app/type_defs.py:359:9: PLR0913 Too many arguments in function definition (8 > 5)
 app/type_defs.py:371:9: PLR0913 Too many arguments in function definition (6 > 5)
-scripts/audit.py:139:74: PLR2004 Magic value used in comparison, consider replacing `3` with a constant variable
-scripts/audit.py:140:80: PLR2004 Magic value used in comparison, consider replacing `2` with a constant variable
-scripts/audit.py:141:84: PLR2004 Magic value used in comparison, consider replacing `126` with a constant variable
-scripts/audit.py:150:5: C901 `check_py_arch` is too complex (30 > 10)
-scripts/audit.py:150:5: PLR0912 Too many branches (22 > 12)
-scripts/audit.py:150:5: PLR0915 Too many statements (66 > 50)
-scripts/audit.py:308:5: C901 `run_audit` is too complex (21 > 10)
-scripts/audit.py:308:5: PLR0912 Too many branches (20 > 12)
-scripts/audit.py:308:5: PLR0915 Too many statements (82 > 50)
-scripts/audit.py:444:55: PLR2004 Magic value used in comparison, consider replacing `4` with a constant variable
 scripts/backlog.py:265:5: C901 `main` is too complex (11 > 10)
 scripts/detect_replay.py:66:5: C901 `_scan` is too complex (11 > 10)
-scripts/ingestion/classes.py:141:5: C901 `build_class_catalog` is too complex (24 > 10)
-scripts/ingestion/classes.py:141:5: PLR0912 Too many branches (23 > 12)
-scripts/ingestion/classes.py:141:5: PLR0915 Too many statements (68 > 50)
-scripts/ingestion/classes.py:242:41: PLR2004 Magic value used in comparison, consider replacing `20` with a constant variable
-scripts/ingestion/core.py:53:48: PLR2004 Magic value used in comparison, consider replacing `6` with a constant variable
-scripts/ingestion/creatures.py:96:48: PLR2004 Magic value used in comparison, consider replacing `6` with a constant variable
-scripts/ingestion/open5e.py:90:29: PLR2004 Magic value used in comparison, consider replacing `3` with a constant variable
+scripts/ingestion/classes.py:142:5: C901 `build_class_catalog` is too complex (24 > 10)
+scripts/ingestion/classes.py:142:5: PLR0912 Too many branches (23 > 12)
+scripts/ingestion/classes.py:142:5: PLR0915 Too many statements (68 > 50)
 scripts/ingestion/rules_conditions.py:97:5: C901 `build_records` is too complex (11 > 10)
-scripts/sync_open5e.py:65:32: PLR2004 Magic value used in comparison, consider replacing `429` with a constant variable
-scripts/sync_open5e.py:65:59: PLR2004 Magic value used in comparison, consider replacing `500` with a constant variable
-scripts/sync_open5e.py:70:34: PLR2004 Magic value used in comparison, consider replacing `400` with a constant variable
-Found 119 errors.
+Found 69 errors.
 Classification: analyzer-complete
 ```
 
@@ -171,33 +121,33 @@ Classification: analyzer-complete
     F 204:0 _dispatch_reply_event - C (11)
     F 240:0 _await_reply - C (11)
 /home/johnro/vox-magistri-be/app/intelligence/adjudication.py
-    F 68:0 assemble_adjudication_state - C (17)
-    F 46:0 _reject_non_json - C (12)
+    F 69:0 assemble_adjudication_state - C (17)
+    F 47:0 _reject_non_json - C (12)
 /home/johnro/vox-magistri-be/app/intelligence/client.py
-    M 232:4 OllamaClient.embed - C (15)
+    M 233:4 OllamaClient.embed - C (15)
 /home/johnro/vox-magistri-be/app/intelligence/embeddings.py
     F 4:0 cosine_similarity - C (11)
 /home/johnro/vox-magistri-be/app/intelligence/monster_blocks.py
     F 156:0 find_creature - C (14)
     F 46:0 _header_lines - C (11)
 /home/johnro/vox-magistri-be/app/intelligence/prompts/chat.py
-    F 85:0 build_bounded_canon_narrative_context - C (17)
-    F 224:0 select_recap_turns - C (17)
-    F 290:0 build_encounter_section - C (17)
-    F 157:0 build_character_section - C (15)
-    F 255:0 pack_recap_turns - C (11)
-    F 383:0 select_world_entities - C (11)
+    F 86:0 build_bounded_canon_narrative_context - C (17)
+    F 225:0 select_recap_turns - C (17)
+    F 292:0 build_encounter_section - C (17)
+    F 158:0 build_character_section - C (15)
+    F 256:0 pack_recap_turns - C (11)
+    F 385:0 select_world_entities - C (11)
 /home/johnro/vox-magistri-be/app/intelligence/prompts/workflow.py
-    F 22:0 build_opening_narration_prompt - C (18)
+    F 23:0 build_opening_narration_prompt - C (18)
 /home/johnro/vox-magistri-be/app/intelligence/tools/attack.py
-    F 45:0 run - C (15)
-    F 179:0 _lookup - C (12)
+    F 46:0 run - C (15)
+    F 180:0 _lookup - C (12)
 /home/johnro/vox-magistri-be/app/intelligence/tools/encounter.py
-    F 123:0 _parse_args - C (20)
+    F 124:0 _parse_args - C (20)
 /home/johnro/vox-magistri-be/app/intelligence/tools/narrate.py
-    F 52:0 run - C (20)
-    F 118:0 _load_latest_committed_turn - C (17)
-    F 398:0 _build_adjudication_state - C (11)
+    F 53:0 run - C (20)
+    F 119:0 _load_latest_committed_turn - C (17)
+    F 399:0 _build_adjudication_state - C (11)
 /home/johnro/vox-magistri-be/app/intelligence/tools/rules.py
     F 318:0 run - C (14)
     F 222:0 _embed_question - C (13)
@@ -217,21 +167,21 @@ Classification: analyzer-complete
 /home/johnro/vox-magistri-be/app/repos/repo_helpers.py
     F 271:0 validate_audit_target - C (11)
 /home/johnro/vox-magistri-be/app/services/action_economy/action_economy_effects.py
-    F 128:0 validate_pending_damage - C (11)
+    F 129:0 validate_pending_damage - C (11)
 /home/johnro/vox-magistri-be/app/services/action_economy/action_economy_executor.py
     M 97:4 ActionEconomyExecutor.execute - C (16)
 /home/johnro/vox-magistri-be/app/services/action_economy/action_economy_resolutions.py
-    F 79:0 resolve_check - C (13)
-    F 119:0 resolve_save - C (12)
-    F 156:0 resolve_spell - C (12)
-    F 201:0 resolve_resource - C (12)
-    F 247:0 dispatch_step_resolution - C (12)
+    F 80:0 resolve_check - C (13)
+    F 120:0 resolve_save - C (12)
+    F 157:0 resolve_spell - C (12)
+    F 202:0 resolve_resource - C (12)
+    F 248:0 dispatch_step_resolution - C (12)
 /home/johnro/vox-magistri-be/app/services/adjudication_pipeline.py
-    F 87:0 _fallback_outcome - C (18)
+    F 88:0 _fallback_outcome - C (18)
 /home/johnro/vox-magistri-be/app/services/encounter_transitions.py
-    F 92:0 remove_participant - C (18)
-    F 148:0 apply_combat_outcome - C (13)
-    F 43:0 advance_turn - C (12)
+    F 93:0 remove_participant - C (18)
+    F 149:0 apply_combat_outcome - C (13)
+    F 44:0 advance_turn - C (12)
 /home/johnro/vox-magistri-be/app/services/inference_service.py
     M 1027:4 OllamaInferenceService.embed - C (11)
 /home/johnro/vox-magistri-be/app/services/tool_service.py
@@ -247,10 +197,6 @@ Classification: analyzer-complete
 /home/johnro/vox-magistri-be/app/services/turn/turn_workflow_projection.py
     F 49:0 committed_display_result - C (15)
     F 102:0 replay_committed_result - C (12)
-/home/johnro/vox-magistri-be/scripts/audit.py
-    F 308:0 run_audit - F (44)
-    F 150:0 check_py_arch - E (40)
-    F 131:0 check_analyzer - C (12)
 /home/johnro/vox-magistri-be/scripts/audit_test_evidence.py
     F 199:0 main - C (14)
 /home/johnro/vox-magistri-be/scripts/backlog.py
@@ -262,16 +208,16 @@ Classification: analyzer-complete
 /home/johnro/vox-magistri-be/scripts/ingestion/backgrounds.py
     F 67:0 build_records - C (16)
 /home/johnro/vox-magistri-be/scripts/ingestion/classes.py
-    F 141:0 build_class_catalog - F (42)
-    F 119:0 _validate_class_document - C (11)
+    F 142:0 build_class_catalog - F (42)
+    F 120:0 _validate_class_document - C (11)
 /home/johnro/vox-magistri-be/scripts/ingestion/core.py
-    F 211:0 build_records - C (16)
-    F 189:0 _assign_ids - C (15)
-    F 88:0 _creature_fields - C (11)
+    F 212:0 build_records - C (16)
+    F 190:0 _assign_ids - C (15)
+    F 89:0 _creature_fields - C (11)
 /home/johnro/vox-magistri-be/scripts/ingestion/creatures.py
-    F 174:0 build_records - C (16)
-    F 244:0 measure - C (15)
-    F 126:0 _transform - C (11)
+    F 175:0 build_records - C (16)
+    F 245:0 measure - C (15)
+    F 127:0 _transform - C (11)
 /home/johnro/vox-magistri-be/scripts/ingestion/feats.py
     F 69:0 build_records - C (16)
 /home/johnro/vox-magistri-be/scripts/ingestion/magicitems.py
@@ -287,21 +233,20 @@ Classification: analyzer-complete
 /home/johnro/vox-magistri-be/scripts/ingestion/weapons.py
     F 62:0 build_records - C (16)
 
-77 blocks (classes, functions, methods) analyzed.
-Average complexity: C (15.12987012987013)
+74 blocks (classes, functions, methods) analyzed.
+Average complexity: C (14.445945945945946)
 Classification: analyzer-complete
 ```
 
 ## Radon maintainability index (app)
 
 ```text
-/home/johnro/vox-magistri-be/app/intelligence/prompts/chat.py - C (8.64)
+/home/johnro/vox-magistri-be/app/intelligence/prompts/chat.py - C (8.57)
 /home/johnro/vox-magistri-be/app/repos/repo_helpers.py - B (15.06)
-/home/johnro/vox-magistri-be/app/repos/turns.py - B (9.77)
+/home/johnro/vox-magistri-be/app/repos/turns.py - B (9.73)
 /home/johnro/vox-magistri-be/app/services/inference_service.py - C (6.53)
 /home/johnro/vox-magistri-be/app/services/turn/turn_draft_service.py - B (12.64)
-/home/johnro/vox-magistri-be/scripts/audit.py - C (7.26)
-/home/johnro/vox-magistri-be/scripts/ingestion/core.py - B (18.68)
+/home/johnro/vox-magistri-be/scripts/ingestion/core.py - B (18.63)
 Classification: analyzer-complete
 ```
 
@@ -315,7 +260,7 @@ Classification: analyzer-complete
 ## Python architecture boundaries (app)
 
 ```text
-Checked 151 app modules: 0 circular dependencies, 0 layer boundary violations.
+Checked 152 app modules: 0 circular dependencies, 0 layer boundary violations.
 Classification: analyzer-complete
 ```
 
@@ -490,16 +435,16 @@ Classification: tool-error
   i Please refactor this function to reduce its complexity score from 16 to the max allowed complexity 15.
   
 
-/home/johnro/vox-magistri-be/frontend/src/features/session/components/PlanStepFields.tsx:7:17 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
+/home/johnro/vox-magistri-be/frontend/src/features/session/useComposer.ts:80:69 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
 
   ! Excessive complexity of 17 detected (max: 15).
   
-    5 │ import { ABILITIES, STEP_KINDS } from "../sessionLogic";
-    6 │ 
-  > 7 │ export function PlanStepFields({
-      │                 ^^^^^^^^^^^^^^
-    8 │   step,
-    9 │   index,
+    78 │   };
+    79 │ 
+  > 80 │   const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+       │                                                                     ^^^
+    81 │     if (mode !== "chat" || !open) return;
+    82 │     if (event.key === "ArrowDown") {
   
   i Please refactor this function to reduce its complexity score from 17 to the max allowed complexity 15.
   
@@ -518,20 +463,6 @@ Classification: tool-error
   i Please refactor this function to reduce its complexity score from 33 to the max allowed complexity 15.
   
 
-/home/johnro/vox-magistri-be/frontend/src/features/session/useComposer.ts:80:69 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
-
-  ! Excessive complexity of 17 detected (max: 15).
-  
-    78 │   };
-    79 │ 
-  > 80 │   const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-       │                                                                     ^^^
-    81 │     if (mode !== "chat" || !open) return;
-    82 │     if (event.key === "ArrowDown") {
-  
-  i Please refactor this function to reduce its complexity score from 17 to the max allowed complexity 15.
-  
-
 /home/johnro/vox-magistri-be/frontend/src/features/session/useNarrativeLog.ts:54:47 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
 
   ! Excessive complexity of 16 detected (max: 15).
@@ -544,6 +475,20 @@ Classification: tool-error
     56 │       return { visible: messages, hiddenCount: 0 };
   
   i Please refactor this function to reduce its complexity score from 16 to the max allowed complexity 15.
+  
+
+/home/johnro/vox-magistri-be/frontend/src/features/session/components/PlanStepFields.tsx:7:17 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
+
+  ! Excessive complexity of 17 detected (max: 15).
+  
+    5 │ import { ABILITIES, STEP_KINDS } from "../sessionLogic";
+    6 │ 
+  > 7 │ export function PlanStepFields({
+      │                 ^^^^^^^^^^^^^^
+    8 │   step,
+    9 │   index,
+  
+  i Please refactor this function to reduce its complexity score from 17 to the max allowed complexity 15.
   
 
 /home/johnro/vox-magistri-be/frontend/src/features/turns/draftSync.ts:63:27 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
@@ -629,7 +574,7 @@ Classification: tool-error
   i Please refactor this function to reduce its complexity score from 17 to the max allowed complexity 15.
   
 
-Checked 147 files in 24ms. No fixes applied.
+Checked 147 files in 37ms. No fixes applied.
 Found 21 warnings.
 Classification: analyzer-complete
 ```
@@ -674,72 +619,20 @@ Classification: analyzer-complete
 
 ```text
 Clone found (python):
- - [1m[32mtests/turn/test_turn_store.py[39m[22m [384:25 - 396:33] (12 lines, 93 tokens)
-   [1m[32mtests/turn/test_turn_store.py[39m[22m [242:18 - 254:30]
+ - [1m[32mtests/world/test_world_injection.py[39m[22m [86:5 - 96:7] (10 lines, 91 tokens)
+   [1m[32mtests/world/test_world_injection.py[39m[22m [62:11 - 72:6]
 
 Clone found (python):
- - [1m[32mtests/turn/test_turn_draft_service.py[39m[22m [191:8 - 209:9] (18 lines, 96 tokens)
-   [1m[32mtests/turn/test_turn_draft_service.py[39m[22m [150:2 - 168:7]
+ - [1m[32mtests/turn/test_turn_commit_workflow.py[39m[22m [364:12 - 375:15] (11 lines, 83 tokens)
+   [1m[32mtests/turn/test_turn_commit_workflow.py[39m[22m [309:13 - 320:14]
 
 Clone found (python):
- - [1m[32mtests/turn/test_turn_commit_workflow.py[39m[22m [405:12 - 416:15] (11 lines, 83 tokens)
-   [1m[32mtests/turn/test_turn_commit_workflow.py[39m[22m [350:13 - 361:14]
+ - [1m[32mtests/tools/test_narrate_last_turn.py[39m[22m [245:2 - 255:5] (10 lines, 97 tokens)
+   [1m[32mtests/tools/test_narrate_last_turn.py[39m[22m [184:2 - 195:7]
 
 Clone found (python):
- - [1m[32mtests/turn/test_turn_audit_characterization.py[39m[22m [37:14 - 72:2] (35 lines, 234 tokens)
-   [1m[32mtests/turn/test_turn_commit_workflow.py[39m[22m [128:6 - 165:2]
-
-Clone found (python):
- - [1m[32mtests/turn/test_mutation_store.py[39m[22m [159:9 - 173:29] (14 lines, 108 tokens)
-   [1m[32mtests/turn/test_turn_store.py[39m[22m [240:9 - 254:30]
-
-Clone found (python):
- - [1m[32mtests/tools/test_slash_dispatch.py[39m[22m [52:2 - 70:4] (18 lines, 186 tokens)
-   [1m[32mtests/turn/test_message_kind.py[39m[22m [26:3 - 44:6]
-
-Clone found (python):
- - [1m[32mtests/tools/test_slash_dispatch.py[39m[22m [202:14 - 221:14] (19 lines, 152 tokens)
-   [1m[32mtests/tools/test_slash_dispatch.py[39m[22m [131:4 - 150:8]
-
-Clone found (python):
- - [1m[32mtests/tools/test_roll_character.py[39m[22m [28:1 - 41:6] (13 lines, 97 tokens)
-   [1m[32mtests/tools/test_slash_dispatch.py[39m[22m [35:1 - 48:8]
-
-Clone found (python):
- - [1m[32mtests/tools/test_roll.py[39m[22m [19:5 - 29:4] (10 lines, 87 tokens)
-   [1m[32mtests/tools/test_slash_dispatch.py[39m[22m [38:5 - 48:8]
-
-Clone found (python):
- - [1m[32mtests/tools/test_narrate_last_turn.py[39m[22m [54:1 - 67:10] (13 lines, 102 tokens)
-   [1m[32mtests/tools/test_tool_calling.py[39m[22m [456:1 - 469:14]
-
-Clone found (python):
- - [1m[32mtests/tools/test_narrate_last_turn.py[39m[22m [258:2 - 268:5] (10 lines, 97 tokens)
-   [1m[32mtests/tools/test_narrate_last_turn.py[39m[22m [197:2 - 208:7]
-
-Clone found (python):
- - [1m[32mtests/tools/test_attack_tool.py[39m[22m [26:1 - 43:66] (17 lines, 103 tokens)
-   [1m[32mtests/tools/test_roll.py[39m[22m [13:1 - 42:84]
-
-Clone found (python):
- - [1m[32mtests/repos/test_store_migration.py[39m[22m [76:14 - 93:13] (17 lines, 143 tokens)
-   [1m[32mtests/world/test_world_injection.py[39m[22m [25:9 - 42:17]
-
-Clone found (python):
- - [1m[32mtests/repos/test_store_migration.py[39m[22m [226:2 - 237:13] (11 lines, 95 tokens)
-   [1m[32mtests/repos/test_store_migration.py[39m[22m [200:5 - 211:12]
-
-Clone found (python):
- - [1m[32mtests/repos/test_session_character_store.py[39m[22m [12:1 - 29:7] (17 lines, 151 tokens)
-   [1m[32mtests/world/test_world_injection.py[39m[22m [24:1 - 42:4]
-
-Clone found (python):
- - [1m[32mtests/repos/test_session_character_store.py[39m[22m [215:11 - 230:33] (15 lines, 111 tokens)
-   [1m[32mtests/turn/test_mutation_store.py[39m[22m [157:13 - 254:30]
-
-Clone found (python):
- - [1m[32mtests/repos/test_repos_sessions_messages.py[39m[22m [24:2 - 49:7] (25 lines, 142 tokens)
-   [1m[32mtests/repos/test_repos_turns_world.py[39m[22m [32:9 - 57:7]
+ - [1m[32mtests/repos/test_store_migration.py[39m[22m [212:2 - 223:13] (11 lines, 95 tokens)
+   [1m[32mtests/repos/test_store_migration.py[39m[22m [186:5 - 197:12]
 
 Clone found (python):
  - [1m[32mtests/repos/test_repo_helpers.py[39m[22m [686:2 - 702:5] (16 lines, 119 tokens)
@@ -762,68 +655,32 @@ Clone found (python):
    [1m[32mtests/ingestion/test_open5e_attribution.py[39m[22m [49:4 - 81:15]
 
 Clone found (python):
- - [1m[32mtests/inference/test_regenerate_worker.py[39m[22m [43:1 - 53:7] (10 lines, 89 tokens)
-   [1m[32mtests/world/test_world_detection_worker.py[39m[22m [95:1 - 105:12]
+ - [1m[32mtests/inference/test_prompt_pipeline.py[39m[22m [333:5 - 343:7] (10 lines, 113 tokens)
+   [1m[32mtests/inference/test_prompt_pipeline.py[39m[22m [311:5 - 321:7]
 
 Clone found (python):
- - [1m[32mtests/inference/test_prompt_pipeline.py[39m[22m [361:5 - 371:7] (10 lines, 113 tokens)
-   [1m[32mtests/inference/test_prompt_pipeline.py[39m[22m [339:5 - 349:7]
+ - [1m[32mtests/inference/test_narrative_only_prompt.py[39m[22m [83:6 - 93:15] (10 lines, 88 tokens)
+   [1m[32mtests/inference/test_narrative_only_prompt.py[39m[22m [62:8 - 72:9]
 
 Clone found (python):
- - [1m[32mtests/inference/test_narrative_only_prompt.py[39m[22m [84:6 - 94:15] (10 lines, 88 tokens)
-   [1m[32mtests/inference/test_narrative_only_prompt.py[39m[22m [63:8 - 73:9]
-
-Clone found (python):
- - [1m[32mtests/inference/test_narrative_only_prompt.py[39m[22m [131:1 - 142:32] (11 lines, 98 tokens)
-   [1m[32mtests/world/test_world_injection.py[39m[22m [55:1 - 44:15]
-
-Clone found (python):
- - [1m[32mtests/inference/test_narrative_only_prompt.py[39m[22m [210:49 - 220:5] (10 lines, 79 tokens)
-   [1m[32mtests/inference/test_narrative_only_prompt.py[39m[22m [171:59 - 182:20]
+ - [1m[32mtests/inference/test_narrative_only_prompt.py[39m[22m [202:49 - 212:5] (10 lines, 79 tokens)
+   [1m[32mtests/inference/test_narrative_only_prompt.py[39m[22m [163:59 - 174:20]
 
 Clone found (python):
  - [1m[32mtests/inference/test_inference_reply.py[39m[22m [200:25 - 212:51] (12 lines, 128 tokens)
    [1m[32mtests/inference/test_inference_reply.py[39m[22m [83:7 - 95:35]
 
 Clone found (python):
- - [1m[32mtests/inference/test_canon_prompt.py[39m[22m [16:1 - 34:7] (18 lines, 135 tokens)
-   [1m[32mtests/inference/test_narrative_only_prompt.py[39m[22m [124:1 - 66:6]
-
-Clone found (python):
- - [1m[32mtests/encounter/test_encounter_tool.py[39m[22m [38:1 - 48:20] (10 lines, 97 tokens)
-   [1m[32mtests/encounter/test_encounter_tool_service.py[39m[22m [8:1 - 18:70]
-
-Clone found (python):
- - [1m[32mtests/character/test_character_wiring.py[39m[22m [25:5 - 41:2] (16 lines, 147 tokens)
-   [1m[32mtests/world/test_world_injection.py[39m[22m [24:2 - 42:4]
-
-Clone found (python):
- - [1m[32mtests/character/test_character_wiring.py[39m[22m [52:1 - 63:8] (11 lines, 96 tokens)
-   [1m[32mtests/world/test_world_injection.py[39m[22m [55:1 - 66:6]
-
-Clone found (python):
- - [1m[32mtests/character/test_character_wiring.py[39m[22m [63:1 - 77:7] (14 lines, 84 tokens)
-   [1m[32mtests/world/test_world_injection.py[39m[22m [81:1 - 95:7]
-
-Clone found (python):
- - [1m[32mtests/character/test_character_dice_dispatch.py[39m[22m [29:7 - 45:16] (16 lines, 101 tokens)
-   [1m[32mtests/tools/test_roll_character.py[39m[22m [25:1 - 48:8]
-
-Clone found (python):
- - [1m[32mtests/character/test_character_dice_dispatch.py[39m[22m [52:7 - 64:4] (12 lines, 110 tokens)
-   [1m[32mtests/tools/test_slash_dispatch.py[39m[22m [586:2 - 597:11]
+ - [1m[32mtests/character/test_character_dice_dispatch.py[39m[22m [41:7 - 53:4] (12 lines, 110 tokens)
+   [1m[32mtests/tools/test_slash_dispatch.py[39m[22m [515:2 - 526:11]
 
 Clone found (python):
  - [1m[32mtests/campaign/test_campaign_validation.py[39m[22m [51:47 - 61:10] (10 lines, 80 tokens)
    [1m[32mtests/campaign/test_campaign_validation.py[39m[22m [41:44 - 50:2]
 
 Clone found (python):
- - [1m[32mtests/campaign/test_campaign_setup_narrator.py[39m[22m [22:5 - 40:4] (18 lines, 106 tokens)
-   [1m[32mtests/character/test_character_wiring.py[39m[22m [59:5 - 95:7]
-
-Clone found (python):
- - [1m[32mtests/campaign/test_campaign_setup_narrator.py[39m[22m [117:56 - 127:17] (10 lines, 98 tokens)
-   [1m[32mtests/campaign/test_campaign_setup_narrator.py[39m[22m [40:63 - 50:12]
+ - [1m[32mtests/campaign/test_campaign_setup_narrator.py[39m[22m [98:56 - 108:17] (10 lines, 98 tokens)
+   [1m[32mtests/campaign/test_campaign_setup_narrator.py[39m[22m [19:63 - 31:12]
 
 Clone found (python):
  - [1m[32mtests/architecture/test_req0079_ws_generation_fence.py[39m[22m [89:14 - 101:20] (12 lines, 114 tokens)
@@ -834,172 +691,28 @@ Clone found (python):
    [1m[32mtests/architecture/test_code_habits_inventory.py[39m[22m [86:5 - 99:5]
 
 Clone found (python):
- - [1m[32mtests/api/test_ws_session.py[39m[22m [207:19 - 217:5] (10 lines, 80 tokens)
-   [1m[32mtests/api/test_ws_session.py[39m[22m [191:4 - 201:90]
+ - [1m[32mtests/api/test_ws_session.py[39m[22m [208:19 - 218:5] (10 lines, 80 tokens)
+   [1m[32mtests/api/test_ws_session.py[39m[22m [192:4 - 202:90]
 
 Clone found (python):
- - [1m[32mtests/api/test_ws_session.py[39m[22m [242:6 - 254:13] (12 lines, 130 tokens)
-   [1m[32mtests/api/test_ws_session.py[39m[22m [220:2 - 232:12]
+ - [1m[32mtests/api/test_ws_session.py[39m[22m [243:6 - 255:13] (12 lines, 130 tokens)
+   [1m[32mtests/api/test_ws_session.py[39m[22m [221:2 - 233:12]
 
 Clone found (python):
- - [1m[32mtests/api/test_session_character_api.py[39m[22m [16:6 - 28:15] (12 lines, 90 tokens)
+ - [1m[32mtests/api/test_session_character_api.py[39m[22m [17:6 - 29:15] (12 lines, 90 tokens)
    [1m[32mtests/character/test_character_section.py[39m[22m [18:2 - 30:2]
-
-Clone found (python):
- - [1m[32mtests/api/test_reference_classes_route.py[39m[22m [6:1 - 34:75] (28 lines, 108 tokens)
-   [1m[32mtests/reference/test_reference_classes_loader.py[39m[22m [16:1 - 44:6]
-
-Clone found (python):
- - [1m[32mtests/api/test_message_corrections_api.py[39m[22m [204:1 - 229:58] (25 lines, 197 tokens)
-   [1m[32mtests/api/test_ws_session.py[39m[22m [755:1 - 780:61]
 
 Clone found (python):
  - [1m[32mtests/adjudication/test_turn_commit_adjudication.py[39m[22m [109:2 - 120:7] (11 lines, 85 tokens)
    [1m[32mtests/adjudication/test_turn_commit_adjudication.py[39m[22m [72:2 - 83:9]
 
 Clone found (python):
- - [1m[32mtests/adjudication/test_adjudication_pipeline.py[39m[22m [36:5 - 48:4] (12 lines, 94 tokens)
-   [1m[32mtests/tools/test_tool_calling.py[39m[22m [457:5 - 469:6]
-
-Clone found (python):
- - [1m[32mtests/action_economy/test_action_economy_store.py[39m[22m [178:10 - 192:2] (14 lines, 95 tokens)
-   [1m[32mtests/action_economy/test_action_economy_store.py[39m[22m [24:7 - 38:13]
-
-Clone found (python):
- - [1m[32mtests/action_economy/test_action_economy_store.py[39m[22m [299:2 - 332:2] (33 lines, 223 tokens)
-   [1m[32mtests/action_economy/test_action_economy_store.py[39m[22m [16:9 - 48:2]
-
-Clone found (python):
- - [1m[32mtests/action_economy/test_action_economy_service.py[39m[22m [61:12 - 77:12] (16 lines, 98 tokens)
-   [1m[32mtests/action_economy/test_action_economy_service.py[39m[22m [20:2 - 36:15]
-
-Clone found (python):
- - [1m[32mtests/action_economy/test_action_economy_resolutions.py[39m[22m [9:1 - 19:4] (10 lines, 84 tokens)
-   [1m[32mtests/action_economy/test_action_economy_resources.py[39m[22m [20:1 - 30:8]
-
-Clone found (python):
- - [1m[32mtests/action_economy/test_action_economy_resolutions.py[39m[22m [132:5 - 143:10] (11 lines, 88 tokens)
-   [1m[32mtests/action_economy/test_action_economy_resolutions.py[39m[22m [106:5 - 117:5]
-
-Clone found (python):
- - [1m[32mtests/action_economy/test_action_economy_reset.py[39m[22m [15:5 - 29:12] (14 lines, 95 tokens)
-   [1m[32mtests/action_economy/test_action_economy_store.py[39m[22m [24:7 - 38:13]
-
-Clone found (python):
- - [1m[32mtests/action_economy/test_action_economy_reset.py[39m[22m [71:9 - 108:15] (37 lines, 255 tokens)
-   [1m[32mtests/action_economy/test_action_economy_reset.py[39m[22m [29:9 - 66:2]
-
-Clone found (python):
- - [1m[32mtests/action_economy/test_action_economy_package.py[39m[22m [34:1 - 44:62] (10 lines, 99 tokens)
-   [1m[32mtests/api/test_session_character_api.py[39m[22m [63:1 - 73:52]
-
-Clone found (python):
- - [1m[32mtests/action_economy/test_action_economy_package.py[39m[22m [150:7 - 165:2] (15 lines, 104 tokens)
-   [1m[32mtests/action_economy/test_action_economy_store.py[39m[22m [24:7 - 39:3]
-
-Clone found (python):
- - [1m[32mtests/action_economy/test_action_economy_package.py[39m[22m [195:2 - 210:18] (15 lines, 96 tokens)
-   [1m[32mtests/action_economy/test_action_economy_reset.py[39m[22m [51:9 - 66:2]
-
-Clone found (python):
- - [1m[32mtests/action_economy/test_action_economy_package.py[39m[22m [211:17 - 226:9] (15 lines, 100 tokens)
-   [1m[32mtests/action_economy/test_action_economy_reset.py[39m[22m [108:9 - 122:2]
-
-Clone found (python):
- - [1m[32mtests/action_economy/test_action_economy_package.py[39m[22m [263:2 - 288:12] (25 lines, 145 tokens)
-   [1m[32mtests/action_economy/test_action_economy_package.py[39m[22m [210:2 - 233:2]
-
-Clone found (python):
- - [1m[32mtests/action_economy/test_action_economy_package.py[39m[22m [295:2 - 347:7] (52 lines, 350 tokens)
-   [1m[32mtests/action_economy/test_action_economy_reset.py[39m[22m [70:2 - 121:2]
-
-Clone found (python):
- - [1m[32mtests/action_economy/test_action_economy_package.py[39m[22m [406:69 - 438:16] (32 lines, 217 tokens)
-   [1m[32mtests/action_economy/test_action_economy_package.py[39m[22m [140:67 - 37:14]
-
-Clone found (python):
- - [1m[32mtests/action_economy/test_action_economy_package.py[39m[22m [428:3 - 482:14] (54 lines, 360 tokens)
-   [1m[32mtests/action_economy/test_action_economy_package.py[39m[22m [171:2 - 121:2]
-
-Clone found (python):
- - [1m[32mtests/action_economy/test_action_economy_package.py[39m[22m [497:17 - 557:9] (60 lines, 406 tokens)
-   [1m[32mtests/action_economy/test_action_economy_package.py[39m[22m [288:2 - 122:2]
+ - [1m[32mtests/action_economy/test_action_economy_resolutions.py[39m[22m [123:5 - 134:10] (11 lines, 88 tokens)
+   [1m[32mtests/action_economy/test_action_economy_resolutions.py[39m[22m [97:5 - 108:5]
 
 Clone found (python):
  - [1m[32mtests/action_economy/test_action_economy_legacy.py[39m[22m [118:2 - 138:2] (20 lines, 129 tokens)
-   [1m[32mtests/api/test_session_character_api.py[39m[22m [27:2 - 48:2]
-
-Clone found (python):
- - [1m[32mtests/action_economy/test_action_economy_executor.py[39m[22m [9:2 - 22:10] (13 lines, 92 tokens)
-   [1m[32mtests/action_economy/test_action_economy_resources.py[39m[22m [17:2 - 19:68]
-
-Clone found (python):
- - [1m[32mtests/action_economy/test_action_economy_executor.py[39m[22m [23:2 - 46:3] (23 lines, 158 tokens)
-   [1m[32mtests/action_economy/test_action_economy_store.py[39m[22m [16:9 - 39:3]
-
-Clone found (python):
- - [1m[32mtests/action_economy/test_action_economy_executor.py[39m[22m [56:3 - 86:2] (30 lines, 203 tokens)
-   [1m[32mtests/action_economy/test_action_economy_package.py[39m[22m [175:3 - 204:2]
-
-Clone found (python):
- - [1m[32mtests/action_economy/test_action_economy_executor.py[39m[22m [99:17 - 118:5] (19 lines, 120 tokens)
-   [1m[32mtests/action_economy/test_action_economy_package.py[39m[22m [206:2 - 121:2]
-
-Clone found (python):
- - [1m[32mtests/action_economy/test_action_economy_executor.py[39m[22m [154:2 - 207:11] (53 lines, 358 tokens)
-   [1m[32mtests/action_economy/test_action_economy_reset.py[39m[22m [70:2 - 122:2]
-
-Clone found (python):
- - [1m[32mtests/action_economy/test_action_economy_cleanup.py[39m[22m [86:2 - 108:2] (22 lines, 148 tokens)
-   [1m[32mtests/action_economy/test_action_economy_store.py[39m[22m [16:9 - 37:2]
-
-Clone found (python):
- - [1m[32mtests/action_economy/test_action_economy_attack.py[39m[22m [5:1 - 15:10] (10 lines, 99 tokens)
-   [1m[32mtests/action_economy/test_action_economy_store.py[39m[22m [4:1 - 14:6]
-
-Clone found (python):
- - [1m[32mtests/action_economy/test_action_economy_attack.py[39m[22m [14:11 - 48:6] (34 lines, 223 tokens)
-   [1m[32mtests/action_economy/test_action_economy_cleanup.py[39m[22m [85:5 - 48:2]
-
-Clone found (python):
- - [1m[32mtests/action_economy/test_action_economy_attack.py[39m[22m [52:5 - 66:3] (14 lines, 87 tokens)
-   [1m[32mtests/action_economy/test_action_economy_reset.py[39m[22m [198:5 - 212:2]
-
-Clone found (python):
- - [1m[32mtests/action_economy/test_action_economy_attack.py[39m[22m [187:12 - 220:18] (33 lines, 228 tokens)
-   [1m[32mtests/action_economy/test_action_economy_attack.py[39m[22m [13:2 - 47:2]
-
-Clone found (python):
- - [1m[32mtests/action_economy/test_action_economy_attack.py[39m[22m [218:17 - 237:2] (19 lines, 123 tokens)
-   [1m[32mtests/action_economy/test_action_economy_package.py[39m[22m [208:15 - 127:4]
-
-Clone found (python):
- - [1m[32mtests/action_economy/test_action_economy_actor_resolution.py[39m[22m [1:1 - 11:6] (10 lines, 86 tokens)
-   [1m[32mtests/action_economy/test_action_economy_attack.py[39m[22m [3:1 - 12:4]
-
-Clone found (python):
- - [1m[32mtests/action_economy/test_action_economy_actor_resolution.py[39m[22m [8:1 - 21:19] (13 lines, 102 tokens)
-   [1m[32mtests/action_economy/test_action_economy_executor.py[39m[22m [9:1 - 19:68]
-
-Clone found (python):
- - [1m[32mtests/action_economy/test_action_economy_actor_resolution.py[39m[22m [45:3 - 69:12] (24 lines, 168 tokens)
-   [1m[32mtests/action_economy/test_action_economy_reset.py[39m[22m [31:3 - 55:2]
-
-Clone found (python):
- - [1m[32mtests/action_economy/test_action_economy_actor_resolution.py[39m[22m [70:2 - 88:12] (18 lines, 117 tokens)
-   [1m[32mtests/action_economy/test_action_economy_attack.py[39m[22m [236:17 - 254:2]
-
-Clone found (python):
- - [1m[32mtests/action_economy/test_action_economy_actor_resolution.py[39m[22m [126:2 - 151:3] (25 lines, 170 tokens)
-   [1m[32mtests/action_economy/test_action_economy_executor.py[39m[22m [22:10 - 31:3]
-
-Clone found (python):
- - [1m[32mtests/action_economy/test_action_economy_actor_resolution.py[39m[22m [159:3 - 174:2] (15 lines, 99 tokens)
-   [1m[32mtests/action_economy/test_action_economy_reset.py[39m[22m [109:3 - 208:2]
-
-Clone found (python):
- - [1m[32mtests/action_economy/test_action_economy_actor_resolution.py[39m[22m [179:2 - 199:3] (20 lines, 143 tokens)
-   [1m[32mtests/action_economy/test_action_economy_reset.py[39m[22m [35:3 - 69:2]
+   [1m[32mtests/api/test_session_character_api.py[39m[22m [28:2 - 49:2]
 
 Clone found (python):
  - [1m[32mscripts/ingestion/spells.py[39m[22m [72:3 - 102:67] (30 lines, 270 tokens)
@@ -1082,40 +795,40 @@ Clone found (python):
    [1m[32mscripts/ingestion/spells.py[39m[22m [177:9 - 162:2]
 
 Clone found (python):
- - [1m[32mscripts/ingestion/creatures.py[39m[22m [150:2 - 180:77] (30 lines, 270 tokens)
+ - [1m[32mscripts/ingestion/creatures.py[39m[22m [151:2 - 181:77] (30 lines, 270 tokens)
    [1m[32mscripts/ingestion/weapons.py[39m[22m [38:2 - 68:75]
 
 Clone found (python):
- - [1m[32mscripts/ingestion/creatures.py[39m[22m [184:12 - 215:75] (31 lines, 374 tokens)
+ - [1m[32mscripts/ingestion/creatures.py[39m[22m [185:12 - 216:75] (31 lines, 374 tokens)
    [1m[32mscripts/ingestion/weapons.py[39m[22m [72:10 - 103:57]
 
 Clone found (python):
- - [1m[32mscripts/ingestion/creatures.py[39m[22m [217:5 - 235:16] (18 lines, 187 tokens)
+ - [1m[32mscripts/ingestion/creatures.py[39m[22m [218:5 - 236:16] (18 lines, 187 tokens)
    [1m[32mscripts/ingestion/weapons.py[39m[22m [105:5 - 123:7]
 
 Clone found (python):
- - [1m[32mscripts/ingestion/creatures.py[39m[22m [327:12 - 344:2] (17 lines, 189 tokens)
+ - [1m[32mscripts/ingestion/creatures.py[39m[22m [328:12 - 345:2] (17 lines, 189 tokens)
    [1m[32mscripts/ingestion/weapons.py[39m[22m [145:10 - 162:2]
 
 Clone found (python):
- - [1m[32mscripts/ingestion/core.py[39m[22m [11:27 - 24:6] (13 lines, 89 tokens)
-   [1m[32mscripts/ingestion/creatures.py[39m[22m [70:2 - 83:10]
+ - [1m[32mscripts/ingestion/core.py[39m[22m [12:27 - 25:6] (13 lines, 89 tokens)
+   [1m[32mscripts/ingestion/creatures.py[39m[22m [71:2 - 84:10]
 
 Clone found (python):
- - [1m[32mscripts/ingestion/core.py[39m[22m [35:15 - 48:13] (13 lines, 142 tokens)
+ - [1m[32mscripts/ingestion/core.py[39m[22m [36:15 - 49:13] (13 lines, 142 tokens)
    [1m[32mscripts/ingestion/weapons.py[39m[22m [29:11 - 42:9]
 
 Clone found (python):
- - [1m[32mscripts/ingestion/core.py[39m[22m [45:5 - 70:2] (25 lines, 298 tokens)
-   [1m[32mscripts/ingestion/creatures.py[39m[22m [88:2 - 113:7]
+ - [1m[32mscripts/ingestion/core.py[39m[22m [46:5 - 71:2] (25 lines, 300 tokens)
+   [1m[32mscripts/ingestion/creatures.py[39m[22m [89:2 - 114:7]
 
 Clone found (python):
- - [1m[32mscripts/ingestion/core.py[39m[22m [89:2 - 102:7] (13 lines, 159 tokens)
-   [1m[32mscripts/ingestion/creatures.py[39m[22m [127:2 - 140:12]
+ - [1m[32mscripts/ingestion/core.py[39m[22m [90:2 - 103:7] (13 lines, 159 tokens)
+   [1m[32mscripts/ingestion/creatures.py[39m[22m [128:2 - 141:12]
 
 Clone found (python):
  - [1m[32mscripts/ingestion/config.py[39m[22m [36:2 - 69:2] (33 lines, 132 tokens)
-   [1m[32mscripts/ingestion/creatures.py[39m[22m [9:2 - 44:26]
+   [1m[32mscripts/ingestion/creatures.py[39m[22m [10:2 - 45:26]
 
 Clone found (python):
  - [1m[32mscripts/ingestion/backgrounds.py[39m[22m [39:7 - 62:14] (23 lines, 211 tokens)
@@ -1282,8 +995,8 @@ Clone found (python):
    [1m[32mapp/services/action_economy/action_economy_service.py[39m[22m [134:9 - 148:2]
 
 Clone found (python):
- - [1m[32mapp/services/action_economy/action_economy_resolutions.py[39m[22m [119:13 - 130:18] (11 lines, 170 tokens)
-   [1m[32mapp/services/action_economy/action_economy_resolutions.py[39m[22m [79:14 - 90:19]
+ - [1m[32mapp/services/action_economy/action_economy_resolutions.py[39m[22m [120:13 - 131:18] (11 lines, 172 tokens)
+   [1m[32mapp/services/action_economy/action_economy_resolutions.py[39m[22m [80:14 - 91:19]
 
 Clone found (python):
  - [1m[32mapp/services/action_economy/action_economy_executor.py[39m[22m [97:8 - 108:16] (11 lines, 103 tokens)
@@ -1298,24 +1011,28 @@ Clone found (python):
    [1m[32mapp/services/game_mutation_service.py[39m[22m [255:9 - 265:8]
 
 Clone found (python):
+ - [1m[32mapp/repos/sessions.py[39m[22m [3:1 - 15:14] (12 lines, 95 tokens)
+   [1m[32mapp/repos/turns.py[39m[22m [4:1 - 16:27]
+
+Clone found (python):
  - [1m[32mapp/repos/__init__.py[39m[22m [80:9 - 90:7] (10 lines, 97 tokens)
-   [1m[32mapp/repos/turns.py[39m[22m [339:7 - 349:12]
+   [1m[32mapp/repos/turns.py[39m[22m [340:7 - 350:12]
 
 Clone found (python):
  - [1m[32mapp/repos/__init__.py[39m[22m [95:9 - 107:7] (12 lines, 115 tokens)
-   [1m[32mapp/repos/turns.py[39m[22m [366:7 - 378:3]
+   [1m[32mapp/repos/turns.py[39m[22m [367:7 - 379:3]
 
 Clone found (python):
  - [1m[32mapp/repos/__init__.py[39m[22m [134:5 - 146:7] (12 lines, 121 tokens)
-   [1m[32mapp/repos/turns.py[39m[22m [436:5 - 448:32]
+   [1m[32mapp/repos/turns.py[39m[22m [437:5 - 449:32]
 
 Clone found (python):
  - [1m[32mapp/repos/__init__.py[39m[22m [162:14 - 175:7] (13 lines, 176 tokens)
-   [1m[32mapp/repos/turns.py[39m[22m [687:9 - 700:4]
+   [1m[32mapp/repos/turns.py[39m[22m [688:9 - 701:4]
 
 Clone found (python):
  - [1m[32mapp/repos/__init__.py[39m[22m [182:12 - 199:4] (17 lines, 89 tokens)
-   [1m[32mapp/repos/turns.py[39m[22m [707:21 - 723:5]
+   [1m[32mapp/repos/turns.py[39m[22m [708:21 - 724:5]
 
 Clone found (python):
  - [1m[32mapp/repos/__init__.py[39m[22m [282:5 - 294:7] (12 lines, 109 tokens)
@@ -1370,8 +1087,8 @@ Clone found (python):
    [1m[32mapp/intelligence/intent_models.py[39m[22m [8:5 - 19:5]
 
 Clone found (python):
- - [1m[32mapp/intelligence/encounter_mapper.py[39m[22m [6:1 - 30:4] (24 lines, 99 tokens)
-   [1m[32mapp/intelligence/tools/encounter.py[39m[22m [41:1 - 63:17]
+ - [1m[32mapp/intelligence/encounter_mapper.py[39m[22m [7:1 - 31:4] (24 lines, 99 tokens)
+   [1m[32mapp/intelligence/tools/encounter.py[39m[22m [42:1 - 64:17]
 
 Clone found (python):
  - [1m[32mapp/type_defs.py[39m[22m [55:5 - 65:2] (10 lines, 122 tokens)
@@ -1379,11 +1096,11 @@ Clone found (python):
 
 Clone found (python):
  - [1m[32mapp/type_defs.py[39m[22m [152:5 - 163:2] (11 lines, 185 tokens)
-   [1m[32mapp/repos/turns.py[39m[22m [689:5 - 175:20]
+   [1m[32mapp/repos/turns.py[39m[22m [690:5 - 175:20]
 
 Clone found (python):
  - [1m[32mapp/type_defs.py[39m[22m [176:5 - 187:2] (11 lines, 120 tokens)
-   [1m[32mapp/repos/turns.py[39m[22m [436:5 - 448:32]
+   [1m[32mapp/repos/turns.py[39m[22m [437:5 - 449:32]
 
 Clone found (python):
  - [1m[32mapp/type_defs.py[39m[22m [220:5 - 235:6] (15 lines, 133 tokens)
@@ -1392,7 +1109,7 @@ Clone found (python):
 [90m┌────────────[39m[90m┬────────────────[39m[90m┬─────────────[39m[90m┬──────────────[39m[90m┬──────────────[39m[90m┬──────────────────[39m[90m┬───────────────────┐[39m
 [90m│[39m[31m Format     [39m[90m│[39m[31m Files analyzed [39m[90m│[39m[31m Total lines [39m[90m│[39m[31m Total tokens [39m[90m│[39m[31m Clones found [39m[90m│[39m[31m Duplicated lines [39m[90m│[39m[31m Duplicated tokens [39m[90m│[39m
 [90m├────────────[39m[90m┼────────────────[39m[90m┼─────────────[39m[90m┼──────────────[39m[90m┼──────────────[39m[90m┼──────────────────[39m[90m┼───────────────────┤[39m
-[90m│[39m python     [90m│[39m 369            [90m│[39m 64669       [90m│[39m 572071       [90m│[39m 150          [90m│[39m 2668 (4.13%)     [90m│[39m 22516 (3.94%)     [90m│[39m
+[90m│[39m python     [90m│[39m 379            [90m│[39m 63881       [90m│[39m 566689       [90m│[39m 93           [90m│[39m 1461 (2.29%)     [90m│[39m 14098 (2.49%)     [90m│[39m
 [90m├────────────[39m[90m┼────────────────[39m[90m┼─────────────[39m[90m┼──────────────[39m[90m┼──────────────[39m[90m┼──────────────────[39m[90m┼───────────────────┤[39m
 [90m│[39m css        [90m│[39m 33             [90m│[39m 4118        [90m│[39m 25144        [90m│[39m 1            [90m│[39m 12 (0.29%)       [90m│[39m 115 (0.46%)       [90m│[39m
 [90m├────────────[39m[90m┼────────────────[39m[90m┼─────────────[39m[90m┼──────────────[39m[90m┼──────────────[39m[90m┼──────────────────[39m[90m┼───────────────────┤[39m
@@ -1402,9 +1119,9 @@ Clone found (python):
 [90m├────────────[39m[90m┼────────────────[39m[90m┼─────────────[39m[90m┼──────────────[39m[90m┼──────────────[39m[90m┼──────────────────[39m[90m┼───────────────────┤[39m
 [90m│[39m tsx        [90m│[39m 74             [90m│[39m 10817       [90m│[39m 106171       [90m│[39m 22           [90m│[39m 372 (3.44%)      [90m│[39m 2936 (2.77%)      [90m│[39m
 [90m├────────────[39m[90m┼────────────────[39m[90m┼─────────────[39m[90m┼──────────────[39m[90m┼──────────────[39m[90m┼──────────────────[39m[90m┼───────────────────┤[39m
-[90m│[39m [1mTotal:[22m     [90m│[39m 614            [90m│[39m 94899       [90m│[39m 849796       [90m│[39m 179          [90m│[39m 3333 (3.51%)     [90m│[39m 28563 (3.36%)     [90m│[39m
+[90m│[39m [1mTotal:[22m     [90m│[39m 624            [90m│[39m 94111       [90m│[39m 844414       [90m│[39m 122          [90m│[39m 2126 (2.26%)     [90m│[39m 20145 (2.39%)     [90m│[39m
 [90m└────────────[39m[90m┴────────────────[39m[90m┴─────────────[39m[90m┴──────────────[39m[90m┴──────────────[39m[90m┴──────────────────[39m[90m┴───────────────────┘[39m
-[90mFound 179 clones.[39m
-[3m[90mDetection time:[39m[23m: 6.272s
+[90mFound 122 clones.[39m
+[3m[90mDetection time:[39m[23m: 7.056s
 Classification: analyzer-complete
 ```

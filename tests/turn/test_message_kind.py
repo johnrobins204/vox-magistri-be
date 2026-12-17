@@ -1,6 +1,5 @@
 """SPEC-0021 WP-1: server-owned meta.kind classifies command rows and replies (PAT-ARCH-013)."""
 
-
 import pytest
 
 from app.intelligence.tool_handler import NARRATIVE_TOOLS, message_kind

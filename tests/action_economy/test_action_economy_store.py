@@ -18,9 +18,9 @@ def open_store():
     store = SqliteSessionStore(":memory:")
     store.create_session(
         "s-1",
-        Character.model_validate(
-            character_document(current_hp=20, maximum_hp=20)
-        ).model_dump(mode="json"),
+        Character.model_validate(character_document(current_hp=20, maximum_hp=20)).model_dump(
+            mode="json"
+        ),
     )
     participant = make_participant(
         participant_id="hero",
@@ -249,9 +249,9 @@ def test_missing_owned_actor_fails_before_roll_write_or_audit(monkeypatch, missi
     character = (
         None
         if missing == "character"
-        else Character.model_validate(
-            character_document(current_hp=20, maximum_hp=20)
-        ).model_dump(mode="json")
+        else Character.model_validate(character_document(current_hp=20, maximum_hp=20)).model_dump(
+            mode="json"
+        )
     )
     store.create_session("missing-actor", character)
     encounter = make_encounter(

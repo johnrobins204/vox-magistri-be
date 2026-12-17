@@ -6,10 +6,15 @@ from app.schemas.action_economy import ActionEconomyPlan
 from app.services.action_economy.action_economy_service import ActionEconomyService
 from app.services.action_economy.action_economy_transitions import ActionEconomyError
 from tests.fixtures.action_economy_helpers import (
+    abilities_document,
+    combat_stats_document,
     make_character,
     make_encounter,
     make_participant,
     npc_profile_document,
+    resources_document,
+    skills_document,
+    spellcasting_document,
 )
 from tests.fixtures.random_helpers import ScriptedRng
 
@@ -24,28 +29,28 @@ def without_timestamps(value):
 
 def npc_profile():
     return npc_profile_document(
-        combat_stats={"speed_walk": 40},
-        abilities={"strength": 16, "dexterity": 14},
-        skills={"misc_save_bonuses": {"dexterity": 4, "strength": 4}},
-        spellcasting={
-            "slots": {1: {"slot_level": 1, "max_slots": 1, "used_slots": 0}},
-            "spells": [
+        combat_stats=combat_stats_document(speed_walk=40),
+        abilities=abilities_document(strength=16, dexterity=14),
+        skills=skills_document(misc_save_bonuses={"dexterity": 4, "strength": 4}),
+        spellcasting=spellcasting_document(
+            slots={1: {"slot_level": 1, "max_slots": 1, "used_slots": 0}},
+            spells=[
                 {
                     "spell_slug": "magic-missile",
                     "prepared": True,
                     "always_prepared": False,
                 }
             ],
-        },
-        resources={
-            "inventory_charges": {
+        ),
+        resources=resources_document(
+            inventory_charges={
                 "ki-point": {
                     "remaining": 1,
                     "maximum": 1,
                     "recharge_on": "none",
                 },
-            }
-        },
+            },
+        ),
     )
 
 
@@ -76,30 +81,31 @@ def encounter(*, active_id="wolf"):
 
 def session_character():
     return make_character(
-        abilities={"dexterity": 18},
+        abilities=abilities_document(dexterity=18),
         economy_profile={
             "combat_stats": {"speed_walk": 90},
             "resources": {
+                "features": {},
                 "inventory_charges": {
                     "ki-point": {
                         "remaining": 9,
                         "maximum": 9,
                         "recharge_on": "none",
                     }
-                }
+                },
             },
         },
-        skills={"misc_save_bonuses": {"dexterity": 20, "strength": 20}},
-        spellcasting={
-            "slots": {1: {"slot_level": 1, "max_slots": 9, "used_slots": 0}},
-            "spells": [
+        skills=skills_document(misc_save_bonuses={"dexterity": 20, "strength": 20}),
+        spellcasting=spellcasting_document(
+            slots={1: {"slot_level": 1, "max_slots": 9, "used_slots": 0}},
+            spells=[
                 {
                     "spell_slug": "magic-missile",
                     "prepared": True,
                     "always_prepared": False,
                 }
             ],
-        },
+        ),
     )
 
 

@@ -162,9 +162,7 @@ def test_fail_soft_and_none(stub_service_factory, monkeypatch, caplog):
     try:
         store.create_session("s1")
         store.create_message("s1", "u1", {"role": "user", "content": "hello"})
-        svc = stub_service_factory(
-            world_store=None, world=WorldSettings(entity_budget_chars=1500)
-        )
+        svc = stub_service_factory(world_store=None, world=WorldSettings(entity_budget_chars=1500))
         calls = _recording_chat(svc, monkeypatch)
         svc.enqueue(session_id="s1", message_id="u1", prompt="hello", store=store)
         wait_idle(svc)

@@ -100,9 +100,7 @@ def add_completed_message(store, session_id, message_id, role, content) -> None:
 
 def without_updated_at(value):
     if isinstance(value, dict):
-        return {
-            key: without_updated_at(item) for key, item in value.items() if key != "updated_at"
-        }
+        return {key: without_updated_at(item) for key, item in value.items() if key != "updated_at"}
     if isinstance(value, list):
         return [without_updated_at(item) for item in value]
     return value

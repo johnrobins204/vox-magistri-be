@@ -1,6 +1,5 @@
 """REST message corrections: PATCH message and POST regenerate (SPEC-0016 WP-5, REQ-0027; T-40..T-45)."""
 
-
 import pytest
 from fastapi.testclient import TestClient
 

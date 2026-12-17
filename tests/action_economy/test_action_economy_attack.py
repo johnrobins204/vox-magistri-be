@@ -10,6 +10,7 @@ from tests.fixtures.action_economy_helpers import (
     make_character,
     make_encounter,
     make_participant,
+    spellcasting_document,
 )
 
 
@@ -160,16 +161,16 @@ def test_pending_damage_preserves_actor_resource_changes_in_one_commit(monkeypat
     character = make_character(
         current_hp=20,
         maximum_hp=20,
-        spellcasting={
-            "slots": {1: {"slot_level": 1, "max_slots": 1, "used_slots": 0}},
-            "spells": [
+        spellcasting=spellcasting_document(
+            slots={1: {"slot_level": 1, "max_slots": 1, "used_slots": 0}},
+            spells=[
                 {
                     "spell_slug": "magic-missile",
                     "prepared": True,
                     "always_prepared": False,
                 }
             ],
-        },
+        ),
     )
     store.create_session("s-1", character.model_dump(mode="json"))
     encounter = make_encounter(

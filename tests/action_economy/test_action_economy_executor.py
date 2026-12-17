@@ -8,27 +8,30 @@ from app.schemas.action_economy import ActionEconomyPlan
 from app.services.action_economy.action_economy_executor import execute_plan
 from app.services.action_economy.action_economy_transitions import ActionEconomyError
 from tests.fixtures.action_economy_helpers import (
+    abilities_document,
     make_character,
     make_encounter,
     make_participant,
     npc_profile_document,
+    resources_document,
+    spellcasting_document,
 )
 from tests.fixtures.random_helpers import ScriptedRng
 
 
 def character() -> Character:
     return make_character(
-        abilities={"dexterity": 16},
-        spellcasting={
-            "slots": {1: {"slot_level": 1, "max_slots": 1, "used_slots": 0}},
-            "spells": [
+        abilities=abilities_document(dexterity=16),
+        spellcasting=spellcasting_document(
+            slots={1: {"slot_level": 1, "max_slots": 1, "used_slots": 0}},
+            spells=[
                 {
                     "spell_slug": "magic-missile",
                     "prepared": True,
                     "always_prepared": False,
                 }
             ],
-        },
+        ),
         economy_profile={
             "resources": {
                 "features": {
@@ -68,15 +71,15 @@ def encounter() -> EncounterState:
         hp_current=7,
         hp_max=7,
         npc_profile=npc_profile_document(
-            resources={
-                "inventory_charges": {
+            resources=resources_document(
+                inventory_charges={
                     "ki-point": {
                         "remaining": 1,
                         "maximum": 1,
                         "recharge_on": "none",
                     }
-                }
-            }
+                },
+            )
         ),
     )
     state = make_encounter(

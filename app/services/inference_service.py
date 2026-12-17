@@ -8,7 +8,6 @@ import threading
 import time
 from collections import OrderedDict
 from collections.abc import Callable, Iterable
-from dataclasses import dataclass, field
 from queue import Empty, Full, Queue
 from typing import Any
 from uuid import uuid4
@@ -17,19 +16,13 @@ from pydantic import BaseModel
 
 from app.intelligence.client import OllamaClient
 from app.intelligence.prompts import (
-    build_final_chat_messages,
     build_sidechat_system_prompt,
     build_system_prompt,
-    pack_recap_turns,
-    select_recap_turns,
-    select_world_entities,
 )
 from app.intelligence.tool_handler import detect_tool, message_kind
-from app.intelligence.tools import ToolError
 from app.intelligence.voice_config import load_voice_configs
 from app.intelligence.workflows import (
     PlainChatOutput,
-    WorkflowCancelled,
     WorkflowExecutor,
     WorkflowSubmission,
     WorkflowTrace,
@@ -38,114 +31,25 @@ from app.intelligence.workflows import (
 from app.intelligence.workflows.contracts import PUBLIC_WORKFLOW_ERROR
 from app.models.character.character import Character
 from app.reference.species import Species
+from app.services.inference_events import (
+    MAX_QUEUE_SIZE,
+    MAX_TERMINAL_EVENTS,
+    InferenceCancelled,
+    InferenceEvent,
+    InferenceJob,
+    InferenceSubscription,
+    _public_error_message,
+)
 from app.services.inference_lifecycle import classify_job_dispatch
+from app.services.inference_prompt_builder import (
+    PromptBuilderConfig,
+    build_chat_job_messages,
+)
 from app.services.logger import get_logger
-from app.services.tool_service import UnknownToolError
 from app.services.world_mining import mine_reply
 from app.type_defs import InferenceEventKind, MessageKind
 
 logger = get_logger(__name__)
-MAX_QUEUE_SIZE = 3
-MAX_TERMINAL_EVENTS = 100
-
-
-def _public_error_message(exc: Exception) -> str:
-    if isinstance(exc, ToolError | UnknownToolError):
-        return str(exc)
-    return PUBLIC_WORKFLOW_ERROR
-
-
-@dataclass(frozen=True)
-class InferenceEvent:
-    kind: InferenceEventKind
-    message_id: str
-    text: str | None = None
-    reply_id: str | None = None
-    error: str | None = None
-    trace: dict[str, Any] | None = None
-
-    @property
-    def type(self) -> str:
-        return str(self.kind)
-
-    def __getitem__(self, key: str) -> Any:
-        return getattr(self, key)
-
-
-class InferenceSubscription:
-    def __init__(self, *, include_traces: bool = False):
-        self.include_traces = include_traces
-        self._queue: Queue[InferenceEvent] = Queue()
-        self._wakeup_lock = threading.Lock()
-        self._waiter: tuple[asyncio.AbstractEventLoop, asyncio.Future[None]] | None = None
-        self._closed = False
-
-    def put(self, event: InferenceEvent) -> None:
-        with self._wakeup_lock:
-            if self._closed:
-                return
-            self._queue.put_nowait(event)
-            waiter = self._waiter
-            self._waiter = None
-        if waiter is not None:
-            loop, future = waiter
-            loop.call_soon_threadsafe(self._wake, future)
-
-    @staticmethod
-    def _wake(future: asyncio.Future[None]) -> None:
-        if not future.done():
-            future.set_result(None)
-
-    def drain(self) -> list[InferenceEvent]:
-        events: list[InferenceEvent] = []
-        while True:
-            try:
-                events.append(self._queue.get_nowait())
-            except Empty:
-                return events
-
-    async def wait(self) -> list[InferenceEvent]:
-        loop = asyncio.get_running_loop()
-        with self._wakeup_lock:
-            if not self._queue.empty():
-                return self.drain()
-            if self._closed:
-                return []
-            future: asyncio.Future[None] = loop.create_future()
-            self._waiter = (loop, future)
-        try:
-            await future
-        finally:
-            with self._wakeup_lock:
-                if self._waiter is not None and self._waiter[1] is future:
-                    self._waiter = None
-        return self.drain()
-
-    def close(self) -> None:
-        with self._wakeup_lock:
-            if self._closed:
-                return
-            self._closed = True
-            waiter = self._waiter
-            self._waiter = None
-        if waiter is not None:
-            loop, future = waiter
-            loop.call_soon_threadsafe(self._wake, future)
-
-
-class InferenceCancelled(WorkflowCancelled, RuntimeError):
-    pass
-
-
-@dataclass
-class InferenceJob:
-    session_id: str
-    message_id: str
-    prompt: str
-    store: Any
-    enqueued_at: float = field(default_factory=time.time)
-    ready: threading.Event = field(default_factory=threading.Event)
-    accepted: bool = False
 
 
 class _ServiceWorkflowProvider:
@@ -643,136 +547,17 @@ class OllamaInferenceService:
         )
 
     def _build_chat_job_messages(self, job: InferenceJob, dispatch):
-        history = job.store.list_messages(job.session_id)
-        current = job.store.get_message(job.session_id, job.message_id)
-        raw_character = job.store.get_character(job.session_id)
-        character = Character.model_validate(raw_character) if raw_character is not None else None
-        encounter = job.store.get_encounter(job.session_id)
-        current_text = dispatch.args.strip() if dispatch.narrate else job.prompt
-        campaign_prompt = self._campaign_context(job) if dispatch.narrate else None
-        recap_turns, recap_pairs, recap_chars = self._recap_context(
-            job, history, current, dispatch.narrate
-        )
-        species_name, species_implications, species_resolved = self._species_context(character)
-        narrative_only = bool(current and (current.get("meta") or {}).get("narrative_only") is True)
-        assembly = {
-            "campaign_prompt": campaign_prompt,
-            "recap_turns": recap_turns,
-            "recap_budget_chars": self._recap_budget_chars,
-            "encounter": encounter,
-            "character": character,
-            "species_name": species_name,
-            "species_implications": species_implications,
-            "max_turns": self._max_turns,
-            "max_field_len": self._max_field_len,
-            "narrative_only": narrative_only,
-        }
-        system = self._system_prompt if dispatch.narrate else self._sidechat_prompt
-        messages = build_final_chat_messages(
-            system, history, job.message_id, current_text, **assembly
-        )
-        messages = self._inject_world_context(
-            job,
-            system,
-            messages,
-            history,
-            current_text,
-            assembly,
-            dispatch.narrate,
-            campaign_prompt,
-        )
-        logger.info(
-            "prompt.built",
-            extra={
-                "session_id": job.session_id,
-                "message_id": job.message_id,
-                "history_count": len(messages) - 2,
-                "message_count": len(messages),
-                "character": character is not None,
-                "species_resolved": species_resolved,
-                "recap_pairs": recap_pairs,
-                "recap_chars": recap_chars,
-                "encounter_participants": len(
-                    encounter.get("participants", [])
-                    if encounter and encounter.get("active") is True
-                    else []
-                ),
-            },
-        )
-        return messages, dispatch.narrate
-
-    def _campaign_context(self, job: InferenceJob) -> str | None:
-        try:
-            setup = job.store.get_campaign_setup(job.session_id)
-            return setup["prompt"] if setup is not None else None
-        except Exception:  # noqa: BLE001  # Campaign context is optional prompt input.
-            logger.warning(
-                "campaign_setup.unavailable",
-                extra={"session_id": job.session_id, "message_id": job.message_id},
-            )
-            return None
-
-    def _recap_context(self, job, history, current, narrate):
-        if not narrate or self._recap_budget_chars <= 0:
-            return [], 0, 0
-        turns = select_recap_turns(
-            history,
-            job.message_id,
+        config = PromptBuilderConfig(
+            system_prompt=self._system_prompt,
+            sidechat_prompt=self._sidechat_prompt,
+            recap_budget_chars=self._recap_budget_chars,
             max_turns=self._max_turns,
-            narrative_only=bool(
-                current and (current.get("meta") or {}).get("narrative_only") is True
-            ),
+            max_field_len=self._max_field_len,
+            species_by_id=self._species_by_id,
+            world_store=self._world_store,
+            world_budget=self._world_budget,
         )
-        recap, pairs = pack_recap_turns(turns, self._recap_budget_chars)
-        return turns, pairs, len(recap)
-
-    def _species_context(self, character):
-        species = (
-            self._species_by_id.get(character.identity.species_slug)
-            if character is not None
-            else None
-        )
-        if species is None:
-            return None, None, False
-        return species.name, species.character_creation_implications, True
-
-    def _inject_world_context(
-        self, job, system, messages, history, current_text, assembly, narrate, campaign_prompt
-    ):
-        if self._world_store is None or self._world_budget <= 0:
-            return messages
-        try:
-            entities = self._world_store.list_entities(job.session_id)
-        except Exception:  # noqa: BLE001  # World guidance is optional prompt input.
-            logger.warning(
-                "world.unavailable",
-                extra={"session_id": job.session_id, "message_id": job.message_id},
-            )
-            entities = []
-        query_texts = [message["content"] for message in messages[1:]]
-        if campaign_prompt and narrate:
-            query_texts.append(campaign_prompt)
-        selected = select_world_entities(entities, query_texts, self._world_budget)
-        if not selected:
-            return messages
-        messages = build_final_chat_messages(
-            system,
-            history,
-            job.message_id,
-            current_text,
-            selected_world_entities=selected,
-            **assembly,
-        )
-        logger.info(
-            "world.injected",
-            extra={
-                "session_id": job.session_id,
-                "message_id": job.message_id,
-                "candidates": len(entities),
-                "selected": len(selected),
-            },
-        )
-        return messages
+        return build_chat_job_messages(job, dispatch, config)
 
     def _stream_chat(self, job: InferenceJob, messages: list[dict[str, str]]) -> str:
         """Stream one chat job under the Ollama lock, publishing provisional tokens."""

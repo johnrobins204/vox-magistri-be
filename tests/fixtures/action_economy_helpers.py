@@ -242,6 +242,4 @@ def make_participant(**overrides):
 
 
 def make_encounter(*, participants, **overrides):
-    return EncounterState.model_validate(
-        encounter_document(participants=participants, **overrides)
-    )
+    return EncounterState.model_validate(encounter_document(participants=participants, **overrides))

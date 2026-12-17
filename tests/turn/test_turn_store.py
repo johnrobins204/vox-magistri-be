@@ -372,8 +372,7 @@ def test_receipt_insert_failure_rolls_back_turn_and_messages():
     store._db._conn = FailingConnection(
         real_conn,
         should_fail=lambda sql, params: (
-            "INSERT OR IGNORE INTO messages" in sql
-            and params[3].find('"kind": "admin"') >= 0
+            "INSERT OR IGNORE INTO messages" in sql and params[3].find('"kind": "admin"') >= 0
         ),
         error="receipt insert injected",
     )

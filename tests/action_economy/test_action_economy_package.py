@@ -141,13 +141,14 @@ def test_character_encounter_and_npc_documents_keep_their_exact_shapes():
             current_hp=8,
             economy_profile={
                 "resources": {
+                    "features": {},
                     "inventory_charges": {
                         "potion": {
                             "remaining": 1,
                             "maximum": 1,
                             "recharge_on": "none",
                         }
-                    }
+                    },
                 }
             },
         )
@@ -219,7 +220,8 @@ def test_character_encounter_and_npc_documents_keep_their_exact_shapes():
                         "maximum": 1,
                         "recharge_on": "none",
                     }
-                }
+                },
+                "inventory_charges": {},
             }
         ),
     )
@@ -284,7 +286,8 @@ def test_representative_json_documents_round_trip_at_json_value_equality():
                             "maximum": 1,
                             "recharge_on": "short_rest",
                         }
-                    }
+                    },
+                    "inventory_charges": {},
                 }
             },
         )
@@ -302,13 +305,14 @@ def test_representative_json_documents_round_trip_at_json_value_equality():
                     hp_max=7,
                     npc_profile=npc_profile_document(
                         resources={
+                            "features": {},
                             "inventory_charges": {
                                 "charge": {
                                     "remaining": 2,
                                     "maximum": 2,
                                     "recharge_on": "none",
                                 }
-                            }
+                            },
                         }
                     ),
                 )
