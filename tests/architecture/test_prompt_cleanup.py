@@ -127,6 +127,16 @@ def test_prompt_migration_uses_only_the_canonical_facade():
             }:
                 offenders.append(f"{relative}:{node.lineno}: {module}")
             if module.startswith("app.intelligence.prompts.") and relative.startswith("app/"):
-                offenders.append(f"{relative}:{node.lineno}: {module}")
+                allowed_internal_composition = (
+                    relative == "app/intelligence/prompts/chat.py"
+                    and module
+                    in {
+                        "app.intelligence.prompts.chat_recap",
+                        "app.intelligence.prompts.chat_world",
+                    }
+                )
+
+                if not allowed_internal_composition:
+                    offenders.append(f"{relative}:{node.lineno}: {module}")
 
     assert offenders == []

@@ -1,7 +1,7 @@
 # Deterministic Codebase Audit Report
-- **Generated:** 2026-12-17 01:34:46 UTC
+- **Generated:** 2026-12-17 01:50:36 UTC
 - **Root:** vox-magistri-be
-- **Owned files:** 570
+- **Owned files:** 575
 - **Scope contract:** docs/audit/audit-scope.json
 
 Only analyzer-complete sections may be treated as findings. TOOL-ERROR sections are inventory evidence, not code defects.
@@ -11,30 +11,30 @@ Only analyzer-complete sections may be treated as findings. TOOL-ERROR sections 
 | Extension | Files | Lines |
 | :--- | ---: | ---: |
 | `.css` | 33 | 4,151 |
-| `.py` | 390 | 66,908 |
-| `.ts` | 72 | 10,224 |
+| `.py` | 395 | 67,124 |
+| `.ts` | 72 | 10,290 |
 | `.tsx` | 75 | 10,892 |
-| **Total** | **570** | **92,175** |
+| **Total** | **575** | **92,457** |
 
 ### Top 15 largest owned files
 
 | Lines | File |
 | ---: | :--- |
 | 1,463 | `tests/architecture/test_patterns.py` |
-| 1,155 | `app/services/inference_service.py` |
+| 940 | `app/services/inference_service.py` |
 | 924 | `tests/inference/test_prompt_canonical_package.py` |
 | 886 | `tests/architecture/test_req0079_domain_boundaries.py` |
 | 823 | `tests/api/test_ws_session.py` |
 | 747 | `tests/api/test_turn_api.py` |
 | 746 | `tests/tools/test_tool_calling.py` |
 | 742 | `tests/repos/test_store_migration.py` |
-| 741 | `app/repos/turns.py` |
 | 735 | `tests/repos/test_repo_helpers.py` |
 | 735 | `frontend/src/types.ts` |
 | 690 | `tests/inference/test_inference_streaming.py` |
 | 677 | `frontend/src/shared/lib/api.ts` |
 | 659 | `tests/tools/test_slash_dispatch.py` |
 | 577 | `frontend/src/shared/lib/character.ts` |
+| 576 | `app/services/turn/turn_draft_service.py` |
 
 ## Ruff structural diagnostics (app)
 
@@ -47,9 +47,9 @@ app/api/v1/ws.py:317:11: PLR0913 Too many arguments in function definition (6 > 
 app/intelligence/adjudication.py:69:5: C901 `assemble_adjudication_state` is too complex (13 > 10)
 app/intelligence/adjudication.py:69:5: PLR0913 Too many arguments in function definition (6 > 5)
 app/intelligence/adjudication.py:69:5: PLR0912 Too many branches (15 > 12)
-app/intelligence/prompts/chat.py:86:5: C901 `build_bounded_canon_narrative_context` is too complex (12 > 10)
-app/intelligence/prompts/chat.py:340:5: PLR0913 Too many arguments in function definition (7 > 5)
-app/intelligence/prompts/chat.py:434:5: PLR0913 Too many arguments in function definition (15 > 5)
+app/intelligence/prompts/chat.py:108:5: C901 `build_bounded_canon_narrative_context` is too complex (12 > 10)
+app/intelligence/prompts/chat.py:274:5: PLR0913 Too many arguments in function definition (7 > 5)
+app/intelligence/prompts/chat.py:307:5: PLR0913 Too many arguments in function definition (15 > 5)
 app/intelligence/prompts/formats.py:21:5: PLR0913 Too many arguments in function definition (6 > 5)
 app/intelligence/prompts/one_shot.py:30:9: PLR0911 Too many return statements (9 > 6)
 app/intelligence/tools/encounter.py:124:5: C901 `_parse_args` is too complex (19 > 10)
@@ -61,12 +61,12 @@ app/repos/__init__.py:284:9: PLR0913 Too many arguments in function definition (
 app/repos/__init__.py:303:9: PLR0913 Too many arguments in function definition (7 > 5)
 app/repos/messages.py:215:9: PLR0913 Too many arguments in function definition (6 > 5)
 app/repos/repo_helpers.py:230:5: PLR0913 Too many arguments in function definition (8 > 5)
-app/repos/turns.py:159:5: PLR0913 Too many arguments in function definition (14 > 5)
-app/repos/turns.py:369:9: PLR0913 Too many arguments in function definition (6 > 5)
-app/repos/turns.py:437:9: PLR0913 Too many arguments in function definition (8 > 5)
-app/repos/turns.py:501:9: PLR0913 Too many arguments in function definition (7 > 5)
-app/repos/turns.py:633:9: PLR0913 Too many arguments in function definition (6 > 5)
-app/repos/turns.py:690:9: PLR0913 Too many arguments in function definition (14 > 5)
+app/repos/turn_commit_helpers.py:158:5: PLR0913 Too many arguments in function definition (14 > 5)
+app/repos/turns.py:113:9: PLR0913 Too many arguments in function definition (6 > 5)
+app/repos/turns.py:181:9: PLR0913 Too many arguments in function definition (8 > 5)
+app/repos/turns.py:245:9: PLR0913 Too many arguments in function definition (7 > 5)
+app/repos/turns.py:377:9: PLR0913 Too many arguments in function definition (6 > 5)
+app/repos/turns.py:434:9: PLR0913 Too many arguments in function definition (14 > 5)
 app/repos/world.py:47:9: PLR0913 Too many arguments in function definition (7 > 5)
 app/services/action_economy/action_economy_effects.py:200:5: PLR0913 Too many arguments in function definition (7 > 5)
 app/services/action_economy/action_economy_executor.py:97:9: PLR0913 Too many arguments in function definition (11 > 5)
@@ -83,9 +83,8 @@ app/services/action_economy/action_economy_service.py:213:9: PLR0913 Too many ar
 app/services/action_economy/action_economy_service.py:239:9: PLR0913 Too many arguments in function definition (6 > 5)
 app/services/adjudication_pipeline.py:88:5: C901 `_fallback_outcome` is too complex (11 > 10)
 app/services/game_mutation_service.py:103:5: PLR0913 Too many arguments in function definition (6 > 5)
-app/services/inference_service.py:739:9: PLR0913 Too many arguments in function definition (8 > 5)
-app/services/inference_service.py:874:9: PLR0913 Too many arguments in function definition (6 > 5)
-app/services/inference_service.py:1006:9: PLR0913 Too many arguments in function definition (6 > 5)
+app/services/inference_service.py:659:9: PLR0913 Too many arguments in function definition (6 > 5)
+app/services/inference_service.py:791:9: PLR0913 Too many arguments in function definition (6 > 5)
 app/services/turn/turn_draft_service.py:349:9: PLR0913 Too many arguments in function definition (9 > 5)
 app/services/turn/turn_plan_guide.py:40:9: PLR0911 Too many return statements (9 > 6)
 app/services/turn/turn_workflow_commit.py:189:5: PLR0913 Too many arguments in function definition (9 > 5)
@@ -108,7 +107,7 @@ scripts/ingestion/classes.py:142:5: C901 `build_class_catalog` is too complex (2
 scripts/ingestion/classes.py:142:5: PLR0912 Too many branches (23 > 12)
 scripts/ingestion/classes.py:142:5: PLR0915 Too many statements (68 > 50)
 scripts/ingestion/rules_conditions.py:97:5: C901 `build_records` is too complex (11 > 10)
-Found 69 errors.
+Found 68 errors.
 Classification: analyzer-complete
 ```
 
@@ -131,12 +130,14 @@ Classification: analyzer-complete
     F 156:0 find_creature - C (14)
     F 46:0 _header_lines - C (11)
 /home/johnro/vox-magistri-be/app/intelligence/prompts/chat.py
-    F 86:0 build_bounded_canon_narrative_context - C (17)
-    F 225:0 select_recap_turns - C (17)
-    F 292:0 build_encounter_section - C (17)
-    F 158:0 build_character_section - C (15)
-    F 256:0 pack_recap_turns - C (11)
-    F 385:0 select_world_entities - C (11)
+    F 108:0 build_bounded_canon_narrative_context - C (17)
+    F 226:0 build_encounter_section - C (17)
+    F 180:0 build_character_section - C (15)
+/home/johnro/vox-magistri-be/app/intelligence/prompts/chat_recap.py
+    F 29:0 select_recap_turns - C (17)
+    F 60:0 pack_recap_turns - C (11)
+/home/johnro/vox-magistri-be/app/intelligence/prompts/chat_world.py
+    F 57:0 select_world_entities - C (11)
 /home/johnro/vox-magistri-be/app/intelligence/prompts/workflow.py
     F 23:0 build_opening_narration_prompt - C (18)
 /home/johnro/vox-magistri-be/app/intelligence/tools/attack.py
@@ -183,7 +184,7 @@ Classification: analyzer-complete
     F 149:0 apply_combat_outcome - C (13)
     F 44:0 advance_turn - C (12)
 /home/johnro/vox-magistri-be/app/services/inference_service.py
-    M 1027:4 OllamaInferenceService.embed - C (11)
+    M 812:4 OllamaInferenceService.embed - C (11)
 /home/johnro/vox-magistri-be/app/services/tool_service.py
     M 169:4 ToolService.invoke - C (17)
 /home/johnro/vox-magistri-be/app/services/turn/turn_draft_service.py
@@ -241,10 +242,8 @@ Classification: analyzer-complete
 ## Radon maintainability index (app)
 
 ```text
-/home/johnro/vox-magistri-be/app/intelligence/prompts/chat.py - C (8.57)
 /home/johnro/vox-magistri-be/app/repos/repo_helpers.py - B (15.06)
-/home/johnro/vox-magistri-be/app/repos/turns.py - B (9.73)
-/home/johnro/vox-magistri-be/app/services/inference_service.py - C (6.53)
+/home/johnro/vox-magistri-be/app/services/inference_service.py - B (18.04)
 /home/johnro/vox-magistri-be/app/services/turn/turn_draft_service.py - B (12.64)
 /home/johnro/vox-magistri-be/scripts/ingestion/core.py - B (18.63)
 Classification: analyzer-complete
@@ -260,7 +259,7 @@ Classification: analyzer-complete
 ## Python architecture boundaries (app)
 
 ```text
-Checked 152 app modules: 0 circular dependencies, 0 layer boundary violations.
+Checked 157 app modules: 0 circular dependencies, 0 layer boundary violations.
 Classification: analyzer-complete
 ```
 
@@ -435,16 +434,16 @@ Classification: tool-error
   i Please refactor this function to reduce its complexity score from 16 to the max allowed complexity 15.
   
 
-/home/johnro/vox-magistri-be/frontend/src/features/session/useComposer.ts:80:69 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
+/home/johnro/vox-magistri-be/frontend/src/features/session/components/PlanStepFields.tsx:7:17 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
 
   ! Excessive complexity of 17 detected (max: 15).
   
-    78 │   };
-    79 │ 
-  > 80 │   const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-       │                                                                     ^^^
-    81 │     if (mode !== "chat" || !open) return;
-    82 │     if (event.key === "ArrowDown") {
+    5 │ import { ABILITIES, STEP_KINDS } from "../sessionLogic";
+    6 │ 
+  > 7 │ export function PlanStepFields({
+      │                 ^^^^^^^^^^^^^^
+    8 │   step,
+    9 │   index,
   
   i Please refactor this function to reduce its complexity score from 17 to the max allowed complexity 15.
   
@@ -463,6 +462,20 @@ Classification: tool-error
   i Please refactor this function to reduce its complexity score from 33 to the max allowed complexity 15.
   
 
+/home/johnro/vox-magistri-be/frontend/src/features/session/useComposer.ts:80:69 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
+
+  ! Excessive complexity of 17 detected (max: 15).
+  
+    78 │   };
+    79 │ 
+  > 80 │   const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+       │                                                                     ^^^
+    81 │     if (mode !== "chat" || !open) return;
+    82 │     if (event.key === "ArrowDown") {
+  
+  i Please refactor this function to reduce its complexity score from 17 to the max allowed complexity 15.
+  
+
 /home/johnro/vox-magistri-be/frontend/src/features/session/useNarrativeLog.ts:54:47 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
 
   ! Excessive complexity of 16 detected (max: 15).
@@ -477,32 +490,18 @@ Classification: tool-error
   i Please refactor this function to reduce its complexity score from 16 to the max allowed complexity 15.
   
 
-/home/johnro/vox-magistri-be/frontend/src/features/session/components/PlanStepFields.tsx:7:17 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
+/home/johnro/vox-magistri-be/frontend/src/features/session/useSessionSocket.ts:247:35 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
 
-  ! Excessive complexity of 17 detected (max: 15).
+  ! Excessive complexity of 18 detected (max: 15).
   
-    5 │ import { ABILITIES, STEP_KINDS } from "../sessionLogic";
-    6 │ 
-  > 7 │ export function PlanStepFields({
-      │                 ^^^^^^^^^^^^^^
-    8 │   step,
-    9 │   index,
+    245 │     };
+    246 │ 
+  > 247 │     socket.onmessage = (rawEvent) => {
+        │                                   ^^^
+    248 │       if (disposed) return;
+    249 │ 
   
-  i Please refactor this function to reduce its complexity score from 17 to the max allowed complexity 15.
-  
-
-/home/johnro/vox-magistri-be/frontend/src/features/turns/draftSync.ts:63:27 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
-
-  ! Excessive complexity of 37 detected (max: 15).
-  
-    61 │     }
-    62 │     const operationSession = sessionId;
-  > 63 │     const run = (async () => {
-       │                           ^^^
-    64 │       while (true) {
-    65 │         const server = turnDraftRef.current;
-  
-  i Please refactor this function to reduce its complexity score from 37 to the max allowed complexity 15.
+  i Please refactor this function to reduce its complexity score from 18 to the max allowed complexity 15.
   
 
 /home/johnro/vox-magistri-be/frontend/src/features/session/useSessionSync.ts:73:22 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
@@ -530,20 +529,6 @@ Classification: tool-error
     145 │         const intel = await getIntelStatus();
   
   i Please refactor this function to reduce its complexity score from 28 to the max allowed complexity 15.
-  
-
-/home/johnro/vox-magistri-be/frontend/src/features/session/useSessionSocket.ts:247:35 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
-
-  ! Excessive complexity of 18 detected (max: 15).
-  
-    245 │     };
-    246 │ 
-  > 247 │     socket.onmessage = (rawEvent) => {
-        │                                   ^^^
-    248 │       if (disposed) return;
-    249 │ 
-  
-  i Please refactor this function to reduce its complexity score from 18 to the max allowed complexity 15.
   
 
 /home/johnro/vox-magistri-be/frontend/src/features/turns/turnsLogic.ts:57:7 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
@@ -574,8 +559,8 @@ Classification: tool-error
   i Please refactor this function to reduce its complexity score from 17 to the max allowed complexity 15.
   
 
-Checked 147 files in 37ms. No fixes applied.
-Found 21 warnings.
+Checked 147 files in 32ms. No fixes applied.
+Found 20 warnings.
 Classification: analyzer-complete
 ```
 
@@ -1011,28 +996,24 @@ Clone found (python):
    [1m[32mapp/services/game_mutation_service.py[39m[22m [255:9 - 265:8]
 
 Clone found (python):
- - [1m[32mapp/repos/sessions.py[39m[22m [3:1 - 15:14] (12 lines, 95 tokens)
-   [1m[32mapp/repos/turns.py[39m[22m [4:1 - 16:27]
-
-Clone found (python):
  - [1m[32mapp/repos/__init__.py[39m[22m [80:9 - 90:7] (10 lines, 97 tokens)
-   [1m[32mapp/repos/turns.py[39m[22m [340:7 - 350:12]
+   [1m[32mapp/repos/turns.py[39m[22m [84:7 - 94:12]
 
 Clone found (python):
  - [1m[32mapp/repos/__init__.py[39m[22m [95:9 - 107:7] (12 lines, 115 tokens)
-   [1m[32mapp/repos/turns.py[39m[22m [367:7 - 379:3]
+   [1m[32mapp/repos/turns.py[39m[22m [111:7 - 123:3]
 
 Clone found (python):
  - [1m[32mapp/repos/__init__.py[39m[22m [134:5 - 146:7] (12 lines, 121 tokens)
-   [1m[32mapp/repos/turns.py[39m[22m [437:5 - 449:32]
+   [1m[32mapp/repos/turns.py[39m[22m [181:5 - 193:32]
 
 Clone found (python):
  - [1m[32mapp/repos/__init__.py[39m[22m [162:14 - 175:7] (13 lines, 176 tokens)
-   [1m[32mapp/repos/turns.py[39m[22m [688:9 - 701:4]
+   [1m[32mapp/repos/turns.py[39m[22m [432:9 - 445:4]
 
 Clone found (python):
  - [1m[32mapp/repos/__init__.py[39m[22m [182:12 - 199:4] (17 lines, 89 tokens)
-   [1m[32mapp/repos/turns.py[39m[22m [708:21 - 724:5]
+   [1m[32mapp/repos/turns.py[39m[22m [452:21 - 468:5]
 
 Clone found (python):
  - [1m[32mapp/repos/__init__.py[39m[22m [282:5 - 294:7] (12 lines, 109 tokens)
@@ -1096,11 +1077,11 @@ Clone found (python):
 
 Clone found (python):
  - [1m[32mapp/type_defs.py[39m[22m [152:5 - 163:2] (11 lines, 185 tokens)
-   [1m[32mapp/repos/turns.py[39m[22m [690:5 - 175:20]
+   [1m[32mapp/repos/turns.py[39m[22m [434:5 - 175:20]
 
 Clone found (python):
  - [1m[32mapp/type_defs.py[39m[22m [176:5 - 187:2] (11 lines, 120 tokens)
-   [1m[32mapp/repos/turns.py[39m[22m [437:5 - 449:32]
+   [1m[32mapp/repos/turns.py[39m[22m [181:5 - 193:32]
 
 Clone found (python):
  - [1m[32mapp/type_defs.py[39m[22m [220:5 - 235:6] (15 lines, 133 tokens)
@@ -1109,19 +1090,19 @@ Clone found (python):
 [90m┌────────────[39m[90m┬────────────────[39m[90m┬─────────────[39m[90m┬──────────────[39m[90m┬──────────────[39m[90m┬──────────────────[39m[90m┬───────────────────┐[39m
 [90m│[39m[31m Format     [39m[90m│[39m[31m Files analyzed [39m[90m│[39m[31m Total lines [39m[90m│[39m[31m Total tokens [39m[90m│[39m[31m Clones found [39m[90m│[39m[31m Duplicated lines [39m[90m│[39m[31m Duplicated tokens [39m[90m│[39m
 [90m├────────────[39m[90m┼────────────────[39m[90m┼─────────────[39m[90m┼──────────────[39m[90m┼──────────────[39m[90m┼──────────────────[39m[90m┼───────────────────┤[39m
-[90m│[39m python     [90m│[39m 379            [90m│[39m 63881       [90m│[39m 566689       [90m│[39m 93           [90m│[39m 1461 (2.29%)     [90m│[39m 14098 (2.49%)     [90m│[39m
+[90m│[39m python     [90m│[39m 385            [90m│[39m 65246       [90m│[39m 577931       [90m│[39m 92           [90m│[39m 1449 (2.22%)     [90m│[39m 14003 (2.42%)     [90m│[39m
 [90m├────────────[39m[90m┼────────────────[39m[90m┼─────────────[39m[90m┼──────────────[39m[90m┼──────────────[39m[90m┼──────────────────[39m[90m┼───────────────────┤[39m
 [90m│[39m css        [90m│[39m 33             [90m│[39m 4118        [90m│[39m 25144        [90m│[39m 1            [90m│[39m 12 (0.29%)       [90m│[39m 115 (0.46%)       [90m│[39m
 [90m├────────────[39m[90m┼────────────────[39m[90m┼─────────────[39m[90m┼──────────────[39m[90m┼──────────────[39m[90m┼──────────────────[39m[90m┼───────────────────┤[39m
-[90m│[39m typescript [90m│[39m 68             [90m│[39m 10136       [90m│[39m 93422        [90m│[39m 3            [90m│[39m 58 (0.57%)       [90m│[39m 550 (0.59%)       [90m│[39m
+[90m│[39m typescript [90m│[39m 68             [90m│[39m 10202       [90m│[39m 93947        [90m│[39m 3            [90m│[39m 58 (0.57%)       [90m│[39m 550 (0.59%)       [90m│[39m
 [90m├────────────[39m[90m┼────────────────[39m[90m┼─────────────[39m[90m┼──────────────[39m[90m┼──────────────[39m[90m┼──────────────────[39m[90m┼───────────────────┤[39m
 [90m│[39m javascript [90m│[39m 70             [90m│[39m 5159        [90m│[39m 52988        [90m│[39m 3            [90m│[39m 223 (4.32%)      [90m│[39m 2446 (4.62%)      [90m│[39m
 [90m├────────────[39m[90m┼────────────────[39m[90m┼─────────────[39m[90m┼──────────────[39m[90m┼──────────────[39m[90m┼──────────────────[39m[90m┼───────────────────┤[39m
 [90m│[39m tsx        [90m│[39m 74             [90m│[39m 10817       [90m│[39m 106171       [90m│[39m 22           [90m│[39m 372 (3.44%)      [90m│[39m 2936 (2.77%)      [90m│[39m
 [90m├────────────[39m[90m┼────────────────[39m[90m┼─────────────[39m[90m┼──────────────[39m[90m┼──────────────[39m[90m┼──────────────────[39m[90m┼───────────────────┤[39m
-[90m│[39m [1mTotal:[22m     [90m│[39m 624            [90m│[39m 94111       [90m│[39m 844414       [90m│[39m 122          [90m│[39m 2126 (2.26%)     [90m│[39m 20145 (2.39%)     [90m│[39m
+[90m│[39m [1mTotal:[22m     [90m│[39m 630            [90m│[39m 95542       [90m│[39m 856181       [90m│[39m 121          [90m│[39m 2114 (2.21%)     [90m│[39m 20050 (2.34%)     [90m│[39m
 [90m└────────────[39m[90m┴────────────────[39m[90m┴─────────────[39m[90m┴──────────────[39m[90m┴──────────────[39m[90m┴──────────────────[39m[90m┴───────────────────┘[39m
-[90mFound 122 clones.[39m
-[3m[90mDetection time:[39m[23m: 7.056s
+[90mFound 121 clones.[39m
+[3m[90mDetection time:[39m[23m: 7.597s
 Classification: analyzer-complete
 ```
