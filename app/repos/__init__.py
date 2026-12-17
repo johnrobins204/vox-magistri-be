@@ -8,7 +8,11 @@ from app.repos.messages import SqliteMessageRepo
 from app.repos.repo_helpers import sqlite_path
 from app.repos.sessions import MUTATION_UNSET as SESSION_MUTATION_UNSET
 from app.repos.sessions import SqliteSessionRepo
-from app.repos.turns import MUTATION_UNSET as TURN_MUTATION_UNSET
+from app.repos.turns import (
+    MUTATION_UNSET as TURN_MUTATION_UNSET,
+    CommittedTurnDisplaySpec as CommittedTurnDisplaySpec,
+    TurnCommitRequest as TurnCommitRequest,
+)
 from app.repos.turns import SqliteTurnRepo
 from app.repos.world import SqliteWorldRepo
 from app.schemas.turn import TurnDraft, TurnDraftValidation
@@ -135,24 +139,10 @@ class SqliteSessionStore:
         self,
         session_id: str,
         turn_identity: str,
-        *,
-        status: str,
-        narration: str | None = None,
-        display_error: str | None = None,
-        retryable: bool = False,
-        declaration_message_id: str | None = None,
-        reply_message_id: str | None = None,
+        display: CommittedTurnDisplaySpec | None = None,
+        **kwargs: Any,
     ) -> dict[str, Any]:
-        return self._turns.save_committed_turn_display(
-            session_id,
-            turn_identity,
-            status=status,
-            narration=narration,
-            display_error=display_error,
-            retryable=retryable,
-            declaration_message_id=declaration_message_id,
-            reply_message_id=reply_message_id,
-        )
+        return self._turns.save_committed_turn_display(session_id, turn_identity, display, **kwargs)
 
     def get_committed_turn_display(
         self,
@@ -164,37 +154,10 @@ class SqliteSessionStore:
     def commit_turn(
         self,
         session_id: str,
-        *,
-        draft_id: str | None = None,
-        revision: int | None = None,
-        identity: str | dict[str, Any] | None = None,
-        commit_identity: str | dict[str, Any] | None = None,
-        turn: dict[str, Any] | None = None,
-        prepared_turn: dict[str, Any] | None = None,
-        immutable_turn: dict[str, Any] | None = None,
-        character: dict[str, object] | None | object = TURN_MUTATION_UNSET,
-        encounter: dict[str, Any] | None | object = TURN_MUTATION_UNSET,
-        economy: dict[str, Any] | None | object = TURN_MUTATION_UNSET,
-        audit: dict[str, Any] | None = None,
-        final_intent: dict[str, Any] | None = None,
-        receipt: dict[str, Any] | None = None,
+        request: TurnCommitRequest | None = None,
+        **kwargs: Any,
     ) -> dict[str, Any]:
-        return self._turns.commit_turn(
-            session_id,
-            draft_id=draft_id,
-            revision=revision,
-            identity=identity,
-            commit_identity=commit_identity,
-            turn=turn,
-            prepared_turn=prepared_turn,
-            immutable_turn=immutable_turn,
-            character=character,
-            encounter=encounter,
-            economy=economy,
-            audit=audit,
-            final_intent=final_intent,
-            receipt=receipt,
-        )
+        return self._turns.commit_turn(session_id, request, **kwargs)
 
     def commit_mutation(
         self,

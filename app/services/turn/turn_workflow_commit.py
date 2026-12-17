@@ -186,31 +186,35 @@ def preflight_steps(
             raise TurnWorkflowError(str(exc)) from exc
 
 
+@dataclass(frozen=True)
+class _StepExecutionContext:
+    session_id: str
+    live: TurnDraft
+    tool_service: ToolServiceProtocol
+    store: SessionStore
+    action_economy: ActionEconomyProtocol | None
+    rng: DiceRngProtocol
+
+
 def _execute_tool_step(
+    ctx: _StepExecutionContext,
     tool_name: str,
     step_id: str,
     step: ActionStep | Any,
-    *,
-    session_id: str,
-    live: TurnDraft,
-    tool_service: ToolServiceProtocol,
-    store: SessionStore,
-    action_economy: ActionEconomyProtocol | None,
-    rng: DiceRngProtocol,
 ) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any] | None]:
     try:
-        result = tool_service.invoke(
+        result = ctx.tool_service.invoke(
             tool_name,
             step.args or "",
             context={
-                "session_id": session_id,
+                "session_id": ctx.session_id,
                 "target_id": step.target_id,
                 "target_ids": step.target_ids,
-                "actor_id": live.plan.actor_id,
-                "action_economy": action_economy,
-                "store": store,
+                "actor_id": ctx.live.plan.actor_id,
+                "action_economy": ctx.action_economy,
+                "store": ctx.store,
                 "defer_effects": True,
-                "rng": rng,
+                "rng": ctx.rng,
             },
         )
     except (ToolError, UnknownToolError) as exc:
@@ -226,16 +230,9 @@ def _execute_tool_step(
     return tool_result, outcome, pending if isinstance(pending, dict) else None
 
 
-def execute_steps(
-    live: TurnDraft,
-    session_id: str,
-    tool_service: ToolServiceProtocol,
-    store: SessionStore,
-    action_economy: ActionEconomyProtocol | None,
-    rng: DiceRngProtocol,
-) -> CommitExecution:
+def execute_steps(ctx: _StepExecutionContext) -> CommitExecution:
     execution = CommitExecution([], [], [])
-    for index, step in enumerate(live.plan.steps, start=1):
+    for index, step in enumerate(ctx.live.plan.steps, start=1):
         step_id = f"step-{index}"
         tool_name = _tool_name(step)
         if tool_name not in {"roll", "attack"}:
@@ -247,17 +244,7 @@ def execute_steps(
                 }
             )
             continue
-        tool_result, outcome, pending = _execute_tool_step(
-            tool_name,
-            step_id,
-            step,
-            session_id=session_id,
-            live=live,
-            tool_service=tool_service,
-            store=store,
-            action_economy=action_economy,
-            rng=rng,
-        )
+        tool_result, outcome, pending = _execute_tool_step(ctx, tool_name, step_id, step)
         execution.tool_results.append(tool_result)
         execution.outcomes.append(outcome)
         if pending is not None:

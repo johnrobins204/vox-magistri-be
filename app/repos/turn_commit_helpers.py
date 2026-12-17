@@ -32,6 +32,70 @@ MUTATION_UNSET = object()
 
 
 @dataclass(frozen=True)
+class TurnCommitRequest:
+    draft_id: str | None = None
+    revision: int | None = None
+    identity: str | dict[str, Any] | None = None
+    commit_identity: str | dict[str, Any] | None = None
+    turn: dict[str, Any] | None = None
+    prepared_turn: dict[str, Any] | None = None
+    immutable_turn: dict[str, Any] | None = None
+    character: dict[str, Any] | None | object = MUTATION_UNSET
+    encounter: dict[str, Any] | None | object = MUTATION_UNSET
+    economy: dict[str, Any] | None | object = MUTATION_UNSET
+    audit: dict[str, Any] | None = None
+    final_intent: dict[str, Any] | None = None
+    receipt: dict[str, Any] | None = None
+
+    @classmethod
+    def from_payload(
+        cls,
+        request: TurnCommitRequest | None = None,
+        kwargs: dict[str, Any] | None = None,
+    ) -> TurnCommitRequest:
+        if request is not None and not kwargs:
+            return request
+        merged: dict[str, Any] = {}
+        if request is not None:
+            for field_name in cls.__dataclass_fields__:
+                merged[field_name] = getattr(request, field_name)
+        if kwargs:
+            merged.update(kwargs)
+        return cls(**merged)
+
+@dataclass(frozen=True)
+class CommittedTurnDisplaySpec:
+    status: str
+    narration: str | None = None
+    display_error: str | None = None
+    retryable: bool = False
+    declaration_message_id: str | None = None
+    reply_message_id: str | None = None
+
+    @classmethod
+    def from_payload(
+        cls,
+        display: CommittedTurnDisplaySpec | None = None,
+        kwargs: dict[str, Any] | None = None,
+    ) -> CommittedTurnDisplaySpec:
+        if display is not None and not kwargs:
+            return display
+        merged: dict[str, Any] = {}
+        if display is not None:
+            merged = {
+                "status": display.status,
+                "narration": display.narration,
+                "display_error": display.display_error,
+                "retryable": display.retryable,
+                "declaration_message_id": display.declaration_message_id,
+                "reply_message_id": display.reply_message_id,
+            }
+        if kwargs:
+            merged.update(kwargs)
+        return cls(**merged)
+
+
+@dataclass(frozen=True)
 class _PreparedTurnCommit:
     turn_id: str
     draft_id: str
@@ -157,47 +221,40 @@ def _serialize_turn_identity_and_body(
 
 def _prepare_turn_commit(
     session_id: str,
-    *,
-    draft_id: str | None,
-    revision: int | None,
-    identity: str | dict[str, Any] | None,
-    commit_identity: str | dict[str, Any] | None,
-    turn: dict[str, Any] | None,
-    prepared_turn: dict[str, Any] | None,
-    immutable_turn: dict[str, Any] | None,
-    character: dict[str, Any] | None | object,
-    encounter: dict[str, Any] | None | object,
-    economy: dict[str, Any] | None | object,
-    audit: dict[str, Any] | None,
-    final_intent: dict[str, Any] | None,
-    receipt: dict[str, Any] | None,
+    request: TurnCommitRequest,
 ) -> _PreparedTurnCommit:
     raw_prepared = (
-        immutable_turn
-        if immutable_turn is not None
-        else prepared_turn if prepared_turn is not None else turn
+        request.immutable_turn
+        if request.immutable_turn is not None
+        else request.prepared_turn if request.prepared_turn is not None else request.turn
     )
     resolved_draft_id, resolved_revision, resolved_identity, prepared = (
-        prepare_turn_commit_identity(raw_prepared, draft_id, revision, identity, commit_identity)
+        prepare_turn_commit_identity(
+            raw_prepared,
+            request.draft_id,
+            request.revision,
+            request.identity,
+            request.commit_identity,
+        )
     )
     _validate_turn_header(session_id, resolved_draft_id, resolved_revision, prepared)
     identity_text, turn_text = _serialize_turn_identity_and_body(resolved_identity, prepared)
 
-    economy_supplied = economy is not MUTATION_UNSET
-    economy_data = prepare_economy(economy) if economy_supplied else None
-    character_supplied = character is not MUTATION_UNSET
+    economy_supplied = request.economy is not MUTATION_UNSET
+    economy_data = prepare_economy(request.economy) if economy_supplied else None
+    character_supplied = request.character is not MUTATION_UNSET
     character_data, character_text = (
-        prepare_character(character) if character_supplied else (None, None)
+        prepare_character(request.character) if character_supplied else (None, None)
     )
-    encounter_supplied = encounter is not MUTATION_UNSET
+    encounter_supplied = request.encounter is not MUTATION_UNSET
     encounter_data, encounter_text = (
-        prepare_encounter(encounter) if encounter_supplied else (None, None)
+        prepare_encounter(request.encounter) if encounter_supplied else (None, None)
     )
 
     audit_id: str | None = None
-    if audit is not None:
-        validate_audit(audit)
-        if audit["target_type"] not in _SUPPORTED_TURN_AUDIT_TARGETS:
+    if request.audit is not None:
+        validate_audit(request.audit)
+        if request.audit["target_type"] not in _SUPPORTED_TURN_AUDIT_TARGETS:
             raise ValueError("unsupported turn audit target type")
         audit_id = str(uuid4())
 
@@ -217,10 +274,10 @@ def _prepare_turn_commit(
         encounter_text=encounter_text,
         economy_supplied=economy_supplied,
         economy_data=economy_data,
-        audit=audit,
+        audit=request.audit,
         audit_id=audit_id,
-        final_intent=final_intent,
-        receipt=receipt,
+        final_intent=request.final_intent,
+        receipt=request.receipt,
     )
 
 

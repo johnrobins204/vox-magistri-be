@@ -1,6 +1,7 @@
 """Store-authoritative lifecycle for player turn drafts."""
 
 from __future__ import annotations
+from dataclasses import dataclass
 
 from typing import Any
 from uuid import uuid4
@@ -46,6 +47,16 @@ class TurnDraftConflictError(ValueError):
 
 class TurnDraftServiceError(ValueError):
     pass
+
+
+@dataclass(frozen=True)
+class _InterviewEntry:
+    role: str
+    content: str
+    interview: str
+    authoritative: bool
+    disposable: bool = False
+    extra: dict[str, Any] | None = None
 
 
 class TurnDraftService:
@@ -180,10 +191,12 @@ class TurnDraftService:
                 session_id,
                 draft_id,
                 saved.revision,
-                role="user",
-                content=saved.prompt,
-                interview="clarification",
-                authoritative=False,
+                _InterviewEntry(
+                    role="user",
+                    content=saved.prompt,
+                    interview="clarification",
+                    authoritative=False,
+                ),
             )
             self._record_guidance(session_id, saved)
         return saved
@@ -262,12 +275,14 @@ class TurnDraftService:
                 session_id,
                 draft_id,
                 draft.revision,
-                role="assistant",
-                content=str(sample["label"]),
-                interview="sample",
-                authoritative=False,
-                disposable=True,
-                extra={"sample_index": index},
+                _InterviewEntry(
+                    role="assistant",
+                    content=str(sample["label"]),
+                    interview="sample",
+                    authoritative=False,
+                    disposable=True,
+                    extra={"sample_index": index},
+                ),
             )
         response = TurnDraftPreviewResp(
             draft=draft.model_copy(deep=True),
@@ -285,10 +300,12 @@ class TurnDraftService:
             draft.session_id,
             draft.draft_id,
             draft.revision,
-            role="user",
-            content=draft.prompt,
-            interview="declaration",
-            authoritative=False,
+            _InterviewEntry(
+                role="user",
+                content=draft.prompt,
+                interview="declaration",
+                authoritative=False,
+            ),
         )
         self._record_guidance(draft.session_id, draft)
         if not draft.validation.valid:
@@ -306,10 +323,12 @@ class TurnDraftService:
             draft.session_id,
             draft.draft_id,
             draft.revision,
-            role="user",
-            content=draft.prompt,
-            interview="declaration",
-            authoritative=False,
+            _InterviewEntry(
+                role="user",
+                content=draft.prompt,
+                interview="declaration",
+                authoritative=False,
+            ),
         )
 
     def _record_guidance(self, session_id: str, draft: TurnDraft) -> None:
@@ -321,10 +340,12 @@ class TurnDraftService:
             session_id,
             draft.draft_id,
             draft.revision,
-            role="assistant",
-            content=content,
-            interview="guidance",
-            authoritative=False,
+            _InterviewEntry(
+                role="assistant",
+                content=content,
+                interview="guidance",
+                authoritative=False,
+            ),
         )
 
     def record_interview_error(
@@ -339,11 +360,13 @@ class TurnDraftService:
             session_id,
             draft_id,
             revision,
-            role="assistant",
-            content=f"{code}: {message}",
-            interview="error",
-            authoritative=False,
-            extra={"error_code": code},
+            _InterviewEntry(
+                role="assistant",
+                content=f"{code}: {message}",
+                interview="error",
+                authoritative=False,
+                extra={"error_code": code},
+            ),
         )
 
     def _record_interview(
@@ -351,15 +374,9 @@ class TurnDraftService:
         session_id: str,
         draft_id: str,
         revision: int,
-        *,
-        role: str,
-        content: str,
-        interview: str,
-        authoritative: bool,
-        disposable: bool = False,
-        extra: dict[str, Any] | None = None,
+        entry: _InterviewEntry,
     ) -> None:
-        key = f"{draft_id}:{revision}:{interview}:{extra.get('sample_index', '') if extra else ''}"
+        key = f"{draft_id}:{revision}:{entry.interview}:{entry.extra.get('sample_index', '') if entry.extra else ''}"
         existing = self.store.list_messages(session_id)
         if any(
             row.get("meta", {}).get("draft_id") == draft_id
@@ -382,20 +399,20 @@ class TurnDraftService:
             "kind": MessageKind.ADMIN.value,
             "draft_id": draft_id,
             "draft_revision": revision,
-            "turn_interview": interview,
+            "turn_interview": entry.interview,
             "interview_key": key,
-            "authoritative": authoritative,
+            "authoritative": entry.authoritative,
         }
-        if disposable:
+        if entry.disposable:
             meta["disposable"] = True
         if declaration is not None:
             meta["reply_to"] = declaration["id"]
-        if extra:
-            meta.update(extra)
+        if entry.extra:
+            meta.update(entry.extra)
         self.store.create_message(
             session_id,
             str(uuid4()),
-            {"role": role, "content": content, "meta": meta},
+            {"role": entry.role, "content": entry.content, "meta": meta},
             status="completed",
         )
 

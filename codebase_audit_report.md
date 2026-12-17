@@ -1,5 +1,5 @@
 # Deterministic Codebase Audit Report
-- **Generated:** 2026-12-17 01:50:36 UTC
+- **Generated:** 2026-12-17 12:59:27 UTC
 - **Root:** vox-magistri-be
 - **Owned files:** 575
 - **Scope contract:** docs/audit/audit-scope.json
@@ -11,10 +11,10 @@ Only analyzer-complete sections may be treated as findings. TOOL-ERROR sections 
 | Extension | Files | Lines |
 | :--- | ---: | ---: |
 | `.css` | 33 | 4,151 |
-| `.py` | 395 | 67,124 |
+| `.py` | 395 | 67,134 |
 | `.ts` | 72 | 10,290 |
 | `.tsx` | 75 | 10,892 |
-| **Total** | **575** | **92,457** |
+| **Total** | **575** | **92,467** |
 
 ### Top 15 largest owned files
 
@@ -336,20 +336,6 @@ Classification: tool-error
   i Please refactor this function to reduce its complexity score from 33 to the max allowed complexity 15.
   
 
-/home/johnro/vox-magistri-be/frontend/src/features/character-builder/wizard/ConsequenceSelector.tsx:24:17 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
-
-  ! Excessive complexity of 22 detected (max: 15).
-  
-    22 │   | { kind: 'no-parent' }
-    23 │ 
-  > 24 │ export function ConsequenceSelector({
-       │                 ^^^^^^^^^^^^^^^^^^^
-    25 │   label,
-    26 │   selectedId,
-  
-  i Please refactor this function to reduce its complexity score from 22 to the max allowed complexity 15.
-  
-
 /home/johnro/vox-magistri-be/frontend/src/features/character-builder/editor/characterValidation.ts:168:98 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
 
   ! Excessive complexity of 20 detected (max: 15).
@@ -376,6 +362,20 @@ Classification: tool-error
     36 │   const required = (path: string, value: string, max?: number) => {
   
   i Please refactor this function to reduce its complexity score from 26 to the max allowed complexity 15.
+  
+
+/home/johnro/vox-magistri-be/frontend/src/features/character-builder/wizard/ConsequenceSelector.tsx:24:17 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
+
+  ! Excessive complexity of 22 detected (max: 15).
+  
+    22 │   | { kind: 'no-parent' }
+    23 │ 
+  > 24 │ export function ConsequenceSelector({
+       │                 ^^^^^^^^^^^^^^^^^^^
+    25 │   label,
+    26 │   selectedId,
+  
+  i Please refactor this function to reduce its complexity score from 22 to the max allowed complexity 15.
   
 
 /home/johnro/vox-magistri-be/frontend/src/features/compendium-browser/ReferenceBrowser.tsx:9:4 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
@@ -434,20 +434,6 @@ Classification: tool-error
   i Please refactor this function to reduce its complexity score from 16 to the max allowed complexity 15.
   
 
-/home/johnro/vox-magistri-be/frontend/src/features/session/components/PlanStepFields.tsx:7:17 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
-
-  ! Excessive complexity of 17 detected (max: 15).
-  
-    5 │ import { ABILITIES, STEP_KINDS } from "../sessionLogic";
-    6 │ 
-  > 7 │ export function PlanStepFields({
-      │                 ^^^^^^^^^^^^^^
-    8 │   step,
-    9 │   index,
-  
-  i Please refactor this function to reduce its complexity score from 17 to the max allowed complexity 15.
-  
-
 /home/johnro/vox-magistri-be/frontend/src/features/session/components/NarrativeBubble.tsx:12:17 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
 
   ! Excessive complexity of 33 detected (max: 15).
@@ -460,6 +446,20 @@ Classification: tool-error
     14 │   entities,
   
   i Please refactor this function to reduce its complexity score from 33 to the max allowed complexity 15.
+  
+
+/home/johnro/vox-magistri-be/frontend/src/features/session/components/PlanStepFields.tsx:7:17 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
+
+  ! Excessive complexity of 17 detected (max: 15).
+  
+    5 │ import { ABILITIES, STEP_KINDS } from "../sessionLogic";
+    6 │ 
+  > 7 │ export function PlanStepFields({
+      │                 ^^^^^^^^^^^^^^
+    8 │   step,
+    9 │   index,
+  
+  i Please refactor this function to reduce its complexity score from 17 to the max allowed complexity 15.
   
 
 /home/johnro/vox-magistri-be/frontend/src/features/session/useComposer.ts:80:69 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
@@ -559,7 +559,7 @@ Classification: tool-error
   i Please refactor this function to reduce its complexity score from 17 to the max allowed complexity 15.
   
 
-Checked 147 files in 32ms. No fixes applied.
+Checked 147 files in 34ms. No fixes applied.
 Found 20 warnings.
 Classification: analyzer-complete
 ```
@@ -1090,7 +1090,7 @@ Clone found (python):
 [90m┌────────────[39m[90m┬────────────────[39m[90m┬─────────────[39m[90m┬──────────────[39m[90m┬──────────────[39m[90m┬──────────────────[39m[90m┬───────────────────┐[39m
 [90m│[39m[31m Format     [39m[90m│[39m[31m Files analyzed [39m[90m│[39m[31m Total lines [39m[90m│[39m[31m Total tokens [39m[90m│[39m[31m Clones found [39m[90m│[39m[31m Duplicated lines [39m[90m│[39m[31m Duplicated tokens [39m[90m│[39m
 [90m├────────────[39m[90m┼────────────────[39m[90m┼─────────────[39m[90m┼──────────────[39m[90m┼──────────────[39m[90m┼──────────────────[39m[90m┼───────────────────┤[39m
-[90m│[39m python     [90m│[39m 385            [90m│[39m 65246       [90m│[39m 577931       [90m│[39m 92           [90m│[39m 1449 (2.22%)     [90m│[39m 14003 (2.42%)     [90m│[39m
+[90m│[39m python     [90m│[39m 385            [90m│[39m 65256       [90m│[39m 577978       [90m│[39m 92           [90m│[39m 1449 (2.22%)     [90m│[39m 14003 (2.42%)     [90m│[39m
 [90m├────────────[39m[90m┼────────────────[39m[90m┼─────────────[39m[90m┼──────────────[39m[90m┼──────────────[39m[90m┼──────────────────[39m[90m┼───────────────────┤[39m
 [90m│[39m css        [90m│[39m 33             [90m│[39m 4118        [90m│[39m 25144        [90m│[39m 1            [90m│[39m 12 (0.29%)       [90m│[39m 115 (0.46%)       [90m│[39m
 [90m├────────────[39m[90m┼────────────────[39m[90m┼─────────────[39m[90m┼──────────────[39m[90m┼──────────────[39m[90m┼──────────────────[39m[90m┼───────────────────┤[39m
@@ -1100,9 +1100,9 @@ Clone found (python):
 [90m├────────────[39m[90m┼────────────────[39m[90m┼─────────────[39m[90m┼──────────────[39m[90m┼──────────────[39m[90m┼──────────────────[39m[90m┼───────────────────┤[39m
 [90m│[39m tsx        [90m│[39m 74             [90m│[39m 10817       [90m│[39m 106171       [90m│[39m 22           [90m│[39m 372 (3.44%)      [90m│[39m 2936 (2.77%)      [90m│[39m
 [90m├────────────[39m[90m┼────────────────[39m[90m┼─────────────[39m[90m┼──────────────[39m[90m┼──────────────[39m[90m┼──────────────────[39m[90m┼───────────────────┤[39m
-[90m│[39m [1mTotal:[22m     [90m│[39m 630            [90m│[39m 95542       [90m│[39m 856181       [90m│[39m 121          [90m│[39m 2114 (2.21%)     [90m│[39m 20050 (2.34%)     [90m│[39m
+[90m│[39m [1mTotal:[22m     [90m│[39m 630            [90m│[39m 95552       [90m│[39m 856228       [90m│[39m 121          [90m│[39m 2114 (2.21%)     [90m│[39m 20050 (2.34%)     [90m│[39m
 [90m└────────────[39m[90m┴────────────────[39m[90m┴─────────────[39m[90m┴──────────────[39m[90m┴──────────────[39m[90m┴──────────────────[39m[90m┴───────────────────┘[39m
 [90mFound 121 clones.[39m
-[3m[90mDetection time:[39m[23m: 7.597s
+[3m[90mDetection time:[39m[23m: 6.266s
 Classification: analyzer-complete
 ```

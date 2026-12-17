@@ -13,6 +13,7 @@ if TYPE_CHECKING:
     from app.schemas.turn import TurnDraft, TurnDraftPlan, TurnDraftPreviewResp
     from app.schemas.turn_plan import TurnPlanProposal
     from app.services.action_economy.action_economy_executor import ActionEconomyPreview, PlanRng
+    from app.repos.turn_commit_helpers import CommittedTurnDisplaySpec, TurnCommitRequest
 
 MAX_INPUT_CHARS = 4096
 
@@ -152,20 +153,8 @@ class SessionStore(Protocol):
     def commit_turn(
         self,
         session_id: str,
-        *,
-        draft_id: str | None = None,
-        revision: int | None = None,
-        identity: str | dict[str, Any] | None = None,
-        commit_identity: str | dict[str, Any] | None = None,
-        turn: dict[str, Any] | None = None,
-        prepared_turn: dict[str, Any] | None = None,
-        immutable_turn: dict[str, Any] | None = None,
-        character: dict[str, object] | None | object = ...,
-        encounter: dict[str, Any] | None | object = ...,
-        economy: dict[str, Any] | None | object = ...,
-        audit: dict[str, Any] | None = None,
-        final_intent: dict[str, Any] | None = None,
-        receipt: dict[str, Any] | None = None,
+        request: "TurnCommitRequest | None" = None,
+        **kwargs: Any,
     ) -> dict[str, Any]: ...
     def get_committed_turn(
         self,
@@ -177,13 +166,8 @@ class SessionStore(Protocol):
         self,
         session_id: str,
         turn_identity: str,
-        *,
-        status: str,
-        narration: str | None = None,
-        display_error: str | None = None,
-        retryable: bool = False,
-        declaration_message_id: str | None = None,
-        reply_message_id: str | None = None,
+        display: "CommittedTurnDisplaySpec | None" = None,
+        **kwargs: Any,
     ) -> dict[str, Any]: ...
     def get_committed_turn_display(
         self, session_id: str, turn_identity: str
@@ -222,13 +206,8 @@ class TurnWorkflowDisplayStoreProtocol(Protocol):
         self,
         session_id: str,
         turn_identity: str,
-        *,
-        status: str,
-        narration: str | None = None,
-        display_error: str | None = None,
-        retryable: bool = False,
-        declaration_message_id: str | None = None,
-        reply_message_id: str | None = None,
+        display: "CommittedTurnDisplaySpec | None" = None,
+        **kwargs: Any,
     ) -> dict[str, Any]: ...
 
 

@@ -8,6 +8,7 @@ from app.services.turn.turn_workflow_commit import (
     TurnWorkflowError,
     build_persisted_commit,
     ensure_commit_ready,
+    _StepExecutionContext,
     execute_steps,
     load_commit_draft,
     normalize_commit_request,
@@ -67,12 +68,14 @@ class TurnWorkflowService:
         )
         commit_rng = self.rng if self.rng is not None else random.Random()
         execution = execute_steps(
-            live,
-            session_id,
-            self.tool_service,
-            self.store,
-            self.action_economy,
-            commit_rng,
+            _StepExecutionContext(
+                session_id=session_id,
+                live=live,
+                tool_service=self.tool_service,
+                store=self.store,
+                action_economy=self.action_economy,
+                rng=commit_rng,
+            )
         )
         prepare_commit = (
             self.action_economy.prepare_commit if self.action_economy is not None else None

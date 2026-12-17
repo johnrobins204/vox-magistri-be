@@ -20,6 +20,8 @@ from app.repos.repo_helpers import (
 )
 from app.repos.turn_commit_helpers import (
     MUTATION_UNSET as MUTATION_UNSET,
+    CommittedTurnDisplaySpec as CommittedTurnDisplaySpec,
+    TurnCommitRequest as TurnCommitRequest,
 )
 from app.repos.turn_commit_helpers import (
     _attach_turn_receipt as _attach_turn_receipt,
@@ -182,15 +184,11 @@ class SqliteTurnRepo:
         self,
         session_id: str,
         turn_identity: str,
-        *,
-        status: str,
-        narration: str | None = None,
-        display_error: str | None = None,
-        retryable: bool = False,
-        declaration_message_id: str | None = None,
-        reply_message_id: str | None = None,
+        display: CommittedTurnDisplaySpec | None = None,
+        **kwargs: Any,
     ) -> dict[str, Any]:
-        validate_committed_turn_display(status, narration, display_error)
+        spec = CommittedTurnDisplaySpec.from_payload(display, kwargs)
+        validate_committed_turn_display(spec.status, spec.narration, spec.display_error)
         timestamp = datetime.now(UTC).isoformat()
         with self._db.transaction() as conn:
             owned = conn.execute(
@@ -212,24 +210,24 @@ class SqliteTurnRepo:
                 (
                     session_id,
                     turn_identity,
-                    status,
-                    narration,
-                    display_error,
-                    int(retryable),
-                    declaration_message_id,
-                    reply_message_id,
+                    spec.status,
+                    spec.narration,
+                    spec.display_error,
+                    int(spec.retryable),
+                    spec.declaration_message_id,
+                    spec.reply_message_id,
                     timestamp,
                 ),
             )
         return {
             "session_id": session_id,
             "turn_identity": turn_identity,
-            "status": status,
-            "narration": narration,
-            "display_error": display_error,
-            "retryable": retryable,
-            "declaration_message_id": declaration_message_id,
-            "reply_message_id": reply_message_id,
+            "status": spec.status,
+            "narration": spec.narration,
+            "display_error": spec.display_error,
+            "retryable": spec.retryable,
+            "declaration_message_id": spec.declaration_message_id,
+            "reply_message_id": spec.reply_message_id,
         }
 
     def get_committed_turn_display(
@@ -434,37 +432,11 @@ class SqliteTurnRepo:
     def commit_turn(
         self,
         session_id: str,
-        *,
-        draft_id: str | None = None,
-        revision: int | None = None,
-        identity: str | dict[str, Any] | None = None,
-        commit_identity: str | dict[str, Any] | None = None,
-        turn: dict[str, Any] | None = None,
-        prepared_turn: dict[str, Any] | None = None,
-        immutable_turn: dict[str, Any] | None = None,
-        character: dict[str, Any] | None | object = MUTATION_UNSET,
-        encounter: dict[str, Any] | None | object = MUTATION_UNSET,
-        economy: dict[str, Any] | None | object = MUTATION_UNSET,
-        audit: dict[str, Any] | None = None,
-        final_intent: dict[str, Any] | None = None,
-        receipt: dict[str, Any] | None = None,
+        request: TurnCommitRequest | None = None,
+        **kwargs: Any,
     ) -> dict[str, Any]:
-        req = _prepare_turn_commit(
-            session_id,
-            draft_id=draft_id,
-            revision=revision,
-            identity=identity,
-            commit_identity=commit_identity,
-            turn=turn,
-            prepared_turn=prepared_turn,
-            immutable_turn=immutable_turn,
-            character=character,
-            encounter=encounter,
-            economy=economy,
-            audit=audit,
-            final_intent=final_intent,
-            receipt=receipt,
-        )
+        commit_req = TurnCommitRequest.from_payload(request, kwargs)
+        req = _prepare_turn_commit(session_id, commit_req)
         with self._db.transaction() as conn:
             replayed = self._find_replayed_turn(conn, session_id, req)
             if replayed is not None:

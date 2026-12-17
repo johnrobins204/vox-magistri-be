@@ -4,21 +4,70 @@ import copy
 from typing import Any
 
 
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class CommitPayloadInput:
+    draft_id: str
+    revision: int
+    prompt: str
+    dialogue: str | None = None
+    plan: dict[str, Any] | None = None
+    outcomes: list[dict[str, Any]] | None = None
+    tool_results: list[dict[str, Any]] | None = None
+    pending_effects: list[dict[str, Any]] | None = None
+    character: dict[str, Any] | None = None
+    encounter: dict[str, Any] | None = None
+    economy: dict[str, Any] | None = None
+    audit: dict[str, Any] | None = None
+
+    @classmethod
+    def from_payload(
+        cls,
+        input_data: CommitPayloadInput | None = None,
+        kwargs: dict[str, Any] | None = None,
+    ) -> CommitPayloadInput:
+        if input_data is not None and not kwargs:
+            return input_data
+        merged: dict[str, Any] = {}
+        if input_data is not None:
+            merged = {
+                "draft_id": input_data.draft_id,
+                "revision": input_data.revision,
+                "prompt": input_data.prompt,
+                "dialogue": input_data.dialogue,
+                "plan": input_data.plan,
+                "outcomes": input_data.outcomes,
+                "tool_results": input_data.tool_results,
+                "pending_effects": input_data.pending_effects,
+                "character": input_data.character,
+                "encounter": input_data.encounter,
+                "economy": input_data.economy,
+                "audit": input_data.audit,
+            }
+        if kwargs:
+            merged.update(kwargs)
+        return cls(**merged)
+
+
 def build_commit_payload(
-    *,
-    draft_id: str,
-    revision: int,
-    prompt: str,
-    dialogue: str | None,
-    plan: dict[str, Any],
-    outcomes: list[dict[str, Any]],
-    tool_results: list[dict[str, Any]],
-    pending_effects: list[dict[str, Any]],
-    character: dict[str, Any] | None,
-    encounter: dict[str, Any] | None,
-    economy: dict[str, Any] | None,
-    audit: dict[str, Any] | None,
+    input_data: CommitPayloadInput | None = None,
+    **kwargs: Any,
 ) -> dict[str, Any]:
+    spec = CommitPayloadInput.from_payload(input_data, kwargs)
+    draft_id = spec.draft_id
+    revision = spec.revision
+    prompt = spec.prompt
+    dialogue = spec.dialogue
+    plan = spec.plan or {}
+    outcomes = spec.outcomes or []
+    tool_results = spec.tool_results or []
+    pending_effects = spec.pending_effects or []
+    character = spec.character
+    encounter = spec.encounter
+    economy = spec.economy
+    audit = spec.audit
     identity = f"{draft_id}:{revision}"
     final_intent_content = prompt
     if isinstance(dialogue, str) and dialogue:

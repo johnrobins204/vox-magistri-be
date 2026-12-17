@@ -2177,6 +2177,23 @@
         "Record explicit human acceptance of ADR-0064 and the PAT-ARCH-015 semantic revision, and strengthen the active-scope governance check to reject standalone SSE terminology before completion.",
         "Resolved verification: ADR-0064 is explicitly accepted; 100 focused WebSocket/transport/governance checks, Ruff, Black, and backlog sync pass. The full gate retains unrelated baseline failures."
       ]
+    },
+    {
+      "id": "REQ-0095",
+      "title": "Front-end compendium feature for reference material",
+      "restatement": "The front end MUST provide a dedicated compendium feature, composed through the existing barrel-export approach, that enables users to browse the available reference domains and look up their entries. The compendium SHOULD reuse any suitable existing front-end search services when they are available. This requirement is front-end-only: the specification MUST identify any backend gaps separately, MUST NOT plan backend implementation, and MUST NOT modify application backend code. CSS work MUST follow primitives -> semantics -> components -> modules, use only leftward dependencies, preserve one global import owner, and use module-owner imports. Implementation MUST remain gated behind exactly one human acceptance of all proposed semantic, ADR, or pattern changes. The workflow MUST produce test-first, self-contained frontend work packages, with CSS, React structural-test, Python governance/lint, and workflow/docs ownership split where applicable.",
+      "status": "in_progress",
+      "created_at": "2026-12-17",
+      "updated_at": "2026-12-17",
+      "adr_id": "ADR-0065",
+      "spec_path": null,
+      "tasks": [
+        "[COMPLETE] Restate requirement",
+        "[IN_PROGRESS] Architecture review",
+        "[PENDING] Spec drafting",
+        "[PENDING] Implementation"
+      ],
+      "follow_ups": []
     }
   ]
 }

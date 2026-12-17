@@ -164,6 +164,26 @@ export function useTurnsLogic({
     ],
   );
 
+  const resetTurnArtifacts = useCallback(() => {
+    setTurnPreview(null);
+    setTurnValidation(null);
+    setCommitResult(null);
+    setErrorText("");
+  }, [setErrorText]);
+
+  const scheduleActiveDraftSave = useCallback(() => {
+    sync.desiredVersionRef.current += 1;
+    setErrorText("");
+    sync.setSaveError(false);
+    if (
+      sessionId &&
+      sync.turnDraftRef.current?.lifecycle === "active" &&
+      !turnLocked
+    ) {
+      void sync.saveDraftNow();
+    }
+  }, [sessionId, setErrorText, sync, turnLocked]);
+
   const cancelTurn = useCallback(
     () =>
       runTurnAction(
@@ -173,16 +193,13 @@ export function useTurnsLogic({
           if (turnSessionRef.current !== sessionId) return;
           sync.adoptTurnDraft(response.draft);
           sync.clearDraftRefs("");
-          setTurnPreview(null);
-          setTurnValidation(null);
-          setCommitResult(null);
-          setErrorText("");
+          resetTurnArtifacts();
           setTurnLocked(false);
           setComposerMode("chat");
         },
         { requireDraft: true },
       ),
-    [runTurnAction, sessionId, setErrorText, sync, turnSessionRef],
+    [resetTurnArtifacts, runTurnAction, sessionId, sync, turnSessionRef],
   );
 
   const restartTurn = useCallback(
@@ -194,58 +211,35 @@ export function useTurnsLogic({
           if (turnSessionRef.current !== sessionId) return;
           sync.adoptTurnDraft(response.draft, true);
           sync.clientPlanEditedRef.current = false;
-          setErrorText("");
+          resetTurnArtifacts();
           setComposerMode("turn");
-          setTurnPreview(null);
-          setTurnValidation(null);
-          setCommitResult(null);
         },
         { requireDraft: true },
       ),
-    [runTurnAction, sessionId, setErrorText, sync, turnSessionRef],
+    [resetTurnArtifacts, runTurnAction, sessionId, sync, turnSessionRef],
   );
 
   const changeComposerDraft = useCallback(
     (value: string) => {
-      if (composerMode === "turn") {
-        sync.desiredVersionRef.current += 1;
-        sync.desiredPromptRef.current = value;
-        setDraft(value);
-        setErrorText("");
-        sync.setSaveError(false);
-        if (
-          sessionId &&
-          sync.turnDraftRef.current?.lifecycle === "active" &&
-          !turnLocked
-        ) {
-          void sync.saveDraftNow();
-        }
-        return;
-      }
       sync.desiredPromptRef.current = value;
       setDraft(value);
+      if (composerMode === "turn") {
+        scheduleActiveDraftSave();
+        return;
+      }
       setErrorText("");
     },
-    [composerMode, sessionId, setDraft, setErrorText, sync, turnLocked],
+    [composerMode, scheduleActiveDraftSave, setDraft, setErrorText, sync],
   );
 
   const changeTurnPlan = useCallback(
     (next: TurnDraftPlan) => {
       sync.clientPlanEditedRef.current = true;
-      sync.desiredVersionRef.current += 1;
       sync.desiredPlanRef.current = next;
       setTurnPlan(next);
-      setErrorText("");
-      sync.setSaveError(false);
-      if (
-        sessionId &&
-        sync.turnDraftRef.current?.lifecycle === "active" &&
-        !turnLocked
-      ) {
-        void sync.saveDraftNow();
-      }
+      scheduleActiveDraftSave();
     },
-    [sessionId, setErrorText, sync, turnLocked],
+    [scheduleActiveDraftSave, setTurnPlan, sync],
   );
 
   const retryDraftSave = useCallback(async () => {
