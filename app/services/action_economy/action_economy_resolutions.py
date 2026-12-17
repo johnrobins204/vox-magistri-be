@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Protocol
 
+from app.constants import RULES
 from app.intelligence.character_mods import (
     server_ability_modifier,
     server_save_bonus,
@@ -86,7 +87,7 @@ def resolve_check(
 ) -> dict[str, Any]:
     data = step.model_dump(mode="json") if hasattr(step, "model_dump") else dict(step)
     dc = data.get("dc")
-    if not isinstance(dc, int) or isinstance(dc, bool) or not 1 <= dc <= 30:
+    if not isinstance(dc, int) or isinstance(dc, bool) or not 1 <= dc <= RULES.max_dc:
         raise ActionEconomyError("invalid check DC")
     if advantage and disadvantage:
         raise ActionEconomyError("advantage and disadvantage cannot both apply")
@@ -126,7 +127,7 @@ def resolve_save(
 ) -> dict[str, Any]:
     data = step.model_dump(mode="json") if hasattr(step, "model_dump") else dict(step)
     dc = data.get("dc")
-    if not isinstance(dc, int) or isinstance(dc, bool) or not 1 <= dc <= 30:
+    if not isinstance(dc, int) or isinstance(dc, bool) or not 1 <= dc <= RULES.max_dc:
         raise ActionEconomyError("invalid save DC")
     if advantage and disadvantage:
         raise ActionEconomyError("advantage and disadvantage cannot both apply")
@@ -166,7 +167,7 @@ def resolve_spell(
     if not _spell_known(spellcasting, spell_id):
         raise ActionEconomyError("spell is not known or prepared")
     resolved_level = 1 if level is None else level
-    if resolved_level < 0 or resolved_level > 9:
+    if resolved_level < 0 or resolved_level > RULES.max_spell_level:
         raise ActionEconomyError("invalid spell level")
     if resolved_level == 0:
         return {

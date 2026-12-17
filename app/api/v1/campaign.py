@@ -4,6 +4,7 @@ import asyncio
 
 from fastapi import APIRouter, Depends, HTTPException
 
+from app.constants import LIMITS
 from app.deps import get_inference_service, get_world_store, require_local_token
 from app.intelligence.prompts import build_campaign_prompt_suggestion_prompt
 from app.schemas.v1 import (
@@ -50,6 +51,6 @@ async def suggest_campaign_prompt(
     if not isinstance(result, str):
         raise HTTPException(status_code=502, detail="Inference returned invalid output")
     result = result.strip()
-    if not result or len(result) > 8000:
+    if not result or len(result) > LIMITS.campaign_brief_max_chars:
         raise HTTPException(status_code=502, detail="Inference returned invalid output")
     return CampaignPromptSuggestionResp(prompt=result)

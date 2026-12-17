@@ -1,5 +1,7 @@
 from typing import Any
 
+from app.constants import LIMITS
+
 
 def normalize_conditions(value: Any) -> list[str]:
     """Normalize user-facing condition labels consistently."""
@@ -13,7 +15,7 @@ def normalize_conditions(value: Any) -> list[str]:
         if not isinstance(item, str):
             raise ValueError("conditions must contain only strings")
         text = item.strip()
-        if len(text) > 40:
+        if len(text) > LIMITS.condition_label_max_len:
             raise ValueError("conditions cannot exceed 40 characters")
         if not text:
             continue

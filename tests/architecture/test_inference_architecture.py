@@ -204,10 +204,10 @@ def test_websocket_is_the_only_live_trace_subscriber():
         ):
             if _calls(function, "subscribe"):
                 live_subscribers.append((path.as_posix(), function.name))
-    assert live_subscribers == [("app/api/v1/ws.py", "_await_reply")]
+    assert live_subscribers == [("app/api/v1/ws.py", "_subscribe_events")]
 
     ws_tree = ast.parse(_source("app/api/v1/ws.py"))
-    transport = _function(ws_tree, "_await_reply")
+    transport = _function(ws_tree, "_subscribe_events")
     subscriptions = _calls(transport, "subscribe")
     assert any(
         keyword.arg == "include_traces"
@@ -216,7 +216,7 @@ def test_websocket_is_the_only_live_trace_subscriber():
         for call in subscriptions
         for keyword in call.keywords
     )
-    ws_reply = _function(ws_tree, "_await_reply")
+    ws_reply = _function(ws_tree, "_dispatch_reply_event")
     assert any(
         isinstance(node, ast.Subscript)
         and isinstance(node.slice, ast.Constant)

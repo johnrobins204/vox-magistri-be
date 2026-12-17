@@ -7,6 +7,7 @@ from typing import Any, TypeVar
 
 from pydantic import BaseModel, ValidationError
 
+from app.constants import BUDGETS
 from app.schemas.adjudication import (
     AdjudicationContractError,
     AdjudicationOutcome,
@@ -115,7 +116,7 @@ def assemble_adjudication_state(
         raise ValueError("encounter must be a dictionary or None")
     if not isinstance(character_copy, dict):
         raise ValueError("character must be a dictionary or None")
-    if len(evidence_copy) > 20:
+    if len(evidence_copy) > BUDGETS.max_evidence_items:
         raise ValueError("action_evidence exceeds 20 entries")
     if any(not isinstance(item, dict) for item in evidence_copy):
         raise ValueError("action_evidence entries must be dictionaries")

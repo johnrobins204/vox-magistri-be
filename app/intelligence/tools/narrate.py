@@ -15,6 +15,7 @@ import uuid
 from typing import Any
 
 from app.config import get_settings
+from app.constants import BUDGETS
 from app.intelligence.adjudication import (
     assemble_adjudication_state,
     assemble_last_turn_adjudication_state,
@@ -361,7 +362,7 @@ def _compact_recent_turns(rows: Any) -> list[dict[str, object]]:
     if not isinstance(rows, list):
         return recent_turns
     for row in reversed(rows):
-        if len(recent_turns) >= 6:
+        if len(recent_turns) >= BUDGETS.max_recent_turns:
             break
         if not isinstance(row, dict):
             continue

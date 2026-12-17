@@ -1,5 +1,6 @@
 from collections.abc import Mapping
 
+from app.constants import RULES
 from app.intelligence.encounter_schema import EncounterSpec, parse_cr, project_level_cr
 from app.intelligence.intent_models import IntentResult
 
@@ -67,7 +68,7 @@ def _parse_level(raw: object) -> int:
         level = int(raw)
     except (TypeError, ValueError):
         raise ValueError("Level must be numeric.") from None
-    if not 1 <= level <= 20:
+    if not 1 <= level <= RULES.max_character_level:
         raise ValueError("Level must be between 1 and 20.")
     return level
 

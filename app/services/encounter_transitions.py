@@ -1,3 +1,4 @@
+from app.constants import BUDGETS
 from app.models.character.character import Character
 from app.models.conditions import normalize_conditions
 from app.models.encounter import CombatParticipant, EncounterState
@@ -165,7 +166,7 @@ def apply_combat_outcome(
         changes["hp_current"] = min(participant.hp_max, participant.hp_current + command.amount)
     elif isinstance(command, AddConditionCommand):
         changes["conditions"] = normalize_conditions([*participant.conditions, command.condition])
-        if len(changes["conditions"]) > 8:
+        if len(changes["conditions"]) > BUDGETS.max_conditions_per_mutation:
             raise ValueError("A participant cannot have more than eight conditions")
     elif isinstance(command, RemoveConditionCommand):
         target = command.condition.casefold()

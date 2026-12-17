@@ -7,6 +7,7 @@ from typing import Literal, Protocol
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.config import PromptSettings
+from app.constants import BUDGETS
 from app.intelligence.adjudication import (
     parse_adjudicator_output,
     parse_narrator_output,
@@ -93,9 +94,9 @@ def _fallback_outcome(state: AdjudicationState) -> AdjudicationOutcome:
             value = evidence.get(key)
             if isinstance(value, str) and value and value not in targets:
                 targets.append(value)
-            if len(targets) >= 20:
+            if len(targets) >= BUDGETS.max_adjudication_targets:
                 break
-        if len(targets) >= 20:
+        if len(targets) >= BUDGETS.max_adjudication_targets:
             break
 
     roll_values = [

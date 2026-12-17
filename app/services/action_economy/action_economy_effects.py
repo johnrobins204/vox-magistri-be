@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Literal, Protocol, TypeGuard, runtime_checkable
 
+from app.constants import RULES
 from app.models.action_economy import NPCProfile
 from app.models.character.character import Character
 from app.models.encounter import EncounterState
@@ -136,7 +137,7 @@ def validate_pending_damage(
 
     amount = effect.get("amount")
     target_id = effect.get("target_id")
-    if isinstance(amount, bool) or not isinstance(amount, int) or not 1 <= amount <= 999:
+    if isinstance(amount, bool) or not isinstance(amount, int) or not 1 <= amount <= RULES.max_damage_amount:
         raise ActionEconomyError("Damage must be a positive integer.")
     if not isinstance(target_id, str) or not target_id:
         raise ActionEconomyError("Target not found")

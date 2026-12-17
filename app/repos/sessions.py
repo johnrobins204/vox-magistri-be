@@ -7,6 +7,7 @@ from datetime import UTC, datetime
 from typing import Any
 from uuid import uuid4
 
+from app.constants import LIMITS
 from app.repos.characters import SqliteCharacterRepo
 from app.repos.db import SqliteDatabase
 from app.repos.repo_helpers import (
@@ -42,7 +43,7 @@ def _prepare_mutation(
     encounter: dict[str, Any] | None | object,
     audit: dict[str, Any] | None,
 ) -> _PreparedMutation:
-    if not isinstance(session_id, str) or not session_id or len(session_id) > 64:
+    if not isinstance(session_id, str) or not session_id or len(session_id) > LIMITS.session_id_max_len:
         raise ValueError("invalid mutation session id")
     if not isinstance(audit, dict):
         raise ValueError("mutation audit is required")
@@ -328,7 +329,7 @@ class SqliteSessionRepo:
         )
 
     def list_mutation_audit(self, session_id: str, limit: int = 100) -> list[dict[str, Any]]:
-        if not isinstance(limit, int) or isinstance(limit, bool) or not 1 <= limit <= 1000:
+        if not isinstance(limit, int) or isinstance(limit, bool) or not 1 <= limit <= LIMITS.query_max_limit:
             raise ValueError("mutation audit limit must be between 1 and 1000")
         with self._db.read() as conn:
             self._db.require_session(session_id)

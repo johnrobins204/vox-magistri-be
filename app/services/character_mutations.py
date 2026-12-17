@@ -4,6 +4,7 @@ import copy
 from collections.abc import Callable
 from typing import Any
 
+from app.constants import BUDGETS, RULES
 from app.models.base import DomainInvariantError
 from app.models.character.character import Character
 from app.models.character.progression import CharacterProgression
@@ -44,7 +45,7 @@ def apply_temp_hp(character: Character, command: TempHpCommand) -> Character:
 def apply_add_condition(character: Character, command: AddConditionCommand) -> Character:
     result = _copy_character(character)
     conditions = normalize_conditions([*result.conditions, command.condition])
-    if len(conditions) > 8:
+    if len(conditions) > BUDGETS.max_conditions_per_mutation:
         raise DomainInvariantError("A character cannot have more than eight conditions")
     result.conditions = conditions
     result.touch()
@@ -62,7 +63,7 @@ def apply_remove_condition(character: Character, command: RemoveConditionCommand
 
 def _progression_total(progression: CharacterProgression) -> int:
     total = sum(class_level.level for class_level in progression.classes)
-    if total > 20:
+    if total > RULES.max_character_level:
         raise DomainInvariantError("Character progression cannot exceed level 20")
     return total if progression.classes else 1
 
@@ -86,7 +87,7 @@ def apply_level_up(
         subclass_slug=command.subclass_slug or "",
     )
     after_total = _progression_total(progression_copy)
-    if after_total > 20:
+    if after_total > RULES.max_character_level:
         raise DomainInvariantError("Character progression cannot exceed level 20")
 
     character_copy.progression = progression_copy

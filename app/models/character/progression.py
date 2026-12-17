@@ -5,6 +5,7 @@ from typing import Literal
 
 from pydantic import Field
 
+from app.constants import RULES
 from app.models.base import DomainInvariantError, MutableDomainModel
 
 RechargeTrigger = Literal["none", "short_rest", "long_rest", "dawn", "turn"]
@@ -68,7 +69,7 @@ class CharacterProgression(MutableDomainModel):
         subclass_slug: str = "",
     ) -> ClassLevel:
         total = sum(class_level.level for class_level in self.classes)
-        if total >= 20:
+        if total >= RULES.max_character_level:
             raise DomainInvariantError("Character is already at maximum level 20")
         for existing in self.classes:
             if existing.class_slug == class_slug:

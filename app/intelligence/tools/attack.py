@@ -11,6 +11,7 @@ import random
 import re
 from typing import Any
 
+from app.constants import RULES
 from app.intelligence.character_mods import (
     ability_modifiers,
     require_character,
@@ -58,7 +59,7 @@ def run(args: str, context: dict) -> dict[str, Any]:
     attack = evaluate(f"1d20{_signed(modifier)}", rng)
     nat = attack["meta"]["terms"][0]["rolls"][0]
     total = attack["meta"]["total"]
-    critical = nat == 20
+    critical = nat == RULES.d20_nat_crit
     hit = _hit(nat, total, ac)
 
     damage = None
@@ -162,7 +163,7 @@ def _parse(args: str) -> tuple[str, int | None]:
     if not name or _AC_RE.fullmatch(ac_text) is None:
         raise ToolError(HELP)
     ac = int(ac_text)
-    if not 1 <= ac <= 40:
+    if not 1 <= ac <= RULES.max_ac:
         raise ToolError(HELP)
     return name, ac
 
@@ -278,7 +279,7 @@ def _preflight_combat(context: dict, character) -> str | None:
     return target_id
 
 def _hit(nat: int, total: int, ac: int | None) -> bool | None:
-    if nat == 20:
+    if nat == RULES.d20_nat_crit:
         return True
     if nat == 1:
         return False

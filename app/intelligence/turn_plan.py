@@ -35,7 +35,8 @@ def parse_turn_plan_output(text: str) -> TurnPlanProposal:
         raise PlanningError("planner output must be a string")
 
     matches = list(re.finditer(r"```", text))
-    if len(matches) != 2:
+    EXPECTED_MATCH_PAIR = 2
+    if len(matches) != EXPECTED_MATCH_PAIR:
         raise PlanningError("planner output must contain exactly one fenced JSON block")
 
     match = _FENCE.fullmatch(text)

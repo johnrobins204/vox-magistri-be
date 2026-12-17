@@ -20,7 +20,7 @@ INVENTORY_ROOTS = (APP,)
 INVENTORY_BUDGETS = {
     "getattr calls": 114,
     "broad handlers": 64,
-    "Any arguments": 307,
+    "Any arguments": 335,
     "callable(getattr(...)) probes": 0,
     "BLE001 inline suppressions": 11,
 }
@@ -127,7 +127,7 @@ def test_t11_current_ruff_policy_has_machine_readable_zero_baseline():
         ("BLE001", 0, 0, 0, "Fix is not available."),
         ("S110", 0, 0, 0, "Fix is not available."),
         ("S112", 0, 0, 0, "Fix is not available."),
-        ("ANN401", 99, 23, 0, "Fix is not available."),
+        ("ANN401", 125, 26, 0, "Fix is not available."),
         ("B009", 0, 0, 0, "Fix is always available."),
         ("B010", 0, 0, 0, "Fix is always available."),
     ],

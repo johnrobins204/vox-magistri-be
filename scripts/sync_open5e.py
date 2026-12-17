@@ -10,6 +10,7 @@ import tempfile
 import time
 from collections.abc import Callable
 from datetime import UTC, datetime
+from http import HTTPStatus
 from pathlib import Path
 from urllib.parse import urljoin
 
@@ -62,12 +63,12 @@ def _get(client: httpx.Client, url: str) -> dict:
     problem = "no attempts"
     for attempt in range(1, MAX_ATTEMPTS + 1):
         resp = client.get(url)
-        if resp.status_code == 429 or resp.status_code >= 500:
+        if resp.status_code == HTTPStatus.TOO_MANY_REQUESTS or resp.status_code >= HTTPStatus.INTERNAL_SERVER_ERROR:
             problem = f"status {resp.status_code}"
             log.warning(
                 "open5e %s returned %s (attempt %d of %d)", url, problem, attempt, MAX_ATTEMPTS
             )
-        elif resp.status_code >= 400:
+        elif resp.status_code >= HTTPStatus.BAD_REQUEST:
             raise SyncError(f"{url} returned {resp.status_code}")
         else:
             try:

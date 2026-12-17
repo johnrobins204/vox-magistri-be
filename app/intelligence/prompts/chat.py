@@ -5,6 +5,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
 from app.config import PromptSettings
+from app.constants import BUDGETS
 from app.models.character.character import Character
 
 DM_ROLE_PROMPT = (
@@ -264,7 +265,8 @@ def pack_recap_turns(
     chosen: list[str] = []
     used = len(header)
     for turn in reversed(turns):
-        if len(turn) != 2:
+        TURN_PAIR_LEN = 2
+        if len(turn) != TURN_PAIR_LEN:
             continue
         source, reply = turn
         entry = f"Player: {source.get('content') or ''}\nDM: {reply.get('content') or ''}"
@@ -361,7 +363,7 @@ def _world_tokens(text: str) -> set[str]:
     return {
         token
         for token in re.findall(r"[a-z0-9]+", text.casefold())
-        if len(token) >= 3 and token not in _WORLD_STOPWORDS
+        if len(token) >= BUDGETS.min_keyword_token_len and token not in _WORLD_STOPWORDS
     }
 
 

@@ -198,7 +198,8 @@ class SqliteDatabase:
                     columns = {row[1] for row in self._conn.execute(f"PRAGMA table_info({table})")}
                     if column not in columns:
                         self._conn.execute(ddl)
-                if version == 15:
+                LATEST_SCHEMA_VERSION = 15
+                if version == LATEST_SCHEMA_VERSION:
                     self._backfill_session_characters()
                 self._conn.execute(f"PRAGMA user_version = {int(version)}")
                 self._conn.commit()

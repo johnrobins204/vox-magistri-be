@@ -7,6 +7,7 @@ import re
 from collections.abc import Mapping
 from typing import Any, Protocol, cast
 
+from app.constants import RULES
 from app.intelligence.encounter_mapper import build_search
 from app.intelligence.encounter_schema import (
     ENCOUNTER_FIELDS as ENCOUNTER_FIELDS,
@@ -250,7 +251,7 @@ def _parse_level(raw: Any) -> int:
         level = int(raw)
     except (TypeError, ValueError):
         raise ToolError("Level must be numeric.") from None
-    if not 1 <= level <= 20:
+    if not 1 <= level <= RULES.max_character_level:
         raise ToolError("Level must be between 1 and 20.")
     return level
 

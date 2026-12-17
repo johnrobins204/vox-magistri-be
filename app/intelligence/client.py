@@ -17,6 +17,7 @@ from collections.abc import Awaitable, Callable, Iterator
 from concurrent.futures import CancelledError as FutureCancelledError
 from concurrent.futures import Future
 from contextlib import suppress
+from http import HTTPStatus
 from queue import Queue
 from typing import Protocol, TypeVar
 
@@ -203,7 +204,7 @@ class OllamaClient:
             response.raise_for_status()
             content = response.json().get("message", {}).get("content")
         except httpx.HTTPStatusError as exc:
-            if exc.response.status_code == 404:
+            if exc.response.status_code == HTTPStatus.NOT_FOUND:
                 detail = f"model '{model_name}' not found. Available: {self._available_models()}"
             else:
                 detail = exc.response.text or str(exc)

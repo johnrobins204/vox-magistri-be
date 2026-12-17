@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+from app.constants import RULES
 from scripts.ingestion import attribution, config, core, io
 
 # Audited source key -> (verified name, parent source key, hit die, feature name, level).
@@ -239,7 +240,7 @@ def build_class_catalog(entries: list[dict], documents: dict[str, dict]) -> list
         found_level = any(
             isinstance(gained, dict)
             and type(gained.get("level")) is int
-            and 1 <= gained["level"] <= 20
+            and 1 <= gained["level"] <= RULES.max_character_level
             and gained["level"] == level
             for feature in named_features
             for gained in feature.get("gained_at", [])

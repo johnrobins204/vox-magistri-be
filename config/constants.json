@@ -1,0 +1,28 @@
+{
+  "game_rules": {
+    "d20_nat_crit": 20,
+    "max_character_level": 20,
+    "max_spell_level": 9,
+    "max_dc": 30,
+    "max_ac": 40,
+    "max_damage_amount": 999,
+    "ranged_weapon_threshold_ft": 15,
+    "recharge_d6_max": 6
+  },
+  "storage_limits": {
+    "session_id_max_len": 64,
+    "draft_id_max_len": 64,
+    "identity_max_len": 128,
+    "query_max_limit": 1000,
+    "campaign_brief_max_chars": 8000,
+    "condition_label_max_len": 40
+  },
+  "runtime_budgets": {
+    "max_evidence_items": 20,
+    "max_adjudication_targets": 20,
+    "max_recent_turns": 6,
+    "max_campaign_setup_ids": 12,
+    "max_conditions_per_mutation": 8,
+    "min_keyword_token_len": 3
+  }
+}

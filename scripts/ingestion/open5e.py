@@ -87,7 +87,8 @@ def _dispatch_measure(dataset: str) -> dict:
 
 def main() -> None:
     if sys.argv[1:2] == ["--measure"]:
-        if len(sys.argv) != 3:
+        EXPECTED_CLI_ARGS = 3
+        if len(sys.argv) != EXPECTED_CLI_ARGS:
             raise SystemExit("usage: python -m scripts.ingestion.open5e --measure <dataset>")
         dataset = sys.argv[2]
         print(json.dumps(_dispatch_measure(dataset), indent=2))

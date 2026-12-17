@@ -4,6 +4,7 @@ import json
 import re
 from collections.abc import Mapping, Sequence
 
+from app.constants import BUDGETS
 from app.models.character.character import Character
 
 from .chat import NarratorVoiceParams, build_world_section, select_world_entities
@@ -14,7 +15,7 @@ def _query_tokens(texts: list[str]) -> set[str]:
     tokens: set[str] = set()
     for text in texts:
         tokens.update(
-            token for token in re.findall(r"[a-z0-9]+", text.casefold()) if len(token) >= 3
+            token for token in re.findall(r"[a-z0-9]+", text.casefold()) if len(token) >= BUDGETS.min_keyword_token_len
         )
     return tokens
 

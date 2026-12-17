@@ -5,6 +5,7 @@ from typing import Literal
 
 from pydantic import Field
 
+from app.constants import RULES
 from app.models.base import DomainInvariantError, MutableDomainModel
 from app.models.inventory.base import InventoryItemBase
 
@@ -49,7 +50,7 @@ class WeaponItem(InventoryItemBase):
 
     @property
     def is_ranged(self) -> bool:
-        return "ammunition" in {p.lower() for p in self.weapon_properties} or self.range_normal > 15
+        return "ammunition" in {p.lower() for p in self.weapon_properties} or self.range_normal > RULES.ranged_weapon_threshold_ft
 
 
 class ArmorItem(InventoryItemBase):

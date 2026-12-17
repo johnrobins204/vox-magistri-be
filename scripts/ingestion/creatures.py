@@ -3,6 +3,7 @@
 import json
 from pathlib import Path
 
+from app.constants import RULES
 from app.services.logger import get_logger
 from scripts.ingestion import attribution, config, core, io
 
@@ -93,7 +94,7 @@ def _usage_label(limits: dict) -> str:
     if kind == "PER_DAY":
         return f"{param}/Day"
     if kind == "RECHARGE_ON_ROLL":
-        return f"Recharge {param}" if param >= 6 else f"Recharge {param}-6"
+        return f"Recharge {param}" if param >= RULES.recharge_d6_max else f"Recharge {param}-{RULES.recharge_d6_max}"
     return f"{kind.replace('_', ' ').title()} {param}"
 
 

@@ -8,6 +8,7 @@ from datetime import UTC, datetime
 from typing import Any
 from uuid import uuid4
 
+from app.constants import LIMITS
 from app.repos.characters import SqliteCharacterRepo
 from app.repos.db import SqliteDatabase
 from app.repos.repo_helpers import (
@@ -129,9 +130,9 @@ def _validate_turn_header(
     revision: Any,
     prepared: Any,
 ) -> None:
-    if not isinstance(session_id, str) or not session_id or len(session_id) > 64:
+    if not isinstance(session_id, str) or not session_id or len(session_id) > LIMITS.session_id_max_len:
         raise ValueError("invalid turn session id")
-    if not isinstance(draft_id, str) or not draft_id or len(draft_id) > 64:
+    if not isinstance(draft_id, str) or not draft_id or len(draft_id) > LIMITS.draft_id_max_len:
         raise ValueError("invalid turn draft id")
     if not isinstance(revision, int) or revision < 1:
         raise ValueError("invalid turn draft revision")
@@ -146,7 +147,7 @@ def _serialize_turn_identity_and_body(
     if isinstance(identity, dict):
         identity_text = json.dumps(identity, sort_keys=True, separators=(",", ":"))
     else:
-        if not isinstance(identity, str) or not identity or len(identity) > 128:
+        if not isinstance(identity, str) or not identity or len(identity) > LIMITS.identity_max_len:
             raise ValueError("invalid turn commit identity")
         identity_text = identity
     turn_text = json.dumps(prepared)
