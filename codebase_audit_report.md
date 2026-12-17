@@ -1,5 +1,5 @@
 # Deterministic Codebase Audit Report
-- **Generated:** 2026-12-16 22:12:09 UTC
+- **Generated:** 2026-12-16 22:13:20 UTC
 - **Root:** vox-magistri-be
 - **Owned files:** 559
 - **Scope contract:** docs/audit/audit-scope.json
@@ -402,48 +402,6 @@ Classification: tool-error
   i Please refactor this function to reduce its complexity score from 18 to the max allowed complexity 15.
   
 
-/home/johnro/vox-magistri-be/frontend/src/features/character-builder/editor/characterValidation.ts:168:98 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
-
-  ! Excessive complexity of 20 detected (max: 15).
-  
-    166 │   timestamp('economy_profile.resources.updated_at', character.economy_profile.resources.updated_at)
-    167 │   for (const collection of ['features', 'inventory_charges'] as const) {
-  > 168 │     Object.entries(character.economy_profile.resources[collection]).forEach(([key, rawResource]) => {
-        │                                                                                                  ^^^
-    169 │       const path = `economy_profile.resources.${collection}.${key}`
-    170 │       if (!key) errors.push(`${path} has an empty key`)
-  
-  i Please refactor this function to reduce its complexity score from 20 to the max allowed complexity 15.
-  
-
-/home/johnro/vox-magistri-be/frontend/src/features/character-builder/editor/characterValidation.ts:34:17 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
-
-  ! Excessive complexity of 26 detected (max: 15).
-  
-    32 │ ])
-    33 │ 
-  > 34 │ export function validationErrors(character: Character): string[] {
-       │                 ^^^^^^^^^^^^^^^^
-    35 │   const errors: string[] = []
-    36 │   const required = (path: string, value: string, max?: number) => {
-  
-  i Please refactor this function to reduce its complexity score from 26 to the max allowed complexity 15.
-  
-
-/home/johnro/vox-magistri-be/frontend/src/features/character-builder/wizard/ConsequenceSelector.tsx:24:17 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
-
-  ! Excessive complexity of 22 detected (max: 15).
-  
-    22 │   | { kind: 'no-parent' }
-    23 │ 
-  > 24 │ export function ConsequenceSelector({
-       │                 ^^^^^^^^^^^^^^^^^^^
-    25 │   label,
-    26 │   selectedId,
-  
-  i Please refactor this function to reduce its complexity score from 22 to the max allowed complexity 15.
-  
-
 /home/johnro/vox-magistri-be/frontend/src/features/character-builder/CharacterRosterModal.tsx:125:52 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
 
   ! Excessive complexity of 28 detected (max: 15).
@@ -470,6 +428,48 @@ Classification: tool-error
     20 │   onClose,
   
   i Please refactor this function to reduce its complexity score from 33 to the max allowed complexity 15.
+  
+
+/home/johnro/vox-magistri-be/frontend/src/features/character-builder/wizard/ConsequenceSelector.tsx:24:17 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
+
+  ! Excessive complexity of 22 detected (max: 15).
+  
+    22 │   | { kind: 'no-parent' }
+    23 │ 
+  > 24 │ export function ConsequenceSelector({
+       │                 ^^^^^^^^^^^^^^^^^^^
+    25 │   label,
+    26 │   selectedId,
+  
+  i Please refactor this function to reduce its complexity score from 22 to the max allowed complexity 15.
+  
+
+/home/johnro/vox-magistri-be/frontend/src/features/character-builder/editor/characterValidation.ts:168:98 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
+
+  ! Excessive complexity of 20 detected (max: 15).
+  
+    166 │   timestamp('economy_profile.resources.updated_at', character.economy_profile.resources.updated_at)
+    167 │   for (const collection of ['features', 'inventory_charges'] as const) {
+  > 168 │     Object.entries(character.economy_profile.resources[collection]).forEach(([key, rawResource]) => {
+        │                                                                                                  ^^^
+    169 │       const path = `economy_profile.resources.${collection}.${key}`
+    170 │       if (!key) errors.push(`${path} has an empty key`)
+  
+  i Please refactor this function to reduce its complexity score from 20 to the max allowed complexity 15.
+  
+
+/home/johnro/vox-magistri-be/frontend/src/features/character-builder/editor/characterValidation.ts:34:17 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
+
+  ! Excessive complexity of 26 detected (max: 15).
+  
+    32 │ ])
+    33 │ 
+  > 34 │ export function validationErrors(character: Character): string[] {
+       │                 ^^^^^^^^^^^^^^^^
+    35 │   const errors: string[] = []
+    36 │   const required = (path: string, value: string, max?: number) => {
+  
+  i Please refactor this function to reduce its complexity score from 26 to the max allowed complexity 15.
   
 
 /home/johnro/vox-magistri-be/frontend/src/features/compendium-browser/ReferenceBrowser.tsx:9:4 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
@@ -584,41 +584,6 @@ Classification: tool-error
   i Please refactor this function to reduce its complexity score from 16 to the max allowed complexity 15.
   
 
-/home/johnro/vox-magistri-be/frontend/src/features/session/useSessionSocket.ts:247:35 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
-
-  ! Excessive complexity of 19 detected (max: 15).
-  
-    245 │     };
-    246 │ 
-  > 247 │     socket.onmessage = (rawEvent) => {
-        │                                   ^^^
-    248 │       if (disposed) return;
-    249 │ 
-  
-  i Please refactor this function to reduce its complexity score from 19 to the max allowed complexity 15.
-  
-
-/home/johnro/vox-magistri-be/frontend/src/features/session/useSessionSocket.ts:221:3 lint/correctness/useExhaustiveDependencies ━━━━━━━━━━
-
-  ! This hook does not specify all of its dependencies: streamingByMessageId[event.message_id]
-  
-    219 │   );
-    220 │ 
-  > 221 │   useEffect(() => {
-        │   ^^^^^^^^^
-    222 │     if (!sessionId) {
-    223 │       setConnectionState("closed");
-  
-  i This dependency is not specified in the hook dependency list.
-  
-    284 │         case "token": {
-    285 │           const nextContent =
-  > 286 │             (streamingByMessageId[event.message_id] ?? "") + event.content;
-        │              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    287 │           setStreamingByMessageId((prev) => ({
-    288 │             ...prev,
-  
-
 /home/johnro/vox-magistri-be/frontend/src/features/turns/draftSync.ts:63:27 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
 
   ! Excessive complexity of 37 detected (max: 15).
@@ -674,6 +639,41 @@ Classification: tool-error
   i Please refactor this function to reduce its complexity score from 28 to the max allowed complexity 15.
   
 
+/home/johnro/vox-magistri-be/frontend/src/features/session/useSessionSocket.ts:247:35 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
+
+  ! Excessive complexity of 19 detected (max: 15).
+  
+    245 │     };
+    246 │ 
+  > 247 │     socket.onmessage = (rawEvent) => {
+        │                                   ^^^
+    248 │       if (disposed) return;
+    249 │ 
+  
+  i Please refactor this function to reduce its complexity score from 19 to the max allowed complexity 15.
+  
+
+/home/johnro/vox-magistri-be/frontend/src/features/session/useSessionSocket.ts:221:3 lint/correctness/useExhaustiveDependencies ━━━━━━━━━━
+
+  ! This hook does not specify all of its dependencies: streamingByMessageId[event.message_id]
+  
+    219 │   );
+    220 │ 
+  > 221 │   useEffect(() => {
+        │   ^^^^^^^^^
+    222 │     if (!sessionId) {
+    223 │       setConnectionState("closed");
+  
+  i This dependency is not specified in the hook dependency list.
+  
+    284 │         case "token": {
+    285 │           const nextContent =
+  > 286 │             (streamingByMessageId[event.message_id] ?? "") + event.content;
+        │              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    287 │           setStreamingByMessageId((prev) => ({
+    288 │             ...prev,
+  
+
 /home/johnro/vox-magistri-be/frontend/src/shared/lib/manualWorldPin.ts:45:10 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
 
   ! Excessive complexity of 17 detected (max: 15).
@@ -688,7 +688,7 @@ Classification: tool-error
   i Please refactor this function to reduce its complexity score from 17 to the max allowed complexity 15.
   
 
-Checked 148 files in 34ms. No fixes applied.
+Checked 148 files in 26ms. No fixes applied.
 Found 22 warnings.
 Classification: analyzer-complete
 ```
@@ -1711,6 +1711,6 @@ Clone found (python):
 [90m│[39m [1mTotal:[22m     [90m│[39m 614            [90m│[39m 94218       [90m│[39m 841894       [90m│[39m 179          [90m│[39m 3336 (3.54%)     [90m│[39m 28543 (3.39%)     [90m│[39m
 [90m└────────────[39m[90m┴────────────────[39m[90m┴─────────────[39m[90m┴──────────────[39m[90m┴──────────────[39m[90m┴──────────────────[39m[90m┴───────────────────┘[39m
 [90mFound 179 clones.[39m
-[3m[90mDetection time:[39m[23m: 8.796s
+[3m[90mDetection time:[39m[23m: 9.807s
 Classification: analyzer-complete
 ```

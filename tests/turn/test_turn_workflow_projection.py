@@ -32,6 +32,18 @@ def test_json_snapshot_handles_pydantic_and_json_shapes_as_independent_values():
     assert raw["items"][0]["nested"] == [3]
 
 
+def test_committed_display_handles_missing_turn():
+    result = committed_display_result(
+        {},
+        status="display_failed",
+    )
+
+    assert result["outcomes"] == []
+    assert result["completed_ids"] == []
+    assert result["advanced"] is False
+    assert result["retryable"] is True
+
+
 def test_committed_display_defaults_and_copies_malformed_json_shapes():
     committed = {
         "turn": {

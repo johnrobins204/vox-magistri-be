@@ -36,6 +36,42 @@ def test_ability_modifier_math():
     assert scores.modifier("dexterity") == -1
 
 
+def test_currency_purse_add_preserves_unspecified_denominations():
+    purse = CurrencyPurse()
+
+    purse.add(gp=15)
+
+    assert purse.cp == 0
+    assert purse.sp == 0
+    assert purse.ep == 0
+    assert purse.gp == 15
+    assert purse.pp == 0
+
+
+def test_currency_purse_add_zero_defaults_do_not_change_balances():
+    purse = CurrencyPurse()
+
+    before = (
+        purse.cp,
+        purse.sp,
+        purse.ep,
+        purse.gp,
+        purse.pp,
+    )
+
+    purse.add()
+
+    after = (
+        purse.cp,
+        purse.sp,
+        purse.ep,
+        purse.gp,
+        purse.pp,
+    )
+
+    assert after == before
+
+
 def test_canonical_character_model_ownership_surfaces_are_structurally_stable():
     concrete_submodels = {
         "identity",
