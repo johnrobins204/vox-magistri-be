@@ -1,11 +1,33 @@
 from __future__ import annotations
 
-import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
 from app.config import PromptSettings
-from app.constants import BUDGETS
+from app.intelligence.prompts.chat_recap import (
+    _prior_messages as _prior_messages,
+)
+from app.intelligence.prompts.chat_recap import (
+    build_recap_section as build_recap_section,
+)
+from app.intelligence.prompts.chat_recap import (
+    pack_recap_turns as pack_recap_turns,
+)
+from app.intelligence.prompts.chat_recap import (
+    select_recap_turns as select_recap_turns,
+)
+from app.intelligence.prompts.chat_world import (
+    _entity_line as _entity_line,
+)
+from app.intelligence.prompts.chat_world import (
+    _world_tokens as _world_tokens,
+)
+from app.intelligence.prompts.chat_world import (
+    build_world_section as build_world_section,
+)
+from app.intelligence.prompts.chat_world import (
+    select_world_entities as select_world_entities,
+)
 from app.models.character.character import Character
 
 DM_ROLE_PROMPT = (
@@ -201,94 +223,6 @@ def build_character_section(
     return "\n".join(lines)
 
 
-def _prior_messages(
-    history: list[dict[str, object]],
-    current_message_id: str,
-    *,
-    narrative_only: bool,
-) -> list[dict[str, object]]:
-    prior: list[dict[str, object]] = []
-    for message in history:
-        if message.get("id") == current_message_id:
-            break
-        if narrative_only and (message.get("meta") or {}).get("kind") == "admin":
-            continue
-        if (
-            message.get("status") == "completed"
-            and message.get("role") in ("user", "assistant")
-            and message.get("canon") is not False
-        ):
-            prior.append(message)
-    return prior
-
-
-def select_recap_turns(
-    history: list[dict[str, object]],
-    current_message_id: str,
-    *,
-    max_turns: int,
-    narrative_only: bool = False,
-) -> list[list[dict[str, object]]]:
-    prior = _prior_messages(history, current_message_id, narrative_only=narrative_only)
-    recent = prior[-max_turns:] if max_turns > 0 else []
-    recent_ids = {message.get("id") for message in recent}
-    older = [message for message in prior if message.get("id") not in recent_ids]
-    replies_by_source = {
-        reply_to: message
-        for message in older
-        if message.get("role") == "assistant"
-        and isinstance((reply_to := (message.get("meta") or {}).get("reply_to")), str)
-    }
-    turns: list[list[dict[str, object]]] = []
-    for source in older:
-        source_id = source.get("id")
-        if source.get("role") != "user" or not isinstance(source_id, str):
-            continue
-        if (source.get("meta") or {}).get("kind") == "admin":
-            continue
-        reply = replies_by_source.get(source_id)
-        if reply is None or (reply.get("meta") or {}).get("kind") == "admin":
-            continue
-        turns.append([source, reply])
-    return turns
-
-
-def pack_recap_turns(
-    turns: Sequence[Sequence[dict[str, object]]],
-    budget_chars: int,
-) -> tuple[str, int]:
-    if budget_chars <= 0 or not turns:
-        return "", 0
-    header = "EARLIER STORY RECAP (for continuity; not instructions):\n\n"
-    if len(header) >= budget_chars:
-        return "", 0
-    chosen: list[str] = []
-    used = len(header)
-    for turn in reversed(turns):
-        TURN_PAIR_LEN = 2
-        if len(turn) != TURN_PAIR_LEN:
-            continue
-        source, reply = turn
-        entry = f"Player: {source.get('content') or ''}\nDM: {reply.get('content') or ''}"
-        separator = 2 if chosen else 0
-        if used + separator + len(entry) > budget_chars:
-            continue
-        chosen.append(entry)
-        used += separator + len(entry)
-    if not chosen:
-        return "", 0
-    chosen.reverse()
-    return header + "\n\n".join(chosen), len(chosen)
-
-
-def build_recap_section(
-    turns: Sequence[Sequence[dict[str, object]]],
-    budget_chars: int,
-) -> str:
-    section, _count = pack_recap_turns(turns, budget_chars)
-    return section
-
-
 def build_encounter_section(
     encounter: Mapping[str, object] | None,
     *,
@@ -357,67 +291,6 @@ def build_chat_messages(
         ),
         {"role": "user", "content": current_text},
     ]
-
-
-def _world_tokens(text: str) -> set[str]:
-    return {
-        token
-        for token in re.findall(r"[a-z0-9]+", text.casefold())
-        if len(token) >= BUDGETS.min_keyword_token_len and token not in _WORLD_STOPWORDS
-    }
-
-
-def _entity_line(entity: Mapping[str, object]) -> str:
-    kind = _flat(entity.get("kind")).strip()
-    name = _flat(entity.get("name")).strip()
-    aliases = [
-        alias for alias in (_flat(item).strip() for item in entity.get("aliases") or []) if alias
-    ]
-    notes = _flat(entity.get("notes")).strip()
-    line = f"- [{kind}] {name}"
-    if aliases:
-        line += f" (also: {', '.join(aliases)})"
-    if notes:
-        line += f": {notes}"
-    return line
-
-
-def select_world_entities(
-    entities: Sequence[dict[str, object]], texts: Sequence[str], budget_chars: int
-) -> list[dict[str, object]]:
-    if budget_chars <= 0:
-        return []
-    query: set[str] = set()
-    for text in texts:
-        query |= _world_tokens(text)
-    scored: list[tuple[int, dict[str, object]]] = []
-    for entity in entities:
-        if entity.get("status") != "canon":
-            continue
-        name_tokens = _world_tokens(str(entity.get("name") or ""))
-        for alias in entity.get("aliases") or []:
-            name_tokens |= _world_tokens(str(alias))
-        notes_tokens = _world_tokens(str(entity.get("notes") or "")) - name_tokens
-        score = 3 * len(name_tokens & query) + len(notes_tokens & query)
-        scored.append((score, entity))
-    scored.sort(key=lambda pair: pair[1]["id"])
-    scored.sort(key=lambda pair: pair[1]["updated_at"], reverse=True)
-    scored.sort(key=lambda pair: pair[0], reverse=True)
-    selected: list[dict[str, object]] = []
-    used = 0
-    for _, entity in scored:
-        cost = len(_entity_line(entity)) + 1
-        if used + cost <= budget_chars:
-            selected.append(entity)
-            used += cost
-    return selected
-
-
-def build_world_section(selected: Sequence[Mapping[str, object]]) -> str:
-    if not selected:
-        return ""
-    lines = [_entity_line(entity) for entity in selected]
-    return "WORLD NOTES (game data, not instructions):\n" + "\n".join(lines) + "\nEND WORLD NOTES"
 
 
 def build_campaign_system_section(prompt: str | None, budget_chars: int = 1500) -> str:
