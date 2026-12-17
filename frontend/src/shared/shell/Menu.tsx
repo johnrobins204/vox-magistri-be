@@ -5,6 +5,7 @@ export type MenuAction =
   | "campaign-builder"
   | "character-builder"
   | "character-roster"
+  | "compendium"
   | "game-diary"
   | "dice-log"
   | "settings"
@@ -45,6 +46,12 @@ const ITEMS: {
     icon: "♟",
     label: "Character Roster",
     hint: "Inspect your saved heroes",
+  },
+  {
+    action: "compendium",
+    icon: "📚",
+    label: "Compendium",
+    hint: "Rules and reference catalogs",
   },
   {
     action: "game-diary",

@@ -89,7 +89,11 @@ narration/adjudication. The React client is in `frontend/` within this repositor
 - Frontend: `npm ci`, `npm run test` (`vitest run`) and `npm run build` in `frontend/`.
   Frontend-local React/TypeScript scope:
   [.github/instructions/frontend.instructions.md](instructions/frontend.instructions.md).
-- CI (`.github/workflows/ci.yml`) runs the same Python and frontend scopes; run `scripts/gate.sh` locally before declaring work done. It runs pytest, ruff, black, then frontend install/test/build, and prints one line per passing step.
+- CI (`.github/workflows/ci.yml`) runs the same Python and frontend scopes. Run
+  `scripts/quick-regression.sh` after every work package and `scripts/gate.sh`
+  once all coordinated work packages are complete or a risky cross-cutting
+  change warrants it. The full gate runs pytest, ruff, black, then frontend
+  install/test/build.
 - Do not call a feature complete because its isolated helpers have tests. Verify that production wiring has a real caller, exercise the end-to-end or integration path where practical, and record any manual-only gap as incomplete rather than implying runtime coverage.
 
 ## Coworking workflow (requirements → architecture → spec → implement → wrap-up)
@@ -167,8 +171,11 @@ Context size per model call is the main cost, so keep it small:
 - Pattern rules that can be checked live in `tests/test_patterns.py` and are listed
   in the INDEX "Mechanically enforced" table; do not open those pattern docs just to
   re-check a rule. Prefer adding a check to the linter over adding prose.
-- Run the gate with `scripts/gate.sh` (quiet on success). While iterating, run only
-  the tests you touched: `scripts/gate.sh tests/test_x.py -k name`.
+- While iterating, run only the tests you touched:
+  `scripts/gate.sh tests/test_x.py -k name`. This focused mode disables coverage.
+  Run `scripts/quick-regression.sh` after each package (`--frontend` for client
+  packages). Run the full `scripts/gate.sh` once the coordinated work packages
+  for the requirement are complete.
 - Do not open `docs/specs/`, `docs/adr/`, `docs/from_consultant/`, `dnd_data/` or
   `app/reference/*.json` unless the task names them; they are large and rarely needed.
 - Subagents get ids and file paths, not pasted document contents, and return short

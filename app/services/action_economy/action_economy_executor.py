@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import random
 from collections.abc import Iterable, Sequence
+from dataclasses import dataclass
 from typing import Protocol
 
 from pydantic import BaseModel, ConfigDict
@@ -80,6 +81,22 @@ class ActionEconomyPreview(BaseModel):
     npc_profile: NPCProfile | None = None
 
 
+@dataclass(frozen=True)
+class _ExecutionRequest:
+    plan: ActionEconomyPlan
+    encounter: EncounterState
+    character: Character | None = None
+    npc_profile: NPCProfile | None = None
+    rng: PlanRng | None = None
+    resolve: bool = True
+    simulate_resources: bool = False
+    advantage: bool = False
+    disadvantage: bool = False
+    pending_effects: Sequence[dict[str, object]] = ()
+    finalize_end_turn: bool = True
+    require_actor: bool = True
+
+
 class ActionEconomyExecutor:
     """Execute a plan against copied typed domain state."""
 
@@ -94,7 +111,7 @@ class ActionEconomyExecutor:
         else:
             self.index = ActionEconomyIndex(list(index))
 
-    def execute(
+    def execute(  # noqa: PLR0913
         self,
         plan: ActionEconomyPlan,
         encounter: EncounterState,
@@ -122,102 +139,101 @@ class ActionEconomyExecutor:
             raise ActionEconomyError("npc profile must be a typed NPC profile")
 
         pending = [dict(effect) for effect in pending_effects or ()]
-        copied_rng = rng
-        if resolve and copied_rng is None:
-            copied_rng = random.Random()
-
-        # This pass performs every order, budget, definition, actor, resource,
-        # end-turn and pending-effect check without consuming the real RNG.
-        self._execute_once(
+        copied_rng = random.Random() if (resolve and rng is None) else rng
+        base = _ExecutionRequest(
             plan=plan,
-            encounter=encounter.model_copy(deep=True),
-            character=character.model_copy(deep=True) if character is not None else None,
-            npc_profile=npc_profile.model_copy(deep=True) if npc_profile is not None else None,
-            rng=None,
-            resolve=False,
-            simulate_resources=True,
+            encounter=encounter,
+            character=character,
+            npc_profile=npc_profile,
             advantage=advantage,
             disadvantage=disadvantage,
             pending_effects=pending,
             finalize_end_turn=finalize_end_turn,
+            require_actor=require_actor,
         )
+        # Dry-run pass checks order, budget, definition, actor, resource,
+        # end-turn and pending-effect constraints without consuming real RNG.
+        self._execute_once(self._copied_request(base, rng=None, resolve=False, simulate_resources=True))
         return self._execute_once(
-            plan=plan,
-            encounter=encounter.model_copy(deep=True),
-            character=character.model_copy(deep=True) if character is not None else None,
-            npc_profile=npc_profile.model_copy(deep=True) if npc_profile is not None else None,
-            rng=copied_rng,
-            resolve=resolve,
-            simulate_resources=resolve,
-            advantage=advantage,
-            disadvantage=disadvantage,
-            pending_effects=pending,
-            finalize_end_turn=finalize_end_turn,
+            self._copied_request(base, rng=copied_rng, resolve=resolve, simulate_resources=resolve)
         )
 
-    def _execute_once(
-        self,
+    @staticmethod
+    def _copied_request(
+        base: _ExecutionRequest,
         *,
-        plan: ActionEconomyPlan,
-        encounter: EncounterState,
-        character: Character | None,
-        npc_profile: NPCProfile | None,
         rng: PlanRng | None,
         resolve: bool,
         simulate_resources: bool,
-        advantage: bool,
-        disadvantage: bool,
-        pending_effects: list[dict[str, object]],
-        finalize_end_turn: bool,
-    ) -> ActionEconomyPreview:
-        participant_ids, end_turn_indexes = self._validate_execution_context(plan, encounter)
-        state = get_actor_economy(encounter, plan.actor_id)
-        actor = self._resolve_execution_actor(plan, encounter, character)
+    ) -> _ExecutionRequest:
+        return _ExecutionRequest(
+            plan=base.plan,
+            encounter=base.encounter.model_copy(deep=True),
+            character=base.character.model_copy(deep=True) if base.character is not None else None,
+            npc_profile=base.npc_profile.model_copy(deep=True)
+            if base.npc_profile is not None
+            else None,
+            rng=rng,
+            resolve=resolve,
+            simulate_resources=simulate_resources,
+            advantage=base.advantage,
+            disadvantage=base.disadvantage,
+            pending_effects=[dict(effect) for effect in base.pending_effects],
+            finalize_end_turn=base.finalize_end_turn,
+            require_actor=base.require_actor,
+        )
+
+    def _execute_once(self, req: _ExecutionRequest) -> ActionEconomyPreview:
+        participant_ids, end_turn_indexes = self._validate_execution_context(
+            req.plan, req.encounter
+        )
+        state = get_actor_economy(req.encounter, req.plan.actor_id)
+        actor = self._resolve_execution_actor(req.plan, req.encounter, req.character)
         actor_is_character = actor.character is not None
-        mechanic_character = character.model_copy(deep=True) if actor_is_character else None
+        mechanic_character = req.character.model_copy(deep=True) if actor_is_character else None
         mechanic_npc = (
             actor.npc_profile.model_copy(deep=True) if actor.npc_profile is not None else None
         )
         resolved: list[ResolvedEconomyStep] = []
-        for step in plan.steps:
-            resolved_step, mechanic_character, mechanic_npc = self._execute_step(
-                step=step,
-                plan=plan,
-                encounter=encounter,
-                participant_ids=participant_ids,
+        for step in req.plan.steps:
+            step_req = _ExecutionRequest(
+                plan=req.plan,
+                encounter=req.encounter,
                 character=mechanic_character,
                 npc_profile=mechanic_npc,
-                rng=rng,
-                resolve=resolve,
-                simulate_resources=simulate_resources,
-                advantage=advantage,
-                disadvantage=disadvantage,
+                rng=req.rng,
+                resolve=req.resolve,
+                simulate_resources=req.simulate_resources,
+                advantage=req.advantage,
+                disadvantage=req.disadvantage,
+            )
+            resolved_step, mechanic_character, mechanic_npc = self._execute_step(
+                step, participant_ids, step_req
             )
             resolved.append(resolved_step)
 
-        state.plan.total_steps = len(plan.steps)
-        state.plan.completed_steps = len(plan.steps)
+        state.plan.total_steps = len(req.plan.steps)
+        state.plan.completed_steps = len(req.plan.steps)
         output_character, output_npc = self._execution_outputs(
-            character,
+            req.character,
             actor.npc_profile,
-            mechanic_character,
-            mechanic_npc,
+            (mechanic_character, mechanic_npc),
             actor_is_character=actor_is_character,
-            simulate_resources=simulate_resources,
+            simulate_resources=req.simulate_resources,
         )
         encounter, output_character, output_npc = apply_execution_effects(
-            encounter,
+            req.encounter,
             output_character,
             output_npc,
-            actor_id=plan.actor_id,
-            pending_effects=pending_effects,
-            finalize=finalize_end_turn,
+            actor_id=req.plan.actor_id,
+            pending_effects=list(req.pending_effects),
+            finalize=req.finalize_end_turn,
             end_turn_requested=bool(end_turn_indexes),
         )
         return ActionEconomyPreview.model_construct(
             encounter=encounter,
             resolved_steps=tuple(resolved),
-            plan=plan.model_dump(mode="json"),
+            plan=req.plan.model_dump(mode="json"),
             character=output_character,
             npc_profile=output_npc,
         )
@@ -262,15 +278,17 @@ class ActionEconomyExecutor:
 
     @staticmethod
     def _execution_outputs(
-        character: Character | None,
+        base_character: Character | None,
         actor_npc: NPCProfile | None,
-        mechanic_character: Character | None,
-        mechanic_npc: NPCProfile | None,
+        mechanics: tuple[Character | None, NPCProfile | None],
         *,
         actor_is_character: bool,
         simulate_resources: bool,
     ) -> tuple[Character | None, NPCProfile | None]:
-        output_character = character.model_copy(deep=True) if character is not None else None
+        mechanic_character, mechanic_npc = mechanics
+        output_character = (
+            base_character.model_copy(deep=True) if base_character is not None else None
+        )
         output_npc = actor_npc.model_copy(deep=True) if actor_npc is not None else None
         if simulate_resources:
             output_character = mechanic_character if actor_is_character else output_character
@@ -279,38 +297,29 @@ class ActionEconomyExecutor:
 
     def _execute_step(
         self,
-        *,
         step: PlanStep,
-        plan: ActionEconomyPlan,
-        encounter: EncounterState,
         participant_ids: set[str],
-        character: Character | None,
-        npc_profile: NPCProfile | None,
-        rng: PlanRng | None,
-        resolve: bool,
-        simulate_resources: bool,
-        advantage: bool,
-        disadvantage: bool,
+        req: _ExecutionRequest,
     ) -> tuple[ResolvedEconomyStep, Character | None, NPCProfile | None]:
         kind = step.kind
-        definition = self._validated_definition(step, plan)
-        state = get_actor_economy(encounter, plan.actor_id)
-        self._spend_for_step(encounter, plan.actor_id, state, step, kind)
+        definition = self._validated_definition(step, req.plan)
+        state = get_actor_economy(req.encounter, req.plan.actor_id)
+        self._spend_for_step(req.encounter, req.plan.actor_id, state, step, kind)
         targets = self._validated_targets(step, participant_ids)
 
         resolution: dict[str, object] | None = None
-        next_character = character
-        next_npc = npc_profile
+        next_character = req.character
+        next_npc = req.npc_profile
         if isinstance(step, CheckStep | SaveStep | CastStep | ResourceStep):
             resolution, next_character, next_npc = dispatch_step_resolution(
                 step,
-                character,
-                npc_profile,
-                rng=rng,
-                resolve=resolve,
-                simulate_resources=simulate_resources,
-                advantage=advantage,
-                disadvantage=disadvantage,
+                req.character,
+                req.npc_profile,
+                rng=req.rng,
+                resolve=req.resolve,
+                simulate_resources=req.simulate_resources,
+                advantage=req.advantage,
+                disadvantage=req.disadvantage,
                 resource_amount=definition.resource_cost.amount,
             )
 
@@ -411,11 +420,12 @@ class ActionEconomyExecutor:
             raise ActionEconomyError("invalid cast step")
 
 
-def execute_plan(
+def execute_plan(  # noqa: PLR0913
     plan: ActionEconomyPlan,
     encounter: EncounterState,
     *,
     index: ActionEconomyIndex | Iterable[ActionEconomyDefinition] | None = None,
+    request: _ExecutionRequest | None = None,
     character: Character | None = None,
     npc_profile: NPCProfile | None = None,
     rng: PlanRng | None = None,
@@ -427,18 +437,31 @@ def execute_plan(
     require_actor: bool = True,
 ) -> ActionEconomyPreview:
     """Execute a typed plan directly without constructing a service or store."""
-    return ActionEconomyExecutor(index).execute(
-        plan,
-        encounter,
+    resolved_req = request or _ExecutionRequest(
+        plan=plan,
+        encounter=encounter,
         character=character,
         npc_profile=npc_profile,
         rng=rng,
         resolve=resolve,
         advantage=advantage,
         disadvantage=disadvantage,
-        pending_effects=pending_effects,
+        pending_effects=pending_effects or (),
         finalize_end_turn=finalize_end_turn,
         require_actor=require_actor,
+    )
+    return ActionEconomyExecutor(index).execute(
+        resolved_req.plan,
+        resolved_req.encounter,
+        character=resolved_req.character,
+        npc_profile=resolved_req.npc_profile,
+        rng=resolved_req.rng,
+        resolve=resolved_req.resolve,
+        advantage=resolved_req.advantage,
+        disadvantage=resolved_req.disadvantage,
+        pending_effects=resolved_req.pending_effects,
+        finalize_end_turn=resolved_req.finalize_end_turn,
+        require_actor=resolved_req.require_actor,
     )
 
 

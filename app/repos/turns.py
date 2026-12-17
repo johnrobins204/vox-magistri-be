@@ -2,6 +2,7 @@
 
 import json
 import sqlite3
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
 
@@ -20,7 +21,11 @@ from app.repos.repo_helpers import (
 )
 from app.repos.turn_commit_helpers import (
     MUTATION_UNSET as MUTATION_UNSET,
+)
+from app.repos.turn_commit_helpers import (
     CommittedTurnDisplaySpec as CommittedTurnDisplaySpec,
+)
+from app.repos.turn_commit_helpers import (
     TurnCommitRequest as TurnCommitRequest,
 )
 from app.repos.turn_commit_helpers import (
@@ -53,11 +58,22 @@ from app.repos.turn_commit_helpers import (
 from app.repos.turn_commit_helpers import (
     _validate_turn_header as _validate_turn_header,
 )
-from app.schemas.turn import TurnDraft, TurnDraftValidation
+from app.schemas.turn import TurnDraft
 
 _TERMINAL_LIFECYCLES = frozenset({"canceled", "committed"})
 _SUPPORTED_TURN_AUDIT_TARGETS = frozenset({"character", "encounter", "economy"})
 _MAX_TURN_PAYLOAD_BYTES = 65536
+
+
+from app.type_defs import TurnDraftUpdateSpec
+
+
+@dataclass(frozen=True)
+class _TurnCommitPersistContext:
+    draft: TurnDraft
+    existing_character: dict[str, Any] | None
+    existing_encounter: dict[str, Any] | None
+    audit: dict[str, Any] | None = None
 
 
 class SqliteTurnRepo:
@@ -117,16 +133,19 @@ class SqliteTurnRepo:
         session_id: str,
         draft_id: str,
         revision: int,
-        *,
-        prompt: str | None = None,
-        plan: dict[str, Any] | None = None,
-        validation: dict[str, Any] | TurnDraftValidation | None = None,
+        spec: TurnDraftUpdateSpec | None = None,
+        **kwargs: Any,
     ) -> dict[str, Any]:
+        upd = spec or TurnDraftUpdateSpec(
+            prompt=kwargs.get("prompt"),
+            plan=kwargs.get("plan"),
+            validation=kwargs.get("validation"),
+        )
         if not isinstance(revision, int) or revision < 1:
             raise ValueError("invalid turn draft revision")
         with self._db.transaction() as conn:
             current = _load_active_draft(conn, session_id, draft_id, revision)
-            updated = prepare_turn_draft_update(current, prompt, plan, validation)
+            updated = prepare_turn_draft_update(current, upd.prompt, upd.plan, upd.validation)
             text = json.dumps(updated.model_dump(mode="json"))
             conn.execute("UPDATE sessions SET turn_draft = ? WHERE id = ?", (text, session_id))
         return updated.model_dump(mode="json")
@@ -245,21 +264,17 @@ class SqliteTurnRepo:
         conn: sqlite3.Connection,
         session_id: str,
         req: _PreparedTurnCommit,
-        *,
-        draft: TurnDraft,
-        existing_character: dict[str, Any] | None,
-        existing_encounter: dict[str, Any] | None,
-        audit: dict[str, Any] | None,
+        ctx: _TurnCommitPersistContext,
     ) -> dict[str, Any]:
         character = (
             req.character_data
             if req.character_supplied
-            else (existing_character if isinstance(existing_character, dict) else None)
+            else (ctx.existing_character if isinstance(ctx.existing_character, dict) else None)
         )
         encounter = (
             req.encounter_data
             if req.encounter_supplied
-            else (existing_encounter if isinstance(existing_encounter, dict) else None)
+            else (ctx.existing_encounter if isinstance(ctx.existing_encounter, dict) else None)
         )
         bundle = prepare_commit_message_bundle(
             session_id,
@@ -270,12 +285,12 @@ class SqliteTurnRepo:
             turn_id=req.turn_id,
             draft_id=req.draft_id,
             revision=req.revision,
-            prompt=draft.prompt,
-            plan=draft.plan.model_dump(mode="json"),
+            prompt=ctx.draft.prompt,
+            plan=ctx.draft.plan.model_dump(mode="json"),
             character=character,
             encounter=encounter,
             economy=req.economy_data if req.economy_supplied else None,
-            audit=audit,
+            audit=ctx.audit,
         )
         final_id = bundle["final_id"]
         receipt_id = bundle["receipt_id"]
@@ -377,12 +392,12 @@ class SqliteTurnRepo:
         conn: sqlite3.Connection,
         session_id: str,
         req: _PreparedTurnCommit,
-        draft: TurnDraft,
-        existing_character: dict[str, Any] | None,
-        existing_encounter: dict[str, Any] | None,
+        ctx: _TurnCommitPersistContext,
     ) -> dict[str, Any]:
         turn_draft_text = json.dumps(
-            draft.model_copy(update={"lifecycle": "committed"}, deep=True).model_dump(mode="json")
+            ctx.draft.model_copy(update={"lifecycle": "committed"}, deep=True).model_dump(
+                mode="json"
+            )
         )
         state_query, state_params = build_session_state_update(
             session_id,
@@ -417,16 +432,18 @@ class SqliteTurnRepo:
             ),
         )
         persisted_audit = self._persist_turn_audit(
-            conn, session_id, req, existing_character, existing_encounter
+            conn, session_id, req, ctx.existing_character, ctx.existing_encounter
         )
         return self._insert_commit_messages(
             conn,
             session_id,
             req,
-            draft=draft,
-            existing_character=existing_character,
-            existing_encounter=existing_encounter,
-            audit=persisted_audit,
+            _TurnCommitPersistContext(
+                draft=ctx.draft,
+                existing_character=ctx.existing_character,
+                existing_encounter=ctx.existing_encounter,
+                audit=persisted_audit,
+            ),
         )
 
     def commit_turn(
@@ -452,6 +469,13 @@ class SqliteTurnRepo:
             existing_encounter = None if row["encounter"] is None else json.loads(row["encounter"])
             _validate_commit_targets(req, existing_character, existing_encounter)
             message_ids = self._persist_turn_commit(
-                conn, session_id, req, draft, existing_character, existing_encounter
+                conn,
+                session_id,
+                req,
+                _TurnCommitPersistContext(
+                    draft=draft,
+                    existing_character=existing_character,
+                    existing_encounter=existing_encounter,
+                ),
             )
         return _format_turn_commit_response(session_id, req, message_ids)

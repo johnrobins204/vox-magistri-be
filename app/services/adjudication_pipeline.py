@@ -85,49 +85,45 @@ class WorkflowChatProvider(Protocol):
     ) -> str: ...
 
 
-def _fallback_outcome(state: AdjudicationState) -> AdjudicationOutcome:
+def _extract_evidence_targets(evidence_dicts: list[dict[str, object]]) -> list[str]:
     targets: list[str] = []
-    for evidence in state.action_evidence[:20]:
-        if not isinstance(evidence, dict):
-            continue
+    for evidence in evidence_dicts:
         for key in ("target_id", "target", "id"):
             value = evidence.get(key)
             if isinstance(value, str) and value and value not in targets:
                 targets.append(value)
             if len(targets) >= BUDGETS.max_adjudication_targets:
-                break
-        if len(targets) >= BUDGETS.max_adjudication_targets:
-            break
+                return targets
+    return targets
 
-    roll_values = [
-        evidence for evidence in state.action_evidence[:20] if isinstance(evidence, dict)
-    ]
-    for evidence in roll_values:
+
+def _resolve_evidence_outcome(
+    evidence_dicts: list[dict[str, object]],
+    targets: list[str],
+) -> AdjudicationOutcome:
+    for evidence in evidence_dicts:
         value = evidence.get("value", evidence.get("roll"))
         dc = evidence.get("dc")
-        if (
+        valid_pair = (
             isinstance(value, int)
             and not isinstance(value, bool)
             and isinstance(dc, int)
             and not isinstance(dc, bool)
-        ):
-            if value >= dc:
-                return AdjudicationOutcome(
-                    outcome="success",
-                    reason="Bounded evidence meets the action threshold.",
-                    targets=targets,
-                    consequences=[],
-                    notes="Bounded action evidence resolved the roll.",
-                )
+        )
+        if valid_pair:
+            passed = value >= dc
             return AdjudicationOutcome(
-                outcome="fail",
-                reason="Bounded evidence does not meet the action threshold.",
+                outcome="success" if passed else "fail",
+                reason=(
+                    "Bounded evidence meets the action threshold."
+                    if passed
+                    else "Bounded evidence does not meet the action threshold."
+                ),
                 targets=targets,
                 consequences=[],
                 notes="Bounded action evidence resolved the roll.",
             )
-
-    if roll_values:
+    if evidence_dicts:
         return AdjudicationOutcome(
             outcome="partial",
             reason="Bounded evidence is insufficient for a definitive adjudication.",
@@ -137,12 +133,19 @@ def _fallback_outcome(state: AdjudicationState) -> AdjudicationOutcome:
         )
     return AdjudicationOutcome(
         outcome="partial",
-        reason="No bounded action evidence is available.",
+        reason="No bounded roll or outcome evidence was available.",
         targets=targets,
         consequences=[],
-        notes="Only bounded fallback evidence was available.",
+        notes="Fallback adjudication produced no deterministic outcome.",
     )
 
+
+def _fallback_outcome(state: AdjudicationState) -> AdjudicationOutcome:
+    evidence_dicts = [
+        evidence for evidence in state.action_evidence[:20] if isinstance(evidence, dict)
+    ]
+    targets = _extract_evidence_targets(evidence_dicts)
+    return _resolve_evidence_outcome(evidence_dicts, targets)
 
 def _fallback_narration(outcome: AdjudicationOutcome) -> NarratorOutcome:
     if outcome.outcome == "success":

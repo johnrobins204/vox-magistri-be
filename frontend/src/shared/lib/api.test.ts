@@ -10,6 +10,7 @@ import {
   createSession,
   generateCampaignPrompt,
   getAboutMetadata,
+  getBackgrounds,
   getClasses,
   getIntelStatus,
   getTools,
@@ -27,6 +28,35 @@ afterEach(() => {
   vi.restoreAllMocks()
   vi.unstubAllEnvs()
   vi.unstubAllGlobals()
+})
+
+describe('background reference API', () => {
+  it('GETs and preserves the backgrounds envelope fields', async () => {
+    const backgrounds = [{
+      id: 'acolyte',
+      source_key: 'acolyte',
+      name: 'Acolyte',
+      edition: '5.5e',
+      source: 'SRD',
+      publisher: 'Wizards of the Coast',
+      third_party: false,
+      description: 'A life in service to a temple.',
+      benefits: [{
+        name: 'Shelter of the Faithful',
+        description: 'Communities of the faithful provide aid.',
+        type: 'feature',
+      }],
+    }]
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(JSON.stringify({ backgrounds }), { status: 200 })),
+    )
+
+    await expect(getBackgrounds()).resolves.toEqual(backgrounds)
+    expect(fetch).toHaveBeenCalledWith('/api/v1/reference/backgrounds', {
+      method: 'GET',
+    })
+  })
 })
 
 describe('API base URL', () => {

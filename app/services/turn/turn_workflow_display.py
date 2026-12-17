@@ -1,10 +1,8 @@
 from __future__ import annotations
 
 import copy
-from typing import Any
-
-
 from dataclasses import dataclass
+from typing import Any
 
 
 @dataclass(frozen=True)
@@ -149,7 +147,7 @@ def mark_committed_effects(
             }
 
 
-def committed_success_result(
+def committed_success_result(  # noqa: PLR0913
     *,
     outcomes: list[dict[str, Any]],
     steps: list[Any],

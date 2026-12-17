@@ -66,7 +66,40 @@ def _reject_non_json(value: Any, location: str = "state") -> None:
     raise ValueError(f"{location} contains a non-JSON value")
 
 
-def assemble_adjudication_state(
+def _normalize_prompt_and_intent(
+    prompt: str | dict[str, Any],
+    player_intent: Any,
+) -> tuple[str, Any]:
+    if isinstance(prompt, dict):
+        return "", prompt if player_intent is None else player_intent
+    if isinstance(prompt, str):
+        return prompt, player_intent
+    raise ValueError("prompt must be a string")
+
+
+def _copy_optional_dict(value: dict[str, Any] | None, name: str) -> dict[str, Any]:
+    if value is None:
+        return {}
+    copied = copy.deepcopy(value)
+    if not isinstance(copied, dict):
+        raise ValueError(f"{name} must be a dictionary or None" if name in {"encounter", "character"} else f"{name} must be a dictionary")
+    return copied
+
+
+def _copy_action_evidence(action_evidence: list[dict[str, Any]] | None) -> list[dict[str, Any]]:
+    if action_evidence is None:
+        return []
+    if not isinstance(action_evidence, list):
+        raise ValueError("action_evidence must be a list")
+    evidence_copy = copy.deepcopy(action_evidence)
+    if len(evidence_copy) > BUDGETS.max_evidence_items:
+        raise ValueError("action_evidence exceeds 20 entries")
+    if any(not isinstance(item, dict) for item in evidence_copy):
+        raise ValueError("action_evidence entries must be dictionaries")
+    return evidence_copy
+
+
+def assemble_adjudication_state(  # noqa: PLR0913
     prompt: str | dict[str, Any],
     committed_turn: dict[str, Any] | None = None,
     action_evidence: list[dict[str, Any]] | None = None,
@@ -75,32 +108,12 @@ def assemble_adjudication_state(
     *,
     player_intent: Any = None,
 ) -> AdjudicationState:
-    if isinstance(prompt, dict):
-        if player_intent is None:
-            player_intent = prompt
-        prompt_text = ""
-    elif isinstance(prompt, str):
-        prompt_text = prompt
-    else:
-        raise ValueError("prompt must be a string")
-
-    if committed_turn is None:
-        committed_copy: dict[str, Any] = {}
-    elif isinstance(committed_turn, dict):
-        committed_copy = copy.deepcopy(committed_turn)
-    else:
-        raise ValueError("committed_turn must be a dictionary")
-
-    if action_evidence is None:
-        evidence_copy: list[dict[str, Any]] = []
-    elif isinstance(action_evidence, list):
-        evidence_copy = copy.deepcopy(action_evidence)
-    else:
-        raise ValueError("action_evidence must be a list")
-
-    encounter_copy = {} if encounter is None else copy.deepcopy(encounter)
-    character_copy = {} if character is None else copy.deepcopy(character)
-    intent_copy = {} if player_intent is None else copy.deepcopy(player_intent)
+    prompt_text, normalized_intent = _normalize_prompt_and_intent(prompt, player_intent)
+    committed_copy = _copy_optional_dict(committed_turn, "committed_turn")
+    evidence_copy = _copy_action_evidence(action_evidence)
+    encounter_copy = _copy_optional_dict(encounter, "encounter")
+    character_copy = _copy_optional_dict(character, "character")
+    intent_copy = {} if normalized_intent is None else copy.deepcopy(normalized_intent)
 
     for name, value in (
         ("prompt", prompt_text),
@@ -111,15 +124,6 @@ def assemble_adjudication_state(
         ("character", character_copy),
     ):
         _reject_non_json(value, name)
-
-    if not isinstance(encounter_copy, dict):
-        raise ValueError("encounter must be a dictionary or None")
-    if not isinstance(character_copy, dict):
-        raise ValueError("character must be a dictionary or None")
-    if len(evidence_copy) > BUDGETS.max_evidence_items:
-        raise ValueError("action_evidence exceeds 20 entries")
-    if any(not isinstance(item, dict) for item in evidence_copy):
-        raise ValueError("action_evidence entries must be dictionaries")
 
     return AdjudicationState(
         prompt=prompt_text,

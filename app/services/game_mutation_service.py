@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+from dataclasses import dataclass
 from typing import Any
 
 from pydantic import ValidationError
@@ -39,6 +40,14 @@ HTTP_INTERNAL_SERVER_ERROR = 500
 
 DEFAULT_AUDIT_LIMIT = 100
 ALLOWED_AUDIT_SOURCES = frozenset({"rest", "ToolService:/attack"})
+
+
+@dataclass(frozen=True)
+class _LinkedParticipantMutationSpec:
+    encounter: EncounterState
+    participant: Any
+    command: CharacterMutation
+    source: str
 
 
 class MutationError(ValueError):
@@ -103,44 +112,39 @@ def _sync_linked_participant(
 def _prepare_linked_participant_mutation(
     store: SessionStore,
     session_id: str,
-    encounter: EncounterState,
-    participant: Any,
-    command: CharacterMutation,
-    source: str,
+    spec: _LinkedParticipantMutationSpec,
 ) -> dict[str, Any]:
     raw_character = store.get_character(session_id)
     if raw_character is None:
         raise MutationError(HTTP_CONFLICT, "Linked participant character is missing")
     character = Character.model_validate(raw_character)
     if (
-        participant.hp_current != character.hit_points.current
-        or participant.hp_max != character.hit_points.maximum
-        or participant.conditions != character.conditions
+        spec.participant.hp_current != character.hit_points.current
+        or spec.participant.hp_max != character.hit_points.maximum
+        or spec.participant.conditions != character.conditions
     ):
         raise MutationError(HTTP_CONFLICT, "Participant and linked character state are stale")
-
-    if not isinstance(command, COMBAT_OUTCOME_COMMANDS):
+    if not isinstance(spec.command, COMBAT_OUTCOME_COMMANDS):
         raise MutationError(HTTP_CONFLICT, "Combat outcome is unsupported")
-
-    handler = TYPE_REGISTRY.get(type(command))
+    handler = TYPE_REGISTRY.get(type(spec.command))
     if handler is None:
         raise MutationError(HTTP_CONFLICT, "Mutation target is unregistered")
-
-    changed_character = handler(character, command)
-    changed_encounter = _sync_linked_participant(encounter, participant, changed_character)
+    changed_character = handler(character, spec.command)
+    changed_encounter = _sync_linked_participant(
+        spec.encounter, spec.participant, changed_character
+    )
     return {
         "character": changed_character.model_dump(mode="json"),
         "encounter": changed_encounter.model_dump(mode="json"),
         "audit": {
-            "source": source,
-            "command": command.kind,
+            "source": spec.source,
+            "command": spec.command.kind,
             "target_type": "character",
             "target_id": character.id,
             "outcome": "success",
-            "reason": f"{command.kind} combat outcome applied to participant",
+            "reason": f"{spec.command.kind} combat outcome applied to participant",
         },
     }
-
 
 def _prepare_participant_mutation(
     store: SessionStore,
@@ -165,7 +169,9 @@ def _prepare_participant_mutation(
 
     if participant.character_link:
         return _prepare_linked_participant_mutation(
-            store, session_id, encounter, participant, command, source
+            store,
+            session_id,
+            _LinkedParticipantMutationSpec(encounter, participant, command, source),
         )
 
     if not isinstance(command, COMBAT_OUTCOME_COMMANDS):

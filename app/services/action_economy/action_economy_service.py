@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterable
+from dataclasses import dataclass
 from typing import Any, overload
 
 from app.models.action_economy import NPCProfile
@@ -31,6 +32,15 @@ from app.type_defs import SessionStore
 _ALLOWED_COMMIT_SOURCES = frozenset({"rest", "ToolService:/attack", "server"})
 
 
+@dataclass(frozen=True)
+class _PlanPrepRequest:
+    character: Character | None = None
+    npc_profile: NPCProfile | None = None
+    rng: PlanRng | None = None
+    advantage: bool = False
+    disadvantage: bool = False
+
+
 class ActionEconomyService:
     def __init__(
         self,
@@ -47,7 +57,7 @@ class ActionEconomyService:
         self.store = store
 
     @overload
-    def prepare_plan(
+    def prepare_plan(  # noqa: PLR0913
         self,
         session_id_or_plan: str,
         plan_or_encounter: ActionEconomyPlan,
@@ -70,7 +80,7 @@ class ActionEconomyService:
         disadvantage: bool = False,
     ) -> ActionEconomyPreview: ...
 
-    def prepare_plan(
+    def prepare_plan(  # noqa: PLR0913
         self,
         session_id_or_plan: str | ActionEconomyPlan,
         plan_or_encounter: ActionEconomyPlan | EncounterState | None = None,
@@ -98,11 +108,13 @@ class ActionEconomyService:
             return self._prepare_memory_plan(
                 session_id_or_plan,
                 plan_or_encounter,
-                character=character,
-                npc_profile=npc_profile,
-                rng=rng,
-                advantage=advantage,
-                disadvantage=disadvantage,
+                _PlanPrepRequest(
+                    character=character,
+                    npc_profile=npc_profile,
+                    rng=rng,
+                    advantage=advantage,
+                    disadvantage=disadvantage,
+                ),
             )
         raise ActionEconomyError("plan must be a validated action-economy plan")
 
@@ -126,22 +138,14 @@ class ActionEconomyService:
         raw_character = self.store.get_character(session_id)
         character = Character.model_validate(raw_character) if raw_character is not None else None
         actor = resolve_participant_actor(encounter, plan.actor_id, character)
-        prepared_encounter = self._initialize_walk_budget(
-            plan,
-            encounter,
-            actor.character,
-            actor.npc_profile,
-        )
-        validated = self.preview(
-            plan,
-            prepared_encounter,
+        prep = _PlanPrepRequest(
             character=actor.character,
             npc_profile=actor.npc_profile,
-            resolve=False,
             rng=rng,
             advantage=advantage,
             disadvantage=disadvantage,
         )
+        prepared_encounter, validated = self._preview_prepared_plan(plan, encounter, prep)
         return validated.model_copy(
             update={
                 "encounter": prepared_encounter,
@@ -159,38 +163,43 @@ class ActionEconomyService:
         self,
         plan: ActionEconomyPlan,
         encounter: EncounterState,
-        *,
-        character: Character | None,
-        npc_profile: NPCProfile | None,
-        rng: PlanRng | None,
-        advantage: bool,
-        disadvantage: bool,
+        prep: _PlanPrepRequest,
     ) -> ActionEconomyPreview:
+        prepared_encounter, validated = self._preview_prepared_plan(plan, encounter, prep)
+        actor = resolve_participant_actor(prepared_encounter, plan.actor_id, prep.character)
+        return validated.model_copy(
+            update={
+                "encounter": prepared_encounter,
+                "character": prep.character,
+                "npc_profile": actor.npc_profile,
+            },
+            deep=True,
+        )
+
+    def _preview_prepared_plan(
+        self,
+        plan: ActionEconomyPlan,
+        encounter: EncounterState,
+        prep: _PlanPrepRequest,
+    ) -> tuple[EncounterState, ActionEconomyPreview]:
         prepared_encounter = self._initialize_walk_budget(
             plan,
             encounter,
-            character,
-            npc_profile,
+            prep.character,
+            prep.npc_profile,
         )
-        actor = resolve_participant_actor(prepared_encounter, plan.actor_id, character)
+        actor = resolve_participant_actor(prepared_encounter, plan.actor_id, prep.character)
         validated = self.preview(
             plan,
             prepared_encounter,
             character=actor.character,
             npc_profile=actor.npc_profile,
             resolve=False,
-            rng=rng,
-            advantage=advantage,
-            disadvantage=disadvantage,
+            rng=prep.rng,
+            advantage=prep.advantage,
+            disadvantage=prep.disadvantage,
         )
-        return validated.model_copy(
-            update={
-                "encounter": prepared_encounter,
-                "character": character,
-                "npc_profile": actor.npc_profile,
-            },
-            deep=True,
-        )
+        return prepared_encounter, validated
 
     @staticmethod
     def _initialize_walk_budget(
@@ -210,7 +219,7 @@ class ActionEconomyService:
         )
         return encounter_copy
 
-    def preview(
+    def preview(  # noqa: PLR0913
         self,
         plan: ActionEconomyPlan,
         encounter: EncounterState,
@@ -236,7 +245,7 @@ class ActionEconomyService:
             finalize_end_turn=False,
         )
 
-    def prepare_commit(
+    def prepare_commit(  # noqa: PLR0913
         self,
         plan: ActionEconomyPlan,
         encounter: EncounterState,

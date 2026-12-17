@@ -46,7 +46,7 @@ def committed_display_text(turn: dict[str, Any]) -> str:
     return "\n".join(parts)
 
 
-def committed_display_result(
+def committed_display_result(  # noqa: PLR0913
     committed: dict[str, Any],
     *,
     status: str,

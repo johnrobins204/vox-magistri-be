@@ -3,7 +3,6 @@ import type { CampaignNote, EntityKind, WorldEntity } from "../../types";
 import type {
   CampaignNoteExplorerNode,
   ExplorerNode,
-  ReferenceExplorerNode,
 } from "./types";
 
 const KIND_LABELS: Record<EntityKind, string> = {
@@ -101,21 +100,6 @@ export function searchCampaignNotes(
     `${note.title} ${note.content}`.toLowerCase().includes(trimmed),
   );
 }
-
-export const REFERENCE_NODES: ReferenceExplorerNode[] = [
-  {
-    kind: "reference",
-    key: "reference:rules",
-    catalog: "rules",
-    label: "Rules",
-  },
-  {
-    kind: "reference",
-    key: "reference:creatures",
-    catalog: "creatures",
-    label: "Creatures",
-  },
-];
 
 export function summarizeCampaignCharacter(character: Character | null): {
   summary: string;

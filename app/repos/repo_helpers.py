@@ -1,5 +1,6 @@
 import hashlib
 import json
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
 
@@ -227,26 +228,40 @@ def merge_message_meta(
     return merged, json.dumps(merged)
 
 
+@dataclass(frozen=True)
+class MessageRevisionSpec:
+    content: str | None = None
+    canon: bool | None = None
+    meta: dict[str, Any] | None = None
+    reason: str = ""
+    now: str = ""
+
+
 def prepare_message_revision(
     old_content: str | None,
     old_canon: int | None,
     existing_meta_text: str,
-    *,
-    content: str | None = None,
-    canon: bool | None = None,
-    meta: dict[str, Any] | None = None,
-    reason: str = "",
-    now: str = "",
+    spec: MessageRevisionSpec | None = None,
+    **kwargs: Any,
 ) -> tuple[str | None, int, str]:
-    merged, _ = merge_message_meta(existing_meta_text, meta)
+    rev = spec or MessageRevisionSpec(
+        content=kwargs.get("content"),
+        canon=kwargs.get("canon"),
+        meta=kwargs.get("meta"),
+        reason=kwargs.get("reason", ""),
+        now=kwargs.get("now", ""),
+    )
+    merged, _ = merge_message_meta(existing_meta_text, rev.meta)
     new_content = old_content
-    if content is not None and content != old_content:
+    if rev.content is not None and rev.content != old_content:
         revisions = list(merged.get("revisions", []))
-        revisions.append({"content": old_content, "replaced_at": now, "reason": reason})
+        revisions.append(
+            {"content": old_content, "replaced_at": rev.now, "reason": rev.reason}
+        )
         merged["revisions"] = revisions
-        new_content = content
+        new_content = rev.content
     meta_text = json.dumps(merged)
-    new_canon = old_canon if canon is None else int(canon)
+    new_canon = old_canon if rev.canon is None else int(rev.canon)
     return new_content, new_canon, meta_text
 
 

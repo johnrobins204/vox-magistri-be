@@ -2186,14 +2186,39 @@
       "created_at": "2026-12-17",
       "updated_at": "2026-12-17",
       "adr_id": "ADR-0065",
-      "spec_path": null,
+      "spec_path": "docs/specs/SPEC-0084-dedicated-frontend-compendium.md",
       "tasks": [
         "[COMPLETE] Restate requirement",
-        "[IN_PROGRESS] Architecture review",
-        "[PENDING] Spec drafting",
-        "[PENDING] Implementation"
+        "[COMPLETE] Architecture review",
+        "[COMPLETE] Spec drafting",
+        "[COMPLETE] Implementation"
       ],
-      "follow_ups": []
+      "follow_ups": [
+        "2026-12-17: Human explicitly accepted ADR-0065 and PAT-ARCH-032 together as the single frontend-only approval gate for REQ-0095. No second gate. WP-1 is the first implementation package ready to hand off to the Python Developer; implementation remains pending.",
+        "WP-4 is not approval-ready: add REQ95-DOC-01/02 tests and correct the final-evidence claim; current focused selector only exercises three REQ95 tests.",
+        "WP-2 barrel/compliance gaps: stop exporting private ReferenceEntryCard and props, strengthen exact barrel scanning, add an ID-distinct search case, and add note/new-note workspace closure coverage.",
+        "Full gate independently failed with 12 failed, 2246 passed, 4 skipped: update the two stale campaign compendium source-contract tests caused by REQ-0095; leave the other 10 unrelated Python/app failures untouched.",
+        "2026-12-17 cleanup: SPEC-0084 WP-1 through WP-4 acceptance checks pass, including all five REQ95 pattern tests, two Campaign Explorer Python contracts, 50 focused compendium frontend tests, 209 full frontend tests, barrel/CSS checks, and npm build. Prior blocked follow-ups about those gaps are resolved. Full gate remains 9 failed/2251 passed/4 skipped in unrelated worktree areas, so REQ-0095 remains in_progress rather than completed."
+      ]
+    },
+    {
+      "id": "REQ-0096",
+      "title": "Surface Compendium through application menu as modal",
+      "restatement": "The application MUST NOT surface the implemented Compendium within Campaign Explorer. It MUST instead expose the existing six-domain Compendium through the existing application menu, and the menu entry MUST open the Compendium as a modal using the established menu and modal architecture. The change MUST preserve the existing six-domain behavior, public barrel boundary, and styles. Product code MUST NOT be changed as part of this requirements workflow; implementation MAY begin only after any required human acceptance gate is satisfied.",
+      "status": "completed",
+      "created_at": "2026-12-17",
+      "updated_at": "2026-12-17",
+      "adr_id": "ADR-0066",
+      "spec_path": "docs/specs/SPEC-0085-compendium-application-menu-modal.md",
+      "tasks": [
+        "[COMPLETE] Restate requirement",
+        "[COMPLETE] Architecture review",
+        "[COMPLETE] Spec drafting",
+        "[COMPLETE] Implementation"
+      ],
+      "follow_ups": [
+        "2026-12-17 cleanup: frontend verification passed (28 focused tests, 212 full tests, build, quick regression and backlog/diff checks), but the full gate has 11 pytest failures; two stale campaign Explorer contracts conflict with SPEC-0085 removal, while nine are in unrelated unstaged backend/inventory work. Re-run after those contracts/work are resolved and classify the two REQ-0096 test updates as a follow-up."
+      ]
     }
   ]
 }

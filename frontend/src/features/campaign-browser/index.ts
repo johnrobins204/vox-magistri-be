@@ -4,7 +4,6 @@ export { CampaignNoteEditor } from "./components/CampaignNoteEditor";
 export {
   CampaignEntitySections,
   CampaignNotesSection,
-  CampaignReferenceSection,
 } from "./components/CampaignExplorerSections";
 export { useCampaignExplorer } from "./useCampaignExplorer";
 export { useCampaignRoster } from "./useCampaignRoster";
@@ -14,7 +13,6 @@ export {
   buildCampaignNoteNodes,
   CAMPAIGN_PROMPT_MAX,
   CAMPAIGN_SELECTION_MAX,
-  REFERENCE_NODES,
   searchCampaignExplorerNodes,
   searchCampaignNotes,
   summarizeCampaignCharacter,
@@ -26,5 +24,4 @@ export type {
   EntityExplorerNode,
   ExplorerNode,
   NewCampaignModalProps,
-  ReferenceExplorerNode,
 } from "./types";

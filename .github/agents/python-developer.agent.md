@@ -36,13 +36,13 @@ spec's Test Spec, and the files the package lists.
    whole spec. Skim `docs/patterns/INDEX.md`; open a pattern only if it is not
    in the "Mechanically enforced" table and applies to your files.
 2. Write or update the tests the Test Spec assigns to this package first; run
-   only those (`scripts/gate.sh tests/test_x.py`) and confirm they fail for the
-   expected reason.
+   only those without coverage (`scripts/gate.sh tests/test_x.py`) and confirm
+   they fail for the expected reason.
 3. Implement the minimum change that satisfies the package's acceptance criteria.
-4. Run the full gate once, at the end: `scripts/gate.sh` (pytest, ruff, black;
-   prints one line per passing step and full output only on failure; the pattern
-   linter `tests/test_patterns.py` runs inside pytest). Fix failures caused by
-   your change; report unrelated pre-existing failures.
+4. Run the focused tests again and then `scripts/quick-regression.sh`. Fix
+   failures caused by your change; report unrelated pre-existing failures. The
+   full gate belongs to coordinated requirement completion or a risky
+   cross-cutting change, not every individual package.
 5. Stop after this one package, even if more remain.
 
 ## Output Format

@@ -9,13 +9,15 @@ from app.repos.repo_helpers import sqlite_path
 from app.repos.sessions import MUTATION_UNSET as SESSION_MUTATION_UNSET
 from app.repos.sessions import SqliteSessionRepo
 from app.repos.turns import (
-    MUTATION_UNSET as TURN_MUTATION_UNSET,
     CommittedTurnDisplaySpec as CommittedTurnDisplaySpec,
-    TurnCommitRequest as TurnCommitRequest,
 )
 from app.repos.turns import SqliteTurnRepo
+from app.repos.turns import (
+    TurnCommitRequest as TurnCommitRequest,
+)
 from app.repos.world import SqliteWorldRepo
-from app.schemas.turn import TurnDraft, TurnDraftValidation
+from app.schemas.turn import TurnDraft
+from app.type_defs import EntityCreateSpec, MessageUpdateSpec, TurnDraftUpdateSpec
 
 
 class SqliteSessionStore:
@@ -103,19 +105,10 @@ class SqliteSessionStore:
         session_id: str,
         draft_id: str,
         revision: int,
-        *,
-        prompt: str | None = None,
-        plan: dict[str, Any] | None = None,
-        validation: dict[str, Any] | TurnDraftValidation | None = None,
+        spec: TurnDraftUpdateSpec | None = None,
+        **kwargs: Any,
     ) -> dict[str, Any]:
-        return self._turns.update_turn_draft(
-            session_id,
-            draft_id,
-            revision,
-            prompt=prompt,
-            plan=plan,
-            validation=validation,
-        )
+        return self._turns.update_turn_draft(session_id, draft_id, revision, spec, **kwargs)
 
     def cancel_turn_draft(
         self,
@@ -248,41 +241,19 @@ class SqliteSessionStore:
         self,
         session_id: str,
         message_id: str,
-        *,
-        content: str | None = None,
-        canon: bool | None = None,
-        meta: dict[str, Any] | None = None,
-        reason: str = "edit",
+        spec: MessageUpdateSpec | None = None,
+        **kwargs: Any,
     ) -> dict[str, Any]:
-        return self._messages.update_message(
-            session_id,
-            message_id,
-            content=content,
-            canon=canon,
-            meta=meta,
-            reason=reason,
-        )
+        return self._messages.update_message(session_id, message_id, spec, **kwargs)
 
     def create_entity(
         self,
         *,
         name: str,
-        kind: str = "other",
-        aliases: list[str] | None = None,
-        notes: str = "",
-        status: str = "canon",
-        session_id: str | None = None,
-        evidence: dict[str, Any] | None = None,
+        spec: EntityCreateSpec | None = None,
+        **kwargs: Any,
     ) -> dict[str, Any]:
-        return self._world.create_entity(
-            name=name,
-            kind=kind,
-            aliases=aliases,
-            notes=notes,
-            status=status,
-            session_id=session_id,
-            evidence=evidence,
-        )
+        return self._world.create_entity(name=name, spec=spec, **kwargs)
 
     def get_entity(self, entity_id: str) -> dict[str, Any]:
         return self._world.get_entity(entity_id)

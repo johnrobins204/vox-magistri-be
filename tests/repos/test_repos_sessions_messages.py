@@ -10,6 +10,8 @@ from app.repos.messages import SqliteMessageRepo
 from app.repos.sessions import SqliteSessionRepo
 from tests.fixtures.repository_fixtures import repository_character, repository_encounter
 
+pytestmark = pytest.mark.regression
+
 
 @pytest.fixture
 def repositories():

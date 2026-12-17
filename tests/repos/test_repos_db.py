@@ -13,6 +13,8 @@ from app.repos.sessions import SqliteSessionRepo
 from app.repos.turns import SqliteTurnRepo
 from app.repos.world import SqliteWorldRepo
 
+pytestmark = pytest.mark.regression
+
 
 def _insert_interrupted_message(path: str) -> None:
     db = SqliteDatabase(path)

@@ -1,10 +1,10 @@
 ---
 id: ADR-0065
-status: proposed
+status: superseded
 date: 2026-12-17
 requirement: REQ-0095
 supersedes: null
-superseded_by: null
+superseded_by: ADR-0066
 ---
 
 # Compose one domain-driven frontend compendium through its feature barrel
@@ -81,9 +81,9 @@ it requires a frontend-only background model and `getBackgrounds` client
 function for the already-existing endpoint. This trades a finite client-owned
 domain registry for avoiding a backend discovery API and backend implementation.
 
-CSS remains governed by accepted PAT-ARCH-031: a module owned by the compendium
-may import itself from its owning component; global imports remain owned by
-`frontend/src/index.css`; dependencies point
+CSS remains governed by the current proposed PAT-ARCH-031: a module owned by the
+compendium may import itself from its owning component; global imports remain owned
+by `frontend/src/index.css`; dependencies point
 primitives → semantics → components → modules. No accepted pattern is changed.
 
 ## Consequences
@@ -96,18 +96,26 @@ primitives → semantics → components → modules. No accepted pattern is chan
 - Backend note, non-blocking: there is no catalog-discovery endpoint or
   server-side catalog search. Full-list GETs already support this frontend-only
   feature, so neither gap is planned here.
-- Backend note, non-blocking: `/api/v1/reference/backgrounds` exists and is
-  loaded, but has no frontend read model/client.
+- Backend boundary note: `/api/v1/reference/backgrounds` already exists and is
+  loaded by the backend. WP-2 completed its frontend-only background read model
+  and client adaptation; no backend product change was made.
 - Spec routing: React Developer owns a test-first TypeScript/domain-registry and
   structural barrel/export package; CSS Developer owns a separate test-first
   module-ownership package; Python Developer owns any test-first Python
   governance/lint package; documentation/tooling owns the approval, evidence,
   handoff, and blocker-notes package. Packages MUST be self-contained.
-- Acceptance gate: exactly one human acceptance must cover this ADR and
-  proposed PAT-ARCH-032 together before any implementation work package begins.
+- Implementation is specified in
+  [SPEC-0084](../specs/SPEC-0084-dedicated-frontend-compendium.md).
+- Acceptance record (2026-12-17): the human explicitly accepted this ADR and
+  PAT-ARCH-032 together as the sole frontend-only approval gate for REQ-0095.
+  No second acceptance gate is required. The gate itself records that
+  implementation remains pending; SPEC-0084 now records its later completed
+  frontend work and WP-4 evidence. ADR-0066 later superseded only the host
+  placement decision; the six-domain, barrel, frontend-only, and CSS decisions
+  remain the implemented basis.
 
 ## Pattern Impact
 
-Creates PAT-ARCH-032 with `status: proposed` for barrel-owned dedicated frontend
-feature composition. Uses accepted PAT-ARCH-017 and PAT-ARCH-031 without changing
-them. No backend pattern is created or changed.
+Creates PAT-ARCH-032 with `status: accepted` for barrel-owned dedicated frontend
+feature composition. Uses accepted PAT-ARCH-017 and the current proposed
+PAT-ARCH-031 without changing them. No backend pattern is created or changed.

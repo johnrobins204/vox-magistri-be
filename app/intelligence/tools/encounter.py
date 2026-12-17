@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import random
 import re
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from typing import Any, Protocol, cast
 
 from app.constants import RULES
@@ -121,6 +121,48 @@ def _resolve_spec(args: str, context: Any) -> EncounterSpec:
     raise ToolError(HELP)
 
 
+def _parse_positional_token(token: str, values: dict[str, object]) -> None:
+    lowered = token.lower()
+    if re.fullmatch(r"\d+", token):
+        if "level" in values:
+            raise ToolError(HELP)
+        values["level"] = _parse_level(token)
+        return
+    if lowered in REGIONS:
+        if "region" in values:
+            raise ToolError(HELP)
+        values["region"] = _normalize_region(lowered)
+        return
+    if token in EDITIONS:
+        if "edition" in values:
+            raise ToolError(HELP)
+        values["edition"] = _normalize_edition(token)
+        return
+    raise ToolError(HELP)
+
+
+def _parse_key_value_token(token: str, values: dict[str, object]) -> None:
+    raw_key, raw_value = token.split("=", 1)
+    key = raw_key.strip().lower()
+    value = raw_value.strip()
+    if not key or not value:
+        raise ToolError(HELP)
+    if key not in ENCOUNTER_FIELDS:
+        raise ToolError(f"Unknown parameter '{key}'.")
+    parsers: dict[str, Callable[[str], object]] = {
+        "level": _parse_level,
+        "region": _normalize_region,
+        "edition": _normalize_edition,
+        "difficulty": _normalize_difficulty,
+        "family": _normalize_text,
+        "theme": _normalize_text,
+        "role": _normalize_text,
+        "cr_min": lambda raw: _parse_cr_bound(raw, "cr_min"),
+        "cr_max": lambda raw: _parse_cr_bound(raw, "cr_max"),
+    }
+    values[key] = parsers[key](value)
+
+
 def _parse_args(args: str) -> EncounterSpec:
     if not args:
         return EncounterSpec()
@@ -128,44 +170,9 @@ def _parse_args(args: str) -> EncounterSpec:
     values: dict[str, object] = {}
     for token in args.split():
         if "=" not in token:
-            lowered = token.lower()
-            if re.fullmatch(r"\d+", token):
-                if "level" in values:
-                    raise ToolError(HELP)
-                values["level"] = _parse_level(token)
-            elif lowered in REGIONS:
-                if "region" in values:
-                    raise ToolError(HELP)
-                values["region"] = _normalize_region(lowered)
-            elif token in EDITIONS:
-                if "edition" in values:
-                    raise ToolError(HELP)
-                values["edition"] = _normalize_edition(token)
-            else:
-                raise ToolError(HELP)
-            continue
-
-        raw_key, raw_value = token.split("=", 1)
-        key = raw_key.strip().lower()
-        value = raw_value.strip()
-        if not key or not value:
-            raise ToolError(HELP)
-        if key not in ENCOUNTER_FIELDS:
-            raise ToolError(f"Unknown parameter '{key}'.")
-        if key == "level":
-            values[key] = _parse_level(value)
-        elif key == "region":
-            values[key] = _normalize_region(value)
-        elif key == "edition":
-            values[key] = _normalize_edition(value)
-        elif key == "difficulty":
-            values[key] = _normalize_difficulty(value)
-        elif key in {"family", "theme", "role"}:
-            values[key] = _normalize_text(value)
-        elif key == "cr_min":
-            values[key] = _parse_cr_bound(value, "cr_min")
+            _parse_positional_token(token, values)
         else:
-            values[key] = _parse_cr_bound(value, "cr_max")
+            _parse_key_value_token(token, values)
 
     try:
         return build_search(values)

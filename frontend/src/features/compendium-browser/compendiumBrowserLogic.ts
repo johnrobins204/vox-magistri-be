@@ -1,8 +1,9 @@
-import type { Creature, Rule, Species } from "../../types";
+import type { Species } from "../../types";
 import type {
   SpeciesEditionFilter,
   SpeciesGroup,
   SpeciesGroupKey,
+  CompendiumEntry,
 } from "./types";
 
 export const SPECIES_EDITION_FILTERS: {
@@ -21,7 +22,7 @@ export const SPECIES_GROUPS: { key: SpeciesGroupKey; heading: string }[] = [
   { key: "third-party", heading: "Third-party" },
 ];
 
-export function filterReferenceEntries<T extends Rule | Creature>(
+export function filterReferenceEntries<T extends CompendiumEntry>(
   entries: T[],
   query: string,
 ): T[] {

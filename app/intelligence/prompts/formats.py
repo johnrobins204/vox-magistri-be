@@ -18,7 +18,7 @@ class CampaignContext:
     recent_events: list[str] = field(default_factory=list)
 
 
-def build_session_prompt(
+def build_session_prompt(  # noqa: PLR0913
     context: CampaignContext,
     *,
     objective: str,

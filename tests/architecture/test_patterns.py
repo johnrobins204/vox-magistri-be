@@ -135,6 +135,7 @@ def test_req_0094_websocket_only_historical_links_remain_resolvable():
         assert any(directory.glob(f"{filename_prefix}-*.md"))
 
 
+@pytest.mark.regression
 def test_pat_code_001_no_stdlib_logging_or_print_in_app():
     offenders = []
     for path in _py(APP):
@@ -154,6 +155,7 @@ def test_pat_code_001_no_stdlib_logging_or_print_in_app():
     assert not offenders, offenders
 
 
+@pytest.mark.regression
 def test_pat_arch_002_sqlite3_only_in_the_database_owner():
     connection_owners = {
         path.relative_to(ROOT).as_posix()
@@ -168,12 +170,14 @@ def test_pat_arch_002_sqlite3_only_in_the_database_owner():
     assert connection_owners == {"app/repos/db.py"}
 
 
+@pytest.mark.regression
 def test_pat_arch_001_routers_never_touch_the_store_implementation():
     assert not _importers(
         _py(APP / "api"), ("sqlite3", "app.services.repos", "app.services.build_services")
     )
 
 
+@pytest.mark.regression
 def test_pat_arch_003_prompt_package_is_pure():
     banned = (
         "sqlite3",
@@ -575,6 +579,7 @@ def test_pat_arch_004_tools_use_the_inference_service_boundary():
     assert not offenders, offenders
 
 
+@pytest.mark.regression
 def test_pat_arch_003_004_model_transport_is_service_owned():
     allowed = {OLLAMA_CLIENT, INFERENCE_SERVICE}
     offenders = []
@@ -654,6 +659,7 @@ def test_spec_0052_ollama_transport_has_one_async_pool():
     assert not offenders, offenders
 
 
+@pytest.mark.regression
 def test_pat_arch_008_migration_ladder_is_contiguous_and_additive():
     ladder = None
     for node in _parse(SQLITE_DB).body:

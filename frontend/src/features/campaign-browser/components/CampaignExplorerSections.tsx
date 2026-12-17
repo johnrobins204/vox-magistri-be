@@ -1,7 +1,6 @@
 import type {
   CampaignNoteExplorerNode,
   ExplorerNode,
-  ReferenceExplorerNode,
 } from "../types";
 
 export function CampaignEntitySections({
@@ -149,54 +148,6 @@ export function CampaignNotesSection({
               </button>
             </p>
           ) : null}
-        </div>
-      ) : null}
-    </div>
-  );
-}
-
-export function CampaignReferenceSection({
-  referenceExpanded,
-  referenceNodes,
-  referenceCatalog,
-  onToggle,
-  onSelectReference,
-}: {
-  referenceExpanded: boolean;
-  referenceNodes: ReferenceExplorerNode[];
-  referenceCatalog: "rules" | "creatures" | null;
-  onToggle: () => void;
-  onSelectReference: (catalog: "rules" | "creatures") => void;
-}) {
-  return (
-    <div
-      className="campaign-explorer-section"
-      role="treeitem"
-      key="section:reference"
-    >
-      <button
-        type="button"
-        className="campaign-explorer-section-button"
-        aria-expanded={referenceExpanded}
-        onClick={onToggle}
-      >
-        <span aria-hidden="true">{referenceExpanded ? "▾" : "▸"}</span>
-        Rules &amp; Reference
-      </button>
-      {referenceExpanded ? (
-        <div role="group" className="campaign-explorer-children">
-          {referenceNodes.map((node) => (
-            <button
-              type="button"
-              role="treeitem"
-              key={node.key}
-              aria-selected={referenceCatalog === node.catalog}
-              className={`campaign-explorer-leaf ${referenceCatalog === node.catalog ? "selected" : ""}`}
-              onClick={() => onSelectReference(node.catalog)}
-            >
-              {node.label}
-            </button>
-          ))}
         </div>
       ) : null}
     </div>

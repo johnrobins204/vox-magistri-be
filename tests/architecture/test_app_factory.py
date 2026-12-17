@@ -1,4 +1,8 @@
+import pytest
+
 from tests.fixtures.session_helpers import AUTH
+
+pytestmark = pytest.mark.regression
 
 
 def test_app_builds_with_default_services(app):

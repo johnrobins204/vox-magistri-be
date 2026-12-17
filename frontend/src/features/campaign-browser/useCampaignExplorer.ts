@@ -25,9 +25,6 @@ export function useCampaignExplorer({
   const [notesError, setNotesError] = useState("");
   const [selectedNoteId, setSelectedNoteId] = useState<string | null>(null);
   const [creatingNote, setCreatingNote] = useState(false);
-  const [referenceCatalog, setReferenceCatalog] = useState<
-    "rules" | "creatures" | null
-  >(null);
   const notesRequestId = useRef(0);
 
   const sessionId =
@@ -72,7 +69,6 @@ export function useCampaignExplorer({
     setNotes([]);
     setSelectedNoteId(null);
     setCreatingNote(false);
-    setReferenceCatalog(null);
     reloadNotes();
   }, [reloadNotes]);
 
@@ -106,7 +102,6 @@ export function useCampaignExplorer({
     (entityId: string) => {
       setSelectedNoteId(null);
       setCreatingNote(false);
-      setReferenceCatalog(null);
       onEntitySelect(entityId);
     },
     [onEntitySelect],
@@ -115,7 +110,6 @@ export function useCampaignExplorer({
   const startNewNote = useCallback(() => {
     setCreatingNote(true);
     setSelectedNoteId(null);
-    setReferenceCatalog(null);
     onEntitySelect(null);
   }, [onEntitySelect]);
 
@@ -123,17 +117,6 @@ export function useCampaignExplorer({
     (noteId: string) => {
       setSelectedNoteId(noteId);
       setCreatingNote(false);
-      setReferenceCatalog(null);
-      onEntitySelect(null);
-    },
-    [onEntitySelect],
-  );
-
-  const selectReference = useCallback(
-    (catalog: "rules" | "creatures") => {
-      setReferenceCatalog(catalog);
-      setCreatingNote(false);
-      setSelectedNoteId(null);
       onEntitySelect(null);
     },
     [onEntitySelect],
@@ -176,13 +159,10 @@ export function useCampaignExplorer({
     noteNodes,
     selectedNoteId,
     creatingNote,
-    referenceCatalog,
-    setReferenceCatalog,
     reloadNotes,
     selectEntity,
     startNewNote,
     selectNote,
-    selectReference,
     handleNoteSaved,
     handleNoteDeleted,
     closeNoteEditor,

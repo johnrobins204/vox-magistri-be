@@ -7,10 +7,12 @@ from uuid import uuid4
 
 from app.repos.db import SqliteDatabase
 from app.repos.repo_helpers import (
+    MessageRevisionSpec,
     merge_message_meta,
     message_from_row,
     prepare_message_revision,
 )
+from app.type_defs import MessageUpdateSpec
 
 _VALID_REVISION_REASONS = frozenset({"edit", "regenerate"})
 
@@ -216,13 +218,16 @@ class SqliteMessageRepo:
         self,
         session_id: str,
         message_id: str,
-        *,
-        content: str | None = None,
-        canon: bool | None = None,
-        meta: dict[str, Any] | None = None,
-        reason: str = "edit",
+        spec: MessageUpdateSpec | None = None,
+        **kwargs: Any,
     ) -> dict[str, Any]:
-        _validate_message_update(content, canon, meta, reason)
+        upd = spec or MessageUpdateSpec(
+            content=kwargs.get("content"),
+            canon=kwargs.get("canon"),
+            meta=kwargs.get("meta"),
+            reason=kwargs.get("reason", "edit"),
+        )
+        _validate_message_update(upd.content, upd.canon, upd.meta, upd.reason)
         with self._db.transaction() as conn:
             row = conn.execute(
                 "SELECT * FROM messages WHERE session_id = ? AND id = ?",
@@ -235,11 +240,13 @@ class SqliteMessageRepo:
                 row["content"],
                 row["canon"],
                 row["meta"],
-                content=content,
-                canon=canon,
-                meta=meta,
-                reason=reason,
-                now=now,
+                MessageRevisionSpec(
+                    content=upd.content,
+                    canon=upd.canon,
+                    meta=upd.meta,
+                    reason=upd.reason,
+                    now=now,
+                ),
             )
             conn.execute(
                 "UPDATE messages SET content = ?, canon = ?, meta = ?, updated_at = ? "

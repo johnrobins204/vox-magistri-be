@@ -38,35 +38,74 @@ class TurnPlanGuide:
         self.rules_lookup = rules_lookup
 
     def plan(self, intent: str, *, message_id: str | None = None) -> TurnPlanProposal:
+        validation_error = self._validate_intent(intent)
+        if validation_error is not None:
+            return self._fallback(validation_error)
+        cleaned_intent = intent.strip()
+
+        lookup_text, lookup_markers, lookup_error = self._resolve_lookup(cleaned_intent)
+        if lookup_error is not None:
+            return self._fallback(lookup_error)
+
+        proposal = self._generate_proposal(
+            cleaned_intent,
+            lookup_text=lookup_text,
+            lookup_markers=lookup_markers,
+            message_id=message_id,
+        )
+        if lookup_markers is not None and proposal.lookup is None:
+            return TurnPlanProposal(
+                explanation=proposal.explanation,
+                plan=proposal.plan,
+                retryable=proposal.retryable,
+                lookup=lookup_markers,
+            )
+        return proposal
+
+    @staticmethod
+    def _validate_intent(intent: str) -> str | None:
         if not isinstance(intent, str) or not intent.strip():
-            return self._fallback("Intent is empty. Retry with a clear, bounded intent.")
-        intent = intent.strip()
-        if len(intent) > MAX_INTENT_CHARS:
-            return self._fallback(
+            return "Intent is empty. Retry with a clear, bounded intent."
+        if len(intent.strip()) > MAX_INTENT_CHARS:
+            return (
                 "Intent is too long. Retry with a shorter intent of at most "
                 f"{MAX_INTENT_CHARS} characters."
             )
+        return None
+
+    def _resolve_lookup(
+        self, intent: str
+    ) -> tuple[str, TurnPlanLookup | None, str | None]:
+        lookup_query = self._approved_rules_query(intent)
+        if lookup_query is None or self.rules_lookup is None:
+            return "", None, None
+        try:
+            lookup = self._invoke_rules_lookup(lookup_query)
+        except Exception:
+            logger.exception("turn plan rules lookup failed")
+            return (
+                "",
+                None,
+                "The rules lookup could not run. Retry the intent after the service is restored.",
+            )
+        lookup_text = lookup["text"]
+        markers = TurnPlanLookup(
+            query=lookup_query,
+            text=lookup_text,
+            rule_ids=lookup["rule_ids"],
+        )
+        return lookup_text, markers, None
+
+    def _generate_proposal(
+        self,
+        intent: str,
+        *,
+        lookup_text: str,
+        lookup_markers: TurnPlanLookup | None,
+        message_id: str | None,
+    ) -> TurnPlanProposal:
         if self.inference is None:
             return self._fallback("Planner is unavailable. Retry with the model service restored.")
-
-        lookup_markers: TurnPlanLookup | None = None
-        lookup_query = self._approved_rules_query(intent)
-        lookup_text = ""
-        if lookup_query is not None and self.rules_lookup is not None:
-            try:
-                lookup = self._invoke_rules_lookup(lookup_query)
-                lookup_text = lookup["text"]
-                lookup_markers = TurnPlanLookup(
-                    query=lookup_query,
-                    text=lookup_text,
-                    rule_ids=lookup["rule_ids"],
-                )
-            except Exception:
-                logger.exception("turn plan rules lookup failed")
-                return self._fallback(
-                    "The rules lookup could not run. Retry the intent after the service is restored."
-                )
-
         prompt = build_turn_plan_prompt(
             intent,
             lookup_text,
@@ -86,23 +125,14 @@ class TurnPlanGuide:
                 "The planner model returned an invalid response. Retry the intent.",
                 lookup=lookup_markers,
             )
-
         try:
-            proposal = parse_turn_plan_output(output)
+            return parse_turn_plan_output(output)
         except PlanningError:
             logger.warning("turn planner model returned malformed output")
             return self._fallback(
                 "The planner model returned an invalid plan. Retry the intent.",
                 lookup=lookup_markers,
             )
-        if lookup_markers is not None:
-            return TurnPlanProposal(
-                explanation=proposal.explanation,
-                plan=proposal.plan,
-                retryable=proposal.retryable,
-                lookup=lookup_markers,
-            )
-        return proposal
 
     def _approved_rules_query(self, intent: str) -> str | None:
         match = re.match(r"^/rules(?:\s+|$)(.+)$", intent, re.DOTALL)

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Quiet CI gate: prints one line per step when it passes, full output only on failure.
 # Usage: scripts/gate.sh            (full gate: pytest, ruff, black, npm ci/test/build)
-#        scripts/gate.sh tests/test_x.py -k name   (extra args go to pytest only, ruff/black skipped)
+#        scripts/gate.sh tests/test_x.py -k name   (focused pytest without coverage)
 set -u
 cd "$(dirname "$0")/.."
 BIN=./venv-dnd-server/bin
@@ -21,7 +21,7 @@ run() {
 }
 
 if [ $# -gt 0 ]; then
-  run pytest "$BIN/pytest" -q -p no:warnings "$@"
+  run pytest "$BIN/pytest" -q -p no:warnings --no-cov "$@"
   exit 0
 fi
 

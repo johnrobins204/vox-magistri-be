@@ -103,7 +103,7 @@ export function Modal({
     mouseDownOnBackdropRef.current = false;
   };
 
-  const panelClasses = ["modal-panel", `modal-panel--${size}`, className]
+  const panelClasses = ["modal", `modal--${size}`, className]
     .filter(Boolean)
     .join(" ");
 
@@ -144,7 +144,7 @@ export function Modal({
           </header>
         )}
 
-        <div className="modal-body">{children}</div>
+        <div className="modal-body modal-scroll">{children}</div>
 
         {footer && <footer className="modal-footer">{footer}</footer>}
       </div>

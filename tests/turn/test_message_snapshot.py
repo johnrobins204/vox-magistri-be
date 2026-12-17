@@ -1,5 +1,9 @@
+import pytest
+
 from app.repos import SqliteSessionStore
 from app.schemas.turn import TurnDraft
+
+pytestmark = pytest.mark.regression
 
 
 def test_commit_receipt_and_final_intent_share_one_message_snapshot():

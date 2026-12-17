@@ -98,6 +98,9 @@ testpaths = ["tests"]
 pythonpath = ["."]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
+markers = [
+    "regression: curated cross-cutting checks for the quick regression suite",
+]
 addopts = "-ra --strict-markers --cov --cov-report=term-missing --cov-report=html"
 
 [tool.coverage.run]

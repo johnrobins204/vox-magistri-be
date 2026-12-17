@@ -29,13 +29,6 @@ export type CampaignNoteExplorerNode = {
   note: CampaignNote;
 };
 
-export type ReferenceExplorerNode = {
-  kind: "reference";
-  key: "reference:rules" | "reference:creatures";
-  catalog: "rules" | "creatures";
-  label: string;
-};
-
 export interface CampaignExplorerProps {
   entities: WorldEntity[];
   sessionId?: string;

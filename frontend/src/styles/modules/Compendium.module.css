@@ -1,0 +1,178 @@
+@layer modules {
+  .compendium {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  .compendiumHeader {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--gap-control);
+  }
+
+  .compendiumHeader h2 {
+    min-width: 0;
+    margin: 0;
+    color: var(--accent-hover);
+    font-family: var(--font-heading);
+    font-size: var(--text-size-title-card);
+    line-height: var(--line-height-title-card);
+  }
+
+  .compendiumHeader :global(.button) {
+    margin-inline-start: auto;
+  }
+
+  .compendiumDomains {
+    display: flex;
+    flex-wrap: wrap;
+    min-width: 0;
+    gap: var(--gap-tight);
+  }
+
+  .compendiumDomain {
+    flex: 1 1 7rem;
+    min-width: 0;
+    max-width: 100%;
+    transition:
+      color var(--transition-control),
+      border-color var(--transition-control),
+      background-color var(--transition-control);
+  }
+
+  .compendiumDomain[aria-pressed="true"] {
+    color: var(--text-inverse);
+    border-color: var(--accent-primary);
+    background: var(--accent-primary);
+    box-shadow: var(--focus-ring);
+  }
+
+  .compendiumDomain:focus-visible,
+  .compendiumSearch:focus-visible {
+    outline: var(--stroke-medium) solid var(--accent-hover);
+    outline-offset: 2px;
+    border-color: var(--accent-primary);
+    box-shadow: var(--focus-ring);
+  }
+
+  .compendiumSearch {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .compendiumResults {
+    display: grid;
+    grid-template-columns: repeat(
+      auto-fit,
+      minmax(min(100%, 15rem), 1fr)
+    );
+    align-items: start;
+    min-width: 0;
+    gap: var(--gap-control);
+    overflow-wrap: anywhere;
+  }
+
+  .compendiumResults article {
+    min-width: 0;
+    height: 100%;
+    padding: var(--gap-element);
+    background: var(--bg-surface);
+    border-color: var(--border-strong);
+    overflow-wrap: anywhere;
+  }
+
+  .compendiumResults article p,
+  .compendiumResults article ul {
+    max-width: 100%;
+    margin-block: var(--gap-tight);
+    overflow-wrap: anywhere;
+  }
+
+  .compendiumResults > :global(.reference-empty) {
+    grid-column: 1 / -1;
+    min-width: 0;
+    padding: var(--pad-panel) var(--gap-element);
+    border: var(--stroke-thin) dashed var(--border-subtle);
+    border-radius: var(--radius-control);
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  .compendiumLoadingState,
+  .compendiumErrorState {
+    min-width: 0;
+    max-width: 100%;
+    padding: var(--gap-control) var(--gap-element);
+    border-radius: var(--radius-control);
+    overflow-wrap: anywhere;
+  }
+
+  .compendiumLoadingState {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-control);
+    color: var(--text-secondary);
+    background: var(--accent-wash-subtle);
+    border: var(--stroke-thin) solid var(--accent-ring);
+  }
+
+  .compendiumLoadingState::before {
+    width: 0.6rem;
+    height: 0.6rem;
+    flex: 0 0 auto;
+    content: "";
+    background: var(--accent-primary);
+    border-radius: var(--radius-pill);
+    animation: pulse var(--motion-duration-ambient) var(--motion-ease-ambient)
+      infinite;
+  }
+
+  .compendiumErrorState {
+    color: var(--danger-text);
+    background: var(--danger-bg);
+    border: var(--stroke-thin) solid var(--danger-border);
+  }
+
+  .compendiumErrorState :global(.button) {
+    margin-block-start: var(--gap-tight);
+    color: var(--danger-text);
+    border-color: var(--danger-border-strong);
+    background: var(--danger-bg);
+  }
+
+  @media (max-width: 640px) {
+    .compendium {
+      padding: var(--gap-tight);
+    }
+
+    .compendiumHeader {
+      align-items: flex-start;
+    }
+
+    .compendiumDomain {
+      flex-basis: calc(50% - var(--gap-tight));
+    }
+
+    .compendiumResults {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .compendiumErrorState :global(.button) {
+      width: 100%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .compendiumDomain {
+      transition: none;
+    }
+
+    .compendiumLoadingState::before {
+      animation: none;
+    }
+  }
+}

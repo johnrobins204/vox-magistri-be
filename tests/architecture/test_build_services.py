@@ -2,6 +2,7 @@
 
 import asyncio
 
+import pytest
 from fastapi import Request
 
 from app.deps import get_turn_draft_service
@@ -9,6 +10,8 @@ from app.factory import create_app
 from app.repos import make_default_repos
 from app.services.build_services import build_services
 from app.services.turn.turn_draft_service import TurnDraftService
+
+pytestmark = pytest.mark.regression
 
 
 def test_build_services_exposes_direct_turn_and_draft_providers():

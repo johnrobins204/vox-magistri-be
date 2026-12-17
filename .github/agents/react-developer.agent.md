@@ -50,8 +50,10 @@ ADR or proposed patterns first.
 5. Preserve stable component identity, accessibility semantics, keyboard
    behavior, and existing state-lifecycle behavior unless the task explicitly
    changes them.
-6. Run the narrowest relevant test command, `npm run build`, then the local
-   repository gate for spec-governed work. Report any manual-only visual gap.
+6. Run the narrowest relevant test command and `npm run build`, then
+   `scripts/quick-regression.sh --frontend`. The full repository gate runs once
+   all coordinated packages are complete or for a risky cross-cutting change.
+   Report any manual-only visual gap.
 7. Review the diff for unrelated formatting, new dead state, stale mocks, and
    cross-layer scope creep. Stop when the assigned task is met.
 

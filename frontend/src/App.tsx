@@ -4,6 +4,7 @@ import { CharacterPanel } from "./features/character-builder/CharacterPanel";
 import { CharacterRosterModal } from "./features/character-builder/CharacterRosterModal";
 import { CombatTracker } from "./features/combat";
 import { DiaryModal } from "./features/diary-browser";
+import { CompendiumModal } from "./features/compendium-browser";
 import { FeatureModal } from "./shared/shell/FeatureModal";
 import { WorldBuilderModal } from "./features/world-builder";
 import { SceneBar } from "./shared/ui/SceneBar";
@@ -242,6 +243,10 @@ function App() {
         messages={session.socket.entries}
         sessionId={session.sessionId}
         onClose={shell.closeDiary}
+      />
+      <CompendiumModal
+        open={shell.compendiumOpen}
+        onClose={shell.closeCompendium}
       />
       <WorldBuilderModal
         open={shell.worldBuilderOpen}

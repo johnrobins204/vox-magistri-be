@@ -2,6 +2,8 @@ import { getApiBaseUrl, getApiToken } from './config'
 import type { Character } from './character'
 import type {
   AboutMetadata,
+  Background,
+  BackgroundListResp,
   EntityKind,
   EntityStatus,
   Encounter,
@@ -531,6 +533,15 @@ export async function getWeapons(): Promise<Weapon[]> {
   const response = await fetch(url)
   const body = await parseJson<WeaponListResp>(response)
   return body.weapons
+}
+
+export async function getBackgrounds(): Promise<Background[]> {
+  const response = await fetch(
+    `${getApiBaseUrl()}/api/v1/reference/backgrounds`,
+    { method: 'GET' },
+  )
+  const body = await parseJson<BackgroundListResp>(response)
+  return body.backgrounds
 }
 
 export async function getCampaignNotes(sessionId: string): Promise<CampaignNote[]> {

@@ -1,4 +1,8 @@
+import pytest
+
 from tests.fixtures.session_helpers import AUTH
+
+pytestmark = pytest.mark.regression
 
 
 def test_plain_websocket_message_does_not_commit_a_turn(client, app):

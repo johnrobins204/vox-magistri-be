@@ -10,6 +10,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import copy
+from dataclasses import dataclass, field
 from typing import Any
 
 from fastapi import APIRouter, Depends, Query, WebSocket, WebSocketDisconnect
@@ -72,6 +73,45 @@ async def _send_error(ws: WebSocket, message: str, message_id: str | None = None
     await ws_send(ws, event)
 
 
+@dataclass
+class _ReplyStreamState:
+    ws: WebSocket
+    store: Any
+    session_id: str
+    user_id: str
+    traces: list[dict[str, Any]] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class _WsActionContext:
+    ws: WebSocket
+    session_store: Any
+    inference: Any
+    session_id: str
+    reply_tasks: set[asyncio.Task]
+
+
+def _validate_user_message_data(data: dict[str, Any]) -> tuple[str | None, dict[str, Any] | None]:
+    text = data.get("text")
+    if not isinstance(text, str) or not text.strip():
+        return "text is required", None
+    if len(text) > MAX_INPUT_CHARS:
+        return f"text too long (max {MAX_INPUT_CHARS} characters)", None
+    client_message_id = data.get("client_message_id")
+    if client_message_id is not None and not isinstance(client_message_id, str):
+        return "client_message_id must be a string", None
+    narrative_only = data.get("narrative_only", False)
+    if not isinstance(narrative_only, bool):
+        return "narrative_only must be a boolean", None
+    return None, {
+        "client_message_id": client_message_id,
+        "role": "user",
+        "content": text,
+        "meta": None,
+        "narrative_only": narrative_only,
+    }
+
+
 async def _handle_user_message(
     ws: WebSocket, store, inference, session_id: str, data: dict[str, Any]
 ) -> asyncio.Task | None:
@@ -82,43 +122,25 @@ async def _handle_user_message(
     stored server-side as `meta.narrative_only` on the user row. Any non-bool value is
     rejected with an error before anything is stored.
     """
-    # Validate before anything is stored; each failure reports an error and keeps the socket.
     if inference is None:
         await _send_error(ws, "Inference service unavailable")
-        return
-    text = data.get("text")
-    if not isinstance(text, str) or not text.strip():
-        await _send_error(ws, "text is required")
-        return
-    if len(text) > MAX_INPUT_CHARS:
-        await _send_error(ws, f"text too long (max {MAX_INPUT_CHARS} characters)")
-        return
-    client_message_id = data.get("client_message_id")
-    if client_message_id is not None and not isinstance(client_message_id, str):
-        await _send_error(ws, "client_message_id must be a string")
-        return
-    narrative_only = data.get("narrative_only", False)
-    if not isinstance(narrative_only, bool):
-        await _send_error(ws, "narrative_only must be a boolean")
-        return
+        return None
+    err, payload = _validate_user_message_data(data)
+    if err is not None or payload is None:
+        await _send_error(ws, err or "Invalid request")
+        return None
 
     message, created, queued = submit_user_message(
         store=store,
         inference=inference,
         session_id=session_id,
-        payload={
-            "client_message_id": client_message_id,
-            "role": "user",
-            "content": text,
-            "meta": None,
-            "narrative_only": narrative_only,
-        },
+        payload=payload,
     )
     await ws_send(ws, {"type": "entry", "entry": message})
 
     if created and not queued:
         await _send_error(ws, "Inference queue full; try again later", message_id=message["id"])
-        return
+        return None
 
     return asyncio.create_task(_await_reply(ws, store, inference, session_id, message))
 
@@ -201,40 +223,64 @@ async def _send_stored_terminal(
     return True
 
 
-async def _dispatch_reply_event(
-    ws: WebSocket,
-    store: Any,
-    session_id: str,
-    user_id: str,
-    event: Any,
-    traces: list[dict[str, Any]],
-) -> bool:
+async def _dispatch_reply_event(state: _ReplyStreamState, event: Any) -> bool:
     kind = str(event.kind)
     if kind == "trace":
         if event.trace is not None:
-            traces.append(event.trace)
+            state.traces.append(event.trace)
         return False
     if kind == "token":
-        await ws_send(ws, {"type": "token", "message_id": user_id, "content": event.text or ""})
+        await ws_send(
+            state.ws,
+            {"type": "token", "message_id": state.user_id, "content": event.text or ""},
+        )
         return False
     if kind == "done":
-        reply = find_reply(store, session_id, user_id)
+        reply = find_reply(state.store, state.session_id, state.user_id)
         if reply is None:
-            await _send_error(ws, "Completed message has no durable reply", message_id=user_id)
+            await _send_error(
+                state.ws, "Completed message has no durable reply", message_id=state.user_id
+            )
             return True
         reply_event: dict[str, Any] = {"type": "entry", "entry": reply}
-        if traces:
-            reply_event["traces"] = copy.deepcopy(traces)
-        await ws_send(ws, reply_event)
-        await ws_send(ws, {"type": "done", "message_id": user_id, "reply_id": reply["id"]})
+        if state.traces:
+            reply_event["traces"] = copy.deepcopy(state.traces)
+        await ws_send(state.ws, reply_event)
+        await ws_send(
+            state.ws, {"type": "done", "message_id": state.user_id, "reply_id": reply["id"]}
+        )
         return True
-    if kind == "cancelled":
-        await ws_send(ws, {"type": "cancelled", "message_id": user_id})
-        return True
-    if kind == "error":
-        await _send_error(ws, event.error or "Inference failed", message_id=user_id)
+    if kind in {"cancelled", "error"}:
+        msg = (
+            {"type": "cancelled", "message_id": state.user_id}
+            if kind == "cancelled"
+            else {
+                "type": "error",
+                "message": event.error or "Inference failed",
+                "message_id": state.user_id,
+            }
+        )
+        await ws_send(state.ws, msg)
         return True
     return False
+
+
+async def _drain_reply_events(state: _ReplyStreamState, subscription: Any) -> None:
+    while True:
+        if subscription is not None:
+            events = await subscription.wait()
+        else:
+            await asyncio.Future()
+            events = []
+
+        for event in events:
+            if await _dispatch_reply_event(state, event):
+                return
+
+        if not events:
+            if await _send_stored_terminal(state.ws, state.store, state.session_id, state.user_id):
+                return
+            await asyncio.Future()
 
 
 async def _await_reply(
@@ -243,32 +289,15 @@ async def _await_reply(
     """Forward service events for `user_message`; persist/reply ordering is worker-owned."""
     user_id = user_message["id"]
     subscription = _subscribe_events(inference, user_id)
-    traces: list[dict[str, Any]] = []
+    state = _ReplyStreamState(ws=ws, store=store, session_id=session_id, user_id=user_id)
 
     try:
         try:
             async with asyncio.timeout(_reply_timeout_seconds(inference)):
-                while True:
-                    if subscription is not None:
-                        events = await subscription.wait()
-                    else:
-                        await asyncio.Future()
-                        events = []
-
-                    for event in events:
-                        if await _dispatch_reply_event(
-                            ws, store, session_id, user_id, event, traces
-                        ):
-                            return
-
-                    if not events:
-                        if await _send_stored_terminal(ws, store, session_id, user_id):
-                            return
-                        await asyncio.Future()
+                await _drain_reply_events(state, subscription)
         except TimeoutError:
-            if await _send_stored_terminal(ws, store, session_id, user_id):
-                return
-            await _send_error(ws, "Timed out waiting for reply", message_id=user_id)
+            if not await _send_stored_terminal(ws, store, session_id, user_id):
+                await _send_error(ws, "Timed out waiting for reply", message_id=user_id)
     finally:
         if subscription is not None:
             unsubscribe = getattr(inference, "unsubscribe", None)
@@ -314,29 +343,19 @@ async def _handle_status(ws: WebSocket, inference: Any) -> None:
     )
 
 
-async def _dispatch_ws_action(
-    ws: WebSocket,
-    session_store: Any,
-    inference: Any,
-    session_id: str,
-    data: dict[str, Any],
-    reply_tasks: set[asyncio.Task],
-) -> None:
+async def _dispatch_ws_action(ctx: _WsActionContext, data: dict[str, Any]) -> None:
     action = data.get("action")
-    if action == "user_message":
-        task = await _handle_user_message(ws, session_store, inference, session_id, data)
+    if action in {"user_message", "regenerate"}:
+        handler = _handle_user_message if action == "user_message" else _handle_regenerate
+        task = await handler(ctx.ws, ctx.session_store, ctx.inference, ctx.session_id, data)
         if task is not None:
-            _track_reply_task(reply_tasks, task)
-    elif action == "regenerate":
-        task = await _handle_regenerate(ws, session_store, inference, session_id, data)
-        if task is not None:
-            _track_reply_task(reply_tasks, task)
+            _track_reply_task(ctx.reply_tasks, task)
     elif action == "cancel":
-        await _handle_cancel(ws, session_store, inference, session_id, data)
+        await _handle_cancel(ctx.ws, ctx.session_store, ctx.inference, ctx.session_id, data)
     elif action == "status":
-        await _handle_status(ws, inference)
+        await _handle_status(ctx.ws, ctx.inference)
     else:
-        await _send_error(ws, f"Unknown action: {action}")
+        await _send_error(ctx.ws, f"Unknown action: {action}")
 
 
 @router.websocket("/sessions/{session_id}")
@@ -371,7 +390,16 @@ async def ws_session(
             if not isinstance(data, dict):
                 await _send_error(ws, "Expected a JSON object")
                 continue
-            await _dispatch_ws_action(ws, session_store, inference, session_id, data, reply_tasks)
+            await _dispatch_ws_action(
+                _WsActionContext(
+                    ws=ws,
+                    session_store=session_store,
+                    inference=inference,
+                    session_id=session_id,
+                    reply_tasks=reply_tasks,
+                ),
+                data,
+            )
 
     except WebSocketDisconnect:
         # Client went away; nothing to report.

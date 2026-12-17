@@ -87,7 +87,8 @@ are changed.
 2. Inspect the component, its stylesheet, and nearby precedents.
 3. Add or update focused tests first when behavior is testable.
 4. Implement the smallest complete CSS/markup change.
-5. Run the narrowest relevant Vitest command and the frontend build.
+5. Run the narrowest relevant Vitest command, the frontend build, and
+   `scripts/quick-regression.sh --frontend`.
 6. Review the diff for duplicate stylesheet imports, token misuse, global
    leakage, dead selectors, and unrelated formatting churn.
 7. Stop when the assigned task is met. Report manual visual gaps honestly.

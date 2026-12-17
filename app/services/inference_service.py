@@ -8,6 +8,7 @@ import threading
 import time
 from collections import OrderedDict
 from collections.abc import Callable, Iterable
+from dataclasses import dataclass
 from queue import Empty, Full, Queue
 from typing import Any
 from uuid import uuid4
@@ -50,6 +51,23 @@ from app.services.world_mining import mine_reply
 from app.type_defs import InferenceEventKind, MessageKind
 
 logger = get_logger(__name__)
+
+
+@dataclass(frozen=True)
+class _MessageStatusUpdate:
+    session_id: str
+    message_id: str
+    status: str
+    meta: dict | None = None
+    suppress_errors: bool = False
+
+
+@dataclass(frozen=True)
+class _WorkflowExecutionSpec:
+    provider_call: Callable[[list[dict[str, str]], Callable[[str], None]], str]
+    message_id: str | None
+    commit: Callable[[object], None]
+    emit_token: Callable[[str], None] | None = None
 
 
 class _ServiceWorkflowProvider:
@@ -209,7 +227,7 @@ class OllamaInferenceService:
             )
             try:
                 self._tracked_messages.add(message_id)
-                self._update_message_status(store, session_id, message_id, "queued")
+                self._update_message_status(store, _MessageStatusUpdate(session_id, message_id, "queued"))
                 self._queue.put_nowait(job)
                 job.accepted = True
                 job.ready.set()
@@ -218,7 +236,7 @@ class OllamaInferenceService:
                 self._tracked_messages.discard(message_id)
                 logger.warning("enqueue.queue_full", extra={"session_id": session_id})
                 self._update_message_status(
-                    store, session_id, message_id, "error", {"error": "inference queue full"}
+                    store, _MessageStatusUpdate(session_id, message_id, "error", {"error": "inference queue full"})
                 )
                 return False
             except Exception as exc:
@@ -230,10 +248,7 @@ class OllamaInferenceService:
                 try:
                     self._update_message_status(
                         store,
-                        session_id,
-                        message_id,
-                        "error",
-                        {"error": PUBLIC_WORKFLOW_ERROR},
+                        _MessageStatusUpdate(session_id, message_id, "error", {"error": PUBLIC_WORKFLOW_ERROR}),
                     )
                     synchronized = True
                 except Exception:
@@ -310,7 +325,7 @@ class OllamaInferenceService:
             return
         start = time.time()
         try:
-            self._update_message_status(job.store, job.session_id, job.message_id, "running")
+            self._update_message_status(job.store, _MessageStatusUpdate(job.session_id, job.message_id, "running"))
             if self._cancel_job(job):
                 return
             logger.info(
@@ -357,10 +372,7 @@ class OllamaInferenceService:
         )
         if not self._update_message_status(
             job.store,
-            job.session_id,
-            job.message_id,
-            "cancelled",
-            suppress_errors=True,
+            _MessageStatusUpdate(job.session_id, job.message_id, "cancelled", suppress_errors=True),
         ):
             self._fail_job(job, RuntimeError("cancellation status update failed"))
             return True
@@ -382,10 +394,7 @@ class OllamaInferenceService:
         try:
             self._update_message_status(
                 job.store,
-                job.session_id,
-                job.message_id,
-                "error",
-                {"error": _public_error_message(exc)},
+                _MessageStatusUpdate(job.session_id, job.message_id, "error", {"error": _public_error_message(exc)}),
             )
             durable = True
         except Exception:
@@ -526,11 +535,13 @@ class OllamaInferenceService:
             self._execute_registered_workflow(
                 workflow,
                 submission,
-                provider_call=lambda chat_messages, _emit_token: self._stream_chat(
-                    job, chat_messages
+                _WorkflowExecutionSpec(
+                    provider_call=lambda chat_messages, _emit_token: self._stream_chat(
+                        job, chat_messages
+                    ),
+                    message_id=job.message_id,
+                    commit=commit,
                 ),
-                message_id=job.message_id,
-                commit=commit,
             )
         )
         if reply_id is None:
@@ -656,33 +667,27 @@ class OllamaInferenceService:
     # ------------------------------------------------------------
     # Store helpers (best-effort, no strict schema assumptions)
     # ------------------------------------------------------------
-    def _update_message_status(
-        self,
-        store,
-        session_id: str,
-        message_id: str,
-        status: str,
-        meta: dict | None = None,
-        *,
-        suppress_errors: bool = False,
-    ) -> bool:
+    def _update_message_status(self, store, update: _MessageStatusUpdate) -> bool:
         try:
             store.update_message_status(
-                session_id,
-                message_id,
-                status,
-                meta={"updated_by": "inference_worker", **(meta or {})},
+                update.session_id,
+                update.message_id,
+                update.status,
+                meta={"updated_by": "inference_worker", **(update.meta or {})},
             )
             return True
         except Exception:
             logger.exception(
                 "update_message_status failed",
-                extra={"session_id": session_id, "message_id": message_id, "status": status},
+                extra={
+                    "session_id": update.session_id,
+                    "message_id": update.message_id,
+                    "status": update.status,
+                },
             )
-            if not suppress_errors:
+            if not update.suppress_errors:
                 raise
             return False
-
     def _append_reply(
         self,
         store,
@@ -779,36 +784,30 @@ class OllamaInferenceService:
         result = self._execute_registered_workflow(
             workflow,
             submission,
-            provider_call=provider_call,
-            message_id=message_id,
-            commit=commit,
-            emit_token=emit_token,
+            _WorkflowExecutionSpec(
+                provider_call=provider_call,
+                message_id=message_id,
+                commit=commit,
+                emit_token=emit_token,
+            ),
         )
         if committed is None or result != committed:
             raise RuntimeError("workflow commit did not complete")
         return committed
 
     def _execute_registered_workflow(
-        self,
-        workflow,
-        submission: WorkflowSubmission,
-        *,
-        provider_call: Callable[[list[dict[str, str]], Callable[[str], None]], str],
-        message_id: str | None,
-        commit: Callable[[object], None],
-        emit_token: Callable[[str], None] | None = None,
+        self, workflow, submission: WorkflowSubmission, spec: _WorkflowExecutionSpec
     ) -> BaseModel:
         def trace_event(trace: WorkflowTrace) -> None:
-            if message_id is not None:
-                self._record_workflow_trace(message_id, trace)
+            if spec.message_id is not None:
+                self._record_workflow_trace(spec.message_id, trace)
 
         executor = WorkflowExecutor(
-            _ServiceWorkflowProvider(provider_call),
+            _ServiceWorkflowProvider(spec.provider_call),
             trace=trace_event,
-            emit_token=emit_token,
+            emit_token=spec.emit_token,
         )
-        return executor.execute(workflow, submission, commit=commit)
-
+        return executor.execute(workflow, submission, commit=spec.commit)
     def embed(self, text: str, *, model: str | None = None) -> list[float]:
         """Embed text through the Ollama client under the shared inference lock."""
         model_name = model or self._embedding_model

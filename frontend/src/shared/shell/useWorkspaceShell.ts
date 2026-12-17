@@ -31,6 +31,7 @@ export function useWorkspaceShell({
   const [focusEntityId, setFocusEntityId] = useState<string | null>(null);
   const [selectedEntityId, setSelectedEntityId] = useState<string | null>(null);
   const [diaryOpen, setDiaryOpen] = useState(false);
+  const [compendiumOpen, setCompendiumOpen] = useState(false);
   const [creatorOpen, setCreatorOpen] = useState(false);
   const [rosterOpen, setRosterOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
@@ -124,6 +125,10 @@ export function useWorkspaceShell({
         setDiaryOpen(true);
         return;
       }
+      if (action === "compendium") {
+        setCompendiumOpen(true);
+        return;
+      }
       if (action === "character-builder") {
         setCreatorOpen(true);
         return;
@@ -153,6 +158,9 @@ export function useWorkspaceShell({
     diaryOpen,
     openDiary: () => setDiaryOpen(true),
     closeDiary: () => setDiaryOpen(false),
+    compendiumOpen,
+    openCompendium: () => setCompendiumOpen(true),
+    closeCompendium: () => setCompendiumOpen(false),
     creatorOpen,
     openCreator: () => setCreatorOpen(true),
     closeCreator: () => setCreatorOpen(false),

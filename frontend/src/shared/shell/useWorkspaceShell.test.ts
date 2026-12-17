@@ -54,6 +54,30 @@ describe("useWorkspaceShell", () => {
     expect(result.current.worldBuilderOpen).toBe(true);
   });
 
+  it("opens and closes only the Compendium modal from menu actions", () => {
+    const { result } = setup();
+
+    act(() => {
+      result.current.handleMenuAction("compendium");
+    });
+
+    expect(result.current.compendiumOpen).toBe(true);
+    expect(result.current.activeFeature).toBeNull();
+    expect(result.current.diaryOpen).toBe(false);
+    expect(result.current.worldBuilderOpen).toBe(false);
+
+    act(() => {
+      result.current.closeCompendium();
+    });
+    expect(result.current.compendiumOpen).toBe(false);
+
+    act(() => {
+      result.current.handleMenuAction("game-diary");
+    });
+    expect(result.current.diaryOpen).toBe(true);
+    expect(result.current.compendiumOpen).toBe(false);
+  });
+
   it("focuses non-rejected entities in World Builder and ignores rejected ones", () => {
     const entities = [
       { id: "e-1", name: "Iron Keep", status: "canon" },

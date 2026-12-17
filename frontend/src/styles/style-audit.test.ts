@@ -165,4 +165,19 @@ describe('four-layer CSS architecture', () => {
     ])
     expect.soft(globalReceiptSelectors).toEqual([])
   })
+
+  it('COMP-CSS-04 keeps the compendium module out of the global owner', () => {
+    const compendiumPath = join(
+      stylesRoot,
+      'modules/Compendium.module.css',
+    )
+
+    expect(moduleStylesheets).toContain(compendiumPath)
+    expect(staticCssImportOwners(compendiumPath)).toEqual([
+      'features/compendium-browser/Compendium.tsx',
+    ])
+    expect(indexImports()
+      .filter(({ path }) => path.includes('Compendium'))
+    ).toEqual([])
+  })
 })

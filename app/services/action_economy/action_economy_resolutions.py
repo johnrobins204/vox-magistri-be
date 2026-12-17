@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import Any, Protocol
 
 from app.constants import RULES
@@ -77,7 +78,7 @@ def _ability_name(value: str) -> str:
     return aliases.get(name, name)
 
 
-def resolve_check(
+def resolve_check(  # noqa: PLR0913
     step: dict[str, Any] | Any,
     character: Character | None,
     npc_profile: NPCProfile | None,
@@ -117,7 +118,7 @@ def resolve_check(
     }
 
 
-def resolve_save(
+def resolve_save(  # noqa: PLR0913
     step: dict[str, Any] | Any,
     character: Character | None,
     npc_profile: NPCProfile | None,
@@ -245,7 +246,17 @@ def resolve_resource(
     }
 
 
-def dispatch_step_resolution(
+@dataclass(frozen=True)
+class _ResolutionRequest:
+    rng: ResolutionRng | None
+    resolve: bool
+    simulate_resources: bool
+    advantage: bool
+    disadvantage: bool
+    resource_amount: int
+
+
+def dispatch_step_resolution(  # noqa: PLR0913
     step: CheckStep | SaveStep | CastStep | ResourceStep,
     character: Character | None,
     npc_profile: NPCProfile | None,
@@ -258,6 +269,23 @@ def dispatch_step_resolution(
     resource_amount: int,
 ) -> tuple[dict[str, Any] | None, Character | None, NPCProfile | None]:
     """Resolve one canonical mechanic step and return copied resource state."""
+    req = _ResolutionRequest(
+        rng=rng,
+        resolve=resolve,
+        simulate_resources=simulate_resources,
+        advantage=advantage,
+        disadvantage=disadvantage,
+        resource_amount=resource_amount,
+    )
+    return _dispatch_step_with_request(step, character, npc_profile, req)
+
+
+def _dispatch_step_with_request(
+    step: CheckStep | SaveStep | CastStep | ResourceStep,
+    character: Character | None,
+    npc_profile: NPCProfile | None,
+    req: _ResolutionRequest,
+) -> tuple[dict[str, Any] | None, Character | None, NPCProfile | None]:
     result: dict[str, Any]
     if isinstance(step, CastStep):
         result = resolve_spell(step.spell_id, character, npc_profile)
@@ -266,55 +294,47 @@ def dispatch_step_resolution(
             step.resource_id,
             character,
             npc_profile,
-            resource_amount,
+            req.resource_amount,
         )
     elif isinstance(step, CheckStep):
-        if not resolve:
+        if not req.resolve:
             _validate_unresolved_step(
-                "check",
-                character,
-                npc_profile,
-                advantage,
-                disadvantage,
+                "check", character, npc_profile, req.advantage, req.disadvantage
             )
             return None, character, npc_profile
-        if rng is None:
+        if req.rng is None:
             raise ActionEconomyError("RNG is required for resolved dice steps")
         result = resolve_check(
             step,
             character,
             npc_profile,
-            rng,
-            advantage=advantage,
-            disadvantage=disadvantage,
+            req.rng,
+            advantage=req.advantage,
+            disadvantage=req.disadvantage,
         )
     else:
-        if not resolve:
+        if not req.resolve:
             _validate_unresolved_step(
-                "save",
-                character,
-                npc_profile,
-                advantage,
-                disadvantage,
+                "save", character, npc_profile, req.advantage, req.disadvantage
             )
             return None, character, npc_profile
-        if rng is None:
+        if req.rng is None:
             raise ActionEconomyError("RNG is required for resolved dice steps")
         result = resolve_save(
             step,
             character,
             npc_profile,
-            rng,
-            advantage=advantage,
-            disadvantage=disadvantage,
+            req.rng,
+            advantage=req.advantage,
+            disadvantage=req.disadvantage,
         )
 
     next_character = result.get("character") or character
     next_npc = result.get("npc_profile") or npc_profile
-    if not simulate_resources:
+    if not req.simulate_resources:
         next_character = character
         next_npc = npc_profile
-    return result if resolve else None, next_character, next_npc
+    return result if req.resolve else None, next_character, next_npc
 
 
 def _validate_unresolved_step(

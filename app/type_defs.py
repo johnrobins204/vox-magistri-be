@@ -1,4 +1,5 @@
 from collections.abc import AsyncGenerator
+from dataclasses import dataclass
 from enum import StrEnum
 from typing import TYPE_CHECKING, Any, Protocol, TypedDict, runtime_checkable
 
@@ -8,12 +9,12 @@ if TYPE_CHECKING:
     from app.models.action_economy import NPCProfile
     from app.models.character.character import Character
     from app.models.encounter import EncounterState
+    from app.repos.turn_commit_helpers import CommittedTurnDisplaySpec, TurnCommitRequest
     from app.schemas.action_economy import ActionEconomyPlan
     from app.schemas.adjudication import AdjudicationOutcome, AdjudicationState
     from app.schemas.turn import TurnDraft, TurnDraftPlan, TurnDraftPreviewResp
     from app.schemas.turn_plan import TurnPlanProposal
     from app.services.action_economy.action_economy_executor import ActionEconomyPreview, PlanRng
-    from app.repos.turn_commit_helpers import CommittedTurnDisplaySpec, TurnCommitRequest
 
 MAX_INPUT_CHARS = 4096
 
@@ -52,17 +53,38 @@ class CombatSide(StrEnum):
     HOSTILE = "hostile"
 
 
+@dataclass(frozen=True)
+class EntityCreateSpec:
+    kind: str = "other"
+    aliases: list[str] | None = None
+    notes: str = ""
+    status: str = "canon"
+    session_id: str | None = None
+    evidence: dict[str, Any] | None = None
+
+
+@dataclass(frozen=True)
+class TurnDraftUpdateSpec:
+    prompt: str | None = None
+    plan: dict[str, Any] | None = None
+    validation: dict[str, Any] | Any | None = None
+
+
+@dataclass(frozen=True)
+class MessageUpdateSpec:
+    content: str | None = None
+    canon: bool | None = None
+    meta: dict[str, Any] | None = None
+    reason: str = "edit"
+
+
 class WorldStore(Protocol):
     def create_entity(
         self,
         *,
         name: str,
-        kind: str = "other",
-        aliases: list[str] | None = None,
-        notes: str = "",
-        status: str = "canon",
-        session_id: str | None = None,
-        evidence: dict[str, Any] | None = None,
+        spec: EntityCreateSpec | None = None,
+        **kwargs: Any,
     ) -> dict[str, Any]: ...
     def get_entity(self, entity_id: str) -> dict[str, Any]: ...
     def list_entities(
@@ -139,10 +161,8 @@ class SessionStore(Protocol):
         session_id: str,
         draft_id: str,
         revision: int,
-        *,
-        prompt: str | None = None,
-        plan: dict[str, Any] | None = None,
-        validation: dict[str, Any] | Any | None = None,
+        spec: TurnDraftUpdateSpec | None = None,
+        **kwargs: Any,
     ) -> dict[str, Any]: ...
     def cancel_turn_draft(
         self,
@@ -191,11 +211,8 @@ class SessionStore(Protocol):
         self,
         session_id: str,
         message_id: str,
-        *,
-        content: str | None = None,
-        canon: bool | None = None,
-        meta: dict[str, Any] | None = None,
-        reason: str = "edit",
+        spec: MessageUpdateSpec | None = None,
+        **kwargs: Any,
     ) -> dict[str, Any]: ...
 
 
@@ -328,6 +345,24 @@ class TurnDraftLifecycleProtocol(Protocol):
     ) -> "TurnDraft": ...
 
 
+@dataclass(frozen=True)
+class ActionEconomyPreviewOptions:
+    character: "Character | None" = None
+    npc_profile: "NPCProfile | None" = None
+    rng: "PlanRng | None" = None
+    resolve: bool = True
+    advantage: bool = False
+    disadvantage: bool = False
+
+
+@dataclass(frozen=True)
+class ActionEconomyCommitOptions:
+    character: "Character | None" = None
+    npc_profile: "NPCProfile | None" = None
+    rng: "PlanRng | None" = None
+    pending_effects: list[dict[str, object]] | None = None
+
+
 @runtime_checkable
 class ActionEconomyProtocol(Protocol):
     def prepare_plan(
@@ -339,23 +374,15 @@ class ActionEconomyProtocol(Protocol):
         self,
         plan: "ActionEconomyPlan",
         encounter: "EncounterState",
-        *,
-        character: "Character | None" = None,
-        npc_profile: "NPCProfile | None" = None,
-        rng: "PlanRng | None" = None,
-        resolve: bool = True,
-        advantage: bool = False,
-        disadvantage: bool = False,
+        options: ActionEconomyPreviewOptions | None = None,
+        **kwargs: Any,
     ) -> "ActionEconomyPreview": ...
     def prepare_commit(
         self,
         plan: "ActionEconomyPlan",
         encounter: "EncounterState",
-        *,
-        character: "Character | None" = None,
-        npc_profile: "NPCProfile | None" = None,
-        rng: "PlanRng",
-        pending_effects: list[dict[str, object]] | None = None,
+        options: ActionEconomyCommitOptions | None = None,
+        **kwargs: Any,
     ) -> "ActionEconomyPreview": ...
     def commit_step(
         self,

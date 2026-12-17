@@ -1,58 +1,85 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useRef } from "react";
 import { getCreatures, getRules } from "../../shared/lib/api";
-import type { Creature, Rule, Species } from "../../types";
+import type { Species } from "../../types";
+import { COMPENDIUM_DOMAIN_REGISTRY } from "./domainRegistry";
 import {
   filterReferenceEntries,
   filterSpeciesList,
   groupVisibleSpecies,
 } from "./compendiumBrowserLogic";
-import type { SpeciesEditionFilter } from "./types";
+import type {
+  CompendiumDomain,
+  CompendiumEntry,
+  SpeciesEditionFilter,
+} from "./types";
 
-export function useReferenceBrowser(catalog: "rules" | "creatures") {
-  const [rules, setRules] = useState<Rule[]>([]);
-  const [creatures, setCreatures] = useState<Creature[]>([]);
+export function useCompendiumBrowser(domain: CompendiumDomain) {
+  return useCatalogBrowser(COMPENDIUM_DOMAIN_REGISTRY[domain].load, domain);
+}
+
+function useCatalogBrowser(
+  load: () => Promise<CompendiumEntry[]>,
+  key: string = load.name,
+) {
+  const [entries, setEntries] = useState<CompendiumEntry[]>([]);
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [loadedKey, setLoadedKey] = useState(key);
+  const requestId = useRef(0);
 
   const reload = useCallback(() => {
+    const currentRequest = ++requestId.current;
+    setLoadedKey(key);
     setLoading(true);
     setError("");
-    const request = catalog === "rules" ? getRules() : getCreatures();
-    request
-      .then((entries) => {
-        if (catalog === "rules") setRules(entries as Rule[]);
-        else setCreatures(entries as Creature[]);
+    setEntries([]);
+
+    load()
+      .then((loaded) => {
+        if (currentRequest === requestId.current) setEntries(loaded);
       })
-      .catch((caught) =>
-        setError(
-          caught instanceof Error ? caught.message : "Reference unavailable",
-        ),
-      )
-      .finally(() => setLoading(false));
-  }, [catalog]);
+      .catch((caught) => {
+        if (currentRequest === requestId.current) {
+          setError(
+            caught instanceof Error ? caught.message : "Reference unavailable",
+          );
+        }
+      })
+      .finally(() => {
+        if (currentRequest === requestId.current) setLoading(false);
+      });
+  }, [key, load]);
 
   useEffect(() => {
     setQuery("");
     reload();
+    return () => {
+      requestId.current += 1;
+    };
   }, [reload]);
 
-  const entries = useMemo(
-    () =>
-      catalog === "rules"
-        ? filterReferenceEntries(rules, query)
-        : filterReferenceEntries(creatures, query),
-    [catalog, rules, creatures, query],
+  const visibleEntries = useMemo(
+    () => filterReferenceEntries(loadedKey === key ? entries : [], query),
+    [entries, key, loadedKey, query],
   );
+  const currentCatalog = loadedKey === key;
 
   return {
     query,
-    loading,
-    error,
-    entries,
+    loading: currentCatalog ? loading : true,
+    error: currentCatalog ? error : "",
+    entries: visibleEntries,
+    total: currentCatalog ? entries.length : 0,
     setQuery,
     reload,
   };
+}
+
+export function useReferenceBrowser(catalog: "rules" | "creatures") {
+  const load = catalog === "rules" ? getRules : getCreatures;
+  return useCatalogBrowser(load);
 }
 
 export function useSpeciesBrowser(species: Species[], onClose: () => void) {

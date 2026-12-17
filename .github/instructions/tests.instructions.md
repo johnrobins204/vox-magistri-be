@@ -18,6 +18,11 @@ scope retains test-only directions below.
 - `tests/architecture/test_patterns.py` is the pattern linter; add a check there when a pattern gains
   a checkable rule, and list it in `docs/patterns/INDEX.md`.
 - For backlog workflow changes, first run `./venv-dnd-server/bin/python -m pytest -q tests/architecture/test_backlog_cli.py tests/architecture/test_backlog_schema.py`.
+- Use `pytest.mark.regression` only for fast, cross-cutting tests that protect
+  production wiring or a high-risk integration seam. Run the curated set with
+  `scripts/quick-regression.sh`; use `--frontend` for the small frontend smoke
+  set. Keep the quick suite intentionally bounded and add tests only when a
+  full-gate failure exposes a missing regression.
 - Gate before declaring done with `scripts/gate.sh`, which runs `pytest -q`,
   `ruff check app tests scripts`, `black --check app tests scripts`, then
   `npm ci`, `npm run test` and `npm run build` in `frontend/`. CI runs the same

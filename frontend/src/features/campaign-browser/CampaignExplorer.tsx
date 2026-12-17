@@ -1,10 +1,7 @@
 import type React from "react";
-import { ReferenceBrowser } from "../compendium-browser";
-import { REFERENCE_NODES } from "./campaignBrowserLogic";
 import {
   CampaignEntitySections,
   CampaignNotesSection,
-  CampaignReferenceSection,
 } from "./components/CampaignExplorerSections";
 import { CampaignNoteEditor } from "./components/CampaignNoteEditor";
 import type { CampaignExplorerProps } from "./types";
@@ -26,10 +23,6 @@ export const CampaignExplorer: React.FC<CampaignExplorerProps> = ({
   const notesExpanded =
     explorer.searchQuery.trim() !== "" ||
     explorer.expanded.has("section:notes");
-  const referenceExpanded =
-    explorer.searchQuery.trim() !== "" ||
-    explorer.expanded.has("section:reference");
-
   return (
     <div id="campaign-explorer" className="campaign-explorer">
       <div className="campaign-explorer-heading">
@@ -96,13 +89,6 @@ export const CampaignExplorer: React.FC<CampaignExplorerProps> = ({
           onSelectNote={explorer.selectNote}
           onReloadNotes={explorer.reloadNotes}
         />
-        <CampaignReferenceSection
-          referenceExpanded={referenceExpanded}
-          referenceNodes={REFERENCE_NODES}
-          referenceCatalog={explorer.referenceCatalog}
-          onToggle={() => explorer.toggleSection("section:reference")}
-          onSelectReference={explorer.selectReference}
-        />
       </div>
       {explorer.creatingNote || explorer.selectedNoteId ? (
         <CampaignNoteEditor
@@ -117,12 +103,6 @@ export const CampaignExplorer: React.FC<CampaignExplorerProps> = ({
           onSaved={explorer.handleNoteSaved}
           onDeleted={explorer.handleNoteDeleted}
           onCancel={explorer.closeNoteEditor}
-        />
-      ) : null}
-      {explorer.referenceCatalog ? (
-        <ReferenceBrowser
-          catalog={explorer.referenceCatalog}
-          onClose={() => explorer.setReferenceCatalog(null)}
         />
       ) : null}
     </div>

@@ -30,6 +30,9 @@ def _validate_editable_fields(
         raise ValueError(f"{label} fields not editable: {sorted(unknown)}")
 
 
+from app.type_defs import EntityCreateSpec
+
+
 class SqliteWorldRepo:
     """SQLite-backed repository for world entities and campaign notes."""
 
@@ -48,33 +51,37 @@ class SqliteWorldRepo:
         self,
         *,
         name: str,
-        kind: str = "other",
-        aliases: list[str] | None = None,
-        notes: str = "",
-        status: str = "canon",
-        session_id: str | None = None,
-        evidence: dict[str, Any] | None = None,
+        spec: EntityCreateSpec | None = None,
+        **kwargs: Any,
     ) -> dict[str, Any]:
+        ent = spec or EntityCreateSpec(
+            kind=kwargs.get("kind", "other"),
+            aliases=kwargs.get("aliases"),
+            notes=kwargs.get("notes", ""),
+            status=kwargs.get("status", "canon"),
+            session_id=kwargs.get("session_id"),
+            evidence=kwargs.get("evidence"),
+        )
         entity_id = str(uuid4())
-        aliases_text = json.dumps(aliases or [])
-        evidence_text = None if evidence is None else json.dumps(evidence)
+        aliases_text = json.dumps(ent.aliases or [])
+        evidence_text = None if ent.evidence is None else json.dumps(ent.evidence)
         now = datetime.now(UTC)
         now_text = now.isoformat()
         with self._db.transaction() as conn:
-            if session_id is not None:
-                self._db.require_session(session_id)
+            if ent.session_id is not None:
+                self._db.require_session(ent.session_id)
             conn.execute(
                 "INSERT INTO world_entities (id, session_id, kind, name, aliases, notes, "
                 "status, evidence, created_at, updated_at) "
                 "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 (
                     entity_id,
-                    session_id,
-                    str(kind),
+                    ent.session_id,
+                    str(ent.kind),
                     name,
                     aliases_text,
-                    notes,
-                    str(status),
+                    ent.notes,
+                    str(ent.status),
                     evidence_text,
                     now_text,
                     now_text,
@@ -82,12 +89,12 @@ class SqliteWorldRepo:
             )
         return {
             "id": entity_id,
-            "session_id": session_id,
-            "kind": str(kind),
+            "session_id": ent.session_id,
+            "kind": str(ent.kind),
             "name": name,
             "aliases": json.loads(aliases_text),
-            "notes": notes,
-            "status": str(status),
+            "notes": ent.notes,
+            "status": str(ent.status),
             "evidence": None if evidence_text is None else json.loads(evidence_text),
             "created_at": now,
             "updated_at": now,

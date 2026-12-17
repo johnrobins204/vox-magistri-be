@@ -504,6 +504,28 @@ export interface SpeciesListResp {
   species: Species[];
 }
 
+export interface BackgroundBenefit {
+  name: string;
+  description: string;
+  type: string;
+}
+
+export interface Background {
+  id: string;
+  source_key: string;
+  name: string;
+  edition: "5e" | "5.5e" | null;
+  source: string;
+  publisher: string | null;
+  third_party: boolean;
+  description: string;
+  benefits: BackgroundBenefit[] | null;
+}
+
+export interface BackgroundListResp {
+  backgrounds: Background[];
+}
+
 export interface Weapon {
   id: string;
   name: string;

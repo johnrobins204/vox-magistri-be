@@ -30,35 +30,34 @@ def _safe_prompt_json(value: object) -> str:
     def safe(item: object, depth: int, active: set[int]) -> object:
         if depth > _PROMPT_SERIALIZATION_DEPTH:
             return None
-        if item is None or isinstance(item, str | bool):
-            return item
-        if isinstance(item, int):
+        if item is None or isinstance(item, str | bool | int):
             return item
         if isinstance(item, float):
             return item if math.isfinite(item) else None
+        result: object = None
         if isinstance(item, Sequence) and not isinstance(item, str | bytes | bytearray):
             item_id = id(item)
-            if item_id in active:
-                return None
-            active.add(item_id)
-            try:
-                return [safe(entry, depth + 1, active) for entry in item[:_PROMPT_COLLECTION_LIMIT]]
-            finally:
-                active.remove(item_id)
-        if isinstance(item, Mapping):
+            if item_id not in active:
+                active.add(item_id)
+                try:
+                    result = [
+                        safe(entry, depth + 1, active) for entry in item[:_PROMPT_COLLECTION_LIMIT]
+                    ]
+                finally:
+                    active.remove(item_id)
+        elif isinstance(item, Mapping):
             item_id = id(item)
-            if item_id in active:
-                return None
-            active.add(item_id)
-            try:
-                entries = sorted(
-                    ((key, entry) for key, entry in item.items() if isinstance(key, str)),
-                    key=lambda pair: pair[0],
-                )[:_PROMPT_COLLECTION_LIMIT]
-                return {key: safe(entry, depth + 1, active) for key, entry in entries}
-            finally:
-                active.remove(item_id)
-        return None
+            if item_id not in active:
+                active.add(item_id)
+                try:
+                    entries = sorted(
+                        ((key, entry) for key, entry in item.items() if isinstance(key, str)),
+                        key=lambda pair: pair[0],
+                    )[:_PROMPT_COLLECTION_LIMIT]
+                    result = {key: safe(entry, depth + 1, active) for key, entry in entries}
+                finally:
+                    active.remove(item_id)
+        return result
 
     return json.dumps(
         safe(value, 0, set()),

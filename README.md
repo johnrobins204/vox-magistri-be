@@ -158,13 +158,24 @@ scripts/gate.sh
 ```
 
 It runs pytest, Ruff, Black, frontend dependency installation, Vitest, and the
-frontend production build. For a focused backend test:
+frontend production build. Run it after all coordinated work packages for a
+requirement are complete, or earlier for a risky cross-cutting change.
+
+After each work package, run the curated cross-cutting regression suite:
+
+```bash
+scripts/quick-regression.sh
+scripts/quick-regression.sh --frontend  # also run the frontend smoke set
+```
+
+For a focused backend test:
 
 ```bash
 scripts/gate.sh tests/test_x.py -k test_name
 ```
 
 Pytest generates `htmlcov/index.html` by default. Use `--no-cov` to skip coverage.
+Focused runs through `scripts/gate.sh` already disable coverage.
 
 Run frontend checks separately when iterating on the client:
 
