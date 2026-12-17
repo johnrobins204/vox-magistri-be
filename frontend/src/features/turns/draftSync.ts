@@ -12,6 +12,95 @@ export function isDraftConflict(error: unknown): boolean {
   return /stale_revision|draft_not_found|draft_not_active/.test(message);
 }
 
+function isDraftInSync(
+  server: TurnDraft,
+  prompt: string,
+  plan: TurnDraftPlan,
+): boolean {
+  return (
+    server.prompt === prompt &&
+    JSON.stringify(server.plan) === JSON.stringify(plan)
+  );
+}
+
+interface DraftSaveRefs {
+  turnDraftRef: { current: TurnDraft | null };
+  desiredPromptRef: { current: string };
+  desiredPlanRef: { current: TurnDraftPlan };
+  desiredVersionRef: { current: number };
+  turnSessionRef: { current: string };
+}
+
+interface DraftSaveCallbacks {
+  adoptTurnDraft: (next: TurnDraft, replaceLocal?: boolean) => void;
+  setDraft: (value: string) => void;
+  setTurnPlan: (plan: TurnDraftPlan) => void;
+  setDraftSaving: (saving: boolean) => void;
+  setSaveError: (hasError: boolean) => void;
+  setErrorText: (value: string) => void;
+}
+
+function reconcileSavedDraft(
+  draft: TurnDraft,
+  version: number,
+  refs: DraftSaveRefs,
+  callbacks: DraftSaveCallbacks,
+): void {
+  callbacks.adoptTurnDraft(draft);
+  if (version === refs.desiredVersionRef.current) {
+    refs.desiredPromptRef.current = draft.prompt;
+    refs.desiredPlanRef.current = draft.plan;
+    callbacks.setDraft(draft.prompt);
+    callbacks.setTurnPlan(draft.plan);
+    return;
+  }
+  refs.desiredPlanRef.current = {
+    ...draft.plan,
+    steps: refs.desiredPlanRef.current.steps,
+  };
+}
+
+async function runSaveStep(
+  sessionId: string,
+  operationSession: string,
+  refs: DraftSaveRefs,
+  callbacks: DraftSaveCallbacks,
+): Promise<"continue" | "done" | "failed"> {
+  const server = refs.turnDraftRef.current;
+  if (!sessionId || !server || server.lifecycle !== "active") return "done";
+
+  const prompt = refs.desiredPromptRef.current;
+  const plan = refs.desiredPlanRef.current;
+  const version = refs.desiredVersionRef.current;
+  if (isDraftInSync(server, prompt, plan)) return "done";
+
+  callbacks.setDraftSaving(true);
+  callbacks.setSaveError(false);
+  try {
+    const response = await updateTurnDraft(
+      sessionId,
+      server.draft_id,
+      server.revision,
+      prompt,
+      plan,
+    );
+    if (refs.turnSessionRef.current !== operationSession) return "failed";
+    reconcileSavedDraft(response.draft, version, refs, callbacks);
+    return "continue";
+  } catch (error) {
+    if (refs.turnSessionRef.current !== operationSession) return "failed";
+    callbacks.setSaveError(true);
+    callbacks.setErrorText(
+      error instanceof Error ? error.message : "Draft update failed",
+    );
+    return "failed";
+  } finally {
+    if (refs.turnSessionRef.current === operationSession) {
+      callbacks.setDraftSaving(false);
+    }
+  }
+}
+
 interface UseDraftSyncParams {
   sessionId: string;
   turnSessionRef: { current: string };
@@ -60,53 +149,30 @@ export function useDraftSync({
       return saveRunRef.current;
     }
     const operationSession = sessionId;
+    const refs: DraftSaveRefs = {
+      turnDraftRef,
+      desiredPromptRef,
+      desiredPlanRef,
+      desiredVersionRef,
+      turnSessionRef,
+    };
+    const callbacks: DraftSaveCallbacks = {
+      adoptTurnDraft,
+      setDraft,
+      setTurnPlan,
+      setDraftSaving,
+      setSaveError,
+      setErrorText,
+    };
     const run = (async () => {
       while (true) {
-        const server = turnDraftRef.current;
-        if (!sessionId || !server || server.lifecycle !== "active") return true;
-        const prompt = desiredPromptRef.current;
-        const plan = desiredPlanRef.current;
-        const version = desiredVersionRef.current;
-        if (
-          server.prompt === prompt &&
-          JSON.stringify(server.plan) === JSON.stringify(plan)
-        ) {
-          return true;
-        }
-        setDraftSaving(true);
-        setSaveError(false);
-        try {
-          const response = await updateTurnDraft(
-            sessionId,
-            server.draft_id,
-            server.revision,
-            prompt,
-            plan,
-          );
-          if (turnSessionRef.current !== operationSession) return false;
-          adoptTurnDraft(response.draft);
-          if (version === desiredVersionRef.current) {
-            desiredPromptRef.current = response.draft.prompt;
-            desiredPlanRef.current = response.draft.plan;
-            setDraft(response.draft.prompt);
-            setTurnPlan(response.draft.plan);
-          } else {
-            desiredPlanRef.current = {
-              ...response.draft.plan,
-              steps: desiredPlanRef.current.steps,
-            };
-          }
-        } catch (error) {
-          if (turnSessionRef.current !== operationSession) return false;
-          setSaveError(true);
-          setErrorText(
-            error instanceof Error ? error.message : "Draft update failed",
-          );
-          return false;
-        } finally {
-          if (turnSessionRef.current === operationSession)
-            setDraftSaving(false);
-        }
+        const result = await runSaveStep(
+          sessionId,
+          operationSession,
+          refs,
+          callbacks,
+        );
+        if (result !== "continue") return result === "done";
       }
     })();
     saveRunRef.current = run;
