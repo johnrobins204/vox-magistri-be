@@ -28,7 +28,8 @@ def test_manual_pin_is_not_added_to_edit_admin_roll_or_command_renderers():
     assert "editing ? (" in text
     assert "<AdminCard" in text
     assert 'if (message.role === "assistant" && rollMeta(message))' in text
-    assert 'message.role === "user" &&' in text and 'hasTool(' in text
+    assert 'message.role === "user" &&' in text
+    assert "hasTool(" in text
 
 
 def test_manual_pin_uses_no_forbidden_backend_or_alternate_approval_api():
@@ -51,7 +52,8 @@ def test_app_manual_pin_creates_once_prepends_and_does_not_open_builder():
 def test_app_manual_pin_failure_and_retry_are_local():
     app = (ROOT / "frontend/src/App.tsx").read_text()
     shell = (ROOT / "frontend/src/shared/shell/useWorkspaceShell.ts").read_text()
-    assert "setPinError" not in app and "setPinError" not in shell
+    assert "setPinError" not in app
+    assert "setPinError" not in shell
     assert "onManualPin" in app
     assert "throw error" in shell
 

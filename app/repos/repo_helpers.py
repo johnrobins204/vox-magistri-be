@@ -7,6 +7,12 @@ from app.models.character.character import Character
 from app.models.encounter import EncounterState
 from app.schemas.turn import TurnDraft, TurnDraftValidation
 
+_MAX_PAYLOAD_CHARS = 65536
+_MAX_RECEIPT_ID_CHARS = 128
+_MAX_DISPLAY_ERROR_CHARS = 2000
+_DIGEST_HEX_LEN = 24
+_AUDIT_FIELD_LIMITS = {"source": 64, "command": 64, "target_type": 32, "target_id": 64, "outcome": 32, "reason": 500}
+
 
 def deepcopy_json(value: Any) -> Any:
     return None if value is None else json.loads(json.dumps(value))
@@ -172,7 +178,7 @@ def prepare_economy(value: Any) -> dict[str, Any] | None:
         return None
     if not isinstance(value, dict):
         raise ValueError("economy result must be a dictionary or None")
-    if len(json.dumps(value)) > 65536:
+    if len(json.dumps(value)) > _MAX_PAYLOAD_CHARS:
         raise ValueError("economy result is too large")
     return deepcopy_json(value)
 
@@ -184,20 +190,13 @@ def validate_audit(audit: dict[str, Any] | None, *, required: bool = False) -> N
         return
     if not isinstance(audit, dict):
         raise ValueError("turn audit must be a dictionary")
-    audit_fields = {"source", "command", "target_type", "target_id", "outcome", "reason"}
+    audit_fields = set(_AUDIT_FIELD_LIMITS)
     unknown = set(audit) - audit_fields
     if unknown:
         raise ValueError(f"unknown turn audit fields: {sorted(unknown)}")
     if set(audit) != audit_fields:
         raise ValueError("turn audit fields are incomplete")
-    for field, limit in {
-        "source": 64,
-        "command": 64,
-        "target_type": 32,
-        "target_id": 64,
-        "outcome": 32,
-        "reason": 500,
-    }.items():
+    for field, limit in _AUDIT_FIELD_LIMITS.items():
         value = audit[field]
         if not isinstance(value, str) or not value or len(value) > limit:
             raise ValueError(f"invalid bounded turn audit {field}")
@@ -233,11 +232,11 @@ def prepare_message_revision(
     old_canon: int | None,
     existing_meta_text: str,
     *,
-    content: str | None,
-    canon: bool | None,
-    meta: dict[str, Any] | None,
-    reason: str,
-    now: str,
+    content: str | None = None,
+    canon: bool | None = None,
+    meta: dict[str, Any] | None = None,
+    reason: str = "",
+    now: str = "",
 ) -> tuple[str | None, int, str]:
     merged, _ = merge_message_meta(existing_meta_text, meta)
     new_content = old_content
@@ -269,17 +268,17 @@ def build_session_state_update(
     )
 
 
-def validate_audit_target(
+def validate_audit_target(  # noqa: PLR0913
     audit: dict[str, Any],
     *,
-    existing_character: dict[str, Any] | None,
-    existing_encounter: dict[str, Any] | None,
-    character_supplied: bool,
-    character_data: dict[str, Any] | None,
-    encounter_supplied: bool,
-    encounter_data: dict[str, Any] | None,
-    economy_supplied: bool,
-    economy_data: dict[str, Any] | None,
+    existing_character: dict[str, Any] | None = None,
+    existing_encounter: dict[str, Any] | None = None,
+    character_supplied: bool = False,
+    character_data: dict[str, Any] | None = None,
+    encounter_supplied: bool = False,
+    encounter_data: dict[str, Any] | None = None,
+    economy_supplied: bool = False,
+    economy_data: dict[str, Any] | None = None,
 ) -> None:
     target_type = audit["target_type"]
     target_id = audit["target_id"]
@@ -333,7 +332,93 @@ def build_entity_list_query(
     return f"SELECT * FROM world_entities{where} ORDER BY updated_at DESC, id ASC", params
 
 
-def prepare_commit_message_bundle(
+def _resolve_final_intent_content(
+    final_intent: dict[str, Any] | None,
+    prepared: dict[str, Any],
+) -> str:
+    if final_intent is None:
+        content = str(prepared.get("prompt") or "") or str(prepared.get("narration") or "") or "Committed turn declaration"
+    else:
+        if not isinstance(final_intent, dict):
+            raise ValueError("final intent must be a dictionary")
+        content = final_intent.get("content")
+    if not isinstance(content, str) or not content or len(content) > _MAX_PAYLOAD_CHARS:
+        raise ValueError("invalid committed turn final intent")
+    return content
+
+
+def _resolve_receipt_payload(
+    receipt: dict[str, Any] | None,
+    identity_text: str,
+    prepared: dict[str, Any],
+) -> tuple[str, dict[str, Any]]:
+    if receipt is None:
+        evidence: Any = {"outcomes": prepared.get("outcomes"), "tool_results": prepared.get("tool_results")}
+        receipt_identity: Any = f"receipt:{identity_text}"
+    else:
+        if not isinstance(receipt, dict):
+            raise ValueError("receipt must be a dictionary")
+        receipt_identity = receipt.get("identity")
+        evidence = receipt.get("evidence")
+    if not isinstance(receipt_identity, str) or not receipt_identity or len(receipt_identity) > _MAX_RECEIPT_ID_CHARS:
+        raise ValueError("invalid committed turn receipt identity")
+    if not isinstance(evidence, dict):
+        raise ValueError("committed turn receipt evidence must be a dictionary")
+    return receipt_identity, evidence
+
+
+def _extract_committed_effects(prepared: dict[str, Any]) -> list[dict[str, Any]]:
+    committed_effects: list[dict[str, Any]] = []
+    for item in (prepared.get("tool_results") or []) + (prepared.get("outcomes") or []):
+        if not isinstance(item, dict):
+            continue
+        result = item.get("result")
+        if not isinstance(result, dict):
+            continue
+        meta = result.get("meta")
+        if isinstance(meta, dict) and isinstance(meta.get("committed_effect"), dict):
+            effect = deepcopy_json(meta["committed_effect"])
+            if effect not in committed_effects:
+                committed_effects.append(effect)
+    return committed_effects
+
+
+def _serialize_audit(audit: dict[str, Any] | None) -> dict[str, Any] | None:
+    if not isinstance(audit, dict):
+        return None
+    timestamp = audit.get("timestamp")
+    return deepcopy_json({**audit, "timestamp": timestamp.isoformat() if isinstance(timestamp, datetime) else timestamp})
+
+
+def _build_turn_resolution(
+    prepared: dict[str, Any],
+    identity_text: str,
+    receipt_id: str,
+    receipt_identity: str,
+    resolution_ctx: dict[str, Any],
+) -> dict[str, Any]:
+    resolution_plan = prepared.get("plan") or resolution_ctx["plan"]
+    return {
+        "turn_id": resolution_ctx["turn_id"],
+        "draft_id": resolution_ctx["draft_id"],
+        "revision": resolution_ctx["revision"],
+        "turn_identity": identity_text,
+        "receipt_id": receipt_id,
+        "receipt_identity": receipt_identity,
+        "prompt": prepared.get("prompt") or resolution_ctx["prompt"],
+        "plan": deepcopy_json(resolution_plan),
+        "normalized_plan": deepcopy_json(resolution_plan),
+        "outcomes": deepcopy_json(prepared.get("outcomes") or []),
+        "tool_results": deepcopy_json(prepared.get("tool_results") or []),
+        "committed_effects": deepcopy_json(_extract_committed_effects(prepared)),
+        "character": deepcopy_json(resolution_ctx["character"]),
+        "encounter": deepcopy_json(resolution_ctx["encounter"]),
+        "economy": deepcopy_json(resolution_ctx["economy"]),
+        "audit": _serialize_audit(resolution_ctx["audit"]),
+    }
+
+
+def prepare_commit_message_bundle(  # noqa: PLR0913
     session_id: str,
     identity_text: str,
     final_intent: dict[str, Any] | None,
@@ -350,87 +435,17 @@ def prepare_commit_message_bundle(
     economy: dict[str, Any] | None,
     audit: dict[str, Any] | None,
 ) -> dict[str, Any]:
-    digest = hashlib.sha256(f"{session_id}:{identity_text}".encode()).hexdigest()[:24]
+    digest = hashlib.sha256(f"{session_id}:{identity_text}".encode()).hexdigest()[:_DIGEST_HEX_LEN]
     final_id = f"turn-final-{digest}"
     receipt_id = f"turn-receipt-{digest}"
 
-    if final_intent is None:
-        content = str(prepared.get("prompt") or "")
-        if not content:
-            content = str(prepared.get("narration") or "")
-        if not content:
-            content = "Committed turn declaration"
-    else:
-        if not isinstance(final_intent, dict):
-            raise ValueError("final intent must be a dictionary")
-        content = final_intent.get("content")
-    if not isinstance(content, str) or not content or len(content) > 65536:
-        raise ValueError("invalid committed turn final intent")
+    content = _resolve_final_intent_content(final_intent, prepared)
+    receipt_identity, base_evidence = _resolve_receipt_payload(receipt, identity_text, prepared)
 
-    if receipt is None:
-        evidence = {
-            "outcomes": prepared.get("outcomes"),
-            "tool_results": prepared.get("tool_results"),
-        }
-        receipt_identity = f"receipt:{identity_text}"
-    else:
-        if not isinstance(receipt, dict):
-            raise ValueError("receipt must be a dictionary")
-        receipt_identity = receipt.get("identity")
-        evidence = receipt.get("evidence")
-    if not isinstance(receipt_identity, str) or not receipt_identity or len(receipt_identity) > 128:
-        raise ValueError("invalid committed turn receipt identity")
-    if not isinstance(evidence, dict):
-        raise ValueError("committed turn receipt evidence must be a dictionary")
-
-    committed_effects: list[dict[str, Any]] = []
-    for item in (prepared.get("tool_results") or []) + (prepared.get("outcomes") or []):
-        if not isinstance(item, dict):
-            continue
-        result = item.get("result")
-        if not isinstance(result, dict):
-            continue
-        meta = result.get("meta")
-        if isinstance(meta, dict) and isinstance(meta.get("committed_effect"), dict):
-            effect = deepcopy_json(meta["committed_effect"])
-            if effect not in committed_effects:
-                committed_effects.append(effect)
-
-    persisted_audit = None
-    if isinstance(audit, dict):
-        persisted_audit = deepcopy_json(
-            {
-                **audit,
-                "timestamp": (
-                    audit["timestamp"].isoformat()
-                    if isinstance(audit.get("timestamp"), datetime)
-                    else audit.get("timestamp")
-                ),
-            }
-        )
-    resolution_plan = prepared.get("plan") or plan
-    resolution = {
-        "turn_id": turn_id,
-        "draft_id": draft_id,
-        "revision": revision,
-        "turn_identity": identity_text,
-        "receipt_id": receipt_id,
-        "receipt_identity": receipt_identity,
-        "prompt": prepared.get("prompt") or prompt,
-        "plan": deepcopy_json(resolution_plan),
-        "normalized_plan": deepcopy_json(resolution_plan),
-        "outcomes": deepcopy_json(prepared.get("outcomes") or []),
-        "tool_results": deepcopy_json(prepared.get("tool_results") or []),
-        "committed_effects": deepcopy_json(committed_effects),
-        "character": deepcopy_json(character),
-        "encounter": deepcopy_json(encounter),
-        "economy": deepcopy_json(economy),
-        "audit": persisted_audit,
-    }
-    evidence = deepcopy_json(evidence)
-    evidence["resolution"] = resolution
-    receipt_text = json.dumps(evidence)
-    if len(receipt_text) > 65536:
+    evidence = deepcopy_json(base_evidence)
+    res_ctx = {"turn_id": turn_id, "draft_id": draft_id, "revision": revision, "prompt": prompt, "plan": plan, "character": character, "encounter": encounter, "economy": economy, "audit": audit}
+    evidence["resolution"] = _build_turn_resolution(prepared, identity_text, receipt_id, receipt_identity, res_ctx)
+    if len(json.dumps(evidence)) > _MAX_PAYLOAD_CHARS:
         raise ValueError("committed turn receipt evidence is too large")
 
     receipt_content = (
@@ -438,8 +453,9 @@ def prepare_commit_message_bundle(
         if isinstance(receipt, dict) and isinstance(receipt.get("content"), str)
         else f"Committed turn {identity_text}: mechanical receipt"
     )
-    if len(receipt_content) > 65536:
+    if len(receipt_content) > _MAX_PAYLOAD_CHARS:
         raise ValueError("committed turn receipt content is too large")
+
     return {
         "final_id": final_id,
         "receipt_id": receipt_id,
@@ -447,18 +463,8 @@ def prepare_commit_message_bundle(
         "receipt_content": receipt_content,
         "receipt_identity": receipt_identity,
         "evidence": evidence,
-        "final_meta": {
-            "kind": "narrative",
-            "turn_identity": identity_text,
-            "final_intent": True,
-        },
-        "receipt_meta": {
-            "kind": "admin",
-            "turn_identity": identity_text,
-            "receipt": True,
-            "receipt_identity": receipt_identity,
-            "evidence": deepcopy_json(evidence),
-        },
+        "final_meta": {"kind": "narrative", "turn_identity": identity_text, "final_intent": True},
+        "receipt_meta": {"kind": "admin", "turn_identity": identity_text, "receipt": True, "receipt_identity": receipt_identity, "evidence": deepcopy_json(evidence)},
     }
 
 
@@ -479,9 +485,7 @@ def validate_committed_turn_display(
 ) -> None:
     if status not in {"success", "display_failed"}:
         raise ValueError("invalid committed turn display status")
-    if narration is not None and (not isinstance(narration, str) or len(narration) > 65536):
+    if narration is not None and (not isinstance(narration, str) or len(narration) > _MAX_PAYLOAD_CHARS):
         raise ValueError("invalid committed turn narration")
-    if display_error is not None and (
-        not isinstance(display_error, str) or len(display_error) > 2000
-    ):
+    if display_error is not None and (not isinstance(display_error, str) or len(display_error) > _MAX_DISPLAY_ERROR_CHARS):
         raise ValueError("invalid committed turn display error")

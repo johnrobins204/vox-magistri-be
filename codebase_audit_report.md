@@ -1,7 +1,7 @@
 # Deterministic Codebase Audit Report
-- **Generated:** 2026-12-16 22:13:20 UTC
+- **Generated:** 2026-12-17 00:11:26 UTC
 - **Root:** vox-magistri-be
-- **Owned files:** 559
+- **Owned files:** 558
 - **Scope contract:** docs/audit/audit-scope.json
 
 Only analyzer-complete sections may be treated as findings. TOOL-ERROR sections are inventory evidence, not code defects.
@@ -11,10 +11,10 @@ Only analyzer-complete sections may be treated as findings. TOOL-ERROR sections 
 | Extension | Files | Lines |
 | :--- | ---: | ---: |
 | `.css` | 33 | 4,151 |
-| `.py` | 378 | 66,974 |
-| `.ts` | 73 | 10,247 |
+| `.py` | 378 | 67,089 |
+| `.ts` | 72 | 10,224 |
 | `.tsx` | 75 | 10,892 |
-| **Total** | **559** | **92,264** |
+| **Total** | **558** | **92,356** |
 
 ### Top 15 largest owned files
 
@@ -146,17 +146,7 @@ app/services/character_mutations.py:47:26: PLR2004 Magic value used in compariso
 app/services/character_mutations.py:65:16: PLR2004 Magic value used in comparison, consider replacing `20` with a constant variable
 app/services/character_mutations.py:89:22: PLR2004 Magic value used in comparison, consider replacing `20` with a constant variable
 app/services/encounter_transitions.py:168:41: PLR2004 Magic value used in comparison, consider replacing `8` with a constant variable
-app/services/game_mutation_service.py:102:9: C901 `prepare` is too complex (22 > 10)
-app/services/game_mutation_service.py:102:9: PLR0912 Too many branches (24 > 12)
-app/services/game_mutation_service.py:102:9: PLR0915 Too many statements (68 > 50)
-app/services/game_mutation_workflow.py:50:9: C901 `execute_attack` is too complex (17 > 10)
-app/services/game_mutation_workflow.py:50:9: PLR0912 Too many branches (16 > 12)
-app/services/game_mutation_workflow.py:56:90: PLR2004 Magic value used in comparison, consider replacing `999` with a constant variable
-app/services/game_mutation_workflow.py:58:83: PLR2004 Magic value used in comparison, consider replacing `64` with a constant variable
-app/services/game_mutation_workflow.py:60:80: PLR2004 Magic value used in comparison, consider replacing `64` with a constant variable
-app/services/game_mutation_workflow.py:109:35: PLR2004 Magic value used in comparison, consider replacing `404` with a constant variable
-app/services/game_mutation_workflow.py:114:35: PLR2004 Magic value used in comparison, consider replacing `400` with a constant variable
-app/services/game_mutation_workflow.py:116:35: PLR2004 Magic value used in comparison, consider replacing `409` with a constant variable
+app/services/game_mutation_service.py:103:5: PLR0913 Too many arguments in function definition (6 > 5)
 app/services/inference_service.py:739:9: PLR0913 Too many arguments in function definition (8 > 5)
 app/services/inference_service.py:874:9: PLR0913 Too many arguments in function definition (6 > 5)
 app/services/inference_service.py:1006:9: PLR0913 Too many arguments in function definition (6 > 5)
@@ -189,7 +179,7 @@ scripts/ingestion/rules_conditions.py:97:5: C901 `build_records` is too complex 
 scripts/sync_open5e.py:65:32: PLR2004 Magic value used in comparison, consider replacing `429` with a constant variable
 scripts/sync_open5e.py:65:59: PLR2004 Magic value used in comparison, consider replacing `500` with a constant variable
 scripts/sync_open5e.py:70:34: PLR2004 Magic value used in comparison, consider replacing `400` with a constant variable
-Found 150 errors.
+Found 140 errors.
 Classification: analyzer-complete
 ```
 
@@ -204,14 +194,8 @@ Classification: analyzer-complete
     F 92:0 remove_participant - C (18)
     F 148:0 apply_combat_outcome - C (13)
     F 43:0 advance_turn - C (12)
-/home/johnro/vox-magistri-be/app/services/game_mutation_service.py
-    M 102:4 GameMutationService.prepare - D (30)
-    C 64:0 GameMutationService - C (12)
 /home/johnro/vox-magistri-be/app/services/adjudication_pipeline.py
     F 87:0 _fallback_outcome - C (18)
-/home/johnro/vox-magistri-be/app/services/game_mutation_workflow.py
-    M 50:4 GameMutationWorkflow.execute_attack - D (30)
-    C 19:0 GameMutationWorkflow - C (13)
 /home/johnro/vox-magistri-be/app/reference/classes.py
     C 34:0 ClassCatalogEntry - C (11)
 /home/johnro/vox-magistri-be/app/models/encounter.py
@@ -322,8 +306,8 @@ Classification: analyzer-complete
 /home/johnro/vox-magistri-be/scripts/ingestion/armor.py
     F 58:0 build_records - C (16)
 
-80 blocks (classes, functions, methods) analyzed.
-Average complexity: C (16.75)
+76 blocks (classes, functions, methods) analyzed.
+Average complexity: C (16.513157894736842)
 Classification: analyzer-complete
 ```
 
@@ -355,12 +339,7 @@ Classification: analyzer-complete
 ## Ruff test hygiene
 
 ```text
-tests/inference/test_playboard_zones.py:27:5: PT018 Assertion should be broken down into multiple parts
-tests/inference/test_playboard_zones.py:40:5: PT018 Assertion should be broken down into multiple parts
-tests/world/test_manual_world_pin_frontend.py:31:5: PT018 Assertion should be broken down into multiple parts
-tests/world/test_manual_world_pin_frontend.py:54:5: PT018 Assertion should be broken down into multiple parts
-Found 4 errors.
-No fixes available (4 hidden fixes can be enabled with the `--unsafe-fixes` option).
+All checks passed!
 Classification: analyzer-complete
 ```
 
@@ -542,20 +521,6 @@ Classification: tool-error
   i Please refactor this function to reduce its complexity score from 17 to the max allowed complexity 15.
   
 
-/home/johnro/vox-magistri-be/frontend/src/features/session/components/NarrativeBubble.tsx:12:17 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
-
-  ! Excessive complexity of 33 detected (max: 15).
-  
-    10 │ import type { NarrativeBubbleProps, PinStatus } from "../types";
-    11 │ 
-  > 12 │ export function NarrativeBubble({
-       │                 ^^^^^^^^^^^^^^^
-    13 │   message,
-    14 │   entities,
-  
-  i Please refactor this function to reduce its complexity score from 33 to the max allowed complexity 15.
-  
-
 /home/johnro/vox-magistri-be/frontend/src/features/session/useComposer.ts:80:69 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
 
   ! Excessive complexity of 17 detected (max: 15).
@@ -582,6 +547,20 @@ Classification: tool-error
     56 │       return { visible: messages, hiddenCount: 0 };
   
   i Please refactor this function to reduce its complexity score from 16 to the max allowed complexity 15.
+  
+
+/home/johnro/vox-magistri-be/frontend/src/features/session/useSessionSocket.ts:247:35 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
+
+  ! Excessive complexity of 18 detected (max: 15).
+  
+    245 │     };
+    246 │ 
+  > 247 │     socket.onmessage = (rawEvent) => {
+        │                                   ^^^
+    248 │       if (disposed) return;
+    249 │ 
+  
+  i Please refactor this function to reduce its complexity score from 18 to the max allowed complexity 15.
   
 
 /home/johnro/vox-magistri-be/frontend/src/features/turns/draftSync.ts:63:27 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
@@ -612,6 +591,34 @@ Classification: tool-error
   i Please refactor this function to reduce its complexity score from 26 to the max allowed complexity 15.
   
 
+/home/johnro/vox-magistri-be/frontend/src/features/session/components/NarrativeBubble.tsx:12:17 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
+
+  ! Excessive complexity of 33 detected (max: 15).
+  
+    10 │ import type { NarrativeBubbleProps, PinStatus } from "../types";
+    11 │ 
+  > 12 │ export function NarrativeBubble({
+       │                 ^^^^^^^^^^^^^^^
+    13 │   message,
+    14 │   entities,
+  
+  i Please refactor this function to reduce its complexity score from 33 to the max allowed complexity 15.
+  
+
+/home/johnro/vox-magistri-be/frontend/src/shared/lib/manualWorldPin.ts:45:10 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
+
+  ! Excessive complexity of 17 detected (max: 15).
+  
+    43 │ }
+    44 │ 
+  > 45 │ function boundedNotes(narration: string, selection: string): string {
+       │          ^^^^^^^^^^^^
+    46 │   const ranges = sentenceRanges(narration)
+    47 │   const selectionIndex = narration.indexOf(selection)
+  
+  i Please refactor this function to reduce its complexity score from 17 to the max allowed complexity 15.
+  
+
 /home/johnro/vox-magistri-be/frontend/src/features/session/useSessionSync.ts:73:22 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
 
   ! Excessive complexity of 18 detected (max: 15).
@@ -639,57 +646,8 @@ Classification: tool-error
   i Please refactor this function to reduce its complexity score from 28 to the max allowed complexity 15.
   
 
-/home/johnro/vox-magistri-be/frontend/src/features/session/useSessionSocket.ts:247:35 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
-
-  ! Excessive complexity of 19 detected (max: 15).
-  
-    245 │     };
-    246 │ 
-  > 247 │     socket.onmessage = (rawEvent) => {
-        │                                   ^^^
-    248 │       if (disposed) return;
-    249 │ 
-  
-  i Please refactor this function to reduce its complexity score from 19 to the max allowed complexity 15.
-  
-
-/home/johnro/vox-magistri-be/frontend/src/features/session/useSessionSocket.ts:221:3 lint/correctness/useExhaustiveDependencies ━━━━━━━━━━
-
-  ! This hook does not specify all of its dependencies: streamingByMessageId[event.message_id]
-  
-    219 │   );
-    220 │ 
-  > 221 │   useEffect(() => {
-        │   ^^^^^^^^^
-    222 │     if (!sessionId) {
-    223 │       setConnectionState("closed");
-  
-  i This dependency is not specified in the hook dependency list.
-  
-    284 │         case "token": {
-    285 │           const nextContent =
-  > 286 │             (streamingByMessageId[event.message_id] ?? "") + event.content;
-        │              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    287 │           setStreamingByMessageId((prev) => ({
-    288 │             ...prev,
-  
-
-/home/johnro/vox-magistri-be/frontend/src/shared/lib/manualWorldPin.ts:45:10 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
-
-  ! Excessive complexity of 17 detected (max: 15).
-  
-    43 │ }
-    44 │ 
-  > 45 │ function boundedNotes(narration: string, selection: string): string {
-       │          ^^^^^^^^^^^^
-    46 │   const ranges = sentenceRanges(narration)
-    47 │   const selectionIndex = narration.indexOf(selection)
-  
-  i Please refactor this function to reduce its complexity score from 17 to the max allowed complexity 15.
-  
-
-Checked 148 files in 26ms. No fixes applied.
-Found 22 warnings.
+Checked 147 files in 28ms. No fixes applied.
+Found 21 warnings.
 Classification: analyzer-complete
 ```
 
@@ -697,14 +655,7 @@ Classification: analyzer-complete
 
 ```text
 
-  warn no-orphans: src/shared/lib/streaming.ts
-    -
-
-  error shared-no-feature-imports: src/shared/lib/character.audit.test.ts → src/features/session/sessionCharacter.ts
-    -
-
-
-x 2 dependency violations (1 errors, 1 warnings). 167 modules, 531 dependencies cruised.
+✔ no dependency violations found (166 modules, 531 dependencies cruised)
 
 Classification: analyzer-complete
 ```
@@ -1676,8 +1627,8 @@ Clone found (python):
    [1m[32mapp/reference/armor.py[39m[22m [11:6 - 21:9]
 
 Clone found (python):
- - [1m[32mapp/services/game_mutation_service.py[39m[22m [256:9 - 266:11] (10 lines, 103 tokens)
-   [1m[32mapp/services/game_mutation_service.py[39m[22m [92:9 - 102:8]
+ - [1m[32mapp/services/game_mutation_service.py[39m[22m [287:9 - 297:11] (10 lines, 103 tokens)
+   [1m[32mapp/services/game_mutation_service.py[39m[22m [255:9 - 265:8]
 
 Clone found (python):
  - [1m[32mapp/type_defs.py[39m[22m [55:5 - 65:2] (10 lines, 122 tokens)
@@ -1702,15 +1653,15 @@ Clone found (python):
 [90m├────────────[39m[90m┼────────────────[39m[90m┼─────────────[39m[90m┼──────────────[39m[90m┼──────────────[39m[90m┼──────────────────[39m[90m┼───────────────────┤[39m
 [90m│[39m tsx        [90m│[39m 74             [90m│[39m 10817       [90m│[39m 106171       [90m│[39m 21           [90m│[39m 360 (3.33%)      [90m│[39m 2839 (2.67%)      [90m│[39m
 [90m├────────────[39m[90m┼────────────────[39m[90m┼─────────────[39m[90m┼──────────────[39m[90m┼──────────────[39m[90m┼──────────────────[39m[90m┼───────────────────┤[39m
-[90m│[39m typescript [90m│[39m 69             [90m│[39m 10158       [90m│[39m 93596        [90m│[39m 3            [90m│[39m 58 (0.57%)       [90m│[39m 550 (0.59%)       [90m│[39m
+[90m│[39m typescript [90m│[39m 68             [90m│[39m 10136       [90m│[39m 93422        [90m│[39m 3            [90m│[39m 58 (0.57%)       [90m│[39m 550 (0.59%)       [90m│[39m
 [90m├────────────[39m[90m┼────────────────[39m[90m┼─────────────[39m[90m┼──────────────[39m[90m┼──────────────[39m[90m┼──────────────────[39m[90m┼───────────────────┤[39m
 [90m│[39m css        [90m│[39m 33             [90m│[39m 4118        [90m│[39m 25144        [90m│[39m 1            [90m│[39m 12 (0.29%)       [90m│[39m 115 (0.46%)       [90m│[39m
 [90m├────────────[39m[90m┼────────────────[39m[90m┼─────────────[39m[90m┼──────────────[39m[90m┼──────────────[39m[90m┼──────────────────[39m[90m┼───────────────────┤[39m
-[90m│[39m python     [90m│[39m 368            [90m│[39m 63966       [90m│[39m 563995       [90m│[39m 151          [90m│[39m 2683 (4.19%)     [90m│[39m 22593 (4.01%)     [90m│[39m
+[90m│[39m python     [90m│[39m 368            [90m│[39m 64081       [90m│[39m 564710       [90m│[39m 151          [90m│[39m 2683 (4.19%)     [90m│[39m 22593 (4%)        [90m│[39m
 [90m├────────────[39m[90m┼────────────────[39m[90m┼─────────────[39m[90m┼──────────────[39m[90m┼──────────────[39m[90m┼──────────────────[39m[90m┼───────────────────┤[39m
-[90m│[39m [1mTotal:[22m     [90m│[39m 614            [90m│[39m 94218       [90m│[39m 841894       [90m│[39m 179          [90m│[39m 3336 (3.54%)     [90m│[39m 28543 (3.39%)     [90m│[39m
+[90m│[39m [1mTotal:[22m     [90m│[39m 613            [90m│[39m 94311       [90m│[39m 842435       [90m│[39m 179          [90m│[39m 3336 (3.54%)     [90m│[39m 28543 (3.39%)     [90m│[39m
 [90m└────────────[39m[90m┴────────────────[39m[90m┴─────────────[39m[90m┴──────────────[39m[90m┴──────────────[39m[90m┴──────────────────[39m[90m┴───────────────────┘[39m
 [90mFound 179 clones.[39m
-[3m[90mDetection time:[39m[23m: 9.807s
+[3m[90mDetection time:[39m[23m: 6.962s
 Classification: analyzer-complete
 ```

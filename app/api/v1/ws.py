@@ -168,54 +168,82 @@ def _track_reply_task(reply_tasks: set[asyncio.Task], task: asyncio.Task) -> Non
     reply_tasks.add(task)
 
 
+def _subscribe_events(inference: Any, user_id: str) -> Any:
+    subscribe = getattr(inference, "subscribe", None)
+    if not callable(subscribe):
+        return None
+    try:
+        return subscribe(user_id, include_traces=True)
+    except TypeError:
+        return subscribe(user_id)
+
+
+async def _send_stored_terminal(
+    ws: WebSocket, store: Any, session_id: str, user_id: str
+) -> bool:
+    stored = store.get_message(session_id, user_id)
+    if stored is None or stored.get("status") not in TERMINAL_STATUSES:
+        return False
+    status = stored["status"]
+    if status == "completed":
+        reply = find_reply(store, session_id, user_id)
+        if reply is None:
+            await _send_error(ws, "Completed message has no durable reply", message_id=user_id)
+            return True
+        await ws_send(ws, {"type": "entry", "entry": reply})
+        await ws_send(ws, {"type": "done", "message_id": user_id, "reply_id": reply["id"]})
+        return True
+    if status == "error":
+        error = (stored.get("meta") or {}).get("error") or "Inference failed"
+        await _send_error(ws, error, message_id=user_id)
+        return True
+    await ws_send(ws, {"type": "cancelled", "message_id": user_id})
+    return True
+
+
+async def _dispatch_reply_event(
+    ws: WebSocket,
+    store: Any,
+    session_id: str,
+    user_id: str,
+    event: Any,
+    traces: list[dict[str, Any]],
+) -> bool:
+    kind = str(event.kind)
+    if kind == "trace":
+        if event.trace is not None:
+            traces.append(event.trace)
+        return False
+    if kind == "token":
+        await ws_send(ws, {"type": "token", "message_id": user_id, "content": event.text or ""})
+        return False
+    if kind == "done":
+        reply = find_reply(store, session_id, user_id)
+        if reply is None:
+            await _send_error(ws, "Completed message has no durable reply", message_id=user_id)
+            return True
+        reply_event: dict[str, Any] = {"type": "entry", "entry": reply}
+        if traces:
+            reply_event["traces"] = copy.deepcopy(traces)
+        await ws_send(ws, reply_event)
+        await ws_send(ws, {"type": "done", "message_id": user_id, "reply_id": reply["id"]})
+        return True
+    if kind == "cancelled":
+        await ws_send(ws, {"type": "cancelled", "message_id": user_id})
+        return True
+    if kind == "error":
+        await _send_error(ws, event.error or "Inference failed", message_id=user_id)
+        return True
+    return False
+
+
 async def _await_reply(
     ws: WebSocket, store, inference, session_id: str, user_message: dict[str, Any]
 ) -> None:
     """Forward service events for `user_message`; persist/reply ordering is worker-owned."""
     user_id = user_message["id"]
-    subscribe = getattr(inference, "subscribe", None)
-    if callable(subscribe):
-        try:
-            subscription = subscribe(user_id, include_traces=True)
-        except TypeError:
-            subscription = subscribe(user_id)
-    else:
-        subscription = None
+    subscription = _subscribe_events(inference, user_id)
     traces: list[dict[str, Any]] = []
-
-    async def send_stored_terminal() -> bool:
-        stored = store.get_message(session_id, user_id)
-        if stored is None or stored.get("status") not in TERMINAL_STATUSES:
-            return False
-        status = stored["status"]
-        if status == "completed":
-            reply = find_reply(store, session_id, user_id)
-            if reply is None:
-                await _send_error(
-                    ws,
-                    "Completed message has no durable reply",
-                    message_id=user_id,
-                )
-                return True
-            await ws_send(ws, {"type": "entry", "entry": reply})
-            await ws_send(
-                ws,
-                {
-                    "type": "done",
-                    "message_id": user_id,
-                    "reply_id": reply["id"],
-                },
-            )
-            return True
-        if status == "error":
-            await _send_error(
-                ws,
-                (stored.get("meta") or {}).get("error") or "Inference failed",
-                message_id=user_id,
-            )
-            return True
-        await ws_send(ws, {"type": "cancelled", "message_id": user_id})
-        return True
 
     try:
         try:
@@ -228,61 +256,17 @@ async def _await_reply(
                         events = []
 
                     for event in events:
-                        kind = str(event.kind)
-                        if kind == "trace":
-                            if event.trace is not None:
-                                traces.append(event.trace)
-                        elif kind == "token":
-                            await ws_send(
-                                ws,
-                                {
-                                    "type": "token",
-                                    "message_id": user_id,
-                                    "content": event.text or "",
-                                },
-                            )
-                        elif kind == "done":
-                            reply = find_reply(store, session_id, user_id)
-                            if reply is None:
-                                await _send_error(
-                                    ws,
-                                    "Completed message has no durable reply",
-                                    message_id=user_id,
-                                )
-                                return
-                            reply_event: dict[str, Any] = {
-                                "type": "entry",
-                                "entry": reply,
-                            }
-                            if traces:
-                                reply_event["traces"] = copy.deepcopy(traces)
-                            await ws_send(ws, reply_event)
-                            await ws_send(
-                                ws,
-                                {
-                                    "type": "done",
-                                    "message_id": user_id,
-                                    "reply_id": reply["id"],
-                                },
-                            )
-                            return
-                        elif kind == "cancelled":
-                            await ws_send(ws, {"type": "cancelled", "message_id": user_id})
-                            return
-                        elif kind == "error":
-                            await _send_error(
-                                ws,
-                                event.error or "Inference failed",
-                                message_id=user_id,
-                            )
+                        if await _dispatch_reply_event(
+                            ws, store, session_id, user_id, event, traces
+                        ):
                             return
 
                     if not events:
-                        if await send_stored_terminal():
+                        if await _send_stored_terminal(ws, store, session_id, user_id):
                             return
                         await asyncio.Future()
         except TimeoutError:
-            if await send_stored_terminal():
+            if await _send_stored_terminal(ws, store, session_id, user_id):
                 return
             await _send_error(ws, "Timed out waiting for reply", message_id=user_id)
     finally:
@@ -290,6 +274,69 @@ async def _await_reply(
             unsubscribe = getattr(inference, "unsubscribe", None)
             if callable(unsubscribe):
                 unsubscribe(user_id, subscription)
+
+
+async def _handle_cancel(
+    ws: WebSocket, session_store: Any, inference: Any, session_id: str, data: dict[str, Any]
+) -> None:
+    message_id = data.get("message_id")
+    if not isinstance(message_id, str) or not message_id:
+        await _send_error(ws, "message_id is required")
+        return
+    message = session_store.get_message(session_id, message_id)
+    if message is None:
+        await _send_error(ws, "Message not found", message_id=message_id)
+        return
+    if message.get("status") in TERMINAL_STATUSES:
+        await _send_error(ws, f"Message is already {message['status']}", message_id=message_id)
+        return
+    if inference is None or not inference.cancel(message_id):
+        await _send_error(ws, "Cancellation could not be recorded", message_id=message_id)
+        return
+    session_store.update_message_status(
+        session_id,
+        message_id,
+        "cancelled",
+        {"updated_by": "cancellation_request"},
+    )
+
+
+async def _handle_status(ws: WebSocket, inference: Any) -> None:
+    queue_position = inference.queue_position(None) if inference is not None else None
+    estimated_wait = inference.estimate_wait(None) if inference is not None else None
+    await ws_send(
+        ws,
+        {
+            "type": "status",
+            "queue_position": queue_position,
+            "estimated_wait_seconds": estimated_wait,
+        },
+    )
+
+
+async def _dispatch_ws_action(
+    ws: WebSocket,
+    session_store: Any,
+    inference: Any,
+    session_id: str,
+    data: dict[str, Any],
+    reply_tasks: set[asyncio.Task],
+) -> None:
+    action = data.get("action")
+    if action == "user_message":
+        task = await _handle_user_message(ws, session_store, inference, session_id, data)
+        if task is not None:
+            _track_reply_task(reply_tasks, task)
+    elif action == "regenerate":
+        task = await _handle_regenerate(ws, session_store, inference, session_id, data)
+        if task is not None:
+            _track_reply_task(reply_tasks, task)
+    elif action == "cancel":
+        await _handle_cancel(ws, session_store, inference, session_id, data)
+    elif action == "status":
+        await _handle_status(ws, inference)
+    else:
+        await _send_error(ws, f"Unknown action: {action}")
 
 
 @router.websocket("/sessions/{session_id}")
@@ -309,10 +356,10 @@ async def ws_session(
         await ws.close(code=1008)
         return
 
+    reply_tasks: set[asyncio.Task] = set()
     try:
         await ws.accept()
         await ws_send(ws, {"type": "snapshot", **build_snapshot(session_store, session_id)})
-        reply_tasks: set[asyncio.Task] = set()
 
         while True:
             try:
@@ -324,59 +371,7 @@ async def ws_session(
             if not isinstance(data, dict):
                 await _send_error(ws, "Expected a JSON object")
                 continue
-
-            action = data.get("action")
-            if action == "user_message":
-                task = await _handle_user_message(ws, session_store, inference, session_id, data)
-                if task is not None:
-                    _track_reply_task(reply_tasks, task)
-            elif action == "regenerate":
-                task = await _handle_regenerate(ws, session_store, inference, session_id, data)
-                if task is not None:
-                    _track_reply_task(reply_tasks, task)
-            elif action == "cancel":
-                message_id = data.get("message_id")
-                if not isinstance(message_id, str) or not message_id:
-                    await _send_error(ws, "message_id is required")
-                else:
-                    message = session_store.get_message(session_id, message_id)
-                    if message is None:
-                        await _send_error(ws, "Message not found", message_id=message_id)
-                    elif message.get("status") in TERMINAL_STATUSES:
-                        await _send_error(
-                            ws,
-                            f"Message is already {message['status']}",
-                            message_id=message_id,
-                        )
-                    elif inference is None or not inference.cancel(message_id):
-                        await _send_error(
-                            ws,
-                            "Cancellation could not be recorded",
-                            message_id=message_id,
-                        )
-                    else:
-                        session_store.update_message_status(
-                            session_id,
-                            message_id,
-                            "cancelled",
-                            {"updated_by": "cancellation_request"},
-                        )
-            elif action == "status":
-                queue_position = None
-                estimated_wait = None
-                if inference is not None:
-                    queue_position = inference.queue_position(None)
-                    estimated_wait = inference.estimate_wait(None)
-                await ws_send(
-                    ws,
-                    {
-                        "type": "status",
-                        "queue_position": queue_position,
-                        "estimated_wait_seconds": estimated_wait,
-                    },
-                )
-            else:
-                await _send_error(ws, f"Unknown action: {action}")
+            await _dispatch_ws_action(ws, session_store, inference, session_id, data, reply_tasks)
 
     except WebSocketDisconnect:
         # Client went away; nothing to report.

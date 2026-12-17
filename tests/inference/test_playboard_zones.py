@@ -24,7 +24,9 @@ def test_playboard_persistent_zone_contract():
     assert ".right-rail {" in css
     assert ".board-grid" in css
     assert 'grid-template-areas: "hero table tools"' in css
-    assert '"table"' in css and '"hero"' in css and '"tools"' in css
+    assert '"table"' in css
+    assert '"hero"' in css
+    assert '"tools"' in css
 
 
 def test_playboard_source_and_desktop_responsive_order():
@@ -37,7 +39,9 @@ def test_playboard_source_and_desktop_responsive_order():
     assert table_at < hero_at < tools_at
 
     assert "@media (max-width: 1080px)" in css
-    assert '"table"' in css and '"hero"' in css and '"tools"' in css
+    assert '"table"' in css
+    assert '"hero"' in css
+    assert '"tools"' in css
     assert "Game Table" in app
 
 

@@ -115,12 +115,7 @@ def run(args: str, context: NarrateToolContext) -> NarrateToolResult:
     return {"text": str(reply).rstrip(), "meta": meta}
 
 
-def _run_last_turn(context: NarrateToolContext) -> NarrateToolResult:
-    store = context.get("store")
-    session_id = context.get("session_id")
-    inference = context.get("inference")
-    if inference is None:
-        raise ToolError(_INFERENCE_MISSING)
+def _load_latest_committed_turn(store: Any, session_id: Any) -> tuple[str, dict[str, Any]]:
     if store is None or not isinstance(session_id, str) or not session_id:
         raise ToolError("No committed turn is available.")
     try:
@@ -130,39 +125,36 @@ def _run_last_turn(context: NarrateToolContext) -> NarrateToolResult:
     if not isinstance(turns, list) or not turns:
         raise ToolError("No committed turn is available.")
 
-    def committed_key(turn: Any) -> str:
-        if not isinstance(turn, dict):
-            return ""
-        value = turn.get("committed_at")
-        return str(value) if value is not None else ""
-
     dict_turns = [turn for turn in turns if isinstance(turn, dict)]
     if not dict_turns:
         raise ToolError("No committed turn is available.")
     dated = [turn for turn in dict_turns if turn.get("committed_at") is not None]
-    latest = max(dated, key=committed_key) if dated else dict_turns[0]
+    latest = (
+        max(dated, key=lambda turn: str(turn.get("committed_at") or ""))
+        if dated
+        else dict_turns[0]
+    )
     identity = latest.get("identity") or latest.get("id")
     if not isinstance(identity, str) or not identity:
         raise ToolError("No committed turn is available.")
+    return identity, copy.deepcopy(latest)
 
-    committed_copy = copy.deepcopy(latest)
+
+def _safe_store_call(fn: Any, default: Any) -> Any:
+    try:
+        return fn()
+    except (AttributeError, KeyError, OSError, RuntimeError):
+        return default
+
+
+def _build_last_turn_state(store: Any, session_id: str, committed_copy: dict[str, Any]) -> Any:
     turn_payload = committed_copy.get("turn")
     turn_payload = turn_payload if isinstance(turn_payload, dict) else {}
-    try:
-        character = store.get_character(session_id)
-    except (AttributeError, KeyError, OSError, RuntimeError):
-        character = None
-    try:
-        encounter = store.get_encounter(session_id)
-    except (AttributeError, KeyError, OSError, RuntimeError):
-        encounter = None
-    try:
-        rows = store.list_messages(session_id)
-    except (AttributeError, KeyError, OSError, RuntimeError):
-        rows = []
+    character = _safe_store_call(lambda: store.get_character(session_id), None)
+    encounter = _safe_store_call(lambda: store.get_encounter(session_id), None)
+    rows = _safe_store_call(lambda: store.list_messages(session_id), [])
     canonical = build_bounded_canon_narrative_context(rows)
 
-    params = _voice_params()
     evidence = (
         copy.deepcopy(turn_payload.get("outcomes"))
         if isinstance(turn_payload.get("outcomes"), list)
@@ -178,18 +170,85 @@ def _run_last_turn(context: NarrateToolContext) -> NarrateToolResult:
     intent["canonical_narrative"] = canonical
     intent["narration_contract"] = "last-turn"
     # Replace the copied intent value without mutating the committed turn or store.
-    state = state.model_copy(update={"player_intent": intent})
+    return state.model_copy(update={"player_intent": intent})
+
+
+def _resolve_last_turn_pipeline(
+    context: NarrateToolContext,
+    inference: Any,
+    params: NarratorVoiceParams,
+) -> Any:
     pipeline = context.get("adjudication_pipeline")
-    if pipeline is None:
-        pipeline = AdjudicationPipeline(
-            inference,
-            enable_adjudication=bool(get_settings().prompts.enable_adjudication),
-            voice=params,
-            prompts=get_settings().prompts,
+    if pipeline is not None:
+        return pipeline
+    pipeline = AdjudicationPipeline(
+        inference,
+        enable_adjudication=bool(get_settings().prompts.enable_adjudication),
+        voice=params,
+        prompts=get_settings().prompts,
+    )
+    message_id = context.get("message_id")
+    pipeline.message_id = message_id if isinstance(message_id, str) else None
+    return pipeline
+
+
+def _record_last_turn_failure(
+    store: Any,
+    session_id: str,
+    identity: str,
+    exc: Exception,
+    message_id: Any,
+) -> None:
+    error = f"explicit narration failed: {type(exc).__name__}: {exc}"
+    try:
+        store.save_committed_turn_display(
+            session_id,
+            identity,
+            status="display_failed",
+            display_error=error[:2000],
+            retryable=True,
+            declaration_message_id=message_id,
         )
-        pipeline.message_id = (
-            context.get("message_id") if isinstance(context.get("message_id"), str) else None
+    except (AttributeError, KeyError, OSError, RuntimeError) as save_exc:
+        logger.warning(
+            "narrate.last_turn_display_failure",
+            extra={"error_type": type(save_exc).__name__, "turn_identity": identity},
         )
+    try:
+        store.create_message(
+            session_id,
+            str(uuid.uuid4()),
+            {
+                "role": "assistant",
+                "content": "Explicit narration failed. Retry /narrate last-turn.",
+                "meta": {
+                    "kind": "admin",
+                    "tool": "narrate",
+                    "event": "narration_retry",
+                    "retryable": True,
+                    "turn_identity": identity,
+                },
+            },
+            status="completed",
+        )
+    except (AttributeError, KeyError, OSError, RuntimeError) as create_exc:
+        logger.warning(
+            "narrate.last_turn_admin_error_failed",
+            extra={"error_type": type(create_exc).__name__, "turn_identity": identity},
+        )
+
+
+def _run_last_turn(context: NarrateToolContext) -> NarrateToolResult:
+    store = context.get("store")
+    session_id = context.get("session_id")
+    inference = context.get("inference")
+    if inference is None:
+        raise ToolError(_INFERENCE_MISSING)
+    identity, committed_copy = _load_latest_committed_turn(store, session_id)
+    assert isinstance(session_id, str)
+    params = _voice_params()
+    state = _build_last_turn_state(store, session_id, committed_copy)
+    pipeline = _resolve_last_turn_pipeline(context, inference, params)
     try:
         result = pipeline.run(state, params)
         if "narrator" in result.fallbacks:
@@ -210,53 +269,18 @@ def _run_last_turn(context: NarrateToolContext) -> NarrateToolResult:
         TypeError,
         ValueError,
     ) as exc:
-        error = f"explicit narration failed: {type(exc).__name__}: {exc}"
-        try:
-            store.save_committed_turn_display(
-                session_id,
-                identity,
-                status="display_failed",
-                display_error=error[:2000],
-                retryable=True,
-                declaration_message_id=context.get("message_id"),
-            )
-        except (AttributeError, KeyError, OSError, RuntimeError) as save_exc:
-            logger.warning(
-                "narrate.last_turn_display_failure",
-                extra={"error_type": type(save_exc).__name__, "turn_identity": identity},
-            )
-        try:
-            store.create_message(
-                session_id,
-                str(uuid.uuid4()),
-                {
-                    "role": "assistant",
-                    "content": "Explicit narration failed. Retry /narrate last-turn.",
-                    "meta": {
-                        "kind": "admin",
-                        "tool": "narrate",
-                        "event": "narration_retry",
-                        "retryable": True,
-                        "turn_identity": identity,
-                    },
-                },
-                status="completed",
-            )
-        except (AttributeError, KeyError, OSError, RuntimeError) as create_exc:
-            logger.warning(
-                "narrate.last_turn_admin_error_failed",
-                extra={"error_type": type(create_exc).__name__, "turn_identity": identity},
-            )
+        _record_last_turn_failure(store, session_id, identity, exc, context.get("message_id"))
         raise ToolError("explicit narration failed") from None
 
-    meta = {
-        "tool": NAME,
-        "turn_identity": identity,
-        "narration_source": "committed_turn",
-        "kind": "narrative",
+    return {
+        "text": reply,
+        "meta": {
+            "tool": NAME,
+            "turn_identity": identity,
+            "narration_source": "committed_turn",
+            "kind": "narrative",
+        },
     }
-    return {"text": reply, "meta": meta}
-
 
 def _voice_params() -> NarratorVoiceParams:
     p = get_settings().prompts

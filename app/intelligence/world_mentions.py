@@ -72,6 +72,7 @@ _SENTENCE_MARKS = " \t\"'“”‘’*_`#>"
 _MAX_RUN_WORDS = 4
 _MIN_SINGLE_CHARS = 3
 _MAX_SNIPPET = 160
+_MAX_CONTEXT = 1000
 
 _CAP = "cap"
 _CONN = "conn"
@@ -200,9 +201,6 @@ def _snippet(text: str, pos: int) -> str:
     return snippet
 
 
-_MAX_CONTEXT = 1000
-
-
 def _context(text: str, pos: int) -> str:
     """Contiguous before/mention/after sentence window, using the snippet sentence model."""
     context = _sentence_window(text, pos, before=1, after=1)
@@ -216,34 +214,24 @@ def _known_labels(item: Mapping) -> list[tuple[str, ...]]:
     return [tokens for tokens in (_tokens(label) for label in labels) if tokens]
 
 
-def detect_mentions(
-    text: str,
-    known: Sequence[Mapping],
-    stoplist: Iterable[str] = (),
-    max_candidates: int = 3,
-) -> Detection:
-    """Known entities named in `text` and up to `max_candidates` new capitalised phrases."""
-    stop_phrases = {
-        tokens
-        for tokens in (_tokens(s) for s in (*BUILTIN_STOP_WORDS, *BUILTIN_STOP_PHRASES, *stoplist))
-        if tokens
-    }
-    stop_heads = {phrase[0] for phrase in stop_phrases if len(phrase) == 1}
-    known_labels = [(item["id"], _known_labels(item)) for item in known]
-
-    stream = _tokens(text)
+def _match_known_entities(
+    stream: tuple[str, ...],
+    known_labels: list[tuple[str, list[tuple[str, ...]]]],
+) -> tuple[str, ...]:
     hits: list[tuple[int, str]] = []
     for entity_id, labels in known_labels:
         firsts = [i for i in (_first_index(stream, lab) for lab in labels) if i >= 0]
         if firsts:
             hits.append((min(firsts), entity_id))
     hits.sort(key=lambda hit: hit[0])
-    matched = tuple(dict.fromkeys(entity_id for _, entity_id in hits))
+    return tuple(dict.fromkeys(entity_id for _, entity_id in hits))
 
-    excluded = set(stop_phrases)
-    for _, labels in known_labels:
-        excluded.update(labels)
 
+def _tally_runs(
+    text: str,
+    stop_heads: set[str],
+    excluded: set[tuple[str, ...]],
+) -> dict[tuple[str, ...], _Tally]:
     tallies: dict[tuple[str, ...], _Tally] = {}
     for members in _runs(text):
         if len(members) > _MAX_RUN_WORDS:
@@ -267,7 +255,14 @@ def detect_mentions(
         tally.single = tally.single and single
         if single and not _sentence_start(text, start):
             tally.plain = True
+    return tallies
 
+
+def _filter_and_build_candidates(
+    text: str,
+    tallies: dict[tuple[str, ...], _Tally],
+    max_candidates: int,
+) -> tuple[Candidate, ...]:
     multi = [tokens for tokens, tally in tallies.items() if not tally.single]
     accepted: list[tuple[str, ...]] = []
     for tokens, tally in tallies.items():
@@ -292,4 +287,30 @@ def detect_mentions(
                 count=tally.count,
             )
         )
-    return Detection(matched_ids=matched, candidates=tuple(candidates))
+    return tuple(candidates)
+
+
+def detect_mentions(
+    text: str,
+    known: Sequence[Mapping],
+    stoplist: Iterable[str] = (),
+    max_candidates: int = 3,
+) -> Detection:
+    """Known entities named in `text` and up to `max_candidates` new capitalised phrases."""
+    stop_phrases = {
+        tokens
+        for tokens in (_tokens(s) for s in (*BUILTIN_STOP_WORDS, *BUILTIN_STOP_PHRASES, *stoplist))
+        if tokens
+    }
+    stop_heads = {phrase[0] for phrase in stop_phrases if len(phrase) == 1}
+    known_labels = [(item["id"], _known_labels(item)) for item in known]
+
+    matched = _match_known_entities(_tokens(text), known_labels)
+
+    excluded = set(stop_phrases)
+    for _, labels in known_labels:
+        excluded.update(labels)
+
+    tallies = _tally_runs(text, stop_heads, excluded)
+    candidates = _filter_and_build_candidates(text, tallies, max_candidates)
+    return Detection(matched_ids=matched, candidates=candidates)

@@ -51,6 +51,13 @@ NAME_WEIGHT = 3
 TEXT_WEIGHT = 1
 MIN_SCORE = 3
 
+MIN_PLURAL_WORD_LEN = 3
+MIN_TOKEN_LEN = 2
+LEXICAL_HYBRID_WEIGHT = 0.4
+VECTOR_HYBRID_WEIGHT = 0.6
+MIN_HYBRID_SCORE = 0.3
+DEFAULT_EDITION_RANK = 2
+
 # 2024 (5.5e) first on ties; anything else ranks 2.
 _EDITION_RANK = {"5.5e": 0, "5e": 1}
 
@@ -65,20 +72,111 @@ _STOPWORDS = frozenset(
 
 
 def _fold(token: str) -> str:
-    if len(token) > 3 and token.endswith("ies"):
+    if len(token) > MIN_PLURAL_WORD_LEN and token.endswith("ies"):
         return token[:-3] + "y"
-    if len(token) > 3 and token.endswith("s") and not token.endswith("ss"):
+    if len(token) > MIN_PLURAL_WORD_LEN and token.endswith("s") and not token.endswith("ss"):
         return token[:-1]
     return token
 
 
 def _tokens(text: str) -> set[str]:
     words = re.findall(r"[a-z0-9]+", text.lower())
-    return {_fold(word) for word in words if len(word) >= 2 and word not in _STOPWORDS}
+    return {_fold(word) for word in words if len(word) >= MIN_TOKEN_LEN and word not in _STOPWORDS}
 
 
 def _name_key(name: str) -> str:
     return re.sub(r"[^a-z0-9]+", " ", name.lower()).strip()
+
+
+def _is_finite_vector(vec: Sequence[Any] | None) -> bool:
+    return bool(vec) and all(
+        isinstance(value, int | float)
+        and not isinstance(value, bool)
+        and math.isfinite(float(value))
+        for value in vec
+    )
+
+
+def _score_rule(
+    rule: Rule,
+    query_tokens: set[str],
+    query_vector: list[float] | None,
+    has_valid_query_vec: bool,
+) -> tuple[float, float, bool]:
+    name_tokens = _tokens(rule.name)
+    name_hits = len(query_tokens & name_tokens)
+    text_hits = len((query_tokens - name_tokens) & _tokens(rule.description))
+    lexical_score = float(NAME_WEIGHT * name_hits + TEXT_WEIGHT * text_hits)
+
+    if (
+        has_valid_query_vec
+        and query_vector is not None
+        and rule.vector
+        and len(query_vector) == len(rule.vector)
+        and _is_finite_vector(rule.vector)
+    ):
+        vector_score = cosine_similarity(query_vector, rule.vector)
+        if math.isfinite(vector_score):
+            return lexical_score, vector_score, True
+    return lexical_score, 0.0, False
+
+
+def _normalize_value(val: float, minimum: float, span: float) -> float:
+    if span > 0:
+        return (val - minimum) / span
+    return 1.0 if val > 0 else 0.0
+
+
+def _merge_hybrid_scores(
+    raw_results: list[tuple[Rule, float, float]],
+    has_vectors: bool,
+) -> list[tuple[float, Rule]]:
+    if not has_vectors:
+        return [(lex, rule) for rule, lex, _vec in raw_results if lex >= MIN_SCORE]
+
+    lex_vals = [r[1] for r in raw_results]
+    vec_vals = [r[2] for r in raw_results]
+    lex_min, lex_max = min(lex_vals), max(lex_vals)
+    vec_min, vec_max = min(vec_vals), max(vec_vals)
+    lex_span = lex_max - lex_min
+    vec_span = vec_max - vec_min
+
+    scored: list[tuple[float, Rule]] = []
+    for rule, lex, vec in raw_results:
+        norm_lex = _normalize_value(lex, lex_min, lex_span)
+        norm_vec = _normalize_value(vec, vec_min, vec_span)
+        hybrid_score = (norm_lex * LEXICAL_HYBRID_WEIGHT) + (norm_vec * VECTOR_HYBRID_WEIGHT)
+        if hybrid_score >= MIN_HYBRID_SCORE or lex >= MIN_SCORE:
+            scored.append((hybrid_score, rule))
+    return scored
+
+
+def _dedupe_and_pack(scored: list[tuple[float, Rule]], budget_chars: int) -> list[Rule]:
+    scored.sort(
+        key=lambda item: (-item[0], _EDITION_RANK.get(item[1].edition, DEFAULT_EDITION_RANK), item[1].id),
+    )
+
+    seen: set[str] = set()
+    ranked: list[Rule] = []
+    for _score, rule in scored:
+        key = _name_key(rule.name)
+        if key not in seen:
+            seen.add(key)
+            ranked.append(rule)
+
+    if not ranked or len(ranked[0].description) > budget_chars:
+        return []
+
+    chosen: list[Rule] = []
+    used = 0
+    for rule in ranked:
+        if len(chosen) >= MAX_RULES:
+            break
+        size = len(rule.description)
+        if used + size <= budget_chars:
+            chosen.append(rule)
+            used += size
+    return chosen
 
 
 def select_rules(
@@ -95,97 +193,18 @@ def select_rules(
     if not q or not rules or budget_chars <= 0:
         return []
 
-    # --- 1. Calculate Raw Scores ---
-    raw_results = []
+    has_valid_query_vec = _is_finite_vector(query_vector)
+    raw_results: list[tuple[Rule, float, float]] = []
     semantic_count = 0
+
     for rule in rules:
-        # Lexical (Keyword) Scoring
-        name_tokens = _tokens(rule.name)
-        name_hits = len(q & name_tokens)
-        text_hits = len((q - name_tokens) & _tokens(rule.description))
-        lexical_score = float(NAME_WEIGHT * name_hits + TEXT_WEIGHT * text_hits)
+        lex, vec, is_semantic = _score_rule(rule, q, query_vector, has_valid_query_vec)
+        if is_semantic:
+            semantic_count += 1
+        raw_results.append((rule, lex, vec))
 
-        # Semantic (Vector) Scoring
-        vector_score = 0.0
-        if (
-            query_vector
-            and rule.vector
-            and len(query_vector) == len(rule.vector)
-            and all(
-                isinstance(value, int | float) and math.isfinite(value) for value in query_vector
-            )
-            and all(
-                isinstance(value, int | float) and math.isfinite(value) for value in rule.vector
-            )
-        ):
-            vector_score = cosine_similarity(query_vector, rule.vector)
-            if math.isfinite(vector_score):
-                semantic_count += 1
-
-        raw_results.append({"rule": rule, "lexical": lexical_score, "vector": vector_score})
-
-    # --- 2. Min-Max Normalization (Matches C# `vecRange` logic) ---
-    lex_max = max(r["lexical"] for r in raw_results) if raw_results else 0
-    lex_min = min(r["lexical"] for r in raw_results) if raw_results else 0
-    lex_range = lex_max - lex_min
-
-    vec_max = max(r["vector"] for r in raw_results) if raw_results else 0
-    vec_min = min(r["vector"] for r in raw_results) if raw_results else 0
-    vec_range = vec_max - vec_min
-
-    has_vectors = semantic_count > 0
-    scored = []
-
-    for r in raw_results:
-        if not has_vectors:
-            if r["lexical"] >= MIN_SCORE:
-                scored.append((r["lexical"], r["rule"]))
-            continue
-
-        # Hybrid mode (both lexical and vector signals present)
-        norm_lex = (
-            (r["lexical"] - lex_min) / lex_range
-            if lex_range > 0
-            else (1.0 if r["lexical"] > 0 else 0.0)
-        )
-        norm_vec = (
-            (r["vector"] - vec_min) / vec_range
-            if vec_range > 0
-            else (1.0 if r["vector"] > 0 else 0.0)
-        )
-        hybrid_score = (norm_lex * 0.4) + (norm_vec * 0.6)
-        if hybrid_score >= 0.3 or r["lexical"] >= MIN_SCORE:
-            scored.append((hybrid_score, r["rule"]))
-
-    # --- 3. Sort, Deduplicate, and Pack ---
-    scored.sort(
-        key=lambda item: (-item[0], _EDITION_RANK.get(item[1].edition, 2), item[1].id),
-    )
-
-    seen: set[str] = set()
-    ranked: list[Rule] = []
-    for _score, rule in scored:
-        key = _name_key(rule.name)
-        if key in seen:
-            continue
-        seen.add(key)
-        ranked.append(rule)
-
-    if not ranked or len(ranked[0].description) > budget_chars:
-        return []
-
-    chosen: list[Rule] = []
-    used = 0
-    for rule in ranked:
-        if len(chosen) >= MAX_RULES:
-            break
-        size = len(rule.description)
-        if used + size > budget_chars:
-            continue
-        chosen.append(rule)
-        used += size
-
-    return chosen
+    scored = _merge_hybrid_scores(raw_results, semantic_count > 0)
+    return _dedupe_and_pack(scored, budget_chars)
 
 
 def _workflow_message_id(context: dict) -> str | None:
@@ -200,80 +219,77 @@ def _submit_workflow(inference, workflow: str, input_data: dict, message_id: str
     )
 
 
-def run(args: str, context: dict) -> dict[str, Any]:
-    question = (args or "").strip()
-    if not question:
-        raise ToolError(USAGE)
-    if question.lower() == "help":
-        return {"text": HELP, "meta": {"tool": NAME, "help": True}}
-
-    reference = context.get("reference")
-    catalog = reference.get("rules") if isinstance(reference, dict) else None
-    catalog = catalog or []
-
-    budget = get_settings().prompts.rules_budget_chars
-    inference_service = context.get("inference")
-    settings = get_settings()
+def _embed_question(
+    question: str,
+    catalog: Sequence[Rule],
+    inference_service: Any,
+    settings: Any,
+) -> list[float] | None:
     embedding_model = settings.ollama.embedding_model
     embedding_dimensions = settings.ollama.embedding_dimensions
-
-    query_vector: list[float] | None = None
     has_populated_vectors = any(bool(getattr(rule, "vector", None)) for rule in catalog)
-    if has_populated_vectors and embedding_model and question and inference_service is not None:
-        embed = getattr(inference_service, "embed", None)
-        if callable(embed):
-            try:
-                candidate = embed(question, model=embedding_model)
-                if (
-                    isinstance(candidate, list)
-                    and candidate
-                    and all(
-                        isinstance(value, int | float)
-                        and not isinstance(value, bool)
-                        and math.isfinite(float(value))
-                        for value in candidate
-                    )
-                    and (embedding_dimensions is None or len(candidate) == embedding_dimensions)
-                ):
-                    query_vector = [float(value) for value in candidate]
-            except Exception as exc:  # noqa: BLE001  # Embedding is optional for lexical lookup.
-                logger.warning(
-                    "rules.embedding_failed",
-                    extra={"error_type": type(exc).__name__},
-                )
 
-    chosen = select_rules(question, catalog, budget, query_vector) if catalog else []
+    if not (has_populated_vectors and embedding_model and question and inference_service is not None):
+        return None
 
-    if inference_service is None:
-        raise ToolError(_INFERENCE_MISSING)
+    embed = getattr(inference_service, "embed", None)
+    if not callable(embed):
+        return None
 
-    message_id = _workflow_message_id(context)
-    if catalog and not chosen:
-        try:
-            expansion = RulesQueryExpansionOutput.model_validate(
-                _submit_workflow(
-                    inference_service,
-                    "rules_query_expansion",
-                    {"question": question},
-                    message_id,
-                )
+    try:
+        candidate = embed(question, model=embedding_model)
+        if (
+            isinstance(candidate, list)
+            and _is_finite_vector(candidate)
+            and (embedding_dimensions is None or len(candidate) == embedding_dimensions)
+        ):
+            return [float(value) for value in candidate]
+    except Exception as exc:  # noqa: BLE001  # Embedding is optional for lexical lookup.
+        logger.warning(
+            "rules.embedding_failed",
+            extra={"error_type": type(exc).__name__},
+        )
+    return None
+
+
+def _expand_and_select(
+    question: str,
+    catalog: Sequence[Rule],
+    budget: int,
+    inference_service: Any,
+    message_id: str | None,
+) -> list[Rule]:
+    try:
+        expansion = RulesQueryExpansionOutput.model_validate(
+            _submit_workflow(
+                inference_service,
+                "rules_query_expansion",
+                {"question": question},
+                message_id,
             )
-            expanded_terms = expansion.terms
-            if expanded_terms:
-                combined_question = question + " " + " ".join(expanded_terms)
-                chosen = select_rules(combined_question, catalog, budget)
-        except WorkflowCancelled:
-            raise
-        except Exception as exc:  # noqa: BLE001  # Query expansion must not block lexical fallback.
-            logger.warning(
-                "rules.query_expansion_failed",
-                extra={"error_type": type(exc).__name__},
-            )
+        )
+        if expansion.terms:
+            combined_question = question + " " + " ".join(expansion.terms)
+            return select_rules(combined_question, catalog, budget)
+    except WorkflowCancelled:
+        raise
+    except Exception as exc:  # noqa: BLE001  # Query expansion must not block lexical fallback.
+        logger.warning(
+            "rules.query_expansion_failed",
+            extra={"error_type": type(exc).__name__},
+        )
+    return []
 
-    source = "rules" if chosen else "training"
+
+def _generate_rules_answer(
+    question: str,
+    chosen: list[Rule],
+    inference_service: Any,
+    message_id: str | None,
+) -> str:
     if chosen:
         excerpts = [{"name": r.name, "edition": r.edition, "text": r.description} for r in chosen]
-        reply = PlainChatOutput.model_validate(
+        return PlainChatOutput.model_validate(
             _submit_workflow(
                 inference_service,
                 "plain_chat",
@@ -288,15 +304,43 @@ def run(args: str, context: dict) -> dict[str, Any]:
                 message_id,
             )
         ).text
-    else:
-        reply = RulesTrainingFallbackOutput.model_validate(
-            _submit_workflow(
-                inference_service,
-                "rules_training_fallback",
-                {"question": question},
-                message_id,
-            )
-        ).text
+
+    return RulesTrainingFallbackOutput.model_validate(
+        _submit_workflow(
+            inference_service,
+            "rules_training_fallback",
+            {"question": question},
+            message_id,
+        )
+    ).text
+
+
+def run(args: str, context: dict) -> dict[str, Any]:
+    question = (args or "").strip()
+    if not question:
+        raise ToolError(USAGE)
+    if question.lower() == "help":
+        return {"text": HELP, "meta": {"tool": NAME, "help": True}}
+
+    reference = context.get("reference")
+    catalog = (reference.get("rules") if isinstance(reference, dict) else None) or []
+
+    settings = get_settings()
+    budget = settings.prompts.rules_budget_chars
+    inference_service = context.get("inference")
+
+    query_vector = _embed_question(question, catalog, inference_service, settings)
+    chosen = select_rules(question, catalog, budget, query_vector) if catalog else []
+
+    if inference_service is None:
+        raise ToolError(_INFERENCE_MISSING)
+
+    message_id = _workflow_message_id(context)
+    if catalog and not chosen:
+        chosen = _expand_and_select(question, catalog, budget, inference_service, message_id)
+
+    source = "rules" if chosen else "training"
+    reply = _generate_rules_answer(question, chosen, inference_service, message_id)
 
     text = str(reply).rstrip()
     if source == "training":

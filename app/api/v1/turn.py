@@ -5,7 +5,7 @@ import threading
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
-from typing import Annotated
+from typing import Annotated, Any
 from uuid import uuid4
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -82,6 +82,22 @@ async def _opening_lock(session_id: str) -> AsyncIterator[None]:
                 _opening_locks.pop(session_id)
 
 
+def _raise_turn_error(exc: Exception) -> None:
+    if isinstance(exc, TurnDraftConflictError):
+        status_code = 404 if exc.code == "draft_not_found" else 409
+        raise HTTPException(status_code=status_code, detail=str(exc)) from exc
+    if isinstance(exc, TurnDraftServiceError | TurnWorkflowError):
+        text = str(exc)
+        if "draft_not_found" in text or "committed_turn_not_found" in text:
+            raise HTTPException(status_code=404, detail=text) from exc
+        if "stale_revision" in text or "draft_not_active" in text:
+            raise HTTPException(status_code=409, detail=text) from exc
+        raise HTTPException(status_code=400, detail=text) from exc
+    if isinstance(exc, KeyError):
+        raise HTTPException(status_code=404, detail="Session not found") from exc
+    raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
 @router.post("/opening", response_model=OpeningNarrationResp)
 async def open_session(
     session_id: str,
@@ -93,18 +109,7 @@ async def open_session(
         return await _open_session_locked(session_id, store, inference, world_store)
 
 
-async def _open_session_locked(
-    session_id: str,
-    store: SessionStore,
-    inference: InferenceService,
-    world_store: WorldStore | None,
-) -> OpeningNarrationResp:
-    if inference is None:
-        raise HTTPException(status_code=503, detail="Inference service unavailable")
-    history = store.get_session(session_id)
-    if history is None:
-        raise HTTPException(status_code=404, detail="Session not found")
-
+def _existing_opening_response(history: list[dict[str, Any]]) -> OpeningNarrationResp | None:
     for message in history:
         meta = message.get("meta") or {}
         if (
@@ -119,7 +124,6 @@ async def _open_session_locked(
                 status=message.get("status", "completed"),
                 meta=meta,
             )
-
     if history:
         return OpeningNarrationResp(
             id="",
@@ -128,40 +132,35 @@ async def _open_session_locked(
             status="completed",
             meta={},
         )
+    return None
 
-    character = store.get_character(session_id)
-    setup = store.get_campaign_setup(session_id)
-    if setup is None:
-        campaign_prompt = None
-        selected_ids = None
-    else:
-        campaign_prompt = setup["prompt"]
-        selected_ids = setup["selected_entity_ids"]
 
+def _load_opening_world_entities(
+    session_id: str,
+    store: SessionStore,
+    world_store: WorldStore | None,
+    selected_ids: list[str] | None,
+) -> list[dict[str, Any]]:
     if selected_ids is None:
         list_entities = getattr(store, "list_entities", None)
-        world_entities = (
+        return (
             list_entities(session_id=session_id, status="canon") if callable(list_entities) else []
         )
-    elif world_store is not None:
-        try:
-            current_rows = world_store.list_entities(session_id=session_id, status="canon")
-        except Exception as exc:  # noqa: BLE001  # Opening narration remains available fail-soft.
-            logger.warning(
-                "opening.world_entities_unavailable",
-                extra={"session_id": session_id, "error_type": type(exc).__name__},
-            )
-            current_rows = []
-        by_id = {entity["id"]: entity for entity in current_rows}
-        world_entities = [by_id[entity_id] for entity_id in selected_ids if entity_id in by_id]
-    else:
-        world_entities = []
+    if world_store is None:
+        return []
+    try:
+        current_rows = world_store.list_entities(session_id=session_id, status="canon")
+    except Exception as exc:  # noqa: BLE001  # Opening narration remains available fail-soft.
+        logger.warning(
+            "opening.world_entities_unavailable",
+            extra={"session_id": session_id, "error_type": type(exc).__name__},
+        )
+        current_rows = []
+    by_id = {entity["id"]: entity for entity in current_rows}
+    return [by_id[entity_id] for entity_id in selected_ids if entity_id in by_id]
 
-    prompt = build_opening_narration_prompt(
-        character or {},
-        world_entities,
-        campaign_prompt=campaign_prompt,
-    )
+
+async def _generate_opening_narration(inference: InferenceService, prompt: str) -> str:
     try:
         result = await asyncio.to_thread(inference.generate, prompt)
     except Exception as exc:
@@ -171,6 +170,37 @@ async def _open_session_locked(
     narration = result.strip()
     if not narration:
         raise HTTPException(status_code=502, detail="Inference returned invalid output")
+    return narration
+
+
+async def _open_session_locked(
+    session_id: str,
+    store: SessionStore,
+    inference: InferenceService,
+    world_store: WorldStore | None,
+) -> OpeningNarrationResp:
+    if inference is None:
+        raise HTTPException(status_code=503, detail="Inference service unavailable")
+    history = store.get_session(session_id)
+    if history is None:
+        raise HTTPException(status_code=404, detail="Session not found")
+
+    existing = _existing_opening_response(history)
+    if existing is not None:
+        return existing
+
+    character = store.get_character(session_id)
+    setup = store.get_campaign_setup(session_id)
+    campaign_prompt = setup["prompt"] if setup is not None else None
+    selected_ids = setup["selected_entity_ids"] if setup is not None else None
+    world_entities = _load_opening_world_entities(session_id, store, world_store, selected_ids)
+
+    prompt = build_opening_narration_prompt(
+        character or {},
+        world_entities,
+        campaign_prompt=campaign_prompt,
+    )
+    narration = await _generate_opening_narration(inference, prompt)
 
     message_id = str(uuid4())
     meta = {"kind": MessageKind.NARRATIVE.value}
@@ -187,23 +217,6 @@ async def _open_session_locked(
         status="completed",
         meta=meta,
     )
-
-
-def _raise_turn_error(exc: Exception) -> None:
-    if isinstance(exc, TurnDraftConflictError):
-        status_code = 404 if exc.code == "draft_not_found" else 409
-        raise HTTPException(status_code=status_code, detail=str(exc)) from exc
-    if isinstance(exc, TurnDraftServiceError | TurnWorkflowError):
-        text = str(exc)
-        if "draft_not_found" in text or "committed_turn_not_found" in text:
-            raise HTTPException(status_code=404, detail=text) from exc
-        if "stale_revision" in text or "draft_not_active" in text:
-            raise HTTPException(status_code=409, detail=text) from exc
-        raise HTTPException(status_code=400, detail=text) from exc
-    if isinstance(exc, KeyError):
-        raise HTTPException(status_code=404, detail="Session not found") from exc
-    raise HTTPException(status_code=400, detail=str(exc)) from exc
-
 
 @router.post(
     "/turn-workflow",

@@ -212,37 +212,31 @@ def _check_damage(weapon) -> None:
         raise ToolError(message)
 
 
-def _preflight_combat(context: dict, character) -> str | None:
-    economy = context.get("action_economy")
-    if economy is None:
-        return None
-    target_id = context.get("target_id")
-    if not isinstance(target_id, str) or not target_id:
-        return None
-    session_id = context.get("session_id")
-    store = context.get("store")
-    if not isinstance(session_id, str) or not session_id:
-        raise ToolError("Session not found.")
-    if not isinstance(target_id, str) or not target_id:
-        raise ToolError("Target not found.")
-    if store is None:
-        return target_id
-    encounter = store.get_encounter(session_id)
-    if encounter is None:
-        raise ToolError("Target not found.")
+def _resolve_combat_actor(
+    context: dict,
+    encounter: dict,
+    target_id: str,
+) -> str:
     if encounter.get("active") is not True:
         raise ToolError("Encounter is not active.")
     participants = encounter.get("participants") or []
-    if not any(participant.get("id") == target_id for participant in participants):
+    participant_ids = {participant.get("id") for participant in participants}
+    if target_id not in participant_ids:
         raise ToolError("Target not found.")
     actor_id = context.get("actor_id")
     if not isinstance(actor_id, str) or not actor_id:
         actor_id = encounter.get("active_participant_id")
-    if not isinstance(actor_id, str) or not actor_id:
+    if not isinstance(actor_id, str) or not actor_id or actor_id not in participant_ids:
         raise ToolError("Actor not found.")
-    if not any(participant.get("id") == actor_id for participant in participants):
-        raise ToolError("Actor not found.")
+    return actor_id
 
+
+def _preview_attack_action(
+    economy,
+    encounter: dict,
+    actor_id: str,
+    character,
+) -> None:
     from app.models.encounter import EncounterState
     from app.schemas.action_economy import ActionEconomyPlan
 
@@ -261,8 +255,27 @@ def _preflight_combat(context: dict, character) -> str | None:
         )
     except (ActionEconomyError, KeyError, ValueError) as exc:
         raise ToolError(str(exc)) from exc
-    return target_id
 
+
+def _preflight_combat(context: dict, character) -> str | None:
+    economy = context.get("action_economy")
+    if economy is None:
+        return None
+    target_id = context.get("target_id")
+    if not isinstance(target_id, str) or not target_id:
+        return None
+    session_id = context.get("session_id")
+    if not isinstance(session_id, str) or not session_id:
+        raise ToolError("Session not found.")
+    store = context.get("store")
+    if store is None:
+        return target_id
+    encounter = store.get_encounter(session_id)
+    if encounter is None:
+        raise ToolError("Target not found.")
+    actor_id = _resolve_combat_actor(context, encounter, target_id)
+    _preview_attack_action(economy, encounter, actor_id, character)
+    return target_id
 
 def _hit(nat: int, total: int, ac: int | None) -> bool | None:
     if nat == 20:

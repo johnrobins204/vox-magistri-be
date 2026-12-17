@@ -282,8 +282,6 @@ export function useSessionSocket({
           break;
 
         case "token": {
-          const nextContent =
-            (streamingByMessageId[event.message_id] ?? "") + event.content;
           setStreamingByMessageId((prev) => ({
             ...prev,
             [event.message_id]: (prev[event.message_id] ?? "") + event.content,
@@ -295,7 +293,7 @@ export function useSessionSocket({
             );
             const accumulated = existingPending
               ? existingPending.content + event.content
-              : nextContent;
+              : event.content;
             const now = new Date().toISOString();
             const nextMessage: Message = existingPending
               ? { ...existingPending, content: accumulated, updated_at: now }

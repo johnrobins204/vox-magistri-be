@@ -31,6 +31,19 @@ _SECTIONS = (
 
 
 def render_stat_block(creature: Creature) -> str:
+    lines = _header_lines(creature)
+    lines.append(_ability_line(creature))
+    lines.extend(_bonus_lines(creature))
+    senses = _senses_line(creature)
+    if senses:
+        lines.append(senses)
+    lines.append(f"Languages {creature.languages or '—'}")
+    lines.append(_challenge_line(creature))
+    lines.extend(_section_lines(creature))
+    return "\n".join(lines)
+
+
+def _header_lines(creature: Creature) -> list[str]:
     lines = [_title(creature)]
     kind = " ".join(part for part in (creature.size, creature.type) if part)
     kind_line = ", ".join(part for part in (kind, creature.alignment) if part)
@@ -45,7 +58,11 @@ def render_stat_block(creature: Creature) -> str:
     ]
     if speeds:
         lines.append("Speed " + ", ".join(speeds))
-    lines.append(_ability_line(creature))
+    return lines
+
+
+def _bonus_lines(creature: Creature) -> list[str]:
+    lines: list[str] = []
     saves = [
         f"{key[:3].capitalize()} {value:+d}"
         for key, value in _in_order(creature.saving_throws, _ABILITIES)
@@ -65,21 +82,25 @@ def render_stat_block(creature: Creature) -> str:
     ):
         if value:
             lines.append(f"{label} {value}")
+    return lines
+
+
+def _senses_line(creature: Creature) -> str:
     senses = [f"{key} {value} ft." for key, value in _in_order(creature.senses, ()) if value > 0]
     if creature.passive_perception is not None:
         senses.append(f"passive Perception {creature.passive_perception}")
-    if senses:
-        lines.append("Senses " + ", ".join(senses))
-    lines.append(f"Languages {creature.languages or '—'}")
-    lines.append(_challenge_line(creature))
+    return "Senses " + ", ".join(senses) if senses else ""
+
+
+def _section_lines(creature: Creature) -> list[str]:
+    lines: list[str] = []
     for field, heading in _SECTIONS:
         entries = getattr(creature, field)
         if entries:
             lines.append("")
             lines.append(heading)
             lines.extend(_entry_line(entry) for entry in entries)
-    return "\n".join(lines)
-
+    return lines
 
 def _title(creature: Creature) -> str:
     year = _EDITION_YEAR.get(creature.edition or "")

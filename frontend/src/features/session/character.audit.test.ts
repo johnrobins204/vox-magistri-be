@@ -6,7 +6,7 @@ import {
   newCharacter,
   normalizeCharacter,
   type Character,
-} from "./character";
+} from "../../shared/lib/character";
 import {
   createCharacterDocument,
   InvalidDocumentError,
@@ -14,8 +14,8 @@ import {
   reviseCharacterDocument,
   serializeCharacterDocument,
   toLibraryEntry,
-} from "./characterDocument";
-import { createSessionCharacterSnapshot } from "../../features/session/sessionCharacter";
+} from "../../shared/lib/characterDocument";
+import { createSessionCharacterSnapshot } from "./sessionCharacter";
 
 const completeCharacter = (): Character => {
   const character = newCharacter();
