@@ -19,13 +19,25 @@ import os
 from functools import lru_cache
 from typing import Any
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 ENV_PREFIX = "VOX_MAGISTRI_"
 
 # ------------------------------------------------------------
 # Namespace Models
 # ------------------------------------------------------------
+
+
+class OllamaDefaultOptions(BaseModel):
+    temperature: float | None = Field(default=None, ge=0)
+    top_p: float | None = Field(default=None, ge=0, le=1)
+    top_k: int | None = Field(default=None, ge=0)
+    min_p: float | None = Field(default=None, ge=0, le=1)
+    num_ctx: int | None = Field(default=None, ge=1)
+    num_predict: int | None = Field(default=None, ge=-2)
+    seed: int | None = Field(default=None)
+    repeat_penalty: float | None = Field(default=None, ge=0)
+    stop: list[str] | None = Field(default=None)
 
 
 class OllamaSettings(BaseModel):
@@ -36,6 +48,17 @@ class OllamaSettings(BaseModel):
     probe_timeout_seconds: float = Field(default=5.0, gt=0)
     stream_timeout_seconds: float = Field(default=120.0, gt=0)
     shutdown_timeout_seconds: float = Field(default=5.0, gt=0)
+    default_options: OllamaDefaultOptions | None = Field(default=None)
+    keep_alive: str | int | None = Field(default=None)
+
+    @field_validator("keep_alive")
+    @classmethod
+    def _validate_keep_alive(cls, value: str | int | None) -> str | int | None:
+        if isinstance(value, int) and not isinstance(value, bool) and value < -1:
+            raise ValueError("keep_alive integer must be >= -1.")
+        if isinstance(value, str) and not value.strip():
+            raise ValueError("keep_alive string must not be blank.")
+        return value
     stream: bool = Field(default=False)
     embedding_model: str | None = Field(default=None)
     embedding_dimensions: int | None = Field(default=None, ge=1)

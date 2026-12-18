@@ -15,7 +15,7 @@ from uuid import uuid4
 
 from pydantic import BaseModel
 
-from app.intelligence.client import OllamaClient
+from app.intelligence.client import ChatRequestOptions, ModelOptions, OllamaClient
 from app.intelligence.prompts import (
     build_sidechat_system_prompt,
     build_system_prompt,
@@ -116,6 +116,23 @@ class OllamaInferenceService:
             stream_timeout_seconds=settings.ollama.stream_timeout_seconds,
             shutdown_timeout_seconds=settings.ollama.shutdown_timeout_seconds,
         )
+        raw_opts = settings.ollama.default_options
+        self._default_model_options: ModelOptions | None = (
+            ModelOptions(
+                temperature=raw_opts.temperature,
+                top_p=raw_opts.top_p,
+                top_k=raw_opts.top_k,
+                min_p=raw_opts.min_p,
+                num_ctx=raw_opts.num_ctx,
+                num_predict=raw_opts.num_predict,
+                seed=raw_opts.seed,
+                repeat_penalty=raw_opts.repeat_penalty,
+                stop=tuple(raw_opts.stop) if raw_opts.stop is not None else None,
+            )
+            if raw_opts is not None
+            else None
+        )
+        self._default_keep_alive: str | int | None = settings.ollama.keep_alive
         self._embedding_model: str | None = settings.ollama.embedding_model
         self._embedding_dimensions: int | None = settings.ollama.embedding_dimensions
         self.model_loaded: bool = False
@@ -824,6 +841,41 @@ class OllamaInferenceService:
             emit_token=spec.emit_token,
         )
         return executor.execute(workflow, submission, commit=spec.commit)
+
+    def _merge_model_options(self, override: ModelOptions | None) -> ModelOptions | None:
+        base = self._default_model_options
+        if base is None:
+            return override
+        if override is None:
+            return base
+        return ModelOptions(
+            temperature=override.temperature if override.temperature is not None else base.temperature,
+            top_p=override.top_p if override.top_p is not None else base.top_p,
+            top_k=override.top_k if override.top_k is not None else base.top_k,
+            min_p=override.min_p if override.min_p is not None else base.min_p,
+            num_ctx=override.num_ctx if override.num_ctx is not None else base.num_ctx,
+            num_predict=override.num_predict if override.num_predict is not None else base.num_predict,
+            seed=override.seed if override.seed is not None else base.seed,
+            repeat_penalty=override.repeat_penalty if override.repeat_penalty is not None else base.repeat_penalty,
+            stop=override.stop if override.stop is not None else base.stop,
+        )
+
+    def resolve_request_options(
+        self, request_options: ChatRequestOptions | None = None
+    ) -> ChatRequestOptions | None:
+        override = request_options.options if request_options is not None else None
+        keep_alive = (
+            request_options.keep_alive
+            if request_options is not None and request_options.keep_alive is not None
+            else self._default_keep_alive
+        )
+        resolved = ChatRequestOptions(
+            options=self._merge_model_options(override),
+            format=request_options.format if request_options is not None else None,
+            keep_alive=keep_alive,
+            think=request_options.think if request_options is not None else None,
+        )
+        return resolved if resolved.to_payload() else None
 
     def embed(self, text: str, *, model: str | None = None) -> list[float]:
         """Embed text through the Ollama client under the shared inference lock."""
