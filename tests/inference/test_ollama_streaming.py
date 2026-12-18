@@ -92,7 +92,7 @@ class FakeAsyncClient:
 @pytest.fixture
 def pool(monkeypatch):
     FakeAsyncClient.instances = []
-    monkeypatch.setattr("app.intelligence.client.httpx.AsyncClient", FakeAsyncClient)
+    monkeypatch.setattr("app.intelligence.client.runtime.httpx.AsyncClient", FakeAsyncClient)
     client = OllamaClient(BASE_URL, "m1", 7.0)
     yield client, FakeAsyncClient.instances[0]
     client.close()

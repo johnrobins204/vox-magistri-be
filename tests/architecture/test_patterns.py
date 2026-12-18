@@ -17,7 +17,8 @@ ROOT = Path(__file__).resolve().parents[2]
 APP = ROOT / "app"
 TESTS = ROOT / "tests"
 TOOLS = APP / "intelligence" / "tools"
-OLLAMA_CLIENT = APP / "intelligence" / "client.py"
+OLLAMA_CLIENT_DIR = APP / "intelligence" / "client"
+OLLAMA_CLIENT_FILES = frozenset(OLLAMA_CLIENT_DIR.rglob("*.py"))
 INFERENCE_SERVICE = APP / "services" / "inference_service.py"
 
 LOGGER = APP / "services" / "logger.py"
@@ -572,7 +573,7 @@ def test_pat_arch_004_tools_use_the_inference_service_boundary():
                     names = {alias.name for alias in node.names}
                 else:
                     names = {node.module} if node.module else set()
-                if "app.intelligence.client" in names or "app.services.inference_service" in names:
+                if any(n == "app.intelligence.client" or n.startswith("app.intelligence.client.") or n == "app.services.inference_service" for n in names):
                     offenders.append(f"{path.relative_to(ROOT)}: transport/service import")
             if isinstance(node, ast.Attribute) and node.attr in {"client", "_client"}:
                 offenders.append(f"{path.relative_to(ROOT)}:{node.lineno}: raw client access")
@@ -581,7 +582,7 @@ def test_pat_arch_004_tools_use_the_inference_service_boundary():
 
 @pytest.mark.regression
 def test_pat_arch_003_004_model_transport_is_service_owned():
-    allowed = {OLLAMA_CLIENT, INFERENCE_SERVICE}
+    allowed = {*OLLAMA_CLIENT_FILES, INFERENCE_SERVICE}
     offenders = []
     for path in _py(APP):
         if path in allowed:
@@ -591,7 +592,7 @@ def test_pat_arch_003_004_model_transport_is_service_owned():
             if isinstance(node, ast.Import):
                 if any(alias.name == "httpx" for alias in node.names):
                     offenders.append(f"{where}: direct httpx access")
-            elif isinstance(node, ast.ImportFrom) and node.module == "app.intelligence.client":
+            elif isinstance(node, ast.ImportFrom) and node.module and (node.module == "app.intelligence.client" or node.module.startswith("app.intelligence.client.")):
                 if any(alias.name == "OllamaClient" for alias in node.names):
                     offenders.append(f"{where}: OllamaClient import")
             elif isinstance(node, ast.Attribute) and node.attr in {"client", "_client"}:
@@ -607,7 +608,7 @@ def test_pat_arch_003_004_model_transport_is_service_owned():
 
 
 def test_spec_0052_ollama_transport_has_one_async_pool():
-    client_tree = _parse(OLLAMA_CLIENT)
+    client_trees = [_parse(path) for path in sorted(OLLAMA_CLIENT_FILES)]
     direct_calls = {
         "get",
         "post",
@@ -618,7 +619,7 @@ def test_spec_0052_ollama_transport_has_one_async_pool():
     offenders = []
     pools = []
     pool_requests = []
-    for node in ast.walk(client_tree):
+    for node in (n for client_tree in client_trees for n in ast.walk(client_tree)):
         if not isinstance(node, ast.Call):
             continue
         func = node.func
@@ -646,7 +647,7 @@ def test_spec_0052_ollama_transport_has_one_async_pool():
     )
 
     for path in _py(APP):
-        if path == OLLAMA_CLIENT:
+        if path in OLLAMA_CLIENT_FILES:
             continue
         for node in ast.walk(_parse(path)):
             if (

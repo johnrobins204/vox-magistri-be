@@ -111,6 +111,10 @@ class OllamaInferenceService:
             base_url=settings.ollama.base_url,
             default_model=settings.ollama.model,
             timeout_seconds=settings.ollama.timeout_seconds,
+            connect_timeout_seconds=settings.ollama.connect_timeout_seconds,
+            probe_timeout_seconds=settings.ollama.probe_timeout_seconds,
+            stream_timeout_seconds=settings.ollama.stream_timeout_seconds,
+            shutdown_timeout_seconds=settings.ollama.shutdown_timeout_seconds,
         )
         self._embedding_model: str | None = settings.ollama.embedding_model
         self._embedding_dimensions: int | None = settings.ollama.embedding_dimensions
@@ -227,7 +231,9 @@ class OllamaInferenceService:
             )
             try:
                 self._tracked_messages.add(message_id)
-                self._update_message_status(store, _MessageStatusUpdate(session_id, message_id, "queued"))
+                self._update_message_status(
+                    store, _MessageStatusUpdate(session_id, message_id, "queued")
+                )
                 self._queue.put_nowait(job)
                 job.accepted = True
                 job.ready.set()
@@ -236,7 +242,10 @@ class OllamaInferenceService:
                 self._tracked_messages.discard(message_id)
                 logger.warning("enqueue.queue_full", extra={"session_id": session_id})
                 self._update_message_status(
-                    store, _MessageStatusUpdate(session_id, message_id, "error", {"error": "inference queue full"})
+                    store,
+                    _MessageStatusUpdate(
+                        session_id, message_id, "error", {"error": "inference queue full"}
+                    ),
                 )
                 return False
             except Exception as exc:
@@ -248,7 +257,9 @@ class OllamaInferenceService:
                 try:
                     self._update_message_status(
                         store,
-                        _MessageStatusUpdate(session_id, message_id, "error", {"error": PUBLIC_WORKFLOW_ERROR}),
+                        _MessageStatusUpdate(
+                            session_id, message_id, "error", {"error": PUBLIC_WORKFLOW_ERROR}
+                        ),
                     )
                     synchronized = True
                 except Exception:
@@ -325,7 +336,9 @@ class OllamaInferenceService:
             return
         start = time.time()
         try:
-            self._update_message_status(job.store, _MessageStatusUpdate(job.session_id, job.message_id, "running"))
+            self._update_message_status(
+                job.store, _MessageStatusUpdate(job.session_id, job.message_id, "running")
+            )
             if self._cancel_job(job):
                 return
             logger.info(
@@ -394,7 +407,9 @@ class OllamaInferenceService:
         try:
             self._update_message_status(
                 job.store,
-                _MessageStatusUpdate(job.session_id, job.message_id, "error", {"error": _public_error_message(exc)}),
+                _MessageStatusUpdate(
+                    job.session_id, job.message_id, "error", {"error": _public_error_message(exc)}
+                ),
             )
             durable = True
         except Exception:
@@ -688,6 +703,7 @@ class OllamaInferenceService:
             if not update.suppress_errors:
                 raise
             return False
+
     def _append_reply(
         self,
         store,
@@ -808,6 +824,7 @@ class OllamaInferenceService:
             emit_token=spec.emit_token,
         )
         return executor.execute(workflow, submission, commit=spec.commit)
+
     def embed(self, text: str, *, model: str | None = None) -> list[float]:
         """Embed text through the Ollama client under the shared inference lock."""
         model_name = model or self._embedding_model

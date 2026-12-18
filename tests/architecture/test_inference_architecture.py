@@ -47,7 +47,7 @@ def _calls(node: ast.AST, name: str) -> list[ast.Call]:
 
 def test_fixed_provider_is_service_owned_and_model_cannot_be_overridden():
     service_source = _source("app/services/inference_service.py")
-    client_source = _source("app/intelligence/client.py")
+    client_source = "\n".join(p.read_text(encoding="utf-8") for p in sorted(Path("app/intelligence/client").rglob("*.py")))
 
     assert service_source.count("OllamaClient(") == 1
     assert "OllamaClient(" not in client_source

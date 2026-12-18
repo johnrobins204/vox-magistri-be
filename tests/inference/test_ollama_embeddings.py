@@ -41,7 +41,7 @@ def test_ollama_embed_endpoint(monkeypatch):
         async def aclose(self):
             pass
 
-    monkeypatch.setattr("app.intelligence.client.httpx.AsyncClient", AsyncPool)
+    monkeypatch.setattr("app.intelligence.client.runtime.httpx.AsyncClient", AsyncPool)
     client = OllamaClient("http://ollama.test", "chat-model", 7.0)
 
     vector = client.embed("cover", model="embed-model")
@@ -64,7 +64,7 @@ def test_ollama_embed_failures_map_to_intelligence_error(monkeypatch):
         async def aclose(self):
             pass
 
-    monkeypatch.setattr("app.intelligence.client.httpx.AsyncClient", AsyncPool)
+    monkeypatch.setattr("app.intelligence.client.runtime.httpx.AsyncClient", AsyncPool)
     client = OllamaClient("http://ollama.test", "chat-model")
     with pytest.raises(IntelligenceError):
         client.embed("cover")

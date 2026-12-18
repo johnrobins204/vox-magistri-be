@@ -31,10 +31,22 @@ ENV_PREFIX = "VOX_MAGISTRI_"
 class OllamaSettings(BaseModel):
     base_url: str = Field(default="http://127.0.0.1:11434")
     model: str = Field(default="llama3.1:8b")
-    timeout_seconds: float = Field(default=30.0)
+    timeout_seconds: float = Field(default=30.0, gt=0)
+    connect_timeout_seconds: float = Field(default=5.0, gt=0)
+    probe_timeout_seconds: float = Field(default=5.0, gt=0)
+    stream_timeout_seconds: float = Field(default=120.0, gt=0)
+    shutdown_timeout_seconds: float = Field(default=5.0, gt=0)
     stream: bool = Field(default=False)
     embedding_model: str | None = Field(default=None)
     embedding_dimensions: int | None = Field(default=None, ge=1)
+
+    @field_validator("base_url", "model")
+    @classmethod
+    def validate_non_empty_text(cls, value: str) -> str:
+        stripped = value.strip()
+        if not stripped:
+            raise ValueError("must not be empty")
+        return stripped
 
     @field_validator("embedding_model", mode="before")
     @classmethod

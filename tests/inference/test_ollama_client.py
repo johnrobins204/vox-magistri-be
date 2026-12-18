@@ -51,7 +51,7 @@ class _FakeAsyncClient:
 @pytest.fixture
 def fake_async_client(monkeypatch):
     _FakeAsyncClient.instances = []
-    monkeypatch.setattr("app.intelligence.client.httpx.AsyncClient", _FakeAsyncClient)
+    monkeypatch.setattr("app.intelligence.client.runtime.httpx.AsyncClient", _FakeAsyncClient)
     yield _FakeAsyncClient
     for instance in _FakeAsyncClient.instances:
         if instance.close_count == 0:
@@ -99,7 +99,7 @@ def test_chat_sends_list_verbatim(transport):
         {
             "url": CHAT_URL,
             "json": {"model": "m1", "messages": msgs, "stream": False},
-            "timeout": 7.0,
+            "timeout": httpx.Timeout(7.0, connect=5.0),
         }
     ]
 
