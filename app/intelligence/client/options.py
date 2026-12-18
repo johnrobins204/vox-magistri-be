@@ -36,6 +36,18 @@ class ModelOptions:
         if self.repeat_penalty is not None and self.repeat_penalty < 0:
             raise ValueError("repeat_penalty must be non-negative.")
 
+    @classmethod
+    def from_mapping(cls, data):
+        if not data:
+            return None
+        stop = data.get("stop")
+        return cls(**{**data, "stop": tuple(stop) if isinstance(stop, list | tuple) else stop})
+
+    def merged_with(self, override):
+        if override is None:
+            return self
+        return type(self)(**{k: getattr(override, k) if getattr(override, k) is not None else getattr(self, k) for k in self.__dataclass_fields__})
+
     def to_payload(self) -> dict[str, Any]:
         payload: dict[str, Any] = {}
         if self.temperature is not None:
