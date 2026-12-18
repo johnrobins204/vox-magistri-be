@@ -155,11 +155,30 @@ describe("NAV-STRUCT-01 private navigator structure", () => {
     ];
 
     expect(detail).toMatch(
-      /<CreatureNarrativePane\s+creatureId=\{entry\.id\}\s+classes=\{classes\}\s*\/>/,
+      /<CreatureNarrativePane\s+creatureId=\{narrativeCreatureId\}\s+classes=\{classes\}\s*\/>/,
     );
     for (const hook of hooks) {
       expect(types).toMatch(new RegExp(`\\b${hook}:\\s*string`));
       expect(pane).toContain(`classes.${hook}`);
     }
+  });
+
+  it("keeps logical projection and edition switching private to the feature", () => {
+    const barrel = readFileSync(resolve(featureRoot, "index.ts"), "utf8");
+    const compendium = readFileSync(resolve(featureRoot, "Compendium.tsx"), "utf8");
+    const navigator = readFileSync(
+      resolve(featureRoot, "components/CompendiumNavigator.tsx"),
+      "utf8",
+    );
+    const detail = readFileSync(
+      resolve(featureRoot, "components/CompendiumDetail.tsx"),
+      "utf8",
+    );
+
+    expect(barrel).not.toMatch(/NavigatorItem|EditionToggle|CompendiumEdition/);
+    expect(compendium).toContain("buildNavigatorGroups");
+    expect(navigator).toContain("entry.key");
+    expect(detail).toContain('aria-label="Edition"');
+    expect(detail).toContain("onSelectVariant");
   });
 });

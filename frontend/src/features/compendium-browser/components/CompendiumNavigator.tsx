@@ -1,5 +1,9 @@
 import type { RefObject } from "react";
-import { summarizeEntry, type NavigatorGroup } from "../navigatorModel";
+import {
+  summarizeEntry,
+  type NavigatorGroup,
+  type NavigatorItem,
+} from "../navigatorModel";
 import type {
   CompendiumDomain,
   CompendiumEntry,
@@ -12,11 +16,11 @@ interface CompendiumNavigatorProps {
   groups: NavigatorGroup[];
   all: CompendiumEntry[];
   expanded: Set<string>;
-  selectedId: string | null;
+  selectedKey: string | null;
   classes: CompendiumModuleClasses;
   navRef: RefObject<HTMLElement>;
   onToggleGroup: (key: string) => void;
-  onSelect: (id: string) => void;
+  onSelect: (item: NavigatorItem) => void;
 }
 
 const SOURCE_LABELS: Record<string, string> = {
@@ -47,7 +51,7 @@ export function CompendiumNavigator({
   groups,
   all,
   expanded,
-  selectedId,
+  selectedKey,
   classes,
   navRef,
   onToggleGroup,
@@ -60,13 +64,13 @@ export function CompendiumNavigator({
           const summary = summarizeEntry(domain, entry, all);
           const sourceTag = domain === "creatures" ? shortSourceTag(entry) : null;
           return (
-            <li key={entry.id}>
+            <li key={entry.key}>
               <button
                 type="button"
                 className={classes.compendiumEntry}
-                data-entry-id={entry.id}
-                aria-current={entry.id === selectedId ? "true" : undefined}
-                onClick={() => onSelect(entry.id)}
+                data-entry-id={entry.key}
+                aria-current={entry.key === selectedKey ? "true" : undefined}
+                onClick={() => onSelect(entry)}
               >
                 <span>{entry.name}</span>{" "}
                 {summary || sourceTag ? (

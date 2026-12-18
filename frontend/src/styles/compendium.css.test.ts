@@ -163,6 +163,85 @@ describe('compendium navigator presentation', () => {
     )
   })
 
+  it('EDITION-CSS-01 scopes the supplied semantic edition hooks locally', () => {
+    const source = css()
+    const owner = components()
+
+    expect(source.trim().startsWith('@layer modules {')).toBe(true)
+    expect(source.match(/@layer\s+modules\s*\{/g)).toHaveLength(1)
+    expect(source).not.toContain('@import')
+    expect(source).not.toMatch(/--[\w-]+\s*:/)
+    expect(source).not.toContain('--primitive-')
+    expect(owner).toContain('aria-label="Edition"')
+    expect(owner).toContain('type="radio"')
+    expect(source).toMatch(
+      /\.compendiumDetail\s+fieldset\[aria-label=["']Edition["']\]/,
+    )
+    expect(source).toMatch(
+      /\.compendiumDetail\s+fieldset\[aria-label=["']Edition["']\]\s+label/,
+    )
+  })
+
+  it('EDITION-CSS-02 wraps edition targets with visible focus and selection', () => {
+    const source = css()
+    const control =
+      String.raw`\.compendiumDetail\s+fieldset\[aria-label=["']Edition["']\]`
+
+    expect(source).toMatch(
+      new RegExp(
+        `${control}\\s*\\{[^}]*min-inline-size:\\s*0[^}]*flex-wrap:\\s*wrap`,
+        's',
+      ),
+    )
+    expect(source).toMatch(
+      new RegExp(`${control}\\s+label\\s*\\{[^}]*min-height:\\s*1\\.5rem`, 's'),
+    )
+    expect(source).toMatch(
+      new RegExp(
+        `${control}\\s+label:has\\(input:checked\\)\\s*\\{[^}]*` +
+          'font-weight:\\s*var\\(--font-weight-(?:heading|strong)\\)',
+        's',
+      ),
+    )
+    expect(source).toMatch(
+      new RegExp(
+        `${control}\\s+label:has\\(input:checked\\)\\s*\\{[^}]*` +
+          'border-(?:width|inline-start-width):',
+        's',
+      ),
+    )
+    expect(source).toMatch(
+      new RegExp(
+        `${control}\\s+label:has\\(input:focus-visible\\)\\s*\\{[^}]*outline:`,
+        's',
+      ),
+    )
+    expect(source).toMatch(
+      /prefers-reduced-motion:\s*reduce[\s\S]*fieldset\[aria-label=["']Edition["']\]\s+label[\s\S]*transition:\s*none/,
+    )
+  })
+
+  it('EDITION-CSS-03 preserves detail flow and overflow contracts', () => {
+    const source = css()
+
+    expect(source).toMatch(
+      /\.compendiumDetail\s+fieldset\[aria-label=["']Edition["']\]\s*\{[^}]*position:\s*relative/,
+    )
+    expect(source).not.toMatch(
+      /\.compendiumDetail\s+fieldset\[aria-label=["']Edition["']\]\s*\{[^}]*position:\s*(?:absolute|fixed)/s,
+    )
+    expect(source).toMatch(
+      /\.compendiumDetail\s+fieldset\[aria-label=["']Edition["']\]\s*\{[^}]*max-width:\s*100%/,
+    )
+    expect(source).toMatch(/\.compendiumDetail\s*\{[^}]*overflow-y:\s*auto/s)
+    expect(source).toMatch(
+      /@container\s+compendium\s+\(min-width:\s*40rem\)[\s\S]*\.compendiumDetail[\s\S]*overflow-y:\s*auto/,
+    )
+    expect(source).toMatch(
+      /@container\s+compendium\s+\(max-width:\s*39\.99rem\)/,
+    )
+  })
+
   it('NAR-CSS-01 keeps narrative styling in the creature module contract', () => {
     const source = css()
     const owner = components()

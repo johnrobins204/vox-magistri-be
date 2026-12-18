@@ -1,49 +1,59 @@
 # Virtual Environments
 venv/
+venv-dnd-server/
 env/
 .venv/
 ENV/
 
-# Python cache
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Python cache & test/tool output
 __pycache__/
-*.pyc
-*.pyo
-*.pyd
+*.py[cod]
 .coverage
 .coverage.*
 htmlcov/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
 
-#Temporary
+# Mutation testing
+mutants/
+mutmut-baseline.txt
+
+# Temporary & generated artifacts
 outputs/
+tmp_*/
+corpus.txt
+corpus.txt.tmp.*
+audit_archive/
+# codebase_audit_report.md  # uncomment if you don't want the latest report committed
 
-# Virtual environments
-venv/
-venv-dnd-server/
-.env/
-.venv/
-
-# Editor cruft
-.vscode/
-.idea/
-
-# Local data
+# Local data (SQLite + sidecars)
 *.db
-dev.db
-logs/
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-wal
+*.sqlite3-shm
 
 # Bulk upstream reference snapshots (open5e sync scratch; rebuilt by scripts)
 dnd_data/
-tmp_*/
 
-# Node frontend (if applicable)
+# Node / Vite frontend
 node_modules/
-
-# Corpus output
-corpus.txt
-corpus.txt.tmp.*
+dist/
+dist-ssr/
+*.local
 
 # Logs
-logs
+logs/
 *.log
 npm-debug.log*
 yarn-debug.log*
@@ -51,21 +61,13 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-node_modules
-dist
-dist-ssr
-*.local
-
-# Editor directories and files
+# Editor & OS files
 .vscode/*
 !.vscode/extensions.json
-.idea
+.idea/
 .DS_Store
 *.suo
 *.ntvs*
 *.njsproj
 *.sln
 *.sw?
-
-# mutmut mutations
-mutants/

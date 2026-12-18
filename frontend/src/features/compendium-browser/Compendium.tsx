@@ -3,7 +3,10 @@ import styles from "../../styles/modules/Compendium.module.css";
 import { CompendiumDetail } from "./components/CompendiumDetail";
 import { CompendiumNavigator } from "./components/CompendiumNavigator";
 import { COMPENDIUM_DOMAINS, COMPENDIUM_DOMAIN_REGISTRY } from "./domainRegistry";
-import { buildNavigatorGroups } from "./navigatorModel";
+import {
+  buildNavigatorGroups,
+  type NavigatorItem,
+} from "./navigatorModel";
 import type {
   CompendiumDomain,
   CompendiumEntry,
@@ -24,7 +27,8 @@ export function Compendium({
   onClose,
 }: CompendiumProps) {
   const [domain, setDomain] = useState<CompendiumDomain>(initialDomain);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedKey, setSelectedKey] = useState<string | null>(null);
+  const [selectedVariantId, setSelectedVariantId] = useState<string | null>(null);
   const [pane, setPane] = useState<Pane>("list");
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [sourceFilter, setSourceFilter] = useState<string>("all");
@@ -55,12 +59,23 @@ export function Compendium({
     () => buildNavigatorGroups(domain, filteredEntries, browser.all),
     [browser.all, domain, filteredEntries],
   );
+  const allGroups = useMemo(
+    () => buildNavigatorGroups(domain, browser.all),
+    [browser.all, domain],
+  );
+  const selectedItem =
+    allGroups
+      .flatMap((group) => group.items)
+      .find((item) => item.key === selectedKey) ?? null;
   const selectedEntry =
-    browser.all.find((entry) => entry.id === selectedId) ?? null;
+    selectedItem?.variants.find((entry) => entry.id === selectedVariantId) ??
+    selectedItem?.current ??
+    null;
   const classes = styles as unknown as CompendiumModuleClasses;
 
   useEffect(() => {
-    setSelectedId(null);
+    setSelectedKey(null);
+    setSelectedVariantId(null);
     setExpanded(new Set());
     setSourceFilter("all");
     setPane("list");
@@ -73,20 +88,20 @@ export function Compendium({
     }
 
     const selectedGroup = groups.find((group) =>
-      group.items.some((entry) => entry.id === selectedId),
+      group.items.some((item) => item.key === selectedKey),
     );
     setExpanded(selectedGroup ? new Set([selectedGroup.key]) : new Set());
-  }, [browser.query, groups, selectedId, sourceFilter]);
+  }, [browser.query, groups, selectedKey, sourceFilter]);
 
   useEffect(() => {
     if (
       pane === "detail" &&
-      selectedId &&
+      selectedKey &&
       navigatorRef.current?.getClientRects().length === 0
     ) {
       headingRef.current?.focus();
     }
-  }, [pane, selectedId]);
+  }, [pane, selectedKey]);
 
   useEffect(() => {
     if (pane !== "list" || !restoreEntryFocus.current) return;
@@ -96,12 +111,13 @@ export function Compendium({
       navigatorRef.current?.querySelectorAll<HTMLButtonElement>(
         "button[data-entry-id]",
       ) ?? [],
-    ).find((button) => button.dataset.entryId === selectedId);
+    ).find((button) => button.dataset.entryId === selectedKey);
     entryButton?.focus();
-  }, [pane, selectedId]);
+  }, [pane, selectedKey]);
 
   function changeDomain(nextDomain: CompendiumDomain) {
-    setSelectedId(null);
+    setSelectedKey(null);
+    setSelectedVariantId(null);
     setExpanded(new Set());
     setSourceFilter("all");
     setPane("list");
@@ -117,20 +133,17 @@ export function Compendium({
     });
   }
 
-  function selectEntry(id: string) {
-    setSelectedId(id);
+  function selectEntry(item: NavigatorItem) {
+    setSelectedKey(item.key);
+    setSelectedVariantId(item.current.id);
     setPane("detail");
   }
 
   function backToList() {
     restoreEntryFocus.current = true;
     if (browser.query.trim()) {
-      const selectedGroup = buildNavigatorGroups(
-        domain,
-        browser.all,
-        browser.all,
-      ).find((group) =>
-        group.items.some((entry) => entry.id === selectedId),
+      const selectedGroup = allGroups.find((group) =>
+        group.items.some((item) => item.key === selectedKey),
       );
       browser.setQuery("");
       setExpanded(selectedGroup ? new Set([selectedGroup.key]) : new Set());
@@ -241,7 +254,7 @@ export function Compendium({
                 groups={groups}
                 all={browser.all}
                 expanded={expanded}
-                selectedId={selectedId}
+                selectedKey={selectedKey}
                 classes={classes}
                 navRef={navigatorRef}
                 onToggleGroup={toggleGroup}
@@ -253,8 +266,11 @@ export function Compendium({
                 domain={domain}
                 label={emptyLabel}
                 entry={selectedEntry}
+                variants={selectedItem?.variants ?? []}
+                selectionKey={selectedItem?.key ?? null}
                 classes={classes}
                 headingRef={headingRef}
+                onSelectVariant={setSelectedVariantId}
                 onBack={backToList}
               />
             </div>

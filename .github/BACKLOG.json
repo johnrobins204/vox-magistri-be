@@ -2341,6 +2341,30 @@
         "[IN_PROGRESS] Implementation acceptance criteria and frontend tests/build pass. Full scripts/gate.sh was stopped after pytest remained in futex wait for over 18 minutes with negligible CPU and no output. scripts/quick-regression.sh --frontend failed only on unrelated existing PAT-CODE-001 offenders app/intelligence/voice_config.py:20 and app/intelligence/voices.py:14; no unrelated files were changed. Keep REQ-0102 in progress pending resolution/verification of the global Python gate."
       ],
       "follow_ups": []
+    },
+    {
+      "id": "REQ-0103",
+      "title": "Edition-aware Compendium grouping and rules taxonomy",
+      "restatement": "The Compendium MUST represent entries that are the same logical item across supported editions as one navigator item, rather than showing a duplicate item for each edition, and MUST provide an edition toggle on the detail page that switches among the available editions without leaving the entry. The grouping identity and available edition set MUST be derived deterministically from canonical catalog metadata; the UI MUST NOT invent a combined rules text or conceal edition-specific content. Rules MUST be organized into meaningful semantic groups rather than primarily by edition or initial letter, and other domains SHOULD receive equivalent thoughtful grouping when their data supports a stable taxonomy. Domains without reliable cross-edition or semantic grouping metadata MUST fall back to the existing behavior without data loss. Search, selection, responsive navigation/detail behavior, existing domains, and accessibility MUST remain functional. The work MUST preserve accepted frontend and CSS patterns, MUST define test-first React/CSS ownership where applicable, and MUST NOT modify backend API or dataset shapes unless a separately accepted architecture decision requires it. Exact cross-edition identity rules, the rules taxonomy, and whether grouping beyond rules is required in this increment are human decisions that MUST be surfaced before implementation.",
+      "status": "blocked",
+      "created_at": "2026-12-18",
+      "updated_at": "2026-12-18",
+      "adr_id": "ADR-0072",
+      "spec_path": "docs/specs/SPEC-0092-compendium-cross-edition-grouping.md",
+      "tasks": [
+        "[COMPLETE] Restate requirement",
+        "[COMPLETE] Architecture review",
+        "[COMPLETE] Spec drafting",
+        "[COMPLETE] Implementation \u2014 WP-1 canonical projection, WP-2 logical selection/edition switching, and WP-3 edition-control styling automated acceptance is complete: follow-up red 1 failed/37 passed, green targeted plus structure 45 passed, full frontend 331 tests/47 files passed, build passed; all 36 topics/fallback and 12-domain fallback are covered and EDITION-04 duplicate fetch is fixed. Historical package red transcripts were not retained.",
+        "[IN_PROGRESS] WP-4 documentation/accepted-map evidence is recorded; focused pattern/backlog verification passed and sync is clean, but WP-4 remains blocked by the unrelated quick-regression PAT-CODE-001 failure, missing historical WP-1/WP-3 red evidence, no full gate, and explicitly deferred/not-performed manual browser checks."
+      ],
+      "follow_ups": [
+        "WP-4: complete SPEC-0092 acceptance/evidence handoff; record the exact reviewed source_key topic-to-group table and verify every mapping (the ADR/spec currently name the map but do not enumerate its accepted table).",
+        "Manual-only verification remains: exercise the edition control at a 320px viewport with long labels, keyboard/focus navigation, screen-reader semantics, Back behavior, and no overlap or horizontal overflow.",
+        "Repository quick regression/full gate remains blocked by unrelated logging-policy failures in app/intelligence/voice_config.py and app/intelligence/voices.py; frontend focused/full tests and build pass.",
+        "WP-4 cleanup 2026-12-18: ADR/spec now record the exact human-approved rules taxonomy and automated evidence. Final completion remains blocked by absent retained red transcripts, creature-narrative refetch on edition switch (EDITION-04), taxonomy coverage for only 4/36 topics, incomplete 12-domain fallback matrix, unperformed manual responsive/a11y checks, and missing focused WP-4 executable/full-gate evidence. Quick regression remains 28 pass/1 fail only at unrelated app/intelligence/voice_config.py:20 and app/intelligence/voices.py:14.",
+        "WP-4 2026-12-18 final handoff: exact taxonomy/36-topic coverage, 12-domain fallback, EDITION-04 red/green correction and 331-test/build evidence are recorded. Requirement remains blocked: quick regression is 28 passed/1 unrelated PAT-CODE-001 failure, no full gate was completed, original WP-1/WP-3 red transcripts are unavailable, and manual responsive/a11y checks are explicitly deferred/not performed/not passing."
+      ]
     }
   ]
 }

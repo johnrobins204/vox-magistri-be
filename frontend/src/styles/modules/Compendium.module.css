@@ -286,6 +286,80 @@
     overflow-wrap: break-word;
   }
 
+  .compendiumDetail fieldset[aria-label="Edition"] {
+    position: relative;
+    display: flex;
+    min-inline-size: 0;
+    flex-wrap: wrap;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+    gap: var(--gap-tight);
+    border: 0;
+  }
+
+  .compendiumDetail fieldset[aria-label="Edition"] label {
+    display: inline-flex;
+    align-items: center;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 1.5rem;
+    padding: 0.2rem 0.6rem;
+    gap: var(--gap-tight);
+    color: var(--text-secondary);
+    background: var(--bg-void);
+    border: var(--stroke-thin) solid var(--border-subtle);
+    border-radius: var(--radius-control);
+    font-family: var(--font-data);
+    font-size: var(--text-size-caption);
+    font-weight: var(--font-weight-ui);
+    line-height: var(--line-height-caption);
+    overflow-wrap: anywhere;
+    cursor: pointer;
+    transition:
+      color var(--transition-control),
+      border-color var(--transition-control),
+      background-color var(--transition-control);
+  }
+
+  .compendiumDetail fieldset[aria-label="Edition"] label:hover {
+    color: var(--accent-hover);
+    background: var(--accent-wash-subtle);
+    border-color: var(--border-strong);
+  }
+
+  .compendiumDetail fieldset[aria-label="Edition"] input {
+    flex: 0 0 auto;
+    margin: 0;
+    accent-color: var(--accent-primary);
+  }
+
+  .compendiumDetail
+    fieldset[aria-label="Edition"]
+    label:has(input:checked) {
+    color: var(--accent-hover);
+    background: var(--accent-wash-medium);
+    border-color: var(--accent-primary);
+    border-inline-start-width: var(--stroke-thick);
+    font-weight: var(--font-weight-heading);
+  }
+
+  .compendiumDetail
+    fieldset[aria-label="Edition"]
+    label:has(input:focus-visible) {
+    outline: var(--stroke-medium) solid var(--accent-hover);
+    outline-offset: 2px;
+    border-color: var(--accent-primary);
+    box-shadow: var(--focus-ring);
+  }
+
+  .compendiumDetail
+    fieldset[aria-label="Edition"]
+    input:focus-visible {
+    outline: var(--stroke-medium) solid var(--accent-hover);
+    outline-offset: 2px;
+  }
+
   .compendiumDetail article.entryCard {
     display: flex;
     flex-direction: column;
@@ -1169,7 +1243,8 @@
     .compendiumGroupToggle,
     .compendiumGroupToggle::before,
     .compendiumEntry,
-    .compendiumDetailBack {
+    .compendiumDetailBack,
+    .compendiumDetail fieldset[aria-label="Edition"] label {
       transition: none;
     }
 

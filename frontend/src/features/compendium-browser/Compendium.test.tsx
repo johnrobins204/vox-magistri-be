@@ -181,6 +181,32 @@ async function openSpecies() {
   await screen.findByRole("navigation", { name: "Species entries" });
 }
 
+const currentElf: Species = {
+  ...species,
+  id: "elf-current",
+  name: "Elf",
+  source: "5e 2024 Rules",
+  document_key: "srd-2024",
+  source_key: "srd-2024_elf",
+  description: "Current elf text.",
+};
+const legacyElf: Species = {
+  ...species,
+  id: "elf-legacy",
+  name: "Elf",
+  edition: "5e",
+  source: "5e 2014 Rules",
+  document_key: "srd-2014",
+  source_key: "srd_elf",
+  description: "Legacy elf text.",
+};
+
+async function openLogicalElf() {
+  api.getSpecies.mockResolvedValue([legacyElf, currentElf]);
+  render(<Compendium initialDomain="species" />);
+  await screen.findByRole("navigation", { name: "Species entries" });
+}
+
 function stubNavigatorVisible(visible: boolean) {
   vi.spyOn(HTMLElement.prototype, "getClientRects").mockImplementation(function () {
     const paneNav = this.getAttribute?.("aria-label")?.endsWith(" entries");
@@ -189,6 +215,129 @@ function stubNavigatorVisible(visible: boolean) {
     ]) as unknown as DOMRectList;
   });
 }
+
+describe("EDITION-01 logical navigator projection", () => {
+  it("renders one logical row while raw search and source filtering retain identity", async () => {
+    await openLogicalElf();
+
+    expect(screen.getByRole("button", { name: /^5\.5e \(1\)$/i })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /^5\.5e \(1\)$/i }));
+    const logicalElf = screen.getByRole("button", { name: /^Elf$/i });
+    expect(screen.getAllByRole("button", { name: /^Elf$/i })).toHaveLength(1);
+    fireEvent.click(logicalElf);
+
+    fireEvent.change(screen.getByRole("searchbox", { name: "Search species" }), {
+      target: { value: "elf-legacy" },
+    });
+    const searchedElf = screen.getByRole("button", { name: /^Elf$/i });
+    expect(screen.getAllByRole("button", { name: /^Elf$/i })).toHaveLength(1);
+    expect(searchedElf.getAttribute("aria-current")).toBe("true");
+
+    fireEvent.change(screen.getByRole("searchbox", { name: "Search species" }), {
+      target: { value: "" },
+    });
+    fireEvent.change(screen.getByRole("combobox", { name: "Filter by source" }), {
+      target: { value: "5e 2014 Rules" },
+    });
+    expect(screen.getAllByRole("button", { name: /^Elf$/i })).toHaveLength(1);
+    expect(screen.getByRole("button", { name: /^Elf$/i }).getAttribute("aria-current"))
+      .toBe("true");
+  });
+});
+
+describe("EDITION-02 edition switching", () => {
+  it("switches exact raw details in one logical item without refetching", async () => {
+    await openLogicalElf();
+    fireEvent.click(screen.getByRole("button", { name: /^5\.5e \(1\)$/i }));
+    const logicalElf = screen.getByRole("button", { name: /^Elf$/i });
+    fireEvent.click(logicalElf);
+
+    expect(screen.getByRole("heading", { name: "Elf" })).toBeTruthy();
+    expect(screen.getByText("Current elf text.")).toBeTruthy();
+    const editions = screen.getByRole("group", { name: "Edition" });
+    const current = within(editions).getByRole("radio", { name: "5.5e" }) as HTMLInputElement;
+    const legacy = within(editions).getByRole("radio", { name: "5e" }) as HTMLInputElement;
+    expect(current.checked).toBe(true);
+    expect(legacy.checked).toBe(false);
+
+    fireEvent.click(legacy);
+
+    expect(screen.getByRole("region", { name: "Entry detail" })).toBeTruthy();
+    expect(logicalElf.getAttribute("aria-current")).toBe("true");
+    expect(current.checked).toBe(false);
+    expect(legacy.checked).toBe(true);
+    expect(screen.getByText("Legacy elf text.")).toBeTruthy();
+    expect(screen.queryByText("Current elf text.")).toBeNull();
+    expect(api.getSpecies).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("EDITION-03 edition control lifecycle", () => {
+  it("hides for one variant and preserves narrow-pane focus and Back selection", async () => {
+    stubNavigatorVisible(false);
+    await openLogicalElf();
+    fireEvent.click(screen.getByRole("button", { name: /^5\.5e \(1\)$/i }));
+    const logicalElf = screen.getByRole("button", { name: /^Elf$/i });
+    fireEvent.click(logicalElf);
+    const heading = screen.getByRole("heading", { name: "Elf" });
+    await waitFor(() => expect(document.activeElement).toBe(heading));
+
+    fireEvent.click(screen.getByRole("radio", { name: "5e" }));
+    expect(screen.getByRole("heading", { name: "Elf" })).toBe(heading);
+    expect(
+      screen.getByRole("region", { name: "Entry detail" })
+        .closest("[data-pane]")
+        ?.getAttribute("data-pane"),
+    ).toBe("detail");
+    fireEvent.click(screen.getByRole("button", { name: "Back to species list" }));
+    await waitFor(() => expect(document.activeElement).toBe(logicalElf));
+
+    cleanup();
+    api.getSpecies.mockResolvedValue([currentElf]);
+    render(<Compendium initialDomain="species" />);
+    await screen.findByRole("navigation", { name: "Species entries" });
+    fireEvent.click(screen.getByRole("button", { name: /^5\.5e \(1\)$/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^Elf$/i }));
+    expect(screen.queryByRole("group", { name: "Edition" })).toBeNull();
+  });
+});
+
+describe("EDITION-04 existing domain and detail state contracts", () => {
+  it("keeps creature detail-tab state without refetching on edition change", async () => {
+    const currentGoblin: Creature = {
+      ...creature,
+      id: "goblin-current",
+      source: "5e 2024 Rules",
+      document_key: "srd-2024",
+      source_key: "srd-2024_goblin",
+    };
+    const legacyGoblin: Creature = {
+      ...creature,
+      id: "goblin-legacy",
+      edition: "5e",
+      source: "5e 2014 Rules",
+      document_key: "srd-2014",
+      source_key: "srd_goblin",
+    };
+    api.getCreatures.mockResolvedValue([legacyGoblin, currentGoblin]);
+    render(<Compendium initialDomain="creatures" />);
+    await screen.findByRole("navigation", { name: "Creatures entries" });
+    fireEvent.click(screen.getByRole("button", { expanded: false }));
+    fireEvent.click(screen.getByRole("button", { name: /Goblin.*CR 0.25, Small/i }));
+    fireEvent.click(screen.getByRole("tab", { name: "AI narrative" }));
+    await screen.findByText("No narrative mapping.");
+    expect(api.getCreatureNarrative).toHaveBeenCalledTimes(1);
+    expect(api.getCreatureNarrative).toHaveBeenLastCalledWith(currentGoblin.id);
+
+    fireEvent.click(screen.getByRole("radio", { name: "5e" }));
+
+    expect(screen.getByRole("tab", { name: "AI narrative" }).getAttribute("aria-selected"))
+      .toBe("true");
+    expect(api.getCreatures).toHaveBeenCalledTimes(1);
+    expect(api.getCreatureNarrative).toHaveBeenCalledTimes(1);
+    expect(api.getCreatureNarrative).toHaveBeenLastCalledWith(currentGoblin.id);
+  });
+});
 
 describe("NAV-SEM-01 disclosure navigator semantics", () => {
   it("uses named nested disclosure navigation without tree roles", async () => {
