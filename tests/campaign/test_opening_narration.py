@@ -1,9 +1,7 @@
 from app.intelligence.prompts import (
-    NarratorVoiceParams,
-)
-from app.intelligence.prompts import (
     build_opening_narration_prompt as build_canonical_opening_prompt,
 )
+from app.intelligence.voice_types import VoiceParams
 from app.services.opening_narration import build_opening_narration_prompt
 
 
@@ -107,7 +105,7 @@ def test_opening_prompt_format_is_pinned():
 
 
 def test_canonical_opening_builder_uses_explicit_voice_and_preserves_bytes():
-    voice = NarratorVoiceParams(
+    voice = VoiceParams(
         tone="grim",
         dm_persona="classic_dm",
         verbosity="short",
@@ -138,7 +136,7 @@ def test_canonical_opening_builder_uses_explicit_voice_and_preserves_bytes():
 
 
 def test_canonical_opening_builder_pins_matching_budget_and_scenario_order():
-    voice = NarratorVoiceParams("neutral", "classic_dm", "normal", "balanced", "moderate")
+    voice = VoiceParams("neutral", "classic_dm", "normal", "balanced", "moderate")
     entities = [
         {
             "name": "Second",

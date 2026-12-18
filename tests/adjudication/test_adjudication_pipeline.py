@@ -11,10 +11,10 @@ from app.intelligence.adjudication import (
     parse_narrator_output,
 )
 from app.intelligence.prompts import (
-    NarratorVoiceParams,
     build_adjudication_narrator_prompt,
     build_adjudication_prompt,
 )
+from app.intelligence.voice_types import VoiceParams
 from app.intelligence.workflows import WorkflowExecutor, resolve_workflow
 from app.schemas.adjudication import AdjudicationOutcome
 from app.services.adjudication_pipeline import AdjudicationPipeline
@@ -66,7 +66,7 @@ def test_successful_two_stage_pipeline():
 
     result = pipeline.run(
         strict_state(),
-        NarratorVoiceParams("tense", "classic_dm", "short", "balanced", "moderate"),
+        VoiceParams("tense", "classic_dm", "short", "balanced", "moderate"),
     )
 
     assert len(inference.prompts) == 2
@@ -86,7 +86,7 @@ def test_successful_two_stage_pipeline():
                 notes="verified",
             ),
             strict_state(),
-            NarratorVoiceParams("tense", "classic_dm", "short", "balanced", "moderate"),
+            VoiceParams("tense", "classic_dm", "short", "balanced", "moderate"),
         ),
     ]
 
@@ -101,7 +101,7 @@ def test_adjudicator_failure_falls_back_and_still_narrates(reply):
     )
     result = AdjudicationPipeline(inference).run(
         strict_state(),
-        NarratorVoiceParams("neutral", "classic_dm", "normal", "balanced", "moderate"),
+        VoiceParams("neutral", "classic_dm", "normal", "balanced", "moderate"),
     )
 
     assert isinstance(result.adjudication, AdjudicationOutcome)
@@ -158,7 +158,7 @@ def test_prompts_metadata_and_proposal_copy():
     narrator_prompt = build_adjudication_narrator_prompt(
         outcome,
         state,
-        NarratorVoiceParams("neutral", "classic_dm", "normal", "balanced", "moderate"),
+        VoiceParams("neutral", "classic_dm", "normal", "balanced", "moderate"),
     )
 
     assert "```json" in adjudicator_prompt
@@ -186,11 +186,11 @@ def test_pipeline_prompt_builders_handle_generic_mappings_consistently():
     assert build_adjudication_narrator_prompt(
         outcome_mapping,
         state_mapping,
-        NarratorVoiceParams("neutral", "classic_dm", "normal", "balanced", "moderate"),
+        VoiceParams("neutral", "classic_dm", "normal", "balanced", "moderate"),
     ) == build_adjudication_narrator_prompt(
         dict(outcome_mapping),
         state,
-        NarratorVoiceParams("neutral", "classic_dm", "normal", "balanced", "moderate"),
+        VoiceParams("neutral", "classic_dm", "normal", "balanced", "moderate"),
     )
 
 
@@ -248,7 +248,7 @@ def test_narrator_compatibility_sections_share_safe_serialization():
     prompt = build_adjudication_narrator_prompt(
         outcome,
         state,
-        NarratorVoiceParams("neutral", "classic_dm", "normal", "balanced", "moderate"),
+        VoiceParams("neutral", "classic_dm", "normal", "balanced", "moderate"),
     )
 
     assert '"cycle":[null]' in prompt

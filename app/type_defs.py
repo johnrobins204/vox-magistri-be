@@ -4,7 +4,7 @@ from enum import StrEnum
 from typing import TYPE_CHECKING, Any, Protocol, TypedDict, runtime_checkable
 
 if TYPE_CHECKING:
-    from app.intelligence.prompts import NarratorVoiceParams
+    from app.intelligence.voice_types import VoiceParams
     from app.intelligence.workflows import PlainChatOutput, WorkflowSubmission
     from app.models.action_economy import NPCProfile
     from app.models.character.character import Character
@@ -410,7 +410,7 @@ class AdjudicationPipelineProtocol(Protocol):
     def run(
         self,
         state: "AdjudicationState",
-        voice: "NarratorVoiceParams | None" = None,
+        voice: "VoiceParams | None" = None,
     ) -> AdjudicationPipelineResultProtocol: ...
 
 

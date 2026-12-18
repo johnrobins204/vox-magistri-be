@@ -59,7 +59,7 @@ def test_no_narrator_voice_in_either_mode():
         for marker in FORBIDDEN_NARRATOR_MARKERS:
             assert marker not in prompt
     source = inspect.getsource(build_rules_prompt)
-    assert "NarratorVoiceParams" not in source
+    assert "VoiceParams" not in source
     assert "DM_ROLE_PROMPT" not in source
     assert "build_narrator_prompt" not in source
 

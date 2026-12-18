@@ -558,9 +558,9 @@ def _top_level_names(path: Path) -> set[str]:
 
 @pytest.mark.parametrize("path", _tool_modules(), ids=lambda p: p.name)
 def test_pat_arch_004_tool_modules_follow_the_contract(path):
-    assert {"NAME", "DESCRIPTION", "run"} <= _top_level_names(
-        path
-    ), "tool needs NAME, DESCRIPTION and run()"
+    assert {"NAME", "DESCRIPTION", "run"} <= _top_level_names(path), (
+        "tool needs NAME, DESCRIPTION and run()"
+    )
 
 
 def test_pat_arch_004_tools_use_the_inference_service_boundary():
@@ -641,9 +641,9 @@ def test_spec_0052_ollama_transport_has_one_async_pool():
     assert len(pools) == 1, "OllamaClient must construct exactly one httpx.AsyncClient"
     assert not offenders, offenders
     assert pool_requests
-    assert {receiver for _, receiver in pool_requests} == {
-        "self._http"
-    }, "all Ollama calls must reuse self._http"
+    assert {receiver for _, receiver in pool_requests} == {"self._http"}, (
+        "all Ollama calls must reuse self._http"
+    )
 
     for path in _py(APP):
         if path == OLLAMA_CLIENT:
@@ -793,9 +793,9 @@ def test_cleanup_flexible_annotations_are_named_only():
         "self": None,
         "inference": "InferenceService",
         "enable_adjudication": "bool",
-        "voice": "NarratorVoiceParams | None",
+        "voice": "VoiceParams | None",
         "prompts": "PromptSettings | None",
-        "narrator_voice": "NarratorVoiceParams | None",
+        "narrator_voice": "VoiceParams | None",
     }
 
     narrate = _parse(NARRATE)

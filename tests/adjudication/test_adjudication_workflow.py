@@ -1,13 +1,13 @@
 import asyncio
 
 from app.intelligence.adjudication import assemble_adjudication_state
-from app.intelligence.prompts import NarratorVoiceParams
+from app.intelligence.voice_types import VoiceParams
 from app.intelligence.workflows import WorkflowSubmission, resolve_workflow
 from app.services.adjudication_pipeline import AdjudicationPipeline
 from app.type_defs import InferenceEventKind
 from tests.fixtures.session_helpers import make_stub_service
 
-VOICE = NarratorVoiceParams(
+VOICE = VoiceParams(
     "tense",
     "classic_dm",
     "short",
