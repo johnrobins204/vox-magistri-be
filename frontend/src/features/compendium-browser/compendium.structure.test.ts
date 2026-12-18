@@ -101,7 +101,7 @@ describe("NAV-STRUCT-01 private navigator structure", () => {
     expect(cssImports).toEqual(["Compendium.tsx"]);
   });
 
-  it("keeps creature narrative state private and the six-domain registry unchanged", () => {
+  it("keeps creature narrative state private and registers only the canonical catalogs", () => {
     const barrel = readFileSync(resolve(featureRoot, "index.ts"), "utf8");
     const registry = readFileSync(resolve(featureRoot, "domainRegistry.ts"), "utf8");
     const detail = readFileSync(
@@ -113,7 +113,23 @@ describe("NAV-STRUCT-01 private navigator structure", () => {
     expect(detail).toContain("CreatureNarrativePane");
     expect(registry).not.toContain("getCreatureNarrative");
     expect([...registry.matchAll(/\bkey:\s+"([^"]+)"/g)].map((match) => match[1]))
-      .toEqual(["species", "classes", "weapons", "rules", "creatures", "backgrounds"]);
+      .toEqual([
+        "species",
+        "classes",
+        "weapons",
+        "rules",
+        "creatures",
+        "backgrounds",
+        "armor",
+        "conditions",
+        "feats",
+        "magicitems",
+        "sections",
+        "spells",
+      ]);
+    expect(registry).not.toMatch(
+      /\b(?:inventory|reconciliation|source[_-]?snapshot|narrative|internal)\b/i,
+    );
   });
 
   it("passes the narrative pane CSS-module hook contract through detail", () => {

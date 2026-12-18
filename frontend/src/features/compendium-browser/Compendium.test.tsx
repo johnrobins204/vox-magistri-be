@@ -19,6 +19,12 @@ const api = vi.hoisted(() => ({
   getRules: vi.fn(),
   getCreatures: vi.fn(),
   getBackgrounds: vi.fn(),
+  getArmor: vi.fn(),
+  getConditions: vi.fn(),
+  getFeats: vi.fn(),
+  getMagicItems: vi.fn(),
+  getSections: vi.fn(),
+  getSpells: vi.fn(),
   getCreatureNarrative: vi.fn(),
 }));
 
@@ -263,7 +269,7 @@ describe("NAV-DOM-01 domain and request behavior", () => {
     render(<Compendium initialDomain="rules" />);
 
     const tabs = screen.getByRole("navigation", { name: "Compendium domains" });
-    expect(within(tabs).getAllByRole("button").map((button) => button.textContent))
+    expect(within(tabs).getAllByRole("button").map((button) => button.textContent).slice(0, 6))
       .toEqual(["Species", "Classes", "Weapons", "Rules", "Creatures", "Backgrounds"]);
 
     await screen.findByRole("navigation", { name: "Rules entries" });
@@ -288,9 +294,34 @@ describe("NAV-DOM-01 domain and request behavior", () => {
     }
   });
 
-  it("registers six domains and loads only the selected catalog", async () => {
+  it("registers twelve domains and loads only the selected catalog", async () => {
     expect(COMPENDIUM_DOMAINS.map(({ key }) => key)).toEqual([
-      "species", "classes", "weapons", "rules", "creatures", "backgrounds",
+      "species",
+      "classes",
+      "weapons",
+      "rules",
+      "creatures",
+      "backgrounds",
+      "armor",
+      "conditions",
+      "feats",
+      "magicitems",
+      "sections",
+      "spells",
+    ]);
+    expect(COMPENDIUM_DOMAINS.map(({ label }) => label)).toEqual([
+      "Species",
+      "Classes",
+      "Weapons",
+      "Rules",
+      "Creatures",
+      "Backgrounds",
+      "Armor",
+      "Conditions",
+      "Feats",
+      "Magic Items",
+      "Sections",
+      "Spells",
     ]);
     api.getWeapons.mockResolvedValue([weapon]);
     render(<Compendium initialDomain="weapons" />);
@@ -302,6 +333,46 @@ describe("NAV-DOM-01 domain and request behavior", () => {
     expect(api.getSpecies).not.toHaveBeenCalled();
     expect(api.getClasses).not.toHaveBeenCalled();
   });
+
+  it.each([
+    ["armor", "Armor", "getArmor", "plate-armor", "Plate Armor"],
+    ["conditions", "Conditions", "getConditions", "blinded", "Blinded"],
+    ["feats", "Feats", "getFeats", "alert", "Alert"],
+    ["magicitems", "Magic Items", "getMagicItems", "bag-of-holding", "Bag of Holding"],
+    ["sections", "Sections", "getSections", "combat", "Combat"],
+    ["spells", "Spells", "getSpells", "fireball", "Fireball"],
+  ] as const)(
+    "loads, searches, selects, and retries the %s domain",
+    async (domain, label, loaderName, id, name) => {
+      const loader = api[loaderName];
+      loader.mockRejectedValueOnce(new Error(`${label} unavailable`));
+      render(<Compendium initialDomain={domain} />);
+
+      const domainButton = await screen.findByRole("button", { name: label });
+      expect(domainButton.getAttribute("aria-pressed")).toBe("true");
+      expect((await screen.findByRole("alert")).textContent).toContain(
+        `${label} unavailable`,
+      );
+      expect(api.getSpecies).not.toHaveBeenCalled();
+      expect(api.getClasses).not.toHaveBeenCalled();
+      expect(api.getWeapons).not.toHaveBeenCalled();
+      expect(api.getRules).not.toHaveBeenCalled();
+      expect(api.getCreatures).not.toHaveBeenCalled();
+      expect(api.getBackgrounds).not.toHaveBeenCalled();
+
+      loader.mockResolvedValueOnce([{ id, name }]);
+      fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+      await screen.findByRole("navigation", { name: `${label} entries` });
+      const search = screen.getByRole("searchbox", { name: `Search ${domain}` });
+      fireEvent.change(search, { target: { value: id } });
+      const entry = await screen.findByRole("button", { name });
+      fireEvent.click(entry);
+
+      expect(entry.getAttribute("aria-current")).toBe("true");
+      expect(loader).toHaveBeenCalledTimes(2);
+      expect(screen.getByRole("region", { name: "Entry detail" })).toBeTruthy();
+    },
+  );
 
   it("loads narrative only from the creature AI tab and clears it with domain changes", async () => {
     api.getCreatures.mockResolvedValue([creature]);
@@ -375,12 +446,13 @@ describe("NAV-DOM-01 domain and request behavior", () => {
   });
 
   it.each([
+    ["species", [species], /Elf/i, "Choose Fey Ancestry."],
     ["classes", [classEntry], /Fighter.*Hit die: D10/i, "D10"],
     ["weapons", [weapon], /Longsword.*1d8, slashing/i, "1d8"],
     ["rules", [rule], /Grappled.*SRD/i, "A grappled creature has speed zero."],
     ["creatures", [creature], /Goblin.*CR 0.25, Small/i, "CR 0.25"],
     ["backgrounds", [background], /Acolyte.*SRD/i, "A temple attendant."],
-  ] as const)("presents truthful %s fields", async (domain, entries, entryName, fact) => {
+  ] as const)("preserves truthful %s detail after dispatch changes", async (domain, entries, entryName, fact) => {
     api[`get${domain[0].toUpperCase()}${domain.slice(1)}` as keyof typeof api].mockResolvedValue(entries);
     render(<Compendium initialDomain={domain} />);
     await screen.findByRole("navigation");

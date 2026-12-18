@@ -1,16 +1,28 @@
 import type {
   Background,
+  Armor,
   ClassCatalogEntry,
+  Condition,
   Creature,
+  Feat,
+  MagicItem,
   Rule,
+  Section,
   Species,
+  Spell,
   Weapon,
 } from "../../../types";
 import type { ReferenceEntryCardProps } from "../types";
 import { BackgroundDetail } from "./BackgroundDetail";
+import { ArmorDetail } from "./ArmorDetail";
 import { ClassDetail } from "./ClassDetail";
+import { ConditionDetail } from "./ConditionDetail";
 import { CreatureDetail } from "./CreatureDetail";
+import { FeatDetail } from "./FeatDetail";
+import { MagicItemDetail } from "./MagicItemDetail";
 import { RuleDetail } from "./RuleDetail";
+import { SectionDetail } from "./SectionDetail";
+import { SpellDetail } from "./SpellDetail";
 import { SpeciesDetail } from "./SpeciesDetail";
 import { WeaponDetail } from "./WeaponDetail";
 
@@ -21,6 +33,12 @@ const DOMAIN_LABELS: Record<ReferenceEntryCardProps["catalog"], string> = {
   rules: "Rule",
   creatures: "Creature",
   backgrounds: "Background",
+  armor: "Armor",
+  conditions: "Condition",
+  feats: "Feat",
+  magicitems: "Magic Item",
+  sections: "Section",
+  spells: "Spell",
 };
 
 function getEntryEyebrow(
@@ -102,9 +120,21 @@ export function ReferenceEntryCard({
           <RuleDetail entry={entry as Rule} classes={classes} />
         ) : catalog === "creatures" ? (
           <CreatureDetail entry={entry as Creature} classes={classes} />
-        ) : (
+        ) : catalog === "backgrounds" ? (
           <BackgroundDetail entry={entry as Background} classes={classes} />
-        )}
+        ) : catalog === "armor" ? (
+          <ArmorDetail entry={entry as Armor} classes={classes} />
+        ) : catalog === "conditions" ? (
+          <ConditionDetail entry={entry as Condition} classes={classes} />
+        ) : catalog === "feats" ? (
+          <FeatDetail entry={entry as Feat} classes={classes} />
+        ) : catalog === "magicitems" ? (
+          <MagicItemDetail entry={entry as MagicItem} classes={classes} />
+        ) : catalog === "sections" ? (
+          <SectionDetail entry={entry as Section} classes={classes} />
+        ) : catalog === "spells" ? (
+          <SpellDetail entry={entry as Spell} classes={classes} />
+        ) : null}
       </div>
     </article>
   );
