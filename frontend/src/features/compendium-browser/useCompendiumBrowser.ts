@@ -70,6 +70,7 @@ function useCatalogBrowser(
     query,
     loading: currentCatalog ? loading : true,
     error: currentCatalog ? error : "",
+    all: currentCatalog ? entries : [],
     entries: visibleEntries,
     total: currentCatalog ? entries.length : 0,
     setQuery,

@@ -6,6 +6,7 @@ import type {
   Species,
   Weapon,
 } from "../../types";
+import type { Ref } from "react";
 
 export type CompendiumDomain =
   | "species"
@@ -42,6 +43,56 @@ export interface ReferenceBrowserProps {
 export interface ReferenceEntryCardProps {
   catalog: CompendiumDomain;
   entry: CompendiumEntry;
+  headingRef?: Ref<HTMLHeadingElement>;
+  classes?: Partial<CompendiumModuleClasses>;
+}
+
+export interface CompendiumModuleClasses {
+  compendium: string;
+  compendiumHeader: string;
+  compendiumDomains: string;
+  compendiumDomain: string;
+  compendiumLoadingState: string;
+  compendiumErrorState: string;
+  compendiumSearch: string;
+  compendiumStatus: string;
+  compendiumLayout: string;
+  compendiumNavigator: string;
+  compendiumGroup: string;
+  compendiumGroupToggle: string;
+  compendiumEntryList: string;
+  compendiumEntry: string;
+  compendiumEntrySummary: string;
+  compendiumDetail: string;
+  compendiumDetailPlaceholder: string;
+  compendiumDetailBack: string;
+  entryCard: string;
+  entryCardHeader: string;
+  entryCardTitleGroup: string;
+  entryCardDomain: string;
+  entryCardTitle: string;
+  entryCardBadges: string;
+  publisherBadge: string;
+  editionBadge: string;
+  entryCardBody: string;
+  entryCardProse: string;
+  entryCardMeta: string;
+  entryCardMetaItem: string;
+  statGrid: string;
+  statTile: string;
+  statLabel: string;
+  statValue: string;
+  calloutBlock: string;
+  sectionHeading: string;
+  traitList: string;
+  traitItem: string;
+  traitName: string;
+  traitDetail: string;
+  pillRow: string;
+  detailPill: string;
+  factList: string;
+  factItem: string;
+  factTag: string;
 }
 
 export interface SpeciesBrowserProps {

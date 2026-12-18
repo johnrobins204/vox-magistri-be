@@ -40,6 +40,10 @@ def get_reference(connection: HTTPConnection = None):
     return get_services(connection).get("reference")
 
 
+def get_reference_narratives(connection: HTTPConnection = None):
+    return get_services(connection).get("reference_narratives")
+
+
 def get_world_store(connection: HTTPConnection = None):
     return get_services(connection).get("world")
 

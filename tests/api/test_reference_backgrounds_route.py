@@ -18,7 +18,7 @@ def test_backgrounds_route_returns_typed_catalog(client):
 def test_services_reference_and_tool_context_include_backgrounds(client):
     services = client.app.state.services
 
-    assert len(services["reference"]["backgrounds"]) == 5
+    assert len(services["reference"]["backgrounds"]) == 58
     assert services["tool"].default_context["reference"] is services["reference"]
 
 

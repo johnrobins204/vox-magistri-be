@@ -21,7 +21,16 @@ DEFAULT_DOCUMENTS = [SRD_2014, SRD_2024]
 
 DOCUMENT_ALLOWLIST: dict[str, list[str]] = {
     "armor": DEFAULT_DOCUMENTS,
-    "backgrounds": DEFAULT_DOCUMENTS,
+    "backgrounds": [
+        "a5e-ag",
+        "a5e-ddg",
+        "a5e-gpg",
+        "open5e",
+        SRD_2014,
+        SRD_2024,
+        "tdcs",
+        "toh",
+    ],
     "classes": [SRD_2024],
     "conditions": ["core"],
     "creatures": DEFAULT_DOCUMENTS,

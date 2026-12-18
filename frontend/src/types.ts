@@ -488,16 +488,47 @@ export interface WorldEntityUpdateReq {
   status?: EntityStatus;
 }
 
-export interface Species {
+export interface ReferenceRecordBase {
   id: string;
   name: string;
   edition: "5e" | "5.5e" | null;
   source: string;
   publisher: string | null;
   third_party: boolean;
-  creature_type: string;
-  description: string;
-  character_creation_implications: string;
+  source_key: string;
+  document_key?: string;
+  document_version?: string | null;
+  description?: string;
+  residual?: Record<string, unknown>;
+}
+
+export interface ReferenceCatalogPageResp<T> {
+  dataset: string;
+  page: number;
+  page_size: number;
+  total: number;
+  next_page: number | null;
+  entries: T[];
+}
+
+export interface SpeciesTrait {
+  name: string;
+  desc: string;
+  order?: number | null;
+  type?: string | null;
+}
+
+export interface SpeciesResidual extends Record<string, unknown> {
+  desc?: string;
+  is_subspecies?: boolean;
+  subspecies_of?: string | null;
+  traits?: SpeciesTrait[];
+}
+
+export interface Species extends ReferenceRecordBase {
+  creature_type?: string;
+  character_creation_implications?: string;
+  residual?: SpeciesResidual;
 }
 
 export interface SpeciesListResp {
@@ -510,14 +541,7 @@ export interface BackgroundBenefit {
   type: string;
 }
 
-export interface Background {
-  id: string;
-  source_key: string;
-  name: string;
-  edition: "5e" | "5.5e" | null;
-  source: string;
-  publisher: string | null;
-  third_party: boolean;
+export interface Background extends ReferenceRecordBase {
   description: string;
   benefits: BackgroundBenefit[] | null;
 }
@@ -526,34 +550,66 @@ export interface BackgroundListResp {
   backgrounds: Background[];
 }
 
-export interface Weapon {
-  id: string;
-  name: string;
-  edition: "5e" | "5.5e" | null;
-  third_party: boolean;
+export interface WeaponPropertyDetail {
+  detail: string | null;
+  property: {
+    name: string;
+    desc: string;
+    type: string | null;
+  };
+}
+
+export interface WeaponResidual extends Record<string, unknown> {
+  properties?: WeaponPropertyDetail[];
+}
+
+export interface Weapon extends ReferenceRecordBase {
   damage_dice: string | null;
   damage_type: string | null;
+  distance_unit: string | null;
+  is_improvised: boolean;
+  is_simple: boolean;
+  long_range: number;
+  range: number;
   properties: string[];
+  residual?: WeaponResidual;
 }
 
 export interface WeaponListResp {
   weapons: Weapon[];
 }
 
-export type ClassCatalogFact =
-  | { kind: "hit_die"; value: string; level: null }
-  | { kind: "feature"; value: string; level: number };
+export interface ClassFeatureGainedAt {
+  level: number;
+  detail: string | null;
+}
 
-export interface ClassCatalogEntry {
-  id: string;
+export interface ClassNamedValue {
   name: string;
-  edition: "5.5e";
-  source: string;
-  publisher: string;
-  third_party: false;
-  source_key: string;
-  parent_id: string | null;
-  facts: ClassCatalogFact[];
+}
+
+export interface ClassFeature {
+  key: string;
+  name: string;
+  desc: string;
+  feature_type: string;
+  gained_at: ClassFeatureGainedAt[];
+  data_for_class_table?: unknown[];
+}
+
+export interface ClassSubclassRef {
+  key: string;
+  name: string;
+}
+
+export interface ClassCatalogEntry extends ReferenceRecordBase {
+  caster_type: string | null;
+  description: string;
+  features: ClassFeature[];
+  hit_dice: string | null;
+  primary_abilities: Array<string | ClassNamedValue>;
+  saving_throws: Array<string | ClassNamedValue>;
+  subclass_of: ClassSubclassRef | null;
 }
 
 export interface ClassCatalogListResp {
@@ -583,16 +639,9 @@ export interface CampaignNoteUpdateReq {
   content?: string;
 }
 
-export interface Rule {
-  id: string;
-  name: string;
-  edition: "5e" | "5.5e" | null;
-  source: string;
-  publisher: string | null;
-  third_party: boolean;
-  source_key: string;
+export interface Rule extends ReferenceRecordBase {
   description: string;
-  vector: number[];
+  vector?: number[];
 }
 
 export interface RuleListResp {
@@ -606,6 +655,11 @@ export interface StatEntry {
   cost?: number | null;
 }
 
+export interface CreatureNamedValue {
+  key?: string;
+  name: string;
+}
+
 export interface AbilityScores {
   strength: number;
   dexterity: number;
@@ -615,14 +669,46 @@ export interface AbilityScores {
   charisma: number;
 }
 
-export interface Creature {
-  id: string;
-  name: string;
-  edition: "5e" | "5.5e" | null;
-  source: string;
-  publisher: string | null;
-  third_party: boolean;
-  source_key: string;
+export type CreatureDamageType = string | CreatureNamedValue;
+
+export interface CreatureActionAttack {
+  name?: string | null;
+  attack_type?: string | null;
+  to_hit_mod?: number | null;
+  reach?: number | null;
+  range?: number | null;
+  long_range?: number | null;
+  distance_unit?: string | null;
+  damage_die_count?: number | null;
+  damage_die_type?: string | null;
+  damage_type?: CreatureDamageType | null;
+  damage_bonus?: number | null;
+  extra_damage_die_count?: number | null;
+  extra_damage_die_type?: string | null;
+  extra_damage_type?: CreatureDamageType | null;
+  extra_damage_bonus?: number | null;
+  target_creature_only?: boolean | null;
+}
+
+export interface CreatureResidualAction {
+  name?: string | null;
+  attacks?: CreatureActionAttack[] | null;
+}
+
+export interface CreatureResidual extends Record<string, unknown> {
+  initiative_bonus?: number | null;
+  modifiers?: Partial<Record<keyof AbilityScores, number | null>>;
+  category?: string | null;
+  environments?: CreatureNamedValue[] | null;
+  normal_sight_range?: number | null;
+  blindsight_range?: number | null;
+  darkvision_range?: number | null;
+  tremorsense_range?: number | null;
+  truesight_range?: number | null;
+  actions?: CreatureResidualAction[] | null;
+}
+
+export interface Creature extends ReferenceRecordBase {
   size: string;
   type: string;
   alignment: string;
@@ -648,6 +734,7 @@ export interface Creature {
   bonus_actions: StatEntry[];
   reactions: StatEntry[];
   legendary_actions: StatEntry[];
+  residual?: CreatureResidual;
 }
 
 export interface CreatureListResp {

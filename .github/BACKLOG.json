@@ -2219,6 +2219,109 @@
       "follow_ups": [
         "2026-12-17 cleanup: frontend verification passed (28 focused tests, 212 full tests, build, quick regression and backlog/diff checks), but the full gate has 11 pytest failures; two stale campaign Explorer contracts conflict with SPEC-0085 removal, while nine are in unrelated unstaged backend/inventory work. Re-run after those contracts/work are resolved and classify the two REQ-0096 test updates as a follow-up."
       ]
+    },
+    {
+      "id": "REQ-0097",
+      "title": "Redesign compendium navigation as grouped, summarizing tree",
+      "restatement": "The new compendium MUST replace an undifferentiated tile-only presentation with a tree-oriented grouped navigation model that organizes and summarizes entries according to current evidence-based UX and accessibility best practices. Selecting an entry MUST display its detail in a frame beside the navigation on supported layouts, while responsive behavior MUST preserve clear navigation and detail access without requiring a fixed side-by-side layout. The redesign MUST reuse existing compendium components, types, datasets, and accepted architectural patterns where they cover the behavior; it MUST preserve PAT-ARCH-032 and the CSS dependency order primitives -> semantics -> components -> modules, leftward-only imports, one global import owner, and module-owned imports. The UX MAY depart from the user's literal tree-and-frame sketch when research demonstrates a more usable grouping or summary pattern, but it MUST NOT invent or require backend API or dataset-shape changes. The resulting spec MUST be test-first and MUST split implementation ownership into CSS, React structural-test, Python governance/lint, and workflow/docs packages as applicable, with exactly one human acceptance gate before implementation for any proposed semantic, ADR, or pattern change.",
+      "status": "completed",
+      "created_at": "2026-12-17",
+      "updated_at": "2026-12-17",
+      "adr_id": "ADR-0067",
+      "spec_path": "docs/specs/SPEC-0086-compendium-grouped-navigator.md",
+      "tasks": [
+        "[COMPLETE] Restate requirement",
+        "[COMPLETE] Architecture review",
+        "[COMPLETE] Spec drafting",
+        "[COMPLETE] Implementation"
+      ],
+      "follow_ups": [
+        "WP-5: rewrite SPEC-0086 verification evidence with exact per-package owners/commands/results, individual M1-M5 outcomes, and names of all unrelated full-gate blockers.",
+        "WP-3: add NAV-PANE-01 coverage and make Back restore focus to the originating entry even if a later query removes it from the rendered navigator."
+      ]
+    },
+    {
+      "id": "REQ-0098",
+      "title": "Allow all Open5e snapshot backgrounds",
+      "restatement": "The ingestion configuration MUST include backgrounds from every document in dnd_data/backgrounds.json, for a total of 58 records in the generated app/reference/backgrounds.json, and MUST NOT use or modify the separate consultant background file; the implementation MUST preserve unrelated dirty work and MUST be covered by test-first work packages.",
+      "status": "completed",
+      "created_at": "2026-12-17",
+      "updated_at": "2026-12-17",
+      "adr_id": null,
+      "spec_path": "docs/specs/SPEC-0087-background-ingestion-all-documents.md",
+      "tasks": [
+        "[COMPLETE] Restate requirement",
+        "[COMPLETE] Architecture review",
+        "[COMPLETE] Spec drafting",
+        "[COMPLETE] Implementation"
+      ],
+      "follow_ups": []
+    },
+    {
+      "id": "REQ-0099",
+      "title": "Import and project all supported Open5e datasets",
+      "restatement": "The system MUST remove consultant-backed species ingestion and MUST inventory every supported Open5e dataset, preserving all upstream source documents and records except where a documented technical or licensing rejection is explicit and reported. Ingestion MUST project useful upstream fields without silently discarding valuable structure; MUST replace stale 2 MB and 2,000-entry JSON assumptions with the smallest architect-approved storage and access shape; MUST runtime-load generated catalogs and expose them through the API; and MUST update current frontend consumers only where required. Attribution MUST be regenerated for every retained document and license. Source-to-output-to-runtime reconciliation evidence and fail-loud diagnostics MUST verify complete, runtime-accessible coverage. The work MUST first use the token-lean patterns index and a test-first specification, and MUST NOT implement application code until any proposed semantic, ADR, or pattern change is explicitly accepted by the human.",
+      "status": "blocked",
+      "created_at": "2026-12-17",
+      "updated_at": "2026-12-17",
+      "adr_id": "ADR-0068",
+      "spec_path": "docs/specs/SPEC-0088-complete-open5e-catalog-pipeline.md",
+      "tasks": [
+        "[COMPLETE] Restate requirement",
+        "[COMPLETE] Architecture review",
+        "[COMPLETE] Spec drafting",
+        "[IN_PROGRESS] Implementation"
+      ],
+      "follow_ups": [
+        "Coordinate cleanup of legacy eager/JSON/SRD-only reference tests for the paged JSONL contract before WP-3 can be accepted.",
+        "Resolve the separate human Compendium frontend TypeScript errors in CompendiumDetail.tsx, ReferenceEntryCard.tsx, and navigatorModel.ts, then rerun npm run build.",
+        "Close SPEC-0088 runtime/reconciliation verification gaps: catalog-wide duplicate detection, startup-failure diagnostics, stronger residual/rejection validation, frontend entry validation, and failure-atomicity coverage."
+      ]
+    },
+    {
+      "id": "REQ-0100",
+      "title": "Complete Compendium domain detail rendering",
+      "restatement": "The Compendium frontend MUST provide complete, readable detail presentation for each of the six existing visible domains\u2014species, classes, weapons, rules, creatures, and backgrounds\u2014using retained promoted fields plus valuable typed residual fields, while rendering field-specific semantic presentation rather than arbitrary JSON dumps. The implementation MUST preserve the existing six tabs, navigator/filter behavior, and no-new-route constraint; MUST NOT add the six missing Open5e datasets/domains; MUST audit and address analogous omissions across all six domains, including the specifically retained creature fields; and MUST limit any visual work to CSS required for readable detail layout with no CSS scope creep. Delivery MUST use standardized test-first React and CSS packages where layout changes require them, and work MUST stop at the human acceptance gate for any proposed ADR, semantic, or pattern change.",
+      "status": "in_progress",
+      "created_at": "2026-12-17",
+      "updated_at": "2026-12-17",
+      "adr_id": "ADR-0069",
+      "spec_path": "docs/specs/SPEC-0089-compendium-semantic-detail-presentation.md",
+      "tasks": [
+        "[COMPLETE] Restate requirement",
+        "[COMPLETE] Architecture review",
+        "[COMPLETE] Spec drafting",
+        "[COMPLETE] Implementation"
+      ],
+      "follow_ups": [
+        "Cleanup validation: SPEC-0089 frontend focused tests, full frontend suite, build, and frontend quick regression pass; repository-wide gate remains blocked by unrelated in-progress backend/catalog work (70 failed, 58 errors; 2125 passed, 4 skipped). Re-run scripts/gate.sh after that work is stabilized."
+      ]
+    },
+    {
+      "id": "REQ-0101",
+      "title": "Read-only creature narrative compendium pane",
+      "restatement": "The Compendium MUST add a creature-only pane that wires existing outputs/*_compendium_v1.json narratives into an on-demand read endpoint, such as GET /api/v1/reference/creatures/{id}/narrative, rather than inflating paged catalog responses. The pane MUST clearly label the narrative as AI-generated and MUST show the narrative, audit/model/template/source provenance, and a Prompt control with an expansion that displays the underlying prompt/messages. Only audit-clean outputs MUST be normalized into a compact generated reference artifact/index; flagged outputs MUST return a visible needs-review state or be unavailable with explicit evidence and MUST NOT be silently presented as clean. The feature MUST be read-only: it MUST NOT add editing, saving, regeneration, mutation endpoints, persistence revisions, or new tabs/domains. Open5e mechanics MUST remain authoritative, and generated text MUST NOT be injected into adjudication or /monster. The implementation SHOULD follow docs/patterns/INDEX.md and the smallest relevant architecture, prompt, and reference patterns.",
+      "status": "blocked",
+      "created_at": "2026-12-17",
+      "updated_at": "2026-12-17",
+      "adr_id": "ADR-0070",
+      "spec_path": "docs/specs/SPEC-0090-audited-creature-narrative-reference.md",
+      "tasks": [
+        "[COMPLETE] Restate requirement",
+        "[COMPLETE] Architecture review",
+        "[COMPLETE] Spec drafting",
+        "[IN_PROGRESS] Implementation",
+        "[COMPLETE] WP-1 audited narrative artifacts",
+        "[COMPLETE] WP-2 lazy narrative service and endpoint",
+        "[COMPLETE] WP-3 private creature narrative pane",
+        "[PENDING] WP-4 module CSS styling",
+        "[PENDING] WP-5 acceptance and verification handoff"
+      ],
+      "follow_ups": [
+        "Acceptance record (2026-12-17): the human explicitly accepted ADR-0070 for SPEC-0090 G1 with no notes; WP-1 may proceed.",
+        "WP-4 cleanup blocker (2026-12-17): CSS Developer stopped without changes because required WP-3 styling hooks and semantic roles are absent from CreatureNarrativePane, CompendiumModuleClasses, and CompendiumDetail. WP-4 remains incomplete until WP-3 adds creator-owned hooks; no CSS or hooks were added during cleanup.",
+        "WP-1 through WP-3 verification (2026-12-17): focused WP-1/WP-2 tests passed except an unrelated existing OpenAPI class const assertion; focused React verification passed 81 tests, frontend build passed, WP-4 existing-style verification passed 15 tests, and scripts/quick-regression.sh --frontend passed 29 Python plus 74 frontend tests. WP-5/full gate not run because WP-4 is blocked and coordinated work is incomplete."
+      ]
     }
   ]
 }

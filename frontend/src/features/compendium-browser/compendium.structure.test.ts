@@ -1,78 +1,118 @@
-import { readdirSync, readFileSync } from 'node:fs'
-import { relative, resolve } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { readdirSync, readFileSync } from "node:fs";
+import { relative, resolve } from "node:path";
+import { describe, expect, it } from "vitest";
 
-const root = resolve(import.meta.dirname, '..')
+const root = resolve(import.meta.dirname, "..");
+const featureRoot = resolve(root, "compendium-browser");
 
 function featureSourceFiles(directory: string): string[] {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
-    const path = resolve(directory, entry.name)
-    if (entry.isDirectory()) return featureSourceFiles(path)
-    return entry.isFile() && /\.(?:ts|tsx)$/.test(entry.name) ? [path] : []
-  })
+    const path = resolve(directory, entry.name);
+    if (entry.isDirectory()) return featureSourceFiles(path);
+    return entry.isFile() && /\.(?:ts|tsx)$/.test(entry.name) ? [path] : [];
+  });
 }
 
-describe('compendium public barrel boundary', () => {
-  it('composes the application shell modal through the feature barrel only', () => {
-    const app = readFileSync(resolve(root, '..', 'App.tsx'), 'utf8')
-    const explorer = readFileSync(resolve(root, 'campaign-browser/CampaignExplorer.tsx'), 'utf8')
+describe("compendium public barrel boundary", () => {
+  it("composes the application shell modal through the feature barrel only", () => {
+    const app = readFileSync(resolve(root, "..", "App.tsx"), "utf8");
+    const explorer = readFileSync(
+      resolve(root, "campaign-browser/CampaignExplorer.tsx"),
+      "utf8",
+    );
     expect(app).toMatch(
       /import\s+\{\s*CompendiumModal\s*\}\s+from\s+["']\.\/features\/compendium-browser["']/,
-    )
-    expect(app).toContain('<CompendiumModal')
-    expect(app).toContain('open={shell.compendiumOpen}')
-    expect(app).toContain('onClose={shell.closeCompendium}')
-    expect(explorer).not.toContain('compendium-browser')
-    expect(explorer).not.toMatch(/from ["'][^"']*compendium-browser\//)
-  })
+    );
+    expect(app).toContain("<CompendiumModal");
+    expect(app).toContain("open={shell.compendiumOpen}");
+    expect(app).toContain("onClose={shell.closeCompendium}");
+    expect(explorer).not.toContain("compendium-browser");
+    expect(explorer).not.toMatch(/from ["'][^"']*compendium-browser\//);
+  });
 
-  it('exports the composition and intended public controller vocabulary', () => {
-    const barrel = readFileSync(resolve(root, 'compendium-browser/index.ts'), 'utf8')
-    const exports = [...barrel.matchAll(
-      /export(?:\s+type)?\s+\{([^}]+)\}\s+from\s+["'][^"']+["'];/g,
-    )]
-      .flatMap((match) => match[1].split(','))
-      .map((name) => name.trim().replace(/^type\s+/, '').split(/\s+as\s+/).at(-1)!)
+  it("exports the composition and intended public controller vocabulary", () => {
+    const barrel = readFileSync(resolve(featureRoot, "index.ts"), "utf8");
+    const exports = [
+      ...barrel.matchAll(
+        /export(?:\s+type)?\s+\{([^}]+)\}\s+from\s+["'][^"']+["'];/g,
+      ),
+    ]
+      .flatMap((match) => match[1].split(","))
+      .map((name) => name.trim().replace(/^type\s+/, "").split(/\s+as\s+/).at(-1)!)
       .filter(Boolean)
-      .sort()
+      .sort();
 
-    expect(exports).toEqual([
-      'Compendium',
-      'CompendiumDomain',
-      'CompendiumEntry',
-      'CompendiumModal',
-      'CompendiumProps',
-      'ReferenceBrowser',
-      'ReferenceBrowserProps',
-      'SpeciesBrowser',
-      'SpeciesBrowserProps',
-      'SpeciesCard',
-      'SpeciesCardProps',
-      'SpeciesEditionFilter',
-      'SpeciesGroup',
-      'SpeciesGroupKey',
-      'useCompendiumBrowser',
-      'useReferenceBrowser',
-      'useSpeciesBrowser',
-    ].sort())
-  })
+    expect(exports).toEqual(
+      [
+        "Compendium",
+        "CompendiumDomain",
+        "CompendiumEntry",
+        "CompendiumModal",
+        "CompendiumProps",
+        "ReferenceBrowser",
+        "ReferenceBrowserProps",
+        "SpeciesBrowser",
+        "SpeciesBrowserProps",
+        "SpeciesCard",
+        "SpeciesCardProps",
+        "SpeciesEditionFilter",
+        "SpeciesGroup",
+        "SpeciesGroupKey",
+        "useCompendiumBrowser",
+        "useReferenceBrowser",
+        "useSpeciesBrowser",
+      ].sort(),
+    );
+  });
 
-  it('keeps neighboring feature imports out of compendium internals', () => {
-    const compendiumRoot = resolve(root, 'compendium-browser')
-    const neighboringFiles = featureSourceFiles(root).filter((file) => (
-      !file.startsWith(`${compendiumRoot}/`)
-    ))
+  it("keeps neighboring feature imports out of compendium internals", () => {
+    const neighboringFiles = featureSourceFiles(root).filter(
+      (file) => !file.startsWith(`${featureRoot}/`),
+    );
 
     for (const file of neighboringFiles) {
-      const source = readFileSync(file, 'utf8')
-      const internalImports = [...source.matchAll(
-        /(?:from\s+|import\s*(?:\(\s*)?)["']([^"']*compendium-browser\/(?!index(?:\.[jt]sx?)?["'])[^"']*)["']/g,
-      )].map((match) => match[1])
-
+      const source = readFileSync(file, "utf8");
+      const internalImports = [
+        ...source.matchAll(
+          /(?:from\s+|import\s*(?:\(\s*)?)["']([^"']*compendium-browser\/(?!index(?:\.[jt]sx?)?["'])[^"']*)["']/g,
+        ),
+      ].map((match) => match[1]);
       expect(
         internalImports,
         `${relative(root, file)} must import only the compendium feature barrel`,
-      ).toEqual([])
+      ).toEqual([]);
     }
-  })
-})
+  });
+});
+
+describe("NAV-STRUCT-01 private navigator structure", () => {
+  it("keeps navigator and detail private and owns its one CSS module import", () => {
+    const barrel = readFileSync(resolve(featureRoot, "index.ts"), "utf8");
+    const compendium = readFileSync(resolve(featureRoot, "Compendium.tsx"), "utf8");
+    const files = featureSourceFiles(featureRoot);
+    const cssImports = files.flatMap((file) =>
+      [...readFileSync(file, "utf8").matchAll(/from\s+["'][^"']*Compendium\.module\.css["']/g)].map(
+        () => relative(featureRoot, file),
+      ),
+    );
+
+    expect(barrel).not.toMatch(/CompendiumNavigator|CompendiumDetail/);
+    expect(compendium).not.toContain("reference-browser");
+    expect(cssImports).toEqual(["Compendium.tsx"]);
+  });
+
+  it("keeps creature narrative state private and the six-domain registry unchanged", () => {
+    const barrel = readFileSync(resolve(featureRoot, "index.ts"), "utf8");
+    const registry = readFileSync(resolve(featureRoot, "domainRegistry.ts"), "utf8");
+    const detail = readFileSync(
+      resolve(featureRoot, "components/CompendiumDetail.tsx"),
+      "utf8",
+    );
+
+    expect(barrel).not.toContain("CreatureNarrativePane");
+    expect(detail).toContain("CreatureNarrativePane");
+    expect(registry).not.toContain("getCreatureNarrative");
+    expect([...registry.matchAll(/\bkey:\s+"([^"]+)"/g)].map((match) => match[1]))
+      .toEqual(["species", "classes", "weapons", "rules", "creatures", "backgrounds"]);
+  });
+});

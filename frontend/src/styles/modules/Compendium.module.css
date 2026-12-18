@@ -1,14 +1,32 @@
 @layer modules {
+  :global(.compendium-modal) {
+    height: calc(100dvh - (2 * var(--pad-panel)));
+    max-height: calc(100dvh - (2 * var(--pad-panel)));
+    overflow: hidden;
+  }
+
   .compendium {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-control);
+    height: 100%;
     min-width: 0;
     max-width: 100%;
+    min-height: 0;
+    max-height: none;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
     overflow-wrap: anywhere;
+    container: compendium / inline-size;
   }
 
   .compendiumHeader {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
+    min-width: 0;
     gap: var(--gap-control);
   }
 
@@ -36,6 +54,7 @@
     flex: 1 1 7rem;
     min-width: 0;
     max-width: 100%;
+    min-height: 1.75rem;
     transition:
       color var(--transition-control),
       border-color var(--transition-control),
@@ -50,7 +69,57 @@
   }
 
   .compendiumDomain:focus-visible,
-  .compendiumSearch:focus-visible {
+  .compendiumGroupToggle:focus-visible,
+  .compendiumEntry:focus-visible,
+  .compendiumDetailBack:focus-visible,
+  .compendiumSearch:focus-visible,
+  .entryCardTitle:focus-visible {
+    outline: var(--stroke-medium) solid var(--accent-hover);
+    outline-offset: 2px;
+    border-color: var(--accent-primary);
+    box-shadow: var(--focus-ring);
+  }
+
+  .compendiumControls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--gap-tight);
+    min-width: 0;
+  }
+
+  .compendiumSearchWrap {
+    position: relative;
+    flex: 1 1 14rem;
+    min-width: 0;
+  }
+
+  .compendiumSearchIcon {
+    position: absolute;
+    inset-inline-start: 0.65rem;
+    inset-block-start: 50%;
+    width: 0.95rem;
+    height: 0.95rem;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    pointer-events: none;
+  }
+
+  .compendiumSourceFilter {
+    flex: 0 1 13rem;
+    min-width: 0;
+    min-height: 1.75rem;
+    padding: 0.2rem 0.6rem;
+    font-family: var(--font-ui);
+    font-size: var(--text-size-ui);
+    line-height: var(--line-height-ui);
+    color: var(--text-primary);
+    background: var(--bg-void);
+    border: var(--stroke-thin) solid var(--border-subtle);
+    border-radius: var(--radius-control);
+  }
+
+  .compendiumSourceFilter:focus-visible {
     outline: var(--stroke-medium) solid var(--accent-hover);
     outline-offset: 2px;
     border-color: var(--accent-primary);
@@ -58,48 +127,570 @@
   }
 
   .compendiumSearch {
+    padding-inline-start: 2rem;
     box-sizing: border-box;
     width: 100%;
     min-width: 0;
+    min-height: 1.75rem;
     max-width: 100%;
   }
 
-  .compendiumResults {
+  .compendiumStatus {
+    min-width: 0;
+    color: var(--text-secondary);
+    font-size: var(--text-size-caption);
+    line-height: var(--line-height-caption);
+    overflow-wrap: break-word;
+  }
+
+  .compendiumLayout {
     display: grid;
-    grid-template-columns: repeat(
-      auto-fit,
-      minmax(min(100%, 15rem), 1fr)
-    );
-    align-items: start;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    gap: var(--gap-control);
+    overflow: hidden;
+    overflow-wrap: break-word;
+  }
+
+  .compendiumLayout > * {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .compendiumNavigator {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    overflow-wrap: break-word;
+  }
+
+  .compendiumNavigator ul,
+  .compendiumEntryList {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .compendiumGroup + .compendiumGroup {
+    margin-block-start: var(--gap-tight);
+  }
+
+  .compendiumGroupToggle {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-width: 0;
+    min-height: 1.75rem;
+    padding: var(--gap-tight) var(--gap-control);
+    gap: var(--gap-tight);
+    color: var(--accent-hover);
+    text-align: start;
+    background: var(--accent-wash-subtle);
+    border-color: var(--border-subtle);
+    transition:
+      color var(--transition-control),
+      border-color var(--transition-control),
+      background-color var(--transition-control);
+  }
+
+  .compendiumGroupToggle:hover:enabled {
+    color: var(--text-primary);
+    background: var(--accent-wash-medium);
+    box-shadow: none;
+    transform: none;
+  }
+
+  .compendiumGroupToggle[aria-expanded]::before {
+    flex: 0 0 auto;
+    content: "›";
+    font-family: var(--font-data);
+    line-height: var(--line-height-caption);
+    transform-origin: center;
+    transition: transform var(--transition-control);
+  }
+
+  .compendiumGroupToggle[aria-expanded="true"]::before {
+    transform: rotate(90deg);
+  }
+
+  .compendiumEntryList {
+    display: grid;
+    gap: var(--gap-tight);
+    padding-block-start: var(--gap-tight);
+  }
+
+  .compendiumEntry {
+    display: grid;
+    width: 100%;
+    min-width: 0;
+    min-height: 1.75rem;
+    padding: var(--gap-tight) var(--gap-control);
+    color: var(--text-primary);
+    text-align: start;
+    background: transparent;
+    border-color: var(--border-subtle);
+    border-inline-start-width: var(--stroke-thick);
+    overflow-wrap: break-word;
+    transition:
+      color var(--transition-control),
+      border-color var(--transition-control),
+      background-color var(--transition-control);
+  }
+
+  .compendiumEntry:hover:enabled {
+    color: var(--accent-hover);
+    background: var(--accent-wash-subtle);
+    box-shadow: none;
+    transform: none;
+  }
+
+  .compendiumEntry[aria-current="true"] {
+    color: var(--accent-hover);
+    border-inline-start: var(--stroke-thick) solid var(--accent-primary);
+    background: var(--accent-wash-medium);
+    font-weight: var(--font-weight-heading);
+  }
+
+  .compendiumEntrySummary {
+    color: var(--text-secondary);
+    font-size: var(--text-size-caption);
+    font-weight: var(--font-weight-body);
+    line-height: var(--line-height-caption);
+    overflow-wrap: break-word;
+  }
+
+  .compendiumDetail {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    gap: var(--gap-control);
+    padding-bottom: var(--gap-control);
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    overflow-wrap: break-word;
+  }
+
+  .compendiumDetail article.entryCard {
+    display: flex;
+    flex-direction: column;
+    flex: 0 0 auto;
+    gap: var(--gap-element);
+    min-width: 0;
+    height: auto;
+    min-height: 100%;
+    overflow: visible;
+    padding: var(--pad-panel);
+    background:
+      radial-gradient(
+        ellipse 85% 38% at 50% 0%,
+        var(--accent-wash-medium),
+        transparent 72%
+      ),
+      linear-gradient(180deg, var(--bg-elevated), var(--bg-surface));
+    border: var(--stroke-thin) solid var(--border-strong);
+    border-inline-start: var(--stroke-thick) solid var(--border-strong);
+    border-radius: var(--radius-card);
+    box-shadow:
+      inset 0 1px 0 var(--accent-wash-subtle),
+      0 14px 32px var(--overlay-shadow-sm);
+    overflow-wrap: break-word;
+  }
+
+  .compendiumDetail article.entryCard[data-edition="5.5e"] {
+    border-inline-start-color: var(--accent-primary);
+  }
+
+  .compendiumDetail article.entryCard[data-edition="5e"] {
+    border-inline-start-color: var(--accent-hover);
+  }
+
+  .entryCardHeader {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--gap-control);
+    padding-bottom: var(--gap-control);
+    border-bottom: var(--stroke-thin) solid var(--border-subtle);
+  }
+
+  .entryCardTitleGroup {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-tight);
+    min-width: 0;
+    flex: 1 1 14rem;
+  }
+
+  .entryCardDomain {
+    font-family: var(--font-heading);
+    font-size: var(--text-size-caption);
+    font-weight: var(--font-weight-heading);
+    line-height: var(--line-height-caption);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .entryCardTitle {
+    margin: 0;
+    color: var(--accent-hover);
+    font-family: var(--font-heading);
+    font-size: var(--text-size-title-section);
+    font-weight: var(--font-weight-heading);
+    line-height: var(--line-height-title-section);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    border-radius: var(--radius-tight);
+  }
+
+  .entryCardBadges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--gap-tight);
+  }
+
+  .publisherBadge {
+    flex: 0 0 auto;
+    padding: 0.22rem 0.65rem;
+    font-family: var(--font-data);
+    font-size: var(--text-size-caption);
+    font-weight: var(--font-weight-ui);
+    line-height: var(--line-height-caption);
+    letter-spacing: 0.04em;
+    border-radius: var(--radius-pill);
+    color: var(--text-secondary);
+    background: var(--bg-void);
+    border: var(--stroke-thin) solid var(--border-subtle);
+  }
+
+  .editionBadge {
+    flex: 0 0 auto;
+    align-self: flex-start;
+    padding: 0.22rem 0.65rem;
+    font-family: var(--font-data);
+    font-size: var(--text-size-caption);
+    font-weight: var(--font-weight-heading);
+    line-height: var(--line-height-caption);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border-radius: var(--radius-pill);
+    color: var(--text-secondary);
+    background: var(--accent-wash-subtle);
+    border: var(--stroke-thin) solid var(--border-strong);
+  }
+
+  .editionBadge[data-edition="5.5e"] {
+    color: var(--accent-hover);
+    background: var(--accent-wash-medium);
+    border-color: var(--accent-primary);
+  }
+
+  .editionBadge[data-edition="5e"] {
+    color: var(--accent-hover);
+    background: var(--accent-wash-subtle);
+    border-color: var(--accent-primary);
+  }
+
+  .entryCardMeta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gap-tight) var(--gap-element);
+    margin: 0;
+    padding: var(--gap-tight) var(--gap-control);
+    background: var(--bg-void);
+    border-radius: var(--radius-control);
+  }
+
+  .entryCardMetaItem {
+    display: flex;
+    align-items: baseline;
+    gap: var(--gap-tight);
+    min-width: 0;
+  }
+
+  .entryCardMetaItem dt {
+    font-family: var(--font-heading);
+    font-size: var(--text-size-caption);
+    font-weight: var(--font-weight-heading);
+    line-height: var(--line-height-caption);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .entryCardMetaItem dd {
+    margin: 0;
+    font-family: var(--font-data);
+    font-size: var(--text-size-caption);
+    line-height: var(--line-height-caption);
+    color: var(--text-secondary);
+  }
+
+  .entryCardBody {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-element);
+    min-width: 0;
+  }
+
+  .entryCardProse {
+    max-width: 100%;
+    min-width: 0;
+    margin: 0;
+    font-family: var(--font-narrative);
+    font-size: var(--text-size-body);
+    line-height: var(--line-height-body);
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+    overflow-x: auto;
+  }
+
+  .entryCardProse table {
+    width: 100%;
+    max-width: 100%;
+    margin-block: var(--gap-control);
+    border-collapse: collapse;
+    font-family: var(--font-data);
+    font-size: var(--text-size-caption);
+    line-height: var(--line-height-caption);
+    background: var(--bg-void);
+    border: var(--stroke-thin) solid var(--border-subtle);
+    border-radius: var(--radius-control);
+    overflow: hidden;
+  }
+
+  .entryCardProse th,
+  .entryCardProse td {
+    padding: var(--gap-tight) var(--gap-control);
+    text-align: start;
+    border-bottom: var(--stroke-thin) solid var(--border-subtle);
+    vertical-align: top;
+  }
+
+  .entryCardProse th {
+    font-family: var(--font-heading);
+    font-weight: var(--font-weight-heading);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent-hover);
+    background: var(--accent-wash-subtle);
+  }
+
+  .entryCardProse tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .entryCardProse th,
+  .entryCardProse td {
+    overflow-wrap: anywhere;
+  }
+
+  .entryCardSubline {
+    margin: 0;
+    font-size: var(--text-size-ui);
+    line-height: var(--line-height-ui);
+    color: var(--text-secondary);
+  }
+
+  .statGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr));
     min-width: 0;
     gap: var(--gap-control);
-    overflow-wrap: anywhere;
   }
 
-  .compendiumResults article {
+  .statTile {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
     min-width: 0;
-    height: 100%;
-    padding: var(--gap-element);
-    background: var(--bg-surface);
-    border-color: var(--border-strong);
+    padding: var(--gap-tight) var(--gap-control);
+    background: var(--bg-void);
+    border-radius: var(--radius-control);
+  }
+
+  .statLabel {
+    font-family: var(--font-heading);
+    font-size: var(--text-size-caption);
+    font-weight: var(--font-weight-heading);
+    line-height: var(--line-height-caption);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .statValue {
+    min-width: 0;
+    font-family: var(--font-data);
+    font-size: var(--text-size-ui);
+    font-weight: var(--font-weight-heading);
+    line-height: var(--line-height-ui);
+    color: var(--accent-hover);
     overflow-wrap: anywhere;
   }
 
-  .compendiumResults article p,
-  .compendiumResults article ul {
+  .calloutBlock,
+  .traitList,
+  .factList {
+    min-width: 0;
     max-width: 100%;
-    margin-block: var(--gap-tight);
+  }
+
+  .calloutBlock {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-control);
+    padding: var(--gap-control) var(--gap-element);
+    background: var(--accent-wash-subtle);
+    border-inline-start: var(--stroke-thin) solid var(--accent-primary);
+    border-radius: var(--radius-control);
+  }
+
+  .sectionHeading {
+    margin: 0;
+    font-family: var(--font-ui);
+    font-size: var(--text-size-ui);
+    font-weight: var(--font-weight-heading);
+    line-height: var(--line-height-ui);
+    letter-spacing: normal;
+    text-transform: none;
+    color: var(--accent-hover);
+  }
+
+  .traitList {
+    display: grid;
+    gap: var(--gap-tight);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .traitItem {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.45rem;
+    padding-block: 0.15rem;
+    font-size: var(--text-size-ui);
+    line-height: var(--line-height-body);
+    color: var(--text-primary);
+  }
+
+  .traitItem > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .traitItem > .traitDetail {
+    flex-basis: 100%;
+  }
+
+  .traitName {
+    margin: 0;
+    font-family: var(--font-ui);
+    font-weight: var(--font-weight-heading);
+    color: var(--accent-hover);
+  }
+
+  .traitDetail {
+    min-width: 0;
+    max-width: 100%;
+    margin: 0;
+    color: var(--text-primary);
     overflow-wrap: anywhere;
   }
 
-  .compendiumResults > :global(.reference-empty) {
-    grid-column: 1 / -1;
+  .pillRow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gap-tight);
+  }
+
+  .detailPill {
+    padding: 0.25rem 0.6rem;
+    font-family: var(--font-data);
+    font-size: var(--text-size-caption);
+    line-height: var(--line-height-caption);
+    color: var(--text-primary);
+    background: var(--bg-void);
+    border: var(--stroke-thin) solid var(--border-subtle);
+    border-radius: var(--radius-pill);
+  }
+
+  .factList {
+    display: grid;
+    gap: var(--gap-tight);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .factItem {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: var(--gap-tight);
+    padding: var(--gap-tight) var(--gap-control);
+    background: var(--bg-void);
+    border: var(--stroke-thin) solid var(--border-subtle);
+    border-radius: var(--radius-control);
+    font-size: var(--text-size-ui);
+    line-height: var(--line-height-ui);
+    color: var(--text-primary);
+  }
+
+  .factItem dt,
+  .factItem dd {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .factItem dd {
+    flex: 1 1 12rem;
+    margin: 0;
+  }
+
+  .factTag {
+    flex: 0 0 auto;
+    padding: 0.1rem 0.45rem;
+    font-family: var(--font-data);
+    font-size: var(--text-size-caption);
+    font-weight: var(--font-weight-heading);
+    line-height: var(--line-height-caption);
+    color: var(--accent-hover);
+    background: var(--accent-wash-subtle);
+    border: var(--stroke-thin) solid var(--border-subtle);
+    border-radius: var(--radius-tight);
+  }
+
+  .compendiumDetailPlaceholder {
     min-width: 0;
     padding: var(--pad-panel) var(--gap-element);
+    color: var(--text-secondary);
+    background: var(--bg-surface);
     border: var(--stroke-thin) dashed var(--border-subtle);
     border-radius: var(--radius-control);
     text-align: center;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
+  }
+
+  .compendiumDetailBack {
+    display: none;
+    justify-self: start;
+    min-width: 0;
+    min-height: 1.75rem;
   }
 
   .compendiumLoadingState,
@@ -108,7 +699,7 @@
     max-width: 100%;
     padding: var(--gap-control) var(--gap-element);
     border-radius: var(--radius-control);
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
 
   .compendiumLoadingState {
@@ -144,6 +735,39 @@
     background: var(--danger-bg);
   }
 
+  @container compendium (min-width: 40rem) {
+    .compendiumLayout {
+      grid-template-columns: minmax(14rem, 18rem) minmax(0, 1fr);
+      align-items: stretch;
+    }
+
+    .compendiumNavigator {
+      height: 100%;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding-inline-end: var(--gap-tight);
+    }
+
+    .compendiumDetail {
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding-inline-end: var(--gap-tight);
+    }
+  }
+
+  @supports (container-type: inline-size) {
+    @container compendium (max-width: 39.99rem) {
+      .compendiumLayout[data-pane="list"] > :last-child,
+      .compendiumLayout[data-pane="detail"] > :first-child {
+        display: none;
+      }
+
+      .compendiumDetailBack {
+        display: inline-flex;
+      }
+    }
+  }
+
   @media (max-width: 640px) {
     .compendium {
       padding: var(--gap-tight);
@@ -157,17 +781,17 @@
       flex-basis: calc(50% - var(--gap-tight));
     }
 
-    .compendiumResults {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
     .compendiumErrorState :global(.button) {
       width: 100%;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .compendiumDomain {
+    .compendiumDomain,
+    .compendiumGroupToggle,
+    .compendiumGroupToggle::before,
+    .compendiumEntry,
+    .compendiumDetailBack {
       transition: none;
     }
 

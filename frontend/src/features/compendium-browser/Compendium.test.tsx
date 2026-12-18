@@ -1,9 +1,16 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { Background, ClassCatalogEntry, Creature, Rule, Species, Weapon } from '../../types'
-import { Compendium } from './Compendium'
-import { COMPENDIUM_DOMAINS } from './domainRegistry'
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type {
+  Background,
+  ClassCatalogEntry,
+  Creature,
+  Rule,
+  Species,
+  Weapon,
+} from "../../types";
+import { Compendium } from "./Compendium";
+import { COMPENDIUM_DOMAINS } from "./domainRegistry";
 
 const api = vi.hoisted(() => ({
   getSpecies: vi.fn(),
@@ -12,67 +19,95 @@ const api = vi.hoisted(() => ({
   getRules: vi.fn(),
   getCreatures: vi.fn(),
   getBackgrounds: vi.fn(),
-}))
+  getCreatureNarrative: vi.fn(),
+}));
 
-vi.mock('../../shared/lib/api', () => api)
+vi.mock("../../shared/lib/api", () => api);
 
 const species: Species = {
-  id: 'elf',
-  name: 'Elf',
-  edition: '5.5e',
-  source: 'SRD',
-  publisher: 'Publisher',
+  id: "elf",
+  name: "Elf",
+  edition: "5.5e",
+  source: "SRD",
+  publisher: "Publisher",
   third_party: false,
-  creature_type: 'humanoid',
-  description: 'A long-lived people.',
-  character_creation_implications: 'Choose Fey Ancestry.',
-}
+  source_key: "elf",
+  document_key: "srd-2024",
+  document_version: null,
+  description: "A long-lived people.",
+  residual: {
+    traits: [{ name: "Fey Ancestry", desc: "Choose Fey Ancestry." }],
+  },
+};
+const legacySpecies: Species = {
+  ...species,
+  id: "human",
+  name: "Human",
+  edition: "5e",
+};
 const classEntry: ClassCatalogEntry = {
-  id: 'fighter',
-  name: 'Fighter',
-  edition: '5.5e',
-  source: 'SRD',
-  publisher: 'Publisher',
+  id: "fighter",
+  name: "Fighter",
+  edition: "5.5e",
+  source: "SRD",
+  publisher: "Publisher",
   third_party: false,
-  source_key: 'fighter',
-  parent_id: null,
-  facts: [{ kind: 'hit_die', value: 'D10', level: null }],
-}
+  source_key: "fighter",
+  document_key: "srd-2024",
+  document_version: null,
+  caster_type: "NONE",
+  description: "",
+  hit_dice: "D10",
+  primary_abilities: [],
+  saving_throws: [],
+  subclass_of: null,
+  features: [],
+};
 const weapon: Weapon = {
-  id: 'longsword',
-  name: 'Longsword',
-  edition: '5.5e',
+  id: "longsword",
+  name: "Longsword",
+  edition: "5.5e",
+  source: "SRD",
+  publisher: "Publisher",
   third_party: false,
-  damage_dice: '1d8',
-  damage_type: 'slashing',
-  properties: ['versatile'],
-}
+  source_key: "longsword",
+  document_key: "srd-2024",
+  document_version: null,
+  damage_dice: "1d8",
+  damage_type: "slashing",
+  properties: ["versatile"],
+  range: 5,
+  long_range: 5,
+  distance_unit: "ft",
+  is_simple: false,
+  is_improvised: false,
+};
 const rule: Rule = {
-  id: 'grappled',
-  name: 'Grappled',
-  edition: '5.5e',
-  source: 'SRD',
-  publisher: 'Publisher',
+  id: "grappled",
+  name: "Grappled",
+  edition: "5.5e",
+  source: "SRD",
+  publisher: "Publisher",
   third_party: false,
-  source_key: 'grappled',
-  description: 'A grappled creature has speed zero.',
+  source_key: "grappled",
+  description: "A grappled creature has speed zero.",
   vector: [],
-}
+};
 const creature: Creature = {
-  id: 'goblin',
-  name: 'Goblin',
-  edition: '5.5e',
-  source: 'SRD',
-  publisher: 'Publisher',
+  id: "goblin",
+  name: "Goblin",
+  edition: "5.5e",
+  source: "SRD",
+  publisher: "Publisher",
   third_party: false,
-  source_key: 'goblin',
-  size: 'Small',
-  type: 'humanoid',
-  alignment: 'neutral evil',
+  source_key: "goblin",
+  size: "Small",
+  type: "humanoid",
+  alignment: "neutral evil",
   armor_class: 15,
-  armor_detail: 'leather armor',
+  armor_detail: "leather armor",
   hit_points: 7,
-  hit_dice: '2d6',
+  hit_dice: "2d6",
   speed: { walk: 30 },
   ability_scores: {
     strength: 8,
@@ -84,13 +119,13 @@ const creature: Creature = {
   },
   saving_throws: {},
   skill_bonuses: {},
-  damage_vulnerabilities: '',
-  damage_resistances: '',
-  damage_immunities: '',
-  condition_immunities: '',
+  damage_vulnerabilities: "",
+  damage_resistances: "",
+  damage_immunities: "",
+  condition_immunities: "",
   passive_perception: 9,
   senses: { darkvision: 60 },
-  languages: 'Common, Goblin',
+  languages: "Common, Goblin",
   cr: 0.25,
   experience_points: 50,
   traits: [],
@@ -98,133 +133,307 @@ const creature: Creature = {
   bonus_actions: [],
   reactions: [],
   legendary_actions: [],
-}
+};
 const background: Background = {
-  id: 'temple-acolyte',
-  source_key: 'acolyte',
-  name: 'Acolyte',
-  edition: '5.5e',
-  source: 'SRD',
-  publisher: 'Publisher',
+  id: "temple-acolyte",
+  source_key: "acolyte",
+  name: "Acolyte",
+  edition: "5.5e",
+  source: "SRD",
+  publisher: "Publisher",
   third_party: false,
-  description: 'A temple attendant.',
-  benefits: [{ name: 'Shelter', description: 'Find sanctuary.', type: 'feature' }],
-}
+  description: "A temple attendant.",
+  benefits: [{ name: "Shelter", description: "Find sanctuary.", type: "feature" }],
+};
+
+beforeEach(() => {
+  api.getCreatureNarrative.mockReset();
+  api.getCreatureNarrative.mockResolvedValue({
+    id: "goblin",
+    name: "Goblin",
+    source_key: "goblin",
+    source: "SRD",
+    publisher: "Publisher",
+    document_key: "srd",
+    document_version: "1",
+    state: "unavailable",
+    reason: "No narrative mapping.",
+    evidence: {},
+  });
+});
 
 afterEach(() => {
-  cleanup()
-  vi.clearAllMocks()
-})
+  cleanup();
+  vi.restoreAllMocks();
+  vi.clearAllMocks();
+});
 
-describe('compendium registry and lazy selection', () => {
-  it('registers exactly six domains and loads only the selected catalog', async () => {
+async function openSpecies() {
+  api.getSpecies.mockResolvedValue([species, legacySpecies]);
+  render(<Compendium initialDomain="species" />);
+  await screen.findByRole("navigation", { name: "Species entries" });
+}
+
+function stubNavigatorVisible(visible: boolean) {
+  vi.spyOn(HTMLElement.prototype, "getClientRects").mockImplementation(function () {
+    const paneNav = this.getAttribute?.("aria-label")?.endsWith(" entries");
+    return (paneNav && !visible ? [] : [
+      { width: 1 } as DOMRect,
+    ]) as unknown as DOMRectList;
+  });
+}
+
+describe("NAV-SEM-01 disclosure navigator semantics", () => {
+  it("uses named nested disclosure navigation without tree roles", async () => {
+    await openSpecies();
+
+    const current = screen.getByRole("button", { name: /^5\.5e \(1\)$/i });
+    const legacy = screen.getByRole("button", { name: /^5e \(1\)$/i });
+    expect(current.getAttribute("aria-expanded")).toBe("false");
+    expect(legacy.getAttribute("aria-expanded")).toBe("false");
+    expect(screen.queryByRole("button", { name: /^Elf$/i })).toBeNull();
+    expect(screen.queryAllByRole("tree")).toHaveLength(0);
+    expect(screen.queryAllByRole("treeitem")).toHaveLength(0);
+
+    fireEvent.click(current);
+    expect(current.getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByRole("button", { name: /^Elf$/i })).toBeTruthy();
+    fireEvent.click(current);
+    expect(screen.queryByRole("button", { name: /^Elf$/i })).toBeNull();
+  });
+});
+
+describe("NAV-SEL-01 navigator selection", () => {
+  it("shows a placeholder, selects one entry, and presents its facts", async () => {
+    await openSpecies();
+    expect(screen.getByText("Select an entry to see its details.")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: /^5\.5e \(1\)$/i }));
+    const elf = screen.getByRole("button", { name: /^Elf$/i });
+    fireEvent.click(elf);
+
+    expect(elf.getAttribute("aria-current")).toBe("true");
+    expect(screen.getByRole("region", { name: "Entry detail" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Elf" })).toBeTruthy();
+    expect(screen.getByText("Choose Fey Ancestry.")).toBeTruthy();
+  });
+});
+
+describe("NAV-SRCH-01 search and status", () => {
+  it("expands matching groups, reports matches, and collapses after clearing", async () => {
+    await openSpecies();
+    const search = screen.getByRole("searchbox", { name: "Search species" });
+
+    fireEvent.change(search, { target: { value: "elf" } });
+    expect(screen.getByRole("button", { name: /^5\.5e \(1\)$/i }).getAttribute("aria-expanded")).toBe("true");
+    expect(screen.queryByRole("button", { name: /^5e \(1\)$/i })).toBeNull();
+    expect(screen.getByRole("status").textContent).toBe("Showing 1 of 2 species.");
+
+    fireEvent.change(search, { target: { value: "missing" } });
+    expect(screen.getByRole("status").textContent).toBe("No species match.");
+
+    fireEvent.change(search, { target: { value: "" } });
+    expect(screen.getByRole("button", { name: /^5\.5e \(1\)$/i }).getAttribute("aria-expanded")).toBe("false");
+
+    fireEvent.click(screen.getByRole("button", { name: /^5\.5e \(1\)$/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^Elf$/i }));
+    fireEvent.change(search, { target: { value: "human" } });
+    fireEvent.change(search, { target: { value: "" } });
+    expect(screen.getByRole("button", { name: /^5\.5e \(1\)$/i }).getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByRole("button", { name: /^5e \(1\)$/i }).getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("distinguishes an empty catalog from no matches", async () => {
+    api.getSpecies.mockResolvedValue([]);
+    render(<Compendium initialDomain="species" />);
+    await waitFor(() =>
+      expect(screen.getByRole("status").textContent).toBe(
+        "No species available.",
+      ),
+    );
+  });
+});
+
+describe("NAV-DOM-01 domain and request behavior", () => {
+  it("keeps all six semantic presenters behind the existing domain navigator", async () => {
+    api.getRules.mockResolvedValue([rule]);
+    api.getCreatures.mockResolvedValue([creature]);
+    api.getBackgrounds.mockResolvedValue([background]);
+    render(<Compendium initialDomain="rules" />);
+
+    const tabs = screen.getByRole("navigation", { name: "Compendium domains" });
+    expect(within(tabs).getAllByRole("button").map((button) => button.textContent))
+      .toEqual(["Species", "Classes", "Weapons", "Rules", "Creatures", "Backgrounds"]);
+
+    await screen.findByRole("navigation", { name: "Rules entries" });
+    for (const [domain, entryName, detailText] of [
+      ["rules", /Grappled.*SRD/i, "A grappled creature has speed zero."],
+      ["creatures", /Goblin.*CR 0.25, Small/i, "Humanoid"],
+      ["backgrounds", /Acolyte.*SRD/i, "A temple attendant."],
+    ] as const) {
+      if (domain !== "rules") {
+        fireEvent.click(screen.getByRole("button", {
+          name: domain === "creatures" ? "Creatures" : "Backgrounds",
+        }));
+        await screen.findByRole("navigation", {
+          name: `${domain === "creatures" ? "Creatures" : "Backgrounds"} entries`,
+        });
+      }
+      const group = screen.queryByRole("button", { expanded: false });
+      if (group) fireEvent.click(group);
+      fireEvent.click(screen.getByRole("button", { name: entryName }));
+      expect(screen.getByRole("region", { name: "Entry detail" })).toBeTruthy();
+      expect(screen.getAllByText(new RegExp(detailText, "i")).length).toBeGreaterThan(0);
+    }
+  });
+
+  it("registers six domains and loads only the selected catalog", async () => {
     expect(COMPENDIUM_DOMAINS.map(({ key }) => key)).toEqual([
-      'species',
-      'classes',
-      'weapons',
-      'rules',
-      'creatures',
-      'backgrounds',
-    ])
-    api.getWeapons.mockResolvedValue([weapon])
+      "species", "classes", "weapons", "rules", "creatures", "backgrounds",
+    ]);
+    api.getWeapons.mockResolvedValue([weapon]);
+    render(<Compendium initialDomain="weapons" />);
 
-    render(<Compendium initialDomain="weapons" />)
+    await screen.findByRole("navigation", { name: "Weapons entries" });
+    fireEvent.click(screen.getByRole("button", { name: /Slashing.*1/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Longsword.*1d8, slashing/i }));
+    expect(screen.getByRole("heading", { name: "Longsword" })).toBeTruthy();
+    expect(api.getSpecies).not.toHaveBeenCalled();
+    expect(api.getClasses).not.toHaveBeenCalled();
+  });
 
-    await screen.findByRole('heading', { name: 'Longsword' })
-    expect(screen.getByText('Weapons')).toBeTruthy()
-    expect(api.getWeapons).toHaveBeenCalledTimes(1)
-    expect(api.getSpecies).not.toHaveBeenCalled()
-    expect(api.getClasses).not.toHaveBeenCalled()
-    expect(api.getRules).not.toHaveBeenCalled()
-    expect(api.getCreatures).not.toHaveBeenCalled()
-    expect(api.getBackgrounds).not.toHaveBeenCalled()
-  })
-})
+  it("loads narrative only after a creature is selected and clears it with domain changes", async () => {
+    api.getCreatures.mockResolvedValue([creature]);
+    api.getRules.mockResolvedValue([rule]);
+    api.getCreatureNarrative.mockResolvedValue({
+      id: "goblin",
+      name: "Goblin",
+      source_key: "goblin",
+      source: "SRD",
+      publisher: "Publisher",
+      document_key: "srd",
+      document_version: "1",
+      state: "unavailable",
+      reason: "No narrative mapping.",
+      evidence: {},
+    });
+    render(<Compendium initialDomain="creatures" />);
+    await screen.findByRole("navigation", { name: "Creatures entries" });
+    expect(api.getCreatureNarrative).not.toHaveBeenCalled();
 
-describe('compendium presentation and states', () => {
-  it('matches by a distinct id and by name without inventing source facts', async () => {
-    api.getBackgrounds.mockResolvedValue([background])
-    render(<Compendium initialDomain="backgrounds" />)
-    await screen.findByRole('heading', { name: 'Acolyte' })
+    fireEvent.click(screen.getByRole("button", { expanded: false }));
+    fireEvent.click(screen.getByRole("button", { name: /Goblin.*CR 0.25, Small/i }));
+    expect(await screen.findByText("No narrative mapping.")).toBeTruthy();
+    expect(api.getCreatureNarrative).toHaveBeenCalledTimes(1);
 
-    expect(screen.getByText('A temple attendant.')).toBeTruthy()
-    expect(screen.getByText('Shelter')).toBeTruthy()
-    fireEvent.change(screen.getByRole('searchbox', { name: 'Search backgrounds' }), {
-      target: { value: 'ACOLYTE' },
-    })
-    expect(screen.getByRole('heading', { name: 'Acolyte' })).toBeTruthy()
+    fireEvent.click(screen.getByRole("button", { name: "Rules" }));
+    await screen.findByRole("navigation", { name: "Rules entries" });
+    expect(screen.queryByText("No narrative mapping.")).toBeNull();
+    expect(api.getCreatureNarrative).toHaveBeenCalledTimes(1);
+  });
 
-    fireEvent.change(screen.getByRole('searchbox', { name: 'Search backgrounds' }), {
-      target: { value: 'TEMPLE-ACOLYTE' },
-    })
-    expect(screen.getByRole('heading', { name: 'Acolyte' })).toBeTruthy()
+  it("clears selection, expansion, and detail on a domain change", async () => {
+    api.getSpecies.mockResolvedValue([species]);
+    api.getClasses.mockResolvedValue([classEntry]);
+    render(<Compendium />);
+    await screen.findByRole("navigation", { name: "Species entries" });
+    fireEvent.click(screen.getByRole("button", { name: /^5\.5e \(1\)$/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^Elf$/i }));
 
-    fireEvent.change(screen.getByRole('searchbox', { name: 'Search backgrounds' }), {
-      target: { value: 'missing' },
-    })
-    expect(screen.getByText('No backgrounds match.')).toBeTruthy()
-  })
+    fireEvent.click(screen.getByRole("button", { name: "Classes" }));
+    await screen.findByRole("navigation", { name: "Classes entries" });
+    expect(screen.getByText("Select an entry to see its details.")).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Fighter.*1/i }).getAttribute("aria-expanded")).toBe("false");
+  });
 
-  it('distinguishes an empty catalog from filtered no-match results', async () => {
-    api.getSpecies.mockResolvedValue([])
-    render(<Compendium initialDomain="species" />)
-
-    expect(await screen.findByText('No species available.')).toBeTruthy()
-    expect(screen.queryByText('No species match.')).toBeNull()
-  })
-
-  it('shows loading, retries failures, and ignores stale domain requests', async () => {
-    let resolveSpecies!: (value: Species[]) => void
-    const speciesRequest = new Promise<Species[]>((resolve) => { resolveSpecies = resolve })
+  it("shows loading, retries failures, and ignores stale domain requests", async () => {
+    let resolveSpecies!: (value: Species[]) => void;
+    const speciesRequest = new Promise<Species[]>((resolve) => {
+      resolveSpecies = resolve;
+    });
     api.getSpecies
       .mockReturnValueOnce(speciesRequest)
-      .mockRejectedValueOnce(new Error('Catalog unavailable'))
-    api.getClasses.mockResolvedValue([classEntry])
+      .mockRejectedValueOnce(new Error("Catalog unavailable"));
+    api.getClasses.mockResolvedValue([classEntry]);
 
-    render(<Compendium initialDomain="species" />)
-    expect(screen.getByRole('status').textContent).toContain('Loading species')
+    render(<Compendium />);
+    expect(screen.getByRole("status").textContent).toContain("Loading species");
+    fireEvent.click(screen.getByRole("button", { name: "Classes" }));
+    await screen.findByRole("navigation", { name: "Classes entries" });
+    resolveSpecies([species]);
+    await waitFor(() => expect(screen.queryByRole("navigation", { name: "Species entries" })).toBeNull());
 
-    fireEvent.click(screen.getByRole('button', { name: 'Classes' }))
-    await screen.findByRole('heading', { name: 'Fighter' })
-    resolveSpecies([species])
-    await waitFor(() => expect(screen.queryByRole('heading', { name: 'Elf' })).toBeNull())
-
-    fireEvent.click(screen.getByRole('button', { name: 'Species' }))
-    expect((await screen.findByRole('alert')).textContent).toContain('Catalog unavailable')
-    api.getSpecies.mockResolvedValueOnce([species])
-    fireEvent.click(screen.getByRole('button', { name: 'Retry' }))
-    expect(await screen.findByRole('heading', { name: 'Elf' })).toBeTruthy()
-  })
-
-  it('does not render the previous catalog while a new domain loads', async () => {
-    let resolveClasses!: (value: ClassCatalogEntry[]) => void
-    const classesRequest = new Promise<ClassCatalogEntry[]>((resolve) => {
-      resolveClasses = resolve
-    })
-    api.getSpecies.mockResolvedValue([species])
-    api.getClasses.mockReturnValue(classesRequest)
-
-    render(<Compendium initialDomain="species" />)
-    expect(await screen.findByRole('heading', { name: 'Elf' })).toBeTruthy()
-
-    fireEvent.click(screen.getByRole('button', { name: 'Classes' }))
-
-    expect(screen.getByRole('status').textContent).toContain('Loading classes')
-    expect(screen.queryByRole('heading', { name: 'Elf' })).toBeNull()
-
-    resolveClasses([classEntry])
-    expect(await screen.findByRole('heading', { name: 'Fighter' })).toBeTruthy()
-  })
+    fireEvent.click(screen.getByRole("button", { name: "Species" }));
+    expect((await screen.findByRole("alert")).textContent).toContain("Catalog unavailable");
+    api.getSpecies.mockResolvedValueOnce([species]);
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    expect(await screen.findByRole("navigation", { name: "Species entries" })).toBeTruthy();
+  });
 
   it.each([
-    ['classes', [classEntry], 'D10'],
-    ['weapons', [weapon], '1d8'],
-    ['rules', [rule], 'A grappled creature has speed zero.'],
-    ['creatures', [creature], 'CR 0.25'],
-  ] as const)('presents truthful %s fields', async (domain, entries, fact) => {
-    api[domain === 'classes' ? 'getClasses' : `get${domain[0].toUpperCase()}${domain.slice(1)}` as keyof typeof api]
-      .mockResolvedValue(entries)
-    render(<Compendium initialDomain={domain} />)
-    expect(await screen.findByText(new RegExp(fact.replace('.', '\\.')))).toBeTruthy()
-  })
-})
+    ["classes", [classEntry], /Fighter.*Hit die: D10/i, "D10"],
+    ["weapons", [weapon], /Longsword.*1d8, slashing/i, "1d8"],
+    ["rules", [rule], /Grappled.*SRD/i, "A grappled creature has speed zero."],
+    ["creatures", [creature], /Goblin.*CR 0.25, Small/i, "CR 0.25"],
+    ["backgrounds", [background], /Acolyte.*SRD/i, "A temple attendant."],
+  ] as const)("presents truthful %s fields", async (domain, entries, entryName, fact) => {
+    api[`get${domain[0].toUpperCase()}${domain.slice(1)}` as keyof typeof api].mockResolvedValue(entries);
+    render(<Compendium initialDomain={domain} />);
+    await screen.findByRole("navigation");
+    const group = screen.queryByRole("button", { expanded: false });
+    if (group) fireEvent.click(group);
+    fireEvent.click(screen.getByRole("button", { name: entryName }));
+    expect(screen.getAllByText(new RegExp(fact.replace(".", "\\."))).length).toBeGreaterThan(0);
+  });
+});
+
+describe("NAV-PANE-01 responsive pane focus flow", () => {
+  it("focuses detail on a hidden narrow navigator and Back restores entry focus", async () => {
+    stubNavigatorVisible(false);
+    await openSpecies();
+    fireEvent.click(screen.getByRole("button", { name: /^5\.5e \(1\)$/i }));
+    const entry = screen.getByRole("button", { name: /^Elf$/i });
+    entry.focus();
+    fireEvent.click(entry);
+
+    const heading = screen.getByRole("heading", { name: "Elf" });
+    await waitFor(() => expect(document.activeElement).toBe(heading));
+    expect(screen.getByRole("region", { name: "Entry detail" }).closest("[data-pane]")?.getAttribute("data-pane")).toBe("detail");
+
+    fireEvent.click(screen.getByRole("button", { name: "Back to species list" }));
+    expect(screen.getByRole("navigation", { name: "Species entries" }).closest("[data-pane]")?.getAttribute("data-pane")).toBe("list");
+    expect(document.activeElement).toBe(entry);
+  });
+
+  it("keeps focus on the entry when the navigator remains visible", async () => {
+    stubNavigatorVisible(true);
+    await openSpecies();
+    fireEvent.click(screen.getByRole("button", { name: /^5\.5e \(1\)$/i }));
+    const entry = screen.getByRole("button", { name: /^Elf$/i });
+    entry.focus();
+    fireEvent.click(entry);
+    await waitFor(() => expect(document.activeElement).toBe(entry));
+  });
+
+  it("restores an entry removed by filtering when Back returns to the list", async () => {
+    stubNavigatorVisible(false);
+    await openSpecies();
+    fireEvent.click(screen.getByRole("button", { name: /^5\.5e \(1\)$/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^Elf$/i }));
+
+    fireEvent.change(screen.getByRole("searchbox", { name: "Search species" }), {
+      target: { value: "missing" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Back to species list" }));
+
+    expect(
+      (screen.getByRole("searchbox", { name: "Search species" }) as HTMLInputElement)
+        .value,
+    ).toBe("");
+    await waitFor(() =>
+      expect(document.activeElement).toBe(
+        screen.getByRole("button", { name: /^Elf$/i }),
+      ),
+    );
+  });
+});

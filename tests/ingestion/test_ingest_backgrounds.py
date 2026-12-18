@@ -1,11 +1,16 @@
 """Tests for Open5e background projection and ingestion."""
 
+import inspect
 import json
+import shutil
+from pathlib import Path
 
 import pytest
 
-from scripts.ingestion import backgrounds
+from scripts.ingestion import backgrounds, config, core
 from scripts.ingestion import open5e as ingest_open5e
+
+ROOT = Path(__file__).resolve().parents[2]
 
 
 def _document(key: str) -> dict:
@@ -106,7 +111,8 @@ def test_ingest_resolves_document_keys_and_is_deterministic(tmp_path):
     entry["document"] = document["key"]
     (snapshot / "backgrounds.json").write_text(json.dumps([entry]), encoding="utf-8")
     (snapshot / "_documents.json").write_text(
-        json.dumps([document, _document("srd-2014")]), encoding="utf-8"
+        json.dumps([_document(key) for key in config.DOCUMENT_ALLOWLIST["backgrounds"]]),
+        encoding="utf-8",
     )
 
     first = tmp_path / "first" / "backgrounds.json"
@@ -148,3 +154,48 @@ def test_open5e_dispatches_background_ingestion(monkeypatch, tmp_path):
 
     assert ingest_open5e._dispatch_ingest("backgrounds", snapshot, output, overlay) == 5
     assert calls == [(snapshot, output, overlay)]
+
+
+def test_bg_01_allowlist_covers_every_snapshot_background_document():
+    snapshot_dir = ROOT / "dnd_data"
+    documents = json.loads((snapshot_dir / "_documents.json").read_text(encoding="utf-8"))
+    entries = json.loads((snapshot_dir / "backgrounds.json").read_text(encoding="utf-8"))
+    resolved = core.resolve_documents(
+        entries, {document["key"]: document for document in documents}
+    )
+
+    snapshot_documents = {entry["document"]["key"] for entry in resolved}
+
+    assert set(config.DOCUMENT_ALLOWLIST["backgrounds"]) == snapshot_documents
+
+
+def test_bg_02_checked_in_snapshot_regenerates_all_background_records(tmp_path):
+    snapshot_dir = ROOT / "dnd_data"
+    committed_path = ROOT / "app" / "reference" / "backgrounds.json"
+    output_path = tmp_path / "backgrounds.json"
+    shutil.copyfile(committed_path, output_path)
+
+    count = backgrounds.ingest(snapshot_dir, output_path)
+    snapshot = json.loads((snapshot_dir / "backgrounds.json").read_text(encoding="utf-8"))
+    committed = json.loads(committed_path.read_text(encoding="utf-8"))
+    generated = json.loads(output_path.read_text(encoding="utf-8"))
+
+    assert count == 58
+    assert {record["source_key"] for record in generated} == {entry["key"] for entry in snapshot}
+    assert committed == generated
+
+
+def test_bg_03_background_sources_are_supplied_snapshot_only():
+    config_source = (ROOT / "scripts" / "ingestion" / "config.py").read_text(encoding="utf-8")
+    owner_source = (ROOT / "scripts" / "ingestion" / "backgrounds.py").read_text(encoding="utf-8")
+    source = config_source + owner_source
+
+    assert "from_consultant" not in source
+    assert "background_full_list" not in source
+    assert 'snapshot_dir / "backgrounds.json"' in owner_source
+    assert "io._load_documents(snapshot_dir)" in owner_source
+    assert tuple(inspect.signature(backgrounds.ingest).parameters) == (
+        "snapshot_dir",
+        "out_path",
+        "overlay_path",
+    )
