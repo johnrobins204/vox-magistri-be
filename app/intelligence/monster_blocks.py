@@ -7,20 +7,13 @@ Lines are omitted when empty; text from the catalog is never truncated or reword
 find_creature() matches a typed name against the catalog (SPEC-0018 WP-6; REQ-0031).
 """
 
-import difflib
-import re
 
-from app.intelligence.tools import ToolError
 from app.reference.creatures import Creature, StatEntry
 
 _ABILITIES = ("strength", "dexterity", "constitution", "intelligence", "wisdom", "charisma")
 _SPEED_ORDER = ("walk", "burrow", "climb", "fly", "swim")
 _CR_FRACTIONS = {0.125: "1/8", 0.25: "1/4", 0.5: "1/2"}
 _EDITION_YEAR = {"5e": "2014", "5.5e": "2024"}
-_EDITION_TOKEN = {"2014": "5e", "2024": "5.5e"}
-_LIST_LIMIT = 5
-_SUGGEST_LIMIT = 3
-_SUGGEST_CUTOFF = 0.8
 _SECTIONS = (
     ("traits", "Traits"),
     ("actions", "Actions"),
@@ -151,53 +144,3 @@ def _entry_line(entry: StatEntry) -> str:
     if entry.cost is not None and entry.cost > 1:
         name += f" (Costs {entry.cost} Actions)"
     return f"{name}. {entry.desc}"
-
-
-def find_creature(query: str, creatures: list[Creature]) -> Creature | None:
-    """Exact normalized name, then substring; a trailing 2014/2024 token limits the edition.
-
-    Several distinct names raise ToolError; no match raises ToolError with difflib
-    suggestions when any are close, else returns None. Pure: no I/O.
-    """
-    name, edition = _split_edition(_norm(query))
-    if not name:
-        return None
-    pool = [c for c in creatures if edition is None or c.edition == edition]
-    candidates = [c for c in pool if _norm(c.name) == name]
-    if not candidates:
-        candidates = [c for c in pool if name in _norm(c.name)]
-    if not candidates:
-        _suggest(query, name, pool)
-        return None
-    if len({_norm(c.name) for c in candidates}) > 1:
-        labels = sorted({c.name for c in candidates})[:_LIST_LIMIT]
-        raise ToolError(
-            f'"{query}" matches several monsters: {", ".join(labels)}. Use a more exact name.'
-        )
-    return min(candidates, key=lambda c: (c.edition != "5.5e", c.third_party, c.id))
-
-
-def _norm(text: str) -> str:
-    return re.sub(r"[\W_]+", " ", text.casefold()).strip()
-
-
-def _split_edition(normalized: str) -> tuple[str, str | None]:
-    """Drop a final 2014/2024 token when a name is left in front of it."""
-    head, _, last = normalized.rpartition(" ")
-    if head and last in _EDITION_TOKEN:
-        return head, _EDITION_TOKEN[last]
-    return normalized, None
-
-
-def _suggest(query: str, name: str, pool: list[Creature]) -> None:
-    """Raise ToolError with close names; return quietly when nothing is close."""
-    originals: dict[str, set[str]] = {}
-    for creature in pool:
-        originals.setdefault(_norm(creature.name), set()).add(creature.name)
-    close = difflib.get_close_matches(
-        name, sorted(originals), n=_SUGGEST_LIMIT, cutoff=_SUGGEST_CUTOFF
-    )
-    if not close:
-        return
-    labels = [min(originals[key]) for key in close]
-    raise ToolError(f'No SRD monster named "{query}". Did you mean: {", ".join(labels)}?')

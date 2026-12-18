@@ -1,10 +1,16 @@
 import { describe, expect, it } from "vitest";
 
 import type {
+  Armor,
   Background,
   ClassCatalogEntry,
+  Condition,
   Creature,
+  Feat,
+  MagicItem,
   Rule,
+  Section,
+  Spell,
   Species,
   Weapon,
 } from "../../types";
@@ -157,8 +163,76 @@ function background(id: string, benefits: Background["benefits"]): Background {
   };
 }
 
+function catalogBase(id: string) {
+  return {
+    id,
+    name: id,
+    edition: null,
+    source: "test",
+    publisher: null,
+    third_party: false,
+    source_key: id,
+  };
+}
+
 describe("buildNavigatorGroups", () => {
   it("NAVMODEL-01 assigns every entry once without mutating input", () => {
+    const armor: Armor = {
+      ...catalogBase("armor"),
+      category: "light",
+      ac_base: 11,
+      ac_add_dexmod: true,
+      ac_cap_dexmod: null,
+      grants_stealth_disadvantage: false,
+      strength_score_required: null,
+    };
+    const condition: Condition = {
+      ...catalogBase("condition"),
+      description: "",
+    };
+    const feat: Feat = {
+      ...catalogBase("feat"),
+      type: null,
+      prerequisite: null,
+      description: "",
+      benefits: [],
+    };
+    const magicItem: MagicItem = {
+      ...catalogBase("magic-item"),
+      type: null,
+      rarity: null,
+      requires_attunement: false,
+      attunement_detail: null,
+      description: "",
+    };
+    const section: Section = {
+      ...catalogBase("section"),
+      parent: null,
+      description: "",
+    };
+    const spell: Spell = {
+      ...catalogBase("spell"),
+      level: 0,
+      school: null,
+      classes: [],
+      casting_time: "",
+      range: null,
+      range_text: "",
+      range_unit: null,
+      duration: "",
+      concentration: false,
+      ritual: false,
+      verbal: false,
+      somatic: false,
+      material: false,
+      material_specified: "",
+      saving_throw_ability: null,
+      attack_roll: false,
+      damage_roll: "",
+      damage_types: [],
+      description: "",
+      higher_level: "",
+    };
     const samples: Record<CompendiumDomain, CompendiumEntry[]> = {
       species: [species("species-b", "5e"), species("species-a", "5.5e")],
       classes: [
@@ -169,6 +243,12 @@ describe("buildNavigatorGroups", () => {
       rules: [rule("rule")],
       creatures: [creature("creature", "Beast")],
       backgrounds: [background("background", [])],
+      armor: [armor],
+      conditions: [condition],
+      feats: [feat],
+      magicitems: [magicItem],
+      sections: [section],
+      spells: [spell],
     };
 
     for (const [domain, entries] of Object.entries(samples) as [
@@ -183,6 +263,21 @@ describe("buildNavigatorGroups", () => {
       expect(new Set(ids)).toEqual(new Set(entries.map((entry) => entry.id)));
       expect(entries).toEqual(before);
       expect(buildNavigatorGroups(domain, [], entries)).toEqual([]);
+    }
+
+    for (const domain of [
+      "armor",
+      "conditions",
+      "feats",
+      "magicitems",
+      "sections",
+      "spells",
+    ] as const) {
+      const entries = samples[domain];
+      expect(buildNavigatorGroups(domain, entries)).toEqual([
+        { key: domain, label: null, items: entries },
+      ]);
+      expect(summarizeEntry(domain, entries[0])).toBe("");
     }
   });
 

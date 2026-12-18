@@ -10,10 +10,11 @@ counts and source only.
 
 from typing import Any
 
-from app.intelligence.monster_blocks import find_creature, render_stat_block
+from app.intelligence.monster_blocks import render_stat_block
 from app.intelligence.prompts import build_monster_prompt
 from app.intelligence.tools import ToolError
 from app.intelligence.workflows import WorkflowSubmission
+from app.reference.creature_lookup import CreatureLookupError, find_creature
 from app.services.logger import get_logger
 
 logger = get_logger(__name__)
@@ -52,7 +53,10 @@ def run(args: str, context: dict) -> dict[str, Any]:
         return {"text": HELP, "meta": {"tool": NAME, "help": True}}
 
     catalog = (context.get("reference") or {}).get("creatures") or []
-    creature = find_creature(text, catalog)
+    try:
+        creature = find_creature(text, catalog)
+    except CreatureLookupError as exc:
+        raise ToolError(str(exc)) from None
     if creature is not None:
         rendered = render_stat_block(creature)
         logger.info(

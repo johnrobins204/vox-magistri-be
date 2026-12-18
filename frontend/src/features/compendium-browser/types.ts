@@ -1,9 +1,15 @@
 import type {
+  Armor,
   Background,
   ClassCatalogEntry,
+  Condition,
   Creature,
+  Feat,
+  MagicItem,
   Rule,
+  Section,
   Species,
+  Spell,
   Weapon,
 } from "../../types";
 import type { Ref } from "react";
@@ -14,7 +20,13 @@ export type CompendiumDomain =
   | "weapons"
   | "rules"
   | "creatures"
-  | "backgrounds";
+  | "backgrounds"
+  | "armor"
+  | "conditions"
+  | "feats"
+  | "magicitems"
+  | "sections"
+  | "spells";
 
 export type CompendiumEntry =
   | Species
@@ -22,7 +34,13 @@ export type CompendiumEntry =
   | Weapon
   | Rule
   | Creature
-  | Background;
+  | Background
+  | Armor
+  | Condition
+  | Feat
+  | MagicItem
+  | Section
+  | Spell;
 
 export interface CompendiumDomainDefinition {
   key: CompendiumDomain;
