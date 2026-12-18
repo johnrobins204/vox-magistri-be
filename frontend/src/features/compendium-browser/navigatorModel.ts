@@ -180,9 +180,15 @@ export function buildNavigatorGroups(
         : editionGroups(items);
     }
     case "backgrounds":
+    case "armor":
+    case "conditions":
+    case "feats":
+    case "magicitems":
+    case "sections":
+    case "spells":
       return [
         {
-          key: "backgrounds",
+          key: domain,
           label: null,
           items: sorted(visible),
         },
@@ -225,5 +231,12 @@ export function summarizeEntry(
         const bg = entry as { source?: string | null; publisher?: string | null };
         return bg.source?.trim() || bg.publisher?.trim() || "";
       }
+    case "armor":
+    case "conditions":
+    case "feats":
+    case "magicitems":
+    case "sections":
+    case "spells":
+      return "";
   }
 }

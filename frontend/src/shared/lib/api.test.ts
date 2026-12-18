@@ -6,13 +6,19 @@ import {
   createSession,
   generateCampaignPrompt,
   getAboutMetadata,
+  getArmor,
   getBackgrounds,
   getClasses,
+  getConditions,
   getCreatureNarrative,
   getCreatures,
+  getFeats,
   getIntelStatus,
+  getMagicItems,
   getRules,
+  getSections,
   getSpecies,
+  getSpells,
   getTools,
   getWeapons,
   listCharacters,
@@ -39,6 +45,12 @@ describe('paged reference APIs', () => {
     ['rules', getRules],
     ['creatures', getCreatures],
     ['backgrounds', getBackgrounds],
+    ['armor', getArmor],
+    ['conditions', getConditions],
+    ['feats', getFeats],
+    ['magicitems', getMagicItems],
+    ['sections', getSections],
+    ['spells', getSpells],
   ] as const
 
   it.each(loaders)('collects ordered %s pages and preserves the array contract', async (dataset, load) => {
@@ -162,6 +174,68 @@ describe('paged reference APIs', () => {
       .mockRejectedValue(new Error('unexpected pagination request')))
 
     await expect(getSpecies()).rejects.toThrow('Invalid species catalog response')
+  })
+
+  it.each([
+    ['armor', getArmor],
+    ['conditions', getConditions],
+    ['feats', getFeats],
+    ['magicitems', getMagicItems],
+    ['sections', getSections],
+    ['spells', getSpells],
+  ] as const)('rejects failed and malformed later pages for %s', async (dataset, load) => {
+    const firstPage = Array.from({ length: 200 }, (_, index) => ({
+      id: `${dataset}-${index}`,
+      name: `Entry ${index}`,
+    }))
+    vi.stubGlobal('fetch', vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({
+        dataset,
+        page: 1,
+        page_size: 200,
+        total: 201,
+        next_page: 2,
+        entries: firstPage,
+      }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({
+        detail: `${dataset} unavailable`,
+      }), { status: 503 })))
+
+    await expect(load()).rejects.toThrow(`${dataset} unavailable`)
+    expect(fetch).toHaveBeenCalledTimes(2)
+  })
+
+  it.each([
+    ['armor', getArmor],
+    ['conditions', getConditions],
+    ['feats', getFeats],
+    ['magicitems', getMagicItems],
+    ['sections', getSections],
+    ['spells', getSpells],
+  ] as const)('rejects malformed later-page metadata without partial %s entries', async (dataset, load) => {
+    vi.stubGlobal('fetch', vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({
+        dataset,
+        page: 1,
+        page_size: 200,
+        total: 201,
+        next_page: 2,
+        entries: Array.from({ length: 200 }, (_, index) => ({
+          id: `${dataset}-${index}`,
+          name: `Entry ${index}`,
+        })),
+      }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({
+        dataset,
+        page: 3,
+        page_size: 200,
+        total: 201,
+        next_page: null,
+        entries: [{ id: `${dataset}-last`, name: "Last entry" }],
+      }), { status: 200 })))
+
+    await expect(load()).rejects.toThrow(`Invalid ${dataset} catalog response`)
+    expect(fetch).toHaveBeenCalledTimes(2)
   })
 })
 

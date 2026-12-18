@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import random
 import re
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from typing import Any, Protocol, cast
 
 from app.constants import RULES
@@ -182,16 +182,21 @@ def _parse_args(args: str) -> EncounterSpec:
 
 def _catalog(context: Any) -> list[Creature]:
     reference = context.get("reference")
-    if not isinstance(reference, dict):
+
+    if not isinstance(reference, Mapping):
         raise ToolError(_CATALOG_MISSING)
+
     creatures = reference.get("creatures")
-    if (
-        not isinstance(creatures, list)
-        or not creatures
-        or not all(isinstance(creature, Creature) for creature in creatures)
-    ):
+
+    if not isinstance(creatures, Sequence) or not creatures:
         raise ToolError(_CATALOG_MISSING)
-    return cast(list[Creature], creatures)
+
+    result = list(creatures)
+
+    if not all(isinstance(creature, Creature) for creature in result):
+        raise ToolError(_CATALOG_MISSING)
+
+    return result
 
 
 def _filter_creatures(

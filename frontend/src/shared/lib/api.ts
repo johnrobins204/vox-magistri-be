@@ -2,13 +2,19 @@ import { getApiBaseUrl, getApiToken } from './config'
 import type { Character } from './character'
 import type {
   AboutMetadata,
+  Armor,
   Background,
+  Condition,
   EntityKind,
   EntityStatus,
   Encounter,
   EncounterParticipantCreate,
   Message,
   MessageListResp,
+  Feat,
+  MagicItem,
+  Section,
+  Spell,
   SessionCreateResp,
   ClassCatalogEntry,
   Species,
@@ -572,6 +578,26 @@ export async function getBackgrounds(): Promise<Background[]> {
   return fetchCatalogDataset<Background>('backgrounds')
 }
 
+export async function getArmor(): Promise<Armor[]> {
+  return fetchCatalogDataset<Armor>('armor')
+}
+
+export async function getConditions(): Promise<Condition[]> {
+  return fetchCatalogDataset<Condition>('conditions')
+}
+
+export async function getFeats(): Promise<Feat[]> {
+  return fetchCatalogDataset<Feat>('feats')
+}
+
+export async function getMagicItems(): Promise<MagicItem[]> {
+  return fetchCatalogDataset<MagicItem>('magicitems')
+}
+
+export async function getSections(): Promise<Section[]> {
+  return fetchCatalogDataset<Section>('sections')
+}
+
 export async function getCampaignNotes(sessionId: string): Promise<CampaignNote[]> {
   const url = `${getApiBaseUrl()}/api/v1/world/notes?session_id=${encodeURIComponent(sessionId)}`
   const response = await fetch(url, { headers: authHeaders() })
@@ -624,6 +650,10 @@ export async function getRules(): Promise<Rule[]> {
 
 export async function getCreatures(): Promise<Creature[]> {
   return fetchCatalogDataset<Creature>('creatures')
+}
+
+export async function getSpells(): Promise<Spell[]> {
+  return fetchCatalogDataset<Spell>('spells')
 }
 
 function isStringArray(value: unknown): value is string[] {

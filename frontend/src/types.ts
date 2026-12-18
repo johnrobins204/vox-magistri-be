@@ -550,6 +550,68 @@ export interface BackgroundListResp {
   backgrounds: Background[];
 }
 
+export interface Armor extends ReferenceRecordBase {
+  category: string;
+  ac_base: number;
+  ac_add_dexmod: boolean;
+  ac_cap_dexmod: number | null;
+  grants_stealth_disadvantage: boolean;
+  strength_score_required: number | null;
+}
+
+export interface Condition extends ReferenceRecordBase {
+  description: string;
+}
+
+export interface FeatBenefit {
+  name: string | null;
+  desc: string;
+  type: string | null;
+}
+
+export interface Feat extends ReferenceRecordBase {
+  type: string | null;
+  prerequisite: string | null;
+  description: string;
+  benefits: FeatBenefit[];
+}
+
+export interface MagicItem extends ReferenceRecordBase {
+  type: string | null;
+  rarity: string | null;
+  requires_attunement: boolean;
+  attunement_detail: string | null;
+  description: string;
+}
+
+export interface Section extends ReferenceRecordBase {
+  parent: string | null;
+  description: string;
+}
+
+export interface Spell extends ReferenceRecordBase {
+  level: number;
+  school: string | null;
+  classes: string[];
+  casting_time: string;
+  range: number | null;
+  range_text: string;
+  range_unit: string | null;
+  duration: string;
+  concentration: boolean;
+  ritual: boolean;
+  verbal: boolean;
+  somatic: boolean;
+  material: boolean;
+  material_specified: string;
+  saving_throw_ability: string | null;
+  attack_roll: boolean;
+  damage_roll: string;
+  damage_types: string[];
+  description: string;
+  higher_level: string;
+}
+
 export interface WeaponPropertyDetail {
   detail: string | null;
   property: {
