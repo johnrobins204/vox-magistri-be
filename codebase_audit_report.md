@@ -1,7 +1,7 @@
 # Deterministic Codebase Audit Report
-- **Generated:** 2026-12-17 12:59:27 UTC
+- **Generated:** 2026-12-18 19:11:07 UTC
 - **Root:** vox-magistri-be
-- **Owned files:** 575
+- **Owned files:** 621
 - **Scope contract:** docs/audit/audit-scope.json
 
 Only analyzer-complete sections may be treated as findings. TOOL-ERROR sections are inventory evidence, not code defects.
@@ -10,104 +10,51 @@ Only analyzer-complete sections may be treated as findings. TOOL-ERROR sections 
 
 | Extension | Files | Lines |
 | :--- | ---: | ---: |
-| `.css` | 33 | 4,151 |
-| `.py` | 395 | 67,134 |
-| `.ts` | 72 | 10,290 |
-| `.tsx` | 75 | 10,892 |
-| **Total** | **575** | **92,467** |
+| `.css` | 34 | 5,335 |
+| `.py` | 406 | 69,435 |
+| `.ts` | 78 | 12,415 |
+| `.tsx` | 103 | 15,152 |
+| **Total** | **621** | **102,337** |
 
 ### Top 15 largest owned files
 
 | Lines | File |
 | ---: | :--- |
-| 1,463 | `tests/architecture/test_patterns.py` |
-| 940 | `app/services/inference_service.py` |
-| 924 | `tests/inference/test_prompt_canonical_package.py` |
+| 1,469 | `tests/architecture/test_patterns.py` |
+| 1,184 | `frontend/src/styles/modules/Compendium.module.css` |
+| 964 | `frontend/src/types.ts` |
+| 939 | `app/services/inference_service.py` |
+| 920 | `tests/inference/test_prompt_canonical_package.py` |
 | 886 | `tests/architecture/test_req0079_domain_boundaries.py` |
 | 823 | `tests/api/test_ws_session.py` |
+| 820 | `frontend/src/shared/lib/api.ts` |
 | 747 | `tests/api/test_turn_api.py` |
 | 746 | `tests/tools/test_tool_calling.py` |
 | 742 | `tests/repos/test_store_migration.py` |
 | 735 | `tests/repos/test_repo_helpers.py` |
-| 735 | `frontend/src/types.ts` |
+| 692 | `frontend/src/shared/lib/api.test.ts` |
 | 690 | `tests/inference/test_inference_streaming.py` |
-| 677 | `frontend/src/shared/lib/api.ts` |
 | 659 | `tests/tools/test_slash_dispatch.py` |
-| 577 | `frontend/src/shared/lib/character.ts` |
-| 576 | `app/services/turn/turn_draft_service.py` |
 
 ## Ruff structural diagnostics (app)
 
 ```text
-app/api/v1/ws.py:75:11: PLR0911 Too many return statements (7 > 6)
-app/api/v1/ws.py:204:11: PLR0913 Too many arguments in function definition (6 > 5)
-app/api/v1/ws.py:204:11: PLR0911 Too many return statements (7 > 6)
-app/api/v1/ws.py:240:11: C901 `_await_reply` is too complex (11 > 10)
-app/api/v1/ws.py:317:11: PLR0913 Too many arguments in function definition (6 > 5)
-app/intelligence/adjudication.py:69:5: C901 `assemble_adjudication_state` is too complex (13 > 10)
-app/intelligence/adjudication.py:69:5: PLR0913 Too many arguments in function definition (6 > 5)
-app/intelligence/adjudication.py:69:5: PLR0912 Too many branches (15 > 12)
-app/intelligence/prompts/chat.py:108:5: C901 `build_bounded_canon_narrative_context` is too complex (12 > 10)
-app/intelligence/prompts/chat.py:274:5: PLR0913 Too many arguments in function definition (7 > 5)
-app/intelligence/prompts/chat.py:307:5: PLR0913 Too many arguments in function definition (15 > 5)
-app/intelligence/prompts/formats.py:21:5: PLR0913 Too many arguments in function definition (6 > 5)
-app/intelligence/prompts/one_shot.py:30:9: PLR0911 Too many return statements (9 > 6)
-app/intelligence/tools/encounter.py:124:5: C901 `_parse_args` is too complex (19 > 10)
-app/intelligence/tools/encounter.py:124:5: PLR0912 Too many branches (20 > 12)
-app/repos/__init__.py:97:9: PLR0913 Too many arguments in function definition (6 > 5)
-app/repos/__init__.py:134:9: PLR0913 Too many arguments in function definition (8 > 5)
-app/repos/__init__.py:164:9: PLR0913 Too many arguments in function definition (14 > 5)
-app/repos/__init__.py:284:9: PLR0913 Too many arguments in function definition (6 > 5)
-app/repos/__init__.py:303:9: PLR0913 Too many arguments in function definition (7 > 5)
-app/repos/messages.py:215:9: PLR0913 Too many arguments in function definition (6 > 5)
-app/repos/repo_helpers.py:230:5: PLR0913 Too many arguments in function definition (8 > 5)
-app/repos/turn_commit_helpers.py:158:5: PLR0913 Too many arguments in function definition (14 > 5)
-app/repos/turns.py:113:9: PLR0913 Too many arguments in function definition (6 > 5)
-app/repos/turns.py:181:9: PLR0913 Too many arguments in function definition (8 > 5)
-app/repos/turns.py:245:9: PLR0913 Too many arguments in function definition (7 > 5)
-app/repos/turns.py:377:9: PLR0913 Too many arguments in function definition (6 > 5)
-app/repos/turns.py:434:9: PLR0913 Too many arguments in function definition (14 > 5)
-app/repos/world.py:47:9: PLR0913 Too many arguments in function definition (7 > 5)
-app/services/action_economy/action_economy_effects.py:200:5: PLR0913 Too many arguments in function definition (7 > 5)
-app/services/action_economy/action_economy_executor.py:97:9: PLR0913 Too many arguments in function definition (11 > 5)
-app/services/action_economy/action_economy_executor.py:158:9: PLR0913 Too many arguments in function definition (11 > 5)
-app/services/action_economy/action_economy_executor.py:264:9: PLR0913 Too many arguments in function definition (6 > 5)
-app/services/action_economy/action_economy_executor.py:280:9: PLR0913 Too many arguments in function definition (11 > 5)
-app/services/action_economy/action_economy_executor.py:414:5: PLR0913 Too many arguments in function definition (12 > 5)
-app/services/action_economy/action_economy_resolutions.py:80:5: PLR0913 Too many arguments in function definition (6 > 5)
-app/services/action_economy/action_economy_resolutions.py:120:5: PLR0913 Too many arguments in function definition (6 > 5)
-app/services/action_economy/action_economy_resolutions.py:248:5: PLR0913 Too many arguments in function definition (9 > 5)
-app/services/action_economy/action_economy_service.py:73:9: PLR0913 Too many arguments in function definition (7 > 5)
-app/services/action_economy/action_economy_service.py:158:9: PLR0913 Too many arguments in function definition (7 > 5)
-app/services/action_economy/action_economy_service.py:213:9: PLR0913 Too many arguments in function definition (8 > 5)
-app/services/action_economy/action_economy_service.py:239:9: PLR0913 Too many arguments in function definition (6 > 5)
-app/services/adjudication_pipeline.py:88:5: C901 `_fallback_outcome` is too complex (11 > 10)
-app/services/game_mutation_service.py:103:5: PLR0913 Too many arguments in function definition (6 > 5)
-app/services/inference_service.py:659:9: PLR0913 Too many arguments in function definition (6 > 5)
-app/services/inference_service.py:791:9: PLR0913 Too many arguments in function definition (6 > 5)
-app/services/turn/turn_draft_service.py:349:9: PLR0913 Too many arguments in function definition (9 > 5)
-app/services/turn/turn_plan_guide.py:40:9: PLR0911 Too many return statements (9 > 6)
-app/services/turn/turn_workflow_commit.py:189:5: PLR0913 Too many arguments in function definition (9 > 5)
-app/services/turn/turn_workflow_commit.py:229:5: PLR0913 Too many arguments in function definition (6 > 5)
-app/services/turn/turn_workflow_display.py:7:5: PLR0913 Too many arguments in function definition (12 > 5)
-app/services/turn/turn_workflow_display.py:103:5: PLR0913 Too many arguments in function definition (6 > 5)
-app/services/turn/turn_workflow_projection.py:49:5: PLR0913 Too many arguments in function definition (6 > 5)
-app/services/world_mining.py:24:5: PLR0913 Too many arguments in function definition (6 > 5)
-app/type_defs.py:55:9: PLR0913 Too many arguments in function definition (7 > 5)
-app/type_defs.py:136:9: PLR0913 Too many arguments in function definition (6 > 5)
-app/type_defs.py:152:9: PLR0913 Too many arguments in function definition (14 > 5)
-app/type_defs.py:176:9: PLR0913 Too many arguments in function definition (8 > 5)
-app/type_defs.py:206:9: PLR0913 Too many arguments in function definition (6 > 5)
-app/type_defs.py:221:9: PLR0913 Too many arguments in function definition (8 > 5)
-app/type_defs.py:359:9: PLR0913 Too many arguments in function definition (8 > 5)
-app/type_defs.py:371:9: PLR0913 Too many arguments in function definition (6 > 5)
+app/intelligence/voice_config.py:42:9: PLR0913 Too many arguments in function definition (6 > 5)
+app/intelligence/voice_config.py:111:5: PLR0913 Too many arguments in function definition (6 > 5)
+app/intelligence/voices.py:53:9: PLR0913 Too many arguments in function definition (6 > 5)
+app/reference/catalogs.py:372:9: C901 `_read_page` is too complex (11 > 10)
+app/reference/creature_narratives.py:191:9: C901 `_read` is too complex (14 > 10)
+app/reference/creature_narratives.py:191:9: PLR0912 Too many branches (14 > 12)
 scripts/backlog.py:265:5: C901 `main` is too complex (11 > 10)
 scripts/detect_replay.py:66:5: C901 `_scan` is too complex (11 > 10)
-scripts/ingestion/classes.py:142:5: C901 `build_class_catalog` is too complex (24 > 10)
-scripts/ingestion/classes.py:142:5: PLR0912 Too many branches (23 > 12)
-scripts/ingestion/classes.py:142:5: PLR0915 Too many statements (68 > 50)
-scripts/ingestion/rules_conditions.py:97:5: C901 `build_records` is too complex (11 > 10)
-Found 68 errors.
+scripts/ingestion/classes.py:152:5: C901 `build_class_catalog` is too complex (24 > 10)
+scripts/ingestion/classes.py:152:5: PLR0912 Too many branches (23 > 12)
+scripts/ingestion/classes.py:152:5: PLR0915 Too many statements (68 > 50)
+scripts/ingestion/open5e.py:61:5: C901 `_load_sources` is too complex (11 > 10)
+scripts/ingestion/open5e.py:355:5: C901 `reconcile_catalog` is too complex (24 > 10)
+scripts/ingestion/open5e.py:355:5: PLR0912 Too many branches (23 > 12)
+scripts/ingestion/open5e.py:355:5: PLR0915 Too many statements (68 > 50)
+Found 15 errors.
 Classification: analyzer-complete
 ```
 
@@ -117,41 +64,36 @@ Classification: analyzer-complete
 /home/johnro/vox-magistri-be/app/api/v1/turn.py
     F 225:0 turn_workflow - C (12)
 /home/johnro/vox-magistri-be/app/api/v1/ws.py
-    F 204:0 _dispatch_reply_event - C (11)
-    F 240:0 _await_reply - C (11)
+    F 226:0 _dispatch_reply_event - C (11)
 /home/johnro/vox-magistri-be/app/intelligence/adjudication.py
-    F 69:0 assemble_adjudication_state - C (17)
     F 47:0 _reject_non_json - C (12)
 /home/johnro/vox-magistri-be/app/intelligence/client.py
     M 233:4 OllamaClient.embed - C (15)
 /home/johnro/vox-magistri-be/app/intelligence/embeddings.py
     F 4:0 cosine_similarity - C (11)
 /home/johnro/vox-magistri-be/app/intelligence/monster_blocks.py
-    F 156:0 find_creature - C (14)
-    F 46:0 _header_lines - C (11)
+    F 39:0 _header_lines - C (11)
 /home/johnro/vox-magistri-be/app/intelligence/prompts/chat.py
-    F 108:0 build_bounded_canon_narrative_context - C (17)
-    F 226:0 build_encounter_section - C (17)
+    F 225:0 build_encounter_section - C (17)
     F 180:0 build_character_section - C (15)
+    F 99:0 _eligible_canon_narrative_row - C (13)
 /home/johnro/vox-magistri-be/app/intelligence/prompts/chat_recap.py
     F 29:0 select_recap_turns - C (17)
     F 60:0 pack_recap_turns - C (11)
 /home/johnro/vox-magistri-be/app/intelligence/prompts/chat_world.py
     F 57:0 select_world_entities - C (11)
 /home/johnro/vox-magistri-be/app/intelligence/prompts/workflow.py
-    F 23:0 build_opening_narration_prompt - C (18)
+    F 26:0 build_opening_narration_prompt - C (18)
 /home/johnro/vox-magistri-be/app/intelligence/tools/attack.py
     F 46:0 run - C (15)
     F 180:0 _lookup - C (12)
-/home/johnro/vox-magistri-be/app/intelligence/tools/encounter.py
-    F 124:0 _parse_args - C (20)
-/home/johnro/vox-magistri-be/app/intelligence/tools/narrate.py
-    F 53:0 run - C (20)
-    F 119:0 _load_latest_committed_turn - C (17)
-    F 399:0 _build_adjudication_state - C (11)
 /home/johnro/vox-magistri-be/app/intelligence/tools/rules.py
     F 318:0 run - C (14)
     F 222:0 _embed_question - C (13)
+/home/johnro/vox-magistri-be/app/intelligence/voice_config.py
+    M 42:4 VoiceService.compose - C (11)
+/home/johnro/vox-magistri-be/app/intelligence/voices.py
+    M 53:4 VoiceService.get - C (13)
 /home/johnro/vox-magistri-be/app/intelligence/world_mentions.py
     F 230:0 _tally_runs - C (15)
     F 140:0 _runs - C (11)
@@ -161,40 +103,46 @@ Classification: analyzer-complete
 /home/johnro/vox-magistri-be/app/models/encounter.py
     C 45:0 EncounterState - C (15)
     M 57:4 EncounterState._validate_participants - C (14)
+/home/johnro/vox-magistri-be/app/reference/catalogs.py
+    M 372:4 CatalogRuntime._read_page - C (12)
 /home/johnro/vox-magistri-be/app/reference/classes.py
-    C 34:0 ClassCatalogEntry - C (11)
+    C 34:0 ClassCatalogEntry - C (12)
+    M 58:4 ClassCatalogEntry._check_mandatory_facts - C (11)
+/home/johnro/vox-magistri-be/app/reference/creature_lookup.py
+    F 24:0 find_creature - C (14)
+/home/johnro/vox-magistri-be/app/reference/creature_narratives.py
+    M 191:4 CreatureNarrativeRuntime._read - C (16)
+    M 143:4 CreatureNarrativeRuntime.from_directory - C (11)
 /home/johnro/vox-magistri-be/app/repos/db.py
     M 179:4 SqliteDatabase._migrate - C (11)
 /home/johnro/vox-magistri-be/app/repos/repo_helpers.py
-    F 271:0 validate_audit_target - C (11)
+    F 286:0 validate_audit_target - C (11)
 /home/johnro/vox-magistri-be/app/services/action_economy/action_economy_effects.py
-    F 129:0 validate_pending_damage - C (11)
+    F 130:0 validate_pending_damage - C (11)
 /home/johnro/vox-magistri-be/app/services/action_economy/action_economy_executor.py
-    M 97:4 ActionEconomyExecutor.execute - C (16)
+    M 114:4 ActionEconomyExecutor.execute - C (12)
 /home/johnro/vox-magistri-be/app/services/action_economy/action_economy_resolutions.py
-    F 80:0 resolve_check - C (13)
-    F 120:0 resolve_save - C (12)
-    F 157:0 resolve_spell - C (12)
-    F 202:0 resolve_resource - C (12)
-    F 248:0 dispatch_step_resolution - C (12)
-/home/johnro/vox-magistri-be/app/services/adjudication_pipeline.py
-    F 88:0 _fallback_outcome - C (18)
+    F 81:0 resolve_check - C (13)
+    F 121:0 resolve_save - C (12)
+    F 158:0 resolve_spell - C (12)
+    F 203:0 resolve_resource - C (12)
+    F 283:0 _dispatch_step_with_request - C (12)
 /home/johnro/vox-magistri-be/app/services/encounter_transitions.py
     F 93:0 remove_participant - C (18)
     F 149:0 apply_combat_outcome - C (13)
     F 44:0 advance_turn - C (12)
 /home/johnro/vox-magistri-be/app/services/inference_service.py
-    M 812:4 OllamaInferenceService.embed - C (11)
+    M 811:4 OllamaInferenceService.embed - C (11)
+/home/johnro/vox-magistri-be/app/services/narration_service.py
+    F 175:0 _load_latest_committed_turn - C (17)
 /home/johnro/vox-magistri-be/app/services/tool_service.py
     M 169:4 ToolService.invoke - C (17)
 /home/johnro/vox-magistri-be/app/services/turn/turn_draft_service.py
-    M 67:4 TurnDraftService.start_turn - C (19)
-    M 518:4 TurnDraftService._preview_whole_plan - C (14)
-    M 349:4 TurnDraftService._record_interview - C (12)
-/home/johnro/vox-magistri-be/app/services/turn/turn_plan_guide.py
-    M 40:4 TurnPlanGuide.plan - C (12)
+    M 78:4 TurnDraftService.start_turn - C (19)
+    M 535:4 TurnDraftService._preview_whole_plan - C (14)
+    M 372:4 TurnDraftService._record_interview - C (12)
 /home/johnro/vox-magistri-be/app/services/turn/turn_workflow_display.py
-    F 7:0 build_commit_payload - C (11)
+    F 52:0 build_commit_payload - C (15)
 /home/johnro/vox-magistri-be/app/services/turn/turn_workflow_projection.py
     F 49:0 committed_display_result - C (15)
     F 102:0 replay_committed_result - C (12)
@@ -202,50 +150,41 @@ Classification: analyzer-complete
     F 199:0 main - C (14)
 /home/johnro/vox-magistri-be/scripts/backlog.py
     F 265:0 main - C (11)
+/home/johnro/vox-magistri-be/scripts/build_creature_narratives.py
+    F 171:0 _render - C (16)
 /home/johnro/vox-magistri-be/scripts/detect_replay.py
     F 66:0 _scan - C (20)
-/home/johnro/vox-magistri-be/scripts/ingestion/armor.py
-    F 58:0 build_records - C (16)
-/home/johnro/vox-magistri-be/scripts/ingestion/backgrounds.py
-    F 67:0 build_records - C (16)
 /home/johnro/vox-magistri-be/scripts/ingestion/classes.py
-    F 142:0 build_class_catalog - F (42)
-    F 120:0 _validate_class_document - C (11)
-/home/johnro/vox-magistri-be/scripts/ingestion/core.py
-    F 212:0 build_records - C (16)
-    F 190:0 _assign_ids - C (15)
-    F 89:0 _creature_fields - C (11)
+    F 152:0 build_class_catalog - F (42)
+    F 130:0 _validate_class_document - C (11)
 /home/johnro/vox-magistri-be/scripts/ingestion/creatures.py
-    F 175:0 build_records - C (16)
-    F 245:0 measure - C (15)
-    F 127:0 _transform - C (11)
-/home/johnro/vox-magistri-be/scripts/ingestion/feats.py
-    F 69:0 build_records - C (16)
-/home/johnro/vox-magistri-be/scripts/ingestion/magicitems.py
-    F 65:0 build_records - C (16)
+    F 179:0 build_records - C (14)
+    F 242:0 measure - C (14)
+    F 131:0 _transform - C (11)
+/home/johnro/vox-magistri-be/scripts/ingestion/open5e.py
+    F 355:0 reconcile_catalog - E (36)
+    F 61:0 _load_sources - C (19)
+    F 255:0 _build_stage - C (15)
 /home/johnro/vox-magistri-be/scripts/ingestion/rules_conditions.py
-    F 97:0 build_records - D (23)
+    F 101:0 build_records - D (24)
     F 58:0 _transform - C (11)
 /home/johnro/vox-magistri-be/scripts/ingestion/sections.py
-    F 74:0 build_records - C (19)
-/home/johnro/vox-magistri-be/scripts/ingestion/spells.py
-    F 96:0 build_records - C (16)
-    F 41:0 _transform - C (13)
-/home/johnro/vox-magistri-be/scripts/ingestion/weapons.py
-    F 62:0 build_records - C (16)
+    F 74:0 build_records - C (14)
 
-74 blocks (classes, functions, methods) analyzed.
-Average complexity: C (14.445945945945946)
+67 blocks (classes, functions, methods) analyzed.
+Average complexity: C (14.313432835820896)
 Classification: analyzer-complete
 ```
 
 ## Radon maintainability index (app)
 
 ```text
-/home/johnro/vox-magistri-be/app/repos/repo_helpers.py - B (15.06)
-/home/johnro/vox-magistri-be/app/services/inference_service.py - B (18.04)
-/home/johnro/vox-magistri-be/app/services/turn/turn_draft_service.py - B (12.64)
-/home/johnro/vox-magistri-be/scripts/ingestion/core.py - B (18.63)
+/home/johnro/vox-magistri-be/app/reference/catalogs.py - B (16.30)
+/home/johnro/vox-magistri-be/app/repos/repo_helpers.py - B (14.19)
+/home/johnro/vox-magistri-be/app/repos/turn_commit_helpers.py - B (16.70)
+/home/johnro/vox-magistri-be/app/services/inference_service.py - B (17.54)
+/home/johnro/vox-magistri-be/app/services/turn/turn_draft_service.py - B (11.99)
+/home/johnro/vox-magistri-be/scripts/ingestion/open5e.py - C (7.53)
 Classification: analyzer-complete
 ```
 
@@ -259,14 +198,21 @@ Classification: analyzer-complete
 ## Python architecture boundaries (app)
 
 ```text
-Checked 157 app modules: 0 circular dependencies, 0 layer boundary violations.
+Checked 163 app modules: 0 circular dependencies, 0 layer boundary violations.
 Classification: analyzer-complete
 ```
 
 ## Ruff test hygiene
 
 ```text
-All checks passed!
+tests/test_patterns.py:81:5: PT018 Assertion should be broken down into multiple parts
+tests/test_patterns.py:89:5: PT018 Assertion should be broken down into multiple parts
+tests/test_patterns.py:90:5: PT018 Assertion should be broken down into multiple parts
+tests/test_patterns.py:94:5: PT018 Assertion should be broken down into multiple parts
+tests/test_patterns.py:239:5: PT018 Assertion should be broken down into multiple parts
+tests/test_patterns.py:240:5: PT018 Assertion should be broken down into multiple parts
+Found 6 errors.
+No fixes available (6 hidden fixes can be enabled with the `--unsafe-fixes` option).
 Classification: analyzer-complete
 ```
 
@@ -336,6 +282,20 @@ Classification: tool-error
   i Please refactor this function to reduce its complexity score from 33 to the max allowed complexity 15.
   
 
+/home/johnro/vox-magistri-be/frontend/src/features/character-builder/wizard/ConsequenceSelector.tsx:24:17 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
+
+  ! Excessive complexity of 22 detected (max: 15).
+  
+    22 │   | { kind: 'no-parent' }
+    23 │ 
+  > 24 │ export function ConsequenceSelector({
+       │                 ^^^^^^^^^^^^^^^^^^^
+    25 │   label,
+    26 │   selectedId,
+  
+  i Please refactor this function to reduce its complexity score from 22 to the max allowed complexity 15.
+  
+
 /home/johnro/vox-magistri-be/frontend/src/features/character-builder/editor/characterValidation.ts:168:98 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
 
   ! Excessive complexity of 20 detected (max: 15).
@@ -364,18 +324,53 @@ Classification: tool-error
   i Please refactor this function to reduce its complexity score from 26 to the max allowed complexity 15.
   
 
-/home/johnro/vox-magistri-be/frontend/src/features/character-builder/wizard/ConsequenceSelector.tsx:24:17 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
+/home/johnro/vox-magistri-be/frontend/src/features/character-builder/wizard/catalogAdapters.ts:20:34 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
 
-  ! Excessive complexity of 22 detected (max: 15).
+  ! Excessive complexity of 17 detected (max: 15).
   
-    22 │   | { kind: 'no-parent' }
-    23 │ 
-  > 24 │ export function ConsequenceSelector({
-       │                 ^^^^^^^^^^^^^^^^^^^
-    25 │   label,
-    26 │   selectedId,
+    18 │   )
+    19 │ 
+  > 20 │   return entries.flatMap((entry) => {
+       │                                  ^^^
+    21 │     const consequences: string[] = []
+    22 │     if (entry.hit_dice) {
   
-  i Please refactor this function to reduce its complexity score from 22 to the max allowed complexity 15.
+  i Please refactor this function to reduce its complexity score from 17 to the max allowed complexity 15.
+  
+
+/home/johnro/vox-magistri-be/frontend/src/features/compendium-browser/Compendium.tsx:22:17 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
+
+  ! Excessive complexity of 17 detected (max: 15).
+  
+    20 │ }
+    21 │ 
+  > 22 │ export function Compendium({
+       │                 ^^^^^^^^^^
+    23 │   initialDomain = "species",
+    24 │   onClose,
+  
+  i Please refactor this function to reduce its complexity score from 17 to the max allowed complexity 15.
+  
+
+/home/johnro/vox-magistri-be/frontend/src/features/compendium-browser/Compendium.tsx:62:3 lint/correctness/useExhaustiveDependencies ━━━━━━━━━━
+
+  ! This hook specifies more dependencies than necessary: domain
+  
+    60 │   const classes = styles as unknown as CompendiumModuleClasses;
+    61 │ 
+  > 62 │   useEffect(() => {
+       │   ^^^^^^^^^
+    63 │     setSelectedId(null);
+    64 │     setExpanded(new Set());
+  
+  i This dependency can be removed from the list.
+  
+    65 │     setSourceFilter("all");
+    66 │     setPane("list");
+  > 67 │   }, [domain]);
+       │       ^^^^^^
+    68 │ 
+    69 │   useEffect(() => {
   
 
 /home/johnro/vox-magistri-be/frontend/src/features/compendium-browser/ReferenceBrowser.tsx:9:4 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
@@ -392,6 +387,154 @@ Classification: tool-error
   i Please refactor this function to reduce its complexity score from 19 to the max allowed complexity 15.
   
 
+/home/johnro/vox-magistri-be/frontend/src/features/compendium-browser/components/CompendiumDetail.tsx:29:3 lint/correctness/useExhaustiveDependencies ━━━━━━━━━━
+
+  ! This hook specifies more dependencies than necessary: entry?.id, domain
+  
+    27 │   const [detailTab, setDetailTab] = useState<"canon" | "narrative">("canon");
+    28 │ 
+  > 29 │   useEffect(() => {
+       │   ^^^^^^^^^
+    30 │     setDetailTab("canon");
+    31 │   }, [entry?.id, domain]);
+  
+  i This dependency can be removed from the list.
+  
+    29 │   useEffect(() => {
+    30 │     setDetailTab("canon");
+  > 31 │   }, [entry?.id, domain]);
+       │       ^^^^^^^^^
+    32 │ 
+    33 │   const isCreature = domain === "creatures" && entry !== null;
+  
+  i Outer scope values aren't valid dependencies because mutating them doesn't re-render the component.
+  
+    29 │   useEffect(() => {
+    30 │     setDetailTab("canon");
+  > 31 │   }, [entry?.id, domain]);
+       │                  ^^^^^^
+    32 │ 
+    33 │   const isCreature = domain === "creatures" && entry !== null;
+  
+
+/home/johnro/vox-magistri-be/frontend/src/features/compendium-browser/components/CompendiumNavigator.tsx:59:34 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
+
+  ! Excessive complexity of 19 detected (max: 15).
+  
+    57 │     return (
+    58 │       <ul id={listId} className={classes.compendiumEntryList}>
+  > 59 │         {group.items.map((entry) => {
+       │                                  ^^^
+    60 │           const summary = summarizeEntry(domain, entry, all);
+    61 │           const sourceTag = domain === "creatures" ? shortSourceTag(entry) : null;
+  
+  i Please refactor this function to reduce its complexity score from 19 to the max allowed complexity 15.
+  
+
+/home/johnro/vox-magistri-be/frontend/src/features/compendium-browser/Compendium.test.tsx:265:89 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
+
+  ! Excessive complexity of 16 detected (max: 15).
+  
+    264 │ describe("NAV-DOM-01 domain and request behavior", () => {
+  > 265 │   it("keeps all six semantic presenters behind the existing domain navigator", async () => {
+        │                                                                                         ^^^
+    266 │     api.getRules.mockResolvedValue([rule]);
+    267 │     api.getCreatures.mockResolvedValue([creature]);
+  
+  i Please refactor this function to reduce its complexity score from 16 to the max allowed complexity 15.
+  
+
+/home/johnro/vox-magistri-be/frontend/src/features/compendium-browser/components/ReferenceEntryCard.tsx:76:17 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
+
+  ! Excessive complexity of 88 detected (max: 15).
+  
+    74 │ }
+    75 │ 
+  > 76 │ export function ReferenceEntryCard({
+       │                 ^^^^^^^^^^^^^^^^^^
+    77 │   catalog,
+    78 │   entry,
+  
+  i Please refactor this function to reduce its complexity score from 88 to the max allowed complexity 15.
+  
+
+/home/johnro/vox-magistri-be/frontend/src/features/compendium-browser/components/CreatureNarrativePane.tsx:84:17 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
+
+  ! Excessive complexity of 23 detected (max: 15).
+  
+    82 │ }
+    83 │ 
+  > 84 │ export function CreatureNarrativePane({
+       │                 ^^^^^^^^^^^^^^^^^^^^^
+    85 │   creatureId,
+    86 │   classes,
+  
+  i Please refactor this function to reduce its complexity score from 23 to the max allowed complexity 15.
+  
+
+/home/johnro/vox-magistri-be/frontend/src/features/compendium-browser/components/CreatureNarrativePane.tsx:107:3 lint/correctness/useExhaustiveDependencies ━━━━━━━━━━
+
+  ! This hook specifies more dependencies than necessary: reload
+  
+    105 │   }, []);
+    106 │ 
+  > 107 │   useEffect(() => {
+        │   ^^^^^^^^^
+    108 │     let current = true;
+    109 │     setLoad({ creatureId, status: "loading", data: null, error: "" });
+  
+  i This dependency can be removed from the list.
+  
+    132 │       current = false;
+    133 │     };
+  > 134 │   }, [creatureId, reload]);
+        │                   ^^^^^^
+    135 │ 
+    136 │   if (load.status === "loading" || load.creatureId !== creatureId) {
+  
+
+/home/johnro/vox-magistri-be/frontend/src/features/compendium-browser/components/SpellDetail.tsx:10:17 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
+
+  ! Excessive complexity of 20 detected (max: 15).
+  
+     8 │ }
+     9 │ 
+  > 10 │ export function SpellDetail({ entry, classes = {} }: SpellDetailProps) {
+       │                 ^^^^^^^^^^^
+    11 │   const range =
+    12 │     entry.range_text?.trim() ||
+  
+  i Please refactor this function to reduce its complexity score from 20 to the max allowed complexity 15.
+  
+
+/home/johnro/vox-magistri-be/frontend/src/features/compendium-browser/components/CreatureDetail.tsx:262:17 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
+
+  ! Excessive complexity of 24 detected (max: 15).
+  
+    260 │ }
+    261 │ 
+  > 262 │ export function CreatureDetail({
+        │                 ^^^^^^^^^^^^^^
+    263 │   entry,
+    264 │   classes = {},
+  
+  i Please refactor this function to reduce its complexity score from 24 to the max allowed complexity 15.
+  
+
+/home/johnro/vox-magistri-be/frontend/src/features/compendium-browser/navigatorModel.ts:79:10 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
+
+  ! Excessive complexity of 21 detected (max: 15).
+  
+    77 │ }
+    78 │ 
+  > 79 │ function classGroups(
+       │          ^^^^^^^^^^^
+    80 │   visible: ClassCatalogEntry[],
+    81 │   all: ClassCatalogEntry[],
+  
+  i Please refactor this function to reduce its complexity score from 21 to the max allowed complexity 15.
+  
+
 /home/johnro/vox-magistri-be/frontend/src/features/session/Composer.tsx:9:17 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
 
   ! Excessive complexity of 34 detected (max: 15).
@@ -404,6 +547,20 @@ Classification: tool-error
     11 │   draft,
   
   i Please refactor this function to reduce its complexity score from 34 to the max allowed complexity 15.
+  
+
+/home/johnro/vox-magistri-be/frontend/src/shared/lib/manualWorldPin.ts:45:10 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
+
+  ! Excessive complexity of 17 detected (max: 15).
+  
+    43 │ }
+    44 │ 
+  > 45 │ function boundedNotes(narration: string, selection: string): string {
+       │          ^^^^^^^^^^^^
+    46 │   const ranges = sentenceRanges(narration)
+    47 │   const selectionIndex = narration.indexOf(selection)
+  
+  i Please refactor this function to reduce its complexity score from 17 to the max allowed complexity 15.
   
 
 /home/johnro/vox-magistri-be/frontend/src/features/session/NarrativeLog.tsx:97:37 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
@@ -490,20 +647,6 @@ Classification: tool-error
   i Please refactor this function to reduce its complexity score from 16 to the max allowed complexity 15.
   
 
-/home/johnro/vox-magistri-be/frontend/src/features/session/useSessionSocket.ts:247:35 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
-
-  ! Excessive complexity of 18 detected (max: 15).
-  
-    245 │     };
-    246 │ 
-  > 247 │     socket.onmessage = (rawEvent) => {
-        │                                   ^^^
-    248 │       if (disposed) return;
-    249 │ 
-  
-  i Please refactor this function to reduce its complexity score from 18 to the max allowed complexity 15.
-  
-
 /home/johnro/vox-magistri-be/frontend/src/features/session/useSessionSync.ts:73:22 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
 
   ! Excessive complexity of 18 detected (max: 15).
@@ -531,6 +674,20 @@ Classification: tool-error
   i Please refactor this function to reduce its complexity score from 28 to the max allowed complexity 15.
   
 
+/home/johnro/vox-magistri-be/frontend/src/features/session/useSessionSocket.ts:247:35 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
+
+  ! Excessive complexity of 18 detected (max: 15).
+  
+    245 │     };
+    246 │ 
+  > 247 │     socket.onmessage = (rawEvent) => {
+        │                                   ^^^
+    248 │       if (disposed) return;
+    249 │ 
+  
+  i Please refactor this function to reduce its complexity score from 18 to the max allowed complexity 15.
+  
+
 /home/johnro/vox-magistri-be/frontend/src/features/turns/turnsLogic.ts:57:7 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
 
   ! Excessive complexity of 26 detected (max: 15).
@@ -545,22 +702,29 @@ Classification: tool-error
   i Please refactor this function to reduce its complexity score from 26 to the max allowed complexity 15.
   
 
-/home/johnro/vox-magistri-be/frontend/src/shared/lib/manualWorldPin.ts:45:10 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
+/home/johnro/vox-magistri-be/frontend/src/features/turns/turnsLogic.ts:235:26 lint/correctness/useExhaustiveDependencies ━━━━━━━━━━
 
-  ! Excessive complexity of 17 detected (max: 15).
+  ! This hook specifies more dependencies than necessary: setTurnPlan
   
-    43 │ }
-    44 │ 
-  > 45 │ function boundedNotes(narration: string, selection: string): string {
-       │          ^^^^^^^^^^^^
-    46 │   const ranges = sentenceRanges(narration)
-    47 │   const selectionIndex = narration.indexOf(selection)
+    233 │   );
+    234 │ 
+  > 235 │   const changeTurnPlan = useCallback(
+        │                          ^^^^^^^^^^^
+    236 │     (next: TurnDraftPlan) => {
+    237 │       sync.clientPlanEditedRef.current = true;
   
-  i Please refactor this function to reduce its complexity score from 17 to the max allowed complexity 15.
+  i This dependency can be removed from the list.
+  
+    240 │       scheduleActiveDraftSave();
+    241 │     },
+  > 242 │     [scheduleActiveDraftSave, setTurnPlan, sync],
+        │                               ^^^^^^^^^^^
+    243 │   );
+    244 │ 
   
 
-Checked 147 files in 34ms. No fixes applied.
-Found 20 warnings.
+Checked 181 files in 49ms. No fixes applied.
+Found 33 warnings.
 Classification: analyzer-complete
 ```
 
@@ -568,7 +732,7 @@ Classification: analyzer-complete
 
 ```text
 
-✔ no dependency violations found (166 modules, 531 dependencies cruised)
+✔ no dependency violations found (202 modules, 658 dependencies cruised)
 Classification: analyzer-complete
 ```
 
@@ -576,20 +740,20 @@ Classification: analyzer-complete
 
 ```text
 CSS ANALYZER COVERAGE
-Expected files: 33
-Analyzed files: 33
+Expected files: 34
+Analyzed files: 34
 Failed files: 0
 Coverage: 100.0%
 
 AGGREGATE CSS METRICS
-rules: 490
-selectors: 561
-declarations: 2105
+rules: 627
+selectors: 718
+declarations: 2828
 important: 5
 id_selectors: 0
 empty_rules: 0
-media_queries: 18
-bytes: 102046
+media_queries: 20
+bytes: 131152
 Classification: analyzer-complete
 ```
 
@@ -597,6 +761,19 @@ Classification: analyzer-complete
 
 ```text
 
+src/styles/modules/Compendium.module.css
+   129:3  ✖  Expected selector ".compendiumSearch" to come before selector ".compendiumSearch:focus-visible"                 no-descending-specificity
+   184:3  ✖  Expected selector ".compendiumGroupToggle" to come before selector ".compendiumGroupToggle:focus-visible"       no-descending-specificity
+   228:3  ✖  Expected selector ".compendiumEntry" to come before selector ".compendiumEntry:focus-visible"                   no-descending-specificity
+   315:3  ✖  Expected ".compendiumDetail article.entryCard[data-edition="5.5e"]" to have a specificity no more than "0,3,0"  selector-max-specificity
+   319:3  ✖  Expected ".compendiumDetail article.entryCard[data-edition="5e"]" to have a specificity no more than "0,3,0"    selector-max-specificity
+   351:3  ✖  Expected selector ".entryCardTitle" to come before selector ".entryCardTitle:focus-visible"                     no-descending-specificity
+   728:3  ✖  Expected selector ".narrativePrompt" to come before selector ".narrativePrompt:focus-visible"                   no-descending-specificity
+   870:3  ✖  Expected selector ".entryCardProse td" to come before selector ".entryCardProse tr:last-child td"               no-descending-specificity
+   981:3  ✖  Expected selector ".traitDetail" to come before selector ".traitItem > .traitDetail"                            no-descending-specificity
+  1063:3  ✖  Expected selector ".compendiumDetailBack" to come before selector ".compendiumDetailBack:focus-visible"         no-descending-specificity
+
+✖ 10 problems (10 errors, 0 warnings)
 Classification: analyzer-complete
 ```
 
@@ -632,12 +809,12 @@ Clone found (python):
    [1m[32mtests/reference/test_reference_species_loader.py[39m[22m [113:4 - 125:64]
 
 Clone found (python):
- - [1m[32mtests/ingestion/test_ingest_rules.py[39m[22m [66:11 - 80:2] (14 lines, 121 tokens)
-   [1m[32mtests/ingestion/test_open5e_attribution.py[39m[22m [47:53 - 62:4]
+ - [1m[32mtests/ingestion/test_ingest_open5e.py[39m[22m [38:2 - 51:18] (13 lines, 115 tokens)
+   [1m[32mtests/ingestion/test_ingest_rules.py[39m[22m [68:4 - 81:15]
 
 Clone found (python):
- - [1m[32mtests/ingestion/test_ingest_open5e.py[39m[22m [38:2 - 51:18] (13 lines, 115 tokens)
-   [1m[32mtests/ingestion/test_open5e_attribution.py[39m[22m [49:4 - 81:15]
+ - [1m[32mtests/ingestion/test_creature_narratives.py[39m[22m [97:2 - 112:11] (15 lines, 113 tokens)
+   [1m[32mtests/reference/test_creature_narrative_service.py[39m[22m [121:6 - 136:8]
 
 Clone found (python):
  - [1m[32mtests/inference/test_prompt_pipeline.py[39m[22m [333:5 - 343:7] (10 lines, 113 tokens)
@@ -700,164 +877,64 @@ Clone found (python):
    [1m[32mtests/api/test_session_character_api.py[39m[22m [28:2 - 49:2]
 
 Clone found (python):
- - [1m[32mscripts/ingestion/spells.py[39m[22m [72:3 - 102:67] (30 lines, 270 tokens)
-   [1m[32mscripts/ingestion/weapons.py[39m[22m [38:2 - 68:75]
+ - [1m[32mtests/test_patterns.py[39m[22m [10:2 - 32:6] (22 lines, 219 tokens)
+   [1m[32mtests/architecture/test_req0097_compendium_navigator_governance.py[39m[22m [11:2 - 33:8]
 
 Clone found (python):
- - [1m[32mscripts/ingestion/spells.py[39m[22m [106:9 - 128:10] (22 lines, 296 tokens)
-   [1m[32mscripts/ingestion/weapons.py[39m[22m [72:10 - 94:6]
+ - [1m[32mtests/test_patterns.py[39m[22m [205:2 - 219:4] (14 lines, 143 tokens)
+   [1m[32mtests/test_patterns.py[39m[22m [56:14 - 70:20]
 
 Clone found (python):
- - [1m[32mscripts/ingestion/sections.py[39m[22m [57:52 - 68:15] (11 lines, 101 tokens)
-   [1m[32mscripts/ingestion/weapons.py[39m[22m [47:42 - 58:3]
+ - [1m[32mtests/test_patterns.py[39m[22m [319:2 - 330:2] (11 lines, 88 tokens)
+   [1m[32mtests/test_patterns.py[39m[22m [178:7 - 189:2]
 
 Clone found (python):
- - [1m[32mscripts/ingestion/sections.py[39m[22m [70:12 - 80:73] (10 lines, 91 tokens)
-   [1m[32mscripts/ingestion/weapons.py[39m[22m [58:2 - 68:75]
+ - [1m[32mscripts/ingestion/spells.py[39m[22m [67:3 - 95:2] (28 lines, 305 tokens)
+   [1m[32mscripts/ingestion/weapons.py[39m[22m [33:2 - 61:2]
 
 Clone found (python):
- - [1m[32mscripts/ingestion/sections.py[39m[22m [90:11 - 121:35] (31 lines, 374 tokens)
-   [1m[32mscripts/ingestion/weapons.py[39m[22m [72:10 - 103:57]
+ - [1m[32mscripts/ingestion/rules_conditions.py[39m[22m [86:42 - 97:8] (11 lines, 104 tokens)
+   [1m[32mscripts/ingestion/sections.py[39m[22m [57:52 - 50:4]
 
 Clone found (python):
- - [1m[32mscripts/ingestion/rules_conditions.py[39m[22m [77:2 - 93:8] (16 lines, 166 tokens)
-   [1m[32mscripts/ingestion/weapons.py[39m[22m [42:2 - 58:4]
+ - [1m[32mscripts/ingestion/rules_conditions.py[39m[22m [126:2 - 154:8] (28 lines, 340 tokens)
+   [1m[32mscripts/ingestion/sections.py[39m[22m [83:2 - 111:8]
 
 Clone found (python):
- - [1m[32mscripts/ingestion/rules_conditions.py[39m[22m [128:2 - 156:8] (28 lines, 340 tokens)
-   [1m[32mscripts/ingestion/weapons.py[39m[22m [74:2 - 136:8]
+ - [1m[32mscripts/ingestion/magicitems.py[39m[22m [33:7 - 61:2] (28 lines, 306 tokens)
+   [1m[32mscripts/ingestion/weapons.py[39m[22m [33:16 - 61:2]
 
 Clone found (python):
- - [1m[32mscripts/ingestion/rules_conditions.py[39m[22m [165:2 - 183:8] (18 lines, 165 tokens)
-   [1m[32mscripts/ingestion/weapons.py[39m[22m [106:2 - 124:13]
+ - [1m[32mscripts/ingestion/feats.py[39m[22m [27:1 - 40:7] (13 lines, 143 tokens)
+   [1m[32mscripts/ingestion/weapons.py[39m[22m [37:1 - 50:3]
 
 Clone found (python):
- - [1m[32mscripts/ingestion/rules_conditions.py[39m[22m [213:8 - 230:2] (17 lines, 177 tokens)
-   [1m[32mscripts/ingestion/spells.py[39m[22m [177:2 - 162:2]
+ - [1m[32mscripts/ingestion/feats.py[39m[22m [43:10 - 54:2] (11 lines, 153 tokens)
+   [1m[32mscripts/ingestion/weapons.py[39m[22m [50:11 - 61:2]
 
 Clone found (python):
- - [1m[32mscripts/ingestion/magicitems.py[39m[22m [41:12 - 71:72] (30 lines, 270 tokens)
-   [1m[32mscripts/ingestion/weapons.py[39m[22m [38:2 - 68:75]
+ - [1m[32mscripts/ingestion/creatures.py[39m[22m [159:2 - 181:2] (22 lines, 209 tokens)
+   [1m[32mscripts/ingestion/rules_conditions.py[39m[22m [81:2 - 54:2]
 
 Clone found (python):
- - [1m[32mscripts/ingestion/magicitems.py[39m[22m [75:13 - 106:61] (31 lines, 374 tokens)
-   [1m[32mscripts/ingestion/weapons.py[39m[22m [72:10 - 103:57]
+ - [1m[32mscripts/ingestion/creatures.py[39m[22m [175:2 - 185:65] (10 lines, 91 tokens)
+   [1m[32mscripts/ingestion/sections.py[39m[22m [70:12 - 80:73]
 
 Clone found (python):
- - [1m[32mscripts/ingestion/magicitems.py[39m[22m [108:5 - 131:75] (23 lines, 254 tokens)
-   [1m[32mscripts/ingestion/weapons.py[39m[22m [105:5 - 162:70]
+ - [1m[32mscripts/ingestion/creatures.py[39m[22m [186:5 - 208:6] (22 lines, 293 tokens)
+   [1m[32mscripts/ingestion/sections.py[39m[22m [81:5 - 103:10]
 
 Clone found (python):
- - [1m[32mscripts/ingestion/magicitems.py[39m[22m [135:13 - 146:13] (11 lines, 85 tokens)
-   [1m[32mscripts/ingestion/spells.py[39m[22m [166:9 - 177:9]
+ - [1m[32mscripts/ingestion/backgrounds.py[39m[22m [20:2 - 38:14] (18 lines, 173 tokens)
+   [1m[32mscripts/ingestion/feats.py[39m[22m [22:2 - 50:3]
 
 Clone found (python):
- - [1m[32mscripts/ingestion/magicitems.py[39m[22m [146:13 - 163:2] (17 lines, 181 tokens)
-   [1m[32mscripts/ingestion/spells.py[39m[22m [177:9 - 162:2]
+ - [1m[32mscripts/ingestion/backgrounds.py[39m[22m [37:13 - 50:2] (13 lines, 170 tokens)
+   [1m[32mscripts/ingestion/feats.py[39m[22m [41:2 - 61:2]
 
 Clone found (python):
- - [1m[32mscripts/ingestion/feats.py[39m[22m [43:1 - 62:7] (19 lines, 202 tokens)
-   [1m[32mscripts/ingestion/sections.py[39m[22m [49:1 - 58:3]
-
-Clone found (python):
- - [1m[32mscripts/ingestion/feats.py[39m[22m [65:10 - 75:66] (10 lines, 94 tokens)
-   [1m[32mscripts/ingestion/weapons.py[39m[22m [58:11 - 68:75]
-
-Clone found (python):
- - [1m[32mscripts/ingestion/feats.py[39m[22m [79:8 - 110:55] (31 lines, 374 tokens)
-   [1m[32mscripts/ingestion/weapons.py[39m[22m [72:10 - 103:57]
-
-Clone found (python):
- - [1m[32mscripts/ingestion/feats.py[39m[22m [112:5 - 135:69] (23 lines, 228 tokens)
-   [1m[32mscripts/ingestion/weapons.py[39m[22m [105:5 - 128:71]
-
-Clone found (python):
- - [1m[32mscripts/ingestion/feats.py[39m[22m [139:8 - 150:8] (11 lines, 85 tokens)
-   [1m[32mscripts/ingestion/spells.py[39m[22m [166:9 - 177:9]
-
-Clone found (python):
- - [1m[32mscripts/ingestion/feats.py[39m[22m [150:8 - 167:2] (17 lines, 181 tokens)
-   [1m[32mscripts/ingestion/spells.py[39m[22m [177:9 - 162:2]
-
-Clone found (python):
- - [1m[32mscripts/ingestion/creatures.py[39m[22m [151:2 - 181:77] (30 lines, 270 tokens)
-   [1m[32mscripts/ingestion/weapons.py[39m[22m [38:2 - 68:75]
-
-Clone found (python):
- - [1m[32mscripts/ingestion/creatures.py[39m[22m [185:12 - 216:75] (31 lines, 374 tokens)
-   [1m[32mscripts/ingestion/weapons.py[39m[22m [72:10 - 103:57]
-
-Clone found (python):
- - [1m[32mscripts/ingestion/creatures.py[39m[22m [218:5 - 236:16] (18 lines, 187 tokens)
-   [1m[32mscripts/ingestion/weapons.py[39m[22m [105:5 - 123:7]
-
-Clone found (python):
- - [1m[32mscripts/ingestion/creatures.py[39m[22m [328:12 - 345:2] (17 lines, 189 tokens)
-   [1m[32mscripts/ingestion/weapons.py[39m[22m [145:10 - 162:2]
-
-Clone found (python):
- - [1m[32mscripts/ingestion/core.py[39m[22m [12:27 - 25:6] (13 lines, 89 tokens)
-   [1m[32mscripts/ingestion/creatures.py[39m[22m [71:2 - 84:10]
-
-Clone found (python):
- - [1m[32mscripts/ingestion/core.py[39m[22m [36:15 - 49:13] (13 lines, 142 tokens)
-   [1m[32mscripts/ingestion/weapons.py[39m[22m [29:11 - 42:9]
-
-Clone found (python):
- - [1m[32mscripts/ingestion/core.py[39m[22m [46:5 - 71:2] (25 lines, 300 tokens)
-   [1m[32mscripts/ingestion/creatures.py[39m[22m [89:2 - 114:7]
-
-Clone found (python):
- - [1m[32mscripts/ingestion/core.py[39m[22m [90:2 - 103:7] (13 lines, 159 tokens)
-   [1m[32mscripts/ingestion/creatures.py[39m[22m [128:2 - 141:12]
-
-Clone found (python):
- - [1m[32mscripts/ingestion/config.py[39m[22m [36:2 - 69:2] (33 lines, 132 tokens)
-   [1m[32mscripts/ingestion/creatures.py[39m[22m [10:2 - 45:26]
-
-Clone found (python):
- - [1m[32mscripts/ingestion/backgrounds.py[39m[22m [39:7 - 62:14] (23 lines, 211 tokens)
-   [1m[32mscripts/ingestion/feats.py[39m[22m [39:9 - 58:3]
-
-Clone found (python):
- - [1m[32mscripts/ingestion/backgrounds.py[39m[22m [61:13 - 73:72] (12 lines, 108 tokens)
-   [1m[32mscripts/ingestion/feats.py[39m[22m [63:2 - 68:75]
-
-Clone found (python):
- - [1m[32mscripts/ingestion/backgrounds.py[39m[22m [77:14 - 108:61] (31 lines, 374 tokens)
-   [1m[32mscripts/ingestion/weapons.py[39m[22m [72:10 - 103:57]
-
-Clone found (python):
- - [1m[32mscripts/ingestion/backgrounds.py[39m[22m [110:5 - 133:75] (23 lines, 228 tokens)
-   [1m[32mscripts/ingestion/weapons.py[39m[22m [105:5 - 128:71]
-
-Clone found (python):
- - [1m[32mscripts/ingestion/backgrounds.py[39m[22m [137:14 - 148:14] (11 lines, 85 tokens)
-   [1m[32mscripts/ingestion/spells.py[39m[22m [166:9 - 177:9]
-
-Clone found (python):
- - [1m[32mscripts/ingestion/backgrounds.py[39m[22m [148:14 - 165:2] (17 lines, 181 tokens)
-   [1m[32mscripts/ingestion/spells.py[39m[22m [177:9 - 162:2]
-
-Clone found (python):
- - [1m[32mscripts/ingestion/armor.py[39m[22m [34:26 - 64:74] (30 lines, 271 tokens)
-   [1m[32mscripts/ingestion/weapons.py[39m[22m [38:16 - 68:75]
-
-Clone found (python):
- - [1m[32mscripts/ingestion/armor.py[39m[22m [68:8 - 99:56] (31 lines, 374 tokens)
-   [1m[32mscripts/ingestion/weapons.py[39m[22m [72:10 - 103:57]
-
-Clone found (python):
- - [1m[32mscripts/ingestion/armor.py[39m[22m [101:5 - 124:70] (23 lines, 228 tokens)
-   [1m[32mscripts/ingestion/weapons.py[39m[22m [105:5 - 128:71]
-
-Clone found (python):
- - [1m[32mscripts/ingestion/armor.py[39m[22m [128:8 - 139:8] (11 lines, 85 tokens)
-   [1m[32mscripts/ingestion/spells.py[39m[22m [166:9 - 177:9]
-
-Clone found (python):
- - [1m[32mscripts/ingestion/armor.py[39m[22m [139:8 - 156:2] (17 lines, 181 tokens)
-   [1m[32mscripts/ingestion/spells.py[39m[22m [177:9 - 162:2]
+ - [1m[32mscripts/ingestion/armor.py[39m[22m [29:26 - 57:73] (28 lines, 301 tokens)
+   [1m[32mscripts/ingestion/weapons.py[39m[22m [33:16 - 61:6]
 
 Clone found (css):
  - [1m[32mfrontend/src/styles/components/NarrativeLogComposer.css[39m[22m [19:2 - 31:2] (12 lines, 115 tokens)
@@ -866,6 +943,10 @@ Clone found (css):
 Clone found (javascript):
  - [1m[32mfrontend/src/shared/ui/EntityCard.test.tsx[39m[22m [76:7 - 99:5] (23 lines, 209 tokens)
    [1m[32mfrontend/src/shared/ui/EntityCard.test.tsx[39m[22m [62:2 - 94:7]
+
+Clone found (typescript):
+ - [1m[32mfrontend/src/shared/lib/api.test.ts[39m[22m [191:2 - 201:7] (10 lines, 90 tokens)
+   [1m[32mfrontend/src/shared/lib/api.test.ts[39m[22m [79:2 - 89:8]
 
 Clone found (typescript):
  - [1m[32mfrontend/src/features/session/useSessionSync.test.ts[39m[22m [180:54 - 194:4] (14 lines, 148 tokens)
@@ -888,6 +969,58 @@ Clone found (javascript):
    [1m[32mfrontend/src/features/session/Composer.test.tsx[39m[22m [45:8 - 45:5]
 
 Clone found (tsx):
+ - [1m[32mfrontend/src/features/compendium-browser/components/SpellDetail.tsx[39m[22m [46:12 - 56:6] (10 lines, 98 tokens)
+   [1m[32mfrontend/src/features/compendium-browser/components/WeaponDetail.tsx[39m[22m [79:13 - 89:11]
+
+Clone found (tsx):
+ - [1m[32mfrontend/src/features/compendium-browser/components/ReferenceEntryCard.core.test.tsx[39m[22m [6:2 - 21:35] (15 lines, 95 tokens)
+   [1m[32mfrontend/src/features/compendium-browser/components/ReferenceEntryCard.extended.test.tsx[39m[22m [6:2 - 21:31]
+
+Clone found (javascript):
+ - [1m[32mfrontend/src/features/compendium-browser/components/MagicItemDetail.tsx[39m[22m [24:10 - 41:2] (17 lines, 182 tokens)
+   [1m[32mfrontend/src/features/compendium-browser/components/SpellDetail.tsx[39m[22m [44:10 - 61:2]
+
+Clone found (tsx):
+ - [1m[32mfrontend/src/features/compendium-browser/components/MagicItemDetail.tsx[39m[22m [26:17 - 45:2] (19 lines, 183 tokens)
+   [1m[32mfrontend/src/features/compendium-browser/components/WeaponDetail.tsx[39m[22m [79:13 - 66:2]
+
+Clone found (tsx):
+ - [1m[32mfrontend/src/features/compendium-browser/components/MagicItemDetail.tsx[39m[22m [36:7 - 47:2] (11 lines, 94 tokens)
+   [1m[32mfrontend/src/features/compendium-browser/components/SectionDetail.tsx[39m[22m [28:7 - 39:2]
+
+Clone found (javascript):
+ - [1m[32mfrontend/src/features/compendium-browser/components/FeatDetail.tsx[39m[22m [27:10 - 50:8] (23 lines, 259 tokens)
+   [1m[32mfrontend/src/features/compendium-browser/components/SpellDetail.tsx[39m[22m [44:10 - 70:6]
+
+Clone found (tsx):
+ - [1m[32mfrontend/src/features/compendium-browser/components/FeatDetail.tsx[39m[22m [27:2 - 37:12] (10 lines, 104 tokens)
+   [1m[32mfrontend/src/features/compendium-browser/components/WeaponDetail.tsx[39m[22m [80:7 - 53:6]
+
+Clone found (javascript):
+ - [1m[32mfrontend/src/features/compendium-browser/components/ClassDetail.tsx[39m[22m [88:2 - 115:8] (27 lines, 227 tokens)
+   [1m[32mfrontend/src/features/compendium-browser/components/SpeciesDetail.tsx[39m[22m [32:2 - 60:6]
+
+Clone found (tsx):
+ - [1m[32mfrontend/src/features/compendium-browser/components/ClassDetail.tsx[39m[22m [84:2 - 98:12] (14 lines, 111 tokens)
+   [1m[32mfrontend/src/features/compendium-browser/components/SpeciesDetail.tsx[39m[22m [28:2 - 42:14]
+
+Clone found (tsx):
+ - [1m[32mfrontend/src/features/compendium-browser/components/ClassDetail.tsx[39m[22m [98:12 - 109:20] (11 lines, 106 tokens)
+   [1m[32mfrontend/src/features/compendium-browser/components/SpeciesDetail.tsx[39m[22m [42:14 - 53:6]
+
+Clone found (tsx):
+ - [1m[32mfrontend/src/features/compendium-browser/components/BackgroundDetail.tsx[39m[22m [89:2 - 103:7] (14 lines, 102 tokens)
+   [1m[32mfrontend/src/features/compendium-browser/components/ClassDetail.tsx[39m[22m [80:5 - 94:6]
+
+Clone found (tsx):
+ - [1m[32mfrontend/src/features/compendium-browser/Compendium.test.tsx[39m[22m [379:2 - 393:7] (14 lines, 96 tokens)
+   [1m[32mfrontend/src/features/compendium-browser/Compendium.test.tsx[39m[22m [156:2 - 170:2]
+
+Clone found (tsx):
+ - [1m[32mfrontend/src/features/compendium-browser/Compendium.armor-conditions-feats.test.tsx[39m[22m [10:9 - 27:6] (17 lines, 108 tokens)
+   [1m[32mfrontend/src/features/compendium-browser/Compendium.magicitems-sections-spells.test.tsx[39m[22m [10:10 - 27:10]
+
+Clone found (tsx):
  - [1m[32mfrontend/src/features/combat/CombatTracker.test.tsx[39m[22m [98:13 - 111:2] (13 lines, 94 tokens)
    [1m[32mfrontend/src/features/combat/CombatTracker.test.tsx[39m[22m [47:15 - 60:10]
 
@@ -896,8 +1029,8 @@ Clone found (tsx):
    [1m[32mfrontend/src/features/combat/CombatTracker.test.tsx[39m[22m [60:10 - 79:6]
 
 Clone found (typescript):
- - [1m[32mfrontend/src/features/character-builder/wizard/catalogAdapters.test.ts[39m[22m [87:2 - 115:7] (28 lines, 217 tokens)
-   [1m[32mfrontend/src/shared/lib/api.test.ts[39m[22m [278:2 - 306:3]
+ - [1m[32mfrontend/src/features/character-builder/wizard/catalogAdapters.test.ts[39m[22m [100:2 - 155:7] (55 lines, 382 tokens)
+   [1m[32mfrontend/src/shared/lib/api.test.ts[39m[22m [516:2 - 571:3]
 
 Clone found (tsx):
  - [1m[32mfrontend/src/features/character-builder/wizard/ConsequenceTile.test.tsx[39m[22m [7:18 - 19:10] (12 lines, 99 tokens)
@@ -912,32 +1045,40 @@ Clone found (tsx):
    [1m[32mfrontend/src/features/character-builder/wizard/ConsequenceSelector.test.tsx[39m[22m [126:2 - 138:37]
 
 Clone found (tsx):
- - [1m[32mfrontend/src/features/character-builder/wizard/CharacterWizard.test.tsx[39m[22m [123:18 - 138:86] (15 lines, 113 tokens)
+ - [1m[32mfrontend/src/features/character-builder/wizard/CharacterWizard.test.tsx[39m[22m [186:18 - 201:86] (15 lines, 113 tokens)
    [1m[32mfrontend/src/features/session/Composer.test.tsx[39m[22m [14:30 - 22:79]
 
 Clone found (tsx):
- - [1m[32mfrontend/src/features/character-builder/wizard/CharacterWizard.test.tsx[39m[22m [377:2 - 387:7] (10 lines, 91 tokens)
-   [1m[32mfrontend/src/features/character-builder/wizard/CharacterWizard.test.tsx[39m[22m [315:5 - 326:6]
+ - [1m[32mfrontend/src/features/character-builder/wizard/CharacterWizard.test.tsx[39m[22m [440:2 - 450:7] (10 lines, 91 tokens)
+   [1m[32mfrontend/src/features/character-builder/wizard/CharacterWizard.test.tsx[39m[22m [378:5 - 389:6]
 
 Clone found (tsx):
  - [1m[32mfrontend/src/features/character-builder/wizard/CharacterWizard.coverage.test.tsx[39m[22m [240:37 - 255:55] (15 lines, 113 tokens)
    [1m[32mfrontend/src/features/session/Composer.test.tsx[39m[22m [14:30 - 22:79]
 
 Clone found (tsx):
- - [1m[32mfrontend/src/features/character-builder/CharacterCreator.test.tsx[39m[22m [9:1 - 19:2] (10 lines, 97 tokens)
-   [1m[32mfrontend/src/features/character-builder/wizard/CharacterWizard.test.tsx[39m[22m [9:1 - 20:2]
+ - [1m[32mfrontend/src/features/character-builder/CharacterCreator.test.tsx[39m[22m [17:20 - 30:2] (13 lines, 105 tokens)
+   [1m[32mfrontend/src/features/character-builder/wizard/CharacterWizard.test.tsx[39m[22m [19:5 - 33:2]
 
 Clone found (tsx):
- - [1m[32mfrontend/src/features/character-builder/CharacterCreator.test.tsx[39m[22m [19:2 - 56:3] (37 lines, 283 tokens)
-   [1m[32mfrontend/src/features/character-builder/wizard/CharacterWizard.test.tsx[39m[22m [22:5 - 59:6]
+ - [1m[32mfrontend/src/features/character-builder/CharacterCreator.test.tsx[39m[22m [39:19 - 56:12] (17 lines, 111 tokens)
+   [1m[32mfrontend/src/features/character-builder/wizard/CharacterWizard.test.tsx[39m[22m [45:5 - 62:13]
 
 Clone found (tsx):
- - [1m[32mfrontend/src/features/character-builder/CharacterCreator.test.tsx[39m[22m [132:19 - 145:3] (13 lines, 106 tokens)
+ - [1m[32mfrontend/src/features/character-builder/CharacterCreator.test.tsx[39m[22m [55:21 - 68:2] (13 lines, 118 tokens)
+   [1m[32mfrontend/src/features/character-builder/wizard/CharacterWizard.test.tsx[39m[22m [63:5 - 77:2]
+
+Clone found (tsx):
+ - [1m[32mfrontend/src/features/character-builder/CharacterCreator.test.tsx[39m[22m [77:19 - 90:2] (13 lines, 118 tokens)
+   [1m[32mfrontend/src/features/character-builder/wizard/CharacterWizard.test.tsx[39m[22m [89:5 - 103:2]
+
+Clone found (tsx):
+ - [1m[32mfrontend/src/features/character-builder/CharacterCreator.test.tsx[39m[22m [170:19 - 183:3] (13 lines, 106 tokens)
    [1m[32mfrontend/src/features/session/Composer.test.tsx[39m[22m [14:30 - 20:2]
 
 Clone found (tsx):
- - [1m[32mfrontend/src/features/character-builder/CharacterCreator.test.tsx[39m[22m [277:10 - 292:71] (15 lines, 188 tokens)
-   [1m[32mfrontend/src/features/character-builder/CharacterCreator.test.tsx[39m[22m [211:9 - 227:71]
+ - [1m[32mfrontend/src/features/character-builder/CharacterCreator.test.tsx[39m[22m [315:10 - 330:71] (15 lines, 188 tokens)
+   [1m[32mfrontend/src/features/character-builder/CharacterCreator.test.tsx[39m[22m [249:9 - 265:71]
 
 Clone found (tsx):
  - [1m[32mfrontend/src/features/campaign-browser/NewCampaignModal.test.tsx[39m[22m [46:19 - 59:2] (13 lines, 114 tokens)
@@ -976,52 +1117,28 @@ Clone found (tsx):
    [1m[32mfrontend/src/features/character-builder/CharacterRosterModal.test.tsx[39m[22m [173:7 - 200:9]
 
 Clone found (python):
- - [1m[32mapp/services/action_economy/action_economy_service.py[39m[22m [175:10 - 189:2] (14 lines, 88 tokens)
-   [1m[32mapp/services/action_economy/action_economy_service.py[39m[22m [134:9 - 148:2]
+ - [1m[32mapp/services/turn/turn_draft_service.py[39m[22m [321:23 - 334:4] (13 lines, 79 tokens)
+   [1m[32mapp/services/turn/turn_draft_service.py[39m[22m [298:24 - 310:5]
 
 Clone found (python):
- - [1m[32mapp/services/action_economy/action_economy_resolutions.py[39m[22m [120:13 - 131:18] (11 lines, 172 tokens)
-   [1m[32mapp/services/action_economy/action_economy_resolutions.py[39m[22m [80:14 - 91:19]
+ - [1m[32mapp/services/action_economy/action_economy_resolutions.py[39m[22m [121:13 - 132:18] (11 lines, 174 tokens)
+   [1m[32mapp/services/action_economy/action_economy_resolutions.py[39m[22m [81:14 - 92:19]
 
 Clone found (python):
- - [1m[32mapp/services/action_economy/action_economy_executor.py[39m[22m [97:8 - 108:16] (11 lines, 103 tokens)
-   [1m[32mapp/services/action_economy/action_economy_service.py[39m[22m [213:8 - 224:2]
+ - [1m[32mapp/services/action_economy/action_economy_executor.py[39m[22m [114:8 - 125:16] (11 lines, 105 tokens)
+   [1m[32mapp/services/action_economy/action_economy_service.py[39m[22m [222:8 - 233:2]
 
 Clone found (python):
- - [1m[32mapp/services/action_economy/action_economy_executor.py[39m[22m [418:5 - 429:77] (11 lines, 135 tokens)
-   [1m[32mapp/services/action_economy/action_economy_executor.py[39m[22m [101:2 - 112:79]
+ - [1m[32mapp/services/action_economy/action_economy_executor.py[39m[22m [428:5 - 439:77] (11 lines, 135 tokens)
+   [1m[32mapp/services/action_economy/action_economy_executor.py[39m[22m [118:2 - 129:79]
 
 Clone found (python):
- - [1m[32mapp/services/game_mutation_service.py[39m[22m [287:9 - 297:11] (10 lines, 103 tokens)
-   [1m[32mapp/services/game_mutation_service.py[39m[22m [255:9 - 265:8]
+ - [1m[32mapp/services/game_mutation_service.py[39m[22m [293:9 - 303:11] (10 lines, 103 tokens)
+   [1m[32mapp/services/game_mutation_service.py[39m[22m [261:9 - 271:8]
 
 Clone found (python):
- - [1m[32mapp/repos/__init__.py[39m[22m [80:9 - 90:7] (10 lines, 97 tokens)
-   [1m[32mapp/repos/turns.py[39m[22m [84:7 - 94:12]
-
-Clone found (python):
- - [1m[32mapp/repos/__init__.py[39m[22m [95:9 - 107:7] (12 lines, 115 tokens)
-   [1m[32mapp/repos/turns.py[39m[22m [111:7 - 123:3]
-
-Clone found (python):
- - [1m[32mapp/repos/__init__.py[39m[22m [134:5 - 146:7] (12 lines, 121 tokens)
-   [1m[32mapp/repos/turns.py[39m[22m [181:5 - 193:32]
-
-Clone found (python):
- - [1m[32mapp/repos/__init__.py[39m[22m [162:14 - 175:7] (13 lines, 176 tokens)
-   [1m[32mapp/repos/turns.py[39m[22m [432:9 - 445:4]
-
-Clone found (python):
- - [1m[32mapp/repos/__init__.py[39m[22m [182:12 - 199:4] (17 lines, 89 tokens)
-   [1m[32mapp/repos/turns.py[39m[22m [452:21 - 468:5]
-
-Clone found (python):
- - [1m[32mapp/repos/__init__.py[39m[22m [282:5 - 294:7] (12 lines, 109 tokens)
-   [1m[32mapp/repos/messages.py[39m[22m [213:13 - 225:25]
-
-Clone found (python):
- - [1m[32mapp/repos/__init__.py[39m[22m [301:9 - 314:7] (13 lines, 127 tokens)
-   [1m[32mapp/repos/world.py[39m[22m [45:2 - 58:10]
+ - [1m[32mapp/repos/__init__.py[39m[22m [86:9 - 96:7] (10 lines, 97 tokens)
+   [1m[32mapp/repos/turns.py[39m[22m [102:7 - 112:12]
 
 Clone found (python):
  - [1m[32mapp/reference/spells.py[39m[22m [11:6 - 21:6] (10 lines, 85 tokens)
@@ -1048,8 +1165,8 @@ Clone found (python):
    [1m[32mapp/reference/weapons.py[39m[22m [12:7 - 22:12]
 
 Clone found (python):
- - [1m[32mapp/reference/conditions.py[39m[22m [11:10 - 21:4] (10 lines, 88 tokens)
-   [1m[32mapp/reference/weapons.py[39m[22m [12:7 - 21:4]
+ - [1m[32mapp/reference/conditions.py[39m[22m [11:10 - 21:2] (10 lines, 90 tokens)
+   [1m[32mapp/reference/weapons.py[39m[22m [12:7 - 23:64]
 
 Clone found (python):
  - [1m[32mapp/reference/armor.py[39m[22m [11:6 - 21:9] (10 lines, 85 tokens)
@@ -1060,7 +1177,7 @@ Clone found (python):
    [1m[32mapp/intelligence/workflows/rules.py[39m[22m [20:25 - 32:26]
 
 Clone found (python):
- - [1m[32mapp/intelligence/tools/monster.py[39m[22m [34:1 - 47:4] (13 lines, 92 tokens)
+ - [1m[32mapp/intelligence/tools/monster.py[39m[22m [35:1 - 48:4] (13 lines, 92 tokens)
    [1m[32mapp/services/turn/turn_plan_guide.py[39m[22m [16:9 - 29:6]
 
 Clone found (python):
@@ -1071,38 +1188,22 @@ Clone found (python):
  - [1m[32mapp/intelligence/encounter_mapper.py[39m[22m [7:1 - 31:4] (24 lines, 99 tokens)
    [1m[32mapp/intelligence/tools/encounter.py[39m[22m [42:1 - 64:17]
 
-Clone found (python):
- - [1m[32mapp/type_defs.py[39m[22m [55:5 - 65:2] (10 lines, 122 tokens)
-   [1m[32mapp/repos/world.py[39m[22m [47:5 - 58:10]
-
-Clone found (python):
- - [1m[32mapp/type_defs.py[39m[22m [152:5 - 163:2] (11 lines, 185 tokens)
-   [1m[32mapp/repos/turns.py[39m[22m [434:5 - 175:20]
-
-Clone found (python):
- - [1m[32mapp/type_defs.py[39m[22m [176:5 - 187:2] (11 lines, 120 tokens)
-   [1m[32mapp/repos/turns.py[39m[22m [181:5 - 193:32]
-
-Clone found (python):
- - [1m[32mapp/type_defs.py[39m[22m [220:5 - 235:6] (15 lines, 133 tokens)
-   [1m[32mapp/type_defs.py[39m[22m [175:2 - 188:4]
-
 [90m┌────────────[39m[90m┬────────────────[39m[90m┬─────────────[39m[90m┬──────────────[39m[90m┬──────────────[39m[90m┬──────────────────[39m[90m┬───────────────────┐[39m
 [90m│[39m[31m Format     [39m[90m│[39m[31m Files analyzed [39m[90m│[39m[31m Total lines [39m[90m│[39m[31m Total tokens [39m[90m│[39m[31m Clones found [39m[90m│[39m[31m Duplicated lines [39m[90m│[39m[31m Duplicated tokens [39m[90m│[39m
 [90m├────────────[39m[90m┼────────────────[39m[90m┼─────────────[39m[90m┼──────────────[39m[90m┼──────────────[39m[90m┼──────────────────[39m[90m┼───────────────────┤[39m
-[90m│[39m python     [90m│[39m 385            [90m│[39m 65256       [90m│[39m 577978       [90m│[39m 92           [90m│[39m 1449 (2.22%)     [90m│[39m 14003 (2.42%)     [90m│[39m
+[90m│[39m python     [90m│[39m 397            [90m│[39m 67539       [90m│[39m 597784       [90m│[39m 57           [90m│[39m 774 (1.15%)      [90m│[39m 7257 (1.21%)      [90m│[39m
 [90m├────────────[39m[90m┼────────────────[39m[90m┼─────────────[39m[90m┼──────────────[39m[90m┼──────────────[39m[90m┼──────────────────[39m[90m┼───────────────────┤[39m
 [90m│[39m css        [90m│[39m 33             [90m│[39m 4118        [90m│[39m 25144        [90m│[39m 1            [90m│[39m 12 (0.29%)       [90m│[39m 115 (0.46%)       [90m│[39m
 [90m├────────────[39m[90m┼────────────────[39m[90m┼─────────────[39m[90m┼──────────────[39m[90m┼──────────────[39m[90m┼──────────────────[39m[90m┼───────────────────┤[39m
-[90m│[39m typescript [90m│[39m 68             [90m│[39m 10202       [90m│[39m 93947        [90m│[39m 3            [90m│[39m 58 (0.57%)       [90m│[39m 550 (0.59%)       [90m│[39m
+[90m│[39m typescript [90m│[39m 74             [90m│[39m 12321       [90m│[39m 112638       [90m│[39m 4            [90m│[39m 95 (0.77%)       [90m│[39m 805 (0.71%)       [90m│[39m
 [90m├────────────[39m[90m┼────────────────[39m[90m┼─────────────[39m[90m┼──────────────[39m[90m┼──────────────[39m[90m┼──────────────────[39m[90m┼───────────────────┤[39m
-[90m│[39m javascript [90m│[39m 70             [90m│[39m 5159        [90m│[39m 52988        [90m│[39m 3            [90m│[39m 223 (4.32%)      [90m│[39m 2446 (4.62%)      [90m│[39m
+[90m│[39m javascript [90m│[39m 98             [90m│[39m 6801        [90m│[39m 69046        [90m│[39m 6            [90m│[39m 290 (4.26%)      [90m│[39m 3114 (4.51%)      [90m│[39m
 [90m├────────────[39m[90m┼────────────────[39m[90m┼─────────────[39m[90m┼──────────────[39m[90m┼──────────────[39m[90m┼──────────────────[39m[90m┼───────────────────┤[39m
-[90m│[39m tsx        [90m│[39m 74             [90m│[39m 10817       [90m│[39m 106171       [90m│[39m 22           [90m│[39m 372 (3.44%)      [90m│[39m 2936 (2.77%)      [90m│[39m
+[90m│[39m tsx        [90m│[39m 102            [90m│[39m 15049       [90m│[39m 146846       [90m│[39m 34           [90m│[39m 516 (3.43%)      [90m│[39m 4105 (2.8%)       [90m│[39m
 [90m├────────────[39m[90m┼────────────────[39m[90m┼─────────────[39m[90m┼──────────────[39m[90m┼──────────────[39m[90m┼──────────────────[39m[90m┼───────────────────┤[39m
-[90m│[39m [1mTotal:[22m     [90m│[39m 630            [90m│[39m 95552       [90m│[39m 856228       [90m│[39m 121          [90m│[39m 2114 (2.21%)     [90m│[39m 20050 (2.34%)     [90m│[39m
+[90m│[39m [1mTotal:[22m     [90m│[39m 704            [90m│[39m 105828      [90m│[39m 951458       [90m│[39m 102          [90m│[39m 1687 (1.59%)     [90m│[39m 15396 (1.62%)     [90m│[39m
 [90m└────────────[39m[90m┴────────────────[39m[90m┴─────────────[39m[90m┴──────────────[39m[90m┴──────────────[39m[90m┴──────────────────[39m[90m┴───────────────────┘[39m
-[90mFound 121 clones.[39m
-[3m[90mDetection time:[39m[23m: 6.266s
+[90mFound 102 clones.[39m
+[3m[90mDetection time:[39m[23m: 6.734s
 Classification: analyzer-complete
 ```
