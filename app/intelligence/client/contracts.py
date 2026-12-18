@@ -6,6 +6,7 @@ from collections.abc import Iterator
 from typing import Protocol
 
 from app.intelligence.client.options import ChatRequestOptions
+from app.intelligence.client.responses import ChatResponse
 
 
 class IntelligenceError(RuntimeError):
@@ -20,6 +21,14 @@ class IntelligenceClient(Protocol):
         model: str | None = None,
         request_options: ChatRequestOptions | None = None,
     ) -> str: ...
+
+    def chat_with_metadata(
+        self,
+        messages: list[dict[str, str]],
+        *,
+        model: str | None = None,
+        request_options: ChatRequestOptions | None = None,
+    ) -> ChatResponse: ...
 
     def generate(
         self,

@@ -14,11 +14,12 @@ import httpx
 from app.intelligence.client.contracts import IntelligenceError
 from app.intelligence.client.options import ChatRequestOptions
 from app.intelligence.client.payloads import (
-    extract_chat_content,
+    extract_chat_response,
     extract_embedding,
     format_available_models,
     has_model,
 )
+from app.intelligence.client.responses import ChatResponse
 from app.intelligence.client.runtime import _AsyncHttpRuntime, _RuntimeClosedError
 from app.intelligence.client.sync_stream import (
     _END,
@@ -122,20 +123,20 @@ class OllamaClient:
             timeout=self._timeout,
         )
 
-    def chat(
+    def chat_with_metadata(
         self,
         messages: list[dict[str, str]],
         *,
         model: str | None = None,
         request_options: ChatRequestOptions | None = None,
-    ) -> str:
+    ) -> ChatResponse:
         model_name = self._resolve_model(model)
         try:
             response = self._runtime.run(
                 lambda: self._chat(messages, model_name, request_options)
             )
             response.raise_for_status()
-            return extract_chat_content(response.json())
+            return extract_chat_response(response.json())
         except _RuntimeClosedError as exc:
             raise IntelligenceError(f"Intelligence request failed: {exc}") from exc
         except IntelligenceError:
@@ -150,6 +151,17 @@ class OllamaClient:
         except Exception as exc:
             logger.exception("Ollama request failed")
             raise IntelligenceError(f"Intelligence request failed: {exc}") from exc
+
+    def chat(
+        self,
+        messages: list[dict[str, str]],
+        *,
+        model: str | None = None,
+        request_options: ChatRequestOptions | None = None,
+    ) -> str:
+        return self.chat_with_metadata(
+            messages, model=model, request_options=request_options
+        ).content
 
     def generate(
         self,

@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 
 from app.intelligence.client.contracts import IntelligenceError
+from app.intelligence.client.responses import ChatResponse, ChatResponseMetadata
 
 
 def _normalize_model_tag(name: str) -> str:
@@ -47,6 +48,45 @@ def has_model(payload: object, model_name: str) -> bool:
             if isinstance(candidate, str) and _normalize_model_tag(candidate) == target:
                 return True
     return False
+
+
+def _opt_str(payload: dict[str, object], key: str) -> str | None:
+    value = payload.get(key)
+    return value if isinstance(value, str) else None
+
+
+def _opt_int(payload: dict[str, object], key: str) -> int | None:
+    value = payload.get(key)
+    if isinstance(value, bool) or not isinstance(value, int):
+        return None
+    return value
+
+
+def extract_chat_metadata(payload: object) -> ChatResponseMetadata:
+    """Extract optional timing and token metadata from an Ollama /api/chat payload."""
+    if not isinstance(payload, dict):
+        return ChatResponseMetadata()
+    done = payload.get("done")
+    return ChatResponseMetadata(
+        model=_opt_str(payload, "model"),
+        created_at=_opt_str(payload, "created_at"),
+        done=done if isinstance(done, bool) else None,
+        done_reason=_opt_str(payload, "done_reason"),
+        total_duration_ns=_opt_int(payload, "total_duration"),
+        load_duration_ns=_opt_int(payload, "load_duration"),
+        prompt_eval_count=_opt_int(payload, "prompt_eval_count"),
+        prompt_eval_duration_ns=_opt_int(payload, "prompt_eval_duration"),
+        eval_count=_opt_int(payload, "eval_count"),
+        eval_duration_ns=_opt_int(payload, "eval_duration"),
+    )
+
+
+def extract_chat_response(payload: object) -> ChatResponse:
+    """Extract both text content and optional metadata from an Ollama /api/chat payload."""
+    return ChatResponse(
+        content=extract_chat_content(payload),
+        metadata=extract_chat_metadata(payload),
+    )
 
 
 def extract_chat_content(payload: object) -> str:
