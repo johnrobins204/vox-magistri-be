@@ -5,20 +5,38 @@ from __future__ import annotations
 from collections.abc import Iterator
 from typing import Protocol
 
+from app.intelligence.client.options import ChatRequestOptions
+
 
 class IntelligenceError(RuntimeError):
     """Raised for any intelligence client errors."""
 
 
 class IntelligenceClient(Protocol):
-    def chat(self, messages: list[dict[str, str]], *, model: str | None = None) -> str: ...
+    def chat(
+        self,
+        messages: list[dict[str, str]],
+        *,
+        model: str | None = None,
+        request_options: ChatRequestOptions | None = None,
+    ) -> str: ...
 
-    def generate(self, prompt: str, *, model: str | None = None) -> str: ...
+    def generate(
+        self,
+        prompt: str,
+        *,
+        model: str | None = None,
+        request_options: ChatRequestOptions | None = None,
+    ) -> str: ...
 
     def embed(self, text: str, *, model: str | None = None) -> list[float]: ...
 
     def chat_stream(
-        self, messages: list[dict[str, str]], *, model: str | None = None
+        self,
+        messages: list[dict[str, str]],
+        *,
+        model: str | None = None,
+        request_options: ChatRequestOptions | None = None,
     ) -> Iterator[str]: ...
 
     def probe_health(self, *, model: str | None = None) -> bool: ...

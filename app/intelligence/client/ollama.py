@@ -12,6 +12,7 @@ from http import HTTPStatus
 import httpx
 
 from app.intelligence.client.contracts import IntelligenceError
+from app.intelligence.client.options import ChatRequestOptions
 from app.intelligence.client.payloads import (
     extract_chat_content,
     extract_embedding,
@@ -102,17 +103,37 @@ class OllamaClient:
         except (FutureCancelledError, RuntimeError):
             return "unknown"
 
-    async def _chat(self, messages: list[dict[str, str]], model_name: str) -> httpx.Response:
+    async def _chat(
+        self,
+        messages: list[dict[str, str]],
+        model_name: str,
+        request_options: ChatRequestOptions | None = None,
+    ) -> httpx.Response:
+        body: dict[str, object] = {
+            "model": model_name,
+            "messages": messages,
+            "stream": False,
+        }
+        if request_options is not None:
+            body.update(request_options.to_payload())
         return await self._runtime.post(
             f"{self._base_url}/api/chat",
-            json={"model": model_name, "messages": messages, "stream": False},
+            json=body,
             timeout=self._timeout,
         )
 
-    def chat(self, messages: list[dict[str, str]], *, model: str | None = None) -> str:
+    def chat(
+        self,
+        messages: list[dict[str, str]],
+        *,
+        model: str | None = None,
+        request_options: ChatRequestOptions | None = None,
+    ) -> str:
         model_name = self._resolve_model(model)
         try:
-            response = self._runtime.run(lambda: self._chat(messages, model_name))
+            response = self._runtime.run(
+                lambda: self._chat(messages, model_name, request_options)
+            )
             response.raise_for_status()
             return extract_chat_content(response.json())
         except _RuntimeClosedError as exc:
@@ -130,8 +151,20 @@ class OllamaClient:
             logger.exception("Ollama request failed")
             raise IntelligenceError(f"Intelligence request failed: {exc}") from exc
 
-    def generate(self, prompt: str, *, model: str | None = None) -> str:
-        return self.chat([{"role": "user", "content": prompt}], model=model)
+    def generate(
+        self,
+        prompt: str,
+        *,
+        model: str | None = None,
+        request_options: ChatRequestOptions | None = None,
+    ) -> str:
+        if request_options is None:
+            return self.chat([{"role": "user", "content": prompt}], model=model)
+        return self.chat(
+            [{"role": "user", "content": prompt}],
+            model=model,
+            request_options=request_options,
+        )
 
     async def _embed(self, text: str, model_name: str) -> object:
         response = await self._runtime.post(
@@ -167,14 +200,22 @@ class OllamaClient:
         output: StreamQueue,
         started: threading.Event,
         complete: threading.Event,
+        request_options: ChatRequestOptions | None = None,
     ) -> None:
         started.set()
+        body: dict[str, object] = {
+            "model": model_name,
+            "messages": messages,
+            "stream": True,
+        }
+        if request_options is not None:
+            body.update(request_options.to_payload())
         try:
             async with asyncio.timeout(self._stream_timeout):
                 async with self._runtime.stream(
                     "POST",
                     f"{self._base_url}/api/chat",
-                    json={"model": model_name, "messages": messages, "stream": True},
+                    json=body,
                     timeout=self._timeout,
                 ) as response:
                     response.raise_for_status()
@@ -233,14 +274,18 @@ class OllamaClient:
         raise IntelligenceError("Intelligence stream ended before completion.")
 
     def chat_stream(
-        self, messages: list[dict[str, str]], *, model: str | None = None
+        self,
+        messages: list[dict[str, str]],
+        *,
+        model: str | None = None,
+        request_options: ChatRequestOptions | None = None,
     ) -> Iterator[str]:
         model_name = self._resolve_model(model)
         try:
             return _SyncStreamIterator(
                 self._runtime.submit,
                 lambda output, started, complete: self._stream_chat(
-                    messages, model_name, output, started, complete
+                    messages, model_name, output, started, complete, request_options
                 ),
                 close_wait_seconds=self._shutdown_timeout,
             )
