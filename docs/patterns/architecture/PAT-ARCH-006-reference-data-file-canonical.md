@@ -60,6 +60,8 @@ It does not apply to:
   migrations.
 - Each delivery needs an ingest step. There is no SQL-level referential integrity.
 - A fail-soft load can hide a broken file at runtime. The CI test is the safety net.
+- Acceptance record (2026-12-17): the human explicitly accepted the
+  ADR-0068 semantic changes to this pattern for REQ-0099, with no notes.
 
 ## Examples
 - Precedent (not this pattern itself): `load_voice_configs()` in

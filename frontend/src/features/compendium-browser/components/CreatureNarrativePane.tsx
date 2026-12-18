@@ -5,6 +5,7 @@ import type {
   CreatureNarrativeResp,
 } from "../../../types";
 import type { CompendiumModuleClasses } from "../types";
+import { CompendiumRichText } from "./CompendiumRichText";
 
 interface CreatureNarrativePaneProps {
   creatureId: string;
@@ -101,10 +102,14 @@ export function CreatureNarrativePane({
             : "Narrative unavailable"}
         </h3>
         <p className={classes.narrativeProse}>{narrative.reason}</p>
-        <h4 className={classes.narrativeHeading}>Evidence</h4>
-        <pre className={classes.narrativeEvidence}>
-          {formatEvidence(narrative.evidence)}
-        </pre>
+        {narrative.debug_enabled ? (
+          <>
+            <h4 className={classes.narrativeHeading}>Evidence</h4>
+            <pre className={classes.narrativeEvidence}>
+              {formatEvidence(narrative.evidence)}
+            </pre>
+          </>
+        ) : null}
       </section>
     );
   }
@@ -114,41 +119,48 @@ export function CreatureNarrativePane({
       <h3 className={classes.narrativeHeading}>
         <strong>AI-generated narrative</strong>
       </h3>
-      <p className={classes.narrativeProse}>{narrative.narrative}</p>
-      <dl className={classes.narrativeMeta} aria-label="Narrative provenance">
-        <dt>Model</dt>
-        <dd>{narrative.model}</dd>
-        <dt>Template</dt>
-        <dd>{narrative.template}</dd>
-        {narrative.source ? (
-          <>
-            <dt>Source</dt>
-            <dd>{narrative.source}</dd>
-          </>
-        ) : null}
-        {narrative.publisher ? (
-          <>
-            <dt>Publisher</dt>
-            <dd>{narrative.publisher}</dd>
-          </>
-        ) : null}
-        <dt>Source file</dt>
-        <dd>{narrative.source_file}</dd>
-      </dl>
-      <h4 className={classes.narrativeHeading}>Audit</h4>
-      <dl className={classes.narrativeMeta} aria-label="Narrative audit">
-        <dt>Forbidden hits</dt>
-        <dd>{narrative.audit.forbidden_hits.join(", ") || "None"}</dd>
-        <dt>Mechanics leaks</dt>
-        <dd>{narrative.audit.mechanics_leaks.join(", ") || "None"}</dd>
-        <dt>Second-person hits</dt>
-        <dd>{narrative.audit.second_person_hits.join(", ") || "None"}</dd>
-      </dl>
-      <PromptDisclosure
-        id={promptId}
-        messages={narrative.messages}
-        classes={classes}
+      <CompendiumRichText
+        text={narrative.narrative}
+        className={classes.narrativeProse}
       />
+      {narrative.debug_enabled ? (
+        <>
+          <dl className={classes.narrativeMeta} aria-label="Narrative provenance">
+            <dt>Model</dt>
+            <dd>{narrative.model}</dd>
+            <dt>Template</dt>
+            <dd>{narrative.template}</dd>
+            {narrative.source ? (
+              <>
+                <dt>Source</dt>
+                <dd>{narrative.source}</dd>
+              </>
+            ) : null}
+            {narrative.publisher ? (
+              <>
+                <dt>Publisher</dt>
+                <dd>{narrative.publisher}</dd>
+              </>
+            ) : null}
+            <dt>Source file</dt>
+            <dd>{narrative.source_file}</dd>
+          </dl>
+          <h4 className={classes.narrativeHeading}>Audit</h4>
+          <dl className={classes.narrativeMeta} aria-label="Narrative audit">
+            <dt>Forbidden hits</dt>
+            <dd>{narrative.audit.forbidden_hits.join(", ") || "None"}</dd>
+            <dt>Mechanics leaks</dt>
+            <dd>{narrative.audit.mechanics_leaks.join(", ") || "None"}</dd>
+            <dt>Second-person hits</dt>
+            <dd>{narrative.audit.second_person_hits.join(", ") || "None"}</dd>
+          </dl>
+          <PromptDisclosure
+            id={promptId}
+            messages={narrative.messages}
+            classes={classes}
+          />
+        </>
+      ) : null}
     </section>
   );
 }

@@ -6,9 +6,8 @@ from collections.abc import Mapping, Sequence
 
 from pydantic import BaseModel
 
+from app.intelligence.voice_types import VoiceParams
 from app.models.character import Character
-
-from .chat import NarratorVoiceParams
 
 _PROMPT_COLLECTION_LIMIT = 20
 _PROMPT_SERIALIZATION_DEPTH = 8
@@ -101,7 +100,7 @@ def build_adjudication_prompt(state: object) -> str:
 def build_adjudication_narrator_prompt(
     outcome: object,
     state: object,
-    voice: NarratorVoiceParams,
+    voice: VoiceParams,
 ) -> str:
     """Build the strict fenced-JSON prompt for the narrator stage."""
     outcome_payload = _mapping_payload(outcome, empty_on_invalid=False)
@@ -159,7 +158,7 @@ def build_adjudication_narrator_prompt(
 
 
 def build_narrator_prompt(
-    adjudicator_output: str, params: NarratorVoiceParams, player_intent: str | None = None
+    adjudicator_output: str, params: VoiceParams, player_intent: str | None = None
 ) -> str:
     """Build a compact narrator prompt from adjudicator output."""
     voice_block = (

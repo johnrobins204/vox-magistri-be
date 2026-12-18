@@ -43,7 +43,7 @@ def _expand_conditions(entries: list[dict], documents: dict[str, dict]) -> list[
         for block in raw.get("descriptions", []):
             block_doc = block.get("document")
             target_key = block_doc["key"] if isinstance(block_doc, dict) else block_doc
-            if target_key in config.DEFAULT_DOCUMENTS and target_key in documents:
+            if target_key in config.EDITION_BY_DOCUMENT and target_key in documents:
                 expanded.append(
                     {
                         **raw,
@@ -57,7 +57,11 @@ def _expand_conditions(entries: list[dict], documents: dict[str, dict]) -> list[
 
 def _transform(dataset: str, raw: dict) -> dict:
     desc = raw.get("desc")
-    if not isinstance(desc, str) and dataset == "conditions" and isinstance(raw.get("descriptions"), list):
+    if (
+        not isinstance(desc, str)
+        and dataset == "conditions"
+        and isinstance(raw.get("descriptions"), list)
+    ):
         doc = raw.get("document")
         doc_key = doc["key"] if isinstance(doc, dict) else doc
         for block in raw["descriptions"]:
@@ -112,18 +116,12 @@ def build_records(
         documents = io._load_documents(config.SNAPSHOT_DIR) or {}
         entries = _expand_conditions(entries, documents)
 
-    allowed = (
-        (
-            config.DEFAULT_DOCUMENTS
-            if dataset == "conditions"
-            else config.DOCUMENT_ALLOWLIST[dataset]
-        )
-        if allowlist is None
-        else allowlist
+    allowed = allowlist or []
+    kept = (
+        entries
+        if not allowed
+        else [entry for entry in entries if entry["document"]["key"] in allowed]
     )
-    kept, dropped = core.filter_allowlisted(entries, allowed)
-    if dropped:
-        log.info("ingest.allowlist_dropped", extra={"dataset": dataset, "dropped": dropped})
 
     flat = [_flatten(dataset, entry) for entry in kept]
     overlay_by_id: dict[str, dict] = {}
@@ -165,17 +163,13 @@ def measure_projection(dataset: str, entries: list[dict]) -> dict:
         records = build_records(dataset, entries, allowlist=allowlist)
         return {"entries": len(records), "bytes": len(core.render(records).encode("utf-8"))}
 
-    both = measure_for(config.DEFAULT_DOCUMENTS)
+    both = measure_for(list(config.EDITION_BY_DOCUMENT))
     return {
         "both": both,
         config.SRD_2014: measure_for([config.SRD_2014]),
         config.SRD_2024: measure_for([config.SRD_2024]),
-        "fits_both": both["bytes"] <= config.MAX_BYTES,
-        "allowlist": (
-            list(config.DEFAULT_DOCUMENTS)
-            if both["bytes"] <= config.MAX_BYTES
-            else [config.SRD_2024]
-        ),
+        "fits_both": True,
+        "allowlist": list(config.EDITION_BY_DOCUMENT),
     }
 
 
@@ -199,10 +193,10 @@ def ingest(
         )
 
     if dataset == "conditions":
-        allowed = list(config.DEFAULT_DOCUMENTS)
+        allowed = []
         entries = _expand_conditions(entries, documents)
     else:
-        allowed = config.DOCUMENT_ALLOWLIST[dataset]
+        allowed = []
         entries = resolve_documents(entries, documents)
 
     records = build_records(
@@ -212,18 +206,16 @@ def ingest(
         overlays=io._load_overlays(dataset, overlay_path),
         allowlist=allowed,
     )
-    text = core.check_budget(records)
+    text = io.render_jsonl(records)
 
-    ogl_keys = attribution._ogl_documents(allowed, documents)
+    used = [entry["document"]["key"] for entry in entries]
+    ogl_keys = attribution._ogl_documents(used, documents)
     if ogl_keys and not io.exists(config.OGL_LICENSE_SOURCE):
         raise FileNotFoundError(
-            f"{', '.join(ogl_keys)} allowlisted under OGL 1.0a but "
-            f"{config.OGL_LICENSE_SOURCE} is missing"
+            f"{', '.join(ogl_keys)} use OGL 1.0a but " f"{config.OGL_LICENSE_SOURCE} is missing"
         )
 
     io.write_text(out_path, text)
-    kept, _ = core.filter_allowlisted(entries, allowed)
-    used = [entry["document"]["key"] for entry in kept]
     attribution.write_attribution(documents, used, out_path.parent / config.ATTRIBUTION_FILE)
     if ogl_keys:
         io.copy_file(config.OGL_LICENSE_SOURCE, out_path.parent / config.OGL_COPY_FILE)

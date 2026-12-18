@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import copy
 import uuid
-from typing import Any
+from typing import Any, TypedDict
 
 from app.config import get_settings
 from app.constants import BUDGETS
@@ -20,11 +20,10 @@ from app.intelligence.adjudication import (
     assemble_adjudication_state,
     assemble_last_turn_adjudication_state,
 )
-from app.intelligence.prompts import (
-    NarratorVoiceParams,
-    build_bounded_canon_narrative_context,
-)
+from app.intelligence.prompts import build_bounded_canon_narrative_context
 from app.intelligence.tools import ToolError
+from app.intelligence.voice_config import get_voice_params
+from app.intelligence.voice_types import VoiceParams, VoicePreset
 from app.intelligence.workflows import WorkflowCancelled
 from app.models.character.character import Character
 from app.models.encounter import EncounterState
@@ -50,10 +49,24 @@ HELP = f"{USAGE} — narrate what happens next in the scene."
 _INFERENCE_MISSING = "Narration service is unavailable."
 
 
+class AdjudicationInputs(TypedDict):  # add TypedDict to your typing import
+    last_action: str
+    character: dict[str, object]
+    encounter: dict[str, object]
+    recent_turns: list[dict[str, object]]
+    world_entities: list[dict[str, object]]
+
+
+def _voice_params() -> VoiceParams:
+    return get_voice_params(VoicePreset.DM_VOICE, include_format=False, strict_facts=False)
+
+
 def run(args: str, context: NarrateToolContext) -> NarrateToolResult:
     text = (args or "").strip()
     if not text:
         raise ToolError(f"{USAGE}")
+    if not context:
+        raise ToolError("Narration context is unavailable.")
     if text.lower() == "help":
         return {"text": HELP, "meta": {"tool": NAME, "help": True}}
     if text.lower() == "last-turn":
@@ -65,55 +78,46 @@ def run(args: str, context: NarrateToolContext) -> NarrateToolResult:
     message_id = context.get("message_id")
     workflow_message_id = message_id if isinstance(message_id, str) else None
 
-    params = _voice_params()
+    voice = get_voice_service(VoicePreset.DM_VOICE)
     state = _build_adjudication_state(text, context)
-    state_present = bool(
-        state.get("character")
-        or state.get("encounter")
-        or state.get("recent_turns")
-        or state.get("world_entities")
+    state_present = any(
+        (state["character"], state["encounter"], state["recent_turns"], state["world_entities"])
     )
     typed_state = assemble_adjudication_state(
         text,
         action_evidence=[],
-        encounter=state.get("encounter") if isinstance(state.get("encounter"), dict) else {},
-        character=state.get("character") if isinstance(state.get("character"), dict) else {},
+        encounter=state["encounter"],
+        character=state["character"],
         player_intent={
             "narration_contract": "legacy",
-            "recent_turns": state.get("recent_turns", []),
-            "world_entities": state.get("world_entities", []),
+            "recent_turns": state["recent_turns"],
+            "world_entities": state["world_entities"],
         },
     )
+
     pipeline = context.get("adjudication_pipeline")
-    if pipeline is None:
+    if pipeline is None or not state_present:
+        prompts = get_settings().prompts if state_present else None
         pipeline = AdjudicationPipeline(
             inference,
-            enable_adjudication=(
-                bool(get_settings().prompts.enable_adjudication) if state_present else False
-            ),
-            voice=params,
-            prompts=get_settings().prompts if state_present else None,
-        )
-        pipeline.message_id = workflow_message_id
-    elif not state_present:
-        pipeline = AdjudicationPipeline(
-            inference,
-            enable_adjudication=False,
-            voice=params,
+            enable_adjudication=bool(prompts and prompts.enable_adjudication),
+            voice=voice,
+            prompts=prompts,
         )
         pipeline.message_id = workflow_message_id
 
     try:
         result = pipeline.run(typed_state, params)
     except (AttributeError, TypeError) as exc:
+        logger.exception("narrate.pipeline_failed")
         raise ToolError(_INFERENCE_MISSING) from exc
-    reply = result.narrator.narration.rstrip()
+
     meta: dict[str, Any] = {"tool": NAME}
     if "adjudicator" not in result.fallbacks:
         meta["adjudication"] = result.adjudication.model_dump(mode="json")
-    elif result.fallbacks and state_present:
+    if result.fallbacks and state_present:
         meta["fallbacks"] = list(result.fallbacks)
-    return {"text": str(reply).rstrip(), "meta": meta}
+    return {"text": str(result.narrator.narration).rstrip(), "meta": meta}
 
 
 def _load_latest_committed_turn(store: Any, session_id: Any) -> tuple[str, dict[str, Any]]:
@@ -131,9 +135,7 @@ def _load_latest_committed_turn(store: Any, session_id: Any) -> tuple[str, dict[
         raise ToolError("No committed turn is available.")
     dated = [turn for turn in dict_turns if turn.get("committed_at") is not None]
     latest = (
-        max(dated, key=lambda turn: str(turn.get("committed_at") or ""))
-        if dated
-        else dict_turns[0]
+        max(dated, key=lambda turn: str(turn.get("committed_at") or "")) if dated else dict_turns[0]
     )
     identity = latest.get("identity") or latest.get("id")
     if not isinstance(identity, str) or not identity:
@@ -177,7 +179,7 @@ def _build_last_turn_state(store: Any, session_id: str, committed_copy: dict[str
 def _resolve_last_turn_pipeline(
     context: NarrateToolContext,
     inference: Any,
-    params: NarratorVoiceParams,
+    params: VoiceParams,
 ) -> Any:
     pipeline = context.get("adjudication_pipeline")
     if pipeline is not None:
@@ -283,16 +285,6 @@ def _run_last_turn(context: NarrateToolContext) -> NarrateToolResult:
         },
     }
 
-def _voice_params() -> NarratorVoiceParams:
-    p = get_settings().prompts
-    return NarratorVoiceParams(
-        tone=p.dm_voice.tone,
-        dm_persona=p.dm_voice.persona,
-        verbosity=p.verbosity_default,
-        sensory_focus=p.dm_voice.sensory_focus,
-        consequence_level=p.dm_voice.consequence_level,
-    )
-
 
 def _truncate(value: Any, limit: int) -> str:
     text = str(value or "").replace("\r", " ").replace("\n", " ")
@@ -396,7 +388,7 @@ def _compact_world_entities(rows: Any) -> list[dict[str, object]]:
     return result
 
 
-def _build_adjudication_state(text: str, context: dict) -> dict[str, object]:
+def _build_adjudication_state(text: str, context: NarrateToolContext) -> AdjudicationInputs:
     store = context.get("store")
     session_id = context.get("session_id")
     character: object = None

@@ -1,11 +1,11 @@
 """Spell model for the open5e spells dataset."""
 
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-SPELLS_PATH = Path(__file__).resolve().parent / "spells.json"
+SPELLS_PATH = Path(__file__).resolve().parent / "spells.jsonl"
 
 
 class Spell(BaseModel):
@@ -38,3 +38,6 @@ class Spell(BaseModel):
     damage_types: list[str]
     description: str
     higher_level: str
+    document_key: str = ""
+    document_version: str | None = None
+    residual: dict[str, Any] = Field(default_factory=dict)

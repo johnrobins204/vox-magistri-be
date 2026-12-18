@@ -2,14 +2,14 @@
 
 import json
 from pathlib import Path
-from typing import Literal, Self
+from typing import Any, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from app.reference.loader import load_entries, validate_entries
 from app.services.logger import get_logger
 
-CLASSES_PATH = Path(__file__).resolve().parent / "classes.json"
+CLASSES_PATH = Path(__file__).resolve().parent / "classes.jsonl"
 logger = get_logger(__name__)
 
 
@@ -36,16 +36,28 @@ class ClassCatalogEntry(BaseModel):
 
     id: str = Field(pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$")
     name: str = Field(min_length=1)
-    edition: Literal["5.5e"]
+    edition: Literal["5e", "5.5e"] | None = None
     source: str = Field(min_length=1)
-    publisher: str = Field(min_length=1)
-    third_party: Literal[False]
+    publisher: str | None = None
+    third_party: bool
     source_key: str = Field(min_length=1)
+    document_key: str = ""
+    document_version: str | None = None
+    residual: dict[str, Any] = Field(default_factory=dict)
     parent_id: str | None = Field(default=None, pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$")
-    facts: list[ClassFact] = Field(min_length=1)
+    facts: list[ClassFact] = Field(default_factory=list)
+    description: str = ""
+    caster_type: str | None = None
+    hit_dice: str | None = None
+    primary_abilities: list[str | dict[str, Any]] = Field(default_factory=list)
+    saving_throws: list[str | dict[str, Any]] = Field(default_factory=list)
+    features: list[dict[str, Any]] = Field(default_factory=list)
+    subclass_of: dict[str, Any] | None = None
 
     @model_validator(mode="after")
     def _check_mandatory_facts(self) -> Self:
+        if not self.facts:
+            return self
         if self.parent_id is None:
             if not any(fact.kind == "hit_die" for fact in self.facts):
                 raise ValueError("parent classes require a hit_die fact")
@@ -77,7 +89,11 @@ def load_classes(path: Path | str = CLASSES_PATH) -> list[ClassCatalogEntry]:
 def validate_classes_catalog(path: Path | str = CLASSES_PATH) -> list[ClassCatalogEntry]:
     """Strictly validate the committed catalog for CI, including all parent links."""
     try:
-        raw = json.loads(Path(path).read_text(encoding="utf-8"))
+        candidate = Path(path)
+        if candidate.suffix == ".jsonl":
+            raw = [json.loads(line) for line in candidate.read_text(encoding="utf-8").splitlines()]
+        else:
+            raw = json.loads(candidate.read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError, ValueError) as exc:
         raise ValueError("classes catalog is missing, unreadable, or invalid JSON") from exc
 

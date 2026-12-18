@@ -87,8 +87,13 @@ def _write_runtime(
     return CreatureNarrativeRuntime.from_directory(root)
 
 
-def _client(runtime: CreatureNarrativeRuntime) -> TestClient:
-    return TestClient(create_app(services={"reference_narratives": runtime}))
+def _client(runtime: CreatureNarrativeRuntime, *, debug_enabled: bool = False) -> TestClient:
+    return TestClient(
+        create_app(
+            services={"reference_narratives": runtime},
+            debug_enabled=debug_enabled,
+        )
+    )
 
 
 # NAR-RUN-01
@@ -113,6 +118,7 @@ def test_clean_narrative_endpoint_returns_typed_content_and_prompt_evidence(tmp_
             "mechanics_leaks": [],
             "second_person_hits": [],
         },
+        "debug_enabled": False,
         "document_key": "test",
         "document_version": "1",
         "id": "marsh-lurker",
@@ -140,6 +146,14 @@ def test_checked_in_runtime_is_wired_to_the_dedicated_endpoint(client):
     assert response.json()["state"] == "clean"
     assert response.json()["narrative"]
     assert response.json()["messages"]
+
+
+def test_narrative_endpoint_exposes_runtime_debug_state(tmp_path: Path):
+    with _client(_write_runtime(tmp_path), debug_enabled=True) as client:
+        response = client.get("/api/v1/reference/creatures/marsh-lurker/narrative")
+
+    assert response.status_code == 200
+    assert response.json()["debug_enabled"] is True
 
 
 # NAR-API-02

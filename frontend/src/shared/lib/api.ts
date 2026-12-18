@@ -3,7 +3,6 @@ import type { Character } from './character'
 import type {
   AboutMetadata,
   Background,
-  BackgroundListResp,
   EntityKind,
   EntityStatus,
   Encounter,
@@ -12,14 +11,10 @@ import type {
   MessageListResp,
   SessionCreateResp,
   ClassCatalogEntry,
-  ClassCatalogFact,
-  ClassCatalogListResp,
   Species,
-  SpeciesListResp,
   ToolInfo,
   ToolListResp,
   Weapon,
-  WeaponListResp,
   WorldEntity,
   WorldEntityListResp,
   CampaignNote,
@@ -27,9 +22,10 @@ import type {
   CampaignNoteCreateReq,
   CampaignNoteUpdateReq,
   Rule,
-  RuleListResp,
   Creature,
-  CreatureListResp,
+  CreatureNarrativeAudit,
+  CreatureNarrativeResp,
+  ReferenceCatalogPageResp,
   CampaignSetup,
   CampaignPromptSuggestionReq,
   CampaignPromptSuggestionResp,
@@ -432,116 +428,148 @@ export async function postTurn(
   return parseJson<TurnResult>(response)
 }
 
-export async function getSpecies(): Promise<Species[]> {
-  const url = `${getApiBaseUrl()}/api/v1/reference/species`
-  const response = await fetch(url)
-  const body = await parseJson<SpeciesListResp>(response)
-  return body.species
-}
-
-const classIdPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
+const catalogPageSize = 200
+const catalogPageKeys = [
+  'dataset',
+  'page',
+  'page_size',
+  'total',
+  'next_page',
+  'entries',
+] as const
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
-function hasOnlyKeys(value: Record<string, unknown>, keys: readonly string[]): boolean {
-  return Object.keys(value).every((key) => keys.includes(key))
+function hasOnlyCatalogPageKeys(value: Record<string, unknown>): boolean {
+  const keys = Object.keys(value)
+  return keys.length === catalogPageKeys.length
+    && keys.every((key) => catalogPageKeys.includes(key as typeof catalogPageKeys[number]))
 }
 
-function isClassCatalogFact(value: unknown): value is ClassCatalogFact {
-  if (!isRecord(value) || !hasOnlyKeys(value, ['kind', 'value', 'level'])) return false
-  if (typeof value.value !== 'string' || value.value.length === 0) return false
-  if (value.kind === 'hit_die') {
-    return ['D6', 'D8', 'D10', 'D12'].includes(value.value) && value.level === null
+function isIntegerAtLeast(value: unknown, minimum: number): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= minimum
+}
+
+function parseCatalogPage<T>(
+  dataset: string,
+  expectedPage: number,
+  expectedTotal: number | null,
+  collected: number,
+  visitedPages: ReadonlySet<number>,
+  payload: unknown,
+): ReferenceCatalogPageResp<T> {
+  const invalid = () => new Error(`Invalid ${dataset} catalog response`)
+  if (!isRecord(payload) || !hasOnlyCatalogPageKeys(payload)) throw invalid()
+
+  const {
+    dataset: responseDataset,
+    page,
+    page_size: pageSize,
+    total,
+    next_page: nextPage,
+    entries,
+  } = payload
+  if (
+    responseDataset !== dataset
+    || page !== expectedPage
+    || pageSize !== catalogPageSize
+    || !isIntegerAtLeast(total, 0)
+    || (expectedTotal !== null && total !== expectedTotal)
+    || !Array.isArray(entries)
+    || entries.length > pageSize
+    || collected + entries.length > total
+    || !(nextPage === null || isIntegerAtLeast(nextPage, 1))
+  ) {
+    throw invalid()
   }
-  return value.kind === 'feature'
-    && typeof value.level === 'number'
-    && Number.isInteger(value.level)
-    && value.level >= 1
-    && value.level <= 20
+
+  if (nextPage === null) {
+    if (collected + entries.length !== total) throw invalid()
+  } else if (
+    nextPage !== page + 1
+    || visitedPages.has(nextPage)
+    || entries.length !== pageSize
+    || collected + entries.length >= total
+  ) {
+    throw invalid()
+  }
+
+  return payload as unknown as ReferenceCatalogPageResp<T>
+}
+
+async function fetchCatalogDataset<T>(
+  dataset: string,
+  isEntry?: (value: unknown) => value is T,
+): Promise<T[]> {
+  const entries: T[] = []
+  const visitedPages = new Set<number>()
+  let page: number | null = 1
+  let total: number | null = null
+
+  while (page !== null) {
+    if (visitedPages.has(page)) {
+      throw new Error(`Invalid ${dataset} catalog response`)
+    }
+    visitedPages.add(page)
+    const url = `${getApiBaseUrl()}/api/v1/reference/${encodeURIComponent(dataset)}?page=${page}&page_size=${catalogPageSize}`
+    const response = await fetch(url)
+    const body = parseCatalogPage<T>(
+      dataset,
+      page,
+      total,
+      entries.length,
+      visitedPages,
+      await parseJson<unknown>(response),
+    )
+    if (isEntry && !body.entries.every(isEntry)) {
+      throw new Error(
+        dataset === 'classes'
+          ? 'Invalid class catalog response'
+          : `Invalid ${dataset} catalog response`,
+      )
+    }
+    total = body.total
+    entries.push(...body.entries)
+    page = body.next_page
+  }
+
+  return entries
+}
+
+export async function getSpecies(): Promise<Species[]> {
+  return fetchCatalogDataset<Species>('species')
 }
 
 function isClassCatalogEntry(value: unknown): value is ClassCatalogEntry {
-  if (!isRecord(value) || !hasOnlyKeys(value, [
-    'id',
-    'name',
-    'edition',
-    'source',
-    'publisher',
-    'third_party',
-    'source_key',
-    'parent_id',
-    'facts',
-  ])) return false
-
-  if (
-    typeof value.id !== 'string'
-    || !classIdPattern.test(value.id)
-    || typeof value.name !== 'string'
-    || value.name.length === 0
-    || value.edition !== '5.5e'
-    || typeof value.source !== 'string'
-    || value.source.length === 0
-    || typeof value.publisher !== 'string'
-    || value.publisher.length === 0
-    || value.third_party !== false
-    || typeof value.source_key !== 'string'
-    || value.source_key.length === 0
-    || !(value.parent_id === null
-      || (typeof value.parent_id === 'string' && classIdPattern.test(value.parent_id)))
-    || !Array.isArray(value.facts)
-    || value.facts.length === 0
-    || !value.facts.every(isClassCatalogFact)
-  ) return false
-
-  const facts = value.facts
-  if (value.parent_id === null) {
-    return facts.some((fact) => fact.kind === 'hit_die')
-      && facts.some((fact) => fact.kind === 'feature')
-  }
-  return !facts.some((fact) => fact.kind === 'hit_die')
-    && facts.some((fact) => fact.kind === 'feature')
-}
-
-function isClassCatalogResponse(payload: unknown): payload is ClassCatalogListResp {
-  if (!isRecord(payload) || !Array.isArray(payload.classes)) return false
-  const classes = payload.classes
-  if (!classes.every(isClassCatalogEntry)) return false
-
-  const byId = new Map(classes.map((entry) => [entry.id, entry]))
-  if (byId.size !== classes.length) return false
-  return classes.every((entry) => {
-    if (entry.parent_id === null) return true
-    const parent = byId.get(entry.parent_id)
-    return parent !== undefined && parent.id !== entry.id && parent.parent_id === null
-  })
+  if (!isRecord(value)) return false
+  return (
+    typeof value.id === 'string'
+    && value.id.length > 0
+    && typeof value.name === 'string'
+    && value.name.length > 0
+    && typeof value.source_key === 'string'
+    && value.source_key.length > 0
+    && typeof value.document_key === 'string'
+    && Array.isArray(value.features)
+    && (value.subclass_of === null
+      || (isRecord(value.subclass_of)
+        && typeof value.subclass_of.key === 'string'
+        && typeof value.subclass_of.name === 'string'))
+  )
 }
 
 export async function getClasses(): Promise<ClassCatalogEntry[]> {
-  const url = `${getApiBaseUrl()}/api/v1/reference/classes`
-  const response = await fetch(url, { method: 'GET' })
-  const payload = await parseJson<unknown>(response)
-  if (!isClassCatalogResponse(payload)) {
-    throw new Error('Invalid class catalog response')
-  }
-  return payload.classes
+  return fetchCatalogDataset<ClassCatalogEntry>('classes', isClassCatalogEntry)
 }
 
 export async function getWeapons(): Promise<Weapon[]> {
-  const url = `${getApiBaseUrl()}/api/v1/reference/weapons`
-  const response = await fetch(url)
-  const body = await parseJson<WeaponListResp>(response)
-  return body.weapons
+  return fetchCatalogDataset<Weapon>('weapons')
 }
 
 export async function getBackgrounds(): Promise<Background[]> {
-  const response = await fetch(
-    `${getApiBaseUrl()}/api/v1/reference/backgrounds`,
-    { method: 'GET' },
-  )
-  const body = await parseJson<BackgroundListResp>(response)
-  return body.backgrounds
+  return fetchCatalogDataset<Background>('backgrounds')
 }
 
 export async function getCampaignNotes(sessionId: string): Promise<CampaignNote[]> {
@@ -591,15 +619,89 @@ export async function deleteCampaignNote(noteId: string): Promise<void> {
 }
 
 export async function getRules(): Promise<Rule[]> {
-  const response = await fetch(`${getApiBaseUrl()}/api/v1/reference/rules`)
-  const body = await parseJson<RuleListResp>(response)
-  return body.rules
+  return fetchCatalogDataset<Rule>('rules')
 }
 
 export async function getCreatures(): Promise<Creature[]> {
-  const response = await fetch(`${getApiBaseUrl()}/api/v1/reference/creatures`)
-  const body = await parseJson<CreatureListResp>(response)
-  return body.creatures
+  return fetchCatalogDataset<Creature>('creatures')
+}
+
+function isStringArray(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every((entry) => typeof entry === 'string')
+}
+
+function isCreatureNarrativeAudit(value: unknown): value is CreatureNarrativeAudit {
+  return (
+    isRecord(value)
+    && isStringArray(value.forbidden_hits)
+    && isStringArray(value.mechanics_leaks)
+    && isStringArray(value.second_person_hits)
+  )
+}
+
+function hasCreatureNarrativeBase(value: Record<string, unknown>): boolean {
+  return (
+    typeof value.debug_enabled === 'boolean'
+    && (typeof value.document_key === 'string' || value.document_key === null)
+    && (typeof value.document_version === 'string' || value.document_version === null)
+    && typeof value.id === 'string'
+    && value.id.length > 0
+    && typeof value.name === 'string'
+    && value.name.length > 0
+    && (typeof value.publisher === 'string' || value.publisher === null)
+    && (typeof value.source === 'string' || value.source === null)
+    && (value.source_file === undefined
+      || typeof value.source_file === 'string'
+      || value.source_file === null)
+    && typeof value.source_key === 'string'
+    && value.source_key.length > 0
+  )
+}
+
+function isCreatureNarrativeResp(value: unknown): value is CreatureNarrativeResp {
+  if (!isRecord(value) || !hasCreatureNarrativeBase(value)) return false
+
+  if (value.state === 'clean') {
+    return (
+      isCreatureNarrativeAudit(value.audit)
+      && typeof value.model === 'string'
+      && Array.isArray(value.messages)
+      && value.messages.every((message) =>
+        isRecord(message)
+        && typeof message.role === 'string'
+        && typeof message.content === 'string')
+      && typeof value.narrative === 'string'
+      && typeof value.source_file === 'string'
+      && typeof value.template === 'string'
+    )
+  }
+
+  if (value.state === 'needs_review') {
+    return (
+      isCreatureNarrativeAudit(value.evidence)
+      && typeof value.model === 'string'
+      && typeof value.reason === 'string'
+      && typeof value.source_file === 'string'
+      && typeof value.template === 'string'
+    )
+  }
+
+  return (
+    value.state === 'unavailable'
+    && isRecord(value.evidence)
+    && typeof value.reason === 'string'
+  )
+}
+
+export async function getCreatureNarrative(
+  creatureId: string,
+): Promise<CreatureNarrativeResp> {
+  const url = `${getApiBaseUrl()}/api/v1/reference/creatures/${encodeURIComponent(creatureId)}/narrative`
+  const body = await parseJson<unknown>(await fetch(url))
+  if (!isCreatureNarrativeResp(body) || body.id !== creatureId) {
+    throw new Error('Invalid creature narrative response')
+  }
+  return body
 }
 
 export async function getTools(): Promise<ToolInfo[]> {

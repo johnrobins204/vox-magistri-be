@@ -94,6 +94,19 @@ describe("DETAIL-CORE-02 class semantics", () => {
       subclass_of: { key: "mage", name: "Mage" },
       features: [
         {
+          key: "proficiency-bonus",
+          name: "Proficiency Bonus",
+          desc: "[Column data]",
+          feature_type: "PROFICIENCY_BONUS",
+          gained_at: [],
+          data_for_class_table: [
+            { level: 3, column_value: "+2" },
+            { level: 1, column_value: "+2" },
+            { level: 2, column_value: "+2" },
+            { level: 4, column_value: "+2" },
+          ],
+        },
+        {
           key: "zeta",
           name: "Zeta",
           desc: "A later feature.",
@@ -142,6 +155,19 @@ describe("DETAIL-CORE-02 class semantics", () => {
     expect(within(features).getByRole("heading", { name: "Tactics" })).toBeTruthy();
     expect(within(features).getByText("level two").tagName).toBe("STRONG");
     expect(features.textContent).not.toContain("[object Object]");
+
+    const progression = screen.getByRole("region", {
+      name: "Class progression",
+    });
+    const table = within(progression).getByRole("table", {
+      name: "Class progression",
+    });
+    expect(within(table).getAllByRole("columnheader").map((cell) => cell.textContent))
+      .toEqual(["Level", "Proficiency Bonus"]);
+    expect(
+      within(table).getAllByRole("row").slice(1).map((row) => row.textContent),
+    ).toEqual(["1+2", "2+2", "3+2", "4+2"]);
+    expect(progression.textContent).not.toContain("[Column data]");
   });
 
   it("omits NONE spellcasting", () => {

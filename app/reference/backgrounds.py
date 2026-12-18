@@ -1,7 +1,7 @@
 """Backgrounds reference catalog model and loader."""
 
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -10,7 +10,7 @@ from app.services.logger import get_logger
 
 logger = get_logger(__name__)
 
-BACKGROUNDS_PATH = Path(__file__).resolve().parent / "backgrounds.json"
+BACKGROUNDS_PATH = Path(__file__).resolve().parent / "backgrounds.jsonl"
 
 
 class BackgroundBenefit(BaseModel):
@@ -33,6 +33,9 @@ class Background(BaseModel):
     third_party: bool = False
     description: str
     benefits: list[BackgroundBenefit] | None = None
+    document_key: str = ""
+    document_version: str | None = None
+    residual: dict[str, Any] = Field(default_factory=dict)
 
 
 def load_backgrounds(path: Path | str = BACKGROUNDS_PATH) -> list[Background]:

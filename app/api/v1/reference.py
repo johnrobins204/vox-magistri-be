@@ -1,56 +1,86 @@
 # api/v1/reference.py
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 
-from app.deps import get_reference
-from app.schemas.v1 import (
-    BackgroundListResp,
-    ClassesListResp,
-    CreatureListResp,
-    RuleListResp,
-    SpeciesListResp,
-    WeaponListResp,
+from app.deps import get_reference, get_reference_narratives
+from app.reference.catalogs import CatalogRuntime, CatalogRuntimeError
+from app.reference.creature_narratives import (
+    CreatureNarrativeRuntime,
+    CreatureNarrativeRuntimeError,
 )
+from app.schemas.v1 import (
+    CreatureNarrativeResp,
+    ReferenceCatalogInventoryResp,
+    ReferenceCatalogPageResp,
+    ReferenceCatalogReconciliationResp,
+)
+from app.services.logger import get_logger
 
 router = APIRouter(prefix="/api/v1/reference", tags=["reference"])
+logger = get_logger(__name__)
 
 
-@router.get("/backgrounds", response_model=BackgroundListResp)
-def list_backgrounds(reference=Depends(get_reference)):
-    if not reference or reference.get("backgrounds") is None:
-        raise HTTPException(status_code=503, detail="Reference data unavailable")
-    return {"backgrounds": reference["backgrounds"]}
+def _runtime(reference) -> CatalogRuntime:
+    if not isinstance(reference, CatalogRuntime):
+        logger.error("catalog.unavailable", extra={"reason": "service_missing"})
+        raise HTTPException(status_code=503, detail="Reference catalog unavailable")
+    return reference
 
 
-@router.get("/classes", response_model=ClassesListResp)
-def list_classes(reference=Depends(get_reference)):
-    if not reference or reference.get("classes") is None:
-        raise HTTPException(status_code=503, detail="Reference data unavailable")
-    return {"classes": reference["classes"]}
+def _narrative_runtime(reference_narratives) -> CreatureNarrativeRuntime:
+    if not isinstance(reference_narratives, CreatureNarrativeRuntime):
+        logger.error(
+            "creature_narrative.read_failed",
+            extra={"creature_id": None, "reason": "service_missing"},
+        )
+        raise HTTPException(status_code=503, detail="Creature narrative catalog unavailable")
+    return reference_narratives
 
 
-@router.get("/species", response_model=SpeciesListResp)
-def list_species(reference=Depends(get_reference)):
-    if reference is None:
-        raise HTTPException(status_code=503, detail="Reference data unavailable")
-    return {"species": reference["species"]}
+@router.get("/inventory", response_model=ReferenceCatalogInventoryResp)
+def catalog_inventory(reference=Depends(get_reference)):
+    return _runtime(reference).inventory
 
 
-@router.get("/weapons", response_model=WeaponListResp)
-def list_weapons(reference=Depends(get_reference)):
-    if not reference or reference.get("weapons") is None:
-        raise HTTPException(status_code=503, detail="Reference data unavailable")
-    return {"weapons": reference["weapons"]}
+@router.get("/reconciliation", response_model=ReferenceCatalogReconciliationResp)
+def catalog_reconciliation(reference=Depends(get_reference)):
+    return _runtime(reference).reconciliation
 
 
-@router.get("/rules", response_model=RuleListResp)
-def list_rules(reference=Depends(get_reference)):
-    if not reference or reference.get("rules") is None:
-        raise HTTPException(status_code=503, detail="Reference data unavailable")
-    return {"rules": reference["rules"]}
+@router.get(
+    "/creatures/{id}/narrative",
+    response_model=CreatureNarrativeResp,
+    responses={404: {"description": "Creature not found"}, 503: {"description": "Catalog error"}},
+)
+def get_creature_narrative(
+    id: str,
+    request: Request,
+    reference_narratives=Depends(get_reference_narratives),
+):
+    runtime = _narrative_runtime(reference_narratives)
+    try:
+        result = runtime.read(id)
+    except CreatureNarrativeRuntimeError as exc:
+        raise HTTPException(
+            status_code=503, detail=f"Creature narrative catalog unavailable: {exc}"
+        ) from exc
+    if result is None:
+        raise HTTPException(status_code=404, detail=f"Creature narrative not found: {id}")
+    return CreatureNarrativeResp.model_validate(
+        {**result, "debug_enabled": request.app.state.debug_enabled}
+    )
 
 
-@router.get("/creatures", response_model=CreatureListResp)
-def list_creatures(reference=Depends(get_reference)):
-    if not reference or reference.get("creatures") is None:
-        raise HTTPException(status_code=503, detail="Reference data unavailable")
-    return {"creatures": reference["creatures"]}
+@router.get("/{dataset}", response_model=ReferenceCatalogPageResp)
+def list_catalog_dataset(
+    dataset: str,
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=50, ge=1, le=200),
+    reference=Depends(get_reference),
+):
+    runtime = _runtime(reference)
+    try:
+        return runtime.page(dataset, page, page_size)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except CatalogRuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc

@@ -3,13 +3,8 @@
 from typing import Any
 
 from app.config import get_settings
-from app.reference.backgrounds import load_backgrounds
-from app.reference.classes import load_classes
-from app.reference.creatures import CREATURES_PATH, Creature
-from app.reference.loader import load_entries
-from app.reference.rules import RULES_PATH, Rule
-from app.reference.species import load_species
-from app.reference.weapons import WEAPONS_PATH, Weapon
+from app.reference.catalogs import build_catalog_runtime
+from app.reference.creature_narratives import build_creature_narrative_runtime
 from app.services.action_economy.action_economy_service import ActionEconomyService
 from app.services.encounter_service import EncounterService
 from app.services.game_mutation_service import GameMutationService
@@ -19,7 +14,6 @@ from app.services.tool_service import ToolService
 from app.services.turn.turn_draft_service import TurnDraftService
 from app.services.turn.turn_plan_guide import TurnPlanGuide
 from app.services.turn.turn_workflow_service import TurnWorkflowService
-from app.services.world_mining import catalog_stoplist
 
 
 def build_services(repos: dict[str, Any], enable_tool_discovery: bool = True) -> dict[str, Any]:
@@ -42,21 +36,13 @@ def build_services(repos: dict[str, Any], enable_tool_discovery: bool = True) ->
         discover_on_init=enable_tool_discovery,
     )
 
-    reference = {
-        "backgrounds": load_backgrounds(),
-        "classes": load_classes(),
-        "species": load_species(),
-        "weapons": load_entries(WEAPONS_PATH, Weapon, "weapons"),
-        "rules": load_entries(RULES_PATH, Rule, "rules"),
-        "creatures": load_entries(CREATURES_PATH, Creature, "creatures"),
-    }
+    reference = build_catalog_runtime()
+    reference_narratives = build_creature_narrative_runtime()
 
     inference = OllamaInferenceService(
         settings,
         tool_service=tool_service,
-        species=reference["species"],
         world_store=world_store,
-        mention_stoplist=catalog_stoplist(reference),
     )
     tool_service.default_context["inference"] = inference
     tool_service.default_context["reference"] = reference
@@ -88,6 +74,7 @@ def build_services(repos: dict[str, Any], enable_tool_discovery: bool = True) ->
         "tool": tool_service,
         "inference": inference,
         "reference": reference,
+        "reference_narratives": reference_narratives,
         "world": world_store,
         "mutation": mutation,
         "turn": turn,

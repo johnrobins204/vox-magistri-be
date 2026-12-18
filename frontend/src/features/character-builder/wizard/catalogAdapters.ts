@@ -13,21 +13,33 @@ export type ClassConsequenceTileOption = ConsequenceTileOption & {
 export function toClassConsequenceTiles(
   entries: ClassCatalogEntry[],
 ): ClassConsequenceTileOption[] {
+  const idsBySourceKey = new Map(
+    entries.map((entry) => [entry.source_key, entry.id]),
+  )
+
   return entries.flatMap((entry) => {
-    const consequences = entry.facts.flatMap((fact) => {
-      if (!fact.value.trim()) return []
-      if (fact.kind === 'hit_die') return [`Hit die: ${fact.value}`]
-      return [`Reference feature at level ${fact.level} (not granted): ${fact.value}`]
-    })
+    const consequences: string[] = []
+    if (entry.hit_dice) {
+      consequences.push(`Hit die: ${entry.hit_dice}`)
+    }
+    for (const feature of entry.features ?? []) {
+      const name = feature.name?.trim()
+      if (!name) continue
+      const level = feature.gained_at?.[0]?.level
+      const prefix = level != null ? `Reference feature at level ${level} (not granted)` : 'Reference feature (not granted)'
+      consequences.push(`${prefix}: ${name}`)
+    }
     if (consequences.length === 0) return []
 
     return [{
       id: entry.id,
       label: entry.name,
-      summary: '',
+      summary: entry.description ?? '',
       consequences,
-      provenance: [entry.source, entry.publisher, entry.edition].join(' · '),
-      parentId: entry.parent_id,
+      provenance: [entry.source, entry.publisher, entry.edition].filter(Boolean).join(' · '),
+      parentId: entry.subclass_of
+        ? idsBySourceKey.get(entry.subclass_of.key) ?? entry.subclass_of.key
+        : null,
     }]
   })
 }
@@ -37,13 +49,17 @@ function speciesProvenance(species: Species): string | undefined {
 }
 
 export function toSpeciesConsequenceTile(species: Species): ConsequenceTileOption {
+  const summary = species.description?.trim() || species.residual?.desc?.trim() || ''
+  const traits = species.residual?.traits ?? []
+  const consequences = traits
+    .map((trait) => (trait.name ? `${trait.name}: ${trait.desc}` : trait.desc))
+    .filter((line) => line.trim().length > 0)
+
   return {
     id: species.id,
     label: species.name,
-    summary: species.description,
-    consequences: species.character_creation_implications
-      ? [species.character_creation_implications]
-      : [],
+    summary,
+    consequences,
     provenance: speciesProvenance(species),
   }
 }
@@ -61,14 +77,9 @@ function weaponProvenance(weapon: Weapon): string | undefined {
 }
 
 export function toWeaponConsequenceTile(weapon: Weapon): ConsequenceTileOption {
-  const rangedWeapon = weapon as Weapon & {
-    range?: number
-    long_range?: number
-    distance_unit?: string | null
-  }
   const damage = [weapon.damage_dice, weapon.damage_type].filter(Boolean).join(' ')
-  const range = typeof rangedWeapon.range === 'number'
-    ? `${rangedWeapon.range}${typeof rangedWeapon.long_range === 'number' ? `/${rangedWeapon.long_range}` : ''}${rangedWeapon.distance_unit ? ` ${rangedWeapon.distance_unit}` : ''}`
+  const range = weapon.range > 0
+    ? `${weapon.range}${weapon.long_range > 0 ? `/${weapon.long_range}` : ''}${weapon.distance_unit ? ` ${weapon.distance_unit}` : ''}`
     : ''
   const consequences = [
     damage ? `Damage: ${damage}` : '',
@@ -95,10 +106,6 @@ export function applyWeaponToItem(
   item: CharacterWeaponItem,
   weapon: Weapon,
 ): CharacterWeaponItem {
-  const rangedWeapon = weapon as Weapon & {
-    range?: number
-    long_range?: number
-  }
   return {
     ...item,
     weapon_slug: weapon.id,
@@ -107,8 +114,8 @@ export function applyWeaponToItem(
     damage_dice: weapon.damage_dice ?? item.damage_dice,
     damage_type: weapon.damage_type ?? item.damage_type,
     weapon_properties: [...weapon.properties],
-    range_normal: rangedWeapon.range ?? item.range_normal,
-    range_long: rangedWeapon.long_range ?? item.range_long,
+    range_normal: weapon.range || item.range_normal,
+    range_long: weapon.long_range || item.range_long,
   }
 }
 

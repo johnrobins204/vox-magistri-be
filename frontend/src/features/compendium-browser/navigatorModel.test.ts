@@ -27,9 +27,10 @@ function species(
     source: "test",
     publisher: null,
     third_party: thirdParty,
-    creature_type: "Humanoid",
+    source_key: id,
+    document_key: "test",
+    document_version: null,
     description: "",
-    character_creation_implications: "",
   };
 }
 
@@ -46,8 +47,15 @@ function classEntry(
     publisher: "test",
     third_party: false,
     source_key: id,
-    parent_id: parentId,
-    facts: hitDie ? [{ kind: "hit_die", value: hitDie, level: null }] : [],
+    document_key: "test",
+    document_version: null,
+    caster_type: "NONE",
+    description: "",
+    features: [],
+    hit_dice: hitDie ?? null,
+    primary_abilities: [],
+    saving_throws: [],
+    subclass_of: parentId ? { key: parentId, name: parentId } : null,
   };
 }
 
@@ -56,9 +64,19 @@ function weapon(id: string, damageType: string | null): Weapon {
     id,
     name: id,
     edition: "5.5e",
+    source: "test",
+    publisher: null,
     third_party: false,
+    source_key: id,
+    document_key: "test",
+    document_version: null,
     damage_dice: "1d8",
     damage_type: damageType,
+    distance_unit: "feet",
+    is_improvised: false,
+    is_simple: false,
+    long_range: 0,
+    range: 0,
     properties: [],
   };
 }
@@ -211,8 +229,8 @@ describe("buildNavigatorGroups", () => {
     ]);
     expect(buildNavigatorGroups("classes", [orphan], all)).toEqual([
       {
-        key: orphan.id,
-        label: orphan.name,
+        key: "missing-parent",
+        label: "missing-parent",
         items: [orphan],
       },
     ]);
@@ -296,7 +314,7 @@ describe("buildNavigatorGroups", () => {
 
     const root = classEntry("Fighter", null, "d10");
     const child = classEntry("Champion", root.id);
-    expect(summarizeEntry("species", species("Elf", "5.5e"))).toBe("Humanoid");
+    expect(summarizeEntry("species", species("Elf", "5.5e"))).toBe("");
     expect(summarizeEntry("classes", root, [root, child])).toBe(
       "Hit die: d10",
     );
@@ -320,7 +338,7 @@ describe("buildNavigatorGroups", () => {
           { name: "Skill", description: "", type: "proficiency" },
         ]),
       ),
-    ).toBe("Benefits: 1");
-    expect(summarizeEntry("backgrounds", background("None", null))).toBe("");
+    ).toBe("test");
+    expect(summarizeEntry("backgrounds", background("None", null))).toBe("test");
   });
 });

@@ -13,10 +13,10 @@ from app.intelligence.adjudication import (
     parse_narrator_output,
 )
 from app.intelligence.prompts import (
-    NarratorVoiceParams,
     build_adjudication_narrator_prompt,
     build_adjudication_prompt,
 )
+from app.intelligence.voice_types import VoiceParams
 from app.intelligence.workflows.contracts import WorkflowSubmission
 from app.schemas.adjudication import (
     AdjudicationOutcome,
@@ -49,7 +49,7 @@ class _WorkflowContract(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
 
-class NarratorVoiceContract(_WorkflowContract):
+class VoiceContract(_WorkflowContract):
     tone: str
     dm_persona: str
     verbosity: str
@@ -57,22 +57,22 @@ class NarratorVoiceContract(_WorkflowContract):
     consequence_level: str
 
     @classmethod
-    def from_params(cls, value: NarratorVoiceParams) -> NarratorVoiceContract:
+    def from_params(cls, value: VoiceParams) -> VoiceContract:
         return cls.model_validate(asdict(value))
 
-    def to_params(self) -> NarratorVoiceParams:
-        return NarratorVoiceParams(**self.model_dump())
+    def to_params(self) -> VoiceParams:
+        return VoiceParams(**self.model_dump())
 
 
 class AdjudicationWorkflowInput(_WorkflowContract):
     state: AdjudicationState
-    voice: NarratorVoiceContract
+    voice: VoiceContract
     enable_adjudication: bool = True
 
 
 class AdjudicationStepOutput(_WorkflowContract):
     state: AdjudicationState
-    voice: NarratorVoiceContract
+    voice: VoiceContract
     adjudication: AdjudicationOutcome
     fallbacks: list[Fallback] = Field(default_factory=list)
 
@@ -146,6 +146,7 @@ def _fallback_outcome(state: AdjudicationState) -> AdjudicationOutcome:
     ]
     targets = _extract_evidence_targets(evidence_dicts)
     return _resolve_evidence_outcome(evidence_dicts, targets)
+
 
 def _fallback_narration(outcome: AdjudicationOutcome) -> NarratorOutcome:
     if outcome.outcome == "success":
@@ -255,10 +256,10 @@ class AdjudicationPipeline:
         self,
         inference: InferenceService,
         enable_adjudication: bool = True,
-        voice: NarratorVoiceParams | None = None,
+        voice: VoiceParams | None = None,
         *,
         prompts: PromptSettings | None = None,
-        narrator_voice: NarratorVoiceParams | None = None,
+        narrator_voice: VoiceParams | None = None,
     ):
         if prompts is not None:
             enable_adjudication = bool(prompts.enable_adjudication)
@@ -266,7 +267,7 @@ class AdjudicationPipeline:
         selected_voice = narrator_voice if narrator_voice is not None else voice
         if selected_voice is None and prompts is not None:
             dm_voice = prompts.dm_voice
-            selected_voice = NarratorVoiceParams(
+            selected_voice = VoiceParams(
                 tone=dm_voice.tone,
                 dm_persona=dm_voice.persona,
                 verbosity=prompts.verbosity_default,
@@ -278,31 +279,31 @@ class AdjudicationPipeline:
         self.voice = selected_voice
         self.message_id: str | None = None
 
-    def _default_voice(self) -> NarratorVoiceParams:
+    def _default_voice(self) -> VoiceParams:
         voice = self.voice
-        if isinstance(voice, NarratorVoiceParams):
+        if isinstance(voice, VoiceParams):
             return voice
         if voice is not None:
-            raise TypeError("voice must be a NarratorVoiceParams")
-        return NarratorVoiceParams("neutral", "classic_dm", "normal", "balanced", "moderate")
+            raise TypeError("voice must be a VoiceParams")
+        return VoiceParams("neutral", "classic_dm", "normal", "balanced", "moderate")
 
     def run(
         self,
         state: AdjudicationState,
-        voice: NarratorVoiceParams | None = None,
+        voice: VoiceParams | None = None,
     ) -> PipelineResult:
         if not isinstance(state, AdjudicationState):
             raise TypeError("state must be an AdjudicationState")
 
         selected_voice = voice if voice is not None else self._default_voice()
-        if not isinstance(selected_voice, NarratorVoiceParams):
-            raise TypeError("voice must be a NarratorVoiceParams")
+        if not isinstance(selected_voice, VoiceParams):
+            raise TypeError("voice must be a VoiceParams")
         output = self.inference.submit_workflow(
             WorkflowSubmission(
                 workflow="adjudication_narration",
                 input=AdjudicationWorkflowInput(
                     state=state,
-                    voice=NarratorVoiceContract.from_params(selected_voice),
+                    voice=VoiceContract.from_params(selected_voice),
                     enable_adjudication=self.enable_adjudication,
                 ).model_dump(mode="json"),
             ),

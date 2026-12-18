@@ -1,0 +1,40 @@
+{
+  "model": "llama3.1:8b",
+  "template": "compendium_v1",
+  "creature": "Crab",
+  "attempts": 3,
+  "messages": [
+    {
+      "role": "system",
+      "content": "### Vox Magistri Compendium Voice\n- **Perspective:** Third-person present tense in-world naturalist and chronicler ('it moves', 'adventurers feel'). Never use 'you', 'your', past-tense narration, or meta-game terms ('CR', 'DC', 'HP', 'AC', 'turn', 'statblock', 'roll', 'saving throw').\n- **Tone:** Grounded, atmospheric, and brisk. Favor concrete sensory details (weight, light, sound, smell, texture) over melodrama or purple prose.\n- **Mechanics Translation:** Translate mechanical terms into observable physical effects (e.g., instead of 'fire resistance', describe flames licking across its hide without scorching it; instead of '14 slashing damage', describe steel biting deep enough to stagger it).\n- **Forbidden Words:** Do not use \"lurk\", \"lurks\", \"lurking\", \"eldritch\", \"nightmarish\", \"tapestry\", \"symphony\", \"palpable\", \"dance of\", \"testament to\", \"echoes of\", \"unspoken\".\n- **Style Guardrails:** Do not invent unstated history, civilizations, factions, or items. Do not use rhetorical questions. Do not end with a dramatic warning or 'What do you do?'.\n- **Sample Cadence (unrelated scene, match tone only):** \"Rain beads along the iron latch, cold enough to numb knuckles as it clicks open. Inside, the hearth has burned down to gray ash, yet a single stool still rocks slightly against the flagstones. Somewhere past the cellar stairs, wet stone scrapes softly against stone.\"\n\nYou are writing entries for a tabletop RPG creature compendium. Use only the supplied creature data for factual claims. If the creature data lacks physical measurements or coloration, keep descriptions general and consistent with its Classification (e.g., do not give a snake legs)."
+    },
+    {
+      "role": "user",
+      "content": "Write an engaging, atmospheric compendium entry for this creature.\nInclude these four sections:\n1. **Opening Hook:** What its nature, form, and presence imply—without inventing unstated history.\n2. **Appearance & Behavior:** Observable physical traits, movement, and habits.\n3. **In Combat:** How it actually fights, using only the capabilities listed below.\n4. **The Encounter:** What adventurers physically experience when facing it.\n\nCreature data:\n# Crab\n**Classification:** Tiny Beast chaotic evil\n**Vitals:** AC 12, HP 2, CR 0.0\n**Speed:** walk 20 feet, swim 20 feet\n**Abilities:** STR 2, DEX 10, CON 10, INT 1, WIS 8, CHA 4\n\n## Traits\n- **Amphibious:** The crab can breathe air and water.\n\n## Actions\n- **Claws:** Melee Weapon Attack: reach 5 ft., one target. Hit: 1 bludgeoning damage. If this damage would reduce a Small or larger target to 0 hit points the target takes no damage from this attack.\n\nReminder: Ground every factual claim strictly in the creature data above. Do not invent mechanics, damage types, or lore. Write strictly in third-person present tense (\"it moves\", \"adventurers feel\"). Never use \"you\", \"your\", past-tense narration, or dice/DC values. Begin directly with the entry."
+    },
+    {
+      "role": "assistant",
+      "content": "### The Coastal Menace\n- **Opening Hook:** As it emerges from the tide's froth, its chipped carapace glints like a discarded coin in the sunlight. Its very presence seems to bring the air closer to the stench of salt and decay.\n\n  It moves with an unsettling deliberateness across wet sand or through shallow waters, its gaze darting back and forth as if seeking some unknown threat.\n  \n- **Appearance & Behavior:** The crab's shell is mottled gray-brown, worn smooth in places where it has been exposed to the elements. Its legs splay out from beneath it with an unnatural sprawl, giving it a clumsy appearance that belies its surprising speed when chasing prey. It scuttles sideways through sand or water, pausing often to sniff the air.\n\n- **In Combat:** The crab lunges forward with its claws snapping wildly at any target within reach. If this damage would reduce a Small or larger creature to 0 hit points, they take no harm from the attack.\n\n- **The Encounter:** When adventurers confront it on the beach or in shallow waters, the air grows heavy and thick with the stench of saltwater and decaying matter. The crab's claws snap wildly at their legs as it attempts to pin them down. If an adventurer falls below a certain threshold due to this attack, they feel no pain from its strike but are momentarily frozen by fear or shock."
+    },
+    {
+      "role": "user",
+      "content": "Rewrite the entry above removing these flagged terms: hit points. Keep all other rules, third-person present tense, and the four sections."
+    },
+    {
+      "role": "assistant",
+      "content": "### The Coastal Menace\n- **Opening Hook:** As it emerges from the tide's froth, its chipped carapace glints like a discarded coin in the sunlight. Its very presence seems to bring the air closer to the stench of salt and decay.\n\n  It moves with an unsettling deliberateness across wet sand or through shallow waters, its gaze darting back and forth as if seeking some unknown threat.\n  \n- **Appearance & Behavior:** The crab's shell is mottled gray-brown, worn smooth in places where it has been exposed to the elements. Its legs splay out from beneath it with an unnatural sprawl, giving it a clumsy appearance that belies its surprising speed when chasing prey. It scuttles sideways through sand or water, pausing often to sniff the air.\n\n- **In Combat:** The crab lunges forward with its claws snapping wildly at any target within reach. If this damage would reduce a creature to 0 hit points, they take no harm from the attack, though their footing may falter for an instant.\n\n- **The Encounter:** When adventurers confront it on the beach or in shallow waters, the air grows heavy and thick with the stench of saltwater and decaying matter. The crab's claws snap wildly at their legs as it attempts to pin them down. If they stumble backward under its assault, the waves lap gently against their feet, a stark contrast to the chaos unfolding above."
+    },
+    {
+      "role": "user",
+      "content": "Rewrite the entry above removing these flagged terms: hit points. Keep all other rules, third-person present tense, and the four sections."
+    }
+  ],
+  "audit": {
+    "forbidden_hits": [],
+    "second_person_hits": [],
+    "mechanics_leaks": [
+      "hit points"
+    ]
+  },
+  "response": "### The Coastal Menace\n- **Opening Hook:** As it emerges from the tide's froth, its chipped carapace glints like a discarded coin in the sunlight. Its very presence seems to bring the air closer to the stench of salt and decay.\n\n  It moves with an unsettling deliberateness across wet sand or through shallow waters, its gaze darting back and forth as if seeking some unknown threat.\n  \n- **Appearance & Behavior:** The crab's shell is mottled gray-brown, worn smooth in places where it has been exposed to the elements. Its legs splay out from beneath it with an unnatural sprawl, giving it a clumsy appearance that belies its surprising speed when chasing prey. It scuttles sideways through sand or water, pausing often to sniff the air.\n\n- **In Combat:** The crab lunges forward with its claws snapping wildly at any target within reach. If this damage would reduce a creature to 0 hit points is rephrased as: When it lands such an attack, its target stumbles backward for an instant, off balance from the unexpected blow.\n\n- **The Encounter:** When adventurers confront it on the beach or in shallow waters, the air grows heavy and thick with the stench of saltwater and decaying matter. The crab's claws snap wildly at their legs as it attempts to pin them down. Its shell scrapes against nearby rocks, sending tiny puffs of sand into the air."
+}

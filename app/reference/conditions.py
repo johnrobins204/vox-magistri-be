@@ -1,11 +1,11 @@
 """Condition model for the open5e conditions dataset."""
 
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-CONDITIONS_PATH = Path(__file__).resolve().parent / "conditions.json"
+CONDITIONS_PATH = Path(__file__).resolve().parent / "conditions.jsonl"
 
 
 class Condition(BaseModel):
@@ -18,4 +18,7 @@ class Condition(BaseModel):
     publisher: str | None
     third_party: bool
     source_key: str
-    description: str
+    description: str = ""
+    document_key: str = ""
+    document_version: str | None = None
+    residual: dict[str, Any] = Field(default_factory=dict)

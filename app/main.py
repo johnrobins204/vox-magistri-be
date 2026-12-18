@@ -55,7 +55,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 1
 
     try:
-        app = create_app(services=services)
+        app = create_app(services=services, debug_enabled=args.debug)
     except Exception:
         logger.exception("Failed to create FastAPI app")
         return 1

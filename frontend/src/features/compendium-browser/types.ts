@@ -66,6 +66,17 @@ export interface CompendiumModuleClasses {
   compendiumDetail: string;
   compendiumDetailPlaceholder: string;
   compendiumDetailBack: string;
+  compendiumDetailTabs: string;
+  compendiumDetailTab: string;
+  narrativePane: string;
+  narrativeState: string;
+  narrativeHeading: string;
+  narrativeProse: string;
+  narrativeMeta: string;
+  narrativeEvidence: string;
+  narrativePrompt: string;
+  narrativePromptMessages: string;
+  narrativePromptMessage: string;
   entryCard: string;
   entryCardHeader: string;
   entryCardTitleGroup: string;

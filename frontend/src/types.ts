@@ -588,13 +588,18 @@ export interface ClassNamedValue {
   name: string;
 }
 
+export interface ClassFeatureTableRow {
+  level: number;
+  column_value: string;
+}
+
 export interface ClassFeature {
   key: string;
   name: string;
   desc: string;
   feature_type: string;
   gained_at: ClassFeatureGainedAt[];
-  data_for_class_table?: unknown[];
+  data_for_class_table?: ClassFeatureTableRow[];
 }
 
 export interface ClassSubclassRef {
@@ -740,6 +745,59 @@ export interface Creature extends ReferenceRecordBase {
 export interface CreatureListResp {
   creatures: Creature[];
 }
+
+export interface CreatureNarrativeAudit {
+  forbidden_hits: string[];
+  mechanics_leaks: string[];
+  second_person_hits: string[];
+}
+
+export interface CreatureNarrativeMessage {
+  role: string;
+  content: string;
+}
+
+export interface CreatureNarrativeBase {
+  debug_enabled: boolean;
+  document_key: string | null;
+  document_version: string | null;
+  id: string;
+  name: string;
+  publisher: string | null;
+  source: string | null;
+  source_file?: string | null;
+  source_key: string;
+}
+
+export interface CreatureNarrativeClean extends CreatureNarrativeBase {
+  state: "clean";
+  audit: CreatureNarrativeAudit;
+  model: string;
+  messages: CreatureNarrativeMessage[];
+  narrative: string;
+  source_file: string;
+  template: string;
+}
+
+export interface CreatureNarrativeNeedsReview extends CreatureNarrativeBase {
+  state: "needs_review";
+  evidence: CreatureNarrativeAudit;
+  model: string;
+  reason: string;
+  source_file: string;
+  template: string;
+}
+
+export interface CreatureNarrativeUnavailable extends CreatureNarrativeBase {
+  state: "unavailable";
+  evidence: Record<string, unknown>;
+  reason: string;
+}
+
+export type CreatureNarrativeResp =
+  | CreatureNarrativeClean
+  | CreatureNarrativeNeedsReview
+  | CreatureNarrativeUnavailable;
 
 export interface ToolInfo {
   name: string;

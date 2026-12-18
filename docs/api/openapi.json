@@ -1167,20 +1167,20 @@
         }
       }
     },
-    "/api/v1/reference/backgrounds": {
+    "/api/v1/reference/inventory": {
       "get": {
         "tags": [
           "reference"
         ],
-        "summary": "List Backgrounds",
-        "operationId": "list_backgrounds_api_v1_reference_backgrounds_get",
+        "summary": "Catalog Inventory",
+        "operationId": "catalog_inventory_api_v1_reference_inventory_get",
         "responses": {
           "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/BackgroundListResp"
+                  "$ref": "#/components/schemas/ReferenceCatalogInventoryResp"
                 }
               }
             }
@@ -1188,20 +1188,20 @@
         }
       }
     },
-    "/api/v1/reference/classes": {
+    "/api/v1/reference/reconciliation": {
       "get": {
         "tags": [
           "reference"
         ],
-        "summary": "List Classes",
-        "operationId": "list_classes_api_v1_reference_classes_get",
+        "summary": "Catalog Reconciliation",
+        "operationId": "catalog_reconciliation_api_v1_reference_reconciliation_get",
         "responses": {
           "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ClassesListResp"
+                  "$ref": "#/components/schemas/ReferenceCatalogReconciliationResp"
                 }
               }
             }
@@ -1209,20 +1209,47 @@
         }
       }
     },
-    "/api/v1/reference/species": {
+    "/api/v1/reference/creatures/{id}/narrative": {
       "get": {
         "tags": [
           "reference"
         ],
-        "summary": "List Species",
-        "operationId": "list_species_api_v1_reference_species_get",
+        "summary": "Get Creature Narrative",
+        "operationId": "get_creature_narrative_api_v1_reference_creatures__id__narrative_get",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Id"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SpeciesListResp"
+                  "$ref": "#/components/schemas/CreatureNarrativeResp"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Creature not found"
+          },
+          "503": {
+            "description": "Catalog error"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -1230,62 +1257,64 @@
         }
       }
     },
-    "/api/v1/reference/weapons": {
+    "/api/v1/reference/{dataset}": {
       "get": {
         "tags": [
           "reference"
         ],
-        "summary": "List Weapons",
-        "operationId": "list_weapons_api_v1_reference_weapons_get",
+        "summary": "List Catalog Dataset",
+        "operationId": "list_catalog_dataset_api_v1_reference__dataset__get",
+        "parameters": [
+          {
+            "name": "dataset",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Dataset"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Page Size"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/WeaponListResp"
+                  "$ref": "#/components/schemas/ReferenceCatalogPageResp"
                 }
               }
             }
-          }
-        }
-      }
-    },
-    "/api/v1/reference/rules": {
-      "get": {
-        "tags": [
-          "reference"
-        ],
-        "summary": "List Rules",
-        "operationId": "list_rules_api_v1_reference_rules_get",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
+          },
+          "422": {
+            "description": "Validation Error",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/RuleListResp"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/reference/creatures": {
-      "get": {
-        "tags": [
-          "reference"
-        ],
-        "summary": "List Creatures",
-        "operationId": "list_creatures_api_v1_reference_creatures_get",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CreatureListResp"
+                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -2904,6 +2933,134 @@
         ],
         "title": "AddConditionCommand"
       },
+      "Armor": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "edition": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "5e",
+                  "5.5e"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edition"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "publisher": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Publisher"
+          },
+          "third_party": {
+            "type": "boolean",
+            "title": "Third Party"
+          },
+          "source_key": {
+            "type": "string",
+            "title": "Source Key"
+          },
+          "category": {
+            "type": "string",
+            "title": "Category"
+          },
+          "ac_base": {
+            "type": "integer",
+            "title": "Ac Base"
+          },
+          "ac_add_dexmod": {
+            "type": "boolean",
+            "title": "Ac Add Dexmod"
+          },
+          "ac_cap_dexmod": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ac Cap Dexmod"
+          },
+          "grants_stealth_disadvantage": {
+            "type": "boolean",
+            "title": "Grants Stealth Disadvantage"
+          },
+          "strength_score_required": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Strength Score Required"
+          },
+          "document_key": {
+            "type": "string",
+            "title": "Document Key",
+            "default": ""
+          },
+          "document_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Version"
+          },
+          "residual": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Residual"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "edition",
+          "source",
+          "publisher",
+          "third_party",
+          "source_key",
+          "category",
+          "ac_base",
+          "ac_add_dexmod",
+          "ac_cap_dexmod",
+          "grants_stealth_disadvantage",
+          "strength_score_required"
+        ],
+        "title": "Armor"
+      },
       "ArmorItem": {
         "properties": {
           "updated_at": {
@@ -3108,6 +3265,27 @@
               }
             ],
             "title": "Benefits"
+          },
+          "document_key": {
+            "type": "string",
+            "title": "Document Key",
+            "default": ""
+          },
+          "document_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Version"
+          },
+          "residual": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Residual"
           }
         },
         "additionalProperties": false,
@@ -3143,24 +3321,6 @@
           "type"
         ],
         "title": "BackgroundBenefit"
-      },
-      "BackgroundListResp": {
-        "properties": {
-          "backgrounds": {
-            "items": {
-              "$ref": "#/components/schemas/Background"
-            },
-            "type": "array",
-            "title": "Backgrounds"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "backgrounds"
-        ],
-        "title": "BackgroundListResp",
-        "description": "Read-only backgrounds catalog envelope."
       },
       "BonusStep": {
         "properties": {
@@ -3531,6 +3691,148 @@
           "spell_id"
         ],
         "title": "CastStep"
+      },
+      "CatalogEntry": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/Armor"
+          },
+          {
+            "$ref": "#/components/schemas/Background"
+          },
+          {
+            "$ref": "#/components/schemas/ClassCatalogEntry"
+          },
+          {
+            "$ref": "#/components/schemas/Condition"
+          },
+          {
+            "$ref": "#/components/schemas/Creature"
+          },
+          {
+            "$ref": "#/components/schemas/Feat"
+          },
+          {
+            "$ref": "#/components/schemas/MagicItem"
+          },
+          {
+            "$ref": "#/components/schemas/Rule"
+          },
+          {
+            "$ref": "#/components/schemas/Section"
+          },
+          {
+            "$ref": "#/components/schemas/Species"
+          },
+          {
+            "$ref": "#/components/schemas/Spell"
+          },
+          {
+            "$ref": "#/components/schemas/Weapon"
+          }
+        ]
+      },
+      "CatalogInventoryDataset": {
+        "properties": {
+          "dataset": {
+            "$ref": "#/components/schemas/DatasetName"
+          },
+          "file": {
+            "type": "string",
+            "title": "File"
+          },
+          "source_count": {
+            "type": "integer",
+            "title": "Source Count"
+          },
+          "output_count": {
+            "type": "integer",
+            "title": "Output Count"
+          },
+          "rejection_count": {
+            "type": "integer",
+            "title": "Rejection Count"
+          },
+          "line_count": {
+            "type": "integer",
+            "title": "Line Count"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "dataset",
+          "file",
+          "source_count",
+          "output_count",
+          "rejection_count",
+          "line_count"
+        ],
+        "title": "CatalogInventoryDataset"
+      },
+      "CatalogReconciliationDataset": {
+        "properties": {
+          "dataset": {
+            "$ref": "#/components/schemas/DatasetName"
+          },
+          "output_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Output Count"
+          },
+          "rejection_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Rejection Count"
+          },
+          "source_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Source Count"
+          },
+          "status": {
+            "type": "string",
+            "const": "reconciled",
+            "title": "Status"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "dataset",
+          "output_count",
+          "rejection_count",
+          "source_count",
+          "status"
+        ],
+        "title": "CatalogReconciliationDataset"
+      },
+      "CatalogTotals": {
+        "properties": {
+          "output_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Output Count"
+          },
+          "rejection_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Rejection Count"
+          },
+          "source_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Source Count"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "output_count",
+          "rejection_count",
+          "source_count"
+        ],
+        "title": "CatalogTotals"
       },
       "Character": {
         "properties": {
@@ -4399,8 +4701,18 @@
             "title": "Name"
           },
           "edition": {
-            "type": "string",
-            "const": "5.5e",
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "5e",
+                  "5.5e"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Edition"
           },
           "source": {
@@ -4409,19 +4721,45 @@
             "title": "Source"
           },
           "publisher": {
-            "type": "string",
-            "minLength": 1,
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Publisher"
           },
           "third_party": {
             "type": "boolean",
-            "const": false,
             "title": "Third Party"
           },
           "source_key": {
             "type": "string",
             "minLength": 1,
             "title": "Source Key"
+          },
+          "document_key": {
+            "type": "string",
+            "title": "Document Key",
+            "default": ""
+          },
+          "document_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Version"
+          },
+          "residual": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Residual"
           },
           "parent_id": {
             "anyOf": [
@@ -4440,8 +4778,84 @@
               "$ref": "#/components/schemas/ClassFact"
             },
             "type": "array",
-            "minItems": 1,
             "title": "Facts"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "default": ""
+          },
+          "caster_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Caster Type"
+          },
+          "hit_dice": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hit Dice"
+          },
+          "primary_abilities": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "additionalProperties": true,
+                  "type": "object"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Primary Abilities"
+          },
+          "saving_throws": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "additionalProperties": true,
+                  "type": "object"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Saving Throws"
+          },
+          "features": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Features"
+          },
+          "subclass_of": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subclass Of"
           }
         },
         "additionalProperties": false,
@@ -4449,12 +4863,9 @@
         "required": [
           "id",
           "name",
-          "edition",
           "source",
-          "publisher",
           "third_party",
-          "source_key",
-          "facts"
+          "source_key"
         ],
         "title": "ClassCatalogEntry"
       },
@@ -4540,24 +4951,6 @@
         ],
         "title": "ClassLevel",
         "description": "Single class track supporting single-class and multiclass characters."
-      },
-      "ClassesListResp": {
-        "properties": {
-          "classes": {
-            "items": {
-              "$ref": "#/components/schemas/ClassCatalogEntry"
-            },
-            "type": "array",
-            "title": "Classes"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "classes"
-        ],
-        "title": "ClassesListResp",
-        "description": "Read-only class and subclass catalog envelope."
       },
       "CombatParticipant": {
         "properties": {
@@ -4715,6 +5108,95 @@
           "committed_at"
         ],
         "title": "CommittedTurnResp"
+      },
+      "Condition": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "edition": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "5e",
+                  "5.5e"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edition"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "publisher": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Publisher"
+          },
+          "third_party": {
+            "type": "boolean",
+            "title": "Third Party"
+          },
+          "source_key": {
+            "type": "string",
+            "title": "Source Key"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "default": ""
+          },
+          "document_key": {
+            "type": "string",
+            "title": "Document Key",
+            "default": ""
+          },
+          "document_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Version"
+          },
+          "residual": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Residual"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "edition",
+          "source",
+          "publisher",
+          "third_party",
+          "source_key"
+        ],
+        "title": "Condition"
       },
       "ConsumableItem": {
         "properties": {
@@ -5104,6 +5586,27 @@
             },
             "type": "array",
             "title": "Legendary Actions"
+          },
+          "document_key": {
+            "type": "string",
+            "title": "Document Key",
+            "default": ""
+          },
+          "document_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Version"
+          },
+          "residual": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Residual"
           }
         },
         "additionalProperties": false,
@@ -5120,23 +5623,407 @@
         ],
         "title": "Creature"
       },
-      "CreatureListResp": {
+      "CreatureNarrativeAuditResp": {
         "properties": {
-          "creatures": {
+          "forbidden_hits": {
             "items": {
-              "$ref": "#/components/schemas/Creature"
+              "type": "string"
             },
             "type": "array",
-            "title": "Creatures"
+            "title": "Forbidden Hits"
+          },
+          "mechanics_leaks": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Mechanics Leaks"
+          },
+          "second_person_hits": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Second Person Hits"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "creatures"
+          "forbidden_hits",
+          "mechanics_leaks",
+          "second_person_hits"
         ],
-        "title": "CreatureListResp",
-        "description": "Read-only creature catalog envelope."
+        "title": "CreatureNarrativeAuditResp"
+      },
+      "CreatureNarrativeCleanResp": {
+        "properties": {
+          "debug_enabled": {
+            "type": "boolean",
+            "title": "Debug Enabled"
+          },
+          "document_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Key"
+          },
+          "document_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Version"
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "publisher": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Publisher"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "source_file": {
+            "type": "string",
+            "title": "Source File"
+          },
+          "source_key": {
+            "type": "string",
+            "title": "Source Key"
+          },
+          "state": {
+            "type": "string",
+            "const": "clean",
+            "title": "State"
+          },
+          "audit": {
+            "$ref": "#/components/schemas/CreatureNarrativeAuditResp"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "messages": {
+            "items": {
+              "$ref": "#/components/schemas/CreatureNarrativeMessageResp"
+            },
+            "type": "array",
+            "title": "Messages"
+          },
+          "narrative": {
+            "type": "string",
+            "title": "Narrative"
+          },
+          "template": {
+            "type": "string",
+            "title": "Template"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "debug_enabled",
+          "document_key",
+          "document_version",
+          "id",
+          "name",
+          "publisher",
+          "source",
+          "source_file",
+          "source_key",
+          "state",
+          "audit",
+          "model",
+          "messages",
+          "narrative",
+          "template"
+        ],
+        "title": "CreatureNarrativeCleanResp"
+      },
+      "CreatureNarrativeMessageResp": {
+        "properties": {
+          "role": {
+            "type": "string",
+            "title": "Role"
+          },
+          "content": {
+            "type": "string",
+            "title": "Content"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "role",
+          "content"
+        ],
+        "title": "CreatureNarrativeMessageResp"
+      },
+      "CreatureNarrativeNeedsReviewResp": {
+        "properties": {
+          "debug_enabled": {
+            "type": "boolean",
+            "title": "Debug Enabled"
+          },
+          "document_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Key"
+          },
+          "document_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Version"
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "publisher": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Publisher"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "source_file": {
+            "type": "string",
+            "title": "Source File"
+          },
+          "source_key": {
+            "type": "string",
+            "title": "Source Key"
+          },
+          "state": {
+            "type": "string",
+            "const": "needs_review",
+            "title": "State"
+          },
+          "evidence": {
+            "$ref": "#/components/schemas/CreatureNarrativeAuditResp"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "template": {
+            "type": "string",
+            "title": "Template"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "debug_enabled",
+          "document_key",
+          "document_version",
+          "id",
+          "name",
+          "publisher",
+          "source",
+          "source_file",
+          "source_key",
+          "state",
+          "evidence",
+          "model",
+          "reason",
+          "template"
+        ],
+        "title": "CreatureNarrativeNeedsReviewResp"
+      },
+      "CreatureNarrativeResp": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/CreatureNarrativeCleanResp"
+          },
+          {
+            "$ref": "#/components/schemas/CreatureNarrativeNeedsReviewResp"
+          },
+          {
+            "$ref": "#/components/schemas/CreatureNarrativeUnavailableResp"
+          }
+        ],
+        "title": "CreatureNarrativeResp",
+        "description": "Discriminated audited creature-narrative read contract.",
+        "discriminator": {
+          "propertyName": "state",
+          "mapping": {
+            "clean": "#/components/schemas/CreatureNarrativeCleanResp",
+            "needs_review": "#/components/schemas/CreatureNarrativeNeedsReviewResp",
+            "unavailable": "#/components/schemas/CreatureNarrativeUnavailableResp"
+          }
+        }
+      },
+      "CreatureNarrativeUnavailableResp": {
+        "properties": {
+          "debug_enabled": {
+            "type": "boolean",
+            "title": "Debug Enabled"
+          },
+          "document_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Key"
+          },
+          "document_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Version"
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "publisher": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Publisher"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "source_file": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source File"
+          },
+          "source_key": {
+            "type": "string",
+            "title": "Source Key"
+          },
+          "state": {
+            "type": "string",
+            "const": "unavailable",
+            "title": "State"
+          },
+          "evidence": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Evidence"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "debug_enabled",
+          "document_key",
+          "document_version",
+          "id",
+          "name",
+          "publisher",
+          "source",
+          "source_key",
+          "state",
+          "evidence",
+          "reason"
+        ],
+        "title": "CreatureNarrativeUnavailableResp"
       },
       "CurrencyPurse": {
         "properties": {
@@ -5240,6 +6127,23 @@
           "amount"
         ],
         "title": "DamageCommand"
+      },
+      "DatasetName": {
+        "type": "string",
+        "enum": [
+          "armor",
+          "backgrounds",
+          "classes",
+          "conditions",
+          "creatures",
+          "feats",
+          "magicitems",
+          "rules",
+          "sections",
+          "species",
+          "spells",
+          "weapons"
+        ]
       },
       "EconomyCombatStats": {
         "properties": {
@@ -5613,6 +6517,163 @@
         "type": "object",
         "title": "EquipmentLoadout",
         "description": "Manages equipped weapons, armor, shield, wondrous gear, and attunement."
+      },
+      "Feat": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "edition": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "5e",
+                  "5.5e"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edition"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "publisher": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Publisher"
+          },
+          "third_party": {
+            "type": "boolean",
+            "title": "Third Party"
+          },
+          "source_key": {
+            "type": "string",
+            "title": "Source Key"
+          },
+          "type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Type"
+          },
+          "prerequisite": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prerequisite"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "benefits": {
+            "items": {
+              "$ref": "#/components/schemas/FeatBenefit"
+            },
+            "type": "array",
+            "title": "Benefits"
+          },
+          "document_key": {
+            "type": "string",
+            "title": "Document Key",
+            "default": ""
+          },
+          "document_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Version"
+          },
+          "residual": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Residual"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "edition",
+          "source",
+          "publisher",
+          "third_party",
+          "source_key",
+          "type",
+          "prerequisite",
+          "description",
+          "benefits"
+        ],
+        "title": "Feat"
+      },
+      "FeatBenefit": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "desc": {
+            "type": "string",
+            "title": "Desc"
+          },
+          "type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "desc"
+        ],
+        "title": "FeatBenefit",
+        "description": "Single benefit granted by a feat."
       },
       "FiniteActionEconomy": {
         "properties": {
@@ -6117,6 +7178,136 @@
           "class_slug"
         ],
         "title": "LevelUpCommand"
+      },
+      "MagicItem": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "edition": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "5e",
+                  "5.5e"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edition"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "publisher": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Publisher"
+          },
+          "third_party": {
+            "type": "boolean",
+            "title": "Third Party"
+          },
+          "source_key": {
+            "type": "string",
+            "title": "Source Key"
+          },
+          "type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Type"
+          },
+          "rarity": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rarity"
+          },
+          "requires_attunement": {
+            "type": "boolean",
+            "title": "Requires Attunement"
+          },
+          "attunement_detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attunement Detail"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "document_key": {
+            "type": "string",
+            "title": "Document Key",
+            "default": ""
+          },
+          "document_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Version"
+          },
+          "residual": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Residual"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "edition",
+          "source",
+          "publisher",
+          "third_party",
+          "source_key",
+          "type",
+          "rarity",
+          "requires_attunement",
+          "attunement_detail",
+          "description"
+        ],
+        "title": "MagicItem"
       },
       "MessageCancelResp": {
         "properties": {
@@ -7286,6 +8477,116 @@
         ],
         "title": "ReactionStep"
       },
+      "ReferenceCatalogInventoryResp": {
+        "properties": {
+          "datasets": {
+            "items": {
+              "$ref": "#/components/schemas/CatalogInventoryDataset"
+            },
+            "type": "array",
+            "title": "Datasets"
+          },
+          "total_source_count": {
+            "type": "integer",
+            "title": "Total Source Count"
+          },
+          "total_output_count": {
+            "type": "integer",
+            "title": "Total Output Count"
+          },
+          "total_rejection_count": {
+            "type": "integer",
+            "title": "Total Rejection Count"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "datasets",
+          "total_source_count",
+          "total_output_count",
+          "total_rejection_count"
+        ],
+        "title": "ReferenceCatalogInventoryResp",
+        "description": "Sanitized generated catalog inventory."
+      },
+      "ReferenceCatalogPageResp": {
+        "properties": {
+          "dataset": {
+            "$ref": "#/components/schemas/DatasetName"
+          },
+          "page": {
+            "type": "integer",
+            "title": "Page"
+          },
+          "page_size": {
+            "type": "integer",
+            "title": "Page Size"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "next_page": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Page"
+          },
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/CatalogEntry"
+            },
+            "type": "array",
+            "title": "Entries"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "dataset",
+          "page",
+          "page_size",
+          "total",
+          "next_page",
+          "entries"
+        ],
+        "title": "ReferenceCatalogPageResp",
+        "description": "Typed paged envelope shared by all generated reference datasets."
+      },
+      "ReferenceCatalogReconciliationResp": {
+        "properties": {
+          "datasets": {
+            "items": {
+              "$ref": "#/components/schemas/CatalogReconciliationDataset"
+            },
+            "type": "array",
+            "title": "Datasets"
+          },
+          "status": {
+            "type": "string",
+            "const": "reconciled",
+            "title": "Status"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/CatalogTotals"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "datasets",
+          "status",
+          "totals"
+        ],
+        "title": "ReferenceCatalogReconciliationResp",
+        "description": "Runtime-accessible generated reconciliation evidence."
+      },
       "RemoveConditionCommand": {
         "properties": {
           "participant_id": {
@@ -7508,6 +8809,27 @@
             },
             "type": "array",
             "title": "Vector"
+          },
+          "document_key": {
+            "type": "string",
+            "title": "Document Key",
+            "default": ""
+          },
+          "document_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Version"
+          },
+          "residual": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Residual"
           }
         },
         "additionalProperties": false,
@@ -7523,24 +8845,6 @@
           "description"
         ],
         "title": "Rule"
-      },
-      "RuleListResp": {
-        "properties": {
-          "rules": {
-            "items": {
-              "$ref": "#/components/schemas/Rule"
-            },
-            "type": "array",
-            "title": "Rules"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "rules"
-        ],
-        "title": "RuleListResp",
-        "description": "Read-only rules catalog envelope."
       },
       "SaveStep": {
         "properties": {
@@ -7628,6 +8932,107 @@
           "dc"
         ],
         "title": "SaveStep"
+      },
+      "Section": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "edition": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "5e",
+                  "5.5e"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edition"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "publisher": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Publisher"
+          },
+          "third_party": {
+            "type": "boolean",
+            "title": "Third Party"
+          },
+          "source_key": {
+            "type": "string",
+            "title": "Source Key"
+          },
+          "parent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "document_key": {
+            "type": "string",
+            "title": "Document Key",
+            "default": ""
+          },
+          "document_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Version"
+          },
+          "residual": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Residual"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "edition",
+          "source",
+          "publisher",
+          "third_party",
+          "source_key",
+          "parent",
+          "description"
+        ],
+        "title": "Section"
       },
       "SessionCreateReq": {
         "properties": {
@@ -7759,17 +9164,246 @@
             "type": "boolean",
             "title": "Third Party"
           },
+          "source_key": {
+            "type": "string",
+            "title": "Source Key",
+            "default": ""
+          },
           "creature_type": {
             "type": "string",
-            "title": "Creature Type"
+            "title": "Creature Type",
+            "default": ""
+          },
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "default": ""
+          },
+          "character_creation_implications": {
+            "type": "string",
+            "title": "Character Creation Implications",
+            "default": ""
+          },
+          "document_key": {
+            "type": "string",
+            "title": "Document Key",
+            "default": ""
+          },
+          "document_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Version"
+          },
+          "residual": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Residual"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "edition",
+          "source",
+          "publisher",
+          "third_party"
+        ],
+        "title": "Species"
+      },
+      "Spell": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "edition": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "5e",
+                  "5.5e"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edition"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "publisher": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Publisher"
+          },
+          "third_party": {
+            "type": "boolean",
+            "title": "Third Party"
+          },
+          "source_key": {
+            "type": "string",
+            "title": "Source Key"
+          },
+          "level": {
+            "type": "integer",
+            "title": "Level"
+          },
+          "school": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "School"
+          },
+          "classes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Classes"
+          },
+          "casting_time": {
+            "type": "string",
+            "title": "Casting Time"
+          },
+          "range": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Range"
+          },
+          "range_text": {
+            "type": "string",
+            "title": "Range Text"
+          },
+          "range_unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Range Unit"
+          },
+          "duration": {
+            "type": "string",
+            "title": "Duration"
+          },
+          "concentration": {
+            "type": "boolean",
+            "title": "Concentration"
+          },
+          "ritual": {
+            "type": "boolean",
+            "title": "Ritual"
+          },
+          "verbal": {
+            "type": "boolean",
+            "title": "Verbal"
+          },
+          "somatic": {
+            "type": "boolean",
+            "title": "Somatic"
+          },
+          "material": {
+            "type": "boolean",
+            "title": "Material"
+          },
+          "material_specified": {
+            "type": "string",
+            "title": "Material Specified"
+          },
+          "saving_throw_ability": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Saving Throw Ability"
+          },
+          "attack_roll": {
+            "type": "boolean",
+            "title": "Attack Roll"
+          },
+          "damage_roll": {
+            "type": "string",
+            "title": "Damage Roll"
+          },
+          "damage_types": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Damage Types"
           },
           "description": {
             "type": "string",
             "title": "Description"
           },
-          "character_creation_implications": {
+          "higher_level": {
             "type": "string",
-            "title": "Character Creation Implications"
+            "title": "Higher Level"
+          },
+          "document_key": {
+            "type": "string",
+            "title": "Document Key",
+            "default": ""
+          },
+          "document_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Version"
+          },
+          "residual": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Residual"
           }
         },
         "additionalProperties": false,
@@ -7781,29 +9415,29 @@
           "source",
           "publisher",
           "third_party",
-          "creature_type",
+          "source_key",
+          "level",
+          "school",
+          "classes",
+          "casting_time",
+          "range",
+          "range_text",
+          "range_unit",
+          "duration",
+          "concentration",
+          "ritual",
+          "verbal",
+          "somatic",
+          "material",
+          "material_specified",
+          "saving_throw_ability",
+          "attack_roll",
+          "damage_roll",
+          "damage_types",
           "description",
-          "character_creation_implications"
+          "higher_level"
         ],
-        "title": "Species"
-      },
-      "SpeciesListResp": {
-        "properties": {
-          "species": {
-            "items": {
-              "$ref": "#/components/schemas/Species"
-            },
-            "type": "array",
-            "title": "Species"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "species"
-        ],
-        "title": "SpeciesListResp",
-        "description": "Read-only species catalog envelope."
+        "title": "Spell"
       },
       "SpellSlotPool": {
         "properties": {
@@ -9158,6 +10792,27 @@
           "is_improvised": {
             "type": "boolean",
             "title": "Is Improvised"
+          },
+          "document_key": {
+            "type": "string",
+            "title": "Document Key",
+            "default": ""
+          },
+          "document_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Version"
+          },
+          "residual": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Residual"
           }
         },
         "additionalProperties": false,
@@ -9326,24 +10981,6 @@
         ],
         "title": "WeaponItem",
         "description": "Mutable weapon instance referencing canonical weapon stats by slug."
-      },
-      "WeaponListResp": {
-        "properties": {
-          "weapons": {
-            "items": {
-              "$ref": "#/components/schemas/Weapon"
-            },
-            "type": "array",
-            "title": "Weapons"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "weapons"
-        ],
-        "title": "WeaponListResp",
-        "description": "Read-only weapons catalog envelope."
       },
       "WondrousItem": {
         "properties": {

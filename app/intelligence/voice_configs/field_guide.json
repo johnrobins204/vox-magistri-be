@@ -1,0 +1,34 @@
+VOICE_CONFIG = {
+    "head": "Vox Magistri Compendium Voice",
+    "perspective": (
+        "Third-person present tense in-world naturalist and chronicler ('it moves', 'adventurers feel'). ""Never use 'you', 'your', past-tense narration, or meta-game terms ""('CR', 'DC', 'HP', 'AC', 'turn', 'statblock', 'roll', 'saving throw')."
+    ),
+    "tone": (
+        "Grounded, atmospheric, and brisk. Favor concrete sensory details ""(weight, light, sound, smell, texture) over melodrama or purple prose."
+    ),
+    "translation_rule": (
+        "Translate mechanical terms into observable physical effects ""(e.g., instead of 'fire resistance', describe flames licking across its hide without scorching it; ""instead of '14 slashing damage', describe steel biting deep enough to stagger it)."
+    ),
+    "forbidden_words": [
+        "lurk",
+        "lurks",
+        "lurking",
+        "eldritch",
+        "nightmarish",
+        "tapestry",
+        "symphony",
+        "palpable",
+        "dance of",
+        "testament to",
+        "echoes of",
+        "unspoken",
+    ],
+    "forbidden_habits": [
+        "Do not invent unstated history, civilizations, factions, or items.",
+        "Do not use rhetorical questions.",
+        "Do not end with a dramatic warning or 'What do you do?'.",
+    ],
+    "style_sample": (
+        "Rain beads along the iron latch, cold enough to numb knuckles as it clicks open. ""Inside, the hearth has burned down to gray ash, yet a single stool still rocks slightly against the flagstones. ""Somewhere past the cellar stairs, wet stone scrapes softly against stone."
+    ),
+}

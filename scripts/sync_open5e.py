@@ -4,6 +4,7 @@ Run from the repo root on demand: python -m scripts.sync_open5e
 The app never calls open5e at runtime; this script is the only network user.
 """
 
+import hashlib
 import json
 import os
 import tempfile
@@ -63,7 +64,10 @@ def _get(client: httpx.Client, url: str) -> dict:
     problem = "no attempts"
     for attempt in range(1, MAX_ATTEMPTS + 1):
         resp = client.get(url)
-        if resp.status_code == HTTPStatus.TOO_MANY_REQUESTS or resp.status_code >= HTTPStatus.INTERNAL_SERVER_ERROR:
+        if (
+            resp.status_code == HTTPStatus.TOO_MANY_REQUESTS
+            or resp.status_code >= HTTPStatus.INTERNAL_SERVER_ERROR
+        ):
             problem = f"status {resp.status_code}"
             log.warning(
                 "open5e %s returned %s (attempt %d of %d)", url, problem, attempt, MAX_ATTEMPTS
@@ -175,11 +179,13 @@ def sync(
 
 
 def _record(dataset: str, path: str, file_name: str, entries: list[dict]) -> dict:
+    serialized = json.dumps(entries, ensure_ascii=False).encode("utf-8")
     return {
         "dataset": dataset,
         "endpoint": f"{BASE_URL}{path}",
         "file": file_name,
         "count": len(entries),
+        "sha256": hashlib.sha256(serialized).hexdigest(),
         "fetched_at": _now(),
     }
 

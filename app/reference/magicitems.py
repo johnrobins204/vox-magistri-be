@@ -1,11 +1,11 @@
 """Magic item model for the open5e magicitems dataset."""
 
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-MAGICITEMS_PATH = Path(__file__).resolve().parent / "magicitems.json"
+MAGICITEMS_PATH = Path(__file__).resolve().parent / "magicitems.jsonl"
 
 
 class MagicItem(BaseModel):
@@ -23,3 +23,6 @@ class MagicItem(BaseModel):
     requires_attunement: bool
     attunement_detail: str | None
     description: str
+    document_key: str = ""
+    document_version: str | None = None
+    residual: dict[str, Any] = Field(default_factory=dict)

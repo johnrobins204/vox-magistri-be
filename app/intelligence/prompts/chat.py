@@ -75,15 +75,6 @@ _WORLD_STOPWORDS = frozenset(
 
 
 @dataclass(frozen=True)
-class NarratorVoiceParams:
-    tone: str
-    dm_persona: str
-    verbosity: str
-    sensory_focus: str
-    consequence_level: str
-
-
-@dataclass(frozen=True)
 class ToolGuideEntry:
     name: str
     usage: str
@@ -215,8 +206,7 @@ def build_character_section(
         f" | AC: {typed.ac}"
     )
     scores = [
-        f"{label} {typed.abilities.score(field)} "
-        f"({typed.abilities.modifier(field):+d})"  # type: ignore[arg-type]
+        f"{label} {typed.abilities.score(field)} ({typed.abilities.modifier(field):+d})"  # type: ignore[arg-type]
         for label, field in _ABILITY_FIELDS
         if field in typed.abilities.model_fields_set
     ]

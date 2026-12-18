@@ -8,7 +8,7 @@ duplicate entry is dropped with one WARNING each. Logs carry reasons and indexes
 """
 
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -17,7 +17,7 @@ from app.services.logger import get_logger
 
 logger = get_logger(__name__)
 
-SPECIES_PATH = Path(__file__).resolve().parent / "species.json"
+SPECIES_PATH = Path(__file__).resolve().parent / "species.jsonl"
 
 
 class Species(BaseModel):
@@ -29,9 +29,13 @@ class Species(BaseModel):
     source: str
     publisher: str | None
     third_party: bool
-    creature_type: str
-    description: str
-    character_creation_implications: str
+    source_key: str = ""
+    creature_type: str = ""
+    description: str = ""
+    character_creation_implications: str = ""
+    document_key: str = ""
+    document_version: str | None = None
+    residual: dict[str, Any] = Field(default_factory=dict)
 
 
 def load_species(path: Path | str = SPECIES_PATH) -> list[Species]:

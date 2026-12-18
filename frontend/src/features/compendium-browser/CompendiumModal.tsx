@@ -13,7 +13,7 @@ export function CompendiumModal({ open, onClose }: CompendiumModalProps) {
     <Modal
       title="Compendium"
       size="xl"
-      className="panel"
+      className="panel compendium-modal"
       onClose={onClose}
     >
       <Compendium />

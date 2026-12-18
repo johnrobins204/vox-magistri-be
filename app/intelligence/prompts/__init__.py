@@ -1,7 +1,6 @@
 from .chat import (
     DM_ROLE_PROMPT,
     SIDECHAT_ROLE_PROMPT,
-    NarratorVoiceParams,
     ToolGuideEntry,
     build_bounded_canon_narrative_context,
     build_campaign_system_section,
@@ -54,7 +53,6 @@ __all__: list[str] = [
     "SIDECHAT_ROLE_PROMPT",
     "WORLD_GUIDANCE_MODES",
     "CampaignContext",
-    "NarratorVoiceParams",
     "ToolGuideEntry",
     "build_bounded_canon_narrative_context",
     "build_adjudication_narrator_prompt",

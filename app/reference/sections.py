@@ -1,11 +1,11 @@
 """SRD section model for the open5e sections dataset."""
 
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-SECTIONS_PATH = Path(__file__).resolve().parent / "sections.json"
+SECTIONS_PATH = Path(__file__).resolve().parent / "sections.jsonl"
 
 
 class Section(BaseModel):
@@ -20,3 +20,6 @@ class Section(BaseModel):
     source_key: str
     parent: str | None
     description: str
+    document_key: str = ""
+    document_version: str | None = None
+    residual: dict[str, Any] = Field(default_factory=dict)

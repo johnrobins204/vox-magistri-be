@@ -6,12 +6,18 @@ import { COMPENDIUM_DOMAINS, COMPENDIUM_DOMAIN_REGISTRY } from "./domainRegistry
 import { buildNavigatorGroups } from "./navigatorModel";
 import type {
   CompendiumDomain,
+  CompendiumEntry,
   CompendiumModuleClasses,
   CompendiumProps,
 } from "./types";
 import { useCompendiumBrowser } from "./useCompendiumBrowser";
 
 type Pane = "list" | "detail";
+
+function getEntrySource(entry: CompendiumEntry): string {
+  const candidate = entry as { source?: string | null; publisher?: string | null };
+  return candidate.source?.trim() || candidate.publisher?.trim() || "";
+}
 
 export function Compendium({
   initialDomain = "species",
@@ -21,15 +27,33 @@ export function Compendium({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [pane, setPane] = useState<Pane>("list");
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
+  const [sourceFilter, setSourceFilter] = useState<string>("all");
   const navigatorRef = useRef<HTMLElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const restoreEntryFocus = useRef(false);
   const browser = useCompendiumBrowser(domain);
   const definition = COMPENDIUM_DOMAIN_REGISTRY[domain];
   const emptyLabel = definition.label.toLowerCase();
+
+  const availableSources = useMemo(() => {
+    const unique = new Set<string>();
+    for (const entry of browser.all) {
+      const value = getEntrySource(entry);
+      if (value) unique.add(value);
+    }
+    return [...unique].sort((a, b) => a.localeCompare(b));
+  }, [browser.all]);
+
+  const filteredEntries = useMemo(() => {
+    if (sourceFilter === "all") return browser.entries;
+    return browser.entries.filter(
+      (entry) => getEntrySource(entry) === sourceFilter,
+    );
+  }, [browser.entries, sourceFilter]);
+
   const groups = useMemo(
-    () => buildNavigatorGroups(domain, browser.entries, browser.all),
-    [browser.all, browser.entries, domain],
+    () => buildNavigatorGroups(domain, filteredEntries, browser.all),
+    [browser.all, domain, filteredEntries],
   );
   const selectedEntry =
     browser.all.find((entry) => entry.id === selectedId) ?? null;
@@ -38,11 +62,12 @@ export function Compendium({
   useEffect(() => {
     setSelectedId(null);
     setExpanded(new Set());
+    setSourceFilter("all");
     setPane("list");
   }, [domain]);
 
   useEffect(() => {
-    if (browser.query.trim()) {
+    if (browser.query.trim() || sourceFilter !== "all") {
       setExpanded(new Set(groups.map((group) => group.key)));
       return;
     }
@@ -51,7 +76,7 @@ export function Compendium({
       group.items.some((entry) => entry.id === selectedId),
     );
     setExpanded(selectedGroup ? new Set([selectedGroup.key]) : new Set());
-  }, [browser.query, groups, selectedId]);
+  }, [browser.query, groups, selectedId, sourceFilter]);
 
   useEffect(() => {
     if (
@@ -78,6 +103,7 @@ export function Compendium({
   function changeDomain(nextDomain: CompendiumDomain) {
     setSelectedId(null);
     setExpanded(new Set());
+    setSourceFilter("all");
     setPane("list");
     setDomain(nextDomain);
   }
@@ -112,14 +138,15 @@ export function Compendium({
     setPane("list");
   }
 
+  const isFiltered = Boolean(browser.query.trim()) || sourceFilter !== "all";
   let status = "";
   if (!browser.loading && !browser.error) {
     if (browser.total === 0) {
       status = `No ${emptyLabel} available.`;
-    } else if (browser.entries.length === 0) {
+    } else if (filteredEntries.length === 0) {
       status = `No ${emptyLabel} match.`;
-    } else if (browser.query.trim()) {
-      status = `Showing ${browser.entries.length} of ${browser.total} ${emptyLabel}.`;
+    } else if (isFiltered) {
+      status = `Showing ${filteredEntries.length} of ${browser.total} ${emptyLabel}.`;
     }
   }
 
@@ -128,14 +155,13 @@ export function Compendium({
       className={`${styles.compendium} campaign-workspace compact-controls`}
       aria-label="Compendium"
     >
-      <header className={styles.compendiumHeader}>
-        <h2>Compendium</h2>
-        {onClose ? (
+      {onClose ? (
+        <header className={styles.compendiumHeader}>
           <button type="button" className="button" onClick={onClose}>
             Close
           </button>
-        ) : null}
-      </header>
+        </header>
+      ) : null}
       <nav className={styles.compendiumDomains} aria-label="Compendium domains">
         {COMPENDIUM_DOMAINS.map((candidate) => (
           <button
@@ -164,13 +190,46 @@ export function Compendium({
       ) : null}
       {!browser.loading && !browser.error ? (
         <>
-          <input
-            className={styles.compendiumSearch}
-            type="search"
-            aria-label={`Search ${domain}`}
-            value={browser.query}
-            onChange={(event) => browser.setQuery(event.target.value)}
-          />
+          <div className={styles.compendiumControls}>
+            <div className={styles.compendiumSearchWrap}>
+              <svg
+                className={styles.compendiumSearchIcon}
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.75"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="9" cy="9" r="6" />
+                <path d="m17 17-3.5-3.5" />
+              </svg>
+              <input
+                className={styles.compendiumSearch}
+                type="search"
+                aria-label={`Search ${domain}`}
+                placeholder={`Search ${emptyLabel}`}
+                value={browser.query}
+                onChange={(event) => browser.setQuery(event.target.value)}
+              />
+            </div>
+            {availableSources.length > 1 ? (
+              <select
+                className={styles.compendiumSourceFilter}
+                aria-label="Filter by source"
+                value={sourceFilter}
+                onChange={(event) => setSourceFilter(event.target.value)}
+              >
+                <option value="all">All sources</option>
+                {availableSources.map((source) => (
+                  <option key={source} value={source}>
+                    {source}
+                  </option>
+                ))}
+              </select>
+            ) : null}
+          </div>
           <p className={classes.compendiumStatus} role="status">
             {status}
           </p>

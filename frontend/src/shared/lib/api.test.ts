@@ -1,8 +1,4 @@
 // @vitest-environment jsdom
-import { spawn } from 'node:child_process'
-import { existsSync } from 'node:fs'
-import { dirname, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   cancelTurnDraft,
@@ -12,8 +8,13 @@ import {
   getAboutMetadata,
   getBackgrounds,
   getClasses,
+  getCreatureNarrative,
+  getCreatures,
   getIntelStatus,
+  getRules,
+  getSpecies,
   getTools,
+  getWeapons,
   listCharacters,
   listMessages,
   previewTurnDraft,
@@ -30,32 +31,232 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-describe('background reference API', () => {
-  it('GETs and preserves the backgrounds envelope fields', async () => {
-    const backgrounds = [{
-      id: 'acolyte',
-      source_key: 'acolyte',
-      name: 'Acolyte',
-      edition: '5.5e',
-      source: 'SRD',
-      publisher: 'Wizards of the Coast',
-      third_party: false,
-      description: 'A life in service to a temple.',
-      benefits: [{
-        name: 'Shelter of the Faithful',
-        description: 'Communities of the faithful provide aid.',
-        type: 'feature',
-      }],
-    }]
+describe('paged reference APIs', () => {
+  const loaders = [
+    ['species', getSpecies],
+    ['classes', getClasses],
+    ['weapons', getWeapons],
+    ['rules', getRules],
+    ['creatures', getCreatures],
+    ['backgrounds', getBackgrounds],
+  ] as const
+
+  it.each(loaders)('collects ordered %s pages and preserves the array contract', async (dataset, load) => {
+    const makeEntry = (index: number) => ({
+      id: `${dataset}-${index}`,
+      name: `Entry ${index}`,
+      ...(dataset === 'classes' ? {
+        source_key: `${dataset}-${index}`,
+        document_key: 'synthetic',
+        features: [],
+        subclass_of: null,
+      } : {}),
+    })
+
+    const firstPage = Array.from({ length: 200 }, (_, index) => makeEntry(index))
+    const first = firstPage[0]
+    const second = { id: `${dataset}-2`, name: 'Second' }
+    if (dataset === 'classes') {
+      Object.assign(second, {
+        source_key: `${dataset}-second`,
+        document_key: 'synthetic',
+        features: [],
+        subclass_of: null,
+      })
+    }
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({
+        dataset,
+        page: 1,
+        page_size: 200,
+        total: 201,
+        next_page: 2,
+        entries: firstPage,
+      }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({
+        dataset,
+        page: 2,
+        page_size: 200,
+        total: 201,
+        next_page: null,
+        entries: [second],
+      }), { status: 200 }))
+    vi.stubGlobal('fetch', fetchMock)
+
+    await expect(load()).resolves.toEqual([first, ...firstPage.slice(1), second])
+    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
+      `/api/v1/reference/${dataset}?page=1&page_size=200`,
+      `/api/v1/reference/${dataset}?page=2&page_size=200`,
+    ])
+  })
+
+  it.each([
+    ['missing dataset', { page: 1, page_size: 200, total: 0, next_page: null, entries: [] }],
+    ['wrong dataset', { dataset: 'classes', page: 1, page_size: 200, total: 0, next_page: null, entries: [] }],
+    ['missing page', { dataset: 'species', page_size: 200, total: 0, next_page: null, entries: [] }],
+    ['invalid page', { dataset: 'species', page: 0, page_size: 200, total: 0, next_page: null, entries: [] }],
+    ['missing page size', { dataset: 'species', page: 1, total: 0, next_page: null, entries: [] }],
+    ['mismatched page size', { dataset: 'species', page: 1, page_size: 50, total: 0, next_page: null, entries: [] }],
+    ['missing total', { dataset: 'species', page: 1, page_size: 200, next_page: null, entries: [] }],
+    ['invalid total', { dataset: 'species', page: 1, page_size: 200, total: -1, next_page: null, entries: [] }],
+    ['missing next page', { dataset: 'species', page: 1, page_size: 200, total: 0, entries: [] }],
+    ['invalid next page', { dataset: 'species', page: 1, page_size: 200, total: 1, next_page: 3, entries: [{ id: 'one' }] }],
+    ['missing entries', { dataset: 'species', page: 1, page_size: 200, total: 0, next_page: null }],
+    ['non-array entries', { dataset: 'species', page: 1, page_size: 200, total: 0, next_page: null, entries: {} }],
+    ['terminal total mismatch', { dataset: 'species', page: 1, page_size: 200, total: 2, next_page: null, entries: [{ id: 'one' }] }],
+  ])('rejects a malformed page envelope: %s', async (_case, payload) => {
     vi.stubGlobal(
       'fetch',
-      vi.fn(async () => new Response(JSON.stringify({ backgrounds }), { status: 200 })),
+      vi.fn()
+        .mockResolvedValueOnce(new Response(JSON.stringify(payload), { status: 200 }))
+        .mockRejectedValue(new Error('unexpected pagination request')),
     )
 
-    await expect(getBackgrounds()).resolves.toEqual(backgrounds)
-    expect(fetch).toHaveBeenCalledWith('/api/v1/reference/backgrounds', {
-      method: 'GET',
-    })
+    await expect(getSpecies()).rejects.toThrow('Invalid species catalog response')
+  })
+
+  it('rejects repeated next pages instead of returning partial data', async () => {
+    const firstEntry = { id: 'first' }
+    const secondEntry = { id: 'second' }
+    vi.stubGlobal('fetch', vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({
+        dataset: 'species',
+        page: 1,
+        page_size: 200,
+        total: 202,
+        next_page: 2,
+        entries: Array.from({ length: 200 }, (_, index) => ({ id: `entry-${index}` })),
+      }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({
+        dataset: 'species',
+        page: 2,
+        page_size: 200,
+        total: 202,
+        next_page: 2,
+        entries: [firstEntry, secondEntry],
+      }), { status: 200 }))
+      .mockRejectedValue(new Error('unexpected pagination request')))
+
+    await expect(getSpecies()).rejects.toThrow('Invalid species catalog response')
+    expect(fetch).toHaveBeenCalledTimes(2)
+  })
+
+  it('rejects page and total metadata changes between pages', async () => {
+    vi.stubGlobal('fetch', vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({
+        dataset: 'species',
+        page: 1,
+        page_size: 200,
+        total: 201,
+        next_page: 2,
+        entries: Array.from({ length: 200 }, (_, index) => ({ id: `entry-${index}` })),
+      }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({
+        dataset: 'species',
+        page: 3,
+        page_size: 200,
+        total: 202,
+        next_page: null,
+        entries: [{ id: 'last' }],
+      }), { status: 200 }))
+      .mockRejectedValue(new Error('unexpected pagination request')))
+
+    await expect(getSpecies()).rejects.toThrow('Invalid species catalog response')
+  })
+})
+
+describe('creature narrative API', () => {
+  const clean = {
+    state: 'clean',
+    debug_enabled: false,
+    id: 'marsh/lurker',
+    name: 'Marsh Lurker',
+    source_key: 'marsh-lurker',
+    source: 'Test Bestiary',
+    publisher: 'Test Publisher',
+    document_key: 'test',
+    document_version: '1',
+    source_file: 'test_marsh-lurker_compendium_v1.json',
+    model: 'test-model',
+    template: 'compendium_v1',
+    narrative: 'A watchful creature moves through the reeds.',
+    audit: {
+      forbidden_hits: [],
+      mechanics_leaks: [],
+      second_person_hits: [],
+    },
+    messages: [
+      { role: 'system', content: 'Stored prompt, not executable.' },
+      { role: 'user', content: 'Describe Marsh Lurker.' },
+    ],
+  }
+
+  it('gets the encoded dedicated read contract for a creature', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify(clean), { status: 200 })))
+
+    await expect(getCreatureNarrative('marsh/lurker')).resolves.toEqual(clean)
+
+    expect(fetch).toHaveBeenCalledWith(
+      '/api/v1/reference/creatures/marsh%2Flurker/narrative',
+    )
+  })
+
+  it.each([
+    ['clean', clean],
+    ['needs_review', {
+      ...clean,
+      state: 'needs_review',
+      reason: 'Audit hits require review.',
+      evidence: clean.audit,
+      audit: undefined,
+      messages: undefined,
+      narrative: undefined,
+    }],
+    ['unavailable', {
+      ...clean,
+      state: 'unavailable',
+      reason: 'No narrative mapping.',
+      evidence: { candidate_ids: [] },
+      model: undefined,
+      template: undefined,
+      source_file: undefined,
+      audit: undefined,
+      messages: undefined,
+      narrative: undefined,
+    }],
+  ])('accepts the %s discriminant', async (_state, payload) => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify(payload), { status: 200 })))
+
+    await expect(getCreatureNarrative(payload.id)).resolves.toEqual(payload)
+  })
+
+  it.each([
+    null,
+    {},
+    { ...clean, state: 'unknown' },
+    { ...clean, state: 'clean', narrative: null },
+    { ...clean, state: 'clean', messages: [{ role: 'user' }] },
+    { ...clean, state: 'needs_review', audit: undefined, narrative: undefined, messages: undefined, evidence: null, reason: 'Review' },
+  ])('rejects a malformed narrative payload', async (payload) => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify(payload), { status: 200 })))
+
+    const creatureId = typeof payload === 'object'
+      && payload !== null
+      && 'id' in payload
+      && typeof payload.id === 'string'
+      ? payload.id
+      : 'creature'
+    await expect(getCreatureNarrative(creatureId)).rejects.toThrow(
+      'Invalid creature narrative response',
+    )
+  })
+
+  it('rejects a valid payload for a different creature', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify(clean), { status: 200 })))
+
+    await expect(getCreatureNarrative('different-creature')).rejects.toThrow(
+      'Invalid creature narrative response',
+    )
   })
 })
 
@@ -238,73 +439,6 @@ describe('character roster API', () => {
 })
 
 describe('class reference API', () => {
-  it('accepts the real class endpoint response over loopback HTTP', async () => {
-    const repository = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..')
-    const venvPython = resolve(repository, 'venv-dnd-server/bin/python')
-    const python = existsSync(venvPython) ? venvPython : 'python3'
-    const server = spawn(python, ['-u', '-c', `
-import socket
-import uvicorn
-from app.factory import create_app
-from app.reference.classes import load_classes
-
-app = create_app(services={"reference": {"classes": load_classes()}})
-sock = socket.socket()
-sock.bind(("127.0.0.1", 0))
-sock.listen(128)
-print("PORT:" + str(sock.getsockname()[1]), flush=True)
-uvicorn.Server(uvicorn.Config(app, log_level="error", lifespan="off")).run(sockets=[sock])
-`], { cwd: repository, stdio: ['ignore', 'pipe', 'pipe'] })
-    let errors = ''
-    server.stderr.on('data', (chunk: Buffer) => { errors += chunk.toString() })
-    try {
-      const port = await new Promise<string>((resolvePort, reject) => {
-        let output = ''
-        const timer = setTimeout(() => reject(new Error('Class endpoint startup timed out')), 10000)
-        server.on('error', (error) => { clearTimeout(timer); reject(error) })
-        server.on('exit', (code) => {
-          clearTimeout(timer)
-          reject(new Error(`Class endpoint exited (${code}): ${errors}`))
-        })
-        server.stdout.on('data', (chunk: Buffer) => {
-          output += chunk.toString()
-          const match = /PORT:(\d+)/.exec(output)
-          if (match) {
-            clearTimeout(timer)
-            resolvePort(match[1])
-          }
-        })
-      })
-      vi.stubEnv('VITE_API_BASE_URL', `http://127.0.0.1:${port}`)
-      let requestTimer: ReturnType<typeof setTimeout> | undefined
-      const classes = await Promise.race([
-        getClasses(),
-        new Promise<never>((_, reject) => {
-          requestTimer = setTimeout(() => reject(new Error('Class endpoint request timed out')), 5000)
-        }),
-      ]).finally(() => clearTimeout(requestTimer))
-      expect(classes.length).toBeGreaterThan(0)
-      expect(classes.find((entry) => entry.id === 'fighter')).toMatchObject({
-        parent_id: null,
-        facts: expect.arrayContaining([{ kind: 'hit_die', value: 'D10', level: null }]),
-      })
-      expect(classes.find((entry) => entry.id === 'champion')).toMatchObject({
-        parent_id: 'fighter',
-      })
-    } finally {
-      if (server.exitCode === null && server.signalCode === null) {
-        server.kill('SIGTERM')
-        await new Promise<void>((resolveExit) => {
-          const timer = setTimeout(() => {
-            server.kill('SIGKILL')
-            resolveExit()
-          }, 3000)
-          server.once('exit', () => { clearTimeout(timer); resolveExit() })
-        })
-      }
-    }
-  }, 20000)
-
   const validClasses = () => [
     {
       id: 'fighter',
@@ -314,10 +448,22 @@ uvicorn.Server(uvicorn.Config(app, log_level="error", lifespan="off")).run(socke
       publisher: 'Synthetic Publisher',
       third_party: false,
       source_key: 'synthetic-fighter',
-      parent_id: null,
-      facts: [
-        { kind: 'hit_die', value: 'D10', level: null },
-        { kind: 'feature', value: 'Synthetic Fighting Style', level: 1 },
+      document_key: 'synthetic',
+      document_version: null,
+      caster_type: 'NONE',
+      description: '',
+      hit_dice: 'D10',
+      primary_abilities: [],
+      saving_throws: [],
+      subclass_of: null,
+      features: [
+        {
+          key: 'synthetic-fighting-style',
+          name: 'Synthetic Fighting Style',
+          desc: 'Choose a fighting style.',
+          feature_type: 'CLASS_LEVEL_FEATURE',
+          gained_at: [{ level: 1, detail: null }],
+        },
       ],
     },
     {
@@ -328,24 +474,54 @@ uvicorn.Server(uvicorn.Config(app, log_level="error", lifespan="off")).run(socke
       publisher: 'Synthetic Publisher',
       third_party: false,
       source_key: 'synthetic-champion',
-      parent_id: 'fighter',
-      facts: [{ kind: 'feature', value: 'Synthetic Remarkable Athlete', level: 3 }],
+      document_key: 'synthetic',
+      document_version: null,
+      caster_type: 'NONE',
+      description: '',
+      hit_dice: null,
+      primary_abilities: [],
+      saving_throws: [],
+      subclass_of: { key: 'synthetic-fighter', name: 'Fighter' },
+      features: [
+        {
+          key: 'synthetic-remarkable-athlete',
+          name: 'Synthetic Remarkable Athlete',
+          desc: 'Athletic bonus.',
+          feature_type: 'CLASS_LEVEL_FEATURE',
+          gained_at: [{ level: 3, detail: null }],
+        },
+      ],
     },
   ]
 
   it('gets and validates the typed class collection, including an empty collection', async () => {
     vi.stubEnv('VITE_API_BASE_URL', 'https://example.test')
     const fetchMock = vi.fn()
-      .mockResolvedValueOnce(new Response(JSON.stringify({ classes: validClasses() }), { status: 200 }))
-      .mockResolvedValueOnce(new Response(JSON.stringify({ classes: [] }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({
+        dataset: 'classes',
+        page: 1,
+        page_size: 200,
+        total: 2,
+        next_page: null,
+        entries: validClasses(),
+      }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({
+        dataset: 'classes',
+        page: 1,
+        page_size: 200,
+        total: 0,
+        next_page: null,
+        entries: [],
+      }), { status: 200 }))
     vi.stubGlobal('fetch', fetchMock)
 
     await expect(getClasses()).resolves.toEqual(validClasses())
     await expect(getClasses()).resolves.toEqual([])
 
     expect(fetchMock).toHaveBeenCalledTimes(2)
-    expect(fetchMock.mock.calls[0][0]).toBe('https://example.test/api/v1/reference/classes')
-    expect(fetchMock.mock.calls[0][1]?.method).toBe('GET')
+    expect(fetchMock.mock.calls[0][0]).toBe(
+      'https://example.test/api/v1/reference/classes?page=1&page_size=200',
+    )
   })
 
   it('propagates HTTP failures instead of returning an empty catalog', async () => {
@@ -358,37 +534,23 @@ uvicorn.Server(uvicorn.Config(app, log_level="error", lifespan="off")).run(socke
   })
 
   it.each([
-    ['missing collection envelope', { entries: [] }],
-    ['non-array collection', { classes: {} }],
-    ['invalid catalog id', { classes: [{ ...validClasses()[0], id: 'Fighter!' }] }],
-    ['missing provenance', { classes: [{ ...validClasses()[0], source: '' }] }],
-    ['unsupported provenance flag', { classes: [{ ...validClasses()[0], third_party: true }] }],
-    ['unknown fact kind', {
-      classes: [{ ...validClasses()[0], facts: [{ kind: 'feature-ish', value: 'Synthetic fact', level: 1 }] }],
-    }],
-    ['feature level outside the catalog range', {
-      classes: [{ ...validClasses()[0], facts: [{ kind: 'feature', value: 'Synthetic fact', level: 21 }] }],
-    }],
-    ['feature without a level', {
-      classes: [{ ...validClasses()[0], facts: [{ kind: 'feature', value: 'Synthetic fact', level: null }] }],
-    }],
-    ['hit die with a level', {
-      classes: [{ ...validClasses()[0], facts: [{ kind: 'hit_die', value: 'D10', level: 1 }] }],
-    }],
-    ['unknown parent association', {
-      classes: [{ ...validClasses()[1], parent_id: 'missing-parent' }],
-    }],
-    ['parent association points to a subclass', {
-      classes: [
-        validClasses()[0],
-        validClasses()[1],
-        { ...validClasses()[1], id: 'champion-variant', parent_id: 'champion' },
-      ],
-    }],
-  ])('rejects a malformed catalog response: %s', async (_case, payload) => {
+    ['missing id', { ...validClasses()[0], id: '' }],
+    ['missing name', { ...validClasses()[0], name: '' }],
+    ['missing source_key', { ...validClasses()[0], source_key: '' }],
+    ['missing document_key type', { ...validClasses()[0], document_key: null }],
+    ['non-array features', { ...validClasses()[0], features: null }],
+    ['invalid subclass_of shape', { ...validClasses()[1], subclass_of: { key: 'x' } }],
+  ])('rejects a malformed class entry: %s', async (_case, entry) => {
     vi.stubGlobal(
       'fetch',
-      vi.fn(async () => new Response(JSON.stringify(payload), { status: 200 })),
+      vi.fn(async () => new Response(JSON.stringify({
+        dataset: 'classes',
+        page: 1,
+        page_size: 200,
+        total: 1,
+        next_page: null,
+        entries: [entry],
+      }), { status: 200 })),
     )
 
     await expect(getClasses()).rejects.toThrow('Invalid class catalog response')

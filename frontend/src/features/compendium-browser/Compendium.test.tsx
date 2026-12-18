@@ -149,6 +149,7 @@ const background: Background = {
 beforeEach(() => {
   api.getCreatureNarrative.mockReset();
   api.getCreatureNarrative.mockResolvedValue({
+    debug_enabled: false,
     id: "goblin",
     name: "Goblin",
     source_key: "goblin",
@@ -302,10 +303,11 @@ describe("NAV-DOM-01 domain and request behavior", () => {
     expect(api.getClasses).not.toHaveBeenCalled();
   });
 
-  it("loads narrative only after a creature is selected and clears it with domain changes", async () => {
+  it("loads narrative only from the creature AI tab and clears it with domain changes", async () => {
     api.getCreatures.mockResolvedValue([creature]);
     api.getRules.mockResolvedValue([rule]);
     api.getCreatureNarrative.mockResolvedValue({
+      debug_enabled: false,
       id: "goblin",
       name: "Goblin",
       source_key: "goblin",
@@ -323,6 +325,8 @@ describe("NAV-DOM-01 domain and request behavior", () => {
 
     fireEvent.click(screen.getByRole("button", { expanded: false }));
     fireEvent.click(screen.getByRole("button", { name: /Goblin.*CR 0.25, Small/i }));
+    expect(api.getCreatureNarrative).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("tab", { name: "AI narrative" }));
     expect(await screen.findByText("No narrative mapping.")).toBeTruthy();
     expect(api.getCreatureNarrative).toHaveBeenCalledTimes(1);
 

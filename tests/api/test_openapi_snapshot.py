@@ -33,3 +33,22 @@ def test_class_openapi_contract_bounds_feature_level_and_excludes_third_party(cl
     assert feature_level["minimum"] == 1
     assert feature_level["maximum"] == 20
     assert third_party["const"] is False
+
+
+def test_creature_narrative_openapi_is_one_typed_get(client):
+    runtime = client.app.openapi()
+    path = "/api/v1/reference/creatures/{id}/narrative"
+
+    assert set(runtime["paths"][path]) == {"get"}
+    operation = runtime["paths"][path]["get"]
+    assert (
+        "CreatureNarrativeResp"
+        in operation["responses"]["200"]["content"]["application/json"]["schema"]["$ref"]
+    )
+    assert {"200", "404", "422", "503"} <= set(operation["responses"])
+    schemas = runtime["components"]["schemas"]
+    assert {
+        "CreatureNarrativeCleanResp",
+        "CreatureNarrativeNeedsReviewResp",
+        "CreatureNarrativeUnavailableResp",
+    } <= set(schemas)

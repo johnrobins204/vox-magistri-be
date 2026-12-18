@@ -115,4 +115,35 @@ describe("NAV-STRUCT-01 private navigator structure", () => {
     expect([...registry.matchAll(/\bkey:\s+"([^"]+)"/g)].map((match) => match[1]))
       .toEqual(["species", "classes", "weapons", "rules", "creatures", "backgrounds"]);
   });
+
+  it("passes the narrative pane CSS-module hook contract through detail", () => {
+    const types = readFileSync(resolve(featureRoot, "types.ts"), "utf8");
+    const detail = readFileSync(
+      resolve(featureRoot, "components/CompendiumDetail.tsx"),
+      "utf8",
+    );
+    const pane = readFileSync(
+      resolve(featureRoot, "components/CreatureNarrativePane.tsx"),
+      "utf8",
+    );
+    const hooks = [
+      "narrativePane",
+      "narrativeState",
+      "narrativeHeading",
+      "narrativeProse",
+      "narrativeMeta",
+      "narrativeEvidence",
+      "narrativePrompt",
+      "narrativePromptMessages",
+      "narrativePromptMessage",
+    ];
+
+    expect(detail).toMatch(
+      /<CreatureNarrativePane\s+creatureId=\{entry\.id\}\s+classes=\{classes\}\s*\/>/,
+    );
+    for (const hook of hooks) {
+      expect(types).toMatch(new RegExp(`\\b${hook}:\\s*string`));
+      expect(pane).toContain(`classes.${hook}`);
+    }
+  });
 });

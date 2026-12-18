@@ -13,7 +13,7 @@ import {
 } from './catalogAdapters'
 
 describe('catalog adapters', () => {
-  it('uses only species creation implications as consequence facts', () => {
+  it('uses species residual traits as consequence facts', () => {
     const species: Species = {
       id: 'elf',
       name: 'Elf',
@@ -21,32 +21,45 @@ describe('catalog adapters', () => {
       source: 'SRD 5.2',
       publisher: 'Wizards of the Coast',
       third_party: false,
-      creature_type: 'humanoid',
+      source_key: 'srd-2024_elf',
+      document_key: 'srd-2024',
+      document_version: null,
       description: 'A long-lived ancestry.',
-      character_creation_implications: 'Choose an elven lineage.',
+      residual: {
+        traits: [
+          { name: 'Elven Lineage', desc: 'Choose an elven lineage.' },
+        ],
+      },
     }
     expect(toSpeciesConsequenceTile(species)).toEqual({
       id: 'elf',
       label: 'Elf',
       summary: 'A long-lived ancestry.',
-      consequences: ['Choose an elven lineage.'],
+      consequences: ['Elven Lineage: Choose an elven lineage.'],
       provenance: 'SRD 5.2 · Wizards of the Coast · 5.5e',
     })
   })
 
   it('derives weapon consequences only from response facts and preserves instance fields', () => {
-    const weapon = {
+    const weapon: Weapon = {
       id: 'longsword',
       name: 'Longsword',
       edition: '5.5e',
+      source: 'SRD 5.2',
+      publisher: 'Wizards of the Coast',
       third_party: false,
+      source_key: 'srd-2024_longsword',
+      document_key: 'srd-2024',
+      document_version: null,
       damage_dice: '1d8',
       damage_type: 'slashing',
       properties: ['versatile'],
+      is_simple: false,
+      is_improvised: false,
       range: 5,
       long_range: 5,
       distance_unit: 'ft',
-    } as Weapon
+    }
     const item = {
       id: 'instance-7',
       notes: 'Grandfather’s sword',
@@ -93,10 +106,22 @@ describe('catalog adapters', () => {
         publisher: 'Synthetic Publisher',
         third_party: false,
         source_key: 'synthetic-fighter',
-        parent_id: null,
-        facts: [
-          { kind: 'hit_die', value: 'D10', level: null },
-          { kind: 'feature', value: 'Synthetic Fighting Style', level: 1 },
+        document_key: 'synthetic',
+        document_version: null,
+        caster_type: 'NONE',
+        description: '',
+        hit_dice: 'D10',
+        primary_abilities: [],
+        saving_throws: [],
+        subclass_of: null,
+        features: [
+          {
+            key: 'synthetic-fighting-style',
+            name: 'Synthetic Fighting Style',
+            desc: 'Choose a fighting style.',
+            feature_type: 'CLASS_LEVEL_FEATURE',
+            gained_at: [{ level: 1, detail: null }],
+          },
         ],
       },
       {
@@ -107,8 +132,23 @@ describe('catalog adapters', () => {
         publisher: 'Synthetic Publisher',
         third_party: false,
         source_key: 'synthetic-champion',
-        parent_id: 'fighter',
-        facts: [{ kind: 'feature', value: 'Synthetic Remarkable Athlete', level: 3 }],
+        document_key: 'synthetic',
+        document_version: null,
+        caster_type: 'NONE',
+        description: '',
+        hit_dice: null,
+        primary_abilities: [],
+        saving_throws: [],
+        subclass_of: { key: 'synthetic-fighter', name: 'Fighter' },
+        features: [
+          {
+            key: 'synthetic-remarkable-athlete',
+            name: 'Synthetic Remarkable Athlete',
+            desc: 'Athletic bonus.',
+            feature_type: 'CLASS_LEVEL_FEATURE',
+            gained_at: [{ level: 3, detail: null }],
+          },
+        ],
       },
     ]
 
@@ -146,8 +186,23 @@ describe('catalog adapters', () => {
       publisher: 'Synthetic Publisher',
       third_party: false,
       source_key: 'synthetic-empty-class',
-      parent_id: null,
-      facts: [{ kind: 'feature', value: '  ', level: 1 }],
+      document_key: 'synthetic',
+      document_version: null,
+      caster_type: 'NONE',
+      description: '',
+      hit_dice: null,
+      primary_abilities: [],
+      saving_throws: [],
+      subclass_of: null,
+      features: [
+        {
+          key: 'blank',
+          name: '  ',
+          desc: '',
+          feature_type: 'CLASS_LEVEL_FEATURE',
+          gained_at: [{ level: 1, detail: null }],
+        },
+      ],
     }
 
     expect(toClassConsequenceTiles([entry])).toEqual([])

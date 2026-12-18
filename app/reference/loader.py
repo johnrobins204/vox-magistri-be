@@ -1,10 +1,9 @@
 # reference/loader.py
 """
-Shared fail-soft loader for app/reference datasets (SPEC-0012 WP-4; PAT-ARCH-006).
+Shared fail-soft compatibility loader for legacy current-Python consumers.
 
-load_entries() reads one normalized JSON array once, when services are built. It never raises:
-a missing or invalid file logs one WARNING and returns []; an invalid or duplicate entry is
-dropped with one WARNING each. Logs carry the dataset, reasons and indexes only.
+Runtime paging uses ``catalogs.CatalogRuntime``. This helper remains for explicit full-list
+consumers and accepts both the retired JSON arrays and generated JSONL.
 """
 
 import json
@@ -28,7 +27,11 @@ def load_entries(
     logger: logging.Logger = _default_logger,
 ) -> list[T]:
     try:
-        data = json.loads(Path(path).read_text(encoding="utf-8"))
+        candidate = Path(path)
+        if candidate.suffix == ".jsonl":
+            data = [json.loads(line) for line in candidate.read_text(encoding="utf-8").splitlines()]
+        else:
+            data = json.loads(candidate.read_text(encoding="utf-8"))
     except FileNotFoundError:
         reason = "missing"
     except (OSError, UnicodeDecodeError):

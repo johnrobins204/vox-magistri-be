@@ -322,7 +322,7 @@ def test_source_hygiene():
         ".read_text(",
         "open(",
         "build_narrator_prompt",
-        "NarratorVoiceParams",
+        "VoiceParams",
     ):
         assert forbidden not in text, forbidden
     assert "from scripts" not in text

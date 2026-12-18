@@ -1,11 +1,11 @@
 """Feat model for the open5e feats dataset."""
 
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-FEATS_PATH = Path(__file__).resolve().parent / "feats.json"
+FEATS_PATH = Path(__file__).resolve().parent / "feats.jsonl"
 
 
 class FeatBenefit(BaseModel):
@@ -32,3 +32,6 @@ class Feat(BaseModel):
     prerequisite: str | None
     description: str
     benefits: list[FeatBenefit]
+    document_key: str = ""
+    document_version: str | None = None
+    residual: dict[str, Any] = Field(default_factory=dict)

@@ -1,12 +1,21 @@
 from __future__ import annotations
 
-from typing import Annotated, Any, Self
+from typing import Annotated, Any, Literal, Self
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, constr, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    RootModel,
+    StringConstraints,
+    constr,
+    model_validator,
+)
 
 from app.models.character.character import Character
 from app.models.encounter import CombatParticipant, EncounterState
 from app.reference.backgrounds import Background
+from app.reference.catalogs import CatalogInventory, CatalogPage, CatalogReconciliation
 from app.reference.classes import ClassCatalogEntry
 from app.reference.creatures import Creature
 from app.reference.rules import Rule
@@ -361,6 +370,85 @@ class SessionSnapshotResp(BaseModel):
 # ============================================================
 # Reference Data (SPEC-0011, PAT-ARCH-005 envelope)
 # ============================================================
+
+
+class ReferenceCatalogPageResp(CatalogPage):
+    """Typed paged envelope shared by all generated reference datasets."""
+
+
+class ReferenceCatalogInventoryResp(CatalogInventory):
+    """Sanitized generated catalog inventory."""
+
+
+class ReferenceCatalogReconciliationResp(CatalogReconciliation):
+    """Runtime-accessible generated reconciliation evidence."""
+
+
+class CreatureNarrativeAuditResp(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    forbidden_hits: list[str]
+    mechanics_leaks: list[str]
+    second_person_hits: list[str]
+
+
+class CreatureNarrativeMessageResp(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    role: str
+    content: str
+
+
+class _CreatureNarrativeRespBase(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    debug_enabled: bool
+    document_key: str | None
+    document_version: str | None
+    id: str
+    name: str
+    publisher: str | None
+    source: str | None
+    source_file: str | None = None
+    source_key: str
+    state: str
+
+
+class CreatureNarrativeCleanResp(_CreatureNarrativeRespBase):
+    state: Literal["clean"]
+    audit: CreatureNarrativeAuditResp
+    model: str
+    messages: list[CreatureNarrativeMessageResp]
+    narrative: str
+    source_file: str
+    template: str
+
+
+class CreatureNarrativeNeedsReviewResp(_CreatureNarrativeRespBase):
+    state: Literal["needs_review"]
+    evidence: CreatureNarrativeAuditResp
+    model: str
+    reason: str
+    source_file: str
+    template: str
+
+
+class CreatureNarrativeUnavailableResp(_CreatureNarrativeRespBase):
+    state: Literal["unavailable"]
+    evidence: dict[str, Any]
+    reason: str
+
+
+CreatureNarrativeVariant = Annotated[
+    CreatureNarrativeCleanResp
+    | CreatureNarrativeNeedsReviewResp
+    | CreatureNarrativeUnavailableResp,
+    Field(discriminator="state"),
+]
+
+
+class CreatureNarrativeResp(RootModel[CreatureNarrativeVariant]):
+    """Discriminated audited creature-narrative read contract."""
 
 
 class BackgroundListResp(BaseModel):

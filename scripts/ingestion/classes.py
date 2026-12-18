@@ -5,6 +5,16 @@ from pathlib import Path
 from app.constants import RULES
 from scripts.ingestion import attribution, config, core, io
 
+PROJECTION = (
+    "description",
+    "hit_dice",
+    "subclass_of",
+    "features",
+    "saving_throws",
+    "caster_type",
+    "primary_abilities",
+)
+
 # Audited source key -> (verified name, parent source key, hit die, feature name, level).
 # Subclass hit dice in the upstream snapshot are not projected.
 AUDITED_CLASS_FACTS: dict[str, tuple[str, str | None, str | None, str, int]] = {
@@ -274,6 +284,21 @@ def build_class_catalog(entries: list[dict], documents: dict[str, dict]) -> list
     return sorted(catalog, key=lambda record: record["id"])
 
 
+def _flatten(raw: dict) -> dict:
+    document = raw["document"]
+    document_key = document["key"]
+    return {
+        "description": raw.get("desc"),
+        "hit_dice": raw.get("hit_dice"),
+        "subclass_of": raw.get("subclass_of"),
+        "features": raw.get("features"),
+        "saving_throws": raw.get("saving_throws"),
+        "caster_type": raw.get("caster_type"),
+        "primary_abilities": raw.get("primary_abilities"),
+        "document_key": document_key,
+    }
+
+
 def ingest_classes(snapshot_dir: Path, out_path: Path) -> int:
     """Generate the audited 2024-only class catalog and its attribution offline."""
     snapshot_dir = Path(snapshot_dir)
@@ -283,7 +308,7 @@ def ingest_classes(snapshot_dir: Path, out_path: Path) -> int:
     if documents is None:
         raise ValueError(f"{config.DOCUMENTS_FILE} is missing in {snapshot_dir}")
     records = build_class_catalog(entries, documents)
-    text = core.check_budget(records)
+    text = io.render_jsonl(records)
 
     io.make_parent(out_path)
     io.write_text(out_path, text)

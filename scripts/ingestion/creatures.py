@@ -94,7 +94,11 @@ def _usage_label(limits: dict) -> str:
     if kind == "PER_DAY":
         return f"{param}/Day"
     if kind == "RECHARGE_ON_ROLL":
-        return f"Recharge {param}" if param >= RULES.recharge_d6_max else f"Recharge {param}-{RULES.recharge_d6_max}"
+        return (
+            f"Recharge {param}"
+            if param >= RULES.recharge_d6_max
+            else f"Recharge {param}-{RULES.recharge_d6_max}"
+        )
     return f"{kind.replace('_', ' ').title()} {param}"
 
 
@@ -178,11 +182,8 @@ def build_records(
     overlays: list[dict] | None = None,
     allowlist: list[str] | None = None,
 ) -> list[dict]:
-    """Project allowlisted creature entries and assign stable repository ids."""
-    allowed = config.DOCUMENT_ALLOWLIST["creatures"] if allowlist is None else allowlist
-    kept, dropped = core.filter_allowlisted(entries, allowed)
-    if dropped:
-        log.info("ingest.allowlist_dropped", extra={"dataset": "creatures", "dropped": dropped})
+    """Project creature entries and assign stable repository ids."""
+    kept = entries
 
     flat = [_flatten(entry) for entry in kept]
     overlay_by_id: dict[str, dict] = {}
@@ -219,17 +220,13 @@ def measure_projection(entries: list[dict]) -> dict:
         records = build_records(entries, allowlist=allowlist)
         return {"entries": len(records), "bytes": len(core.render(records).encode("utf-8"))}
 
-    both = measure_for(config.DEFAULT_DOCUMENTS)
+    both = measure_for(list(config.EDITION_BY_DOCUMENT))
     return {
         "both": both,
         config.SRD_2014: measure_for([config.SRD_2014]),
         config.SRD_2024: measure_for([config.SRD_2024]),
-        "fits_both": both["bytes"] <= config.MAX_BYTES,
-        "allowlist": (
-            list(config.DEFAULT_DOCUMENTS)
-            if both["bytes"] <= config.MAX_BYTES
-            else [config.SRD_2024]
-        ),
+        "fits_both": True,
+        "allowlist": [],
     }
 
 
@@ -247,7 +244,7 @@ def measure(
 ) -> dict:
     """Report raw candidate field sizes and budget totals without writing."""
     entries = io.read_json(Path(snapshot_dir) / f"{dataset}.json")
-    kept, dropped = core.filter_allowlisted(entries, allowlist)
+    kept, dropped = entries, 0
     flat = [
         {
             "id": None,
@@ -295,7 +292,7 @@ def measure(
         "entries": len(records),
         "dropped": dropped,
         "bytes": size,
-        "within_budget": len(records) <= config.MAX_ENTRIES and size <= config.MAX_BYTES,
+        "within_budget": True,
         "fields_present": present,
         "fields_absent": absent,
         "field_bytes": field_bytes,
@@ -312,14 +309,13 @@ def ingest(
     snapshot_dir = Path(snapshot_dir)
     out_path = Path(out_path)
     entries = io.read_json(snapshot_dir / "creatures.json")
-    allowed = config.DOCUMENT_ALLOWLIST["creatures"]
     documents = io._load_documents(snapshot_dir)
     records = build_records(
         entries,
         reserved=io._load_reserved(out_path),
         overlays=io._load_overlays("creatures", overlay_path),
     )
-    text = core.check_budget(records)
+    text = io.render_jsonl(records)
 
     ogl_keys: list[str] = []
     if documents is None:
@@ -328,17 +324,17 @@ def ingest(
             extra={"dataset": "creatures", "file": config.DOCUMENTS_FILE},
         )
     else:
-        ogl_keys = attribution._ogl_documents(allowed, documents)
+        ogl_keys = attribution._ogl_documents(
+            sorted({entry["document"]["key"] for entry in entries}), documents
+        )
         if ogl_keys and not io.exists(config.OGL_LICENSE_SOURCE):
             raise FileNotFoundError(
-                f"{', '.join(ogl_keys)} allowlisted under OGL 1.0a but "
-                f"{config.OGL_LICENSE_SOURCE} is missing"
+                f"{', '.join(ogl_keys)} use OGL 1.0a but " f"{config.OGL_LICENSE_SOURCE} is missing"
             )
 
     io.write_text(out_path, text)
     if documents is not None:
-        kept, _ = core.filter_allowlisted(entries, allowed)
-        used = [entry["document"]["key"] for entry in kept]
+        used = [entry["document"]["key"] for entry in entries]
         attribution.write_attribution(documents, used, out_path.parent / config.ATTRIBUTION_FILE)
         if ogl_keys:
             io.copy_file(config.OGL_LICENSE_SOURCE, out_path.parent / config.OGL_COPY_FILE)

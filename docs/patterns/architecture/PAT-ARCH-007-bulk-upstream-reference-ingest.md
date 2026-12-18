@@ -57,6 +57,8 @@ Decided by ADR-0007.
   scratch, or re-syncing.
 - A fresh clone has the committed canonical files but not the raw snapshots. Re-ingesting
   needs a sync, which needs the network.
+- Acceptance record (2026-12-17): the human explicitly accepted the
+  ADR-0068 semantic changes to this pattern for REQ-0099, with no notes.
 
 ## Examples
 - No implementation exists yet. The shape precedent is `scripts/ingest_species.py`

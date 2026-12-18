@@ -2,11 +2,11 @@
 """Weapon model for the open5e weapons pilot (SPEC-0012 WP-4; ADR-0007, PAT-ARCH-006)."""
 
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-WEAPONS_PATH = Path(__file__).resolve().parent / "weapons.json"
+WEAPONS_PATH = Path(__file__).resolve().parent / "weapons.jsonl"
 
 
 class Weapon(BaseModel):
@@ -27,3 +27,6 @@ class Weapon(BaseModel):
     distance_unit: str | None
     is_simple: bool
     is_improvised: bool
+    document_key: str = ""
+    document_version: str | None = None
+    residual: dict[str, Any] = Field(default_factory=dict)

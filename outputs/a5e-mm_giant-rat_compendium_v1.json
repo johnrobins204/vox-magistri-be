@@ -1,0 +1,30 @@
+{
+  "model": "llama3.1:8b",
+  "template": "compendium_v1",
+  "creature": "Giant Rat",
+  "attempts": 2,
+  "messages": [
+    {
+      "role": "system",
+      "content": "### Vox Magistri Compendium Voice\n- **Perspective:** Third-person present tense in-world naturalist and chronicler ('it moves', 'adventurers feel'). Never use 'you', 'your', past-tense narration, or meta-game terms ('CR', 'DC', 'HP', 'AC', 'turn', 'statblock', 'roll', 'saving throw').\n- **Tone:** Grounded, atmospheric, and brisk. Favor concrete sensory details (weight, light, sound, smell, texture) over melodrama or purple prose.\n- **Mechanics Translation:** Translate mechanical terms into observable physical effects (e.g., instead of 'fire resistance', describe flames licking across its hide without scorching it; instead of '14 slashing damage', describe steel biting deep enough to stagger it).\n- **Forbidden Words:** Do not use \"lurk\", \"lurks\", \"lurking\", \"eldritch\", \"nightmarish\", \"tapestry\", \"symphony\", \"palpable\", \"dance of\", \"testament to\", \"echoes of\", \"unspoken\".\n- **Style Guardrails:** Do not invent unstated history, civilizations, factions, or items. Do not use rhetorical questions. Do not end with a dramatic warning or 'What do you do?'.\n- **Sample Cadence (unrelated scene, match tone only):** \"Rain beads along the iron latch, cold enough to numb knuckles as it clicks open. Inside, the hearth has burned down to gray ash, yet a single stool still rocks slightly against the flagstones. Somewhere past the cellar stairs, wet stone scrapes softly against stone.\"\n\nYou are writing entries for a tabletop RPG creature compendium. Use only the supplied creature data for factual claims. If the creature data lacks physical measurements or coloration, keep descriptions general and consistent with its Classification (e.g., do not give a snake legs)."
+    },
+    {
+      "role": "user",
+      "content": "Write an engaging, atmospheric compendium entry for this creature.\nInclude these four sections:\n1. **Opening Hook:** What its nature, form, and presence imply—without inventing unstated history.\n2. **Appearance & Behavior:** Observable physical traits, movement, and habits.\n3. **In Combat:** How it actually fights, using only the capabilities listed below.\n4. **The Encounter:** What adventurers physically experience when facing it.\n\nCreature data:\n# Giant Rat\n**Classification:** Small Beast chaotic evil\n**Vitals:** AC 12, HP 7, CR 0.125\n**Speed:** walk 30 feet\n**Abilities:** STR 6, DEX 14, CON 10, INT 2, WIS 10, CHA 4\n\n## Traits\n- **Keen Smell:** The rat has advantage on Perception checks that rely on smell.\n- **Pack Tactics:** The giant rat has advantage on attack rolls against a creature if at least one of the rats allies is within 5 feet of the creature and not incapacitated.\n\n## Actions\n- **Bite:** Melee Weapon Attack: reach 5 ft., one target. Hit: piercing damage.\n\nReminder: Ground every factual claim strictly in the creature data above. Do not invent mechanics, damage types, or lore. Write strictly in third-person present tense (\"it moves\", \"adventurers feel\"). Never use \"you\", \"your\", past-tense narration, or dice/DC values. Begin directly with the entry."
+    },
+    {
+      "role": "assistant",
+      "content": "**The Scavenger's Shadow**\n\nIt stirs in dark crevices and forgotten alleys, its presence a reminder that even the most abandoned places hold life. A Giant Rat moves unseen, its very nature an affront to order.\n\n**Appearance & Behavior:**\nIts mottled gray coat blends into shadows as it navigates narrow corridors or scurries across uneven terrain with ease. The rat's speed allows it to keep pace with adventurers in close quarters combat. Keen Smell guides its movements, leading it to hidden dangers and unguarded treasures alike.\n\n**In Combat:**\nWhen battle erupts, the Giant Rat exploits its allies' proximity, using Pack Tactics to gain advantage on attack rolls against a single target within 5 feet. It closes with this weakened foe, biting deep into flesh in a swift, merciless motion.\n\n**The Encounter:**\n\nAdventurers feel a faint rustling beneath their boots as it scurries past, often unseen until the moment it attacks. The air is heavy with the stench of decay and damp earth when it senses fear or weakness. Steel meets skin as its teeth sink deep into flesh, the sound echoing through cramped spaces like a cold promise: even in darkness, predators wait patiently for their chance to strike."
+    },
+    {
+      "role": "user",
+      "content": "Rewrite the entry above removing these flagged terms: advantage. Keep all other rules, third-person present tense, and the four sections."
+    }
+  ],
+  "audit": {
+    "forbidden_hits": [],
+    "second_person_hits": [],
+    "mechanics_leaks": []
+  },
+  "response": "**The Scavenger's Shadow**\n\nIt stirs in dark crevices and forgotten alleys, its presence a reminder that even the most abandoned places hold life. A Giant Rat moves unseen, its very nature an affront to order.\n\n**Appearance & Behavior:**\nIts mottled gray coat blends into shadows as it navigates narrow corridors or scurries across uneven terrain with ease. The rat's speed allows it to keep pace with adventurers in close quarters combat. Its keen sense of smell guides its movements, leading it to hidden dangers and unguarded treasures alike.\n\n**In Combat:**\nWhen battle erupts, the Giant Rat exploits its allies' proximity, using Pack Tactics to gain an edge on attack rolls against a single target within 5 feet. It closes with this weakened foe, biting deep into flesh in a swift, merciless motion.\n\n**The Encounter:**\n\nAdventurers feel a faint rustling beneath their boots as it scurries past, often unseen until the moment it attacks. The air is heavy with the stench of decay and damp earth when it senses fear or weakness. Steel meets skin as its teeth sink deep into flesh, the sound echoing through cramped spaces like a cold promise: even in darkness, predators wait patiently for their chance to strike."
+}

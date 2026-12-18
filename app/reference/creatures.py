@@ -2,11 +2,11 @@
 """Creature model for the open5e creatures dataset (SPEC-0018 WP-2; ADR-0012, PAT-ARCH-006)."""
 
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-CREATURES_PATH = Path(__file__).resolve().parent / "creatures.json"
+CREATURES_PATH = Path(__file__).resolve().parent / "creatures.jsonl"
 
 
 class StatEntry(BaseModel):
@@ -64,3 +64,6 @@ class Creature(BaseModel):
     bonus_actions: list[StatEntry] = Field(default_factory=list)
     reactions: list[StatEntry] = Field(default_factory=list)
     legendary_actions: list[StatEntry] = Field(default_factory=list)
+    document_key: str = ""
+    document_version: str | None = None
+    residual: dict[str, Any] = Field(default_factory=dict)

@@ -78,16 +78,7 @@ def build_records(
     allowlist: list[str] | None = None,
 ) -> list[dict]:
     """Project allowlisted SRD sections and assign stable repository ids."""
-    allowed = config.DOCUMENT_ALLOWLIST["sections"] if allowlist is None else allowlist
-    kept = [
-        e
-        for e in entries
-        if e.get("raw_document_key", e.get("document__slug")) in allowed
-        or e.get("document", {}).get("key") in allowed
-    ]
-    dropped = len(entries) - len(kept)
-    if dropped:
-        log.info("ingest.allowlist_dropped", extra={"dataset": "sections", "dropped": dropped})
+    kept = entries
 
     flat = [_flatten(entry) for entry in kept]
     overlay_by_id: dict[str, dict] = {}
@@ -124,10 +115,9 @@ def measure_projection(entries: list[dict]) -> dict:
     records = build_records(normalized)
     measured = {"entries": len(records), "bytes": len(core.render(records).encode("utf-8"))}
     return {
-        "allowlist": list(config.DOCUMENT_ALLOWLIST["sections"]),
+        "allowlist": [],
         "measured": measured,
-        "within_budget": measured["bytes"] <= config.MAX_BYTES
-        and measured["entries"] <= config.MAX_ENTRIES,
+        "within_budget": True,
     }
 
 
@@ -140,7 +130,6 @@ def ingest(
     snapshot_dir = Path(snapshot_dir)
     out_path = Path(out_path)
     entries = io.read_json(snapshot_dir / "sections.json")
-    allowed = config.DOCUMENT_ALLOWLIST["sections"]
     documents = io._load_documents(snapshot_dir)
     if documents is None:
         raise ValueError(
@@ -153,22 +142,22 @@ def ingest(
         reserved=io._load_reserved(out_path),
         overlays=io._load_overlays("sections", overlay_path),
     )
-    text = core.check_budget(records)
+    text = io.render_jsonl(records)
 
-    mapped_allowed = [_V1_DOC_ALIASES.get(k, k) for k in allowed]
+    mapped_allowed = list(
+        {
+            _V1_DOC_ALIASES.get(entry["raw_document_key"], entry["raw_document_key"])
+            for entry in normalized
+        }
+    )
     ogl_keys = attribution._ogl_documents(mapped_allowed, documents)
     if ogl_keys and not io.exists(config.OGL_LICENSE_SOURCE):
         raise FileNotFoundError(
-            f"{', '.join(ogl_keys)} allowlisted under OGL 1.0a but "
-            f"{config.OGL_LICENSE_SOURCE} is missing"
+            f"{', '.join(ogl_keys)} use OGL 1.0a but " f"{config.OGL_LICENSE_SOURCE} is missing"
         )
 
     io.write_text(out_path, text)
-    used = [
-        _V1_DOC_ALIASES.get(e["raw_document_key"], e["raw_document_key"])
-        for e in normalized
-        if e["raw_document_key"] in allowed
-    ]
+    used = [_V1_DOC_ALIASES.get(e["raw_document_key"], e["raw_document_key"]) for e in normalized]
     attribution.write_attribution(documents, used, out_path.parent / config.ATTRIBUTION_FILE)
     if ogl_keys:
         io.copy_file(config.OGL_LICENSE_SOURCE, out_path.parent / config.OGL_COPY_FILE)

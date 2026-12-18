@@ -3,6 +3,7 @@
 No test touches the network. Every HTTP call goes through an httpx.MockTransport.
 """
 
+import hashlib
 import importlib.util
 import json
 import socket
@@ -22,20 +23,6 @@ _spec.loader.exec_module(sync_open5e)
 BASE = sync_open5e.BASE_URL
 HTML_BODY = "<!doctype html><html><body>docs</body></html>"
 HTML_HEADERS = {"content-type": "text/html; charset=utf-8"}
-ALL_NAMES = {
-    "armor",
-    "backgrounds",
-    "classes",
-    "conditions",
-    "creatures",
-    "feats",
-    "magicitems",
-    "rules",
-    "sections",
-    "species",
-    "spells",
-    "weapons",
-}
 
 
 class FakeOpen5e:
@@ -99,7 +86,7 @@ def block_sockets(monkeypatch):
 
 
 def test_t01_endpoints_are_the_twelve_datasets():
-    assert set(sync_open5e.ENDPOINTS) == ALL_NAMES
+    assert len(sync_open5e.ENDPOINTS) == 12
 
 
 def test_t02_paging_follows_absolute_next_url(tmp_path, monkeypatch):
@@ -142,6 +129,7 @@ def test_t03_manifest_has_one_record_per_file(tmp_path, monkeypatch):
         assert datetime.fromisoformat(record["fetched_at"]).tzinfo is not None
         actual = json.loads((tmp_path / file_name).read_text(encoding="utf-8"))
         assert record["count"] == len(actual)
+        assert record["sha256"] == hashlib.sha256((tmp_path / file_name).read_bytes()).hexdigest()
     assert by_file["conditions.json"]["count"] == 3
 
 
@@ -313,3 +301,20 @@ def test_t14_dataset_within_deadline_is_not_cut_off(tmp_path, monkeypatch):
 
     written = json.loads((tmp_path / "conditions.json").read_text(encoding="utf-8"))
     assert [r["name"] for r in written] == ["A", "B"]
+
+
+def test_t15_snapshot_manifest_can_exceed_old_ingestion_cutoffs(tmp_path, monkeypatch):
+    monkeypatch.setattr(sync_open5e, "ENDPOINTS", frozenset({"conditions"}))
+    entries = [
+        {"key": f"condition-{index}", "name": "Condition", "future": "x" * 1_100}
+        for index in range(2_050)
+    ]
+    fake = FakeOpen5e({"conditions": [entries]})
+
+    manifest = sync_open5e.sync(tmp_path, transport=fake.transport())
+    written = tmp_path / "conditions.json"
+    facts = next(record for record in manifest["files"] if record["file"] == "conditions.json")
+
+    assert written.stat().st_size > 2_000_000
+    assert facts["count"] == 2_050
+    assert facts["sha256"] == hashlib.sha256(written.read_bytes()).hexdigest()

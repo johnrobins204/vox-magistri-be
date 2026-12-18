@@ -16,6 +16,10 @@ function displayCasterType(value: string): string {
   return `${normalized.charAt(0).toUpperCase()}${normalized.slice(1)}`;
 }
 
+function isColumnPlaceholder(value: string): boolean {
+  return value.trim().toLowerCase() === "[column data]";
+}
+
 export function ClassDetail({ entry, classes = {} }: ClassDetailProps) {
   const facts = [
     ["Hit die", entry.hit_dice?.trim()],
@@ -38,7 +42,31 @@ export function ClassDetail({ entry, classes = {} }: ClassDetailProps) {
         : null,
     ],
   ].filter((fact): fact is [string, string] => Boolean(fact[1]));
+  const progressionFeatures = entry.features.filter(
+    (feature) => (feature.data_for_class_table?.length ?? 0) > 0,
+  );
+  const progressionLevels = [
+    ...new Set(
+      progressionFeatures.flatMap((feature) =>
+        (feature.data_for_class_table ?? []).map(({ level }) => level),
+      ),
+    ),
+  ].sort((left, right) => left - right);
+  const progressionValues = progressionFeatures.map((feature) => ({
+    feature,
+    byLevel: new Map(
+      (feature.data_for_class_table ?? []).map(({ level, column_value }) => [
+        level,
+        column_value,
+      ]),
+    ),
+  }));
   const features = entry.features
+    .filter(
+      (feature) =>
+        !progressionFeatures.includes(feature) ||
+        (!isColumnPlaceholder(feature.desc) && Boolean(feature.desc.trim())),
+    )
     .map((feature, sourceIndex) => ({
       feature,
       sourceIndex,
@@ -76,6 +104,39 @@ export function ClassDetail({ entry, classes = {} }: ClassDetailProps) {
             </div>
           ))}
         </dl>
+      ) : null}
+
+      {progressionFeatures.length > 0 ? (
+        <section
+          className={classes.calloutBlock}
+          aria-label="Class progression"
+        >
+          <h4 className={classes.sectionHeading}>Class progression</h4>
+          <div className={classes.entryCardProse}>
+            <table aria-label="Class progression">
+              <thead>
+                <tr>
+                  <th scope="col">Level</th>
+                  {progressionFeatures.map((feature) => (
+                    <th scope="col" key={feature.key}>
+                      {feature.name}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {progressionLevels.map((level) => (
+                  <tr key={level}>
+                    <th scope="row">{level}</th>
+                    {progressionValues.map(({ feature, byLevel }) => (
+                      <td key={feature.key}>{byLevel.get(level) ?? "—"}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
       ) : null}
 
       {features.length > 0 ? (

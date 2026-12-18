@@ -23,7 +23,7 @@ from app.services.logger import get_logger
 logger = get_logger(__name__)
 
 
-def create_app(*, services, title: str = "DnD DM Server") -> FastAPI:
+def create_app(*, services, title: str = "DnD DM Server", debug_enabled: bool = False) -> FastAPI:
     """
     Create and configure the FastAPI app, wiring the provided services into deps.
     The `services` object should be the same dict or dataclass returned by build_services().
@@ -61,6 +61,7 @@ def create_app(*, services, title: str = "DnD DM Server") -> FastAPI:
 
     app = FastAPI(title=title, lifespan=lifespan)
     app.state.services = services
+    app.state.debug_enabled = debug_enabled
     set_services(services)
 
     # CORS - adjust origins for your dev environment

@@ -1,11 +1,11 @@
 """Armor model for the open5e armor dataset."""
 
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-ARMOR_PATH = Path(__file__).resolve().parent / "armor.json"
+ARMOR_PATH = Path(__file__).resolve().parent / "armor.jsonl"
 
 
 class Armor(BaseModel):
@@ -24,3 +24,6 @@ class Armor(BaseModel):
     ac_cap_dexmod: int | None
     grants_stealth_disadvantage: bool
     strength_score_required: int | None
+    document_key: str = ""
+    document_version: str | None = None
+    residual: dict[str, Any] = Field(default_factory=dict)

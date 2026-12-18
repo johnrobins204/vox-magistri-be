@@ -8,6 +8,7 @@ const api = vi.hoisted(() => ({ getCreatureNarrative: vi.fn() }));
 vi.mock("../../shared/lib/api", () => api);
 
 const common = {
+  debug_enabled: false,
   id: "marsh-lurker",
   name: "Marsh Lurker",
   source_key: "marsh-lurker",
@@ -35,14 +36,14 @@ afterEach(() => {
 });
 
 describe("creature narrative pane", () => {
-  it("labels and renders clean AI prose and provenance", async () => {
+  it("renders clean AI prose as Markdown and hides debug provenance by default", async () => {
     api.getCreatureNarrative.mockResolvedValue({
       ...common,
       state: "clean",
       source_file: "marsh-lurker.json",
       model: "test-model",
       template: "compendium_v1",
-      narrative: "A watchful creature moves through the reeds.",
+      narrative: "A **watchful** creature moves through the reeds.",
       audit: { forbidden_hits: [], mechanics_leaks: [], second_person_hits: [] },
       messages: [{ role: "user", content: "Describe Marsh Lurker." }],
     });
@@ -50,16 +51,18 @@ describe("creature narrative pane", () => {
     render(<CreatureNarrativePane creatureId="marsh-lurker" classes={classes} />);
 
     expect(await screen.findByText("AI-generated narrative")).toBeTruthy();
-    expect(screen.getByText("A watchful creature moves through the reeds.")).toBeTruthy();
-    expect(screen.getByText("test-model")).toBeTruthy();
-    expect(screen.getByText("Test Bestiary")).toBeTruthy();
-    expect(screen.getByText("compendium_v1")).toBeTruthy();
+    expect(screen.getByText("watchful").tagName).toBe("STRONG");
+    expect(screen.queryByText("test-model")).toBeNull();
+    expect(screen.queryByText("Test Bestiary")).toBeNull();
+    expect(screen.queryByText("compendium_v1")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Prompt" })).toBeNull();
     expect(api.getCreatureNarrative).toHaveBeenCalledWith("marsh-lurker");
   });
 
   it("uses an accessible collapsible Prompt control with read-only messages", async () => {
     api.getCreatureNarrative.mockResolvedValue({
       ...common,
+      debug_enabled: true,
       state: "clean",
       source_file: "marsh-lurker.json",
       model: "test-model",
@@ -108,7 +111,7 @@ describe("creature narrative pane", () => {
     expect(screen.queryByText("AI-generated narrative")).toBeNull();
     expect(screen.queryByRole("button", { name: "Prompt" })).toBeNull();
     expect(screen.getByText(state === "needs_review" ? "Needs review" : "Narrative unavailable")).toBeTruthy();
-    expect(screen.getByText(/forbidden|nearby-creature/)).toBeTruthy();
+    expect(screen.queryByText(/forbidden|nearby-creature/)).toBeNull();
   });
 
   it("retries failures and ignores stale creature results", async () => {

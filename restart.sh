@@ -77,7 +77,7 @@ kill_port "$FRONTEND_PORT"
 echo "Starting backend on http://127.0.0.1:${BACKEND_PORT}..."
 (
   cd "$ROOT_DIR"
-  exec setsid "$PYTHON" -m app.main --debug "$@"
+  exec setsid "$PYTHON" -m app.main "$@"
 ) &
 backend_pid=$!
 

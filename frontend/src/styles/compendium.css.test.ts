@@ -18,6 +18,10 @@ const components = () => [
     '../features/compendium-browser/components/CompendiumDetail.tsx',
     import.meta.url,
   ),
+  new URL(
+    '../features/compendium-browser/components/CreatureNarrativePane.tsx',
+    import.meta.url,
+  ),
 ].map((path) => readFileSync(path, 'utf8'))
   .join('\n')
   .replace(/\/\/.*$/gm, '')
@@ -104,6 +108,29 @@ describe('compendium navigator presentation', () => {
     expect(source).toMatch(/overflow-wrap:\s*anywhere/)
   })
 
+  it('keeps the modal at full height with internal pane scrolling', () => {
+    const source = css()
+
+    expect(source).toMatch(
+      /:global\(\.compendium-modal\)\s*\{[^}]*height:\s*calc\(100dvh/s,
+    )
+    expect(source).toMatch(
+      /:global\(\.compendium-modal\)\s*\{[^}]*max-height:\s*calc\(100dvh/s,
+    )
+    expect(source).toMatch(
+      /\.compendium\s*\{[^}]*display:\s*flex[^}]*height:\s*100%/s,
+    )
+    expect(source).toMatch(
+      /\.compendiumLayout\s*\{[^}]*flex:\s*1[^}]*min-height:\s*0/s,
+    )
+    expect(source).toMatch(
+      /@container\s+compendium\s+\(min-width:\s*40rem\)[\s\S]*\.compendiumNavigator[\s\S]*height:\s*100%[\s\S]*overflow-y:\s*auto/,
+    )
+    expect(source).toMatch(
+      /@container\s+compendium\s+\(min-width:\s*40rem\)[\s\S]*\.compendiumDetail[\s\S]*overflow-y:\s*auto/,
+    )
+  })
+
   it('CSS-NAV-04 exposes selection, expansion, focus and target states', () => {
     const source = css()
 
@@ -133,6 +160,89 @@ describe('compendium navigator presentation', () => {
     expect(source).toMatch(/prefers-reduced-motion:\s*reduce/)
     expect(source).toMatch(
       /prefers-reduced-motion:\s*reduce[\s\S]*transition:\s*none/,
+    )
+  })
+
+  it('NAR-CSS-01 keeps narrative styling in the creature module contract', () => {
+    const source = css()
+    const owner = components()
+    const hooks = [
+      'narrativePane',
+      'narrativeState',
+      'narrativeHeading',
+      'narrativeProse',
+      'narrativeMeta',
+      'narrativeEvidence',
+      'narrativePrompt',
+      'narrativePromptMessages',
+      'narrativePromptMessage',
+    ]
+
+    for (const hook of hooks) {
+      expect(source).toContain(`.${hook}`)
+      expect(owner).toMatch(
+        new RegExp(`classes\\.${hook}\\b`),
+      )
+    }
+
+    expect(source).not.toContain('@import')
+    expect(source).not.toMatch(/--[\w-]+\s*:/)
+    expect(source).not.toContain('--primitive-')
+  })
+
+  it('NAR-CSS-02 contains prose, evidence, provenance and prompts locally', () => {
+    const source = css()
+
+    for (const hook of [
+      'narrativePane',
+      'narrativeProse',
+      'narrativeMeta',
+      'narrativeEvidence',
+      'narrativePromptMessages',
+      'narrativePromptMessage',
+    ]) {
+      expect(source).toMatch(
+        new RegExp(`\\.${hook}\\b[^}]*\\{[\\s\\S]*?\\b(?:overflow-wrap|word-break):`, 's'),
+      )
+    }
+
+    expect(source).toMatch(
+      /\.narrativeProse\s*\{[^}]*white-space:\s*pre-wrap[^}]*\}/s,
+    )
+    expect(source).toMatch(
+      /\.narrativeEvidence\s*\{[^}]*overflow:\s*auto[^}]*white-space:\s*pre-wrap[^}]*\}/s,
+    )
+    expect(source).toMatch(
+      /\.narrativePromptMessages\s*\{[^}]*max-height:[^}]*overflow:\s*auto[^}]*\}/s,
+    )
+    expect(source).toMatch(
+      /@container\s+compendium[\s\S]*\.narrativeMeta[\s\S]*grid-template-columns/,
+    )
+  })
+
+  it('NAR-CSS-03 distinguishes controls and live states without write styling', () => {
+    const source = css()
+
+    expect(source).toMatch(
+      /\.narrativeHeading\s+strong\s*\{[^}]*border-radius:\s*var\(--radius-pill\)[^}]*\}/s,
+    )
+    expect(source).toMatch(
+      /\.narrativeState\[role=["']status["']\]/,
+    )
+    expect(source).toMatch(
+      /\.narrativeState\[role=["']alert["']\]/,
+    )
+    expect(source).toMatch(
+      /\.narrativePrompt:focus-visible/,
+    )
+    expect(source).toMatch(
+      /\.narrativePrompt\[aria-expanded=["']true["']\][^{]*::before/,
+    )
+    expect(source).toMatch(
+      /prefers-reduced-motion:\s*reduce[\s\S]*\.narrativePrompt::before[\s\S]*transition:\s*none/,
+    )
+    expect(source).not.toMatch(
+      /\.narrativePrompt\s*\{[^}]*\b(?:width|min-width):\s*100%/s,
     )
   })
 })

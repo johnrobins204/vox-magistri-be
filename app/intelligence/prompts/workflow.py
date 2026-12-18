@@ -5,9 +5,10 @@ import re
 from collections.abc import Mapping, Sequence
 
 from app.constants import BUDGETS
+from app.intelligence.voice_types import VoiceParams
 from app.models.character.character import Character
 
-from .chat import NarratorVoiceParams, build_world_section, select_world_entities
+from .chat import build_world_section, select_world_entities
 from .one_shot import build_narrator_prompt
 
 
@@ -15,7 +16,9 @@ def _query_tokens(texts: list[str]) -> set[str]:
     tokens: set[str] = set()
     for text in texts:
         tokens.update(
-            token for token in re.findall(r"[a-z0-9]+", text.casefold()) if len(token) >= BUDGETS.min_keyword_token_len
+            token
+            for token in re.findall(r"[a-z0-9]+", text.casefold())
+            if len(token) >= BUDGETS.min_keyword_token_len
         )
     return tokens
 
@@ -23,7 +26,7 @@ def _query_tokens(texts: list[str]) -> set[str]:
 def build_opening_narration_prompt(
     character: Character | Mapping[str, object] | None,
     world_entities: Sequence[dict[str, object]],
-    voice: NarratorVoiceParams,
+    voice: VoiceParams,
     budget_chars: int = 800,
     campaign_prompt: str | None = None,
 ) -> str:

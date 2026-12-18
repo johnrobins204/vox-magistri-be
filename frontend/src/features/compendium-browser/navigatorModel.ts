@@ -76,46 +76,42 @@ function structuredGroups(
   });
 }
 
-function classRoot(
-  entry: ClassCatalogEntry,
-  allById: ReadonlyMap<string, ClassCatalogEntry>,
-): ClassCatalogEntry {
-  const visited = new Set<string>();
-  let current = entry;
-
-  while (current.parent_id && allById.has(current.parent_id)) {
-    if (visited.has(current.id)) return current;
-    visited.add(current.id);
-    current = allById.get(current.parent_id)!;
-  }
-
-  return current.parent_id ? entry : current;
-}
-
 function classGroups(
   visible: ClassCatalogEntry[],
   all: ClassCatalogEntry[],
 ): NavigatorGroup[] {
-  const allById = new Map(all.map((entry) => [entry.id, entry]));
-  const buckets = new Map<string, { root: ClassCatalogEntry; items: CompendiumEntry[] }>();
+  const bySourceKey = new Map(all.map((entry) => [entry.source_key, entry]));
+  const buckets = new Map<string, { label: string; rootId: string | null; items: CompendiumEntry[] }>();
 
   for (const entry of visible) {
-    const root = classRoot(entry, allById);
-    const bucket = buckets.get(root.id);
+    const parent = entry.subclass_of ? bySourceKey.get(entry.subclass_of.key) : undefined;
+    const key = parent
+      ? parent.source_key
+      : entry.subclass_of
+        ? entry.subclass_of.key
+        : entry.source_key;
+    const label = parent
+      ? parent.name
+      : entry.subclass_of
+        ? entry.subclass_of.name
+        : entry.name;
+    const rootId = parent ? parent.id : entry.subclass_of ? null : entry.id;
+
+    const bucket = buckets.get(key);
     if (bucket) {
       bucket.items.push(entry);
     } else {
-      buckets.set(root.id, { root, items: [entry] });
+      buckets.set(key, { label, rootId, items: [entry] });
     }
   }
 
-  return [...buckets.values()]
-    .map(({ root, items }) => ({
-      key: root.id,
-      label: root.name,
+  return [...buckets.entries()]
+    .map(([key, { label, rootId, items }]) => ({
+      key,
+      label,
       items: items.sort((left, right) => {
-        if (left.id === root.id) return -1;
-        if (right.id === root.id) return 1;
+        if (rootId && left.id === rootId) return -1;
+        if (rootId && right.id === rootId) return 1;
         return left.name.localeCompare(right.name);
       }),
     }))
@@ -197,22 +193,21 @@ export function buildNavigatorGroups(
 export function summarizeEntry(
   domain: CompendiumDomain,
   entry: CompendiumEntry,
-  all: CompendiumEntry[] = [],
+  _all: CompendiumEntry[] = [],
 ): string {
   switch (domain) {
-    case "species":
-      return (entry as Species).creature_type;
+    case "species": {
+      const species = entry as Species;
+      if (species.residual?.is_subspecies && species.residual.subspecies_of) {
+        return `Subspecies of ${species.residual.subspecies_of}`;
+      }
+      return species.residual?.is_subspecies ? "Subspecies" : "";
+    }
     case "classes": {
       const classEntry = entry as ClassCatalogEntry;
-      const hitDie = classEntry.facts.find((fact) => fact.kind === "hit_die");
-      if (hitDie) return `Hit die: ${hitDie.value}`;
-      if (!classEntry.parent_id) return "";
-
-      const allById = new Map(
-        (all as ClassCatalogEntry[]).map((item) => [item.id, item]),
-      );
-      const root = classRoot(classEntry, allById);
-      return root.id === classEntry.id ? "" : `Subclass of ${root.name}`;
+      if (classEntry.hit_dice) return `Hit die: ${classEntry.hit_dice}`;
+      if (classEntry.subclass_of) return `Subclass of ${classEntry.subclass_of.name}`;
+      return "";
     }
     case "weapons": {
       const weapon = entry as Weapon;
@@ -227,8 +222,8 @@ export function summarizeEntry(
     case "rules":
       return (entry as Rule).source;
     case "backgrounds": {
-      const benefits = (entry as { benefits: unknown[] | null }).benefits;
-      return benefits?.length ? `Benefits: ${benefits.length}` : "";
-    }
+        const bg = entry as { source?: string | null; publisher?: string | null };
+        return bg.source?.trim() || bg.publisher?.trim() || "";
+      }
   }
 }
