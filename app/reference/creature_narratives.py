@@ -200,7 +200,6 @@ class CreatureNarrativeRuntime:
             return {
                 **item.model_dump(
                     exclude={"line", "line_sha256"},
-                    exclude_none=True,
                 )
             }
         path = self.directory / self._index.jsonl

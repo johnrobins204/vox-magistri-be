@@ -265,6 +265,13 @@
     overflow-wrap: break-word;
   }
 
+  .compendiumEntrySource {
+    color: var(--accent-hover);
+    font-family: var(--font-data);
+    font-weight: var(--font-weight-heading);
+    letter-spacing: 0.03em;
+  }
+
   .compendiumDetail {
     display: flex;
     flex-direction: column;
@@ -485,8 +492,7 @@
     min-width: 0;
     max-width: 100%;
     gap: var(--gap-control);
-    padding-block-start: var(--gap-control);
-    border-block-start: var(--stroke-thin) solid var(--border-subtle);
+    padding-block-start: 0;
     overflow-wrap: anywhere;
   }
 
@@ -586,14 +592,79 @@
 
   .narrativeProse {
     min-width: 0;
-    max-width: 100%;
+    max-width: 68ch;
     margin: 0;
     color: var(--text-primary);
     font-family: var(--font-narrative);
     font-size: var(--text-size-body);
-    line-height: var(--line-height-body);
+    line-height: 1.62;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
+  }
+
+
+  .narrativeTopBar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--gap-tight);
+  }
+
+  .narrativeBadge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.6rem;
+    color: var(--accent-hover);
+    background: var(--accent-wash-subtle);
+    border: var(--stroke-thin) solid var(--border-accent);
+    border-radius: var(--radius-pill);
+    font-family: var(--font-data);
+    font-size: var(--text-size-caption);
+    font-weight: var(--font-weight-heading);
+    line-height: var(--line-height-caption);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .narrativeCopyBtn {
+    min-height: 1.6rem;
+    padding: 0.15rem 0.6rem;
+    font-size: var(--text-size-caption);
+    color: var(--text-secondary);
+    background: var(--bg-void);
+    border-color: var(--border-subtle);
+  }
+
+  .narrativeCopyBtn:hover:enabled {
+    color: var(--accent-hover);
+    border-color: var(--accent-primary);
+    background: var(--accent-wash-subtle);
+  }
+
+  .narrativeReadAloud {
+    margin: 0;
+    padding: var(--gap-control) var(--gap-element);
+    background: var(--bg-void);
+    border: var(--stroke-thin) solid var(--border-subtle);
+    border-inline-start: var(--stroke-thick) solid var(--accent-primary);
+    border-radius: var(--radius-control);
+    font-style: italic;
+  }
+
+  .narrativeReadAloudText {
+    margin: 0;
+    color: var(--text-primary);
+    font-family: var(--font-narrative);
+    font-size: var(--text-size-body);
+    line-height: 1.65;
+    max-width: 68ch;
+  }
+
+  .narrativeSections {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-control);
   }
 
   .narrativeMeta {

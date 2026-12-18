@@ -2324,6 +2324,23 @@
         "SPEC-0090 cleanup review (2026-12-17): WP-1 through WP-4 code is present, WP-3 focused rerun passed 95/95, frontend build passed, and diff-check passed; keep WPs in progress because review found unmet atomic replacement, metadata-only startup, production corrupt/missing-storage coverage, strict non-clean payload validation, and review/unavailable state-evidence requirements. G1 human acceptance is recorded in this backlog; ADR-0070 still carries proposed status.",
         "SPEC-0090 gate blockers (2026-12-17): quick-regression --frontend stopped at unrelated PAT-CODE-001 in untracked app/intelligence/prompts/voices.py (frontend subset passed); focused Python gate had 30 passing and one unrelated OpenAPI const assertion failure; full scripts/gate.sh failed during collection on five unrelated narrate/voice imports because app.intelligence.voice_config lacks get_voice_service. WP-5 remains pending and SPEC-0090 is not ready for acceptance/commit until requirement gaps are resolved and a truthful green gate/evidence update is available."
       ]
+    },
+    {
+      "id": "REQ-0102",
+      "title": "Wire remaining reference domains into the Compendium",
+      "restatement": "The Compendium MUST make every existing runtime reference catalog browsable using the existing domain wiring patterns. In addition to species, classes, weapons, rules, creatures, and backgrounds, it MUST support armor, conditions, feats, magicitems, sections, and spells, including loading all available paginated entries, navigation, search, selection, and meaningful domain-appropriate detail display. Existing domains and their behavior MUST NOT regress. Scope is the existing canonical reference catalogs; raw source snapshots and internal auxiliary datasets MUST NOT be treated as additional Compendium domains.",
+      "status": "in_progress",
+      "created_at": "2026-12-17",
+      "updated_at": "2026-12-17",
+      "adr_id": "ADR-0071",
+      "spec_path": "docs/specs/SPEC-0091-compendium-all-runtime-catalogs.md",
+      "tasks": [
+        "[COMPLETE] Restate requirement",
+        "[COMPLETE] Architecture review",
+        "[COMPLETE] Spec drafting",
+        "[PENDING] Implementation"
+      ],
+      "follow_ups": []
     }
   ]
 }

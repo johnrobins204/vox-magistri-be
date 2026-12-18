@@ -22,6 +22,61 @@ type NarrativeLoad =
     }
   | { creatureId: string; status: "error"; data: null; error: string };
 
+interface NarrativeSection {
+  title: string | null;
+  body: string;
+}
+
+const SECTION_HEADING_RE =
+  /^(?:#{1,4}\s+|\*\*)?(Appearance\s*&\s*Behavior|In Combat|The Encounter|Roleplaying Tips|Tactics)(?:\*\*)?:?\s*$/i;
+
+function parseNarrativeSections(raw: string): NarrativeSection[] {
+  const lines = raw.replace(/\r\n/g, "\n").split("\n");
+  const sections: NarrativeSection[] = [];
+  let currentTitle: string | null = null;
+  let buffer: string[] = [];
+
+  const flush = () => {
+    const body = buffer.join("\n").trim();
+    if (body) {
+      sections.push({ title: currentTitle, body });
+    }
+    buffer = [];
+  };
+
+  for (const line of lines) {
+    const trimmed = line.trim();
+    const match = trimmed.match(SECTION_HEADING_RE);
+    if (match) {
+      flush();
+      currentTitle = match[1].trim();
+      continue;
+    }
+    if (
+      sections.length === 0 &&
+      currentTitle === null &&
+      buffer.length === 0 &&
+      /^\*\*[^*]+\*\*$/.test(trimmed)
+    ) {
+      continue;
+    }
+    buffer.push(line);
+  }
+  flush();
+  return sections;
+}
+
+function formatUnavailableReason(reason: string): string {
+  switch (reason) {
+    case "missing_narrative_source":
+      return "No AI narrative has been generated for this source yet. Entries from Monstrous Menagerie (A5E) include generated narratives.";
+    case "audit_hits":
+      return "This narrative was flagged during automated review and is awaiting cleanup.";
+    default:
+      return reason.replaceAll("_", " ");
+  }
+}
+
 function formatEvidence(evidence: unknown): string {
   return JSON.stringify(evidence, null, 2);
 }
@@ -37,13 +92,22 @@ export function CreatureNarrativePane({
     error: "",
   });
   const [reload, setReload] = useState(0);
+  const [copied, setCopied] = useState(false);
   const promptId = useId();
 
   const retry = useCallback(() => setReload((current) => current + 1), []);
 
+  const handleCopyHook = useCallback((text: string) => {
+    navigator.clipboard?.writeText(text).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    });
+  }, []);
+
   useEffect(() => {
     let current = true;
     setLoad({ creatureId, status: "loading", data: null, error: "" });
+    setCopied(false);
 
     getCreatureNarrative(creatureId)
       .then((data) => {
@@ -101,7 +165,7 @@ export function CreatureNarrativePane({
             ? "Needs review"
             : "Narrative unavailable"}
         </h3>
-        <p className={classes.narrativeProse}>{narrative.reason}</p>
+        <p className={classes.narrativeState} role="status">{formatUnavailableReason(narrative.reason)}</p>
         {narrative.debug_enabled ? (
           <>
             <h4 className={classes.narrativeHeading}>Evidence</h4>
@@ -114,15 +178,53 @@ export function CreatureNarrativePane({
     );
   }
 
+  const sections = parseNarrativeSections(narrative.narrative);
+  const openingHook =
+    sections.length > 0 && sections[0].title === null ? sections[0] : null;
+  const bodySections = openingHook ? sections.slice(1) : sections;
+
   return (
     <section className={classes.narrativePane} aria-label="Creature narrative">
-      <h3 className={classes.narrativeHeading}>
-        <strong>AI-generated narrative</strong>
-      </h3>
-      <CompendiumRichText
-        text={narrative.narrative}
-        className={classes.narrativeProse}
-      />
+      <div className={classes.narrativeTopBar}>
+        <span className={classes.narrativeBadge}>AI-generated narrative</span>
+        {openingHook ? (
+          <button
+            type="button"
+            className={`button ${classes.narrativeCopyBtn}`}
+            onClick={() => handleCopyHook(openingHook.body)}
+          >
+            {copied ? "Copied" : "Copy read-aloud"}
+          </button>
+        ) : null}
+      </div>
+
+      {openingHook ? (
+        <blockquote className={classes.narrativeReadAloud}>
+          <CompendiumRichText
+            text={openingHook.body}
+            className={classes.narrativeReadAloudText}
+          />
+        </blockquote>
+      ) : null}
+
+      <div className={classes.narrativeSections}>
+        {bodySections.map((section, idx) => (
+          <section
+            key={`${section.title ?? "section"}-${idx}`}
+            className={classes.calloutBlock}
+            aria-label={section.title ?? "Narrative section"}
+          >
+            {section.title ? (
+              <h4 className={classes.sectionHeading}>{section.title}</h4>
+            ) : null}
+            <CompendiumRichText
+              text={section.body}
+              className={classes.narrativeProse}
+            />
+          </section>
+        ))}
+      </div>
+
       {narrative.debug_enabled ? (
         <>
           <dl className={classes.narrativeMeta} aria-label="Narrative provenance">

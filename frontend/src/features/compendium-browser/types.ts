@@ -62,6 +62,7 @@ export interface CompendiumModuleClasses {
   compendiumGroupToggle: string;
   compendiumEntryList: string;
   compendiumEntry: string;
+  compendiumEntrySource: string;
   compendiumEntrySummary: string;
   compendiumDetail: string;
   compendiumDetailPlaceholder: string;
@@ -69,6 +70,12 @@ export interface CompendiumModuleClasses {
   compendiumDetailTabs: string;
   compendiumDetailTab: string;
   narrativePane: string;
+  narrativeTopBar: string;
+  narrativeBadge: string;
+  narrativeCopyBtn: string;
+  narrativeReadAloud: string;
+  narrativeReadAloudText: string;
+  narrativeSections: string;
   narrativeState: string;
   narrativeHeading: string;
   narrativeProse: string;
