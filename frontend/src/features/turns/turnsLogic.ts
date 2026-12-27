@@ -18,6 +18,29 @@ import type {
   UseTurnsLogicParams,
 } from "./types";
 
+type DraftSync = ReturnType<typeof useDraftSync>;
+type TurnAction = (draftId: string, revision: number) => Promise<void>;
+
+async function runWithDraft(
+  sync: DraftSync,
+  requireDraft: boolean,
+  action: TurnAction,
+) {
+  if (requireDraft && !(await sync.saveDraftNow())) return;
+  const draft = sync.turnDraftRef.current;
+  if (requireDraft && !draft) return;
+  await action(draft?.draft_id ?? "", draft?.revision ?? 0);
+}
+
+function describeTurnError(
+  error: unknown,
+  fallbackError: string,
+  sync: DraftSync,
+): string {
+  if (isDraftConflict(error)) sync.setSaveError(true);
+  return error instanceof Error ? error.message : fallbackError;
+}
+
 export function useTurnsLogic({
   sessionId,
   setDraft,
@@ -52,29 +75,21 @@ export function useTurnsLogic({
   const runTurnAction = useCallback(
     async (
       fallbackError: string,
-      action: (draftId: string, revision: number) => Promise<void>,
+      action: TurnAction,
       options?: { requireDraft?: boolean; lockDuringSave?: boolean },
     ) => {
       if (!sessionId || actionInFlightRef.current) return;
-      const current = sync.turnDraftRef.current;
-      if (options?.requireDraft && !current) return;
+      const requireDraft = Boolean(options?.requireDraft);
+      if (requireDraft && !sync.turnDraftRef.current) return;
 
       actionInFlightRef.current = true;
       if (options?.lockDuringSave) setTurnLocked(true);
       setTurnInFlight(true);
       setErrorText("");
       try {
-        if (options?.requireDraft) {
-          if (!(await sync.saveDraftNow())) return;
-          const fresh = sync.turnDraftRef.current;
-          if (!fresh) return;
-          await action(fresh.draft_id, fresh.revision);
-        } else {
-          await action(current?.draft_id ?? "", current?.revision ?? 0);
-        }
+        await runWithDraft(sync, requireDraft, action);
       } catch (error) {
-        if (isDraftConflict(error)) sync.setSaveError(true);
-        setErrorText(error instanceof Error ? error.message : fallbackError);
+        setErrorText(describeTurnError(error, fallbackError, sync));
       } finally {
         actionInFlightRef.current = false;
         if (options?.lockDuringSave) setTurnLocked(false);

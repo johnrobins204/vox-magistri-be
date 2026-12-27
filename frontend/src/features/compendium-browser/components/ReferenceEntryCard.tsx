@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type {
   Background,
   Armor,
@@ -73,6 +74,27 @@ function getEntryEyebrow(
   return DOMAIN_LABELS[catalog];
 }
 
+const DETAIL_RENDERERS: Record<
+  ReferenceEntryCardProps["catalog"],
+  (
+    entry: ReferenceEntryCardProps["entry"],
+    classes: NonNullable<ReferenceEntryCardProps["classes"]>,
+  ) => ReactNode
+> = {
+  species: (entry, classes) => <SpeciesDetail entry={entry as Species} classes={classes} />,
+  classes: (entry, classes) => <ClassDetail entry={entry as ClassCatalogEntry} classes={classes} />,
+  weapons: (entry, classes) => <WeaponDetail entry={entry as Weapon} classes={classes} />,
+  rules: (entry, classes) => <RuleDetail entry={entry as Rule} classes={classes} />,
+  creatures: (entry, classes) => <CreatureDetail entry={entry as Creature} classes={classes} />,
+  backgrounds: (entry, classes) => <BackgroundDetail entry={entry as Background} classes={classes} />,
+  armor: (entry, classes) => <ArmorDetail entry={entry as Armor} classes={classes} />,
+  conditions: (entry, classes) => <ConditionDetail entry={entry as Condition} classes={classes} />,
+  feats: (entry, classes) => <FeatDetail entry={entry as Feat} classes={classes} />,
+  magicitems: (entry, classes) => <MagicItemDetail entry={entry as MagicItem} classes={classes} />,
+  sections: (entry, classes) => <SectionDetail entry={entry as Section} classes={classes} />,
+  spells: (entry, classes) => <SpellDetail entry={entry as Spell} classes={classes} />,
+};
+
 export function ReferenceEntryCard({
   catalog,
   entry,
@@ -110,31 +132,7 @@ export function ReferenceEntryCard({
       </header>
 
       <div className={classes.entryCardBody}>
-        {catalog === "species" ? (
-          <SpeciesDetail entry={entry as Species} classes={classes} />
-        ) : catalog === "classes" ? (
-          <ClassDetail entry={entry as ClassCatalogEntry} classes={classes} />
-        ) : catalog === "weapons" ? (
-          <WeaponDetail entry={entry as Weapon} classes={classes} />
-        ) : catalog === "rules" ? (
-          <RuleDetail entry={entry as Rule} classes={classes} />
-        ) : catalog === "creatures" ? (
-          <CreatureDetail entry={entry as Creature} classes={classes} />
-        ) : catalog === "backgrounds" ? (
-          <BackgroundDetail entry={entry as Background} classes={classes} />
-        ) : catalog === "armor" ? (
-          <ArmorDetail entry={entry as Armor} classes={classes} />
-        ) : catalog === "conditions" ? (
-          <ConditionDetail entry={entry as Condition} classes={classes} />
-        ) : catalog === "feats" ? (
-          <FeatDetail entry={entry as Feat} classes={classes} />
-        ) : catalog === "magicitems" ? (
-          <MagicItemDetail entry={entry as MagicItem} classes={classes} />
-        ) : catalog === "sections" ? (
-          <SectionDetail entry={entry as Section} classes={classes} />
-        ) : catalog === "spells" ? (
-          <SpellDetail entry={entry as Spell} classes={classes} />
-        ) : null}
+        {DETAIL_RENDERERS[catalog]?.(entry, classes)}
       </div>
     </article>
   );
