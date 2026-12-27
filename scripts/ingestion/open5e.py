@@ -352,14 +352,7 @@ def _build_stage(
     return manifest
 
 
-def reconcile_catalog(snapshot_dir: Path, output_dir: Path) -> dict:
-    """Fail loudly on any source-to-output, manifest, or attribution mismatch."""
-    sources, documents = _load_sources(Path(snapshot_dir))
-    output_dir = Path(output_dir)
-    manifest_path = output_dir / config.CATALOG_MANIFEST_FILE
-    if not manifest_path.exists():
-        raise ValueError(f"missing catalog manifest {config.CATALOG_MANIFEST_FILE}")
-    manifest = io.read_json(manifest_path)
+def _index_manifest_datasets(manifest: dict) -> dict[str, dict]:
     facts_list = _datasets_from_manifest(manifest)
     seen_datasets: set[str] = set()
     facts_by_dataset: dict[str, dict] = {}
@@ -373,8 +366,10 @@ def reconcile_catalog(snapshot_dir: Path, output_dir: Path) -> dict:
         facts_by_dataset[dataset] = facts
     if len(facts_list) != len(config.DATASETS):
         raise ValueError("catalog manifest dataset count mismatch")
+    return facts_by_dataset
 
-    rejected_path = output_dir / config.REJECTIONS_FILE
+
+def _group_rejections_by_dataset(rejected_path: Path) -> dict[str, list[dict]]:
     rejection_payload = io.read_json(rejected_path)
     rejection_rows = (
         rejection_payload.get("rejections", [])
@@ -383,57 +378,62 @@ def reconcile_catalog(snapshot_dir: Path, output_dir: Path) -> dict:
     )
     if not isinstance(rejection_rows, list):
         raise ValueError("catalog rejection report is invalid")
-    rejected_by_dataset = {dataset: [] for dataset in config.DATASETS}
+    rejected_by_dataset: dict[str, list[dict]] = {dataset: [] for dataset in config.DATASETS}
     for rejection in rejection_rows:
         if not isinstance(rejection, dict) or rejection.get("dataset") not in rejected_by_dataset:
             raise ValueError("catalog rejection report contains an invalid dataset")
         rejected_by_dataset[rejection["dataset"]].append(rejection)
+    return rejected_by_dataset
 
-    for dataset in config.DATASETS:
-        facts = facts_by_dataset[dataset]
-        path = output_dir / facts["file"]
-        source_keys = _source_indexes(sources)[dataset]
-        if facts.get("source_count") != len(source_keys):
-            raise ValueError(f"{dataset} source count mismatch")
-        if not path.exists():
-            raise ValueError(f"{dataset} catalog file is missing: {path.name}")
-        lines = path.read_text(encoding="utf-8").splitlines()
-        records = [json.loads(line) for line in lines]
-        output_keys = [record.get("source_key") for record in records]
-        if len(output_keys) != len(set(output_keys)):
-            raise ValueError(f"{dataset} output contains duplicate source key")
-        if facts.get("output_count") != len(records) or facts.get("line_count") != len(lines):
-            raise ValueError(f"{dataset} output count mismatch")
-        if facts.get("rejection_count") != len(rejected_by_dataset[dataset]):
-            raise ValueError(f"{dataset} rejection count mismatch")
-        if facts.get("sha256") != io.sha256_file(path):
-            raise ValueError(f"{dataset} catalog checksum mismatch")
-        rejected_keys = [item.get("source_key") for item in rejected_by_dataset[dataset]]
-        if set(output_keys) & set(rejected_keys):
-            raise ValueError(f"{dataset} key appears in output and rejection evidence")
-        if set(output_keys) | set(rejected_keys) != source_keys:
-            missing = sorted(source_keys - set(output_keys) - set(rejected_keys))
-            extra = sorted((set(output_keys) | set(rejected_keys)) - source_keys)
-            detail = missing[0] if missing else extra[0]
-            raise ValueError(f"{dataset} source key partition mismatch for {detail!r}")
-        for record in records:
-            if "residual" not in record or "document_version" not in record:
-                raise ValueError(
-                    f"{dataset} source key {record.get('source_key')!r} lacks provenance"
-                )
 
-    retained_documents = sorted(
-        {
-            record["document_key"]
-            for dataset in config.DATASETS
-            for record in [
-                json.loads(line)
-                for line in (output_dir / facts_by_dataset[dataset]["file"])
-                .read_text(encoding="utf-8")
-                .splitlines()
-            ]
-        }
-    )
+def _reconcile_dataset(
+    dataset: str,
+    facts: dict,
+    output_dir: Path,
+    source_keys: set[str],
+    rejections: list[dict],
+) -> set[str]:
+    path = output_dir / facts["file"]
+    if facts.get("source_count") != len(source_keys):
+        raise ValueError(f"{dataset} source count mismatch")
+    if not path.exists():
+        raise ValueError(f"{dataset} catalog file is missing: {path.name}")
+    lines = path.read_text(encoding="utf-8").splitlines()
+    records = [json.loads(line) for line in lines]
+    output_keys = [record.get("source_key") for record in records]
+    if len(output_keys) != len(set(output_keys)):
+        raise ValueError(f"{dataset} output contains duplicate source key")
+    if facts.get("output_count") != len(records) or facts.get("line_count") != len(lines):
+        raise ValueError(f"{dataset} output count mismatch")
+    if facts.get("rejection_count") != len(rejections):
+        raise ValueError(f"{dataset} rejection count mismatch")
+    if facts.get("sha256") != io.sha256_file(path):
+        raise ValueError(f"{dataset} catalog checksum mismatch")
+    rejected_keys = [item.get("source_key") for item in rejections]
+    if set(output_keys) & set(rejected_keys):
+        raise ValueError(f"{dataset} key appears in output and rejection evidence")
+    if set(output_keys) | set(rejected_keys) != source_keys:
+        missing = sorted(source_keys - set(output_keys) - set(rejected_keys))
+        extra = sorted((set(output_keys) | set(rejected_keys)) - source_keys)
+        detail = missing[0] if missing else extra[0]
+        raise ValueError(f"{dataset} source key partition mismatch for {detail!r}")
+    retained: set[str] = set()
+    for record in records:
+        if "residual" not in record or "document_version" not in record:
+            raise ValueError(
+                f"{dataset} source key {record.get('source_key')!r} lacks provenance"
+            )
+        retained.add(record["document_key"])
+    return retained
+
+
+def _verify_catalog_evidence(
+    output_dir: Path,
+    manifest: dict,
+    documents: dict,
+    retained_documents: list[str],
+    rejected_path: Path,
+) -> None:
     expected_attribution = attribution.render_attribution(documents, retained_documents)
     actual_attribution = (output_dir / config.ATTRIBUTION_FILE).read_text(encoding="utf-8")
     if actual_attribution != expected_attribution:
@@ -445,7 +445,37 @@ def reconcile_catalog(snapshot_dir: Path, output_dir: Path) -> dict:
     reconciliation = io.read_json(output_dir / config.RECONCILIATION_FILE)
     if reconciliation.get("status") != "reconciled":
         raise ValueError("catalog reconciliation evidence is incomplete")
+
+
+def reconcile_catalog(snapshot_dir: Path, output_dir: Path) -> dict:
+    """Fail loudly on any source-to-output, manifest, or attribution mismatch."""
+    sources, documents = _load_sources(Path(snapshot_dir))
+    output_dir = Path(output_dir)
+    manifest_path = output_dir / config.CATALOG_MANIFEST_FILE
+    if not manifest_path.exists():
+        raise ValueError(f"missing catalog manifest {config.CATALOG_MANIFEST_FILE}")
+    manifest = io.read_json(manifest_path)
+    facts_by_dataset = _index_manifest_datasets(manifest)
+    rejected_path = output_dir / config.REJECTIONS_FILE
+    rejected_by_dataset = _group_rejections_by_dataset(rejected_path)
+    source_indexes = _source_indexes(sources)
+
+    retained_documents: set[str] = set()
+    for dataset in config.DATASETS:
+        retained_documents.update(
+            _reconcile_dataset(
+                dataset,
+                facts_by_dataset[dataset],
+                output_dir,
+                source_indexes[dataset],
+                rejected_by_dataset[dataset],
+            )
+        )
+    _verify_catalog_evidence(
+        output_dir, manifest, documents, sorted(retained_documents), rejected_path
+    )
     return manifest
+
 
 
 def _commit_stage(stage: Path, output_dir: Path) -> None:
