@@ -32,6 +32,27 @@ export interface UseSessionSyncParams {
   onSessionChanged?: (sessionId: string) => void;
 }
 
+async function resolveSession(
+  storageKey: string,
+  heroRef: UseSessionSyncParams["bootstrapHeroRef"],
+): Promise<{ id: string; created: boolean }> {
+  const storedId = localStorage.getItem(storageKey);
+  if (storedId) {
+    try {
+      await listMessages(storedId);
+      return { id: storedId, created: false };
+    } catch {
+      localStorage.removeItem(storageKey);
+    }
+  }
+  const hero = sendableHero(
+    heroRef.current.roster,
+    heroRef.current.activeCharacterId,
+  );
+  const session = await createSession(hero);
+  return { id: session.session_id, created: true };
+}
+
 export function useSessionSync({
   sessionStorageKey,
   draft,
@@ -69,6 +90,21 @@ export function useSessionSync({
     [],
   );
 
+  const failNarration = useCallback(() => {
+    setNarrationUnavailable(true);
+    narrationClientIdRef.current = null;
+    narrationServerIdRef.current = null;
+  }, []);
+
+  const handleNarrationError = useCallback(
+    (messageId?: string | null) => {
+      if (!narrationClientIdRef.current) return;
+      if (messageId && narrationServerIdRef.current !== messageId) return;
+      failNarration();
+    },
+    [failNarration],
+  );
+
   const handleSocketEvent = useCallback(
     (event: WsEvent) => {
       if (event.type === "entry" && event.entry.role === "user") {
@@ -81,25 +117,13 @@ export function useSessionSync({
       } else if (event.type === "error") {
         setErrorText(event.message);
         setIsSending(false);
-        if (
-          narrationClientIdRef.current &&
-          (!event.message_id ||
-            narrationServerIdRef.current === event.message_id)
-        ) {
-          setNarrationUnavailable(true);
-          narrationClientIdRef.current = null;
-          narrationServerIdRef.current = null;
-        }
+        handleNarrationError(event.message_id);
       } else if (event.type === "cancelled") {
         setIsSending(false);
-        if (narrationServerIdRef.current === event.message_id) {
-          setNarrationUnavailable(true);
-          narrationClientIdRef.current = null;
-          narrationServerIdRef.current = null;
-        }
+        if (narrationServerIdRef.current === event.message_id) failNarration();
       }
     },
-    [setErrorText],
+    [failNarration, handleNarrationError, setErrorText],
   );
 
   const handleSocketTurnDone = useCallback(
@@ -148,26 +172,15 @@ export function useSessionSync({
         setIntelQueuePosition(intel.queue_position);
         setIntelEta(intel.estimated_wait_seconds);
 
-        const storedId = localStorage.getItem(sessionStorageKey);
-        if (storedId) {
-          try {
-            await listMessages(storedId);
-            if (!mounted) return;
-            setSessionId(storedId);
-            return;
-          } catch {
-            localStorage.removeItem(sessionStorageKey);
-          }
-        }
-
-        const hero = sendableHero(
-          bootstrapHeroRef.current.roster,
-          bootstrapHeroRef.current.activeCharacterId,
+        const session = await resolveSession(
+          sessionStorageKey,
+          bootstrapHeroRef,
         );
-        const session = await createSession(hero);
         if (!mounted) return;
-        localStorage.setItem(sessionStorageKey, session.session_id);
-        setSessionId(session.session_id);
+        if (session.created) {
+          localStorage.setItem(sessionStorageKey, session.id);
+        }
+        setSessionId(session.id);
       } catch (error) {
         if (!mounted) return;
         setErrorText(
