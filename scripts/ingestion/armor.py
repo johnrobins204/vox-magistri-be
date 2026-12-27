@@ -18,7 +18,6 @@ PROJECTION = (
     "strength_score_required",
 )
 
-
 def _transform(raw: dict) -> dict:
     return {
         "category": raw["category"],
@@ -28,7 +27,6 @@ def _transform(raw: dict) -> dict:
         "grants_stealth_disadvantage": raw["grants_stealth_disadvantage"],
         "strength_score_required": raw["strength_score_required"],
     }
-
 
 def _flatten(raw: dict) -> dict:
     document = raw["document"]
@@ -46,13 +44,3 @@ def _flatten(raw: dict) -> dict:
         **_transform(raw),
     }
 
-
-def build_records(entries: list[dict], reserved: dict[str, str] | None = None) -> list[dict]:
-    flat = [_flatten(entry) for entry in entries]
-    core._assign_ids(flat, reserved or {}, set())
-    return [{key: record[key] for key in PROJECTION} for record in flat]
-
-
-def ingest(snapshot_dir, out_path, overlay_path=None) -> int:
-    """Compatibility wrapper removed from the complete catalog generator."""
-    raise RuntimeError("use scripts.ingestion.open5e.generate_catalog")

@@ -1,11 +1,9 @@
 """Creature-specific Open5e projection, measurement and ingestion."""
 
-import json
-from pathlib import Path
 
 from app.constants import RULES
 from app.services.logger import get_logger
-from scripts.ingestion import attribution, config, core, io
+from scripts.ingestion import config, core
 
 PROJECTION = (
     "id",
@@ -80,14 +78,11 @@ _ACTION_LISTS = {
 
 log = get_logger(__name__)
 
-
 def _non_null(values: dict) -> dict:
     return {key: value for key, value in values.items() if value is not None}
 
-
 def _positive_ints(values: dict, keys: tuple[str, ...]) -> dict:
     return {key: values[key] for key in keys if type(values.get(key)) is int and values[key] > 0}
-
 
 def _usage_label(limits: dict) -> str:
     kind, param = limits["type"], limits["param"]
@@ -101,7 +96,6 @@ def _usage_label(limits: dict) -> str:
         )
     return f"{kind.replace('_', ' ').title()} {param}"
 
-
 def _action_item(raw: dict) -> dict:
     item: dict = {"name": raw["name"], "desc": raw["desc"]}
     if raw.get("usage_limits") is not None:
@@ -109,7 +103,6 @@ def _action_item(raw: dict) -> dict:
     if raw["action_type"] == "LEGENDARY_ACTION" and raw.get("legendary_action_cost") is not None:
         item["cost"] = raw["legendary_action_cost"]
     return item
-
 
 def _action_lists(actions: list[dict]) -> dict[str, list[dict]]:
     lists: dict[str, list[dict]] = {field: [] for field in _ACTION_LISTS.values()}
@@ -126,7 +119,6 @@ def _action_lists(actions: list[dict]) -> dict[str, list[dict]]:
             raise ValueError(f"unknown action_type {action['action_type']!r} on {action['name']!r}")
         lists[field].append(_action_item(action))
     return lists
-
 
 def _transform(raw: dict) -> dict:
     resistances = raw["resistances_and_immunities"]
@@ -155,7 +147,6 @@ def _transform(raw: dict) -> dict:
         **_action_lists(raw["actions"]),
     }
 
-
 def _flatten(raw: dict) -> dict:
     document = raw["document"]
     document_key = document["key"]
@@ -175,167 +166,3 @@ def _flatten(raw: dict) -> dict:
         **_transform(raw),
     }
 
-
-def build_records(
-    entries: list[dict],
-    reserved: dict[str, str] | None = None,
-    overlays: list[dict] | None = None,
-    allowlist: list[str] | None = None,
-) -> list[dict]:
-    """Project creature entries and assign stable repository ids."""
-    kept = entries
-
-    flat = [_flatten(entry) for entry in kept]
-    overlay_by_id: dict[str, dict] = {}
-    for overlay in overlays or []:
-        if overlay["id"] in overlay_by_id:
-            raise ValueError(f"duplicate overlay id {overlay['id']!r}")
-        overlay_by_id[overlay["id"]] = overlay
-
-    core._assign_ids(flat, reserved or {}, set(overlay_by_id))
-    records: list[dict] = []
-    matched: set[str] = set()
-    for record in flat:
-        projected = {key: record[key] for key in PROJECTION}
-        if record["id"] in overlay_by_id:
-            projected.update(overlay_by_id[record["id"]])
-            matched.add(record["id"])
-        records.append(projected)
-    records.extend(overlay for oid, overlay in overlay_by_id.items() if oid not in matched)
-
-    seen: set[str] = set()
-    for record in records:
-        if not core._ID_PATTERN.match(record["id"]):
-            raise ValueError(f"invalid id {record['id']!r}")
-        if record["id"] in seen:
-            raise ValueError(f"duplicate id {record['id']!r}")
-        seen.add(record["id"])
-    return records
-
-
-def measure_projection(entries: list[dict]) -> dict:
-    """Size the creature projection for each SRD allowlist without writing."""
-
-    def measure_for(allowlist: list[str]) -> dict:
-        records = build_records(entries, allowlist=allowlist)
-        return {"entries": len(records), "bytes": len(core.render(records).encode("utf-8"))}
-
-    both = measure_for(list(config.EDITION_BY_DOCUMENT))
-    return {
-        "both": both,
-        config.SRD_2014: measure_for([config.SRD_2014]),
-        config.SRD_2024: measure_for([config.SRD_2024]),
-        "fits_both": True,
-        "allowlist": [],
-    }
-
-
-def _creature_value(raw: dict, path: tuple[str, ...]) -> object:
-    node: object = raw
-    for key in path:
-        if not isinstance(node, dict) or key not in node:
-            return _MISSING
-        node = node[key]
-    return node
-
-
-def measure(
-    dataset: str, snapshot_dir: Path, documents: dict[str, dict], allowlist: list[str]
-) -> dict:
-    """Report raw candidate field sizes and budget totals without writing."""
-    entries = io.read_json(Path(snapshot_dir) / f"{dataset}.json")
-    kept, dropped = entries, 0
-    flat = [
-        {
-            "id": None,
-            "slug": core._slug(raw["name"]),
-            "document_key": raw["document"]["key"],
-            "source_key": raw["key"],
-        }
-        for raw in kept
-    ]
-    core._assign_ids(flat, {}, set())
-
-    records: list[dict] = []
-    for raw, record in zip(kept, flat, strict=True):
-        document = raw["document"]
-        projected: dict = {
-            "id": record["id"],
-            "edition": config.EDITION_BY_DOCUMENT.get(document["key"]),
-            "source": document["display_name"],
-            "publisher": document["publisher"]["name"],
-            "third_party": document["key"] not in config.EDITION_BY_DOCUMENT,
-            "source_key": raw["key"],
-        }
-        for field, path in CANDIDATE_CREATURE_FIELDS.items():
-            value = _creature_value(raw, path)
-            if value is not _MISSING:
-                projected[field] = value
-        records.append(projected)
-
-    present = [
-        field for field in CANDIDATE_CREATURE_FIELDS if any(field in record for record in records)
-    ]
-    absent = [field for field in CANDIDATE_CREATURE_FIELDS if field not in present]
-    field_bytes = {
-        field: sum(
-            len(json.dumps(record[field], ensure_ascii=False).encode("utf-8"))
-            for record in records
-            if field in record
-        )
-        for field in present
-    }
-    size = len(core.render(records).encode("utf-8"))
-    return {
-        "dataset": dataset,
-        "allowlist": list(allowlist),
-        "entries": len(records),
-        "dropped": dropped,
-        "bytes": size,
-        "within_budget": True,
-        "fields_present": present,
-        "fields_absent": absent,
-        "field_bytes": field_bytes,
-        "licenses": {key: attribution._license_text(key, documents) for key in allowlist},
-    }
-
-
-def ingest(
-    snapshot_dir: Path,
-    out_path: Path,
-    overlay_path: Path | None = None,
-) -> int:
-    """Generate the allowlisted creature catalog and attribution offline."""
-    snapshot_dir = Path(snapshot_dir)
-    out_path = Path(out_path)
-    entries = io.read_json(snapshot_dir / "creatures.json")
-    documents = io._load_documents(snapshot_dir)
-    records = build_records(
-        entries,
-        reserved=io._load_reserved(out_path),
-        overlays=io._load_overlays("creatures", overlay_path),
-    )
-    text = io.render_jsonl(records)
-
-    ogl_keys: list[str] = []
-    if documents is None:
-        log.warning(
-            "ingest.documents_missing",
-            extra={"dataset": "creatures", "file": config.DOCUMENTS_FILE},
-        )
-    else:
-        ogl_keys = attribution._ogl_documents(
-            sorted({entry["document"]["key"] for entry in entries}), documents
-        )
-        if ogl_keys and not io.exists(config.OGL_LICENSE_SOURCE):
-            raise FileNotFoundError(
-                f"{', '.join(ogl_keys)} use OGL 1.0a but " f"{config.OGL_LICENSE_SOURCE} is missing"
-            )
-
-    io.write_text(out_path, text)
-    if documents is not None:
-        used = [entry["document"]["key"] for entry in entries]
-        attribution.write_attribution(documents, used, out_path.parent / config.ATTRIBUTION_FILE)
-        if ogl_keys:
-            io.copy_file(config.OGL_LICENSE_SOURCE, out_path.parent / config.OGL_COPY_FILE)
-    return len(records)

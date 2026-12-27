@@ -14,13 +14,11 @@ PROJECTION = (
     "benefits",
 )
 
-
 def _benefits(raw: dict) -> list[dict]:
     return [
         {"name": item.get("name"), "description": item.get("desc"), "type": item.get("type")}
         for item in raw["benefits"]
     ]
-
 
 def _flatten(raw: dict) -> dict:
     document = raw["document"]
@@ -39,12 +37,3 @@ def _flatten(raw: dict) -> dict:
         "benefits": _benefits(raw),
     }
 
-
-def build_records(entries: list[dict], reserved: dict[str, str] | None = None) -> list[dict]:
-    flat = [_flatten(entry) for entry in entries]
-    core._assign_ids(flat, reserved or {}, set())
-    return [{key: record[key] for key in PROJECTION} for record in flat]
-
-
-def ingest(snapshot_dir, out_path, overlay_path=None) -> int:
-    raise RuntimeError("use scripts.ingestion.open5e.generate_catalog")

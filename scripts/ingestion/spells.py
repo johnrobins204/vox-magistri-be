@@ -32,7 +32,6 @@ PROJECTION = (
     "higher_level",
 )
 
-
 def _transform(raw: dict) -> dict:
     school = raw.get("school")
     if isinstance(school, dict):
@@ -67,7 +66,6 @@ def _transform(raw: dict) -> dict:
         "higher_level": raw.get("higher_level") or "",
     }
 
-
 def _flatten(raw: dict) -> dict:
     document = raw["document"]
     document_key = document["key"]
@@ -84,12 +82,3 @@ def _flatten(raw: dict) -> dict:
         **_transform(raw),
     }
 
-
-def build_records(entries: list[dict], reserved: dict[str, str] | None = None) -> list[dict]:
-    flat = [_flatten(entry) for entry in entries]
-    core._assign_ids(flat, reserved or {}, set())
-    return [{key: record[key] for key in PROJECTION} for record in flat]
-
-
-def ingest(snapshot_dir, out_path, overlay_path=None) -> int:
-    raise RuntimeError("use scripts.ingestion.open5e.generate_catalog")
