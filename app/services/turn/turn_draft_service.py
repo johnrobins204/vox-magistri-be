@@ -86,53 +86,24 @@ class TurnDraftService:
             if isinstance(session_id, TurnDraftStartReq)
             else TurnDraftStartReq(session_id=session_id, prompt=prompt, plan=plan)
         )
-        try:
-            current = self.store.get_turn_draft(request.session_id)
-        except KeyError:
-            raise
+        current = self.store.get_turn_draft(request.session_id)
         if current is not None and current.get("lifecycle") == "active":
             saved = TurnDraft.model_validate(current)
             self._record_start_interview(saved)
             return saved
 
-        proposed_plan = request.plan
-        proposal_guidance: list[str] = []
-        planner_without_plan = False
-        if proposed_plan is None and self.plan_guide is not None:
-            proposal = self.plan_guide.plan(request.prompt)
-            proposed_plan = proposal.plan
-            proposal_guidance = [str(proposal.explanation)]
-            planner_without_plan = proposal.plan is None
-
-        validation = self._validate(request.prompt, proposed_plan)
-        normalized_plan = proposed_plan
-        if proposed_plan is not None:
-            try:
-                normalized = TurnDraftPlan.model_validate(proposed_plan)
-                normalized_plan = normalized
-                if normalized.steps and validation.valid and self.preview_collaborator is not None:
-                    action_plan = ActionEconomyPlan.model_validate(
-                        normalized.model_dump(mode="json")
-                    )
-                    self.preview_collaborator.prepare_plan(request.session_id, action_plan)
-            except (ActionEconomyError, ValidationError, ValueError) as exc:
-                validation = TurnDraftValidation(
-                    valid=False,
-                    errors=[str(exc)],
-                    guidance=proposal_guidance or validation.guidance,
-                )
-                if isinstance(exc, ValidationError):
-                    normalized_plan = {}
+        proposed_plan, guidance, planner_without_plan = self._propose_plan(request)
+        normalized_plan, validation = self._check_plan(
+            request.session_id, request.prompt, proposed_plan, guidance
+        )
         if planner_without_plan:
             validation = TurnDraftValidation(
                 valid=False,
                 errors=["Planner did not provide a valid plan."],
-                guidance=proposal_guidance or validation.guidance,
+                guidance=guidance or validation.guidance,
             )
-        elif proposal_guidance:
-            validation = validation.model_copy(
-                update={"guidance": proposal_guidance or validation.guidance},
-            )
+        elif guidance:
+            validation = validation.model_copy(update={"guidance": guidance})
         draft = TurnDraft(
             draft_id=str(uuid4()),
             session_id=request.session_id,
@@ -150,6 +121,41 @@ class TurnDraftService:
         saved = TurnDraft.model_validate(persisted)
         self._record_start_interview(saved)
         return saved
+
+    def _propose_plan(self, request: TurnDraftStartReq) -> tuple[Any, list[str], bool]:
+        if request.plan is not None or self.plan_guide is None:
+            return request.plan, [], False
+        proposal = self.plan_guide.plan(request.prompt)
+        return proposal.plan, [str(proposal.explanation)], proposal.plan is None
+
+    def _check_plan(
+        self,
+        session_id: str,
+        prompt: str,
+        plan: Any,
+        guidance: list[str],
+    ) -> tuple[Any, TurnDraftValidation]:
+        validation = self._validate(prompt, plan)
+        if plan is None:
+            return plan, validation
+        normalized_plan = plan
+        try:
+            normalized = TurnDraftPlan.model_validate(plan)
+            normalized_plan = normalized
+            if normalized.steps and validation.valid and self.preview_collaborator is not None:
+                action_plan = ActionEconomyPlan.model_validate(
+                    normalized.model_dump(mode="json")
+                )
+                self.preview_collaborator.prepare_plan(session_id, action_plan)
+        except (ActionEconomyError, ValidationError, ValueError) as exc:
+            validation = TurnDraftValidation(
+                valid=False,
+                errors=[str(exc)],
+                guidance=guidance or validation.guidance,
+            )
+            if isinstance(exc, ValidationError):
+                normalized_plan = {}
+        return normalized_plan, validation
 
     def resume_turn(self, session_id: str, draft_id: str | None = None) -> TurnDraft:
         try:
@@ -377,24 +383,18 @@ class TurnDraftService:
         entry: _InterviewEntry,
     ) -> None:
         key = f"{draft_id}:{revision}:{entry.interview}:{entry.extra.get('sample_index', '') if entry.extra else ''}"
-        existing = self.store.list_messages(session_id)
+        rows = [
+            row
+            for row in self.store.list_messages(session_id)
+            if row.get("meta", {}).get("draft_id") == draft_id
+        ]
         if any(
-            row.get("meta", {}).get("draft_id") == draft_id
-            and row.get("meta", {}).get("draft_revision") == revision
-            and row.get("meta", {}).get("interview_key") == key
-            for row in existing
+            row["meta"].get("draft_revision") == revision
+            and row["meta"].get("interview_key") == key
+            for row in rows
         ):
             return
 
-        declaration = next(
-            (
-                row
-                for row in existing
-                if row.get("meta", {}).get("draft_id") == draft_id
-                and row.get("meta", {}).get("turn_interview") == "declaration"
-            ),
-            None,
-        )
         meta: dict[str, Any] = {
             "kind": MessageKind.ADMIN.value,
             "draft_id": draft_id,
@@ -403,18 +403,28 @@ class TurnDraftService:
             "interview_key": key,
             "authoritative": entry.authoritative,
         }
-        if entry.disposable:
-            meta["disposable"] = True
-        if declaration is not None:
-            meta["reply_to"] = declaration["id"]
-        if entry.extra:
-            meta.update(entry.extra)
+        self._add_optional_meta(meta, entry, rows)
         self.store.create_message(
             session_id,
             str(uuid4()),
             {"role": entry.role, "content": entry.content, "meta": meta},
             status="completed",
         )
+
+    @staticmethod
+    def _add_optional_meta(
+        meta: dict[str, Any],
+        entry: _InterviewEntry,
+        rows: list[Any],
+    ) -> None:
+        if entry.disposable:
+            meta["disposable"] = True
+        for row in rows:
+            if row["meta"].get("turn_interview") == "declaration":
+                meta["reply_to"] = row["id"]
+                break
+        if entry.extra:
+            meta.update(entry.extra)
 
     def cancel_turn(
         self,
@@ -541,41 +551,48 @@ class TurnDraftService:
         if action_plan is None:
             return
 
-        economy = self.preview_collaborator
-        if economy is not None:
-            economy.prepare_plan(session_id, action_plan)
+        if self.preview_collaborator is not None:
+            self.preview_collaborator.prepare_plan(session_id, action_plan)
 
         if self.tool_service is None:
             raise TurnDraftServiceError("Tool preflight unavailable")
-        preflight = self.tool_service.preflight
         for index, step in enumerate(draft.plan.steps, start=1):
-            step_data = step.model_dump(mode="json")
-            tool_name = step_data.get("tool")
-            if tool_name is None and step.kind == "action" and step.action_id == "attack":
-                tool_name = "attack"
-            if tool_name is None:
-                continue
-            if tool_name == "attack" and not step_data.get("target_id"):
-                raise TurnDraftServiceError(
-                    f"Step {index}: target not found; edit the step to add a target."
-                )
-            try:
-                preflight(
-                    tool_name,
-                    step_data.get("args") or "",
-                    context={
-                        "session_id": session_id,
-                        "target_id": step_data.get("target_id"),
-                        "target_ids": step_data.get("target_ids"),
-                        "actor_id": draft.plan.actor_id,
-                        "action_economy": economy,
-                        "store": self.store,
-                    },
-                )
-            except Exception as exc:
-                raise TurnDraftServiceError(
-                    f"Step {index}: {exc}; edit or remove this step and retry."
-                ) from exc
+            self._preflight_step(session_id, draft, index, step)
+
+    def _preflight_step(
+        self,
+        session_id: str,
+        draft: TurnDraft,
+        index: int,
+        step: Any,
+    ) -> None:
+        step_data = step.model_dump(mode="json")
+        tool_name = step_data.get("tool")
+        if tool_name is None and step.kind == "action" and step.action_id == "attack":
+            tool_name = "attack"
+        if tool_name is None:
+            return
+        if tool_name == "attack" and not step_data.get("target_id"):
+            raise TurnDraftServiceError(
+                f"Step {index}: target not found; edit the step to add a target."
+            )
+        try:
+            self.tool_service.preflight(
+                tool_name,
+                step_data.get("args") or "",
+                context={
+                    "session_id": session_id,
+                    "target_id": step_data.get("target_id"),
+                    "target_ids": step_data.get("target_ids"),
+                    "actor_id": draft.plan.actor_id,
+                    "action_economy": self.preview_collaborator,
+                    "store": self.store,
+                },
+            )
+        except Exception as exc:
+            raise TurnDraftServiceError(
+                f"Step {index}: {exc}; edit or remove this step and retry."
+            ) from exc
 
     def _encounter(self, session_id: str):
         raw = self.store.get_encounter(session_id)
