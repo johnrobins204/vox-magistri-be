@@ -77,6 +77,7 @@ def make_svc(reply_text):
     def _make(world_store=None, **kwargs):
         svc = make_stub_service(world_store=world_store, **kwargs)
         svc._client.chat = lambda messages, **kw: reply_text["v"]
+        svc._client.chat_stream = lambda messages, **kw: iter([svc._client.chat(messages, **kw)])
         services.append(svc)
         return svc
 
@@ -249,7 +250,7 @@ def test_character_and_catalog_names_not_proposed(reply_text):
     reply_text["v"] = F1 + " Marta fears Aria and the Goblin."
     # make_stub_service has no mention_stoplist parameter, so build the service directly.
     settings = Settings(
-        ollama=OllamaSettings(base_url="http://127.0.0.1:1", model="stub", timeout_seconds=1.0)
+        ollama=OllamaSettings(base_url="http://127.0.0.1:1", timeout_seconds=1.0)
     )
     ts = ToolService(discover_on_init=True, default_context={})
     svc = OllamaInferenceService(

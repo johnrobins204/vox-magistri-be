@@ -24,6 +24,7 @@ def env(session_store):
         return reply_text["v"]
 
     svc._client.chat = _chat
+    svc._client.chat_stream = lambda messages, **kw: iter([svc._client.chat(messages, **kw)])
     session_store.create_session("s1")
     yield SimpleNamespace(
         svc=svc, store=session_store, reply_text=reply_text, chat_calls=chat_calls

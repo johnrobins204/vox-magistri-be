@@ -26,6 +26,7 @@ def recap_env(session_store):
         return reply_text["value"]
 
     svc._client.chat = chat
+    svc._client.chat_stream = lambda messages, **kw: iter([svc._client.chat(messages, **kw)])
     session_store.create_session("s1")
     yield SimpleNamespace(
         svc=svc,

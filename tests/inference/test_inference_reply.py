@@ -42,6 +42,7 @@ def store():
 
 def test_reply_is_new_assistant_message(svc, store, monkeypatch):
     monkeypatch.setattr(svc._client, "chat", lambda messages, **kw: "stub reply")
+    monkeypatch.setattr(svc._client, "chat_stream", lambda messages, **kw: iter(["stub reply"]))
     svc.enqueue(session_id="s1", message_id="u1", prompt="hello", store=store)
     wait_idle(svc)
 
@@ -56,6 +57,7 @@ def test_reply_is_new_assistant_message(svc, store, monkeypatch):
 
 def test_user_message_not_modified(svc, store, monkeypatch):
     monkeypatch.setattr(svc._client, "chat", lambda messages, **kw: "stub reply")
+    monkeypatch.setattr(svc._client, "chat_stream", lambda messages, **kw: iter(["stub reply"]))
     svc.enqueue(session_id="s1", message_id="u1", prompt="hello", store=store)
     wait_idle(svc)
 
@@ -67,6 +69,7 @@ def test_user_message_not_modified(svc, store, monkeypatch):
 
 def test_reply_message_is_completed_and_unlinked(svc, store, monkeypatch):
     monkeypatch.setattr(svc._client, "chat", lambda messages, **kw: "stub reply")
+    monkeypatch.setattr(svc._client, "chat_stream", lambda messages, **kw: iter(["stub reply"]))
     svc.enqueue(session_id="s1", message_id="u1", prompt="hello", store=store)
     wait_idle(svc)
 
@@ -110,6 +113,7 @@ def test_cancel_before_start_preserved(svc, store, monkeypatch):
 
 def test_status_and_messages_endpoints_after_reply(svc, store, monkeypatch):
     monkeypatch.setattr(svc._client, "chat", lambda messages, **kw: "stub reply")
+    monkeypatch.setattr(svc._client, "chat_stream", lambda messages, **kw: iter(["stub reply"]))
     app = create_app(services={"inference": svc, "session": store})
     headers = AUTH
 
@@ -136,6 +140,7 @@ def test_status_and_messages_endpoints_after_reply(svc, store, monkeypatch):
 
 def test_worker_commit_writes_reply_and_source_completed_once(svc, store, monkeypatch):
     monkeypatch.setattr(svc._client, "chat", lambda messages, **kw: "stub reply")
+    monkeypatch.setattr(svc._client, "chat_stream", lambda messages, **kw: iter(["stub reply"]))
     svc.enqueue(session_id="s1", message_id="u1", prompt="hello", store=store)
     wait_idle(svc)
 
@@ -155,6 +160,7 @@ def test_worker_commit_writes_reply_and_source_completed_once(svc, store, monkey
 
 def test_atomic_reply_commit_rolls_back_on_injected_failure(svc, store, monkeypatch):
     monkeypatch.setattr(svc._client, "chat", lambda messages, **kw: "stub reply")
+    monkeypatch.setattr(svc._client, "chat_stream", lambda messages, **kw: iter(["stub reply"]))
     with store._db.transaction() as conn:
         conn.execute(
             "CREATE TRIGGER fail_source_completion "
@@ -197,6 +203,7 @@ def test_store_write_failure_is_reported_as_error(svc, store, monkeypatch):
         raise RuntimeError("store down")
 
     monkeypatch.setattr(svc._client, "chat", lambda messages, **kw: "stub reply")
+    monkeypatch.setattr(svc._client, "chat_stream", lambda messages, **kw: iter(["stub reply"]))
     monkeypatch.setattr(store, "commit_inference_reply", boom)
     svc.enqueue(session_id="s1", message_id="u1", prompt="hello", store=store)
     wait_idle(svc)
@@ -240,6 +247,7 @@ def test_append_reply_propagates_store_errors(svc, store, monkeypatch):
 
 def test_unknown_message_write_is_logged_and_worker_survives(svc, store, monkeypatch, caplog):
     monkeypatch.setattr(svc._client, "chat", lambda messages, **kw: "stub reply")
+    monkeypatch.setattr(svc._client, "chat_stream", lambda messages, **kw: iter(["stub reply"]))
 
     with caplog.at_level(logging.ERROR):
         svc.enqueue(session_id="s1", message_id="ghost", prompt="hi", store=store)

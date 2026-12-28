@@ -41,9 +41,8 @@ def test_ollama_settings_rejects_invalid_values(kwargs):
 
 
 def test_ollama_settings_strips_url_and_model():
-    cfg = OllamaSettings(base_url=" http://127.0.0.1:11434 ", model=" m1 ")
+    cfg = OllamaSettings(base_url=" http://127.0.0.1:11434 ")
     assert cfg.base_url == "http://127.0.0.1:11434"
-    assert cfg.model == "m1"
 
 
 def test_format_available_models_edge_cases():

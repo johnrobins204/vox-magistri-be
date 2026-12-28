@@ -98,7 +98,7 @@ def test_chat_sends_list_verbatim(transport):
     assert pool.posts == [
         {
             "url": CHAT_URL,
-            "json": {"model": "m1", "messages": msgs, "stream": False},
+            "json": {"model": "m1", "messages": msgs, "stream": False, "think": False},
             "timeout": httpx.Timeout(7.0, connect=5.0),
         }
     ]
