@@ -380,7 +380,8 @@ def test_opening_lock_map_has_single_race_aware_owner():
     )
 
 
-def test_turn_workflow_dispatches_closed_lifecycle_actions(client):
+def test_turn_workflow_dispatches_closed_lifecycle_actions(client, app, monkeypatch):
+    monkeypatch.setattr(app.state.services["turn_draft"], "plan_guide", None)
     created = client.post("/api/v1/sessions", json={}, headers=AUTH)
     assert created.status_code == 201
     session_id = created.json()["session_id"]
@@ -416,6 +417,7 @@ def test_turn_workflow_dispatches_closed_lifecycle_actions(client):
 def test_turn_workflow_uses_direct_draft_and_commit_service_owners(client, app, monkeypatch):
     services = app.state.services
     draft = services["turn_draft"]
+    monkeypatch.setattr(draft, "plan_guide", None)
     workflow = services["turn"]
     calls = []
     originals = {
