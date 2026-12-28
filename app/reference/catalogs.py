@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 from collections.abc import Iterator, Mapping, Sequence
 from pathlib import Path
-from typing import Any, ClassVar, Literal
+from threading import Lock
+from typing import Any, BinaryIO, ClassVar, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
@@ -70,6 +72,7 @@ type CatalogEntry = (
     | Spell
     | Weapon
 )
+type FileIdentity = tuple[int, int, int, int, int]
 
 MODELS: dict[str, type[BaseModel]] = {
     "armor": Armor,
@@ -243,10 +246,14 @@ class CatalogRuntime(Mapping[str, CatalogListAdapter]):
         directory: Path,
         manifest: CatalogManifest,
         reconciliation: CatalogReconciliation,
+        file_identities: dict[str, FileIdentity],
     ) -> None:
         self.directory = directory
         self._manifest = manifest
         self.reconciliation = reconciliation
+        self._file_identities = file_identities
+        self._line_offsets = {dataset: [0] for dataset in CATALOG_DATASETS}
+        self._dataset_locks = {dataset: Lock() for dataset in CATALOG_DATASETS}
         ordered = sorted(CATALOG_DATASETS)
         self.inventory = CatalogInventory(
             datasets=[
@@ -270,9 +277,9 @@ class CatalogRuntime(Mapping[str, CatalogListAdapter]):
     def from_directory(cls, directory: Path | str) -> CatalogRuntime:
         root = Path(directory)
         manifest = cls._read_manifest(root / cls.manifest_name)
-        cls._validate_files(root, manifest)
+        file_identities = cls._validate_files(root, manifest)
         reconciliation = cls._read_reconciliation(root / cls.reconciliation_name, manifest)
-        return cls(root, manifest, reconciliation)
+        return cls(root, manifest, reconciliation, file_identities)
 
     @staticmethod
     def _read_json(path: Path, label: str) -> object:
@@ -293,17 +300,20 @@ class CatalogRuntime(Mapping[str, CatalogListAdapter]):
             raise CatalogRuntimeError("catalog_manifest:invalid_schema") from exc
 
     @classmethod
-    def _validate_files(cls, root: Path, manifest: CatalogManifest) -> None:
+    def _validate_files(cls, root: Path, manifest: CatalogManifest) -> dict[str, FileIdentity]:
+        identities: dict[str, FileIdentity] = {}
         for dataset, fact in manifest.datasets.items():
             if Path(fact.file).name != fact.file or not fact.file.endswith(".jsonl"):
                 raise CatalogRuntimeError(f"{dataset}:manifest_file_invalid")
             path = root / fact.file
             try:
-                actual = cls._sha256(path)
+                actual, identity = cls._sha256_and_identity(path)
             except FileNotFoundError as exc:
                 raise CatalogRuntimeError(f"{dataset}:missing_file") from exc
             if actual != fact.sha256:
                 raise CatalogRuntimeError(f"{dataset}:checksum_mismatch")
+            identities[dataset] = identity
+        return identities
 
     @classmethod
     def _read_reconciliation(cls, path: Path, manifest: CatalogManifest) -> CatalogReconciliation:
@@ -328,13 +338,22 @@ class CatalogRuntime(Mapping[str, CatalogListAdapter]):
                 raise CatalogRuntimeError(f"{dataset}:reconciliation_count_mismatch")
         return reconciliation
 
-    @staticmethod
-    def _sha256(path: Path) -> str:
+    @classmethod
+    def _sha256_and_identity(cls, path: Path) -> tuple[str, FileIdentity]:
         digest = hashlib.sha256()
         with path.open("rb") as stream:
+            before = cls._stream_identity(stream)
             for chunk in iter(lambda: stream.read(64 * 1024), b""):
                 digest.update(chunk)
-        return digest.hexdigest()
+            after = cls._stream_identity(stream)
+        if before != after:
+            raise CatalogRuntimeError(f"{path.stem}:changed_during_validation")
+        return digest.hexdigest(), after
+
+    @staticmethod
+    def _stream_identity(stream: BinaryIO) -> FileIdentity:
+        stat = os.fstat(stream.fileno())
+        return (stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns)
 
     def __getitem__(self, dataset: str) -> CatalogListAdapter:
         if dataset not in self._adapters:
@@ -370,6 +389,10 @@ class CatalogRuntime(Mapping[str, CatalogListAdapter]):
         )
 
     def _read_page(self, dataset: str, start: int, end: int) -> list[CatalogEntry]:
+        with self._dataset_locks[dataset]:
+            return self._read_page_locked(dataset, start, end)
+
+    def _read_page_locked(self, dataset: str, start: int, end: int) -> list[CatalogEntry]:
         fact = self._manifest.datasets[dataset]
         model = MODELS[dataset]
         path = self.directory / fact.file
@@ -378,12 +401,20 @@ class CatalogRuntime(Mapping[str, CatalogListAdapter]):
         seen_source_keys: set[str] = set()
         read = 0
         try:
-            with path.open(encoding="utf-8") as stream:
-                for index, line in enumerate(stream):
+            with path.open("rb") as stream:
+                identity = self._stream_identity(stream)
+                self._validate_cached_identity(dataset, path, fact.sha256, stream, identity)
+                offsets = self._line_offsets[dataset]
+                first = min(start, len(offsets) - 1)
+                stream.seek(offsets[first])
+                for index in range(first, end):
+                    line = stream.readline()
+                    if not line:
+                        break
+                    if len(offsets) == index + 1:
+                        offsets.append(stream.tell())
                     if index < start:
                         continue
-                    if index >= end:
-                        break
                     read += 1
                     try:
                         raw: Any = json.loads(line)
@@ -412,6 +443,10 @@ class CatalogRuntime(Mapping[str, CatalogListAdapter]):
                     if source_key is not None:
                         seen_source_keys.add(source_key)
                     entries.append(entry)
+                if self._stream_identity(stream) != identity:
+                    self._line_offsets[dataset] = [0]
+                    self._log_failure(dataset, "checksum_mismatch", None)
+                    raise CatalogRuntimeError(f"{dataset}:checksum_mismatch")
         except OSError as exc:
             self._log_failure(dataset, "unreadable", None)
             raise CatalogRuntimeError(f"{dataset}:unreadable") from exc
@@ -422,6 +457,28 @@ class CatalogRuntime(Mapping[str, CatalogListAdapter]):
                 f"{dataset}:line_count_mismatch expected {expected} got {read}"
             )
         return entries  # type: ignore[return-value]
+
+    def _validate_cached_identity(
+        self,
+        dataset: str,
+        path: Path,
+        expected_sha256: str,
+        stream: BinaryIO,
+        identity: FileIdentity,
+    ) -> None:
+        if identity == self._file_identities[dataset]:
+            return
+        stream.seek(0)
+        digest = hashlib.sha256()
+        for chunk in iter(lambda: stream.read(64 * 1024), b""):
+            digest.update(chunk)
+        after = self._stream_identity(stream)
+        if identity != after or digest.hexdigest() != expected_sha256:
+            self._line_offsets[dataset] = [0]
+            self._log_failure(dataset, "checksum_mismatch", None)
+            raise CatalogRuntimeError(f"{dataset}:checksum_mismatch")
+        self._file_identities[dataset] = after
+        self._line_offsets[dataset] = [0]
 
     @staticmethod
     def _log_failure(

@@ -1,3 +1,4 @@
+from app.services.tool_sdk_adapters import build_tool_services
 """`/monster` tool module (SPEC-0018, WP-7): `NAME`, `run`, hit and training replies.
 
 T-21..T-26: tool contract and empty input, hit rendering, true miss, training prompt builder,
@@ -35,7 +36,7 @@ class FakeInference:
     def __init__(self):
         self.prompts = []
 
-    def submit_workflow(self, submission, *, message_id=None):
+    def submit_workflow(self, submission, *, message_id=None, role=None, request_options=None):
         self.prompts.append(submission.input["messages"][0]["content"])
         return PlainChatOutput(text="MODEL REPLY")
 
@@ -46,7 +47,9 @@ class _StoreThatMustNotBeTouched:
 
 
 def _ctx(fake, catalog=CATALOG):
-    return {"inference": fake, "reference": {"creatures": catalog}}
+    ctx = {"inference": fake, "reference": {"creatures": catalog}}
+    ctx["services"] = build_tool_services(ctx)
+    return ctx
 
 
 # T-21
@@ -110,6 +113,7 @@ def test_true_miss_is_one_flagged_training_call():
 def test_missing_or_empty_catalog_is_training(context_extra):
     fake = FakeInference()
     ctx = {"inference": fake, **context_extra}
+    ctx["services"] = build_tool_services(ctx)
     result = monster_tool.run("Zorbax the Unknowable", ctx)
     assert result["meta"] == {"tool": "monster", "source": "training", "creature_ids": []}
     assert fake.prompts == [build_monster_prompt("Zorbax the Unknowable")]
@@ -126,7 +130,7 @@ def test_builder_has_no_narrator_voice():
 
 def test_builder_inference_errors_propagate():
     class FailingInference:
-        def submit_workflow(self, submission, *, message_id=None):
+        def submit_workflow(self, submission, *, message_id=None, role=None, request_options=None):
             raise IntelligenceError("model unavailable")
 
     with pytest.raises(IntelligenceError, match="model unavailable"):

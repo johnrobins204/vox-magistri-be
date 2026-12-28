@@ -2,7 +2,9 @@
 
 import hashlib
 import json
+from collections.abc import Iterator
 from pathlib import Path
+from typing import IO, Any
 
 import pytest
 
@@ -117,6 +119,91 @@ def test_run_02_pages_exact_range_and_preserves_stable_order(tmp_path):
         "total": 5,
         "next_page": 3,
     }
+
+
+def test_run_02_reuses_line_offsets_for_repeated_page_reads(tmp_path, monkeypatch):
+    root = _write_runtime(tmp_path, {"conditions": [_condition(i) for i in range(6)]})
+    runtime = CatalogRuntime.from_directory(root)
+    path = root / "conditions.jsonl"
+    yielded: list[str] = []
+    original_open = Path.open
+
+    class TrackingStream:
+        def __init__(self, stream: IO[Any]) -> None:
+            self.stream = stream
+
+        def __enter__(self):
+            self.stream.__enter__()
+            return self
+
+        def __exit__(self, *args):
+            return self.stream.__exit__(*args)
+
+        def __iter__(self) -> Iterator[Any]:
+            return self
+
+        def __next__(self):
+            return self._track(next(self.stream))
+
+        def readline(self, *args):
+            return self._track(self.stream.readline(*args))
+
+        def _track(self, line):
+            if line:
+                yielded.append(json.loads(line)["id"])
+            return line
+
+        def __getattr__(self, name: str):
+            return getattr(self.stream, name)
+
+    def tracking_open(target: Path, *args, **kwargs):
+        stream = original_open(target, *args, **kwargs)
+        if target == path:
+            return TrackingStream(stream)
+        return stream
+
+    runtime.page("conditions", 1, 2)
+    yielded.clear()
+    monkeypatch.setattr(Path, "open", tracking_open)
+
+    runtime.page("conditions", 2, 2)
+    runtime.page("conditions", 2, 2)
+    runtime.page("conditions", 3, 2)
+
+    assert yielded == [
+        "condition-2",
+        "condition-3",
+        "condition-2",
+        "condition-3",
+        "condition-4",
+        "condition-5",
+    ]
+
+
+def test_run_02_invalidates_offsets_when_validated_file_identity_changes(tmp_path):
+    root = _write_runtime(tmp_path, {"conditions": [_condition(i) for i in range(4)]})
+    runtime = CatalogRuntime.from_directory(root)
+    path = root / "conditions.jsonl"
+    original = path.read_bytes()
+
+    runtime.page("conditions", 2, 2)
+    changed = (
+        b"\n".join(
+            json.dumps(_condition(i) | {"description": "changed " + ("x" * 40)}).encode()
+            for i in range(4)
+        )
+        + b"\n"
+    )
+    path.write_bytes(changed)
+
+    with pytest.raises(CatalogRuntimeError, match="checksum_mismatch"):
+        runtime.page("conditions", 2, 2)
+
+    path.write_bytes(original)
+    assert [item.id for item in runtime.page("conditions", 2, 2).entries] == [
+        "condition-2",
+        "condition-3",
+    ]
 
 
 @pytest.mark.parametrize(
