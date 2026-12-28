@@ -71,3 +71,8 @@ lerna-debug.log*
 *.njsproj
 *.sln
 *.sw?
+
+# Compendium notebook artifacts
+analysis/
+data/
+runs/
