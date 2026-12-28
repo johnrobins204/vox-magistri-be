@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type {
   Background,
@@ -205,6 +205,7 @@ async function openLogicalElf() {
   api.getSpecies.mockResolvedValue([legacyElf, currentElf]);
   render(<Compendium initialDomain="species" />);
   await screen.findByRole("navigation", { name: "Species entries" });
+  await act(async () => {}); // let the load effects finish before clicking
 }
 
 function stubNavigatorVisible(visible: boolean) {
