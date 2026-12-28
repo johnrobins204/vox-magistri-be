@@ -19,7 +19,8 @@ def _manifest() -> dict:
 
 def test_t24_glob_has_exact_complete_jsonl_inventory():
     assert {path.name for path in REFERENCE_DIR.glob("*.jsonl")} == {
-        f"{dataset}.jsonl" for dataset in config.DATASETS
+        *(f"{dataset}.jsonl" for dataset in config.DATASETS),
+        "creature_narratives.jsonl",
     }
 
 
