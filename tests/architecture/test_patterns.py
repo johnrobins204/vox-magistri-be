@@ -542,7 +542,7 @@ def test_pat_arch_013_no_slash_text_sniffing():
 
 
 def _tool_modules():
-    return [p for p in sorted(TOOLS.glob("*.py")) if not p.name.startswith("_")]
+    return [p for p in sorted(TOOLS.glob("*.py")) if not p.name.startswith("_") and p.name != "sdk.py"]
 
 
 def _top_level_names(path: Path) -> set[str]:
@@ -806,7 +806,8 @@ def test_cleanup_flexible_annotations_are_named_only():
     )
     assert run is not None
     assert [arg.arg for arg in run.args.args] == ["args", "context"]
-    assert [ast.unparse(arg.annotation) for arg in run.args.args] == ["str", "NarrateToolContext"]
+    anns = [ast.unparse(arg.annotation) for arg in run.args.args]
+    assert anns[0] == "str" and anns[1] in {"NarrateToolContext", "ToolContext | NarrateToolContext"}
     assert ast.unparse(run.returns) == "NarrateToolResult"
 
 

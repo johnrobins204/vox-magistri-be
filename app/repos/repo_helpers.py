@@ -1,12 +1,12 @@
 import hashlib
 import json
-from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
 
 from app.models.character.character import Character
 from app.models.encounter import EncounterState
 from app.schemas.turn import TurnDraft, TurnDraftValidation
+from app.type_defs import MessageRevisionSpec
 
 _MAX_PAYLOAD_CHARS = 65536
 _MAX_RECEIPT_ID_CHARS = 128
@@ -226,15 +226,6 @@ def merge_message_meta(
 ) -> tuple[dict[str, Any], str]:
     merged = {**json.loads(existing_meta_text), **(meta or {})}
     return merged, json.dumps(merged)
-
-
-@dataclass(frozen=True)
-class MessageRevisionSpec:
-    content: str | None = None
-    canon: bool | None = None
-    meta: dict[str, Any] | None = None
-    reason: str = ""
-    now: str = ""
 
 
 def prepare_message_revision(

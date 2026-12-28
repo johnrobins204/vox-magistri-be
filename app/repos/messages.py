@@ -7,12 +7,11 @@ from uuid import uuid4
 
 from app.repos.db import SqliteDatabase
 from app.repos.repo_helpers import (
-    MessageRevisionSpec,
     merge_message_meta,
     message_from_row,
     prepare_message_revision,
 )
-from app.type_defs import MessageUpdateSpec
+from app.type_defs import MessageRevisionSpec, MessageUpdateSpec
 
 _VALID_REVISION_REASONS = frozenset({"edit", "regenerate"})
 

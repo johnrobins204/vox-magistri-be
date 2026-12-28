@@ -462,3 +462,12 @@ class NarrateToolContext(TypedDict, total=False):
 class NarrateToolResult(TypedDict):
     text: str
     meta: dict[str, Any]
+
+
+@dataclass(frozen=True)
+class MessageRevisionSpec:
+    content: str | None = None
+    canon: bool | None = None
+    meta: dict[str, Any] | None = None
+    reason: str = ""
+    now: str = ""
