@@ -35,6 +35,18 @@ def _install_briefs_stub(monkeypatch, tmp_path: Path) -> None:
                 {"id": "burden", "text": "Its weight rests across the torso.", "cues": ["weight"]},
                 {"id": "dex", "text": "Articulated seams leave room to pivot.", "cues": ["pivot"]},
             ],
+        },
+        {
+            "item": "Leather Armor",
+            "confidence": "high",
+            "reviewed": True,
+            "construction_note": "Stiffened hide panels laced over soft backing.",
+            "allowed_construction_terms": ["hide", "lacing"],
+            "forbidden_implications": [],
+            "consequence_beats": [
+                {"id": "burden", "text": "Light enough to forget on long marches.", "cues": ["light"]},
+                {"id": "dex", "text": "Supple seams bend easily with the wearer.", "cues": ["bend"]},
+            ],
         }
     ]
     orig_read_text = Path.read_text
@@ -43,7 +55,12 @@ def _install_briefs_stub(monkeypatch, tmp_path: Path) -> None:
         if self == briefs_path:
             return json.dumps(stub_briefs)
         if self == exemplars_path:
-            return json.dumps([])
+            return json.dumps([
+                {
+                    "item": "Leather Armor",
+                    "entry": "Stiffened hide panels sit close across the torso, laced firm yet light enough for easy travel.",
+                }
+            ])
         return orig_read_text(self, *args, **kwargs)
 
     monkeypatch.setattr(Path, "read_text", _read_text)
