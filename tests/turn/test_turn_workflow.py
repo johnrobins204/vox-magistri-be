@@ -6,6 +6,7 @@ from app.intelligence.tools import narrate
 from app.repos import SqliteSessionStore
 from app.services.inference_lifecycle import classify_job_dispatch
 from app.services.inference_service import InferenceJob
+from app.services.tool_sdk_adapters import build_tool_services
 from tests.fixtures.session_helpers import make_stub_service
 
 
@@ -18,7 +19,7 @@ class NarrateTools:
 
     def invoke(self, name, args, context):
         assert name == "narrate"
-        return narrate.run(args, context)
+        return narrate.run(args, {**context, "services": build_tool_services(context)})
 
 
 class LastTurnStore:
@@ -182,14 +183,15 @@ def test_cancelled_last_turn_narration_writes_no_display_failure(monkeypatch):
     monkeypatch.setattr(service._client, "chat", chat)
     try:
         with pytest.raises(RuntimeError):
+            ctx = {
+                "store": store,
+                "session_id": "s-1",
+                "inference": service,
+                "message_id": "last-turn-message",
+            }
             narrate.run(
                 "last-turn",
-                {
-                    "store": store,
-                    "session_id": "s-1",
-                    "inference": service,
-                    "message_id": "last-turn-message",
-                },
+                {**ctx, "services": build_tool_services(ctx)},
             )
     finally:
         asyncio.run(service.shutdown())

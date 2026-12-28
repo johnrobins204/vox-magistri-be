@@ -23,6 +23,7 @@ from app.intelligence.prompts import (
     build_rules_prompt,
 )
 from app.intelligence.tools import monster as monster_tool
+from app.services.tool_sdk_adapters import build_tool_services
 from app.intelligence.tools import rules as rules_tool
 from app.intelligence.workflows import PlainChatOutput, RulesTrainingFallbackOutput
 from app.reference.rules import Rule
@@ -348,6 +349,7 @@ def test_plain_chat_tools_submit_explicit_roles():
         "inference": StrictInference(),
         "reference": {"creatures": [], "rules": []},
     }
+    context = {**context, "services": build_tool_services(context)}
     monster_tool.run("Zorbax the Unknowable", context)
     rules_tool.run("grappling", context)
 
