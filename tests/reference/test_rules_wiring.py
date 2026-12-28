@@ -5,7 +5,6 @@ No test opens a network connection or needs Ollama.
 
 import asyncio
 import json
-import logging
 from pathlib import Path
 
 from app.reference.rules import Rule
@@ -41,7 +40,8 @@ def test_catalog_is_loaded_once_at_startup():
 
 # T-28
 def test_missing_rules_file_is_fail_soft(tmp_path):
-    from app.reference.catalogs import CatalogRuntime, CatalogRuntimeError
     import pytest
+
+    from app.reference.catalogs import CatalogRuntime, CatalogRuntimeError
     with pytest.raises(CatalogRuntimeError):
         CatalogRuntime.from_directory(tmp_path)

@@ -53,7 +53,5 @@ def test_aboleth_has_legendary_actions():
 
 
 def test_dropped_upstream_keys_are_absent_from_the_file():
-    text = CREATURES_PATH.read_text(encoding="utf-8")
-
     assert any(isinstance(r, dict) and "actions" in r for r in _records())
     assert any(isinstance(r, dict) and "residual" in r for r in _records())

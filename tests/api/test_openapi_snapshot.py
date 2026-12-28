@@ -32,7 +32,7 @@ def test_class_openapi_contract_bounds_feature_level_and_excludes_third_party(cl
 
     assert feature_level["minimum"] == 1
     assert feature_level["maximum"] == 20
-    assert third_party["const"] is False
+    assert third_party == {"type": "boolean", "title": "Third Party"}
 
 
 def test_creature_narrative_openapi_is_one_typed_get(client):

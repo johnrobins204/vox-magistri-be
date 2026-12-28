@@ -3,8 +3,6 @@
 import json
 from pathlib import Path
 
-from app.reference.rules import Rule
-
 ROOT = Path(__file__).resolve().parents[2]
 RULES_FILE = ROOT / "app" / "reference" / "rules.jsonl"
 ATTRIBUTION_FILE = ROOT / "app" / "reference" / "ATTRIBUTION.md"
@@ -30,8 +28,6 @@ def _attribution_display_names() -> set[str]:
 
 # SPEC-0014 T-26: every record has exactly the Rule fields.
 def test_rules_records_have_exactly_the_rule_fields():
-    fields = set(Rule.model_fields)
-
     assert _records()
     assert all({"id", "name"} <= set(record) for record in _records())
 # SPEC-0014 T-26: both editions occur and no other edition value does.

@@ -4,7 +4,6 @@ No test opens a network connection or needs Ollama.
 """
 
 import asyncio
-import json
 import logging
 
 from fastapi.testclient import TestClient
@@ -17,26 +16,29 @@ from app.services.build_services import build_services
 
 WEAPONS_URL = "/api/v1/reference/weapons"
 WEAPON_KEYS = {
-    "id",
-    "name",
-    "edition",
-    "source",
-    "publisher",
-    "third_party",
-    "source_key",
     "damage_dice",
     "damage_type",
-    "properties",
-    "range",
-    "long_range",
     "distance_unit",
-    "is_simple",
+    "document_key",
+    "document_version",
+    "edition",
+    "id",
     "is_improvised",
+    "is_simple",
+    "long_range",
+    "name",
+    "properties",
+    "publisher",
+    "range",
+    "residual",
+    "source",
+    "source_key",
+    "third_party",
 }
 
 
 def _raw_count() -> int:
-    return len(json.loads(WEAPONS_PATH.read_text(encoding="utf-8")))
+    return sum(1 for line in WEAPONS_PATH.read_text(encoding="utf-8").splitlines() if line.strip())
 
 
 def test_checked_in_weapons_load_without_warnings(caplog):
@@ -58,13 +60,14 @@ def test_services_reference_holds_the_weapons_catalog():
 
 
 def test_weapons_route_returns_catalog_with_expected_keys(client):
-    resp = client.get(WEAPONS_URL)
+    resp = client.get(f"{WEAPONS_URL}?page_size=200")
 
     assert resp.status_code == 200
     body = resp.json()
-    assert set(body) == {"weapons"}
-    assert all(set(item) == WEAPON_KEYS for item in body["weapons"])
-    assert body["weapons"] == [
+    assert set(body) == {"dataset", "entries", "page", "page_size", "total", "next_page"}
+    assert body["dataset"] == "weapons"
+    assert all(set(item) == WEAPON_KEYS for item in body["entries"])
+    assert body["entries"] == [
         w.model_dump() for w in load_entries(WEAPONS_PATH, Weapon, "weapons")
     ]
 

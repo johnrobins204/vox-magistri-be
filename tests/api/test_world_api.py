@@ -245,6 +245,7 @@ def test_services_shape():
             "mutation",
             "turn",
             "turn_draft",
+            "reference_narratives",
         }
         assert services["world"] is services["session"]
     finally:

@@ -9,7 +9,6 @@ import pytest
 from pydantic import ValidationError
 
 from app.reference.creatures import CREATURES_PATH, AbilityScores, Creature, StatEntry
-from scripts.ingestion import creatures
 from tests.fixtures.creature_fixtures import make_creature
 
 ROOT = Path(__file__).resolve().parents[2]

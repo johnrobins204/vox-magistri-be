@@ -320,7 +320,7 @@ def test_non_slash_messages_use_chat_path(slash_env):
             session_id="s1", message_id=msg_id, prompt=content, store=slash_env.store
         )
         ids.append(msg_id)
-    wait_idle(slash_env.svc)
+        wait_idle(slash_env.svc)
 
     assert len(slash_env.chat_calls) == len(contents)
     assert [c[-1]["content"] for c in slash_env.chat_calls] == contents

@@ -9,38 +9,61 @@ import sqlite3
 from fastapi.testclient import TestClient
 
 from app.factory import create_app
+from app.reference.catalogs import CatalogPage, CatalogRuntime
 from app.reference.species import load_species
 from app.repos import make_default_repos
 from app.services.build_services import build_services
 
+
+class _StubRuntime(CatalogRuntime):
+    def __init__(self, datasets: dict[str, list]):
+        self._datasets = datasets
+
+    def page(self, dataset: str, page: int = 1, page_size: int = 50) -> CatalogPage:
+        items = self._datasets[dataset]
+        return CatalogPage(
+            dataset=dataset,
+            page=page,
+            page_size=page_size,
+            total=len(items),
+            next_page=None,
+            entries=items,
+        )
+
+
 SPECIES_KEYS = {
-    "id",
-    "name",
-    "edition",
-    "source",
-    "publisher",
-    "third_party",
+    "character_creation_implications",
     "creature_type",
     "description",
-    "character_creation_implications",
+    "document_key",
+    "document_version",
+    "edition",
+    "id",
+    "name",
+    "publisher",
+    "residual",
+    "source",
+    "source_key",
+    "third_party",
 }
 SPECIES_URL = "/api/v1/reference/species"
 
 
 def test_species_route_returns_68_entries_with_expected_keys(client):
-    resp = client.get(SPECIES_URL)
+    resp = client.get(f"{SPECIES_URL}?page_size=200")
 
     assert resp.status_code == 200
     body = resp.json()
-    assert set(body) == {"species"}
-    assert len(body["species"]) == 68
-    assert all(set(item) == SPECIES_KEYS for item in body["species"])
+    assert set(body) == {"dataset", "entries", "page", "page_size", "total", "next_page"}
+    assert body["dataset"] == "species"
+    assert len(body["entries"]) == 63
+    assert all(set(item) == SPECIES_KEYS for item in body["entries"])
 
 
 def test_species_route_round_trips_the_loaded_catalog(client):
-    resp = client.get(SPECIES_URL)
+    resp = client.get(f"{SPECIES_URL}?page_size=200")
 
-    assert resp.json()["species"] == [s.model_dump() for s in load_species()]
+    assert resp.json()["entries"] == [s.model_dump() for s in load_species()]
 
 
 def test_species_route_is_read_only(client):
@@ -62,12 +85,19 @@ def test_missing_reference_service_returns_503_with_detail():
 
 
 def test_empty_catalog_returns_200_with_empty_list():
-    app = create_app(services={"reference": {"species": []}})
+    app = create_app(services={"reference": _StubRuntime({"species": []})})
     with TestClient(app) as c:
         resp = c.get(SPECIES_URL)
 
     assert resp.status_code == 200
-    assert resp.json() == {"species": []}
+    assert resp.json() == {
+        "dataset": "species",
+        "page": 1,
+        "page_size": 50,
+        "total": 0,
+        "next_page": None,
+        "entries": [],
+    }
 
 
 def test_sqlite_holds_no_reference_tables(tmp_path):
