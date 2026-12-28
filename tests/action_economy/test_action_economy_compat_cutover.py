@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 
 FIXTURE_FILES = (
-    "tests/action_economy/test_action_economy_cleanup.py",
+    "tests/action_economy/test_action_economy_surfaces.py",
     "tests/action_economy/test_action_economy_package.py",
     "tests/action_economy/test_action_economy_executor.py",
     "tests/action_economy/test_action_economy_store.py",
