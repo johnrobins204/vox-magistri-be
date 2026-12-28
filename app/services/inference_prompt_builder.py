@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
@@ -15,6 +16,7 @@ from app.models.character.character import Character
 from app.reference.species import Species
 from app.services.inference_events import InferenceJob
 from app.services.logger import get_logger
+from app.services.recap_retrieval import retrieve_recap_turns
 
 logger = get_logger("app.services.inference_service")
 
@@ -31,6 +33,7 @@ class PromptBuilderConfig:
     species_by_id: dict[str, Species]
     world_store: Any | None
     world_budget: int
+    embed: Callable[[str], list[float]] | None = None
 
 
 @dataclass(frozen=True)
@@ -60,6 +63,12 @@ def build_chat_job_messages(
     recap_turns, recap_pairs, recap_chars = _recap_context(
         job, history, current, dispatch.narrate, config
     )
+    if recap_turns:
+        recap_turns = retrieve_recap_turns(
+            recap_turns, current_text, config.recap_budget_chars, config.embed
+        )
+        recap, recap_pairs = pack_recap_turns(recap_turns, config.recap_budget_chars)
+        recap_chars = len(recap)
     species_name, species_implications, species_resolved = _species_context(
         character, config.species_by_id
     )

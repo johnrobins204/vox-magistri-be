@@ -595,6 +595,7 @@ class OllamaInferenceService:
             species_by_id=self._species_by_id,
             world_store=self._world_store,
             world_budget=self._world_budget,
+            embed=self.embed,
         )
         return build_chat_job_messages(job, dispatch, config)
 

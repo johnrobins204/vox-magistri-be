@@ -22,9 +22,10 @@ INVENTORY_BUDGETS = {
     "broad handlers": 64,
     "Any arguments": 335,
     "callable(getattr(...)) probes": 0,
-    "BLE001 inline suppressions": 13,
+    "BLE001 inline suppressions": 14,
 }
 APPROVED_BLE001_NOQA_FILES = {
+    "app/services/recap_retrieval.py",
     "app/api/v1/session.py",
     "app/api/v1/turn.py",
     "app/intelligence/query_expansion.py",
