@@ -16,7 +16,7 @@ from app.intelligence.prompts import (
     build_adjudication_narrator_prompt,
     build_adjudication_prompt,
 )
-from app.intelligence.voice_types import VoiceParams
+from app.intelligence.voice_types import VoiceFormat, VoiceParams, VoiceRole, VoiceStyle
 from app.intelligence.workflows.contracts import WorkflowSubmission
 from app.schemas.adjudication import (
     AdjudicationOutcome,
@@ -27,7 +27,7 @@ from app.schemas.adjudication import (
     PipelineResult as SchemaPipelineResult,
 )
 from app.services.logger import get_logger
-from app.type_defs import InferenceService
+from app.type_defs import InferenceRole, InferenceService
 
 logger = get_logger(__name__)
 
@@ -55,6 +55,11 @@ class VoiceContract(_WorkflowContract):
     verbosity: str
     sensory_focus: str
     consequence_level: str
+    voice_prompt: str = ""
+    role: VoiceRole | None = None
+    style: VoiceStyle | None = None
+    fmt: VoiceFormat | None = None
+    forbidden: tuple[str, ...] = ()
 
     @classmethod
     def from_params(cls, value: VoiceParams) -> VoiceContract:
@@ -82,6 +87,8 @@ class WorkflowChatProvider(Protocol):
         self,
         messages: list[dict[str, str]],
         emit_token: Callable[[str], None],
+        *,
+        role: InferenceRole,
     ) -> str: ...
 
 
@@ -163,6 +170,7 @@ def _adjudication_step(
     value: BaseModel,
     provider: WorkflowChatProvider,
     _emit_token: Callable[[str], None],
+    role: InferenceRole,
 ) -> AdjudicationStepOutput:
     step_input = AdjudicationWorkflowInput.model_validate(value)
     if not step_input.enable_adjudication:
@@ -175,6 +183,7 @@ def _adjudication_step(
     text = provider.chat(
         [{"role": "user", "content": build_adjudication_prompt(step_input.state)}],
         lambda _token: None,
+        role=role,
     )
     return AdjudicationStepOutput(
         state=step_input.state,
@@ -201,6 +210,7 @@ def _narration_step(
     value: BaseModel,
     provider: WorkflowChatProvider,
     emit_token: Callable[[str], None],
+    role: InferenceRole,
 ) -> PipelineResult:
     step_input = AdjudicationStepOutput.model_validate(value)
     state = step_input.state
@@ -222,6 +232,7 @@ def _narration_step(
     text = provider.chat(
         [{"role": "user", "content": prompt}],
         lambda _token: None,
+        role=role,
     )
     try:
         narrator = parse_narrator_output(text)

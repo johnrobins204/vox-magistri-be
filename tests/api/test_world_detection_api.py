@@ -47,6 +47,12 @@ def env(monkeypatch):
         return reply_text["v"]
 
     monkeypatch.setattr(svc._client, "chat", _chat)
+    monkeypatch.setattr(
+        svc._client, "chat_stream", lambda messages, **kw: iter([_chat(messages, **kw)])
+    )
+    monkeypatch.setattr(
+        svc._client, "chat_stream", lambda messages, **kw: iter([_chat(messages, **kw)])
+    )
     app = create_app(services={"inference": svc, "session": store, "world": store})
     with TestClient(app) as client:
         yield SimpleNamespace(

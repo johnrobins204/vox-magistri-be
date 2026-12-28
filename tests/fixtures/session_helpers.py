@@ -21,7 +21,12 @@ def make_stub_service(
 ) -> OllamaInferenceService:
     """Real OllamaInferenceService built from a real Settings; constructing it connects to nothing."""
     settings = Settings(
-        ollama=OllamaSettings(base_url="http://127.0.0.1:1", model="stub", timeout_seconds=1.0),
+        ollama=OllamaSettings(
+            base_url="http://127.0.0.1:1",
+            active_model="stub",
+            timeout_seconds=1.0,
+        ),
+        llm_models={"models": {"stub": "Stub model"}},
         **settings_kwargs,
     )
     return OllamaInferenceService(
@@ -45,6 +50,7 @@ def record_chat(svc, monkeypatch, *, reply_text: str | None = None) -> list[list
         return reply_text if reply_text is not None else f"reply-{len(calls)}"
 
     monkeypatch.setattr(svc._client, "chat", chat)
+    monkeypatch.setattr(svc._client, "chat_stream", lambda messages, **_kw: iter([chat(messages)]))
     return calls
 
 
@@ -56,6 +62,7 @@ def capture_prompts(svc, monkeypatch, *, reply_text="again reply"):
         return reply_text
 
     monkeypatch.setattr(svc._client, "chat", chat)
+    monkeypatch.setattr(svc._client, "chat_stream", lambda messages, **_kw: iter([chat(messages)]))
     return prompts
 
 

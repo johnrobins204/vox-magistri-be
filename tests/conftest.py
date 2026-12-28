@@ -30,6 +30,9 @@ def client(app):
 def stub_svc(monkeypatch):
     svc = make_stub_service()
     monkeypatch.setattr(svc._client, "chat", lambda messages, **kw: "stub reply")
+    monkeypatch.setattr(
+        svc._client, "chat_stream", lambda messages, **kw: iter(["stub reply"])
+    )
     yield svc
     asyncio.run(svc.shutdown())
 

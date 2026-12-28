@@ -327,8 +327,8 @@ def test_ws_back_to_back_second_request_sees_first_reply(stub_client, stub_svc, 
         ws.receive_json()  # snapshot
         for text in ("first", "second"):
             ws.send_json({"action": "user_message", "text": text})
-            events = [ws.receive_json() for _ in range(3)]
-            assert [e["type"] for e in events] == ["entry", "entry", "done"]
+            events = [ws.receive_json() for _ in range(4)]
+            assert [e["type"] for e in events] == ["entry", "token", "entry", "done"]
 
     system = {"role": "system", "content": _expected_system()}
     assert calls[0] == [system, {"role": "user", "content": "first"}]
@@ -437,6 +437,9 @@ def test_failed_cancelled_and_unsent_turns_stay_out_of_later_history(
         return f"reply-{len(calls)}"
 
     monkeypatch.setattr(svc._client, "chat", _chat)
+    monkeypatch.setattr(
+        svc._client, "chat_stream", lambda messages, **kw: iter([_chat(messages, **kw)])
+    )
     session_store.create_session("s1")
     session_store.create_message("s1", "u0", {"role": "user", "content": "fails"})
     svc.enqueue(session_id="s1", message_id="u0", prompt="fails", store=session_store)

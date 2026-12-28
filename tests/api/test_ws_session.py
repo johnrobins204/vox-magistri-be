@@ -54,6 +54,8 @@ def test_ws_user_message_is_stored_with_reply_semantics(stub_client, stub_svc):
         ws.receive_json()  # snapshot
         ws.send_json({"action": "user_message", "text": "hello"})
         user_evt = ws.receive_json()
+        token_evt = ws.receive_json()
+        assert token_evt["type"] == "token"
         reply_evt = ws.receive_json()
         done = ws.receive_json()
 
@@ -114,20 +116,23 @@ def test_ws_client_message_id_is_idempotent(stub_client, stub_svc, session_store
         return "stub reply"
 
     monkeypatch.setattr(stub_svc._client, "chat", counting_chat)
+    monkeypatch.setattr(
+        stub_svc._client, "chat_stream", lambda messages, **kw: iter([counting_chat(messages)])
+    )
     sid = _new_session(stub_client)
     payload = {"action": "user_message", "text": "hello", "client_message_id": "c1"}
 
     rounds = []
     with stub_client.websocket_connect(_ws_url(sid)) as ws:
         ws.receive_json()  # snapshot
-        for _ in range(2):
+        for count in (4, 3):
             ws.send_json(payload)
-            rounds.append([ws.receive_json() for _ in range(3)])
+            rounds.append([ws.receive_json() for _ in range(count)])
 
-    for events in rounds:
-        assert [e["type"] for e in events] == ["entry", "entry", "done"]
+    assert [e["type"] for e in rounds[0]] == ["entry", "token", "entry", "done"]
+    assert [e["type"] for e in rounds[1]] == ["entry", "entry", "done"]
     user_ids = [events[0]["entry"]["id"] for events in rounds]
-    reply_ids = [events[1]["entry"]["id"] for events in rounds]
+    reply_ids = [events[-2]["entry"]["id"] for events in rounds]
     assert user_ids[0] == user_ids[1]
     assert reply_ids[0] == reply_ids[1]
 
@@ -141,6 +146,7 @@ def test_ws_inference_error_sends_error_event(stub_client, stub_svc, session_sto
         raise RuntimeError("boom")
 
     monkeypatch.setattr(stub_svc._client, "chat", failing_chat)
+    monkeypatch.setattr(stub_svc._client, "chat_stream", failing_chat)
     sid = _new_session(stub_client)
 
     with stub_client.websocket_connect(_ws_url(sid)) as ws:
@@ -668,6 +674,8 @@ def _one_turn(ws) -> tuple[str, str]:
     ws.receive_json()  # snapshot
     ws.send_json({"action": "user_message", "text": "hello"})
     user_id = ws.receive_json()["entry"]["id"]
+    token_evt = ws.receive_json()
+    assert token_evt["type"] == "token"
     reply_id = ws.receive_json()["entry"]["id"]
     ws.receive_json()  # done
     return user_id, reply_id
@@ -690,9 +698,13 @@ def test_ws_regenerate(stub_client, stub_svc, monkeypatch):
     with stub_client.websocket_connect(_ws_url(sid)) as ws:
         user_id, reply_id = _one_turn(ws)
         monkeypatch.setattr(stub_svc._client, "chat", lambda messages, **kw: "v2")
+        monkeypatch.setattr(
+            stub_svc._client, "chat_stream", lambda messages, **kw: iter(["v2"])
+        )
 
         ws.send_json({"action": "regenerate", "message_id": reply_id})
         user_evt = ws.receive_json()
+        assert ws.receive_json()["type"] == "token"
         reply_evt = ws.receive_json()
         done = ws.receive_json()
 
@@ -790,6 +802,7 @@ def test_ws_failed_regenerate(stub_client, stub_svc, session_store, monkeypatch)
             raise RuntimeError("boom")
 
         monkeypatch.setattr(stub_svc._client, "chat", failing_chat)
+        monkeypatch.setattr(stub_svc._client, "chat_stream", failing_chat)
         ws.send_json({"action": "regenerate", "message_id": reply_id})
         ws.receive_json()  # user entry
         err = ws.receive_json()

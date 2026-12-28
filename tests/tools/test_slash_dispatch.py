@@ -22,9 +22,13 @@ from app.intelligence.prompts import (
     build_monster_prompt,
     build_rules_prompt,
 )
+from app.intelligence.tools import monster as monster_tool
+from app.intelligence.tools import rules as rules_tool
+from app.intelligence.workflows import PlainChatOutput, RulesTrainingFallbackOutput
 from app.reference.rules import Rule
 from app.repos import SqliteSessionStore, make_default_repos
 from app.services.build_services import build_services
+from app.type_defs import InferenceRole
 from tests.fixtures.api_helpers import message_by_id as _by_id
 from tests.fixtures.api_helpers import post_message
 from tests.fixtures.creature_fixtures import make_creature
@@ -74,6 +78,9 @@ def test_worker_chat_holds_the_ollama_lock(svc, session_store, monkeypatch):
         return "worker reply"
 
     monkeypatch.setattr(svc._client, "chat", _chat)
+    monkeypatch.setattr(
+        svc._client, "chat_stream", lambda messages, **kw: iter([_chat(messages, **kw)])
+    )
     session_store.create_session("s1")
     session_store.create_message("s1", "u1", {"role": "user", "content": "hello"})
 
@@ -92,6 +99,9 @@ def test_worker_chat_holds_the_ollama_lock(svc, session_store, monkeypatch):
 def test_generate_calls_do_not_overlap(svc, monkeypatch):
     chat = BlockingChat(timeout=JOIN_TIMEOUT)
     monkeypatch.setattr(svc._client, "chat", chat)
+    monkeypatch.setattr(
+        svc._client, "chat_stream", lambda messages, **kw: iter([chat(messages, **kw)])
+    )
     results: list[str] = []
     errors: list[BaseException] = []
 
@@ -147,6 +157,9 @@ def test_generate_tokens_uses_locked_service_path_off_thread(svc, monkeypatch):
 def test_worker_generate_and_generate_tokens_do_not_overlap(svc, session_store, monkeypatch):
     chat = BlockingChat(timeout=JOIN_TIMEOUT)
     monkeypatch.setattr(svc._client, "chat", chat)
+    monkeypatch.setattr(
+        svc._client, "chat_stream", lambda messages, **kw: iter([chat(messages, **kw)])
+    )
     session_store.create_session("s1")
     session_store.create_message("s1", "u1", {"role": "user", "content": "hello"})
 
@@ -321,6 +334,29 @@ def test_non_slash_messages_use_chat_path(slash_env):
         assert replies[0]["meta"] == {"reply_to": msg_id, "kind": "admin"}
 
 
+def test_plain_chat_tools_submit_explicit_roles():
+    roles = []
+
+    class StrictInference:
+        def submit_workflow(self, submission, *, message_id=None, role):
+            roles.append((submission.workflow, role))
+            if submission.workflow == "plain_chat":
+                return PlainChatOutput(text="reply")
+            return RulesTrainingFallbackOutput(text="reply")
+
+    context = {
+        "inference": StrictInference(),
+        "reference": {"creatures": [], "rules": []},
+    }
+    monster_tool.run("Zorbax the Unknowable", context)
+    rules_tool.run("grappling", context)
+
+    assert roles == [
+        ("plain_chat", InferenceRole.NARRATION),
+        ("rules_training_fallback", InferenceRole.ADJUDICATION),
+    ]
+
+
 # T-40
 @pytest.fixture
 def plain_env(monkeypatch):
@@ -332,6 +368,9 @@ def plain_env(monkeypatch):
         return "stub reply"
 
     monkeypatch.setattr(svc._client, "chat", _chat)
+    monkeypatch.setattr(
+        svc._client, "chat_stream", lambda messages, **kw: iter([_chat(messages, **kw)])
+    )
     store = SqliteSessionStore(":memory:")
     store.create_session("s1")
     yield SimpleNamespace(svc=svc, store=store, chat_calls=chat_calls)
@@ -521,6 +560,9 @@ def prod_env(monkeypatch):
         return "stub reply"
 
     monkeypatch.setattr(svc._client, "chat", _chat)
+    monkeypatch.setattr(
+        svc._client, "chat_stream", lambda messages, **kw: iter([_chat(messages, **kw)])
+    )
     app = create_app(services=services)
     with TestClient(app) as client:
         yield SimpleNamespace(client=client, chat_calls=chat_calls)
