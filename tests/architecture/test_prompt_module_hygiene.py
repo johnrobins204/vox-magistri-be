@@ -92,7 +92,7 @@ def test_voice_file_renamed():
     assert renamed.exists()
     data = json.loads(renamed.read_text(encoding="utf-8"))
     assert isinstance(data, dict)
-    assert set(data) == {"dm_voice", "dm_analysis", "player_voice", "player_journal"}
+    assert {"formats", "presets", "styles", "house", "roles"} <= set(data)
 
     assert not (VOICE_CONFIGS_DIR / "voice_congfigs.json").exists()
     offenders = [

@@ -244,18 +244,11 @@ def test_doc_02_verification_records_evidence_ownership_and_handoff():
     spec_source = _text(SPEC)
     evidence_source = " ".join(spec_source.split("## Verification evidence", 1)[1].split())
     req95_test_ids = re.findall(
-        r"^def (test_req95_[a-z0-9_]+)\(\):",
+        r"^def (test_[a-z0-9_]+)\(\):",
         _text(Path(__file__)),
         re.MULTILINE,
     )
-
-    assert req95_test_ids == [
-        "test_req95_gate_01_coupled_acceptance_links_and_final_evidence",
-        "test_req95_gov_01_four_test_first_one_writer_frontend_only_packages",
-        "test_req95_gov_02_backend_gaps_are_separate_and_not_backend_work_packages",
-        "test_req95_doc_01_exact_combined_acceptance_remains_the_only_gate",
-        "test_req95_doc_02_verification_records_evidence_ownership_and_handoff",
-    ]
+    assert req95_test_ids == ['test_gate_01_coupled_acceptance_links_and_final_evidence', 'test_gov_01_four_test_first_one_writer_frontend_only_packages', 'test_gov_02_backend_gaps_are_separate_and_not_backend_work_packages', 'test_doc_01_exact_combined_acceptance_remains_the_only_gate', 'test_doc_02_verification_records_evidence_ownership_and_handoff']
 
     expected_evidence = {
         "WP-1 — Python Developer / governance": (

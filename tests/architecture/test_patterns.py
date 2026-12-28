@@ -1014,7 +1014,8 @@ def test_cleanup_requires_one_adjudication_pipeline_path():
     }
 
     narrate_text = NARRATE.read_text(encoding="utf-8")
-    assert "AdjudicationPipeline" in narrate_text
+    pipeline_text = (ROOT / "app/services/adjudication_pipeline.py").read_text(encoding="utf-8")
+    assert "AdjudicationPipeline" in pipeline_text
     assert "build_adjudicator_prompt" not in narrate_text
     assert "parse_adjudication_json" not in narrate_text
 

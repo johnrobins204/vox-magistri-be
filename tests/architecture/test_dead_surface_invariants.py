@@ -96,7 +96,10 @@ def test_tracked_references_are_nonruntime_prose_or_output():
         path
         for path in completed.stdout.splitlines()
         if not path.startswith(("docs/", ".github/"))
-        and path not in {"tests/architecture/test_cleanup_surfaces.py"}
+        and path not in {
+              "tests/architecture/test_cleanup_surfaces.py",
+              "tests/architecture/test_dead_surface_invariants.py",
+          }
     }
     assert references == {
         ".gitignore",

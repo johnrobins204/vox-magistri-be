@@ -66,7 +66,7 @@ def _reject_non_json(value: Any, location: str = "state") -> None:
     raise ValueError(f"{location} contains a non-JSON value")
 
 
-def _normalize_prompt_and_intent(
+def _normalize_input_and_intent(
     prompt: str | dict[str, Any],
     player_intent: Any,
 ) -> tuple[str, Any]:
@@ -108,7 +108,7 @@ def assemble_adjudication_state(  # noqa: PLR0913
     *,
     player_intent: Any = None,
 ) -> AdjudicationState:
-    prompt_text, normalized_intent = _normalize_prompt_and_intent(prompt, player_intent)
+    prompt_text, normalized_intent = _normalize_input_and_intent(prompt, player_intent)
     committed_copy = _copy_optional_dict(committed_turn, "committed_turn")
     evidence_copy = _copy_action_evidence(action_evidence)
     encounter_copy = _copy_optional_dict(encounter, "encounter")
