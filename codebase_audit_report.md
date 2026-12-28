@@ -1,7 +1,7 @@
 # Deterministic Codebase Audit Report
-- **Generated:** 2026-12-18 19:11:07 UTC
+- **Generated:** 2026-12-28 01:16:53 UTC
 - **Root:** vox-magistri-be
-- **Owned files:** 621
+- **Owned files:** 633
 - **Scope contract:** docs/audit/audit-scope.json
 
 Only analyzer-complete sections may be treated as findings. TOOL-ERROR sections are inventory evidence, not code defects.
@@ -10,51 +10,48 @@ Only analyzer-complete sections may be treated as findings. TOOL-ERROR sections 
 
 | Extension | Files | Lines |
 | :--- | ---: | ---: |
-| `.css` | 34 | 5,335 |
-| `.py` | 406 | 69,435 |
-| `.ts` | 78 | 12,415 |
-| `.tsx` | 103 | 15,152 |
-| **Total** | **621** | **102,337** |
+| `.css` | 34 | 5,410 |
+| `.py` | 417 | 70,138 |
+| `.ts` | 79 | 13,103 |
+| `.tsx` | 103 | 15,415 |
+| **Total** | **633** | **104,066** |
 
 ### Top 15 largest owned files
 
 | Lines | File |
 | ---: | :--- |
-| 1,469 | `tests/architecture/test_patterns.py` |
-| 1,184 | `frontend/src/styles/modules/Compendium.module.css` |
-| 964 | `frontend/src/types.ts` |
-| 939 | `app/services/inference_service.py` |
+| 1,470 | `tests/architecture/test_patterns.py` |
+| 1,259 | `frontend/src/styles/modules/Compendium.module.css` |
+| 1,085 | `app/services/inference_service.py` |
+| 965 | `frontend/src/types.ts` |
 | 920 | `tests/inference/test_prompt_canonical_package.py` |
-| 886 | `tests/architecture/test_req0079_domain_boundaries.py` |
+| 886 | `tests/architecture/test_domain_boundaries.py` |
 | 823 | `tests/api/test_ws_session.py` |
 | 820 | `frontend/src/shared/lib/api.ts` |
-| 747 | `tests/api/test_turn_api.py` |
+| 788 | `tests/inference/test_inference_streaming.py` |
+| 763 | `tests/api/test_turn_api.py` |
+| 760 | `frontend/src/features/compendium-browser/navigatorModel.test.ts` |
 | 746 | `tests/tools/test_tool_calling.py` |
 | 742 | `tests/repos/test_store_migration.py` |
 | 735 | `tests/repos/test_repo_helpers.py` |
 | 692 | `frontend/src/shared/lib/api.test.ts` |
-| 690 | `tests/inference/test_inference_streaming.py` |
-| 659 | `tests/tools/test_slash_dispatch.py` |
 
 ## Ruff structural diagnostics (app)
 
 ```text
+app/intelligence/client/ollama.py:50:9: PLR0913 Too many arguments in function definition (7 > 5)
+app/intelligence/client/ollama.py:209:15: PLR0913 Too many arguments in function definition (6 > 5)
+app/intelligence/client/options.py:45:64: PLR2004 Magic value used in comparison, consider replacing `-2` with a constant variable
 app/intelligence/voice_config.py:42:9: PLR0913 Too many arguments in function definition (6 > 5)
 app/intelligence/voice_config.py:111:5: PLR0913 Too many arguments in function definition (6 > 5)
 app/intelligence/voices.py:53:9: PLR0913 Too many arguments in function definition (6 > 5)
-app/reference/catalogs.py:372:9: C901 `_read_page` is too complex (11 > 10)
-app/reference/creature_narratives.py:191:9: C901 `_read` is too complex (14 > 10)
-app/reference/creature_narratives.py:191:9: PLR0912 Too many branches (14 > 12)
+app/reference/catalogs.py:395:9: C901 `_read_page_locked` is too complex (13 > 10)
+app/reference/catalogs.py:395:9: PLR0915 Too many statements (54 > 50)
 scripts/backlog.py:265:5: C901 `main` is too complex (11 > 10)
 scripts/detect_replay.py:66:5: C901 `_scan` is too complex (11 > 10)
-scripts/ingestion/classes.py:152:5: C901 `build_class_catalog` is too complex (24 > 10)
-scripts/ingestion/classes.py:152:5: PLR0912 Too many branches (23 > 12)
-scripts/ingestion/classes.py:152:5: PLR0915 Too many statements (68 > 50)
 scripts/ingestion/open5e.py:61:5: C901 `_load_sources` is too complex (11 > 10)
-scripts/ingestion/open5e.py:355:5: C901 `reconcile_catalog` is too complex (24 > 10)
-scripts/ingestion/open5e.py:355:5: PLR0912 Too many branches (23 > 12)
-scripts/ingestion/open5e.py:355:5: PLR0915 Too many statements (68 > 50)
-Found 15 errors.
+scripts/ingestion/open5e.py:389:5: C901 `_reconcile_dataset` is too complex (11 > 10)
+Found 12 errors.
 Classification: analyzer-complete
 ```
 
@@ -62,13 +59,17 @@ Classification: analyzer-complete
 
 ```text
 /home/johnro/vox-magistri-be/app/api/v1/turn.py
-    F 225:0 turn_workflow - C (12)
+    F 231:0 turn_workflow - C (12)
 /home/johnro/vox-magistri-be/app/api/v1/ws.py
     F 226:0 _dispatch_reply_event - C (11)
 /home/johnro/vox-magistri-be/app/intelligence/adjudication.py
     F 47:0 _reject_non_json - C (12)
-/home/johnro/vox-magistri-be/app/intelligence/client.py
-    M 233:4 OllamaClient.embed - C (15)
+/home/johnro/vox-magistri-be/app/intelligence/client/ollama.py
+    M 209:4 OllamaClient._stream_chat - C (11)
+/home/johnro/vox-magistri-be/app/intelligence/client/options.py
+    M 34:4 ModelOptions.__post_init__ - C (15)
+/home/johnro/vox-magistri-be/app/intelligence/client/payloads.py
+    F 105:0 extract_embedding - C (12)
 /home/johnro/vox-magistri-be/app/intelligence/embeddings.py
     F 4:0 cosine_similarity - C (11)
 /home/johnro/vox-magistri-be/app/intelligence/monster_blocks.py
@@ -84,12 +85,19 @@ Classification: analyzer-complete
     F 57:0 select_world_entities - C (11)
 /home/johnro/vox-magistri-be/app/intelligence/prompts/workflow.py
     F 26:0 build_opening_narration_prompt - C (18)
+/home/johnro/vox-magistri-be/app/intelligence/streaming.py
+    F 20:0 _decode_payload - C (12)
 /home/johnro/vox-magistri-be/app/intelligence/tools/attack.py
-    F 46:0 run - C (15)
-    F 180:0 _lookup - C (12)
+    F 46:0 run - C (17)
+    F 199:0 _lookup - C (12)
+    F 284:0 _preflight_combat - C (11)
+/home/johnro/vox-magistri-be/app/intelligence/tools/encounter.py
+    F 184:0 _catalog - C (11)
+/home/johnro/vox-magistri-be/app/intelligence/tools/monster.py
+    F 38:0 run - C (11)
 /home/johnro/vox-magistri-be/app/intelligence/tools/rules.py
-    F 318:0 run - C (14)
-    F 222:0 _embed_question - C (13)
+    F 323:0 run - D (22)
+    F 225:0 _embed_question - C (13)
 /home/johnro/vox-magistri-be/app/intelligence/voice_config.py
     M 42:4 VoiceService.compose - C (11)
 /home/johnro/vox-magistri-be/app/intelligence/voices.py
@@ -104,15 +112,12 @@ Classification: analyzer-complete
     C 45:0 EncounterState - C (15)
     M 57:4 EncounterState._validate_participants - C (14)
 /home/johnro/vox-magistri-be/app/reference/catalogs.py
-    M 372:4 CatalogRuntime._read_page - C (12)
+    M 395:4 CatalogRuntime._read_page_locked - C (14)
 /home/johnro/vox-magistri-be/app/reference/classes.py
     C 34:0 ClassCatalogEntry - C (12)
     M 58:4 ClassCatalogEntry._check_mandatory_facts - C (11)
 /home/johnro/vox-magistri-be/app/reference/creature_lookup.py
     F 24:0 find_creature - C (14)
-/home/johnro/vox-magistri-be/app/reference/creature_narratives.py
-    M 191:4 CreatureNarrativeRuntime._read - C (16)
-    M 143:4 CreatureNarrativeRuntime.from_directory - C (11)
 /home/johnro/vox-magistri-be/app/repos/db.py
     M 179:4 SqliteDatabase._migrate - C (11)
 /home/johnro/vox-magistri-be/app/repos/repo_helpers.py
@@ -132,15 +137,14 @@ Classification: analyzer-complete
     F 149:0 apply_combat_outcome - C (13)
     F 44:0 advance_turn - C (12)
 /home/johnro/vox-magistri-be/app/services/inference_service.py
-    M 811:4 OllamaInferenceService.embed - C (11)
+    M 879:4 OllamaInferenceService.resolve_profile - C (15)
+    M 946:4 OllamaInferenceService.embed - C (11)
 /home/johnro/vox-magistri-be/app/services/narration_service.py
     F 175:0 _load_latest_committed_turn - C (17)
+/home/johnro/vox-magistri-be/app/services/tool_sdk_adapters.py
+    M 60:4 _InferenceAdapter.embed - C (13)
 /home/johnro/vox-magistri-be/app/services/tool_service.py
-    M 169:4 ToolService.invoke - C (17)
-/home/johnro/vox-magistri-be/app/services/turn/turn_draft_service.py
-    M 78:4 TurnDraftService.start_turn - C (19)
-    M 535:4 TurnDraftService._preview_whole_plan - C (14)
-    M 372:4 TurnDraftService._record_interview - C (12)
+    M 170:4 ToolService.invoke - C (17)
 /home/johnro/vox-magistri-be/app/services/turn/turn_workflow_display.py
     F 52:0 build_commit_payload - C (15)
 /home/johnro/vox-magistri-be/app/services/turn/turn_workflow_projection.py
@@ -154,36 +158,28 @@ Classification: analyzer-complete
     F 171:0 _render - C (16)
 /home/johnro/vox-magistri-be/scripts/detect_replay.py
     F 66:0 _scan - C (20)
-/home/johnro/vox-magistri-be/scripts/ingestion/classes.py
-    F 152:0 build_class_catalog - F (42)
-    F 130:0 _validate_class_document - C (11)
 /home/johnro/vox-magistri-be/scripts/ingestion/creatures.py
-    F 179:0 build_records - C (14)
-    F 242:0 measure - C (14)
-    F 131:0 _transform - C (11)
+    F 123:0 _transform - C (11)
 /home/johnro/vox-magistri-be/scripts/ingestion/open5e.py
-    F 355:0 reconcile_catalog - E (36)
     F 61:0 _load_sources - C (19)
+    F 389:0 _reconcile_dataset - C (17)
     F 255:0 _build_stage - C (15)
 /home/johnro/vox-magistri-be/scripts/ingestion/rules_conditions.py
-    F 101:0 build_records - D (24)
-    F 58:0 _transform - C (11)
-/home/johnro/vox-magistri-be/scripts/ingestion/sections.py
-    F 74:0 build_records - C (14)
+    F 22:0 _transform - C (11)
 
-67 blocks (classes, functions, methods) analyzed.
-Average complexity: C (14.313432835820896)
+64 blocks (classes, functions, methods) analyzed.
+Average complexity: C (13.390625)
 Classification: analyzer-complete
 ```
 
 ## Radon maintainability index (app)
 
 ```text
-/home/johnro/vox-magistri-be/app/reference/catalogs.py - B (16.30)
+/home/johnro/vox-magistri-be/app/reference/catalogs.py - B (12.66)
 /home/johnro/vox-magistri-be/app/repos/repo_helpers.py - B (14.19)
 /home/johnro/vox-magistri-be/app/repos/turn_commit_helpers.py - B (16.70)
-/home/johnro/vox-magistri-be/app/services/inference_service.py - B (17.54)
-/home/johnro/vox-magistri-be/app/services/turn/turn_draft_service.py - B (11.99)
+/home/johnro/vox-magistri-be/app/services/inference_service.py - B (12.92)
+/home/johnro/vox-magistri-be/app/services/turn/turn_draft_service.py - B (11.95)
 /home/johnro/vox-magistri-be/scripts/ingestion/open5e.py - C (7.53)
 Classification: analyzer-complete
 ```
@@ -198,20 +194,30 @@ Classification: analyzer-complete
 ## Python architecture boundaries (app)
 
 ```text
-Checked 163 app modules: 0 circular dependencies, 0 layer boundary violations.
+Checked 172 app modules: 0 circular dependencies, 0 layer boundary violations.
 Classification: analyzer-complete
 ```
 
 ## Ruff test hygiene
 
 ```text
+tests/inference/test_ollama_client_hardening.py:39:24: PT011 `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception
+tests/inference/test_ollama_client_hardening.py:54:24: PT011 `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception
+tests/inference/test_ollama_client_hardening.py:56:24: PT011 `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception
+tests/inference/test_ollama_client_hardening.py:188:24: PT011 `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception
+tests/inference/test_ollama_client_hardening.py:190:24: PT011 `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception
+tests/inference/test_ollama_client_hardening.py:192:24: PT011 `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception
+tests/inference/test_ollama_client_hardening.py:194:24: PT011 `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception
+tests/inference/test_ollama_client_options.py:52:24: PT011 `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception
+tests/inference/test_ollama_settings_options.py:29:24: PT011 `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception
+tests/inference/test_ollama_settings_options.py:85:24: PT011 `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception
 tests/test_patterns.py:81:5: PT018 Assertion should be broken down into multiple parts
 tests/test_patterns.py:89:5: PT018 Assertion should be broken down into multiple parts
 tests/test_patterns.py:90:5: PT018 Assertion should be broken down into multiple parts
 tests/test_patterns.py:94:5: PT018 Assertion should be broken down into multiple parts
 tests/test_patterns.py:239:5: PT018 Assertion should be broken down into multiple parts
 tests/test_patterns.py:240:5: PT018 Assertion should be broken down into multiple parts
-Found 6 errors.
+Found 16 errors.
 No fixes available (6 hidden fixes can be enabled with the `--unsafe-fixes` option).
 Classification: analyzer-complete
 ```
@@ -254,32 +260,18 @@ Classification: tool-error
   i Please refactor this function to reduce its complexity score from 18 to the max allowed complexity 15.
   
 
-/home/johnro/vox-magistri-be/frontend/src/features/character-builder/CharacterRosterModal.tsx:125:52 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
+/home/johnro/vox-magistri-be/frontend/src/features/character-builder/CharacterRosterModal.tsx:90:52 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
 
-  ! Excessive complexity of 28 detected (max: 15).
+  ! Excessive complexity of 16 detected (max: 15).
   
-    123 │                   <div hidden={selected !== undefined}>
-    124 │                     <ul className="roster-list">
-  > 125 │                       {characters?.map((candidate) => (
-        │                                                    ^^^
-    126 │                         <li
-    127 │                           key={candidate.id}
+    88 │                   <div hidden={selected !== undefined}>
+    89 │                     <ul className="roster-list">
+  > 90 │                       {characters?.map((candidate) => (
+       │                                                    ^^^
+    91 │                         <li
+    92 │                           key={candidate.id}
   
-  i Please refactor this function to reduce its complexity score from 28 to the max allowed complexity 15.
-  
-
-/home/johnro/vox-magistri-be/frontend/src/features/character-builder/CharacterRosterModal.tsx:18:17 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
-
-  ! Excessive complexity of 33 detected (max: 15).
-  
-    16 │ }
-    17 │ 
-  > 18 │ export function CharacterRosterModal({
-       │                 ^^^^^^^^^^^^^^^^^^^^
-    19 │   open,
-    20 │   onClose,
-  
-  i Please refactor this function to reduce its complexity score from 33 to the max allowed complexity 15.
+  i Please refactor this function to reduce its complexity score from 16 to the max allowed complexity 15.
   
 
 /home/johnro/vox-magistri-be/frontend/src/features/character-builder/wizard/ConsequenceSelector.tsx:24:17 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
@@ -338,41 +330,6 @@ Classification: tool-error
   i Please refactor this function to reduce its complexity score from 17 to the max allowed complexity 15.
   
 
-/home/johnro/vox-magistri-be/frontend/src/features/compendium-browser/Compendium.tsx:22:17 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
-
-  ! Excessive complexity of 17 detected (max: 15).
-  
-    20 │ }
-    21 │ 
-  > 22 │ export function Compendium({
-       │                 ^^^^^^^^^^
-    23 │   initialDomain = "species",
-    24 │   onClose,
-  
-  i Please refactor this function to reduce its complexity score from 17 to the max allowed complexity 15.
-  
-
-/home/johnro/vox-magistri-be/frontend/src/features/compendium-browser/Compendium.tsx:62:3 lint/correctness/useExhaustiveDependencies ━━━━━━━━━━
-
-  ! This hook specifies more dependencies than necessary: domain
-  
-    60 │   const classes = styles as unknown as CompendiumModuleClasses;
-    61 │ 
-  > 62 │   useEffect(() => {
-       │   ^^^^^^^^^
-    63 │     setSelectedId(null);
-    64 │     setExpanded(new Set());
-  
-  i This dependency can be removed from the list.
-  
-    65 │     setSourceFilter("all");
-    66 │     setPane("list");
-  > 67 │   }, [domain]);
-       │       ^^^^^^
-    68 │ 
-    69 │   useEffect(() => {
-  
-
 /home/johnro/vox-magistri-be/frontend/src/features/compendium-browser/ReferenceBrowser.tsx:9:4 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
 
   ! Excessive complexity of 19 detected (max: 15).
@@ -387,75 +344,96 @@ Classification: tool-error
   i Please refactor this function to reduce its complexity score from 19 to the max allowed complexity 15.
   
 
-/home/johnro/vox-magistri-be/frontend/src/features/compendium-browser/components/CompendiumDetail.tsx:29:3 lint/correctness/useExhaustiveDependencies ━━━━━━━━━━
+/home/johnro/vox-magistri-be/frontend/src/features/compendium-browser/Compendium.tsx:25:17 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
 
-  ! This hook specifies more dependencies than necessary: entry?.id, domain
+  ! Excessive complexity of 20 detected (max: 15).
   
-    27 │   const [detailTab, setDetailTab] = useState<"canon" | "narrative">("canon");
-    28 │ 
-  > 29 │   useEffect(() => {
+    23 │ }
+    24 │ 
+  > 25 │ export function Compendium({
+       │                 ^^^^^^^^^^
+    26 │   initialDomain = "species",
+    27 │   onClose,
+  
+  i Please refactor this function to reduce its complexity score from 20 to the max allowed complexity 15.
+  
+
+/home/johnro/vox-magistri-be/frontend/src/features/compendium-browser/Compendium.tsx:76:3 lint/correctness/useExhaustiveDependencies ━━━━━━━━━━
+
+  ! This hook specifies more dependencies than necessary: domain
+  
+    74 │   const classes = styles as unknown as CompendiumModuleClasses;
+    75 │ 
+  > 76 │   useEffect(() => {
        │   ^^^^^^^^^
-    30 │     setDetailTab("canon");
-    31 │   }, [entry?.id, domain]);
+    77 │     setSelectedKey(null);
+    78 │     setSelectedVariantId(null);
   
   i This dependency can be removed from the list.
   
-    29 │   useEffect(() => {
-    30 │     setDetailTab("canon");
-  > 31 │   }, [entry?.id, domain]);
-       │       ^^^^^^^^^
-    32 │ 
-    33 │   const isCreature = domain === "creatures" && entry !== null;
+    80 │     setSourceFilter("all");
+    81 │     setPane("list");
+  > 82 │   }, [domain]);
+       │       ^^^^^^
+    83 │ 
+    84 │   useEffect(() => {
+  
+
+/home/johnro/vox-magistri-be/frontend/src/features/compendium-browser/components/CompendiumDetail.tsx:36:3 lint/correctness/useExhaustiveDependencies ━━━━━━━━━━
+
+  ! This hook specifies more dependencies than necessary: selectionKey, domain
+  
+    34 │   const narrativeCreatureId = variants[0]?.id ?? entry?.id ?? "";
+    35 │ 
+  > 36 │   useEffect(() => {
+       │   ^^^^^^^^^
+    37 │     setDetailTab("canon");
+    38 │   }, [selectionKey, domain]);
   
   i Outer scope values aren't valid dependencies because mutating them doesn't re-render the component.
   
-    29 │   useEffect(() => {
-    30 │     setDetailTab("canon");
-  > 31 │   }, [entry?.id, domain]);
-       │                  ^^^^^^
-    32 │ 
-    33 │   const isCreature = domain === "creatures" && entry !== null;
+    36 │   useEffect(() => {
+    37 │     setDetailTab("canon");
+  > 38 │   }, [selectionKey, domain]);
+       │       ^^^^^^^^^^^^
+    39 │ 
+    40 │   const isCreature = domain === "creatures" && entry !== null;
+  
+  i Outer scope values aren't valid dependencies because mutating them doesn't re-render the component.
+  
+    36 │   useEffect(() => {
+    37 │     setDetailTab("canon");
+  > 38 │   }, [selectionKey, domain]);
+       │                     ^^^^^^
+    39 │ 
+    40 │   const isCreature = domain === "creatures" && entry !== null;
   
 
-/home/johnro/vox-magistri-be/frontend/src/features/compendium-browser/components/CompendiumNavigator.tsx:59:34 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
+/home/johnro/vox-magistri-be/frontend/src/features/compendium-browser/components/CompendiumNavigator.tsx:63:34 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
 
   ! Excessive complexity of 19 detected (max: 15).
   
-    57 │     return (
-    58 │       <ul id={listId} className={classes.compendiumEntryList}>
-  > 59 │         {group.items.map((entry) => {
+    61 │     return (
+    62 │       <ul id={listId} className={classes.compendiumEntryList}>
+  > 63 │         {group.items.map((entry) => {
        │                                  ^^^
-    60 │           const summary = summarizeEntry(domain, entry, all);
-    61 │           const sourceTag = domain === "creatures" ? shortSourceTag(entry) : null;
+    64 │           const summary = summarizeEntry(domain, entry, all);
+    65 │           const sourceTag = domain === "creatures" ? shortSourceTag(entry) : null;
   
   i Please refactor this function to reduce its complexity score from 19 to the max allowed complexity 15.
   
 
-/home/johnro/vox-magistri-be/frontend/src/features/compendium-browser/Compendium.test.tsx:265:89 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
+/home/johnro/vox-magistri-be/frontend/src/features/compendium-browser/Compendium.test.tsx:414:89 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
 
   ! Excessive complexity of 16 detected (max: 15).
   
-    264 │ describe("NAV-DOM-01 domain and request behavior", () => {
-  > 265 │   it("keeps all six semantic presenters behind the existing domain navigator", async () => {
+    413 │ describe("NAV-DOM-01 domain and request behavior", () => {
+  > 414 │   it("keeps all six semantic presenters behind the existing domain navigator", async () => {
         │                                                                                         ^^^
-    266 │     api.getRules.mockResolvedValue([rule]);
-    267 │     api.getCreatures.mockResolvedValue([creature]);
+    415 │     api.getRules.mockResolvedValue([rule]);
+    416 │     api.getCreatures.mockResolvedValue([creature]);
   
   i Please refactor this function to reduce its complexity score from 16 to the max allowed complexity 15.
-  
-
-/home/johnro/vox-magistri-be/frontend/src/features/compendium-browser/components/ReferenceEntryCard.tsx:76:17 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
-
-  ! Excessive complexity of 88 detected (max: 15).
-  
-    74 │ }
-    75 │ 
-  > 76 │ export function ReferenceEntryCard({
-       │                 ^^^^^^^^^^^^^^^^^^
-    77 │   catalog,
-    78 │   entry,
-  
-  i Please refactor this function to reduce its complexity score from 88 to the max allowed complexity 15.
   
 
 /home/johnro/vox-magistri-be/frontend/src/features/compendium-browser/components/CreatureNarrativePane.tsx:84:17 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
@@ -521,20 +499,6 @@ Classification: tool-error
   i Please refactor this function to reduce its complexity score from 24 to the max allowed complexity 15.
   
 
-/home/johnro/vox-magistri-be/frontend/src/features/compendium-browser/navigatorModel.ts:79:10 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
-
-  ! Excessive complexity of 21 detected (max: 15).
-  
-    77 │ }
-    78 │ 
-  > 79 │ function classGroups(
-       │          ^^^^^^^^^^^
-    80 │   visible: ClassCatalogEntry[],
-    81 │   all: ClassCatalogEntry[],
-  
-  i Please refactor this function to reduce its complexity score from 21 to the max allowed complexity 15.
-  
-
 /home/johnro/vox-magistri-be/frontend/src/features/session/Composer.tsx:9:17 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
 
   ! Excessive complexity of 34 detected (max: 15).
@@ -549,18 +513,32 @@ Classification: tool-error
   i Please refactor this function to reduce its complexity score from 34 to the max allowed complexity 15.
   
 
-/home/johnro/vox-magistri-be/frontend/src/shared/lib/manualWorldPin.ts:45:10 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
+/home/johnro/vox-magistri-be/frontend/src/features/compendium-browser/navigatorModel.ts:141:10 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
 
-  ! Excessive complexity of 17 detected (max: 15).
+  ! Excessive complexity of 26 detected (max: 15).
   
-    43 │ }
-    44 │ 
-  > 45 │ function boundedNotes(narration: string, selection: string): string {
-       │          ^^^^^^^^^^^^
-    46 │   const ranges = sentenceRanges(narration)
-    47 │   const selectionIndex = narration.indexOf(selection)
+    139 │ }
+    140 │ 
+  > 141 │ function logicalItems(
+        │          ^^^^^^^^^^^^
+    142 │   domain: CompendiumDomain,
+    143 │   visible: CompendiumEntry[],
   
-  i Please refactor this function to reduce its complexity score from 17 to the max allowed complexity 15.
+  i Please refactor this function to reduce its complexity score from 26 to the max allowed complexity 15.
+  
+
+/home/johnro/vox-magistri-be/frontend/src/features/compendium-browser/navigatorModel.ts:252:10 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
+
+  ! Excessive complexity of 21 detected (max: 15).
+  
+    250 │ }
+    251 │ 
+  > 252 │ function classGroups(
+        │          ^^^^^^^^^^^
+    253 │   visible: NavigatorItem[],
+    254 │   all: ClassCatalogEntry[],
+  
+  i Please refactor this function to reduce its complexity score from 21 to the max allowed complexity 15.
   
 
 /home/johnro/vox-magistri-be/frontend/src/features/session/NarrativeLog.tsx:97:37 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
@@ -591,20 +569,6 @@ Classification: tool-error
   i Please refactor this function to reduce its complexity score from 16 to the max allowed complexity 15.
   
 
-/home/johnro/vox-magistri-be/frontend/src/features/session/components/NarrativeBubble.tsx:12:17 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
-
-  ! Excessive complexity of 33 detected (max: 15).
-  
-    10 │ import type { NarrativeBubbleProps, PinStatus } from "../types";
-    11 │ 
-  > 12 │ export function NarrativeBubble({
-       │                 ^^^^^^^^^^^^^^^
-    13 │   message,
-    14 │   entities,
-  
-  i Please refactor this function to reduce its complexity score from 33 to the max allowed complexity 15.
-  
-
 /home/johnro/vox-magistri-be/frontend/src/features/session/components/PlanStepFields.tsx:7:17 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
 
   ! Excessive complexity of 17 detected (max: 15).
@@ -617,6 +581,20 @@ Classification: tool-error
     9 │   index,
   
   i Please refactor this function to reduce its complexity score from 17 to the max allowed complexity 15.
+  
+
+/home/johnro/vox-magistri-be/frontend/src/features/session/components/NarrativeBubble.tsx:19:17 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
+
+  ! Excessive complexity of 21 detected (max: 15).
+  
+    17 │ };
+    18 │ 
+  > 19 │ export function NarrativeBubble({
+       │                 ^^^^^^^^^^^^^^^
+    20 │   message,
+    21 │   entities,
+  
+  i Please refactor this function to reduce its complexity score from 21 to the max allowed complexity 15.
   
 
 /home/johnro/vox-magistri-be/frontend/src/features/session/useComposer.ts:80:69 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
@@ -647,33 +625,6 @@ Classification: tool-error
   i Please refactor this function to reduce its complexity score from 16 to the max allowed complexity 15.
   
 
-/home/johnro/vox-magistri-be/frontend/src/features/session/useSessionSync.ts:73:22 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
-
-  ! Excessive complexity of 18 detected (max: 15).
-  
-    72 │   const handleSocketEvent = useCallback(
-  > 73 │     (event: WsEvent) => {
-       │                      ^^^
-    74 │       if (event.type === "entry" && event.entry.role === "user") {
-    75 │         setActiveMessageId(event.entry.id);
-  
-  i Please refactor this function to reduce its complexity score from 18 to the max allowed complexity 15.
-  
-
-/home/johnro/vox-magistri-be/frontend/src/features/session/useSessionSync.ts:143:28 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
-
-  ! Excessive complexity of 28 detected (max: 15).
-  
-    141 │   useEffect(() => {
-    142 │     let mounted = true;
-  > 143 │     const start = async () => {
-        │                            ^^^
-    144 │       try {
-    145 │         const intel = await getIntelStatus();
-  
-  i Please refactor this function to reduce its complexity score from 28 to the max allowed complexity 15.
-  
-
 /home/johnro/vox-magistri-be/frontend/src/features/session/useSessionSocket.ts:247:35 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
 
   ! Excessive complexity of 18 detected (max: 15).
@@ -688,43 +639,57 @@ Classification: tool-error
   i Please refactor this function to reduce its complexity score from 18 to the max allowed complexity 15.
   
 
-/home/johnro/vox-magistri-be/frontend/src/features/turns/turnsLogic.ts:57:7 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
+/home/johnro/vox-magistri-be/frontend/src/features/session/useSessionSync.ts:167:28 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
 
-  ! Excessive complexity of 26 detected (max: 15).
+  ! Excessive complexity of 20 detected (max: 15).
   
-    55 │       action: (draftId: string, revision: number) => Promise<void>,
-    56 │       options?: { requireDraft?: boolean; lockDuringSave?: boolean },
-  > 57 │     ) => {
-       │       ^^^
-    58 │       if (!sessionId || actionInFlightRef.current) return;
-    59 │       const current = sync.turnDraftRef.current;
+    165 │   useEffect(() => {
+    166 │     let mounted = true;
+  > 167 │     const start = async () => {
+        │                            ^^^
+    168 │       try {
+    169 │         const intel = await getIntelStatus();
   
-  i Please refactor this function to reduce its complexity score from 26 to the max allowed complexity 15.
+  i Please refactor this function to reduce its complexity score from 20 to the max allowed complexity 15.
   
 
-/home/johnro/vox-magistri-be/frontend/src/features/turns/turnsLogic.ts:235:26 lint/correctness/useExhaustiveDependencies ━━━━━━━━━━
+/home/johnro/vox-magistri-be/frontend/src/features/turns/turnsLogic.ts:250:26 lint/correctness/useExhaustiveDependencies ━━━━━━━━━━
 
   ! This hook specifies more dependencies than necessary: setTurnPlan
   
-    233 │   );
-    234 │ 
-  > 235 │   const changeTurnPlan = useCallback(
+    248 │   );
+    249 │ 
+  > 250 │   const changeTurnPlan = useCallback(
         │                          ^^^^^^^^^^^
-    236 │     (next: TurnDraftPlan) => {
-    237 │       sync.clientPlanEditedRef.current = true;
+    251 │     (next: TurnDraftPlan) => {
+    252 │       sync.clientPlanEditedRef.current = true;
   
   i This dependency can be removed from the list.
   
-    240 │       scheduleActiveDraftSave();
-    241 │     },
-  > 242 │     [scheduleActiveDraftSave, setTurnPlan, sync],
+    255 │       scheduleActiveDraftSave();
+    256 │     },
+  > 257 │     [scheduleActiveDraftSave, setTurnPlan, sync],
         │                               ^^^^^^^^^^^
-    243 │   );
-    244 │ 
+    258 │   );
+    259 │ 
   
 
-Checked 181 files in 49ms. No fixes applied.
-Found 33 warnings.
+/home/johnro/vox-magistri-be/frontend/src/shared/lib/manualWorldPin.ts:45:10 lint/complexity/noExcessiveCognitiveComplexity ━━━━━━━━━━
+
+  ! Excessive complexity of 17 detected (max: 15).
+  
+    43 │ }
+    44 │ 
+  > 45 │ function boundedNotes(narration: string, selection: string): string {
+       │          ^^^^^^^^^^^^
+    46 │   const ranges = sentenceRanges(narration)
+    47 │   const selectionIndex = narration.indexOf(selection)
+  
+  i Please refactor this function to reduce its complexity score from 17 to the max allowed complexity 15.
+  
+
+Checked 182 files in 39ms. No fixes applied.
+Found 30 warnings.
 Classification: analyzer-complete
 ```
 
@@ -732,7 +697,7 @@ Classification: analyzer-complete
 
 ```text
 
-✔ no dependency violations found (202 modules, 658 dependencies cruised)
+✔ no dependency violations found (203 modules, 666 dependencies cruised)
 Classification: analyzer-complete
 ```
 
@@ -746,14 +711,14 @@ Failed files: 0
 Coverage: 100.0%
 
 AGGREGATE CSS METRICS
-rules: 627
-selectors: 718
-declarations: 2828
+rules: 634
+selectors: 726
+declarations: 2872
 important: 5
 id_selectors: 0
 empty_rules: 0
 media_queries: 20
-bytes: 131152
+bytes: 133274
 Classification: analyzer-complete
 ```
 
@@ -762,18 +727,22 @@ Classification: analyzer-complete
 ```text
 
 src/styles/modules/Compendium.module.css
-   129:3  ✖  Expected selector ".compendiumSearch" to come before selector ".compendiumSearch:focus-visible"                 no-descending-specificity
-   184:3  ✖  Expected selector ".compendiumGroupToggle" to come before selector ".compendiumGroupToggle:focus-visible"       no-descending-specificity
-   228:3  ✖  Expected selector ".compendiumEntry" to come before selector ".compendiumEntry:focus-visible"                   no-descending-specificity
-   315:3  ✖  Expected ".compendiumDetail article.entryCard[data-edition="5.5e"]" to have a specificity no more than "0,3,0"  selector-max-specificity
-   319:3  ✖  Expected ".compendiumDetail article.entryCard[data-edition="5e"]" to have a specificity no more than "0,3,0"    selector-max-specificity
-   351:3  ✖  Expected selector ".entryCardTitle" to come before selector ".entryCardTitle:focus-visible"                     no-descending-specificity
-   728:3  ✖  Expected selector ".narrativePrompt" to come before selector ".narrativePrompt:focus-visible"                   no-descending-specificity
-   870:3  ✖  Expected selector ".entryCardProse td" to come before selector ".entryCardProse tr:last-child td"               no-descending-specificity
-   981:3  ✖  Expected selector ".traitDetail" to come before selector ".traitItem > .traitDetail"                            no-descending-specificity
-  1063:3  ✖  Expected selector ".compendiumDetailBack" to come before selector ".compendiumDetailBack:focus-visible"         no-descending-specificity
+   129:3  ✖  Expected selector ".compendiumSearch" to come before selector ".compendiumSearch:focus-visible"                                                no-descending-specificity
+   184:3  ✖  Expected selector ".compendiumGroupToggle" to come before selector ".compendiumGroupToggle:focus-visible"                                      no-descending-specificity
+   228:3  ✖  Expected selector ".compendiumEntry" to come before selector ".compendiumEntry:focus-visible"                                                  no-descending-specificity
+   325:3  ✖  Expected ".compendiumDetail fieldset[aria-label="Edition"] label:hover" to have a specificity no more than "0,3,0"                             selector-max-specificity
+   337:3  ✖  Expected ".compendiumDetail     fieldset[aria-label="Edition"]     label:has(input:checked)" to have a specificity no more than "0,3,0"        selector-max-specificity
+   347:3  ✖  Expected ".compendiumDetail     fieldset[aria-label="Edition"]     label:has(input:focus-visible)" to have a specificity no more than "0,3,0"  selector-max-specificity
+   356:3  ✖  Expected ".compendiumDetail     fieldset[aria-label="Edition"]     input:focus-visible" to have a specificity no more than "0,3,0"             selector-max-specificity
+   389:3  ✖  Expected ".compendiumDetail article.entryCard[data-edition="5.5e"]" to have a specificity no more than "0,3,0"                                 selector-max-specificity
+   393:3  ✖  Expected ".compendiumDetail article.entryCard[data-edition="5e"]" to have a specificity no more than "0,3,0"                                   selector-max-specificity
+   425:3  ✖  Expected selector ".entryCardTitle" to come before selector ".entryCardTitle:focus-visible"                                                    no-descending-specificity
+   802:3  ✖  Expected selector ".narrativePrompt" to come before selector ".narrativePrompt:focus-visible"                                                  no-descending-specificity
+   944:3  ✖  Expected selector ".entryCardProse td" to come before selector ".entryCardProse tr:last-child td"                                              no-descending-specificity
+  1055:3  ✖  Expected selector ".traitDetail" to come before selector ".traitItem > .traitDetail"                                                           no-descending-specificity
+  1137:3  ✖  Expected selector ".compendiumDetailBack" to come before selector ".compendiumDetailBack:focus-visible"                                        no-descending-specificity
 
-✖ 10 problems (10 errors, 0 warnings)
+✖ 14 problems (14 errors, 0 warnings)
 Classification: analyzer-complete
 ```
 
@@ -789,8 +758,8 @@ Clone found (python):
    [1m[32mtests/turn/test_turn_commit_workflow.py[39m[22m [309:13 - 320:14]
 
 Clone found (python):
- - [1m[32mtests/tools/test_narrate_last_turn.py[39m[22m [245:2 - 255:5] (10 lines, 97 tokens)
-   [1m[32mtests/tools/test_narrate_last_turn.py[39m[22m [184:2 - 195:7]
+ - [1m[32mtests/tools/test_narrate_last_turn.py[39m[22m [246:2 - 256:5] (10 lines, 123 tokens)
+   [1m[32mtests/tools/test_narrate_last_turn.py[39m[22m [185:2 - 196:7]
 
 Clone found (python):
  - [1m[32mtests/repos/test_store_migration.py[39m[22m [212:2 - 223:13] (11 lines, 95 tokens)
@@ -801,20 +770,12 @@ Clone found (python):
    [1m[32mtests/repos/test_repo_helpers.py[39m[22m [664:2 - 680:9]
 
 Clone found (python):
- - [1m[32mtests/reference/test_rules_hybrid_search.py[39m[22m [104:9 - 120:7] (16 lines, 102 tokens)
-   [1m[32mtests/reference/test_rules_hybrid_search.py[39m[22m [62:9 - 78:9]
+ - [1m[32mtests/reference/test_rules_hybrid_search.py[39m[22m [104:9 - 118:7] (14 lines, 126 tokens)
+   [1m[32mtests/reference/test_rules_hybrid_search.py[39m[22m [64:9 - 78:9]
 
 Clone found (python):
- - [1m[32mtests/reference/test_reference_species_loader.py[39m[22m [126:12 - 138:68] (12 lines, 113 tokens)
-   [1m[32mtests/reference/test_reference_species_loader.py[39m[22m [113:4 - 125:64]
-
-Clone found (python):
- - [1m[32mtests/ingestion/test_ingest_open5e.py[39m[22m [38:2 - 51:18] (13 lines, 115 tokens)
-   [1m[32mtests/ingestion/test_ingest_rules.py[39m[22m [68:4 - 81:15]
-
-Clone found (python):
- - [1m[32mtests/ingestion/test_creature_narratives.py[39m[22m [97:2 - 112:11] (15 lines, 113 tokens)
-   [1m[32mtests/reference/test_creature_narrative_service.py[39m[22m [121:6 - 136:8]
+ - [1m[32mtests/reference/test_reference_species_loader.py[39m[22m [126:12 - 138:64] (12 lines, 113 tokens)
+   [1m[32mtests/reference/test_reference_species_loader.py[39m[22m [113:4 - 125:60]
 
 Clone found (python):
  - [1m[32mtests/inference/test_prompt_pipeline.py[39m[22m [333:5 - 343:7] (10 lines, 113 tokens)
@@ -829,12 +790,16 @@ Clone found (python):
    [1m[32mtests/inference/test_narrative_only_prompt.py[39m[22m [163:59 - 174:20]
 
 Clone found (python):
+ - [1m[32mtests/inference/test_inference_streaming.py[39m[22m [63:5 - 82:4] (19 lines, 134 tokens)
+   [1m[32mtests/inference/test_llm_profiles.py[39m[22m [25:4 - 46:8]
+
+Clone found (python):
  - [1m[32mtests/inference/test_inference_reply.py[39m[22m [200:25 - 212:51] (12 lines, 128 tokens)
    [1m[32mtests/inference/test_inference_reply.py[39m[22m [83:7 - 95:35]
 
 Clone found (python):
  - [1m[32mtests/character/test_character_dice_dispatch.py[39m[22m [41:7 - 53:4] (12 lines, 110 tokens)
-   [1m[32mtests/tools/test_slash_dispatch.py[39m[22m [515:2 - 526:11]
+   [1m[32mtests/tools/test_slash_dispatch.py[39m[22m [542:2 - 553:11]
 
 Clone found (python):
  - [1m[32mtests/campaign/test_campaign_validation.py[39m[22m [51:47 - 61:10] (10 lines, 80 tokens)
@@ -845,8 +810,8 @@ Clone found (python):
    [1m[32mtests/campaign/test_campaign_setup_narrator.py[39m[22m [19:63 - 31:12]
 
 Clone found (python):
- - [1m[32mtests/architecture/test_req0079_ws_generation_fence.py[39m[22m [89:14 - 101:20] (12 lines, 114 tokens)
-   [1m[32mtests/architecture/test_req0079_ws_generation_fence.py[39m[22m [62:14 - 74:13]
+ - [1m[32mtests/architecture/test_ws_generation_fence.py[39m[22m [89:14 - 101:20] (12 lines, 114 tokens)
+   [1m[32mtests/architecture/test_ws_generation_fence.py[39m[22m [62:14 - 74:13]
 
 Clone found (python):
  - [1m[32mtests/architecture/test_code_habits_inventory.py[39m[22m [109:5 - 121:7] (12 lines, 86 tokens)
@@ -865,6 +830,10 @@ Clone found (python):
    [1m[32mtests/character/test_character_section.py[39m[22m [18:2 - 30:2]
 
 Clone found (python):
+ - [1m[32mtests/api/test_creature_narrative_api.py[39m[22m [121:6 - 136:8] (15 lines, 113 tokens)
+   [1m[32mtests/ingestion/test_creature_narratives.py[39m[22m [97:2 - 112:11]
+
+Clone found (python):
  - [1m[32mtests/adjudication/test_turn_commit_adjudication.py[39m[22m [109:2 - 120:7] (11 lines, 85 tokens)
    [1m[32mtests/adjudication/test_turn_commit_adjudication.py[39m[22m [72:2 - 83:9]
 
@@ -878,7 +847,7 @@ Clone found (python):
 
 Clone found (python):
  - [1m[32mtests/test_patterns.py[39m[22m [10:2 - 32:6] (22 lines, 219 tokens)
-   [1m[32mtests/architecture/test_req0097_compendium_navigator_governance.py[39m[22m [11:2 - 33:8]
+   [1m[32mtests/architecture/test_compendium_navigator_governance.py[39m[22m [11:2 - 33:8]
 
 Clone found (python):
  - [1m[32mtests/test_patterns.py[39m[22m [205:2 - 219:4] (14 lines, 143 tokens)
@@ -889,52 +858,32 @@ Clone found (python):
    [1m[32mtests/test_patterns.py[39m[22m [178:7 - 189:2]
 
 Clone found (python):
- - [1m[32mscripts/ingestion/spells.py[39m[22m [67:3 - 95:2] (28 lines, 305 tokens)
-   [1m[32mscripts/ingestion/weapons.py[39m[22m [33:2 - 61:2]
+ - [1m[32mscripts/ingestion/spells.py[39m[22m [66:3 - 83:2] (17 lines, 157 tokens)
+   [1m[32mscripts/ingestion/weapons.py[39m[22m [32:2 - 49:2]
 
 Clone found (python):
- - [1m[32mscripts/ingestion/rules_conditions.py[39m[22m [86:42 - 97:8] (11 lines, 104 tokens)
-   [1m[32mscripts/ingestion/sections.py[39m[22m [57:52 - 50:4]
+ - [1m[32mscripts/ingestion/rules_conditions.py[39m[22m [49:42 - 60:8] (11 lines, 104 tokens)
+   [1m[32mscripts/ingestion/sections.py[39m[22m [31:52 - 48:4]
 
 Clone found (python):
- - [1m[32mscripts/ingestion/rules_conditions.py[39m[22m [126:2 - 154:8] (28 lines, 340 tokens)
-   [1m[32mscripts/ingestion/sections.py[39m[22m [83:2 - 111:8]
+ - [1m[32mscripts/ingestion/magicitems.py[39m[22m [32:7 - 49:2] (17 lines, 158 tokens)
+   [1m[32mscripts/ingestion/weapons.py[39m[22m [32:16 - 49:2]
 
 Clone found (python):
- - [1m[32mscripts/ingestion/magicitems.py[39m[22m [33:7 - 61:2] (28 lines, 306 tokens)
-   [1m[32mscripts/ingestion/weapons.py[39m[22m [33:16 - 61:2]
+ - [1m[32mscripts/ingestion/feats.py[39m[22m [25:1 - 38:7] (13 lines, 143 tokens)
+   [1m[32mscripts/ingestion/weapons.py[39m[22m [35:1 - 48:3]
 
 Clone found (python):
- - [1m[32mscripts/ingestion/feats.py[39m[22m [27:1 - 40:7] (13 lines, 143 tokens)
-   [1m[32mscripts/ingestion/weapons.py[39m[22m [37:1 - 50:3]
+ - [1m[32mscripts/ingestion/creatures.py[39m[22m [150:2 - 167:2] (17 lines, 171 tokens)
+   [1m[32mscripts/ingestion/rules_conditions.py[39m[22m [44:2 - 49:2]
 
 Clone found (python):
- - [1m[32mscripts/ingestion/feats.py[39m[22m [43:10 - 54:2] (11 lines, 153 tokens)
-   [1m[32mscripts/ingestion/weapons.py[39m[22m [50:11 - 61:2]
+ - [1m[32mscripts/ingestion/backgrounds.py[39m[22m [19:2 - 36:14] (17 lines, 172 tokens)
+   [1m[32mscripts/ingestion/feats.py[39m[22m [21:2 - 48:3]
 
 Clone found (python):
- - [1m[32mscripts/ingestion/creatures.py[39m[22m [159:2 - 181:2] (22 lines, 209 tokens)
-   [1m[32mscripts/ingestion/rules_conditions.py[39m[22m [81:2 - 54:2]
-
-Clone found (python):
- - [1m[32mscripts/ingestion/creatures.py[39m[22m [175:2 - 185:65] (10 lines, 91 tokens)
-   [1m[32mscripts/ingestion/sections.py[39m[22m [70:12 - 80:73]
-
-Clone found (python):
- - [1m[32mscripts/ingestion/creatures.py[39m[22m [186:5 - 208:6] (22 lines, 293 tokens)
-   [1m[32mscripts/ingestion/sections.py[39m[22m [81:5 - 103:10]
-
-Clone found (python):
- - [1m[32mscripts/ingestion/backgrounds.py[39m[22m [20:2 - 38:14] (18 lines, 173 tokens)
-   [1m[32mscripts/ingestion/feats.py[39m[22m [22:2 - 50:3]
-
-Clone found (python):
- - [1m[32mscripts/ingestion/backgrounds.py[39m[22m [37:13 - 50:2] (13 lines, 170 tokens)
-   [1m[32mscripts/ingestion/feats.py[39m[22m [41:2 - 61:2]
-
-Clone found (python):
- - [1m[32mscripts/ingestion/armor.py[39m[22m [29:26 - 57:73] (28 lines, 301 tokens)
-   [1m[32mscripts/ingestion/weapons.py[39m[22m [33:16 - 61:6]
+ - [1m[32mscripts/ingestion/armor.py[39m[22m [28:26 - 45:2] (17 lines, 158 tokens)
+   [1m[32mscripts/ingestion/weapons.py[39m[22m [32:16 - 49:2]
 
 Clone found (css):
  - [1m[32mfrontend/src/styles/components/NarrativeLogComposer.css[39m[22m [19:2 - 31:2] (12 lines, 115 tokens)
@@ -1012,8 +961,12 @@ Clone found (tsx):
  - [1m[32mfrontend/src/features/compendium-browser/components/BackgroundDetail.tsx[39m[22m [89:2 - 103:7] (14 lines, 102 tokens)
    [1m[32mfrontend/src/features/compendium-browser/components/ClassDetail.tsx[39m[22m [80:5 - 94:6]
 
+Clone found (typescript):
+ - [1m[32mfrontend/src/features/compendium-browser/navigatorModel.test.ts[39m[22m [706:17 - 727:2] (21 lines, 147 tokens)
+   [1m[32mfrontend/src/features/compendium-browser/navigatorModel.test.ts[39m[22m [229:8 - 250:2]
+
 Clone found (tsx):
- - [1m[32mfrontend/src/features/compendium-browser/Compendium.test.tsx[39m[22m [379:2 - 393:7] (14 lines, 96 tokens)
+ - [1m[32mfrontend/src/features/compendium-browser/Compendium.test.tsx[39m[22m [528:2 - 542:7] (14 lines, 96 tokens)
    [1m[32mfrontend/src/features/compendium-browser/Compendium.test.tsx[39m[22m [156:2 - 170:2]
 
 Clone found (tsx):
@@ -1082,7 +1035,7 @@ Clone found (tsx):
 
 Clone found (tsx):
  - [1m[32mfrontend/src/features/campaign-browser/NewCampaignModal.test.tsx[39m[22m [46:19 - 59:2] (13 lines, 114 tokens)
-   [1m[32mfrontend/src/shared/shell/AboutModal.test.tsx[39m[22m [17:13 - 30:3]
+   [1m[32mfrontend/src/shared/shell/AboutModal.test.tsx[39m[22m [18:13 - 31:3]
 
 Clone found (tsx):
  - [1m[32mfrontend/src/features/campaign-browser/NewCampaignModal.test.tsx[39m[22m [125:5 - 142:20] (17 lines, 124 tokens)
@@ -1117,8 +1070,8 @@ Clone found (tsx):
    [1m[32mfrontend/src/features/character-builder/CharacterRosterModal.test.tsx[39m[22m [173:7 - 200:9]
 
 Clone found (python):
- - [1m[32mapp/services/turn/turn_draft_service.py[39m[22m [321:23 - 334:4] (13 lines, 79 tokens)
-   [1m[32mapp/services/turn/turn_draft_service.py[39m[22m [298:24 - 310:5]
+ - [1m[32mapp/services/turn/turn_draft_service.py[39m[22m [327:23 - 340:4] (13 lines, 79 tokens)
+   [1m[32mapp/services/turn/turn_draft_service.py[39m[22m [304:24 - 316:5]
 
 Clone found (python):
  - [1m[32mapp/services/action_economy/action_economy_resolutions.py[39m[22m [121:13 - 132:18] (11 lines, 174 tokens)
@@ -1173,12 +1126,8 @@ Clone found (python):
    [1m[32mapp/reference/weapons.py[39m[22m [12:7 - 22:12]
 
 Clone found (python):
- - [1m[32mapp/intelligence/workflows/rules.py[39m[22m [36:27 - 48:28] (12 lines, 87 tokens)
-   [1m[32mapp/intelligence/workflows/rules.py[39m[22m [20:25 - 32:26]
-
-Clone found (python):
- - [1m[32mapp/intelligence/tools/monster.py[39m[22m [35:1 - 48:4] (13 lines, 92 tokens)
-   [1m[32mapp/services/turn/turn_plan_guide.py[39m[22m [16:9 - 29:6]
+ - [1m[32mapp/intelligence/workflows/rules.py[39m[22m [37:27 - 49:28] (12 lines, 87 tokens)
+   [1m[32mapp/intelligence/workflows/rules.py[39m[22m [21:25 - 33:26]
 
 Clone found (python):
  - [1m[32mapp/intelligence/encounter_schema.py[39m[22m [53:5 - 64:4] (11 lines, 127 tokens)
@@ -1188,22 +1137,26 @@ Clone found (python):
  - [1m[32mapp/intelligence/encounter_mapper.py[39m[22m [7:1 - 31:4] (24 lines, 99 tokens)
    [1m[32mapp/intelligence/tools/encounter.py[39m[22m [42:1 - 64:17]
 
+Clone found (python):
+ - [1m[32mapp/api/v1/campaign.py[39m[22m [46:5 - 57:7] (11 lines, 96 tokens)
+   [1m[32mapp/api/v1/turn.py[39m[22m [165:5 - 175:10]
+
 [90m┌────────────[39m[90m┬────────────────[39m[90m┬─────────────[39m[90m┬──────────────[39m[90m┬──────────────[39m[90m┬──────────────────[39m[90m┬───────────────────┐[39m
 [90m│[39m[31m Format     [39m[90m│[39m[31m Files analyzed [39m[90m│[39m[31m Total lines [39m[90m│[39m[31m Total tokens [39m[90m│[39m[31m Clones found [39m[90m│[39m[31m Duplicated lines [39m[90m│[39m[31m Duplicated tokens [39m[90m│[39m
 [90m├────────────[39m[90m┼────────────────[39m[90m┼─────────────[39m[90m┼──────────────[39m[90m┼──────────────[39m[90m┼──────────────────[39m[90m┼───────────────────┤[39m
-[90m│[39m python     [90m│[39m 397            [90m│[39m 67539       [90m│[39m 597784       [90m│[39m 57           [90m│[39m 774 (1.15%)      [90m│[39m 7257 (1.21%)      [90m│[39m
+[90m│[39m python     [90m│[39m 407            [90m│[39m 67137       [90m│[39m 593980       [90m│[39m 52           [90m│[39m 653 (0.97%)      [90m│[39m 5805 (0.98%)      [90m│[39m
 [90m├────────────[39m[90m┼────────────────[39m[90m┼─────────────[39m[90m┼──────────────[39m[90m┼──────────────[39m[90m┼──────────────────[39m[90m┼───────────────────┤[39m
 [90m│[39m css        [90m│[39m 33             [90m│[39m 4118        [90m│[39m 25144        [90m│[39m 1            [90m│[39m 12 (0.29%)       [90m│[39m 115 (0.46%)       [90m│[39m
 [90m├────────────[39m[90m┼────────────────[39m[90m┼─────────────[39m[90m┼──────────────[39m[90m┼──────────────[39m[90m┼──────────────────[39m[90m┼───────────────────┤[39m
-[90m│[39m typescript [90m│[39m 74             [90m│[39m 12321       [90m│[39m 112638       [90m│[39m 4            [90m│[39m 95 (0.77%)       [90m│[39m 805 (0.71%)       [90m│[39m
+[90m│[39m typescript [90m│[39m 75             [90m│[39m 13008       [90m│[39m 119759       [90m│[39m 5            [90m│[39m 116 (0.89%)      [90m│[39m 952 (0.79%)       [90m│[39m
 [90m├────────────[39m[90m┼────────────────[39m[90m┼─────────────[39m[90m┼──────────────[39m[90m┼──────────────[39m[90m┼──────────────────[39m[90m┼───────────────────┤[39m
-[90m│[39m javascript [90m│[39m 98             [90m│[39m 6801        [90m│[39m 69046        [90m│[39m 6            [90m│[39m 290 (4.26%)      [90m│[39m 3114 (4.51%)      [90m│[39m
+[90m│[39m javascript [90m│[39m 98             [90m│[39m 6860        [90m│[39m 69540        [90m│[39m 6            [90m│[39m 290 (4.23%)      [90m│[39m 3114 (4.48%)      [90m│[39m
 [90m├────────────[39m[90m┼────────────────[39m[90m┼─────────────[39m[90m┼──────────────[39m[90m┼──────────────[39m[90m┼──────────────────[39m[90m┼───────────────────┤[39m
-[90m│[39m tsx        [90m│[39m 102            [90m│[39m 15049       [90m│[39m 146846       [90m│[39m 34           [90m│[39m 516 (3.43%)      [90m│[39m 4105 (2.8%)       [90m│[39m
+[90m│[39m tsx        [90m│[39m 102            [90m│[39m 15312       [90m│[39m 149782       [90m│[39m 34           [90m│[39m 516 (3.37%)      [90m│[39m 4105 (2.74%)      [90m│[39m
 [90m├────────────[39m[90m┼────────────────[39m[90m┼─────────────[39m[90m┼──────────────[39m[90m┼──────────────[39m[90m┼──────────────────[39m[90m┼───────────────────┤[39m
-[90m│[39m [1mTotal:[22m     [90m│[39m 704            [90m│[39m 105828      [90m│[39m 951458       [90m│[39m 102          [90m│[39m 1687 (1.59%)     [90m│[39m 15396 (1.62%)     [90m│[39m
+[90m│[39m [1mTotal:[22m     [90m│[39m 715            [90m│[39m 106435      [90m│[39m 958205       [90m│[39m 98           [90m│[39m 1587 (1.49%)     [90m│[39m 14091 (1.47%)     [90m│[39m
 [90m└────────────[39m[90m┴────────────────[39m[90m┴─────────────[39m[90m┴──────────────[39m[90m┴──────────────[39m[90m┴──────────────────[39m[90m┴───────────────────┘[39m
-[90mFound 102 clones.[39m
-[3m[90mDetection time:[39m[23m: 6.734s
+[90mFound 98 clones.[39m
+[3m[90mDetection time:[39m[23m: 7.258s
 Classification: analyzer-complete
 ```

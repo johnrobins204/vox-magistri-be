@@ -2723,9 +2723,13 @@
             "type": "string",
             "title": "Application Version"
           },
-          "ollama_model": {
+          "ollama_active_model": {
             "type": "string",
-            "title": "Ollama Model"
+            "title": "Ollama Active Model"
+          },
+          "ollama_verifier_model": {
+            "type": "string",
+            "title": "Ollama Verifier Model"
           },
           "python_version": {
             "anyOf": [
@@ -2788,7 +2792,8 @@
         "required": [
           "application_name",
           "application_version",
-          "ollama_model",
+          "ollama_active_model",
+          "ollama_verifier_model",
           "python_version",
           "fastapi_version",
           "pydantic_version",

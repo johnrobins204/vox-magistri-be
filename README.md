@@ -28,7 +28,7 @@ campaign tools, characters, combat tracking, and reference browsing.
 The checked-in configuration expects these Ollama models:
 
 ```bash
-ollama pull llama3.1:8b
+ollama pull qwen3.5:9b
 ollama pull nomic-embed-text
 ```
 
@@ -110,7 +110,8 @@ Runtime configuration is stored in [settings.json](settings.json) and loaded
 through the typed Pydantic models in [app/config.py](app/config.py). Its major
 namespaces are:
 
-- `ollama`: API URL, chat model, embedding model, and timeout
+- `ollama`: API URL, active/verifier model selection, embedding model, and timeout
+- `llm_models`: shared role temperatures, context/`think` behavior, sampler defaults, and per-model overrides
 - `app`: runtime and history limits
 - `server`: backend host, port, and allowed origins
 - `tools`: tool discovery
@@ -122,7 +123,7 @@ namespaces are:
 
 Nested values can be overridden only with the `VOX_MAGISTRI_` prefix and a
 double-underscore namespace separator, for example
-`VOX_MAGISTRI_OLLAMA__MODEL` or `VOX_MAGISTRI_DATABASE__URL`.
+`VOX_MAGISTRI_OLLAMA__ACTIVE_MODEL` or `VOX_MAGISTRI_DATABASE__URL`.
 
 The default database is `./dnd.db`. It is created on the first backend run and
 persists sessions, messages, characters, world data, encounters, and turn

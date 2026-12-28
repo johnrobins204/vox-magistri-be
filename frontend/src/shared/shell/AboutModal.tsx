@@ -28,7 +28,11 @@ export const AboutModal: React.FC<AboutModalProps> = ({ open, onClose }) => {
           !value ||
           typeof value.application_name !== "string" ||
           typeof value.application_version !== "string" ||
-          typeof value.ollama_model !== "string" ||
+          typeof value.ollama_active_model !== "string" ||
+          value.ollama_active_model.trim() === "" ||
+          typeof value.ollama_verifier_model !== "string" ||
+          value.ollama_verifier_model.trim() === "" ||
+          "ollama_model" in value ||
           ![value.python_version, value.fastapi_version, value.pydantic_version,
             value.react_version, value.vite_version].every(
               (item) => item === undefined || item === null || typeof item === "string",
@@ -137,8 +141,12 @@ export const AboutModal: React.FC<AboutModalProps> = ({ open, onClose }) => {
                 <dd>{valueOrUnavailable(metadata.application_version)}</dd>
               </div>
               <div>
-                <dt>Model</dt>
-                <dd>{valueOrUnavailable(metadata.ollama_model)}</dd>
+                <dt>Active model</dt>
+                <dd>{valueOrUnavailable(metadata.ollama_active_model)}</dd>
+              </div>
+              <div>
+                <dt>Verifier model</dt>
+                <dd>{valueOrUnavailable(metadata.ollama_verifier_model)}</dd>
               </div>
               <div>
                 <dt>Python</dt>
@@ -169,7 +177,8 @@ export const AboutModal: React.FC<AboutModalProps> = ({ open, onClose }) => {
                 <dt>Application version</dt>
                 <dd>Unavailable</dd>
               </div>
-              <div><dt>Model</dt><dd>Unavailable</dd></div>
+              <div><dt>Active model</dt><dd>Unavailable</dd></div>
+              <div><dt>Verifier model</dt><dd>Unavailable</dd></div>
               <div><dt>Python</dt><dd>Unavailable</dd></div>
               <div><dt>FastAPI</dt><dd>Unavailable</dd></div>
               <div><dt>Pydantic</dt><dd>Unavailable</dd></div>

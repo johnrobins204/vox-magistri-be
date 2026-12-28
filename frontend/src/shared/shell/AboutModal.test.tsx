@@ -4,6 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AboutModal } from "./AboutModal";
 import { getAboutMetadata } from "../lib/api";
+import type { AboutMetadata } from "../../types";
 
 vi.mock("../lib/api", async () => {
   const actual =
@@ -31,11 +32,20 @@ describe("AboutModel", () => {
     vi.unstubAllGlobals();
   });
 
-  it("renders successful metadata after opening", async () => {
+  it("exposes the current model metadata contract without the legacy field", () => {
+    const legacyFieldIsAbsent: "ollama_model" extends keyof AboutMetadata
+      ? false
+      : true = true;
+
+    expect(legacyFieldIsAbsent).toBe(true);
+  });
+
+  it("renders active and verifier model metadata after opening", async () => {
     vi.mocked(getAboutMetadata).mockResolvedValue({
       application_name: "Vox Magistri",
       application_version: "1.2.3",
-      ollama_model: "llama-test",
+      ollama_active_model: "llama-active",
+      ollama_verifier_model: "llama-verifier",
       python_version: "3.13.0",
       fastapi_version: "0.115.0",
       pydantic_version: "2.10.0",
@@ -50,7 +60,10 @@ describe("AboutModel", () => {
     expect(getAboutMetadata).toHaveBeenCalledTimes(1);
     expect(container.textContent).toContain("Vox Magistri");
     expect(container.textContent).toContain("1.2.3");
-    expect(container.textContent).toContain("llama-test");
+    expect(container.textContent).toContain("Active model");
+    expect(container.textContent).toContain("llama-active");
+    expect(container.textContent).toContain("Verifier model");
+    expect(container.textContent).toContain("llama-verifier");
     expect(container.textContent).toContain("3.13.0");
     expect(container.textContent).toContain("0.115.0");
     expect(container.textContent).toContain("2.10.0");
@@ -62,7 +75,8 @@ describe("AboutModel", () => {
     vi.mocked(getAboutMetadata).mockResolvedValue({
       application_name: "Vox Magistri",
       application_version: "1.2.3",
-      ollama_model: "llama-test",
+      ollama_active_model: "llama-active",
+      ollama_verifier_model: "llama-active",
       python_version: null,
       fastapi_version: null,
       pydantic_version: null,
@@ -83,6 +97,41 @@ describe("AboutModel", () => {
       root.render(<AboutModal open onClose={vi.fn()} />);
     });
     expect(container.textContent).toContain("Vox Magistri");
+  });
+
+  it.each([
+    ["incomplete", {
+      application_name: "Vox Magistri",
+      application_version: "1.2.3",
+      ollama_active_model: "llama-active",
+      python_version: "3.13.0",
+      fastapi_version: "0.115.0",
+      pydantic_version: "2.10.0",
+      react_version: "18.3.1",
+      vite_version: "5.4.11",
+    }],
+    ["legacy-shaped", {
+      application_name: "Vox Magistri",
+      application_version: "1.2.3",
+      ollama_model: "legacy-model",
+      python_version: "3.13.0",
+      fastapi_version: "0.115.0",
+      pydantic_version: "2.10.0",
+      react_version: "18.3.1",
+      vite_version: "5.4.11",
+    }],
+  ])("treats %s model metadata as unavailable", async (_name, metadata) => {
+    vi.mocked(getAboutMetadata).mockResolvedValue(metadata as AboutMetadata);
+
+    await act(async () => {
+      root.render(<AboutModal open onClose={vi.fn()} />);
+    });
+
+    expect(container.textContent).toContain("Metadata unavailable");
+    expect(container.querySelector('[aria-label="Unavailable metadata"]')).not.toBeNull();
+    expect(container.textContent).not.toContain(
+      "ollama_active_model" in metadata ? metadata.ollama_active_model : "legacy-model",
+    );
   });
 
   it("keeps identity and controls usable after failure", async () => {

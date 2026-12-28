@@ -1,7 +1,8 @@
 export interface AboutMetadata {
   application_name: string;
   application_version: string;
-  ollama_model: string;
+  ollama_active_model: string;
+  ollama_verifier_model: string;
   python_version: string | null;
   fastapi_version: string | null;
   pydantic_version: string | null;
