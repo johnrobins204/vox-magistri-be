@@ -14,6 +14,18 @@ from app.services.logger import get_logger
 logger = get_logger(__name__)
 
 SHA256_PATTERN = r"^[0-9a-f]{64}$"
+_RECORD_MATCH_FIELDS = (
+    "document_key",
+    "document_version",
+    "id",
+    "model",
+    "name",
+    "publisher",
+    "source",
+    "source_file",
+    "source_key",
+    "template",
+)
 
 
 class CreatureNarrativeRuntimeError(RuntimeError):
@@ -139,10 +151,8 @@ class CreatureNarrativeRuntime:
             {item.id: item for item in index.items if item.id is not None} if index else {}
         )
 
-    @classmethod
-    def from_directory(cls, directory: Path | str) -> CreatureNarrativeRuntime:
-        root = Path(directory)
-        index_path = root / cls.index_name
+    @staticmethod
+    def _load_index(index_path: Path) -> CreatureNarrativeIndex:
         try:
             raw_index = json.loads(index_path.read_text(encoding="utf-8"))
         except FileNotFoundError as exc:
@@ -157,6 +167,10 @@ class CreatureNarrativeRuntime:
             raise CreatureNarrativeRuntimeError("creature_narrative_index:invalid_schema") from exc
         if Path(index.jsonl).name != index.jsonl or not index.jsonl.endswith(".jsonl"):
             raise CreatureNarrativeRuntimeError("creature_narrative_index:artifact_name_invalid")
+        return index
+
+    @staticmethod
+    def _verify_artifact(root: Path, index: CreatureNarrativeIndex) -> None:
         artifact_path = root / index.jsonl
         try:
             artifact = artifact_path.read_bytes()
@@ -168,6 +182,12 @@ class CreatureNarrativeRuntime:
             raise CreatureNarrativeRuntimeError("creature_narrative_jsonl:checksum_mismatch")
         if len(artifact.splitlines()) != index.record_count:
             raise CreatureNarrativeRuntimeError("creature_narrative_jsonl:line_count_mismatch")
+
+    @classmethod
+    def from_directory(cls, directory: Path | str) -> CreatureNarrativeRuntime:
+        root = Path(directory)
+        index = cls._load_index(root / cls.index_name)
+        cls._verify_artifact(root, index)
         return cls(root, index)
 
     @classmethod
@@ -188,6 +208,35 @@ class CreatureNarrativeRuntime:
             )
             raise
 
+    @staticmethod
+    def _read_line(path: Path, target_line: int) -> bytes:
+        try:
+            with path.open("rb") as stream:
+                for line_number, line_bytes in enumerate(stream, 1):
+                    if line_number == target_line:
+                        return line_bytes.rstrip(b"\n")
+                raise CreatureNarrativeRuntimeError("creature_narrative_jsonl:line_missing")
+        except CreatureNarrativeRuntimeError:
+            raise
+        except OSError as exc:
+            raise CreatureNarrativeRuntimeError("creature_narrative_jsonl:unreadable") from exc
+
+    @staticmethod
+    def _decode_and_verify_record(encoded: bytes, item: CleanIndexItem) -> dict[str, Any]:
+        if hashlib.sha256(encoded).hexdigest() != item.line_sha256:
+            raise CreatureNarrativeRuntimeError("creature_narrative_jsonl:line_checksum_mismatch")
+        try:
+            record = CleanNarrativeRecord.model_validate_json(encoded)
+        except (ValidationError, ValueError) as exc:
+            raise CreatureNarrativeRuntimeError("creature_narrative_jsonl:malformed_json") from exc
+        indexed = item.model_dump()
+        for field in _RECORD_MATCH_FIELDS:
+            if getattr(record, field) != indexed[field]:
+                raise CreatureNarrativeRuntimeError(f"creature_narrative_jsonl:{field}_mismatch")
+        if record.audit.model_dump() != item.evidence:
+            raise CreatureNarrativeRuntimeError("creature_narrative_jsonl:audit_mismatch")
+        return {**record.model_dump(), "state": "clean"}
+
     def _read(self, creature_id: str) -> dict[str, Any] | None:
         if self._failure is not None:
             raise self._failure
@@ -197,48 +246,9 @@ class CreatureNarrativeRuntime:
         if item is None:
             return None
         if item.state != "clean":
-            return {
-                **item.model_dump(
-                    exclude={"line", "line_sha256"},
-                )
-            }
-        path = self.directory / self._index.jsonl
-        try:
-            with path.open("rb") as stream:
-                for line_number, line_bytes in enumerate(stream, 1):
-                    if line_number == item.line:
-                        encoded = line_bytes.rstrip(b"\n")
-                        break
-                else:
-                    raise CreatureNarrativeRuntimeError("creature_narrative_jsonl:line_missing")
-        except CreatureNarrativeRuntimeError:
-            raise
-        except OSError as exc:
-            raise CreatureNarrativeRuntimeError("creature_narrative_jsonl:unreadable") from exc
-        if hashlib.sha256(encoded).hexdigest() != item.line_sha256:
-            raise CreatureNarrativeRuntimeError("creature_narrative_jsonl:line_checksum_mismatch")
-        try:
-            record = CleanNarrativeRecord.model_validate_json(encoded)
-        except (ValidationError, ValueError) as exc:
-            raise CreatureNarrativeRuntimeError("creature_narrative_jsonl:malformed_json") from exc
-        indexed = item.model_dump()
-        for field in (
-            "document_key",
-            "document_version",
-            "id",
-            "model",
-            "name",
-            "publisher",
-            "source",
-            "source_file",
-            "source_key",
-            "template",
-        ):
-            if getattr(record, field) != indexed[field]:
-                raise CreatureNarrativeRuntimeError(f"creature_narrative_jsonl:{field}_mismatch")
-        if record.audit.model_dump() != item.evidence:
-            raise CreatureNarrativeRuntimeError("creature_narrative_jsonl:audit_mismatch")
-        return {**record.model_dump(), "state": "clean"}
+            return {**item.model_dump(exclude={"line", "line_sha256"})}
+        encoded = self._read_line(self.directory / self._index.jsonl, item.line)
+        return self._decode_and_verify_record(encoded, item)
 
 
 def build_creature_narrative_runtime(
