@@ -18,8 +18,8 @@ from app.intelligence.character_mods import (
     weapon_ability,
 )
 from app.intelligence.tools import ToolError
-from app.intelligence.tools.sdk import ToolContext
 from app.intelligence.tools.roll import MAX_DICE_PER_TERM, MAX_SIDES, MIN_SIDES, evaluate
+from app.intelligence.tools.sdk import ToolContext
 
 NAME = "attack"
 DESCRIPTION = "Make an attack with a weapon."

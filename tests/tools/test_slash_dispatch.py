@@ -23,12 +23,12 @@ from app.intelligence.prompts import (
     build_rules_prompt,
 )
 from app.intelligence.tools import monster as monster_tool
-from app.services.tool_sdk_adapters import build_tool_services
 from app.intelligence.tools import rules as rules_tool
 from app.intelligence.workflows import PlainChatOutput, RulesTrainingFallbackOutput
 from app.reference.rules import Rule
 from app.repos import SqliteSessionStore, make_default_repos
 from app.services.build_services import build_services
+from app.services.tool_sdk_adapters import build_tool_services
 from app.type_defs import InferenceRole
 from tests.fixtures.api_helpers import message_by_id as _by_id
 from tests.fixtures.api_helpers import post_message

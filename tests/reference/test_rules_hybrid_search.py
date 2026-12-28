@@ -1,11 +1,11 @@
 import pytest
 
+import app.services.tool_sdk_adapters as tool_sdk_adapters
 from app.config import OllamaSettings, PromptSettings, Settings
 from app.intelligence.tools import rules as rules_tool
-import app.services.tool_sdk_adapters as tool_sdk_adapters
-from app.services.tool_sdk_adapters import build_tool_services
 from app.intelligence.tools.rules import select_rules
 from app.reference.rules import Rule
+from app.services.tool_sdk_adapters import build_tool_services
 
 
 def _rule(rule_id, name, vector=None, edition="5.5e", description="A grappling rule."):
@@ -65,13 +65,14 @@ def test_rules_run_embeds_once_and_only_first_selection(monkeypatch):
             return {"text": "answer"}
 
     fake = FakeInference()
-    settings_stub = lambda: Settings(
-        ollama=OllamaSettings(
-            embedding_model="embed-model",
-            embedding_dimensions=2,
-        ),
-        prompts=PromptSettings(rules_budget_chars=6000),
-    )
+    def settings_stub():
+        return Settings(
+            ollama=OllamaSettings(
+                embedding_model="embed-model",
+                embedding_dimensions=2,
+            ),
+            prompts=PromptSettings(rules_budget_chars=6000),
+        )
     monkeypatch.setattr(rules_tool, "get_settings", settings_stub)
     monkeypatch.setattr(tool_sdk_adapters, "get_settings", settings_stub)
 
@@ -105,13 +106,14 @@ def test_rules_embedding_failures_remain_lexical(monkeypatch, failure):
             return {"text": "answer"}
 
     fake = FakeInference()
-    settings_stub = lambda: Settings(
-        ollama=OllamaSettings(
-            embedding_model="embed-model",
-            embedding_dimensions=2,
-        ),
-        prompts=PromptSettings(rules_budget_chars=6000),
-    )
+    def settings_stub():
+        return Settings(
+            ollama=OllamaSettings(
+                embedding_model="embed-model",
+                embedding_dimensions=2,
+            ),
+            prompts=PromptSettings(rules_budget_chars=6000),
+        )
     monkeypatch.setattr(rules_tool, "get_settings", settings_stub)
     monkeypatch.setattr(tool_sdk_adapters, "get_settings", settings_stub)
 

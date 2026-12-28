@@ -53,10 +53,10 @@ from typing import Any
 
 from app.intelligence.prompts import ToolGuideEntry, build_tool_guide
 from app.intelligence.tools import ToolError, discover_tool_modules
-from app.services.tool_sdk_adapters import build_tool_services
 from app.schemas.action_economy import ActionEconomyPlan
 from app.services.action_economy.action_economy_transitions import ActionEconomyError
 from app.services.logger import get_logger
+from app.services.tool_sdk_adapters import build_tool_services
 
 logger = get_logger(__name__)
 

@@ -18,11 +18,11 @@ from app.intelligence.workflows.registry import RegisteredStep, resolve_workflow
 from app.repos import SqliteSessionStore
 from app.schemas.adjudication import AdjudicationState
 from app.services import inference_service as inference_service_module
-from app.services.tool_sdk_adapters import build_tool_services
 from app.services.adjudication_pipeline import (
     AdjudicationWorkflowInput,
     VoiceContract,
 )
+from app.services.tool_sdk_adapters import build_tool_services
 from app.services.turn.turn_plan_guide import TurnPlanGuide
 from app.type_defs import InferenceRole
 from tests.fixtures.session_helpers import make_stub_service, wait_idle

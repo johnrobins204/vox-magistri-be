@@ -17,9 +17,9 @@ from app.intelligence.client import IntelligenceError
 from app.intelligence.prompts import DM_ROLE_PROMPT, build_rules_prompt
 from app.intelligence.tools import ToolError
 from app.intelligence.tools import rules as rules_tool
-from app.services.tool_sdk_adapters import build_tool_services
 from app.intelligence.workflows import WorkflowExecutor, resolve_workflow
 from app.reference.rules import Rule
+from app.services.tool_sdk_adapters import build_tool_services
 from app.type_defs import InferenceRole
 from tests.fixtures.session_helpers import make_stub_service
 

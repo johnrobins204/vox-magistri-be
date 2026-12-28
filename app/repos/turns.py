@@ -59,13 +59,12 @@ from app.repos.turn_commit_helpers import (
     _validate_turn_header as _validate_turn_header,
 )
 from app.schemas.turn import TurnDraft
+from app.type_defs import TurnDraftUpdateSpec
 
 _TERMINAL_LIFECYCLES = frozenset({"canceled", "committed"})
 _SUPPORTED_TURN_AUDIT_TARGETS = frozenset({"character", "encounter", "economy"})
 _MAX_TURN_PAYLOAD_BYTES = 65536
 
-
-from app.type_defs import TurnDraftUpdateSpec
 
 
 @dataclass(frozen=True)

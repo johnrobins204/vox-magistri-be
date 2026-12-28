@@ -15,9 +15,11 @@ from app.repos.repo_helpers import (
     prepare_entity_updates,
     prepare_note_updates,
 )
+from app.type_defs import EntityCreateSpec
 
 _ENTITY_EDITABLE = frozenset({"name", "kind", "aliases", "notes", "status", "evidence"})
 _NOTE_EDITABLE = frozenset({"title", "content"})
+
 
 
 def _validate_editable_fields(
@@ -29,8 +31,6 @@ def _validate_editable_fields(
     if unknown:
         raise ValueError(f"{label} fields not editable: {sorted(unknown)}")
 
-
-from app.type_defs import EntityCreateSpec
 
 
 class SqliteWorldRepo:

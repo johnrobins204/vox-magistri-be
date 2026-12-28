@@ -9,15 +9,15 @@ call via `ToolServices.inference`.
 
 from __future__ import annotations
 
-import logging
 from typing import Any
 
 from app.intelligence.monster_blocks import render_stat_block
 from app.intelligence.prompts import build_monster_prompt
 from app.intelligence.tools.sdk import ToolContext, ToolError
+from app.services.logger import get_logger
 from app.type_defs import InferenceRole
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 NAME = "monster"
 DESCRIPTION = "Look up a monster's stat block."

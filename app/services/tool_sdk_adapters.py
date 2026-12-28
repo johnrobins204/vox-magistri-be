@@ -7,7 +7,6 @@ import math
 from typing import Any
 
 from app.config import get_settings
-
 from app.intelligence.tools.sdk import (
     ToolError,
     ToolServices,
@@ -71,7 +70,7 @@ class _InferenceAdapter:
             if (
                 isinstance(candidate, list)
                 and all(
-                    isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(float(v))
+                    isinstance(v, int | float) and not isinstance(v, bool) and math.isfinite(float(v))
                     for v in candidate
                 )
                 and (embedding_dimensions is None or len(candidate) == embedding_dimensions)

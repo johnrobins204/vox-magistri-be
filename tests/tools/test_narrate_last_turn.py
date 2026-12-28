@@ -1,4 +1,3 @@
-from app.services.tool_sdk_adapters import build_tool_services
 import copy
 
 import pytest
@@ -7,6 +6,7 @@ from app.intelligence.tools import ToolError
 from app.intelligence.tools.narrate import run
 from app.models.character import Character
 from app.models.encounter import EncounterState
+from app.services.tool_sdk_adapters import build_tool_services
 from tests.fixtures.workflow_helpers import WorkflowInference
 
 

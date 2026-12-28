@@ -10,13 +10,10 @@ store, never writes messages, and logs counts only.
 
 from __future__ import annotations
 
-import logging
 import math
 import re
 from collections.abc import Sequence
 from typing import Any
-
-from app.type_defs import InferenceRole
 
 from app.config import get_settings
 from app.intelligence.embeddings import cosine_similarity
@@ -29,7 +26,10 @@ from app.intelligence.workflows import (
     WorkflowCancelled,
 )
 from app.reference.rules import Rule
-logger = logging.getLogger(__name__)
+from app.services.logger import get_logger
+from app.type_defs import InferenceRole
+
+logger = get_logger(__name__)
 
 NAME = "rules"
 DESCRIPTION = "Look up a rule from the rules reference."

@@ -15,13 +15,13 @@ from app.intelligence.client import IntelligenceError
 from app.intelligence.tool_handler import get_registry
 from app.intelligence.tools import ToolError
 from app.intelligence.tools import narrate as narrate_tool
-from app.services import narration_service as narration_service_module
-from app.services.tool_sdk_adapters import build_tool_services
 from app.models.character import Character
 from app.models.encounter import EncounterState
 from app.reference.rules import Rule
 from app.repos import make_default_repos
+from app.services import narration_service as narration_service_module
 from app.services.build_services import build_services
+from app.services.tool_sdk_adapters import build_tool_services
 from app.services.tool_service import ToolService, UnknownToolError
 from tests.fixtures.creature_fixtures import make_creature
 from tests.fixtures.session_helpers import AUTH

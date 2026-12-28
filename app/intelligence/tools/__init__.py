@@ -17,13 +17,12 @@ import pkgutil
 import types
 from collections.abc import Callable
 
-import logging
+from app.intelligence.tools.sdk import ToolError
+from app.services.logger import get_logger
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 TOOLS_PACKAGE = "app.intelligence.tools"
 
-
-from app.intelligence.tools.sdk import ToolError
 
 
 def discover_tool_modules(package: str | None = None) -> dict[str, types.ModuleType]:

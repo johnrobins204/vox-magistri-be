@@ -1,4 +1,3 @@
-from app.services.tool_sdk_adapters import build_tool_services
 """`/monster` tool module (SPEC-0018, WP-7): `NAME`, `run`, hit and training replies.
 
 T-21..T-26: tool contract and empty input, hit rendering, true miss, training prompt builder,
@@ -21,6 +20,7 @@ from app.intelligence.prompts import (
 from app.intelligence.tools import ToolError
 from app.intelligence.tools import monster as monster_tool
 from app.intelligence.workflows import PlainChatOutput
+from app.services.tool_sdk_adapters import build_tool_services
 from tests.fixtures.creature_fixtures import make_creature
 
 TOOL_LOGGER = "app.intelligence.tools.monster"
