@@ -670,13 +670,19 @@ def test_ws_reply_wait_has_no_poll_sleep_and_tracks_tasks_before_retaining():
 
 
 # SPEC-0016 WP-7: WebSocket `regenerate` action (REQ-0027)
+def _after_tokens(ws) -> dict:
+    # An instant stub can finish before the subscription, so tokens are optional.
+    event = ws.receive_json()
+    while event["type"] == "token":
+        event = ws.receive_json()
+    return event
+
+
 def _one_turn(ws) -> tuple[str, str]:
     ws.receive_json()  # snapshot
     ws.send_json({"action": "user_message", "text": "hello"})
     user_id = ws.receive_json()["entry"]["id"]
-    token_evt = ws.receive_json()
-    assert token_evt["type"] == "token"
-    reply_id = ws.receive_json()["entry"]["id"]
+    reply_id = _after_tokens(ws)["entry"]["id"]
     ws.receive_json()  # done
     return user_id, reply_id
 
@@ -704,8 +710,7 @@ def test_ws_regenerate(stub_client, stub_svc, monkeypatch):
 
         ws.send_json({"action": "regenerate", "message_id": reply_id})
         user_evt = ws.receive_json()
-        assert ws.receive_json()["type"] == "token"
-        reply_evt = ws.receive_json()
+        reply_evt = _after_tokens(ws)
         done = ws.receive_json()
 
     assert user_evt["type"] == "entry"
