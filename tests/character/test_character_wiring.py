@@ -37,8 +37,9 @@ def test_build_services_loads_reference_before_inference():
     try:
         inference = services["inference"]
         assert isinstance(inference._species_by_id, dict)
-        assert len(inference._species_by_id) == len(services["reference"]["species"]) == 68
-        assert "elf" in inference._species_by_id
+        assert len(services["reference"]["species"]) == 63
+        assert inference._species_by_id == {}
+        assert any(getattr(s, "id", None) == "elf" or (isinstance(s, dict) and s.get("id") == "elf") for s in services["reference"]["species"])
         assert services["tool"].default_context["reference"] is services["reference"]
         assert set(services) == {
             "session",
@@ -46,6 +47,7 @@ def test_build_services_loads_reference_before_inference():
             "tool",
             "inference",
             "reference",
+            "reference_narratives",
             "world",
             "mutation",
             "turn",

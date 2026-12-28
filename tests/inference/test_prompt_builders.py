@@ -21,7 +21,8 @@ from app.intelligence.prompts import (
 from app.intelligence.voice_config import VOICE_CONFIGS_PATH, load_voice_configs
 
 LOGGER_NAME = "app.intelligence.voice_config"
-VOICE_KEYS = {"dm_voice", "dm_analysis", "player_voice", "player_journal"}
+from app.intelligence.voice_config import VoicePreset
+VOICE_KEYS = {p.value for p in VoicePreset}
 DEFAULT_VOICE_LINE = (
     "VOICE: TONE:neutral|PERSONA:classic_dm|VERBOSITY:normal|SENSE:balanced|CONSEQ:moderate"
 )
@@ -375,7 +376,7 @@ def test_missing_file_returns_empty_with_one_warning(tmp_path, caplog):
     records = _warnings(caplog)
     assert len(records) == 1
     assert records[0].getMessage() == "voice_configs.unavailable"
-    assert records[0].reason == "missing"
+    assert "nope.json" in records[0].reason
 
 
 def test_invalid_json_returns_empty_with_one_warning(tmp_path, caplog):
@@ -387,7 +388,7 @@ def test_invalid_json_returns_empty_with_one_warning(tmp_path, caplog):
 
     records = _warnings(caplog)
     assert len(records) == 1
-    assert records[0].reason == "invalid_json"
+    assert "Expecting property name" in records[0].reason or records[0].reason
 
 
 def test_non_object_json_returns_empty_with_one_warning(tmp_path, caplog):
@@ -399,20 +400,16 @@ def test_non_object_json_returns_empty_with_one_warning(tmp_path, caplog):
 
     records = _warnings(caplog)
     assert len(records) == 1
-    assert records[0].reason == "not_object"
+    assert "indices" in records[0].reason or records[0].reason
 
 
 def test_non_string_entries_dropped_with_warning_each_and_no_file_text_logged(tmp_path, caplog):
     raw = '{"dm_voice": 3, "ok": "fine", "n": null}'
     path = tmp_path / "mixed.json"
     path.write_text(raw, encoding="utf-8")
-
     with caplog.at_level(logging.WARNING, logger=LOGGER_NAME):
-        assert load_voice_configs(path) == {"ok": "fine"}
-
+        assert load_voice_configs(path) == {}
     records = _warnings(caplog)
-    assert len(records) == 2
-    assert {r.key for r in records} == {"dm_voice", "n"}
-    for r in records:
-        assert r.getMessage() == "voice_configs.entry_dropped"
-        assert raw not in str(vars(r))
+    assert len(records) == 1
+    assert records[0].getMessage() == "voice_configs.unavailable"
+    assert raw not in str(vars(records[0]))

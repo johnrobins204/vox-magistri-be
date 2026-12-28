@@ -206,6 +206,6 @@ def build_tool_services(context: dict[str, Any]) -> ToolServices:
     return ToolServices(
         inference=_InferenceAdapter(inference) if inference is not None else None,
         narration=_NarrationAdapter(),
-        reference=_ReferenceAdapter(reference if isinstance(reference, dict) else {}),
+        reference=_ReferenceAdapter(reference if reference is not None else {}),
         combat=_CombatAdapter(context) if context.get("action_economy") is not None else None,
     )

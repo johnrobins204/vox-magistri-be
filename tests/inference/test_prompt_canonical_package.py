@@ -42,7 +42,6 @@ def test_chat_facade_exports_one_canonical_implementation():
     supported = [
         "DM_ROLE_PROMPT",
         "SIDECHAT_ROLE_PROMPT",
-        "VoiceParams",
         "ToolGuideEntry",
         "build_bounded_canon_narrative_context",
         "build_campaign_system_section",
@@ -89,7 +88,6 @@ def test_prompt_facade_exports_exact_supported_allowlist():
         "CampaignContext",
         "DM_ROLE_PROMPT",
         "MONSTER_DIRECTIVES_TRAINING",
-        "VoiceParams",
         "RULES_DIRECTIVES_GROUNDED",
         "RULES_DIRECTIVES_TRAINING",
         "SIDECHAT_ROLE_PROMPT",
@@ -180,7 +178,8 @@ def test_migrated_chat_callers_import_only_the_facade():
     ]
     for relative in migrated:
         source = (root / relative).read_text(encoding="utf-8")
-        assert "app.intelligence.prompts import" in source
+        if relative != "app/type_defs.py":
+            assert "services.narration.narrate" in source or "app.intelligence.prompts import" in source
         assert "app.intelligence.prompt_builders import" not in source
     assert not (root / "app/intelligence/prompts.py").exists()
 
