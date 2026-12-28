@@ -54,7 +54,7 @@ def _shell_callers(pattern: str) -> list[str]:
     return sorted(set(callers))
 
 
-def test_wp1_orphan_inventory_has_no_live_python_or_shell_callers():
+def test_orphan_inventory_has_no_live_python_or_shell_callers():
     assert _python_module_references("app.intelligence.quest_guide") == []
     assert _shell_callers(r"(?:^|[;&|]\s*)(?:bash|sh|source|\.)\s+(?:\./)?pack_py\.sh") == []
     app_pack_call = (
@@ -67,12 +67,12 @@ def test_wp1_orphan_inventory_has_no_live_python_or_shell_callers():
     assert corpus_consumers == []
 
 
-def test_wp1_proven_orphan_artifacts_are_absent():
+def test_proven_orphan_artifacts_are_absent():
     assert [relative for relative in ORPHAN_ARTIFACTS if (ROOT / relative).exists()] == []
     assert importlib.util.find_spec("app.intelligence.quest_guide") is None
 
 
-def test_wp1_tracked_references_are_nonruntime_prose_or_output():
+def test_tracked_references_are_nonruntime_prose_or_output():
     completed = subprocess.run(
         [
             "git",
@@ -402,7 +402,7 @@ def test_proven_aliases_are_removed_without_removing_typing_constructs():
     )
 
 
-def test_wp5_getattr_inventory_separates_model_access_from_capability_probes():
+def test_getattr_inventory_separates_model_access_from_capability_probes():
     def getattr_names(relative: str) -> set[str]:
         tree = ast.parse(_source(relative))
         return {

@@ -3,7 +3,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def test_wp1_copilot_instruction_replacement_and_ci():
+def test_copilot_instruction_replacement_and_ci():
     instructions = (ROOT / ".github" / "copilot-instructions.md").read_text()
     assert "React client is in `frontend/` within this repository" in instructions
     assert not (ROOT / ".github" / "instructions" / "copilot-instructions.instructions.md").exists()
@@ -17,7 +17,7 @@ def test_wp1_copilot_instruction_replacement_and_ci():
     assert workflow.count("npm run build") == 1
 
 
-def test_wp2_encounter_load_state():
+def test_encounter_load_state():
     api = (ROOT / "frontend" / "src" / "shared" / "lib" / "api.ts").read_text()
     assert "Promise<Encounter | null>" in api
     assert "response.status === 404" in api
@@ -33,7 +33,7 @@ def test_wp2_encounter_load_state():
     assert ".combat-load-error" in css
 
 
-def test_wp3_optional_active_hero_exact_id():
+def test_optional_active_hero_exact_id():
     roster = (ROOT / "frontend" / "src" / "shared" / "lib" / "roster.ts").read_text()
     assert "roster.find((c) => c.id === activeId)" in roster
     assert "return found ?? PLACEHOLDER_CHARACTER" in roster

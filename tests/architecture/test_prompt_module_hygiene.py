@@ -35,14 +35,14 @@ RETIRED_PROMPT_MODULES = (
 )
 
 
-def test_t31_prompts_package_replaces_compatibility_module():
+def test_prompts_package_replaces_compatibility_module():
     prompts = importlib.import_module("app.intelligence.prompts")
 
     assert prompts.__path__
     assert not (APP_DIR / "intelligence" / "prompts.py").exists()
 
 
-def test_t32_writer_module_is_gone():
+def test_writer_module_is_gone():
     with pytest.raises(ModuleNotFoundError):
         importlib.import_module("app.intelligence.writer")
     assert not (APP_DIR / "intelligence" / "writer.py").exists()
@@ -57,7 +57,7 @@ def test_t32_writer_module_is_gone():
     ]
 
 
-def test_t33_writer_references_gone_from_app_source():
+def test_writer_references_gone_from_app_source():
     offenders = [
         str(p.relative_to(REPO_ROOT))
         for p in APP_DIR.rglob("*.py")
@@ -67,7 +67,7 @@ def test_t33_writer_references_gone_from_app_source():
     assert not offenders, f"writer still referenced in: {offenders}"
 
 
-def test_t33_dead_builders_gone_and_kept_builders_present():
+def test_dead_builders_gone_and_kept_builders_present():
     prompts = importlib.import_module("app.intelligence.prompts")
 
     for name in DEAD_BUILDERS:
@@ -76,7 +76,7 @@ def test_t33_dead_builders_gone_and_kept_builders_present():
         assert hasattr(prompts, name), name
 
 
-def test_t33_dead_builder_names_absent_from_app_source():
+def test_dead_builder_names_absent_from_app_source():
     forbidden = (*DEAD_BUILDERS, "intelligence.writer")
     offenders = [
         f"{p.relative_to(REPO_ROOT)}: {name}"
@@ -87,7 +87,7 @@ def test_t33_dead_builder_names_absent_from_app_source():
     assert not offenders, f"dead names still referenced in: {offenders}"
 
 
-def test_t34_voice_file_renamed():
+def test_voice_file_renamed():
     renamed = VOICE_CONFIGS_DIR / "voice_configs.json"
     assert renamed.exists()
     data = json.loads(renamed.read_text(encoding="utf-8"))

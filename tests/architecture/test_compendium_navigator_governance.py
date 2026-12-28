@@ -56,7 +56,7 @@ def _files_body(body: str, number: int) -> str:
     return match.group("files")
 
 
-def test_req97_gate_01_accepted_single_gate_and_neighbours() -> None:
+def test_gate_01_accepted_single_gate_and_neighbours() -> None:
     adr_front = _front_matter(ADR_0067)
     adr_source = _text(ADR_0067)
     index_source = _text(PATTERN_INDEX)
@@ -74,7 +74,7 @@ def test_req97_gate_01_accepted_single_gate_and_neighbours() -> None:
     assert not list((ROOT / "docs" / "patterns").glob("**/PAT-ARCH-033*.md"))
 
 
-def test_req97_gov_01_five_test_first_single_gate_packages() -> None:
+def test_gov_01_five_test_first_single_gate_packages() -> None:
     source = _text(SPEC)
     packages = _work_packages(source)
 
@@ -110,7 +110,7 @@ def test_req97_gov_01_five_test_first_single_gate_packages() -> None:
     assert re.search(r"no additional gate", source, re.IGNORECASE)
 
 
-def test_req97_gov_02_packages_preserve_frontend_docs_only_scope() -> None:
+def test_gov_02_packages_preserve_frontend_docs_only_scope() -> None:
     source = _text(SPEC)
     packages = _work_packages(source)
     assert len(packages) == 5
@@ -132,7 +132,7 @@ def test_req97_gov_02_packages_preserve_frontend_docs_only_scope() -> None:
     assert re.search(r"frontend and docs only", source)
 
 
-def test_req97_gov_03_pattern_031_index_matches_accepted_file_without_semantics() -> None:
+def test_gov_03_pattern_031_index_matches_accepted_file_without_semantics() -> None:
     pattern_status = _front_matter(PATTERN_031)["status"]
     index_row = next(
         (line for line in _text(PATTERN_INDEX).splitlines() if line.startswith("| PAT-ARCH-031 ")),
@@ -149,7 +149,7 @@ def test_req97_gov_03_pattern_031_index_matches_accepted_file_without_semantics(
     assert "without semantic change" in normalized_spec
 
 
-def test_req97_gov_04_final_spec_records_all_package_and_manual_evidence() -> None:
+def test_gov_04_final_spec_records_all_package_and_manual_evidence() -> None:
     source = _text(SPEC)
     match = re.search(
         r"^## Verification evidence\s*$\n(?P<body>.*)\Z",
