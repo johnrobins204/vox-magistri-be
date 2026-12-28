@@ -34,10 +34,8 @@ MESSAGE_KEYS = {
 
 
 @pytest.fixture
-def store():
-    s = SqliteSessionStore(":memory:")
-    yield s
-    s.close()
+def store(session_store):
+    return session_store
 
 
 def test_repository_row_helpers_return_fresh_independent_values():

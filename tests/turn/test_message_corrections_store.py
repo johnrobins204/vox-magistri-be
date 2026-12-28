@@ -12,10 +12,8 @@ from app.type_defs import SessionStore
 
 
 @pytest.fixture
-def store():
-    s = SqliteSessionStore(":memory:")
-    yield s
-    s.close()
+def store(session_store):
+    return session_store
 
 
 @pytest.fixture

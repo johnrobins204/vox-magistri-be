@@ -2,14 +2,10 @@
 
 import pytest
 
-from app.repos import SqliteSessionStore
-
 
 @pytest.fixture
-def store():
-    value = SqliteSessionStore(":memory:")
-    yield value
-    value.close()
+def store(session_store):
+    return session_store
 
 
 def test_setup_roundtrip_deduplicates_ids(store):
