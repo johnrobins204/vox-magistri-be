@@ -18,7 +18,38 @@ def _execute_cell(cell: int, namespace: dict) -> None:
     exec(_cells()[cell], namespace)  # noqa: S102 - notebook source is the test subject
 
 
-def _non_llm_namespace(monkeypatch) -> dict:
+
+
+def _install_briefs_stub(monkeypatch, tmp_path: Path) -> None:
+    briefs_path = NOTEBOOK_PATH.parent / "data" / "armor_briefs.json"
+    exemplars_path = NOTEBOOK_PATH.parent / "data" / "exemplars.json"
+    stub_briefs = [
+        {
+            "item": "Breastplate",
+            "confidence": "high",
+            "reviewed": True,
+            "construction_note": "Fitted steel chest harness over padded lining.",
+            "allowed_construction_terms": ["plate", "harness"],
+            "forbidden_implications": [],
+            "consequence_beats": [
+                {"id": "burden", "text": "Its weight rests across the torso.", "cues": ["weight"]},
+                {"id": "dex", "text": "Articulated seams leave room to pivot.", "cues": ["pivot"]},
+            ],
+        }
+    ]
+    orig_read_text = Path.read_text
+
+    def _read_text(self: Path, *args, **kwargs):
+        if self == briefs_path:
+            return json.dumps(stub_briefs)
+        if self == exemplars_path:
+            return json.dumps([])
+        return orig_read_text(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "read_text", _read_text)
+
+
+def _non_llm_namespace(monkeypatch, tmp_path: Path | None = None) -> dict:
     monkeypatch.setenv("COMPENDIUM_RUN_GENERATION", "false")
     monkeypatch.setenv("COMPENDIUM_RUN_EVALUATION", "false")
     monkeypatch.chdir(NOTEBOOK_PATH.parent)
@@ -70,8 +101,9 @@ def test_llm_note_02_calls_use_service_roles_without_model_overrides(monkeypatch
     assert all("model" not in call[1] and "profile" not in call[1] for call in calls)
 
 
-def test_llm_note_03_non_llm_cells_preserve_mocked_retries_and_metadata(monkeypatch):
-    namespace = _non_llm_namespace(monkeypatch)
+def test_llm_note_03_non_llm_cells_preserve_mocked_retries_and_metadata(monkeypatch, tmp_path):
+    _install_briefs_stub(monkeypatch, tmp_path)
+    namespace = _non_llm_namespace(monkeypatch, tmp_path)
 
     assert namespace["mock_result"]["model"] == namespace["WRITER_PROFILE"].model
     assert namespace["mock_result"]["verifier_model"] is None
