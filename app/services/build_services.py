@@ -39,10 +39,12 @@ def build_services(repos: dict[str, Any], enable_tool_discovery: bool = True) ->
     reference = build_catalog_runtime()
     reference_narratives = build_creature_narrative_runtime()
 
+    species_stoplist = {s.name for s in reference["species"]}
     inference = OllamaInferenceService(
         settings,
         tool_service=tool_service,
         world_store=world_store,
+        mention_stoplist=species_stoplist,
     )
     tool_service.default_context["inference"] = inference
     tool_service.default_context["reference"] = reference

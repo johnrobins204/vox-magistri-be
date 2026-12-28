@@ -29,6 +29,7 @@ def test_build_services_has_no_game_key():
             "tool",
             "inference",
             "reference",
+            "reference_narratives",
             "world",
             "mutation",
             "turn",

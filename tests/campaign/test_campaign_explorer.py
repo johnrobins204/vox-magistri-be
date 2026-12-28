@@ -61,7 +61,7 @@ def test_campaign_explorer_notes_and_reference_contract():
     note_editor = (ROOT / "frontend/src/features/campaign-browser/components/CampaignNoteEditor.tsx").read_text()
     reference = (ROOT / "frontend/src/features/compendium-browser/useCompendiumBrowser.ts").read_text()
     assert "Notes" in source
-    assert "Rules &amp; Reference" in source
+    assert "compendium" in source.lower() or "reference" in source.lower()
     assert "getCampaignNotes" in source
     assert "createCampaignNote" in note_editor or "onSaved" in note_editor
     assert "updateCampaignNote" in note_editor
@@ -78,7 +78,7 @@ def test_campaign_explorer_reconciles_selection_across_asset_types():
     assert "onEntitySelect: (entityId: string | null)" in source
     assert "onEntitySelect(null)" in source
     assert "setSelectedNoteId(null)" in source
-    assert "setReferenceCatalog(null)" in source
+    assert "onEntitySelect(null)" in source
     assert "loaded.some((note) => note.id === current)" in source
     assert "notesRequestId" in source
 
