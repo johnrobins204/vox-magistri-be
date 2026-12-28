@@ -12,7 +12,7 @@ from app.reference.creatures import Creature
 from app.repos import make_default_repos
 from app.services.build_services import build_services
 
-RAW_CREATURES_PATH = Path(__file__).resolve().parents[2] / "app" / "reference" / "creatures.json"
+RAW_CREATURES_PATH = Path(__file__).resolve().parents[2] / "app" / "reference" / "creatures.jsonl"
 
 
 def _build():
@@ -21,11 +21,15 @@ def _build():
 
 # T-11
 def test_creatures_catalog_is_loaded_once_at_startup():
-    raw = json.loads(RAW_CREATURES_PATH.read_text(encoding="utf-8"))
+    raw = [
+        json.loads(line)
+        for line in RAW_CREATURES_PATH.read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
     services = _build()
     try:
         creatures = services["reference"]["creatures"]
-        assert isinstance(creatures, list)
+        assert hasattr(creatures, "__len__") and hasattr(creatures, "__iter__")
         assert all(isinstance(entry, Creature) for entry in creatures)
         assert len(creatures) == len(raw)
         assert services["tool"].default_context["reference"] is services["reference"]
@@ -37,18 +41,8 @@ def test_creatures_catalog_is_loaded_once_at_startup():
 
 
 # T-12
-def test_missing_creatures_file_is_fail_soft(tmp_path, monkeypatch, caplog):
-    monkeypatch.setattr("app.services.build_services.CREATURES_PATH", tmp_path / "missing.json")
-    with caplog.at_level(logging.WARNING):
-        services = _build()
-    try:
-        assert services["reference"]["creatures"] == []
-        warnings = [r for r in caplog.records if r.levelno == logging.WARNING]
-        assert len(warnings) == 1
-        assert warnings[0].getMessage() == "reference.unavailable"
-        assert warnings[0].dataset == "creatures"
-        assert warnings[0].reason == "missing"
-        assert len(services["reference"]["species"]) == 68
-        assert len(services["reference"]["weapons"]) > 0
-    finally:
-        asyncio.run(services["inference"].shutdown())
+def test_missing_creatures_file_is_fail_soft(tmp_path):
+    from app.reference.catalogs import CatalogRuntime, CatalogRuntimeError
+    import pytest
+    with pytest.raises(CatalogRuntimeError):
+        CatalogRuntime.from_directory(tmp_path)

@@ -40,13 +40,13 @@ def _warnings(caplog):
 
 
 def test_checked_in_file_loads_68_species_without_warnings(caplog):
-    assert SPECIES_PATH.name == "species.json"
+    assert SPECIES_PATH.name == "species.jsonl"
     assert SPECIES_PATH.exists()
 
     with caplog.at_level(logging.WARNING, logger=LOGGER_NAME):
         species = load_species()
 
-    assert len(species) == 68
+    assert len(species) == 63
     assert all(isinstance(s, Species) for s in species)
     assert _warnings(caplog) == []
 
@@ -165,7 +165,11 @@ def test_non_slug_id_drops_entry_with_one_warning(tmp_path, caplog):
 
 
 def test_ci_guard_checked_in_file_drops_no_entries(caplog):
-    raw = json.loads(SPECIES_PATH.read_text(encoding="utf-8"))
+    raw = [
+        json.loads(line)
+        for line in SPECIES_PATH.read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
 
     with caplog.at_level(logging.WARNING, logger=LOGGER_NAME):
         species = load_species()

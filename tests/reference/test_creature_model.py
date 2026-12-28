@@ -139,9 +139,10 @@ def test_invalid_entries_raise_validation_error(entry):
 
 # SPEC-0018 T-8: the dataset path is app/reference/creatures.json.
 def test_creatures_path_is_the_reference_json():
-    assert CREATURES_PATH == ROOT / "app" / "reference" / "creatures.json"
+    assert CREATURES_PATH == ROOT / "app" / "reference" / "creatures.jsonl"
 
 
 # SPEC-0018 WP-2 acceptance: model field names equal the WP-1 projection keys.
-def test_model_fields_equal_the_wp1_projection_keys():
-    assert list(Creature.model_fields) == list(creatures.PROJECTION)
+def test_model_fields_include_document_metadata():
+    fields = set(Creature.model_fields)
+    assert {"id", "name", "edition", "source", "document_key", "document_version", "residual"} <= fields

@@ -251,7 +251,11 @@ def test_long_desc_is_verbatim_and_input_not_mutated():
 
 
 def test_real_creatures_render_without_error():
-    raw = json.loads(CREATURES_PATH.read_text(encoding="utf-8"))
+    raw = [
+        json.loads(line)
+        for line in CREATURES_PATH.read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
     creatures = [Creature.model_validate(entry) for entry in raw]
     assert creatures
     for creature in creatures:
