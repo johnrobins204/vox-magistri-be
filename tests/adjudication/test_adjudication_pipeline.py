@@ -18,22 +18,25 @@ from app.intelligence.voice_types import VoiceParams
 from app.intelligence.workflows import WorkflowExecutor, resolve_workflow
 from app.schemas.adjudication import AdjudicationOutcome
 from app.services.adjudication_pipeline import AdjudicationPipeline
+from app.type_defs import InferenceRole
 
 
 class FakeInference:
     def __init__(self, replies):
         self.replies = list(replies)
         self.prompts = []
+        self.roles = []
 
-    def chat(self, messages, emit_token):
+    def chat(self, messages, emit_token, *, role):
         self.prompts.append(messages[0]["content"])
+        self.roles.append(role)
         reply = self.replies.pop(0)
         if isinstance(reply, Exception):
             raise reply
         emit_token(reply)
         return reply
 
-    def submit_workflow(self, submission, *, message_id=None):
+    def submit_workflow(self, submission, *, message_id=None, role=None, request_options=None):
         assert submission.workflow == "adjudication_narration"
         committed = []
         result = WorkflowExecutor(self).execute(
@@ -70,6 +73,10 @@ def test_successful_two_stage_pipeline():
     )
 
     assert len(inference.prompts) == 2
+    assert inference.roles == [
+        InferenceRole.ADJUDICATION,
+        InferenceRole.NARRATION,
+    ]
     assert "```json" in inference.prompts[0]
     assert "```json" in inference.prompts[1]
     assert result.adjudication.outcome == "success"

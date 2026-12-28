@@ -13,12 +13,12 @@ def clear_settings_cache():
 
 
 def test_prefixed_environment_overrides_nested_json_settings(monkeypatch):
-    monkeypatch.setenv("VOX_MAGISTRI_OLLAMA__MODEL", "qwen3:test")
+    monkeypatch.setenv("VOX_MAGISTRI_OLLAMA__ACTIVE_MODEL", "qwen3.5:9b")
     monkeypatch.setenv("VOX_MAGISTRI_DATABASE__URL", "sqlite:///./override.db")
 
     settings = get_settings()
 
-    assert settings.ollama.model == "qwen3:test"
+    assert settings.ollama.active_model == "qwen3.5:9b"
     assert settings.database.url == "sqlite:///./override.db"
 
 
@@ -27,19 +27,19 @@ def test_only_prefixed_environment_values_become_settings(monkeypatch):
     monkeypatch.setenv("PATH", "unrelated-value")
     monkeypatch.setenv("DND_HOST", "legacy-host")
     monkeypatch.setenv("UNRELATED", "unrelated-value")
-    monkeypatch.setenv("VOX_MAGISTRI_OLLAMA__MODEL", "prefixed-model")
+    monkeypatch.setenv("VOX_MAGISTRI_OLLAMA__ACTIVE_MODEL", "qwen3.5:9b")
 
     settings = get_settings()
 
-    assert settings.ollama.model == "prefixed-model"
+    assert settings.ollama.active_model == "qwen3.5:9b"
     assert settings.server.host == "127.0.0.1"
     assert "PATH" not in settings.model_dump()
 
 
 def test_environment_override_keeps_nested_lookup_case_insensitive(monkeypatch):
-    monkeypatch.setenv("VOX_MAGISTRI_OlLaMa__MoDeL", "mixed-case-model")
+    monkeypatch.setenv("VOX_MAGISTRI_OlLaMa__AcTiVe_MoDeL", "llama3.1:8b")
 
-    assert get_settings().ollama.model == "mixed-case-model"
+    assert get_settings().ollama.active_model == "llama3.1:8b"
 
 
 def test_invalid_typed_environment_override_fails_validation(monkeypatch):

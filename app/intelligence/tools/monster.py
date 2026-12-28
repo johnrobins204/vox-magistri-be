@@ -2,22 +2,22 @@
 """
 `/monster` tool (SPEC-0018 WP-7; ADR-0012, PAT-ARCH-011, PAT-ARCH-009).
 
-`run` looks the name up in `context["reference"]["creatures"]` (the in-memory catalog loaded at
-startup). A hit is rendered by `render_stat_block` and makes no LLM call. A true miss makes
-exactly one flagged training call. The tool never touches the store, never writes, and logs
-counts and source only.
+Looks up a creature through `ToolServices.reference`. A hit is rendered by
+`render_stat_block` with no LLM call. A true miss makes one flagged training
+call via `ToolServices.inference`.
 """
 
+from __future__ import annotations
+
+import logging
 from typing import Any
 
 from app.intelligence.monster_blocks import render_stat_block
 from app.intelligence.prompts import build_monster_prompt
-from app.intelligence.tools import ToolError
-from app.intelligence.workflows import WorkflowSubmission
-from app.reference.creature_lookup import CreatureLookupError, find_creature
-from app.services.logger import get_logger
+from app.intelligence.tools.sdk import ToolContext, ToolError
+from app.type_defs import InferenceRole
 
-logger = get_logger(__name__)
+logger = logging.getLogger(__name__)
 
 NAME = "monster"
 DESCRIPTION = "Look up a monster's stat block."
@@ -35,28 +35,25 @@ HELP = (
 )
 
 
-def _submit_workflow(inference, prompt: str, message_id: str | None) -> str:
-    return inference.submit_workflow(
-        WorkflowSubmission(
-            workflow="plain_chat",
-            input={"messages": [{"role": "user", "content": prompt}]},
-        ),
-        message_id=message_id,
-    ).text
-
-
-def run(args: str, context: dict) -> dict[str, Any]:
+def run(args: str, context: ToolContext | dict[str, Any]) -> dict[str, Any]:
     text = (args or "").strip()
     if not text:
         raise ToolError(USAGE)
     if text.lower() == "help":
         return {"text": HELP, "meta": {"tool": NAME, "help": True}}
 
-    catalog = (context.get("reference") or {}).get("creatures") or []
-    try:
-        creature = find_creature(text, catalog)
-    except CreatureLookupError as exc:
-        raise ToolError(str(exc)) from None
+    if isinstance(context, ToolContext):
+        services = context.services
+        message_id = context.message_id
+    else:
+        services = context.get("services")
+        raw_mid = context.get("message_id")
+        message_id = raw_mid if isinstance(raw_mid, str) else None
+
+    creature = None
+    if services is not None and services.reference is not None:
+        creature = services.reference.find_creature(text)
+
     if creature is not None:
         rendered = render_stat_block(creature)
         logger.info(
@@ -68,11 +65,13 @@ def run(args: str, context: dict) -> dict[str, Any]:
             "meta": {"tool": NAME, "source": "creatures", "creature_ids": [creature.id]},
         }
 
-    message_id = context.get("message_id")
-    reply = _submit_workflow(
-        context["inference"],
+    if services is None or services.inference is None:
+        raise ToolError("Monster lookup service is unavailable.")
+
+    reply = services.inference.generate_text(
         build_monster_prompt(text),
-        message_id if isinstance(message_id, str) else None,
+        role=InferenceRole.NARRATION,
+        message_id=message_id,
     )
     logger.info(
         "monster.lookup",

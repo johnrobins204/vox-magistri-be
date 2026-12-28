@@ -18,7 +18,7 @@ from app.intelligence.encounter_schema import (
 from app.intelligence.encounter_schema import TOOL_SCHEMA as TOOL_SCHEMA
 from app.intelligence.encounter_schema import EncounterSpec, parse_cr
 from app.intelligence.intent_models import IntentResult
-from app.intelligence.tools import ToolError
+from app.intelligence.tools.sdk import ToolContext, ToolError
 from app.reference.creatures import Creature
 
 NAME = "encounter"
@@ -84,7 +84,8 @@ def run(args: str, context: Any) -> dict[str, Any]:
     if not candidates:
         raise ToolError(_NO_MATCHES)
 
-    rng = cast(CreatureRng, context.get("rng") or _DEFAULT_RNG)
+    raw_rng = context.rng if isinstance(context, ToolContext) else context.get("rng")
+    rng = cast(CreatureRng, raw_rng or _DEFAULT_RNG)
     creature = rng.choice(candidates)
     return {
         "text": _render_creature(creature, spec),
@@ -102,7 +103,7 @@ def run(args: str, context: Any) -> dict[str, Any]:
 
 
 def _resolve_spec(args: str, context: Any) -> EncounterSpec:
-    intent = context.get("intent")
+    intent = context.intent if isinstance(context, ToolContext) else context.get("intent")
     if intent is None:
         return _parse_args(args)
     if isinstance(intent, EncounterSpec):
@@ -181,12 +182,19 @@ def _parse_args(args: str) -> EncounterSpec:
 
 
 def _catalog(context: Any) -> list[Creature]:
-    reference = context.get("reference")
+    if isinstance(context, ToolContext):
+        services = context.services
+    elif isinstance(context, Mapping):
+        services = context.get("services")
+    else:
+        services = None
 
-    if not isinstance(reference, Mapping):
+    if services is not None and services.reference is not None:
+        creatures = services.reference.creatures()
+    elif isinstance(context, Mapping) and isinstance(context.get("reference"), Mapping):
+        creatures = context["reference"].get("creatures")
+    else:
         raise ToolError(_CATALOG_MISSING)
-
-    creatures = reference.get("creatures")
 
     if not isinstance(creatures, Sequence) or not creatures:
         raise ToolError(_CATALOG_MISSING)

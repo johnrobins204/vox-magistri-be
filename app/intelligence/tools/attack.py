@@ -18,8 +18,8 @@ from app.intelligence.character_mods import (
     weapon_ability,
 )
 from app.intelligence.tools import ToolError
+from app.intelligence.tools.sdk import ToolContext
 from app.intelligence.tools.roll import MAX_DICE_PER_TERM, MAX_SIDES, MIN_SIDES, evaluate
-from app.services.action_economy.action_economy_transitions import ActionEconomyError
 
 NAME = "attack"
 DESCRIPTION = "Make an attack with a weapon."
@@ -49,10 +49,11 @@ def run(args: str, context: dict) -> dict[str, Any]:
     name, ac = _parse(args)
     weapon = _lookup(name, _catalog(context))
     _check_damage(weapon)
-    character = require_character(context)
+    char_ctx = {"character": context.character} if isinstance(context, ToolContext) else context
+    character = require_character(char_ctx)
     ability, modifier = weapon_ability(list(weapon.properties), ability_modifiers(character))
     pending_target = _preflight_combat(context, character)
-    rng = context.get("rng")
+    rng = context.rng if isinstance(context, ToolContext) else context.get("rng")
     if rng is None:
         rng = _DEFAULT_RNG
 
@@ -85,7 +86,7 @@ def run(args: str, context: dict) -> dict[str, Any]:
     elif (
         hit is True
         and (not isinstance(damage, int) or damage <= 0)
-        and context.get("action_economy") is not None
+        and _has_combat(context)
     ):
         raise ToolError("Damage must be a positive integer.")
 
@@ -168,9 +169,27 @@ def _parse(args: str) -> tuple[str, int | None]:
     return name, ac
 
 
-def _catalog(context: dict) -> list:
-    reference = context.get("reference") or {}
-    return reference.get("weapons") or []
+def _services(context: ToolContext | dict):
+    if isinstance(context, ToolContext):
+        return context.services
+    return context.get("services")
+
+
+def _has_combat(context: ToolContext | dict) -> bool:
+    services = _services(context)
+    if services is not None and getattr(services, "combat", None) is not None:
+        return True
+    return isinstance(context, dict) and context.get("action_economy") is not None
+
+
+def _catalog(context: ToolContext | dict) -> list:
+    services = _services(context)
+    if services is not None and getattr(services, "reference", None) is not None:
+        return list(services.reference.weapons())
+    if isinstance(context, dict):
+        reference = context.get("reference") or {}
+        return reference.get("weapons") or []
+    return []
 
 
 def _norm(text: str) -> str:
@@ -254,11 +273,20 @@ def _preview_attack_action(
             character=character,
             resolve=False,
         )
-    except (ActionEconomyError, KeyError, ValueError) as exc:
+    except (KeyError, ValueError) as exc:
         raise ToolError(str(exc)) from exc
+    except Exception as exc:
+        if type(exc).__name__ == "ActionEconomyError":
+            raise ToolError(str(exc)) from exc
+        raise
 
 
-def _preflight_combat(context: dict, character) -> str | None:
+def _preflight_combat(context: ToolContext | dict, character) -> str | None:
+    services = _services(context)
+    if services is not None and getattr(services, "combat", None) is not None:
+        return services.combat.preflight_attack(character=character)
+    if not isinstance(context, dict):
+        return None
     economy = context.get("action_economy")
     if economy is None:
         return None

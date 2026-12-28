@@ -4,16 +4,34 @@ import threading
 import pytest
 from fastapi.testclient import TestClient
 
+from app.config import Settings
 from app.factory import create_app
+from app.intelligence.client import ChatRequestOptions, ModelOptions
 from app.intelligence.tools import monster
 from app.reference.rules import Rule
 from app.repos import SqliteSessionStore, make_default_repos
 from app.services import inference_service as inference_service_module
 from app.services.build_services import build_services
-from app.services.inference_service import InferenceCancelled, InferenceEvent
+from app.services.inference_service import (
+    InferenceCancelled,
+    InferenceEvent,
+    OllamaInferenceService,
+)
 from app.services.tool_service import ToolService
-from app.type_defs import InferenceEventKind
-from tests.fixtures.session_helpers import make_stub_service, wait_idle
+from app.type_defs import InferenceEventKind, InferenceRole
+from tests.fixtures.session_helpers import wait_idle
+
+
+def make_stub_service(tool_service=None) -> OllamaInferenceService:
+    settings = Settings(
+        ollama={
+            "base_url": "http://127.0.0.1:1",
+            "active_model": "stub",
+            "timeout_seconds": 1.0,
+        },
+        llm_models={"models": {"stub": {}}},
+    )
+    return OllamaInferenceService(settings, tool_service=tool_service)
 
 
 @pytest.fixture
@@ -30,6 +48,86 @@ def service():
     svc = make_stub_service()
     yield svc
     asyncio.run(svc.shutdown())
+
+
+@pytest.fixture
+def profiled_service():
+    settings = Settings(
+        ollama={
+            "active_model": "active",
+            "verifier_model": "verifier",
+            "keep_alive": "10m",
+        },
+        llm_models={
+            "defaults": {
+                "num_ctx": 4096,
+                "narration_temperature": 0.8,
+                "think": "low",
+                "options": {"top_p": 0.9, "seed": 7},
+            },
+            "models": {
+                "active": {
+                    "num_ctx": 8192,
+                    "narration_temperature": 0.6,
+                    "options": {"top_k": 40},
+                },
+                "verifier": {
+                    "adjudication_temperature": 0.0,
+                    "think": True,
+                    "options": {"top_p": 0.7, "min_p": 0.05},
+                },
+            },
+        },
+    )
+    svc = OllamaInferenceService(settings)
+    yield svc
+    asyncio.run(svc.shutdown())
+
+
+def test_worker_chat_stream_uses_exact_resolved_narration_profile(
+    profiled_service, store, monkeypatch
+):
+    calls = []
+
+    def chat(*args, **kwargs):
+        pytest.fail("worker chat bypassed chat_stream")
+
+    def chat_stream(messages, **kwargs):
+        calls.append(kwargs)
+        return iter(["profiled", " reply"])
+
+    monkeypatch.setattr(profiled_service._client, "chat", chat)
+    monkeypatch.setattr(profiled_service._client, "chat_stream", chat_stream)
+    subscriber = profiled_service.subscribe("u1")
+
+    assert profiled_service.enqueue(session_id="s1", message_id="u1", prompt="hello", store=store)
+    wait_idle(profiled_service)
+
+    assert calls == [
+        {
+            "model": "active",
+            "request_options": ChatRequestOptions(
+                options=ModelOptions(
+                    temperature=0.6,
+                    top_p=0.9,
+                    top_k=40,
+                    num_ctx=8192,
+                    seed=7,
+                ),
+                keep_alive="10m",
+                think="low",
+            ),
+        }
+    ]
+    assert [event.text for event in subscriber.drain()] == ["profiled", " reply", None]
+    assert (
+        next(m for m in store.list_messages("s1") if m["role"] == "assistant")["content"]
+        == "profiled reply"
+    )
+    assert (
+        profiled_service.resolve_profile(InferenceRole.NARRATION).request_options
+        == calls[0]["request_options"]
+    )
 
 
 def test_worker_chat_stream_persists_only_final_reply(service, store, monkeypatch):

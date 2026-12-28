@@ -8,6 +8,7 @@ from typing import Protocol
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.intelligence.prompts import build_query_expansion_prompt, build_rules_prompt
+from app.type_defs import InferenceRole
 
 MAX_EXPANSION_TERMS = 5
 MAX_EXPANSION_TERM_CHARS = 80
@@ -54,6 +55,8 @@ class RulesChatProvider(Protocol):
         self,
         messages: list[dict[str, str]],
         emit_token: Callable[[str], None],
+        *,
+        role: InferenceRole,
     ) -> str: ...
 
 
@@ -73,11 +76,13 @@ def _query_expansion_step(
     value: BaseModel,
     provider: RulesChatProvider,
     _emit_token: Callable[[str], None],
+    role: InferenceRole,
 ) -> RulesQueryExpansionOutput:
     step_input = RulesQueryExpansionInput.model_validate(value)
     text = provider.chat(
         [{"role": "user", "content": build_query_expansion_prompt(step_input.question)}],
         lambda _token: None,
+        role=role,
     )
     if not isinstance(text, str):
         raise TypeError("query expansion returned non-text output")
@@ -96,11 +101,13 @@ def _training_fallback_step(
     value: BaseModel,
     provider: RulesChatProvider,
     emit_token: Callable[[str], None],
+    role: InferenceRole,
 ) -> RulesTrainingFallbackOutput:
     step_input = RulesTrainingFallbackInput.model_validate(value)
     text = provider.chat(
         [{"role": "user", "content": build_rules_prompt(step_input.question, [])}],
         lambda _token: None,
+        role=role,
     )
     if not isinstance(text, str) or not text.strip():
         raise ValueError("training fallback returned empty output")

@@ -33,6 +33,7 @@ from app.services.adjudication_pipeline import (
     _narration_fallback,
     _narration_step,
 )
+from app.type_defs import InferenceRole
 
 
 class WorkflowProvider(Protocol):
@@ -40,10 +41,15 @@ class WorkflowProvider(Protocol):
         self,
         messages: list[dict[str, str]],
         emit_token: Callable[[str], None],
+        *,
+        role: InferenceRole,
     ) -> str: ...
 
 
-StepRunner = Callable[[BaseModel, WorkflowProvider, Callable[[str], None]], BaseModel]
+StepRunner = Callable[
+    [BaseModel, WorkflowProvider, Callable[[str], None], InferenceRole],
+    BaseModel,
+]
 StepFallback = Callable[[BaseModel, Exception], BaseModel]
 
 
@@ -67,18 +73,25 @@ def _plain_chat_step(
     provider: WorkflowProvider,
     *,
     emit_token: Callable[[str], None],
+    role: InferenceRole,
 ) -> PlainChatOutput:
     chat_input = PlainChatInput.model_validate(value)
     messages = [message.model_dump() for message in chat_input.messages]
-    return PlainChatOutput(text=provider.chat(messages, emit_token))
+    return PlainChatOutput(text=provider.chat(messages, emit_token, role=role))
 
 
 def _plain_chat_runner(
     value: BaseModel,
     provider: WorkflowProvider,
     emit_token: Callable[[str], None],
+    role: InferenceRole,
 ) -> PlainChatOutput:
-    return _plain_chat_step(value, provider, emit_token=emit_token)
+    return _plain_chat_step(
+        value,
+        provider,
+        emit_token=emit_token,
+        role=role,
+    )
 
 
 _STEP_DEFINITIONS: dict[
@@ -114,16 +127,38 @@ _STEP_DEFINITIONS: dict[
 STEP_REGISTRY = MappingProxyType(_STEP_DEFINITIONS)
 
 _WORKFLOW_DEFINITIONS: dict[str, tuple[StepDeclaration, ...]] = {
-    "plain_chat": (StepDeclaration(name="plain_chat.generate"),),
+    "plain_chat": (
+        StepDeclaration(
+            name="plain_chat.generate",
+            role=InferenceRole.NARRATION,
+        ),
+    ),
     "adjudication_narration": (
-        StepDeclaration(name="adjudication.adjudicate"),
-        StepDeclaration(name="adjudication.narrate", retries=1),
+        StepDeclaration(
+            name="adjudication.adjudicate",
+            role=InferenceRole.ADJUDICATION,
+        ),
+        StepDeclaration(
+            name="adjudication.narrate",
+            role=InferenceRole.NARRATION,
+            retries=1,
+        ),
     ),
     "rules_query_expansion": (
-        StepDeclaration(name="rules.query_expansion", generations=1, retries=1),
+        StepDeclaration(
+            name="rules.query_expansion",
+            role=InferenceRole.ADJUDICATION,
+            generations=1,
+            retries=1,
+        ),
     ),
     "rules_training_fallback": (
-        StepDeclaration(name="rules.training_fallback", generations=1, retries=1),
+        StepDeclaration(
+            name="rules.training_fallback",
+            role=InferenceRole.NARRATION,
+            generations=1,
+            retries=1,
+        ),
     ),
 }
 WORKFLOW_REGISTRY = MappingProxyType(_WORKFLOW_DEFINITIONS)

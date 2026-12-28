@@ -27,6 +27,11 @@ class InferenceEventKind(StrEnum):
     ERROR = "error"
 
 
+class InferenceRole(StrEnum):
+    ADJUDICATION = "adjudication"
+    NARRATION = "narration"
+
+
 class EntityKind(StrEnum):
     NPC = "npc"
     PLACE = "place"
@@ -238,17 +243,36 @@ class InferenceService(Protocol):
     def validate_token(self, token: str) -> bool: ...
     def queue_position(self, message_id: str) -> int | None: ...
     def estimate_wait(self, message_id: str) -> float | None: ...
-    def generate(self, prompt: str) -> str: ...
+    def resolve_profile(
+        self,
+        role: InferenceRole = InferenceRole.NARRATION,
+        request_options: Any | None = None,
+    ) -> Any: ...
+    def generate(
+        self,
+        prompt: str,
+        *,
+        role: InferenceRole = InferenceRole.NARRATION,
+        request_options: Any | None = None,
+    ) -> str: ...
     def submit_workflow(
         self,
         submission: "WorkflowSubmission",
         *,
         message_id: str | None = None,
+        role: InferenceRole = InferenceRole.NARRATION,
+        request_options: Any | None = None,
     ) -> "PlainChatOutput": ...
     def embed(self, text: str, *, model: str | None = None) -> list[float]: ...
     def probe_health(self) -> bool: ...
     async def generate_tokens(
-        self, *, prompt: str, session_id: str | None, message_id: str
+        self,
+        *,
+        prompt: str,
+        session_id: str | None,
+        message_id: str,
+        role: InferenceRole = InferenceRole.NARRATION,
+        request_options: Any | None = None,
     ) -> AsyncGenerator[str]: ...
     @property
     def model_loaded(self) -> bool: ...

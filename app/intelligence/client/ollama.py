@@ -114,6 +114,7 @@ class OllamaClient:
             "model": model_name,
             "messages": messages,
             "stream": False,
+            "think": False,
         }
         if request_options is not None:
             body.update(request_options.to_payload())

@@ -29,6 +29,7 @@ from app.intelligence.character_mods import (
     require_character,
 )
 from app.intelligence.tools import ToolError
+from app.intelligence.tools.sdk import ToolContext
 
 NAME = "roll"
 DESCRIPTION = "Roll dice, e.g. 2d6+3 (a bare /roll rolls 1d20)."
@@ -65,16 +66,22 @@ _TERM_RE = re.compile(
 )
 
 
-def run(args: str, context: dict) -> dict[str, Any]:
+def _character_context(context: ToolContext | dict) -> dict[str, Any]:
+    if isinstance(context, ToolContext):
+        return {"character": context.character}
+    return context
+
+
+def run(args: str, context: ToolContext | dict) -> dict[str, Any]:
     if args.strip().lower() == "help":
         return {"text": HELP, "meta": {"tool": NAME, "help": True}}
-    rng = context.get("rng")
+    rng = context.rng if isinstance(context, ToolContext) else context.get("rng")
     if rng is None:
         rng = _DEFAULT_RNG
     normalized, specs = _prepare(args)
     mods = None
     if any(spec["kind"] == "ability" for spec in specs):
-        mods = ability_modifiers(require_character(context))
+        mods = ability_modifiers(require_character(_character_context(context)))
     return _roll(normalized, specs, rng, mods)
 
 
@@ -84,7 +91,7 @@ def preflight(args: str, context: dict) -> dict[str, Any]:
         return {"text": HELP, "meta": {"tool": NAME, "help": True, "preflight": True}}
     normalized, specs = _prepare(args)
     if any(spec["kind"] == "ability" for spec in specs):
-        ability_modifiers(require_character(context))
+        ability_modifiers(require_character(_character_context(context)))
     return {
         "text": normalized,
         "meta": {"tool": NAME, "expression": normalized, "preflight": True},

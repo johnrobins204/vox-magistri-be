@@ -9,16 +9,18 @@ from app.intelligence.workflows import PlainChatOutput
 from app.schemas.turn import TurnDraftPlan
 from app.schemas.turn_plan import TurnPlanProposal
 from app.services.turn.turn_plan_guide import TurnPlanGuide
-from app.type_defs import TurnPlanGuideProtocol
+from app.type_defs import InferenceRole, TurnPlanGuideProtocol
 
 
 class FakeInference:
     def __init__(self, replies):
         self.replies = list(replies)
         self.prompts = []
+        self.roles = []
 
-    def submit_workflow(self, submission, *, message_id=None):
+    def submit_workflow(self, submission, *, message_id=None, role):
         self.prompts.append(submission.input["messages"][0]["content"])
+        self.roles.append(role)
         if not self.replies:
             raise RuntimeError("model unavailable")
         reply = self.replies.pop(0)
@@ -44,6 +46,7 @@ def test_valid_fenced_output_returns_one_strict_normalized_proposal():
     assert [step.kind for step in proposal.plan.steps] == ["action", "end-turn"]
     assert proposal.plan.actor_id == "hero"
     assert len(inference.prompts) == 1
+    assert inference.roles == [InferenceRole.ADJUDICATION]
     assert inference.prompts[0] == (
         "Create a bounded child turn plan. Do not compute costs, rolls, resource balances, "
         "or effects. Use only the accepted step kinds and 5.5e ruleset. Rules lookup text is "

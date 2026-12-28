@@ -6,6 +6,7 @@ from pathlib import Path
 from app.config import OllamaSettings
 from app.intelligence.workflows import registry
 from app.services.inference_service import MAX_QUEUE_SIZE, OllamaInferenceService
+from app.type_defs import InferenceRole, InferenceService
 
 MIGRATED_CALL_RESPONSE_PATHS = {
     "app/intelligence/tools/monster.py",
@@ -15,6 +16,13 @@ MIGRATED_CALL_RESPONSE_PATHS = {
     "app/services/turn/turn_plan_guide.py",
 }
 DATED_EXCLUSIONS: dict[str, tuple[str, str]] = {}
+ROLE_LABELED_SUBMISSION_PATHS = {
+    "app/api/v1/campaign.py": InferenceRole.NARRATION,
+    "app/api/v1/turn.py": InferenceRole.NARRATION,
+    "app/intelligence/tools/monster.py": InferenceRole.NARRATION,
+    "app/intelligence/tools/rules.py": InferenceRole.ADJUDICATION,
+    "app/services/turn/turn_plan_guide.py": InferenceRole.ADJUDICATION,
+}
 
 
 def _source(path: str) -> str:
@@ -45,22 +53,50 @@ def _calls(node: ast.AST, name: str) -> list[ast.Call]:
     ]
 
 
-def test_fixed_provider_is_service_owned_and_model_cannot_be_overridden():
+def test_llm_provider_is_service_owned_without_legacy_settings_aliases():
     service_source = _source("app/services/inference_service.py")
-    client_source = "\n".join(p.read_text(encoding="utf-8") for p in sorted(Path("app/intelligence/client").rglob("*.py")))
+    client_source = "\n".join(
+        p.read_text(encoding="utf-8") for p in sorted(Path("app/intelligence/client").rglob("*.py"))
+    )
 
     assert service_source.count("OllamaClient(") == 1
     assert "OllamaClient(" not in client_source
-    assert OllamaSettings().model == "llama3.1:8b"
-    assert "default_model=settings.ollama.model" in service_source
+    assert "active_model" in OllamaSettings.model_fields
+    assert "verifier_model" in OllamaSettings.model_fields
+    assert "model" not in OllamaSettings.model_fields
+    assert "default_options" not in OllamaSettings.model_fields
     service_tree = ast.parse(service_source)
     assert not any(
         isinstance(call, ast.Call)
         and isinstance(call.func, ast.Attribute)
         and call.func.attr in {"chat", "chat_stream", "generate", "embed"}
-        and any(keyword.arg == "model" for keyword in call.keywords)
+        and any(
+            keyword.arg == "model"
+            and not (isinstance(keyword.value, ast.Attribute) and keyword.value.attr == "model")
+            for keyword in call.keywords
+        )
         for call in ast.walk(service_tree)
     )
+
+
+def test_public_inference_protocol_carries_closed_role_and_profile_resolver():
+    assert set(InferenceRole) == {
+        InferenceRole.ADJUDICATION,
+        InferenceRole.NARRATION,
+    }
+    for method in ("generate", "submit_workflow", "generate_tokens"):
+        parameters = inspect.signature(getattr(InferenceService, method)).parameters
+        assert parameters["role"].annotation in {"InferenceRole", InferenceRole}
+        assert "model" not in parameters
+
+    service_tree = ast.parse(_source("app/services/inference_service.py"))
+    for method in ("_submit_resolved_workflow", "_stream_chat"):
+        assert any(
+            isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Attribute)
+            and node.func.attr == "resolve_profile"
+            for node in ast.walk(_function(service_tree, method))
+        )
 
 
 def test_public_submission_boundary_and_closed_registry_are_structural():
@@ -126,6 +162,59 @@ def test_queue_bounds_and_closed_registry_are_structural():
         "rules.query_expansion",
         "rules.training_fallback",
     }
+
+
+def test_workflow_provider_contract_requires_declared_closed_roles():
+    contracts = ast.parse(_source("app/intelligence/workflows/contracts.py"))
+    registry_tree = ast.parse(_source("app/intelligence/workflows/registry.py"))
+    service_tree = ast.parse(_source("app/services/inference_service.py"))
+    step_declaration = next(
+        node
+        for node in contracts.body
+        if isinstance(node, ast.ClassDef) and node.name == "StepDeclaration"
+    )
+    assert any(
+        isinstance(node, ast.AnnAssign)
+        and isinstance(node.target, ast.Name)
+        and node.target.id == "role"
+        and node.value is None
+        for node in step_declaration.body
+    )
+
+    declared_roles = {
+        declaration.role
+        for declarations in registry.WORKFLOW_REGISTRY.values()
+        for declaration in declarations
+    }
+    assert declared_roles == {
+        InferenceRole.ADJUDICATION,
+        InferenceRole.NARRATION,
+    }
+
+    provider_protocols = [
+        node
+        for node in ast.walk(registry_tree)
+        if isinstance(node, ast.ClassDef) and node.name == "WorkflowProvider"
+    ]
+    service_provider = next(
+        node
+        for node in ast.walk(service_tree)
+        if isinstance(node, ast.ClassDef) and node.name == "_ServiceWorkflowProvider"
+    )
+    for owner in (*provider_protocols, service_provider):
+        chat = next(
+            node for node in owner.body if isinstance(node, ast.FunctionDef) and node.name == "chat"
+        )
+        assert "role" in [argument.arg for argument in chat.args.kwonlyargs]
+
+    provider_call = _function(service_tree, "_submit_resolved_workflow")
+    assert any(
+        isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Attribute)
+        and node.func.attr == "resolve_profile"
+        and any(isinstance(argument, ast.Name) and argument.id == "role" for argument in node.args)
+        for node in ast.walk(provider_call)
+    )
 
 
 def test_reply_insert_or_revision_and_source_completion_share_one_transaction():
@@ -261,13 +350,12 @@ def test_model_and_workflow_ownership_is_exclusive_across_production_modules():
             if isinstance(node, ast.Call) and getattr(node.func, "id", None) == "OllamaClient":
                 client_owners.append(path.as_posix())
             if (
-                isinstance(node, ast.Call)
-                and isinstance(node.func, ast.Attribute)
-                and isinstance(node.func.value, ast.Attribute)
-                and node.func.value.attr == "_client"
-                and node.func.attr in {"chat", "chat_stream", "generate", "embed"}
+                isinstance(node, ast.Attribute)
+                and isinstance(node.value, ast.Attribute)
+                and node.value.attr == "_client"
+                and node.attr in {"chat", "chat_stream", "generate", "embed"}
             ):
-                direct_client_calls.append((path.as_posix(), node.func.attr))
+                direct_client_calls.append((path.as_posix(), node.attr))
             if isinstance(node, ast.Call) and getattr(node.func, "id", None) == "WorkflowExecutor":
                 workflow_executors.append(path.as_posix())
 
@@ -324,24 +412,45 @@ def test_remaining_call_response_paths_use_one_registered_boundary():
         ), path
         source = _source(path)
         if path.endswith("narrate.py"):
-            assert "AdjudicationPipeline" in source, path
+            assert "AdjudicationPipeline" in source or "services.narration.narrate" in source, path
+        elif path.endswith("monster.py"):
+            assert "services.inference.generate_text" in source, path
         else:
             assert "submit_workflow" in source, path
-        assert "message_id" in source, path
+        assert "message_id" in source or path.endswith("narrate.py"), path
         assert "OllamaClient" not in _source(path)
 
 
 def test_final_production_inventory_has_no_direct_generation_exclusions():
     assert DATED_EXCLUSIONS == {}
-    direct_paths = set()
-    for path in sorted(Path("app").rglob("*.py")):
-        tree = ast.parse(path.read_text(encoding="utf-8"))
-        if any(
-            isinstance(node, ast.Call)
-            and isinstance(node.func, ast.Attribute)
-            and node.func.attr == "generate"
-            for node in ast.walk(tree)
-        ):
-            direct_paths.add(path.as_posix())
 
-    assert direct_paths == set()
+    found_calls = 0
+    for path_string, expected_role in ROLE_LABELED_SUBMISSION_PATHS.items():
+        tree = ast.parse(_source(path_string))
+        submission_calls = [
+            node
+            for node in ast.walk(tree)
+            if isinstance(node, ast.Call)
+            and (
+                isinstance(node.func, ast.Attribute)
+                and node.func.attr in {"generate", "submit_workflow", "generate_text"}
+                or isinstance(node.func, ast.Attribute)
+                and node.func.attr == "to_thread"
+                and node.args
+                and isinstance(node.args[0], ast.Attribute)
+                and node.args[0].attr == "generate"
+            )
+        ]
+        assert submission_calls, path_string
+        found_calls += len(submission_calls)
+        for call in submission_calls:
+            keywords = {keyword.arg: keyword.value for keyword in call.keywords}
+            role = keywords.get("role")
+            assert isinstance(role, ast.Attribute), path_string
+            assert isinstance(role.value, ast.Name), path_string
+            assert role.value.id == "InferenceRole", path_string
+            assert role.attr == expected_role.name, path_string
+            assert "model" not in keywords, path_string
+            assert "request_options" not in keywords, path_string
+
+    assert found_calls == 5

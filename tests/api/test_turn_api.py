@@ -1,5 +1,6 @@
 from app.intelligence.workflows import PlainChatOutput
 from app.models.character import Character
+from app.type_defs import InferenceRole
 
 AUTH = {"Authorization": "Bearer dev"}
 
@@ -14,10 +15,14 @@ OPENING_CHARACTER = Character.model_validate(
 
 
 def test_opening_is_grounded_persisted_and_idempotent(client, app, monkeypatch):
-    real_inference = None
-    for name in ("inference",):
-        real_inference = app.state.services.get(name)
-    monkeypatch.setattr(real_inference, "generate", lambda prompt: "Grounded opening")
+    real_inference = app.state.services["inference"]
+    roles = []
+
+    def generate(prompt, *, role):
+        roles.append(role)
+        return "Grounded opening"
+
+    monkeypatch.setattr(real_inference, "generate", generate)
 
     created = client.post(
         "/api/v1/sessions",
@@ -61,6 +66,7 @@ def test_opening_is_grounded_persisted_and_idempotent(client, app, monkeypatch):
     assert len(assistants) == 1
     assert assistants[0]["meta"]["kind"] == "narrative"
     assert "reply_to" not in assistants[0]["meta"]
+    assert roles == [InferenceRole.NARRATION]
 
 
 def test_opening_uses_exact_fresh_setup_entities_in_order(client, app, monkeypatch):
@@ -86,7 +92,8 @@ def test_opening_uses_exact_fresh_setup_entities_in_order(client, app, monkeypat
     world.update_entity(first["id"], {"name": "Fresh First", "notes": "fresh first notes"})
     seen = {}
 
-    def generate(prompt):
+    def generate(prompt, *, role):
+        assert role == InferenceRole.NARRATION
         seen["prompt"] = prompt
         return "Campaign opening"
 
@@ -133,7 +140,8 @@ def test_opening_model_failure_is_502_and_retry_creates_one(client, app, monkeyp
     session_id = created.json()["session_id"]
     inference = app.state.services["inference"]
 
-    def fail(prompt):
+    def fail(prompt, *, role):
+        assert role == InferenceRole.NARRATION
         raise RuntimeError("model unavailable")
 
     monkeypatch.setattr(inference, "generate", fail)
@@ -146,7 +154,11 @@ def test_opening_model_failure_is_502_and_retry_creates_one(client, app, monkeyp
     ]
     assert not [message for message in messages if message["role"] == "assistant"]
 
-    monkeypatch.setattr(inference, "generate", lambda prompt: "Recovered opening")
+    monkeypatch.setattr(
+        inference,
+        "generate",
+        lambda prompt, *, role: "Recovered opening" if role == InferenceRole.NARRATION else None,
+    )
     first = client.post(f"/api/v1/sessions/{session_id}/opening", headers=AUTH)
     second = client.post(f"/api/v1/sessions/{session_id}/opening", headers=AUTH)
     assert first.status_code == 200
@@ -175,7 +187,8 @@ def test_opening_locks_are_removed_after_success_failure_and_404(client, app, mo
     ]
     calls = 0
 
-    def generate(prompt):
+    def generate(prompt, *, role):
+        assert role == InferenceRole.NARRATION
         nonlocal calls
         calls += 1
         if calls % 2:
@@ -208,7 +221,8 @@ def test_concurrent_opening_calls_persist_one_narrative(client, app, monkeypatch
     inference = app.state.services["inference"]
     calls = {"count": 0}
 
-    def generate(prompt):
+    def generate(prompt, *, role):
+        assert role == InferenceRole.NARRATION
         calls["count"] += 1
         time.sleep(0.05)
         return "One persisted opening"
@@ -300,7 +314,8 @@ def test_distinct_session_openings_are_not_serialized(client, app, monkeypatch):
     ]
     both_started = threading.Barrier(2)
 
-    def generate(prompt):
+    def generate(prompt, *, role):
+        assert role == InferenceRole.NARRATION
         both_started.wait(timeout=2)
         return "Independent opening"
 
@@ -495,7 +510,8 @@ def test_missing_client_plan_uses_production_wiring_for_one_server_proposal(
     inference = app.state.services["inference"]
     calls = []
 
-    def propose(submission, *, message_id=None):
+    def propose(submission, *, message_id=None, role):
+        assert role == InferenceRole.ADJUDICATION
         calls.append(submission.input["messages"][0]["content"])
         return PlainChatOutput(
             text="""```json

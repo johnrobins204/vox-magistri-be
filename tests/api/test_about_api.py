@@ -1,10 +1,15 @@
 import json
 
+import pytest
+from pydantic import ValidationError
+
 from app.config import get_settings
+from app.schemas.v1 import AboutMetadata
 
 
-def test_about_contract_reports_effective_model(client, monkeypatch):
-    monkeypatch.setenv("VOX_MAGISTRI_OLLAMA__MODEL", "qwen3:test")
+def test_llm_meta_01_about_reports_only_effective_role_models(client, monkeypatch):
+    monkeypatch.setenv("VOX_MAGISTRI_OLLAMA__ACTIVE_MODEL", "qwen3.5:9b")
+    monkeypatch.setenv("VOX_MAGISTRI_OLLAMA__VERIFIER_MODEL", "ornith-1.5:9b")
     get_settings.cache_clear()
 
     response = client.get("/api/v1/about")
@@ -13,16 +18,68 @@ def test_about_contract_reports_effective_model(client, monkeypatch):
     assert set(response.json()) == {
         "application_name",
         "application_version",
-        "ollama_model",
+        "ollama_active_model",
+        "ollama_verifier_model",
         "python_version",
         "fastapi_version",
         "pydantic_version",
         "react_version",
         "vite_version",
     }
-    assert response.json()["ollama_model"] == "qwen3:test"
+    assert response.json()["ollama_active_model"] == "qwen3.5:9b"
+    assert response.json()["ollama_verifier_model"] == "ornith-1.5:9b"
 
     get_settings.cache_clear()
+
+
+def test_llm_meta_01_null_verifier_reports_effective_active_model(client, monkeypatch):
+    monkeypatch.setenv("VOX_MAGISTRI_OLLAMA__ACTIVE_MODEL", "qwen3.5:9b")
+    monkeypatch.setenv("VOX_MAGISTRI_OLLAMA__VERIFIER_MODEL", "")
+    get_settings.cache_clear()
+
+    body = client.get("/api/v1/about").json()
+
+    assert body["ollama_active_model"] == "qwen3.5:9b"
+    assert body["ollama_verifier_model"] == "qwen3.5:9b"
+
+    get_settings.cache_clear()
+
+
+@pytest.mark.parametrize("missing_field", ["ollama_active_model", "ollama_verifier_model"])
+def test_llm_meta_02_about_response_model_rejects_missing_current_fields(missing_field):
+    payload = {
+        "application_name": "Vox Magistri",
+        "application_version": "0.1.0",
+        "ollama_active_model": "active",
+        "ollama_verifier_model": "verifier",
+        "python_version": None,
+        "fastapi_version": None,
+        "pydantic_version": None,
+        "react_version": None,
+        "vite_version": None,
+    }
+    del payload[missing_field]
+
+    with pytest.raises(ValidationError):
+        AboutMetadata.model_validate(payload)
+
+
+def test_llm_meta_02_about_response_model_rejects_legacy_field():
+    payload = {
+        "application_name": "Vox Magistri",
+        "application_version": "0.1.0",
+        "ollama_model": "legacy",
+        "ollama_active_model": "active",
+        "ollama_verifier_model": "verifier",
+        "python_version": None,
+        "fastapi_version": None,
+        "pydantic_version": None,
+        "react_version": None,
+        "vite_version": None,
+    }
+
+    with pytest.raises(ValidationError):
+        AboutMetadata.model_validate(payload)
 
 
 def test_about_versions_resolve_from_checked_in_sources(client):

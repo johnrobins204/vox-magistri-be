@@ -8,7 +8,7 @@ from app.intelligence.turn_plan import PlanningError, parse_turn_plan_output
 from app.intelligence.workflows import WorkflowSubmission
 from app.schemas.turn_plan import TurnPlanLookup, TurnPlanProposal
 from app.services.logger import get_logger
-from app.type_defs import InferenceService, ToolServiceProtocol
+from app.type_defs import InferenceRole, InferenceService, ToolServiceProtocol
 
 MAX_INTENT_CHARS = 4000
 MAX_LOOKUP_CHARS = 2000
@@ -23,6 +23,7 @@ def _submit_workflow(inference, prompt: str, message_id: str | None) -> str:
             input={"messages": [{"role": "user", "content": prompt}]},
         ),
         message_id=message_id,
+        role=InferenceRole.ADJUDICATION,
     ).text
 
 
@@ -73,9 +74,7 @@ class TurnPlanGuide:
             )
         return None
 
-    def _resolve_lookup(
-        self, intent: str
-    ) -> tuple[str, TurnPlanLookup | None, str | None]:
+    def _resolve_lookup(self, intent: str) -> tuple[str, TurnPlanLookup | None, str | None]:
         lookup_query = self._approved_rules_query(intent)
         if lookup_query is None or self.rules_lookup is None:
             return "", None, None

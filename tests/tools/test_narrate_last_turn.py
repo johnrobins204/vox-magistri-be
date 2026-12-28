@@ -1,3 +1,4 @@
+from app.services.tool_sdk_adapters import build_tool_services
 import copy
 
 import pytest
@@ -57,7 +58,7 @@ class Inference(WorkflowInference):
         self.error = error
         self.calls = []
 
-    def chat(self, messages, emit_token):
+    def chat(self, messages, emit_token, *, role=None):
         self.calls.append(messages[0]["content"])
         if self.error:
             raise self.error
@@ -134,7 +135,7 @@ def test_last_turn_selects_latest_and_excludes_admin_draft_and_commands():
 
     result = run(
         " LAST-TURN ",
-        {"store": store, "session_id": "s-1", "inference": inference},
+        {"store": store, "session_id": "s-1", "inference": inference, "services": build_tool_services({"store": store, "session_id": "s-1", "inference": inference})},
     )
 
     assert result["meta"]["turn_identity"] == "turn-new"
@@ -161,7 +162,7 @@ def test_last_turn_success_preserves_authoritative_state_without_mutation():
 
     result = run(
         "last-turn",
-        {"store": store, "session_id": "s-1", "inference": inference},
+        {"store": store, "session_id": "s-1", "inference": inference, "services": build_tool_services({"store": store, "session_id": "s-1", "inference": inference})},
     )
 
     assert result["text"] == "The hero moves."
@@ -186,7 +187,7 @@ def test_last_turn_failure_records_retryable_admin_error_without_recommit():
     with pytest.raises(ToolError, match="explicit narration failed"):
         run(
             "last-turn",
-            {"store": store, "session_id": "s-1", "inference": inference},
+            {"store": store, "session_id": "s-1", "inference": inference, "services": build_tool_services({"store": store, "session_id": "s-1", "inference": inference})},
         )
 
     assert len(inference.calls) == 3
@@ -209,7 +210,7 @@ def test_last_turn_adjudicator_fallback_still_narrates():
         def __init__(self):
             self.calls = []
 
-        def chat(self, messages, emit_token):
+        def chat(self, messages, emit_token, *, role=None):
             self.calls.append(messages[0]["content"])
             if len(self.calls) == 1:
                 return "not json"
@@ -220,7 +221,7 @@ def test_last_turn_adjudicator_fallback_still_narrates():
     inference = MixedInference()
     result = run(
         "last-turn",
-        {"store": store, "session_id": "s-1", "inference": inference},
+        {"store": store, "session_id": "s-1", "inference": inference, "services": build_tool_services({"store": store, "session_id": "s-1", "inference": inference})},
     )
 
     assert result["text"] == "The committed turn resolves."
@@ -236,7 +237,7 @@ def test_last_turn_narrator_fallback_is_retryable():
         def __init__(self):
             self.calls = []
 
-        def chat(self, messages, emit_token):
+        def chat(self, messages, emit_token, *, role=None):
             self.calls.append(messages[0]["content"])
             if len(self.calls) == 1:
                 return '{"outcome":"partial","reason":"The move remains uncertain.","targets":[],"consequences":[],"notes":null}'
@@ -246,7 +247,7 @@ def test_last_turn_narrator_fallback_is_retryable():
     with pytest.raises(ToolError, match="explicit narration failed"):
         run(
             "last-turn",
-            {"store": store, "session_id": "s-1", "inference": inference},
+            {"store": store, "session_id": "s-1", "inference": inference, "services": build_tool_services({"store": store, "session_id": "s-1", "inference": inference})},
         )
 
     assert len(inference.calls) == 3
@@ -264,7 +265,7 @@ def test_last_turn_no_committed_turn_has_no_model_or_message():
     with pytest.raises(ToolError, match="No committed turn is available"):
         run(
             "last-turn",
-            {"store": store, "session_id": "s-1", "inference": inference},
+            {"store": store, "session_id": "s-1", "inference": inference, "services": build_tool_services({"store": store, "session_id": "s-1", "inference": inference})},
         )
 
     assert inference.calls == []

@@ -5,6 +5,17 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
+from app.type_defs import InferenceRole
+
+
+@dataclass(frozen=True)
+class EffectiveInferenceProfile:
+    """Immutable service-resolved model and request metadata."""
+
+    role: InferenceRole
+    model: str
+    request_options: ChatRequestOptions
+
 
 @dataclass(frozen=True)
 class ModelOptions:
@@ -46,7 +57,12 @@ class ModelOptions:
     def merged_with(self, override):
         if override is None:
             return self
-        return type(self)(**{k: getattr(override, k) if getattr(override, k) is not None else getattr(self, k) for k in self.__dataclass_fields__})
+        return type(self)(
+            **{
+                k: getattr(override, k) if getattr(override, k) is not None else getattr(self, k)
+                for k in self.__dataclass_fields__
+            }
+        )
 
     def to_payload(self) -> dict[str, Any]:
         payload: dict[str, Any] = {}

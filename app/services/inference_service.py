@@ -16,6 +16,7 @@ from uuid import uuid4
 from pydantic import BaseModel
 
 from app.intelligence.client import ChatRequestOptions, ModelOptions, OllamaClient
+from app.intelligence.client.options import EffectiveInferenceProfile
 from app.intelligence.prompts import (
     build_sidechat_system_prompt,
     build_system_prompt,
@@ -48,7 +49,7 @@ from app.services.inference_prompt_builder import (
 )
 from app.services.logger import get_logger
 from app.services.world_mining import mine_reply
-from app.type_defs import InferenceEventKind, MessageKind
+from app.type_defs import InferenceEventKind, InferenceRole, MessageKind
 
 logger = get_logger(__name__)
 
@@ -64,7 +65,10 @@ class _MessageStatusUpdate:
 
 @dataclass(frozen=True)
 class _WorkflowExecutionSpec:
-    provider_call: Callable[[list[dict[str, str]], Callable[[str], None]], str]
+    provider_call: Callable[
+        [list[dict[str, str]], Callable[[str], None], InferenceRole],
+        str,
+    ]
     message_id: str | None
     commit: Callable[[object], None]
     emit_token: Callable[[str], None] | None = None
@@ -73,7 +77,10 @@ class _WorkflowExecutionSpec:
 class _ServiceWorkflowProvider:
     def __init__(
         self,
-        call: Callable[[list[dict[str, str]], Callable[[str], None]], str],
+        call: Callable[
+            [list[dict[str, str]], Callable[[str], None], InferenceRole],
+            str,
+        ],
     ) -> None:
         self._call = call
 
@@ -81,8 +88,10 @@ class _ServiceWorkflowProvider:
         self,
         messages: list[dict[str, str]],
         emit_token: Callable[[str], None],
+        *,
+        role: InferenceRole,
     ) -> str:
-        return self._call(messages, emit_token)
+        return self._call(messages, emit_token, role)
 
 
 class OllamaInferenceService:
@@ -106,18 +115,19 @@ class OllamaInferenceService:
         world_store=None,
         mention_stoplist: Iterable[str] | None = None,
     ):
-        # settings must provide ollama.base_url and ollama.model
+        self._active_model = settings.ollama.active_model
+        self._verifier_model = settings.ollama.verifier_model
         self._client = OllamaClient(
             base_url=settings.ollama.base_url,
-            default_model=settings.ollama.model,
+            default_model=self._active_model,
             timeout_seconds=settings.ollama.timeout_seconds,
             connect_timeout_seconds=settings.ollama.connect_timeout_seconds,
             probe_timeout_seconds=settings.ollama.probe_timeout_seconds,
             stream_timeout_seconds=settings.ollama.stream_timeout_seconds,
             shutdown_timeout_seconds=settings.ollama.shutdown_timeout_seconds,
         )
-        raw_opts = settings.ollama.default_options
-        self._default_model_options = ModelOptions.from_mapping(raw_opts.model_dump(exclude_none=True) if raw_opts else None)
+        self._llm_defaults = settings.llm_models.defaults.model_copy(deep=True)
+        self._llm_model_profiles = settings.llm_models.models.copy()
         self._default_keep_alive: str | int | None = settings.ollama.keep_alive
         self._embedding_model: str | None = settings.ollama.embedding_model
         self._embedding_dimensions: int | None = settings.ollama.embedding_dimensions
@@ -554,8 +564,8 @@ class OllamaInferenceService:
                 workflow,
                 submission,
                 _WorkflowExecutionSpec(
-                    provider_call=lambda chat_messages, _emit_token: self._stream_chat(
-                        job, chat_messages
+                    provider_call=lambda chat_messages, _emit_token, role: self._stream_chat(
+                        job, chat_messages, role=role
                     ),
                     message_id=job.message_id,
                     commit=commit,
@@ -588,20 +598,24 @@ class OllamaInferenceService:
         )
         return build_chat_job_messages(job, dispatch, config)
 
-    def _stream_chat(self, job: InferenceJob, messages: list[dict[str, str]]) -> str:
+    def _stream_chat(
+        self,
+        job: InferenceJob,
+        messages: list[dict[str, str]],
+        *,
+        role: InferenceRole = InferenceRole.NARRATION,
+    ) -> str:
         """Stream one chat job under the Ollama lock, publishing provisional tokens."""
+        profile = self.resolve_profile(role)
         with self._ollama_lock:
             if job.message_id in self._cancelled:
                 raise InferenceCancelled()
 
-            # Compatibility for existing one-shot test doubles that override chat only.
-            if "chat" in vars(self._client):
-                text = self._client.chat(messages)
-                if job.message_id in self._cancelled:
-                    raise InferenceCancelled()
-                return text
-
-            iterator = self._client.chat_stream(messages)
+            iterator = self._client.chat_stream(
+                messages,
+                model=profile.model,
+                request_options=profile.request_options,
+            )
             with self._events_lock:
                 self._active_streams[job.message_id] = iterator
             parts: list[str] = []
@@ -753,13 +767,21 @@ class OllamaInferenceService:
     # ------------------------------------------------------------
     # Single-prompt generation (tools, e.g. narrate)
     # ------------------------------------------------------------
-    def generate(self, prompt: str) -> str:
+    def generate(
+        self,
+        prompt: str,
+        *,
+        role: InferenceRole = InferenceRole.NARRATION,
+        request_options: ChatRequestOptions | None = None,
+    ) -> str:
         """Run one prompt through the registered workflow boundary."""
-        return self.submit_workflow(
+        return self._submit_resolved_workflow(
             WorkflowSubmission(
                 workflow="plain_chat",
                 input={"messages": [{"role": "user", "content": prompt}]},
-            )
+            ),
+            role,
+            request_options,
         ).text
 
     def submit_workflow(
@@ -767,25 +789,43 @@ class OllamaInferenceService:
         submission: WorkflowSubmission,
         *,
         message_id: str | None = None,
-        model: str | None = None,
+        role: InferenceRole = InferenceRole.NARRATION,
         request_options: ChatRequestOptions | None = None,
     ) -> BaseModel:
         """Execute one registered, ephemeral call-response workflow."""
+        return self._submit_resolved_workflow(
+            submission,
+            role,
+            request_options,
+            message_id=message_id,
+        )
+
+    def _submit_resolved_workflow(
+        self,
+        submission: WorkflowSubmission,
+        requested_role: InferenceRole,
+        request_options: ChatRequestOptions | None,
+        *,
+        message_id: str | None = None,
+    ) -> BaseModel:
         workflow = resolve_workflow(submission)
         committed: BaseModel | None = None
 
         def provider_call(
             messages: list[dict[str, str]],
             emit_token: Callable[[str], None],
+            role: InferenceRole,
         ) -> str:
+            if workflow.name == "plain_chat":
+                role = requested_role
+            profile = self.resolve_profile(role, request_options)
             if message_id is not None:
                 self._raise_if_cancelled(message_id)
-            resolved_options = self.resolve_request_options(request_options)
             text = self._call_locked(
                 self._client.chat,
                 messages,
-                model=model,
-                request_options=resolved_options,
+                model=profile.model,
+                request_options=profile.request_options,
             )
             if message_id is not None:
                 self._raise_if_cancelled(message_id)
@@ -836,26 +876,72 @@ class OllamaInferenceService:
         )
         return executor.execute(workflow, submission, commit=spec.commit)
 
-    def _merge_model_options(self, override: ModelOptions | None) -> ModelOptions | None:
-        base = self._default_model_options
-        return override if base is None else base.merged_with(override)
+    def resolve_profile(
+        self,
+        role: InferenceRole | str = InferenceRole.NARRATION,
+        request_options: ChatRequestOptions | None = None,
+    ) -> EffectiveInferenceProfile:
+        """Resolve one closed role to immutable model and request options."""
+        try:
+            resolved_role = InferenceRole(role)
+        except ValueError as exc:
+            raise ValueError(f"unknown inference role: {role!r}") from exc
+        if request_options is not None and (
+            request_options.options is not None or request_options.think is not None
+        ):
+            raise ValueError("caller may override only format and keep_alive")
 
-    def resolve_request_options(
-        self, request_options: ChatRequestOptions | None = None
-    ) -> ChatRequestOptions | None:
-        override = request_options.options if request_options is not None else None
+        model = (
+            self._verifier_model or self._active_model
+            if resolved_role == InferenceRole.ADJUDICATION
+            else self._active_model
+        )
+        selected = self._llm_model_profiles[model]
+        default_options = self._llm_defaults.options.model_dump(exclude_none=True)
+        profile_options = (
+            selected.options.model_dump(exclude_none=True) if selected.options is not None else {}
+        )
+        option_values = {**default_options, **profile_options}
+        option_values["num_ctx"] = (
+            selected.num_ctx if selected.num_ctx is not None else self._llm_defaults.num_ctx
+        )
+        temperature_name = (
+            "adjudication_temperature"
+            if resolved_role == InferenceRole.ADJUDICATION
+            else "narration_temperature"
+        )
+        profile_temperature = getattr(selected, temperature_name)
+        option_values["temperature"] = (
+            profile_temperature
+            if profile_temperature is not None
+            else getattr(self._llm_defaults, temperature_name)
+        )
+        options = ModelOptions.from_mapping(option_values)
+        think = selected.think if selected.think is not None else self._llm_defaults.think
         keep_alive = (
             request_options.keep_alive
             if request_options is not None and request_options.keep_alive is not None
             else self._default_keep_alive
         )
-        resolved = ChatRequestOptions(
-            options=self._merge_model_options(override),
+        resolved_options = ChatRequestOptions(
+            options=options,
             format=request_options.format if request_options is not None else None,
             keep_alive=keep_alive,
-            think=request_options.think if request_options is not None else None,
+            think=think,
         )
-        return resolved if resolved.to_payload() else None
+        return EffectiveInferenceProfile(
+            role=resolved_role,
+            model=model,
+            request_options=resolved_options,
+        )
+
+    def resolve_request_options(
+        self,
+        role: InferenceRole | str = InferenceRole.NARRATION,
+        request_options: ChatRequestOptions | None = None,
+    ) -> ChatRequestOptions:
+        """Return the request portion of the effective profile."""
+        return self.resolve_profile(role, request_options).request_options
 
     def embed(self, text: str, *, model: str | None = None) -> list[float]:
         """Embed text through the Ollama client under the shared inference lock."""
@@ -890,6 +976,8 @@ class OllamaInferenceService:
         prompt: str,
         session_id: str | None,
         message_id: str,
+        role: InferenceRole = InferenceRole.NARRATION,
+        request_options: ChatRequestOptions | None = None,
     ):
         """
         WebSocket streaming path: call Ollama synchronously and yield tokens.
@@ -901,7 +989,16 @@ class OllamaInferenceService:
                 "ws.generate_tokens.start",
                 extra={"session_id": session_id, "message_id": message_id},
             )
-            text = await asyncio.to_thread(self.generate, prompt)
+            text = await asyncio.to_thread(
+                lambda: self._submit_resolved_workflow(
+                    WorkflowSubmission(
+                        workflow="plain_chat",
+                        input={"messages": [{"role": "user", "content": prompt}]},
+                    ),
+                    role,
+                    request_options,
+                ).text
+            )
             # Simple single-token stream; you can split by sentences or tokens later.
             yield text
             logger.info(

@@ -33,7 +33,8 @@ class AboutMetadata(BaseModel):
 
     application_name: str
     application_version: str
-    ollama_model: str
+    ollama_active_model: str
+    ollama_verifier_model: str
     python_version: str | None
     fastapi_version: str | None
     pydantic_version: str | None

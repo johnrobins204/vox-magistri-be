@@ -33,6 +33,7 @@ from app.services.turn.turn_draft_service import (
 )
 from app.services.turn.turn_workflow_service import TurnWorkflowError
 from app.type_defs import (
+    InferenceRole,
     InferenceService,
     MessageKind,
     SessionStore,
@@ -162,7 +163,11 @@ def _load_opening_world_entities(
 
 async def _generate_opening_narration(inference: InferenceService, prompt: str) -> str:
     try:
-        result = await asyncio.to_thread(inference.generate, prompt)
+        result = await asyncio.to_thread(
+            inference.generate,
+            prompt,
+            role=InferenceRole.NARRATION,
+        )
     except Exception as exc:
         raise HTTPException(status_code=502, detail="Inference request failed") from exc
     if not isinstance(result, str):
@@ -217,6 +222,7 @@ async def _open_session_locked(
         status="completed",
         meta=meta,
     )
+
 
 @router.post(
     "/turn-workflow",

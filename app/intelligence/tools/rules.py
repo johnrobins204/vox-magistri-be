@@ -10,26 +10,26 @@ store, never writes messages, and logs counts only.
 
 from __future__ import annotations
 
+import logging
 import math
 import re
 from collections.abc import Sequence
 from typing import Any
 
+from app.type_defs import InferenceRole
+
 from app.config import get_settings
 from app.intelligence.embeddings import cosine_similarity
 from app.intelligence.prompts import build_rules_prompt
-from app.intelligence.tools import ToolError
+from app.intelligence.tools.sdk import ToolContext, ToolError
 from app.intelligence.workflows import (
     PlainChatOutput,
     RulesQueryExpansionOutput,
     RulesTrainingFallbackOutput,
     WorkflowCancelled,
-    WorkflowSubmission,
 )
 from app.reference.rules import Rule
-from app.services.logger import get_logger
-
-logger = get_logger(__name__)
+logger = logging.getLogger(__name__)
 
 NAME = "rules"
 DESCRIPTION = "Look up a rule from the rules reference."
@@ -153,7 +153,11 @@ def _merge_hybrid_scores(
 
 def _dedupe_and_pack(scored: list[tuple[float, Rule]], budget_chars: int) -> list[Rule]:
     scored.sort(
-        key=lambda item: (-item[0], _EDITION_RANK.get(item[1].edition, DEFAULT_EDITION_RANK), item[1].id),
+        key=lambda item: (
+            -item[0],
+            _EDITION_RANK.get(item[1].edition, DEFAULT_EDITION_RANK),
+            item[1].id,
+        ),
     )
 
     seen: set[str] = set()
@@ -212,10 +216,12 @@ def _workflow_message_id(context: dict) -> str | None:
     return message_id if isinstance(message_id, str) else None
 
 
-def _submit_workflow(inference, workflow: str, input_data: dict, message_id: str | None):
-    return inference.submit_workflow(
-        WorkflowSubmission(workflow=workflow, input=input_data),
+def _submit_workflow(inference_facade, workflow: str, input_data: dict, message_id: str | None):
+    return inference_facade.submit_workflow(
+        workflow,
+        input_data,
         message_id=message_id,
+        role=InferenceRole.ADJUDICATION,
     )
 
 
@@ -229,7 +235,9 @@ def _embed_question(
     embedding_dimensions = settings.ollama.embedding_dimensions
     has_populated_vectors = any(bool(getattr(rule, "vector", None)) for rule in catalog)
 
-    if not (has_populated_vectors and embedding_model and question and inference_service is not None):
+    if not (
+        has_populated_vectors and embedding_model and question and inference_service is not None
+    ):
         return None
 
     embed = getattr(inference_service, "embed", None)
@@ -315,32 +323,47 @@ def _generate_rules_answer(
     ).text
 
 
-def run(args: str, context: dict) -> dict[str, Any]:
+def run(args: str, context: ToolContext | dict[str, Any]) -> dict[str, Any]:
     question = (args or "").strip()
     if not question:
         raise ToolError(USAGE)
     if question.lower() == "help":
         return {"text": HELP, "meta": {"tool": NAME, "help": True}}
 
-    reference = context.get("reference")
-    catalog = (reference.get("rules") if isinstance(reference, dict) else None) or []
+    if isinstance(context, ToolContext):
+        services = context.services
+        message_id = context.message_id
+    else:
+        services = context.get("services")
+        message_id = _workflow_message_id(context)
+
+    if services is not None and services.reference is not None:
+        catalog = services.reference.rules()
+    elif isinstance(context, dict) and isinstance(context.get("reference"), dict):
+        catalog = context["reference"].get("rules") or []
+    else:
+        catalog = []
 
     settings = get_settings()
     budget = settings.prompts.rules_budget_chars
-    inference_service = context.get("inference")
+    inference_facade = services.inference if services is not None else None
 
-    query_vector = _embed_question(question, catalog, inference_service, settings)
+    has_populated_vectors = any(bool(getattr(rule, "vector", None)) for rule in catalog)
+    query_vector = (
+        inference_facade.embed(question)
+        if has_populated_vectors and inference_facade is not None
+        else None
+    )
     chosen = select_rules(question, catalog, budget, query_vector) if catalog else []
 
-    if inference_service is None:
+    if inference_facade is None:
         raise ToolError(_INFERENCE_MISSING)
 
-    message_id = _workflow_message_id(context)
     if catalog and not chosen:
-        chosen = _expand_and_select(question, catalog, budget, inference_service, message_id)
+        chosen = _expand_and_select(question, catalog, budget, inference_facade, message_id)
 
     source = "rules" if chosen else "training"
-    reply = _generate_rules_answer(question, chosen, inference_service, message_id)
+    reply = _generate_rules_answer(question, chosen, inference_facade, message_id)
 
     text = str(reply).rstrip()
     if source == "training":

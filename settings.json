@@ -1,21 +1,35 @@
 {
   "ollama": {
     "base_url": "http://127.0.0.1:11434",
-    "model": "llama3.1:8b",
     "timeout_seconds": 120,
     "stream": false,
+    "keep_alive": "15m",
     "embedding_model": "nomic-embed-text",
     "embedding_dimensions": 768,
-    "num_ctx": 8192,
-    "adjudication_temperature": 0.15,
-    "narration_temperature": 0.75,
-    "keep_alive": "15m"
+    "active_model": "qwen3.5:9b",
+    "verifier_model": null
+  },
+  "llm_models": {
+    "defaults": {
+      "num_ctx": 4096,
+      "adjudication_temperature": 0.15,
+      "narration_temperature": 0.75,
+      "think": false,
+      "options": {}
+    },
+    "models": {
+      "llama3.1:8b": "Meta Llama3 8B",
+      "ornith-1.5:9b": "Ornith 1.5 9B",
+      "ministral-3:8b": "Ministral 3 8B",
+      "qwen3.5:9b": "Qwen 3.5 9B",
+      "gemma4:e4b": "Gemma 4 E4B"
+    }
   },
   "app": {
     "environment": "development",
     "seed_sample_data": false,
     "max_turns": 6,
-    "max_field_len": 240,
+    "max_field_len": 800,
     "recap_budget_chars": 1500
   },
   "server": {

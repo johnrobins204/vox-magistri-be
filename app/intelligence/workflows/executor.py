@@ -14,6 +14,7 @@ from app.intelligence.workflows.contracts import (
     WorkflowTrace,
 )
 from app.intelligence.workflows.registry import RegisteredWorkflow, WorkflowProvider
+from app.type_defs import InferenceRole
 
 TraceSink = Callable[[WorkflowTrace], None]
 
@@ -77,7 +78,12 @@ class WorkflowExecutor:
             )
             try:
                 result = step.output_type.model_validate(
-                    step.run(step_input, self._provider, self._emit_token)
+                    step.run(
+                        step_input,
+                        self._provider,
+                        self._emit_token,
+                        InferenceRole(step.declaration.role),
+                    )
                 )
                 finished = time.perf_counter()
                 self._trace(

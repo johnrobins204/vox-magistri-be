@@ -17,14 +17,13 @@ import pkgutil
 import types
 from collections.abc import Callable
 
-from app.services.logger import get_logger
+import logging
 
-logger = get_logger(__name__)
+logger = logging.getLogger(__name__)
 TOOLS_PACKAGE = "app.intelligence.tools"
 
 
-class ToolError(ValueError):
-    """Raised by a tool for bad user input. Its message is shown to the user."""
+from app.intelligence.tools.sdk import ToolError
 
 
 def discover_tool_modules(package: str | None = None) -> dict[str, types.ModuleType]:

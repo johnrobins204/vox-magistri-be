@@ -2,6 +2,8 @@ import pytest
 
 from app.config import OllamaSettings, PromptSettings, Settings
 from app.intelligence.tools import rules as rules_tool
+import app.services.tool_sdk_adapters as tool_sdk_adapters
+from app.services.tool_sdk_adapters import build_tool_services
 from app.intelligence.tools.rules import select_rules
 from app.reference.rules import Rule
 
@@ -59,21 +61,19 @@ def test_rules_run_embeds_once_and_only_first_selection(monkeypatch):
             self.embed_calls.append((text, model))
             return [1.0, 0.0]
 
-        def submit_workflow(self, submission, *, message_id=None):
+        def submit_workflow(self, submission, *, message_id=None, role=None, request_options=None):
             return {"text": "answer"}
 
     fake = FakeInference()
-    monkeypatch.setattr(
-        rules_tool,
-        "get_settings",
-        lambda: Settings(
-            ollama=OllamaSettings(
-                embedding_model="embed-model",
-                embedding_dimensions=2,
-            ),
-            prompts=PromptSettings(rules_budget_chars=6000),
+    settings_stub = lambda: Settings(
+        ollama=OllamaSettings(
+            embedding_model="embed-model",
+            embedding_dimensions=2,
         ),
+        prompts=PromptSettings(rules_budget_chars=6000),
     )
+    monkeypatch.setattr(rules_tool, "get_settings", settings_stub)
+    monkeypatch.setattr(tool_sdk_adapters, "get_settings", settings_stub)
 
     original = rules_tool.select_rules
 
@@ -82,7 +82,7 @@ def test_rules_run_embeds_once_and_only_first_selection(monkeypatch):
         return original(question, rules, budget, query_vector)
 
     monkeypatch.setattr(rules_tool, "select_rules", recording_select)
-    result = rules_tool.run("cover", {"inference": fake, "reference": {"rules": [rule]}})
+    result = rules_tool.run("cover", (lambda c: {**c, "services": build_tool_services(c)})({"inference": fake, "reference": {"rules": [rule]}}))
 
     assert fake.embed_calls == [("cover", "embed-model")]
     assert calls == [("cover", [1.0, 0.0])]
@@ -101,21 +101,19 @@ def test_rules_embedding_failures_remain_lexical(monkeypatch, failure):
                 return [1.0]
             return "not-a-vector"
 
-        def submit_workflow(self, submission, *, message_id=None):
+        def submit_workflow(self, submission, *, message_id=None, role=None, request_options=None):
             return {"text": "answer"}
 
     fake = FakeInference()
-    monkeypatch.setattr(
-        rules_tool,
-        "get_settings",
-        lambda: Settings(
-            ollama=OllamaSettings(
-                embedding_model="embed-model",
-                embedding_dimensions=2,
-            ),
-            prompts=PromptSettings(rules_budget_chars=6000),
+    settings_stub = lambda: Settings(
+        ollama=OllamaSettings(
+            embedding_model="embed-model",
+            embedding_dimensions=2,
         ),
+        prompts=PromptSettings(rules_budget_chars=6000),
     )
+    monkeypatch.setattr(rules_tool, "get_settings", settings_stub)
+    monkeypatch.setattr(tool_sdk_adapters, "get_settings", settings_stub)
 
-    result = rules_tool.run("cover", {"inference": fake, "reference": {"rules": [rule]}})
+    result = rules_tool.run("cover", (lambda c: {**c, "services": build_tool_services(c)})({"inference": fake, "reference": {"rules": [rule]}}))
     assert result["meta"]["source"] == "rules"

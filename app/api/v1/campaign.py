@@ -12,7 +12,7 @@ from app.schemas.v1 import (
     CampaignPromptSuggestionResp,
 )
 from app.services.campaign_setup import resolve_campaign_entities
-from app.type_defs import WorldStore
+from app.type_defs import InferenceRole, WorldStore
 
 router = APIRouter(
     prefix="/api/v1/campaigns",
@@ -44,7 +44,11 @@ async def suggest_campaign_prompt(
     character = req.character.model_dump(exclude_none=True) if req.character else None
     prompt = build_campaign_prompt_suggestion_prompt(req.brief, character, entities)
     try:
-        result = await asyncio.to_thread(inference.generate, prompt)
+        result = await asyncio.to_thread(
+            inference.generate,
+            prompt,
+            role=InferenceRole.NARRATION,
+        )
     except Exception as exc:
         raise HTTPException(status_code=502, detail="Inference request failed") from exc
 

@@ -18,24 +18,24 @@ class IntelligenceClient(Protocol):
         self,
         messages: list[dict[str, str]],
         *,
-        model: str | None = None,
-        request_options: ChatRequestOptions | None = None,
+        model: str,
+        request_options: ChatRequestOptions,
     ) -> str: ...
 
     def chat_with_metadata(
         self,
         messages: list[dict[str, str]],
         *,
-        model: str | None = None,
-        request_options: ChatRequestOptions | None = None,
+        model: str,
+        request_options: ChatRequestOptions,
     ) -> ChatResponse: ...
 
     def generate(
         self,
         prompt: str,
         *,
-        model: str | None = None,
-        request_options: ChatRequestOptions | None = None,
+        model: str,
+        request_options: ChatRequestOptions,
     ) -> str: ...
 
     def embed(self, text: str, *, model: str | None = None) -> list[float]: ...
@@ -44,8 +44,8 @@ class IntelligenceClient(Protocol):
         self,
         messages: list[dict[str, str]],
         *,
-        model: str | None = None,
-        request_options: ChatRequestOptions | None = None,
+        model: str,
+        request_options: ChatRequestOptions,
     ) -> Iterator[str]: ...
 
     def probe_health(self, *, model: str | None = None) -> bool: ...

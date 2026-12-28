@@ -17,8 +17,10 @@ from app.intelligence.client import IntelligenceError
 from app.intelligence.prompts import DM_ROLE_PROMPT, build_rules_prompt
 from app.intelligence.tools import ToolError
 from app.intelligence.tools import rules as rules_tool
+from app.services.tool_sdk_adapters import build_tool_services
 from app.intelligence.workflows import WorkflowExecutor, resolve_workflow
 from app.reference.rules import Rule
+from app.type_defs import InferenceRole
 from tests.fixtures.session_helpers import make_stub_service
 
 TOOL_LOGGER = "app.intelligence.tools.rules"
@@ -59,16 +61,18 @@ class FakeInference:
         self.workflows = []
         self.message_ids = []
         self.replies = []
+        self.roles = []
 
-    def chat(self, messages, emit_token):
+    def chat(self, messages, emit_token, *, role):
         self.prompts.append(messages[0]["content"])
         reply = self.replies.pop(0) if self.replies else "MODEL REPLY"
         emit_token(reply)
         return reply
 
-    def submit_workflow(self, submission, *, message_id=None):
+    def submit_workflow(self, submission, *, message_id=None, role):
         self.workflows.append(submission.workflow)
         self.message_ids.append(message_id)
+        self.roles.append(role)
         committed = []
         WorkflowExecutor(self).execute(
             resolve_workflow(submission),
@@ -84,7 +88,9 @@ class _StoreThatMustNotBeTouched:
 
 
 def _ctx(fake, catalog=CATALOG):
-    return {"inference": fake, "reference": {"rules": catalog}}
+    ctx = {"inference": fake, "reference": {"rules": catalog}}
+    ctx["services"] = build_tool_services(ctx)
+    return ctx
 
 
 def set_budget(monkeypatch, n):
@@ -129,6 +135,7 @@ def test_grounded_answer():
     assert OPP_DESC in fake.prompts[0]
     assert fake.workflows == ["plain_chat"]
     assert fake.message_ids == ["rules-hit"]
+    assert fake.roles == [InferenceRole.ADJUDICATION]
 
 
 # T-31
@@ -150,15 +157,16 @@ def test_unmatched_question_expands_through_inference_generate():
             self.workflows = []
             self.calls = 0
 
-        def chat(self, messages, emit_token):
+        def chat(self, messages, emit_token, *, role):
             self.calls += 1
             self.prompts.append(messages[0]["content"])
             reply = "cover" if self.calls == 1 else "MODEL REPLY"
             emit_token(reply)
             return reply
 
-        def submit_workflow(self, submission, *, message_id=None):
+        def submit_workflow(self, submission, *, message_id=None, role):
             self.workflows.append(submission.workflow)
+            assert role == InferenceRole.ADJUDICATION
             committed = []
             WorkflowExecutor(self).execute(
                 resolve_workflow(submission),
@@ -201,6 +209,7 @@ def test_catalog_missing_or_empty_means_training(context_extra):
     fake = FakeInference()
     question = "opportunity attacks"
     ctx = {"inference": fake, **context_extra}
+    ctx["services"] = build_tool_services(ctx)
     result = rules_tool.run(question, ctx)
     assert result["meta"] == {"tool": "rules", "source": "training", "rule_ids": []}
     assert fake.prompts == [build_rules_prompt(question, [])]
@@ -265,7 +274,8 @@ def test_meta_shape_no_store_and_errors_propagate():
     assert set(result["meta"]) == {"tool", "source", "rule_ids"}
 
     class FailingInference:
-        def submit_workflow(self, submission, *, message_id=None):
+        def submit_workflow(self, submission, *, message_id=None, role):
+            assert role == InferenceRole.ADJUDICATION
             raise IntelligenceError("model unavailable")
 
     with pytest.raises(IntelligenceError, match="model unavailable"):

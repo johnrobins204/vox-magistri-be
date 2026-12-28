@@ -39,10 +39,12 @@ def _safe_installed_version(package: str) -> str | None:
 
 def get_about_metadata() -> dict:
     settings = get_settings()
+    active_model = settings.ollama.active_model
     return {
         "application_name": APPLICATION_NAME,
         "application_version": APPLICATION_VERSION,
-        "ollama_model": settings.ollama.model,
+        "ollama_active_model": active_model,
+        "ollama_verifier_model": settings.ollama.verifier_model or active_model,
         "python_version": _python_version(),
         "fastapi_version": _safe_installed_version("fastapi"),
         "pydantic_version": _safe_installed_version("pydantic"),

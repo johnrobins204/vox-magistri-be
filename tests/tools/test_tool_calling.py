@@ -15,6 +15,8 @@ from app.intelligence.client import IntelligenceError
 from app.intelligence.tool_handler import get_registry
 from app.intelligence.tools import ToolError
 from app.intelligence.tools import narrate as narrate_tool
+from app.services import narration_service as narration_service_module
+from app.services.tool_sdk_adapters import build_tool_services
 from app.models.character import Character
 from app.models.encounter import EncounterState
 from app.reference.rules import Rule
@@ -292,6 +294,7 @@ def test_build_services_wires_tool_service_into_inference():
         "tool",
         "inference",
         "reference",
+        "reference_narratives",
         "world",
         "mutation",
         "turn",
@@ -460,16 +463,16 @@ class FakeInference(WorkflowInference):
         self.prompts = []
         self._reply = reply
 
-    def submit_workflow(self, submission, *, message_id=None):
+    def submit_workflow(self, submission, *, message_id=None, role=None, request_options=None):
         if submission.workflow == "plain_chat":
             prompt = submission.input["messages"][0]["content"]
             self.prompts.append(prompt)
             from app.intelligence.workflows.contracts import PlainChatOutput
 
             return PlainChatOutput(text=self._reply)
-        return super().submit_workflow(submission, message_id=message_id)
+        return super().submit_workflow(submission, message_id=message_id, role=role)
 
-    def chat(self, messages, emit_token):
+    def chat(self, messages, emit_token, *, role=None):
         self.prompts.append(messages[0]["content"])
         emit_token(self._reply)
         return self._reply
@@ -493,7 +496,8 @@ def test_narrate_empty_args_raises_tool_error():
 def test_narrate_builds_current_prompt_and_uses_inference():
     fake = FakeInference()
 
-    result = narrate_tool.run("  describe the tavern  ", {"inference": fake})
+    ctx = {"inference": fake}
+    result = narrate_tool.run("  describe the tavern  ", {**ctx, "services": build_tool_services(ctx)})
 
     assert len(fake.prompts) == 1
     assert "BOUNDED_STATE" in fake.prompts[0]
@@ -555,7 +559,7 @@ def test_narrate_adjudicates_with_compact_session_state(monkeypatch):
         def __init__(self):
             self.prompts = []
 
-        def chat(self, messages, emit_token):
+        def chat(self, messages, emit_token, *, role=None):
             self.prompts.append(messages[0]["content"])
             if len(self.prompts) == 1:
                 reply = json.dumps(
@@ -581,15 +585,16 @@ def test_narrate_adjudicates_with_compact_session_state(monkeypatch):
 
     prompts = get_settings().prompts.model_copy(update={"enable_adjudication": True})
     monkeypatch.setattr(
-        narrate_tool,
+        narration_service_module,
         "get_settings",
         lambda: Settings(prompts=prompts),
     )
     fake = AdjudicatingInference()
 
+    ctx = {"inference": fake, "store": StateStore(), "session_id": "session-1"}
     result = narrate_tool.run(
         "I strike the goblin",
-        {"inference": fake, "store": StateStore(), "session_id": "session-1"},
+        {**ctx, "services": build_tool_services(ctx)},
     )
 
     assert len(fake.prompts) == 2
@@ -621,14 +626,14 @@ def test_narrate_invalid_adjudication_falls_back_without_state_mutation(monkeypa
         def __init__(self):
             self.prompts = []
 
-        def chat(self, messages, emit_token):
+        def chat(self, messages, emit_token, *, role=None):
             self.prompts.append(messages[0]["content"])
             reply = "not json" if len(self.prompts) == 1 else "The moment passes."
             emit_token(reply)
             return reply
 
     monkeypatch.setattr(
-        narrate_tool,
+        narration_service_module,
         "get_settings",
         lambda: Settings(
             prompts=PromptSettings(enable_adjudication=True),
@@ -637,9 +642,10 @@ def test_narrate_invalid_adjudication_falls_back_without_state_mutation(monkeypa
     fake = InvalidInference()
     store = Store()
 
+    ctx = {"inference": fake, "store": store, "session_id": "session-1"}
     result = narrate_tool.run(
         "I wait",
-        {"inference": fake, "store": store, "session_id": "session-1"},
+        {**ctx, "services": build_tool_services(ctx)},
     )
 
     assert len(fake.prompts) == 2

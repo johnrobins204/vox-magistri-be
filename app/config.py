@@ -9,17 +9,25 @@ Features:
 - Read-only access (no setters)
 - get_settings() returns the full typed Settings object
 - get_namespace("ollama") returns a dict for that namespace
-- get("ollama.model") returns a single value via dotted path
+- get("ollama.active_model") returns a single value via dotted path
 """
 
 from __future__ import annotations
 
 import json
+from pathlib import Path
 import os
 from functools import lru_cache
-from typing import Any
+from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    StrictBool,
+    field_validator,
+    model_validator,
+)
 
 ENV_PREFIX = "VOX_MAGISTRI_"
 
@@ -28,12 +36,16 @@ ENV_PREFIX = "VOX_MAGISTRI_"
 # ------------------------------------------------------------
 
 
-class OllamaDefaultOptions(BaseModel):
-    temperature: float | None = Field(default=None, ge=0)
+class SettingsConfigurationError(ValueError):
+    """Raised when settings cannot be loaded from the configured source."""
+
+
+class LLMModelOptions(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     top_p: float | None = Field(default=None, ge=0, le=1)
     top_k: int | None = Field(default=None, ge=0)
     min_p: float | None = Field(default=None, ge=0, le=1)
-    num_ctx: int | None = Field(default=None, ge=1)
     num_predict: int | None = Field(default=None, ge=-2)
     seed: int | None = Field(default=None)
     repeat_penalty: float | None = Field(default=None, ge=0)
@@ -41,14 +53,16 @@ class OllamaDefaultOptions(BaseModel):
 
 
 class OllamaSettings(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     base_url: str = Field(default="http://127.0.0.1:11434")
-    model: str = Field(default="llama3.1:8b")
+    active_model: str = Field(default="llama3.1:8b")
+    verifier_model: str | None = Field(default=None)
     timeout_seconds: float = Field(default=30.0, gt=0)
     connect_timeout_seconds: float = Field(default=5.0, gt=0)
     probe_timeout_seconds: float = Field(default=5.0, gt=0)
     stream_timeout_seconds: float = Field(default=120.0, gt=0)
     shutdown_timeout_seconds: float = Field(default=5.0, gt=0)
-    default_options: OllamaDefaultOptions | None = Field(default=None)
     keep_alive: str | int | None = Field(default=None)
 
     @field_validator("keep_alive")
@@ -59,11 +73,12 @@ class OllamaSettings(BaseModel):
         if isinstance(value, str) and not value.strip():
             raise ValueError("keep_alive string must not be blank.")
         return value
+
     stream: bool = Field(default=False)
     embedding_model: str | None = Field(default=None)
     embedding_dimensions: int | None = Field(default=None, ge=1)
 
-    @field_validator("base_url", "model")
+    @field_validator("base_url", "active_model")
     @classmethod
     def validate_non_empty_text(cls, value: str) -> str:
         stripped = value.strip()
@@ -71,11 +86,72 @@ class OllamaSettings(BaseModel):
             raise ValueError("must not be empty")
         return stripped
 
-    @field_validator("embedding_model", mode="before")
+    @field_validator("embedding_model", "verifier_model", mode="before")
     @classmethod
-    def normalize_embedding_model(cls, value):
+    def normalize_optional_model(cls, value):
         if isinstance(value, str) and not value.strip():
             return None
+        return value
+
+
+class LLMModelDefaults(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    num_ctx: int = Field(default=8192, ge=1)
+    adjudication_temperature: float = Field(default=0.15, ge=0)
+    narration_temperature: float = Field(default=0.75, ge=0)
+    think: StrictBool | Literal["low", "medium", "high"] | None = Field(default=None)
+    options: LLMModelOptions = Field(default_factory=LLMModelOptions)
+
+
+class LLMModelProfile(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    display_name: str | None = None
+    num_ctx: int | None = Field(default=None, ge=1)
+    adjudication_temperature: float | None = Field(default=None, ge=0)
+    narration_temperature: float | None = Field(default=None, ge=0)
+    think: StrictBool | Literal["low", "medium", "high"] | None = Field(default=None)
+    options: LLMModelOptions | None = None
+
+    @field_validator("display_name")
+    @classmethod
+    def validate_display_name(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        stripped = value.strip()
+        if not stripped:
+            raise ValueError("must not be empty")
+        return stripped
+
+
+class LLMModelsSettings(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    defaults: LLMModelDefaults = Field(default_factory=LLMModelDefaults)
+    models: dict[str, LLMModelProfile] = Field(
+        default_factory=lambda: {"llama3.1:8b": LLMModelProfile()}
+    )
+
+    @field_validator("models", mode="before")
+    @classmethod
+    def normalize_models(cls, value):
+        if value is None or not isinstance(value, dict):
+            return value
+        normalized = {}
+        for model_id, profile in value.items():
+            normalized[str(model_id)] = (
+                {"display_name": profile} if isinstance(profile, str) else profile
+            )
+        return normalized
+
+    @field_validator("models")
+    @classmethod
+    def validate_model_ids(cls, value: dict[str, LLMModelProfile]) -> dict[str, LLMModelProfile]:
+        if not value:
+            raise ValueError("models must not be empty")
+        if any(not model_id.strip() for model_id in value):
+            raise ValueError("model IDs must not be blank")
         return value
 
 
@@ -149,6 +225,7 @@ class LoggingSettings(BaseModel):
 
 class Settings(BaseModel):
     ollama: OllamaSettings = Field(default_factory=OllamaSettings)
+    llm_models: LLMModelsSettings = Field(default_factory=LLMModelsSettings)
     app: AppSettings = Field(default_factory=AppSettings)
     server: ServerSettings = Field(default_factory=ServerSettings)
     tools: ToolSettings = Field(default_factory=ToolSettings)
@@ -158,6 +235,15 @@ class Settings(BaseModel):
     auth: AuthSettings = Field(default_factory=AuthSettings)
     logging: LoggingSettings = Field(default_factory=LoggingSettings)
 
+    @model_validator(mode="after")
+    def validate_selected_models(self) -> Settings:
+        model_ids = self.llm_models.models
+        for field in ("active_model", "verifier_model"):
+            model_id = getattr(self.ollama, field)
+            if model_id is not None and model_id not in model_ids:
+                raise ValueError(f"ollama.{field} references unknown model ID '{model_id}'")
+        return self
+
 
 # ------------------------------------------------------------
 # File Loader
@@ -165,14 +251,28 @@ class Settings(BaseModel):
 
 
 def _load_json(path: str) -> dict:
-    """Load JSON file if present; return {} if missing or invalid."""
-    if os.path.exists(path):
-        try:
-            with open(path, encoding="utf-8") as f:
-                return json.load(f)
-        except (OSError, UnicodeError, json.JSONDecodeError):
-            return {}
-    return {}
+    """Load a strict JSON object, returning defaults only when the file is absent."""
+    if not os.path.exists(path):
+        return {}
+
+    try:
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f, parse_constant=_reject_json_constant)
+    except (OSError, UnicodeError, json.JSONDecodeError, ValueError) as exc:
+        raise SettingsConfigurationError(
+            f"Unable to load strict JSON configuration from {path}: {exc}"
+        ) from exc
+
+    if not isinstance(data, dict):
+        raise SettingsConfigurationError(
+            f"Unable to load strict JSON configuration from {path}: "
+            "the root value must be an object"
+        )
+    return data
+
+
+def _reject_json_constant(value: str):
+    raise ValueError(f"{value} is not valid standard JSON")
 
 
 # ------------------------------------------------------------
@@ -186,7 +286,7 @@ def get_settings() -> Settings:
     Load settings.json once and cache it.
     Prefixed environment variables override nested JSON values.
     """
-    data = _load_json("settings.json")
+    data = _load_json(str(Path(__file__).resolve().parents[1] / "settings.json"))
 
     env_overrides: dict[str, dict[str, str]] = {}
 
@@ -201,6 +301,10 @@ def get_settings() -> Settings:
         namespace, field = nested_key.split("__", 1)
         namespace = namespace.lower()
         field = field.lower()
+        if namespace == "ollama" and field in {"model", "default_options"}:
+            raise SettingsConfigurationError(
+                f"Environment override '{key}' uses removed legacy field " f"'ollama.{field}'"
+            )
         namespace_model = Settings.model_fields.get(namespace)
         if (
             namespace_model is not None
@@ -233,7 +337,7 @@ def get_namespace(name: str) -> dict[str, Any]:
 def get(path: str) -> Any:
     """
     Return a single setting via dotted path.
-    Example: get("ollama.model")
+    Example: get("ollama.active_model")
     """
     settings = get_settings()
     parts = path.split(".")

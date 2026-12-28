@@ -5,6 +5,7 @@ from fastapi.testclient import TestClient
 from app.factory import create_app
 from app.models.character import Character
 from app.repos import SqliteSessionStore
+from app.type_defs import InferenceRole
 from tests.fixtures.session_helpers import AUTH
 
 
@@ -14,8 +15,8 @@ class _Inference:
         self.calls = []
         self.model_loaded = True
 
-    def generate(self, prompt):
-        self.calls.append(prompt)
+    def generate(self, prompt, *, role):
+        self.calls.append((prompt, role))
         if isinstance(self.output, Exception):
             raise self.output
         return self.output
@@ -68,9 +69,11 @@ def test_prompt_suggestion_returns_output_and_performs_no_writes():
         "prompt": "A storm-bound thieves' oath carries the party toward Greyhaven."
     }
     assert len(inference.calls) == 1
-    assert "The party owes a smuggler" in inference.calls[0]
-    assert "Greyhaven" in inference.calls[0]
-    hero = inference.calls[0].split("Hero:\n", 1)[1].split("\n\n", 1)[0]
+    prompt, role = inference.calls[0]
+    assert role == InferenceRole.NARRATION
+    assert "The party owes a smuggler" in prompt
+    assert "Greyhaven" in prompt
+    hero = prompt.split("Hero:\n", 1)[1].split("\n\n", 1)[0]
     assert json.loads(hero)["identity"]["name"] == character["identity"]["name"]
     assert json.loads(hero)["hit_points"]["current"] == character["hit_points"]["current"]
     assert store.get_session("never-created") is None

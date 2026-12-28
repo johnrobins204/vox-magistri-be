@@ -1,18 +1,27 @@
-"""Tests for OllamaSettings default options / keep_alive and service merging."""
+"""Tests for current Ollama settings and role-profile request options."""
 
 from __future__ import annotations
 
+import asyncio
+
 import pytest
 
-from app.config import OllamaDefaultOptions, OllamaSettings, Settings
+from app.config import LLMModelDefaults, OllamaSettings, Settings
 from app.intelligence.client import ChatRequestOptions, ModelOptions
 from app.services.inference_service import OllamaInferenceService
+from app.type_defs import InferenceRole
 
 
-def test_ollama_settings_accepts_dict_and_default_options():
-    s = OllamaSettings(default_options={"num_ctx": 8192, "temperature": 0.2}, keep_alive="15m")
-    assert s.default_options == OllamaDefaultOptions(num_ctx=8192, temperature=0.2)
-    assert s.keep_alive == "15m"
+def test_ollama_settings_accepts_current_shape():
+    settings = OllamaSettings(
+        active_model="qwen3.5:9b",
+        verifier_model=None,
+        keep_alive="15m",
+    )
+
+    assert settings.active_model == "qwen3.5:9b"
+    assert settings.verifier_model is None
+    assert settings.keep_alive == "15m"
 
 
 @pytest.mark.parametrize("bad_keep_alive", [-2, "", "   "])
@@ -21,26 +30,57 @@ def test_ollama_settings_rejects_invalid_keep_alive(bad_keep_alive):
         OllamaSettings(keep_alive=bad_keep_alive)
 
 
-def test_service_resolve_request_options_merges_and_overrides(monkeypatch):
+def test_service_resolves_role_defaults_and_per_call_format(monkeypatch):
     monkeypatch.setattr(
         "app.services.inference_service.OllamaClient",
-        lambda **kw: type("C", (), {"close": lambda self: None})(),
+        lambda **kwargs: type("C", (), {"close": lambda self: None})(),
     )
-    cfg = Settings(
-        ollama=OllamaSettings(
-            default_options={"num_ctx": 8192, "temperature": 0.7, "seed": 1},
-            keep_alive="10m",
+    config = Settings(
+        ollama={
+            "active_model": "active",
+            "verifier_model": "verifier",
+            "keep_alive": "10m",
+        },
+        llm_models={
+            "defaults": {
+                "num_ctx": 8192,
+                "adjudication_temperature": 0.15,
+                "narration_temperature": 0.7,
+                "options": {"seed": 1},
+            },
+            "models": {
+                "active": "Active Model",
+                "verifier": "Verifier Model",
+            },
+        },
+    )
+    service = OllamaInferenceService(config)
+    try:
+        assert service.resolve_profile(InferenceRole.NARRATION).request_options == (
+            ChatRequestOptions(
+                options=ModelOptions(num_ctx=8192, temperature=0.7, seed=1),
+                keep_alive="10m",
+            )
         )
+        assert service.resolve_profile(
+            InferenceRole.ADJUDICATION,
+            ChatRequestOptions(format="json", keep_alive=0),
+        ).request_options == ChatRequestOptions(
+            options=ModelOptions(num_ctx=8192, temperature=0.15, seed=1),
+            format="json",
+            keep_alive=0,
+        )
+    finally:
+        asyncio.run(service.shutdown())
+
+
+def test_llm_defaults_are_closed_and_typed():
+    defaults = LLMModelDefaults(
+        num_ctx=4096,
+        adjudication_temperature=0.15,
+        narration_temperature=0.75,
     )
-    svc = OllamaInferenceService(cfg)
-    assert svc.resolve_request_options(None) == ChatRequestOptions(
-        options=ModelOptions(num_ctx=8192, temperature=0.7, seed=1),
-        keep_alive="10m",
-    )
-    assert svc.resolve_request_options(
-        ChatRequestOptions(options=ModelOptions(temperature=0.0), format="json", keep_alive=0)
-    ) == ChatRequestOptions(
-        options=ModelOptions(num_ctx=8192, temperature=0.0, seed=1),
-        format="json",
-        keep_alive=0,
-    )
+
+    assert defaults.num_ctx == 4096
+    with pytest.raises(ValueError):
+        LLMModelDefaults(unknown_option=True)  # type: ignore[call-arg]
