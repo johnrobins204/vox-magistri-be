@@ -1,3 +1,5 @@
+import pytest
+
 from app.models.encounter import CombatParticipant, EncounterState
 
 
@@ -57,3 +59,12 @@ def test_unlinked_participant_does_not_change_character(session_store):
     assert stored["identity"]["name"] == character["identity"]["name"]
     assert stored["hit_points"]["current"] == character["hit_points"]["current"]
     assert stored["conditions"] == character["conditions"]
+def test_get_encounter_returns_none_when_unset(session_store):
+    session_store.create_session("s1")
+
+    assert session_store.get_encounter("s1") is None
+
+
+def test_get_encounter_raises_key_error_for_missing_session(session_store):
+    with pytest.raises(KeyError, match="missing"):
+        session_store.get_encounter("missing")
