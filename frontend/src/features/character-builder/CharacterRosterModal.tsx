@@ -56,70 +56,35 @@ export function CharacterRosterModal({
     ? undefined
     : characters?.find((candidate) => candidate.id === selectedId)
 
-  const title = editing
-    ? (editing.existing ? `Edit ${editing.character.identity.name || 'Character'}` : 'New Character')
-    : selected
-      ? selected.identity.name
-      : 'Character Roster'
+  const getTitle = () => {
+    if (editing) {
+      return editing.existing
+        ? `Edit ${editing.character.identity.name || 'Character'}`
+        : 'New Character'
+    }
+    return selected ? selected.identity.name : 'Character Roster'
+  }
+  const title = getTitle()
 
-  return (
-    <div
-      className="modal-backdrop"
-      onClick={() => {
-        if (!editing) onClose()
-      }}
-    >
-      <div
-        className="modal panel creator"
-        role="dialog"
-        aria-modal="true"
-        aria-label="Character Roster"
-        onClick={(event) => event.stopPropagation()}
-      >
-        <header className="modal-header">
-          <span className="modal-icon" aria-hidden="true">
-            ⚔
-          </span>
-          <h2>{title}</h2>
-          <button type="button" className="ghost modal-close" onClick={onClose} aria-label="Close">
-            ✕
+  const renderRosterContent = () => {
+    if (loading) {
+      return <p className="empty-state" role="status">Loading character roster…</p>
+    }
+    if (error !== null) {
+      return (
+        <div>
+          <p className="empty-state" role="alert">{error}</p>
+          <button type="button" className="button" onClick={() => void loadRoster()}>
+            Retry
           </button>
-        </header>
-
-        {mutationError ? (
-          <p className="empty-state" role="alert">{mutationError}</p>
-        ) : null}
-
-        {editing ? (
-          <div className="modal-scroll scroll-area">
-            <CharacterEditor
-              initialCharacter={editing.character}
-              existing={editing.existing}
-              onCancel={() => {
-                setMutationError(null)
-                setEditing(null)
-              }}
-              onSave={(draft) => {
-                void handlePersistCharacter(draft)
-              }}
-            />
-          </div>
-        ) : (
-          <>
-            <div className="modal-scroll scroll-area">
-              {loading ? (
-                <p className="empty-state" role="status">Loading character roster…</p>
-              ) : error !== null ? (
-                <div>
-                  <p className="empty-state" role="alert">{error}</p>
-                  <button type="button" className="button" onClick={() => void loadRoster()}>
-                    Retry
-                  </button>
-                </div>
-              ) : characters?.length === 0 ? (
-                <p className="empty-state">No characters in this roster.</p>
-              ) : (
-                <>
+        </div>
+      )
+    }
+    if (characters?.length === 0) {
+      return <p className="empty-state">No characters in this roster.</p>
+    }
+    return (
+      <>
                   <div hidden={selected !== undefined}>
                     <ul className="roster-list">
                       {characters?.map((candidate) => (
@@ -197,8 +162,56 @@ export function CharacterRosterModal({
                       onEdit={(character) => setEditing({ character, existing: true })}
                     />
                   ) : null}
-                </>
-              )}
+      </>
+    )
+  }
+
+  return (
+    <div
+      className="modal-backdrop"
+      onClick={() => {
+        if (!editing) onClose()
+      }}
+    >
+      <div
+        className="modal panel creator"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Character Roster"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <header className="modal-header">
+          <span className="modal-icon" aria-hidden="true">
+            ⚔
+          </span>
+          <h2>{title}</h2>
+          <button type="button" className="ghost modal-close" onClick={onClose} aria-label="Close">
+            ✕
+          </button>
+        </header>
+
+        {mutationError ? (
+          <p className="empty-state" role="alert">{mutationError}</p>
+        ) : null}
+
+        {editing ? (
+          <div className="modal-scroll scroll-area">
+            <CharacterEditor
+              initialCharacter={editing.character}
+              existing={editing.existing}
+              onCancel={() => {
+                setMutationError(null)
+                setEditing(null)
+              }}
+              onSave={(draft) => {
+                void handlePersistCharacter(draft)
+              }}
+            />
+          </div>
+        ) : (
+          <>
+            <div className="modal-scroll scroll-area">
+              {renderRosterContent()}
             </div>
             {canManage ? (
               <footer className="modal-actions">
