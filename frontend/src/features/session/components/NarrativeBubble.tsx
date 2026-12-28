@@ -9,6 +9,13 @@ import { CanonToggle } from "../../admin-card/AdminCard";
 import { toClock } from "../sessionLogic";
 import type { NarrativeBubbleProps, PinStatus } from "../types";
 
+const PIN_BUTTON_LABELS: Record<PinStatus, string> = {
+  idle: "Pin to world assets",
+  pending: "Pinning…",
+  success: "Pinned",
+  error: "Pin to world assets",
+};
+
 export function NarrativeBubble({
   message,
   entities,
@@ -183,67 +190,65 @@ export function NarrativeBubble({
         </div>
       ) : (
         <p ref={paragraphRef}>
-          {segmentText(message.content ?? "", entities).map((seg, i) =>
-            seg.entity
-              ? (() => {
-                  const markId = `entity-mark-${message.id}-${i}`;
-                  return (
-                    <span
-                      key={i}
-                      id={markId}
-                      role="button"
-                      tabIndex={0}
-                      className={`entity-mark entity-mark-${seg.entity.status}`}
-                      aria-controls={`entity-card-${markId}`}
-                      aria-expanded={activeMarkId === markId}
-                      onMouseEnter={(event) =>
-                        openEntityMark(seg.entity!, event.currentTarget, markId)
-                      }
-                      onMouseLeave={scheduleEntityLeave}
-                      onFocus={(event) =>
-                        openEntityMark(seg.entity!, event.currentTarget, markId)
-                      }
-                      onBlur={(event) => {
-                        if (
-                          !event.currentTarget.parentElement?.contains(
-                            event.relatedTarget as Node | null,
-                          )
-                        ) {
-                          scheduleEntityLeave();
-                        }
-                      }}
-                      onClick={(event) => {
-                        const selection = window.getSelection();
-                        if (
-                          selection &&
-                          !selection.isCollapsed &&
-                          selection.toString().length > 0
-                        )
-                          return;
-                        toggleEntityMark(
-                          seg.entity!,
-                          event.currentTarget,
-                          markId,
-                        );
-                      }}
-                      onKeyDown={(event) => {
-                        if (event.key === "Enter" || event.key === " ") {
-                          event.preventDefault();
-                          toggleEntityMark(
-                            seg.entity!,
-                            event.currentTarget,
-                            markId,
-                          );
-                        }
-                      }}
-                      onMouseDown={cancelEntityLeave}
-                    >
-                      {seg.text}
-                    </span>
+          {segmentText(message.content ?? "", entities).map((seg, i) => {
+            if (!seg.entity) return seg.text;
+            const entity = seg.entity;
+            const markId = `entity-mark-${message.id}-${i}`;
+            return (
+              <span
+                key={i}
+                id={markId}
+                role="button"
+                tabIndex={0}
+                className={`entity-mark entity-mark-${seg.entity.status}`}
+                aria-controls={`entity-card-${markId}`}
+                aria-expanded={activeMarkId === markId}
+                onMouseEnter={(event) =>
+                  openEntityMark(entity, event.currentTarget, markId)
+                }
+                onMouseLeave={scheduleEntityLeave}
+                onFocus={(event) =>
+                  openEntityMark(entity, event.currentTarget, markId)
+                }
+                onBlur={(event) => {
+                  if (
+                    !event.currentTarget.parentElement?.contains(
+                      event.relatedTarget as Node | null,
+                    )
+                  ) {
+                    scheduleEntityLeave();
+                  }
+                }}
+                onClick={(event) => {
+                  const selection = window.getSelection();
+                  if (
+                    selection &&
+                    !selection.isCollapsed &&
+                    selection.toString().length > 0
+                  )
+                    return;
+                  toggleEntityMark(
+                    entity,
+                    event.currentTarget,
+                    markId,
                   );
-                })()
-              : seg.text,
-          )}
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    toggleEntityMark(
+                      entity,
+                      event.currentTarget,
+                      markId,
+                    );
+                  }
+                }}
+                onMouseDown={cancelEntityLeave}
+              >
+                {seg.text}
+              </span>
+            );
+          })}
         </p>
       )}
       {!editing &&
@@ -281,21 +286,18 @@ export function NarrativeBubble({
                 }
                 onClick={() => void submitPin()}
               >
-                {pinStatus === "pending"
-                  ? "Pinning…"
-                  : pinStatus === "success"
-                    ? "Pinned"
-                    : "Pin to world assets"}
+                {PIN_BUTTON_LABELS[pinStatus]}
               </button>
-              {pinStatus === "error" ? (
+              {pinStatus === "error" && (
                 <span role="status" aria-live="polite">
                   {pinError}
                 </span>
-              ) : pinStatus === "success" ? (
+              )}
+              {pinStatus === "success" && (
                 <span role="status" aria-live="polite">
                   Pinned to world assets
                 </span>
-              ) : null}
+              )}
             </>
           ) : null}
         </div>
