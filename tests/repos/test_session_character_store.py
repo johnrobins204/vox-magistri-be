@@ -238,7 +238,7 @@ def _insert_canonical_character(store, character):
         )
 
 
-def test_t1_4_get_character_by_id_returns_fresh_validated_dict():
+def test_4_get_character_by_id_returns_fresh_validated_dict():
     store = SqliteSessionStore(":memory:")
     _insert_canonical_character(store, ARIA)
 
@@ -251,7 +251,7 @@ def test_t1_4_get_character_by_id_returns_fresh_validated_dict():
     assert "id" in store.get_character_by_id("hero-1")
 
 
-def test_t1_4_list_characters_is_deterministic_and_fresh():
+def test_4_list_characters_is_deterministic_and_fresh():
     store = SqliteSessionStore(":memory:")
     _insert_canonical_character(store, {**ARIA, "id": "hero-z"})
     _insert_canonical_character(store, {**ARIA, "id": "hero-a"})
@@ -263,13 +263,13 @@ def test_t1_4_list_characters_is_deterministic_and_fresh():
     assert store.list_characters()[0]["identity"]["name"] == "Aria"
 
 
-def test_t1_4_get_character_unknown_id_raises_key_error():
+def test_4_get_character_unknown_id_raises_key_error():
     store = SqliteSessionStore(":memory:")
     with pytest.raises(KeyError, match="missing"):
         store.get_character_by_id("missing")
 
 
-def test_t1_4_repository_methods_are_on_protocol_and_store():
+def test_4_repository_methods_are_on_protocol_and_store():
     assert list(inspect.signature(SessionStore.get_character_by_id).parameters) == [
         "self",
         "character_id",

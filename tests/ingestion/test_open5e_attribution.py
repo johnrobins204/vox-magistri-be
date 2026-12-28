@@ -41,7 +41,7 @@ def _snapshot(tmp_path: Path, documents: list[dict], retained: str = "licensed")
     return snapshot
 
 
-def test_t21_every_retained_document_occurs_once_with_all_license_names(tmp_path):
+def test_every_retained_document_occurs_once_with_all_license_names(tmp_path):
     documents = {
         "licensed": _document("licensed", [CC, OGL]),
     }
@@ -54,7 +54,7 @@ def test_t21_every_retained_document_occurs_once_with_all_license_names(tmp_path
     assert f"- License: {CC}; {OGL}" in text
 
 
-def test_t22_unrepresentable_license_is_rejected_and_not_attributed(tmp_path):
+def test_unrepresentable_license_is_rejected_and_not_attributed(tmp_path):
     documents = [
         _document("licensed", [CC]),
         _document("other", ["Unmodelled private license"]),
@@ -70,7 +70,7 @@ def test_t22_unrepresentable_license_is_rejected_and_not_attributed(tmp_path):
     assert "other" not in (output / config.ATTRIBUTION_FILE).read_text()
 
 
-def test_t22_missing_ogl_obligation_fails_before_replacing_output(tmp_path, monkeypatch):
+def test_missing_ogl_obligation_fails_before_replacing_output(tmp_path, monkeypatch):
     documents = [_document("ogl", [OGL])]
     snapshot = _snapshot(tmp_path, documents, retained="ogl")
     output = tmp_path / "output"
@@ -86,7 +86,7 @@ def test_t22_missing_ogl_obligation_fails_before_replacing_output(tmp_path, monk
     assert not (output / config.CATALOG_MANIFEST_FILE).exists()
 
 
-def test_t22_ogl_text_is_copied_and_generation_is_byte_deterministic(tmp_path, monkeypatch):
+def test_ogl_text_is_copied_and_generation_is_byte_deterministic(tmp_path, monkeypatch):
     documents = [_document("ogl", [OGL])]
     snapshot = _snapshot(tmp_path, documents, retained="ogl")
     source = tmp_path / "OGL.txt"
@@ -110,7 +110,7 @@ def test_t22_ogl_text_is_copied_and_generation_is_byte_deterministic(tmp_path, m
         assert (first / name).read_bytes() == (second / name).read_bytes()
 
 
-def test_t21_attribution_only_names_documents_with_retained_records(tmp_path):
+def test_attribution_only_names_documents_with_retained_records(tmp_path):
     documents = [_document("used", [CC]), _document("orphan", [CC])]
     snapshot = _snapshot(tmp_path, documents, retained="used")
     output = tmp_path / "output"

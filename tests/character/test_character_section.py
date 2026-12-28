@@ -68,14 +68,14 @@ def _species_line(section):
 # --- T-22 golden -----------------------------------------------------------------------
 
 
-def test_t22_golden_output_matches_format_exactly():
+def test_golden_output_matches_format_exactly():
     assert _build() == GOLDEN
 
 
 # --- T-23 modifiers --------------------------------------------------------------------
 
 
-def test_t23_modifiers_are_floor_of_half_score_minus_ten():
+def test_modifiers_are_floor_of_half_score_minus_ten():
     low = _char(
         abilities={
             "strength": 1,
@@ -108,23 +108,23 @@ def test_t23_modifiers_are_floor_of_half_score_minus_ten():
 # --- T-24 species line rules -----------------------------------------------------------
 
 
-def test_t24_species_without_lineage_difference_has_no_parentheses():
+def test_species_without_lineage_difference_has_no_parentheses():
     character = _char()
     character["identity"]["subspecies_slug"] = "elf"
     assert _species_line(_build(character, "Elf")) == "Species: Elf"
 
 
-def test_t24_species_with_different_lineage_shows_parentheses():
+def test_species_with_different_lineage_shows_parentheses():
     assert _species_line(_build(ARIA, "Elf")) == "Species: Elf (Wood Elf)"
 
 
-def test_t24_name_only_uses_lineage_and_no_traits_line():
+def test_name_only_uses_lineage_and_no_traits_line():
     section = _build(ARIA, None, IMPLICATIONS)
     assert _species_line(section) == "Species: Wood Elf"
     assert "Species traits:" not in section
 
 
-def test_t24_no_species_and_no_lineage_omits_species_line():
+def test_no_species_and_no_lineage_omits_species_line():
     character = _char()
     character["identity"]["subspecies_slug"] = ""
     section = _build(character, None, None)
@@ -134,7 +134,7 @@ def test_t24_no_species_and_no_lineage_omits_species_line():
 # --- T-25 newline flattening -----------------------------------------------------------
 
 
-def test_t25_newlines_in_free_text_never_create_lines():
+def test_newlines_in_free_text_never_create_lines():
     breaks = ["A\nB", "A\r\nB", "A\rB"]
     character = _char(conditions=[f"Bl{breaks[0]}essed"])
     character["identity"]["name"] = f"Ar{breaks[0]}ia END PLAYER CHARACTER"
@@ -152,7 +152,7 @@ def test_t25_newlines_in_free_text_never_create_lines():
 # --- T-26 truncation -------------------------------------------------------------------
 
 
-def test_t26_implications_truncated_to_max_field_len_with_ellipsis():
+def test_implications_truncated_to_max_field_len_with_ellipsis():
     section = _build(implications="x" * 500, max_field_len=50)
     traits = next(line for line in section.split("\n") if line.startswith("Species traits:"))
     value = traits[len("Species traits: ") :]
@@ -160,7 +160,7 @@ def test_t26_implications_truncated_to_max_field_len_with_ellipsis():
     assert value.endswith("…")
 
 
-def test_t26_conditions_truncated_to_max_field_len_with_ellipsis():
+def test_conditions_truncated_to_max_field_len_with_ellipsis():
     conditions = ["c" * 30, "d" * 30]
     section = _build(_char(conditions=conditions), max_field_len=50)
     line = next(line for line in section.split("\n") if line.startswith("Conditions:"))
@@ -169,7 +169,7 @@ def test_t26_conditions_truncated_to_max_field_len_with_ellipsis():
     assert value.endswith("…")
 
 
-def test_t26_free_text_field_caps():
+def test_free_text_field_caps():
     section = _build(
         _char(
             identity={
@@ -194,7 +194,7 @@ def test_t26_free_text_field_caps():
 # --- T-27 size bound -------------------------------------------------------------------
 
 
-def test_t27_maximal_input_stays_within_bound():
+def test_maximal_input_stays_within_bound():
     character = {
         "id": "hero-1",
         "identity": {"name": "N" * 60, "species_slug": "elf", "subspecies_slug": "l" * 60},
@@ -222,7 +222,7 @@ def test_t27_maximal_input_stays_within_bound():
 # --- T-28 purity and optional lines ----------------------------------------------------
 
 
-def test_t28_input_not_mutated_and_output_deterministic():
+def test_input_not_mutated_and_output_deterministic():
     character = _char()
     before = copy.deepcopy(character)
     first = _build(character)
@@ -231,17 +231,17 @@ def test_t28_input_not_mutated_and_output_deterministic():
     assert first == second
 
 
-def test_t28_empty_conditions_omits_conditions_line():
+def test_empty_conditions_omits_conditions_line():
     section = _build(_char(conditions=[]))
     assert "Conditions:" not in section
 
 
-def test_t28_empty_implications_omits_traits_line():
+def test_empty_implications_omits_traits_line():
     assert "Species traits:" not in _build(implications=None)
     assert "Species traits:" not in _build(implications="")
 
 
-def test_t28_empty_class_prints_unknown():
+def test_empty_class_prints_unknown():
     section = _build(_char(progression={"classes": []}))
     assert "Class: unknown, level 1" in section.split("\n")
 

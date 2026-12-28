@@ -85,11 +85,11 @@ def block_sockets(monkeypatch):
     monkeypatch.setattr(socket.socket, "connect", refuse)
 
 
-def test_t01_endpoints_are_the_twelve_datasets():
+def test_endpoints_are_the_twelve_datasets():
     assert len(sync_open5e.ENDPOINTS) == 12
 
 
-def test_t02_paging_follows_absolute_next_url(tmp_path, monkeypatch):
+def test_paging_follows_absolute_next_url(tmp_path, monkeypatch):
     monkeypatch.setattr(sync_open5e, "ENDPOINTS", frozenset({"conditions"}))
     pages = {
         "conditions": [
@@ -106,7 +106,7 @@ def test_t02_paging_follows_absolute_next_url(tmp_path, monkeypatch):
     assert f"{BASE}/v2/conditions/?page=2" in fake.calls
 
 
-def test_t03_manifest_has_one_record_per_file(tmp_path, monkeypatch):
+def test_manifest_has_one_record_per_file(tmp_path, monkeypatch):
     monkeypatch.setattr(sync_open5e, "ENDPOINTS", frozenset({"conditions", "species"}))
     fake = FakeOpen5e(
         {
@@ -133,7 +133,7 @@ def test_t03_manifest_has_one_record_per_file(tmp_path, monkeypatch):
     assert by_file["conditions.json"]["count"] == 3
 
 
-def test_t04_documents_keep_metadata_verbatim(tmp_path, monkeypatch):
+def test_documents_keep_metadata_verbatim(tmp_path, monkeypatch):
     monkeypatch.setattr(sync_open5e, "ENDPOINTS", frozenset())
     doc = _doc("srd-2014")
     fake = FakeOpen5e({}, documents=[doc])
@@ -146,7 +146,7 @@ def test_t04_documents_keep_metadata_verbatim(tmp_path, monkeypatch):
         assert field in documents[0]
 
 
-def test_t05_retries_429_then_succeeds(tmp_path, monkeypatch):
+def test_retries_429_then_succeeds(tmp_path, monkeypatch):
     monkeypatch.setattr(sync_open5e, "ENDPOINTS", frozenset({"conditions"}))
     fake = FakeOpen5e({"conditions": [[{"name": "A"}]]})
     fake.queued[f"{BASE}/v2/conditions/?limit=50"] = [429]
@@ -157,7 +157,7 @@ def test_t05_retries_429_then_succeeds(tmp_path, monkeypatch):
     assert (tmp_path / "conditions.json").exists()
 
 
-def test_t05_three_5xx_raise_sync_error(tmp_path, monkeypatch):
+def test_three_5xx_raise_sync_error(tmp_path, monkeypatch):
     monkeypatch.setattr(sync_open5e, "ENDPOINTS", frozenset({"conditions"}))
     fake = FakeOpen5e({"conditions": [[{"name": "A"}]]})
     url = f"{BASE}/v2/conditions/?limit=50"
@@ -170,7 +170,7 @@ def test_t05_three_5xx_raise_sync_error(tmp_path, monkeypatch):
     assert not (tmp_path / "conditions.json").exists()
 
 
-def test_t06_failed_page_leaves_previous_file_byte_identical(tmp_path, monkeypatch):
+def test_failed_page_leaves_previous_file_byte_identical(tmp_path, monkeypatch):
     monkeypatch.setattr(sync_open5e, "ENDPOINTS", frozenset({"conditions"}))
     pages = {"conditions": [[{"name": "A"}], [{"name": "B"}]]}
     sync_open5e.sync(tmp_path, transport=FakeOpen5e(pages).transport())
@@ -185,7 +185,7 @@ def test_t06_failed_page_leaves_previous_file_byte_identical(tmp_path, monkeypat
     assert not list(tmp_path.glob("*.tmp"))
 
 
-def test_t07_writes_stay_under_output_dir(tmp_path, monkeypatch):
+def test_writes_stay_under_output_dir(tmp_path, monkeypatch):
     monkeypatch.setattr(sync_open5e, "ENDPOINTS", frozenset({"conditions"}))
     app_dir = ROOT / "app"
     before = sorted(p for p in app_dir.rglob("*") if p.is_file())
@@ -202,7 +202,7 @@ def test_t07_writes_stay_under_output_dir(tmp_path, monkeypatch):
         assert (tmp_path / record["file"]).resolve().is_relative_to(tmp_path.resolve())
 
 
-def test_t08_injected_transport_makes_no_real_connection(tmp_path, monkeypatch, block_sockets):
+def test_injected_transport_makes_no_real_connection(tmp_path, monkeypatch, block_sockets):
     monkeypatch.setattr(sync_open5e, "ENDPOINTS", frozenset({"conditions"}))
     fake = FakeOpen5e({"conditions": [[{"name": "A"}]]})
 
@@ -212,7 +212,7 @@ def test_t08_injected_transport_makes_no_real_connection(tmp_path, monkeypatch, 
     assert fake.calls
 
 
-def test_t09_first_page_request_carries_limit(tmp_path, monkeypatch):
+def test_first_page_request_carries_limit(tmp_path, monkeypatch):
     monkeypatch.setattr(sync_open5e, "ENDPOINTS", frozenset({"conditions"}))
     fake = FakeOpen5e({"conditions": [[{"name": "A"}]]})
 
@@ -223,7 +223,7 @@ def test_t09_first_page_request_carries_limit(tmp_path, monkeypatch):
     assert f"{BASE}/v2/conditions/" not in fake.calls
 
 
-def test_t10_html_200_retries_then_sync_error_names_url_and_content_type(tmp_path, monkeypatch):
+def test_html_200_retries_then_sync_error_names_url_and_content_type(tmp_path, monkeypatch):
     monkeypatch.setattr(sync_open5e, "ENDPOINTS", frozenset({"conditions"}))
     fake = FakeOpen5e({"conditions": [[{"name": "A"}]]})
     url = f"{BASE}/v2/conditions/?limit=50"
@@ -238,7 +238,7 @@ def test_t10_html_200_retries_then_sync_error_names_url_and_content_type(tmp_pat
     assert not (tmp_path / "conditions.json").exists()
 
 
-def test_t11_html_200_once_then_json_succeeds(tmp_path, monkeypatch):
+def test_html_200_once_then_json_succeeds(tmp_path, monkeypatch):
     monkeypatch.setattr(sync_open5e, "ENDPOINTS", frozenset({"conditions"}))
     fake = FakeOpen5e({"conditions": [[{"name": "A"}]]})
     url = f"{BASE}/v2/conditions/?limit=50"
@@ -250,7 +250,7 @@ def test_t11_html_200_once_then_json_succeeds(tmp_path, monkeypatch):
     assert json.loads((tmp_path / "conditions.json").read_text(encoding="utf-8")) == [{"name": "A"}]
 
 
-def test_t12_sections_come_from_v1_and_other_datasets_from_v2(tmp_path, monkeypatch):
+def test_sections_come_from_v1_and_other_datasets_from_v2(tmp_path, monkeypatch):
     monkeypatch.setattr(sync_open5e, "ENDPOINTS", frozenset({"sections", "species"}))
     fake = FakeOpen5e({"sections": [[{"name": "S"}]], "species": [[{"name": "Elf"}]]})
 
@@ -272,7 +272,7 @@ class FakeClock:
         return self.now
 
 
-def test_t13_dataset_past_deadline_raises_sync_error_naming_dataset(tmp_path, monkeypatch):
+def test_dataset_past_deadline_raises_sync_error_naming_dataset(tmp_path, monkeypatch):
     monkeypatch.setattr(sync_open5e, "ENDPOINTS", frozenset({"magicitems"}))
     fake = FakeOpen5e({"magicitems": [[{"name": "A"}], [{"name": "B"}]]})
     clock = FakeClock()
@@ -288,7 +288,7 @@ def test_t13_dataset_past_deadline_raises_sync_error_naming_dataset(tmp_path, mo
     assert not (tmp_path / "magicitems.json").exists()
 
 
-def test_t14_dataset_within_deadline_is_not_cut_off(tmp_path, monkeypatch):
+def test_dataset_within_deadline_is_not_cut_off(tmp_path, monkeypatch):
     monkeypatch.setattr(sync_open5e, "ENDPOINTS", frozenset({"conditions"}))
     fake = FakeOpen5e({"conditions": [[{"name": "A"}], [{"name": "B"}]]})
     clock = FakeClock()
@@ -303,7 +303,7 @@ def test_t14_dataset_within_deadline_is_not_cut_off(tmp_path, monkeypatch):
     assert [r["name"] for r in written] == ["A", "B"]
 
 
-def test_t15_snapshot_manifest_can_exceed_old_ingestion_cutoffs(tmp_path, monkeypatch):
+def test_snapshot_manifest_can_exceed_old_ingestion_cutoffs(tmp_path, monkeypatch):
     monkeypatch.setattr(sync_open5e, "ENDPOINTS", frozenset({"conditions"}))
     entries = [
         {"key": f"condition-{index}", "name": "Condition", "future": "x" * 1_100}

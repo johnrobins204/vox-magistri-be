@@ -20,7 +20,7 @@ def _build():
 
 
 # T-27
-def test_t27_catalog_is_loaded_once_at_startup():
+def test_catalog_is_loaded_once_at_startup():
     raw = json.loads(RAW_RULES_PATH.read_text(encoding="utf-8"))
     services = _build()
     try:
@@ -36,7 +36,7 @@ def test_t27_catalog_is_loaded_once_at_startup():
 
 
 # T-28
-def test_t28_missing_rules_file_is_fail_soft(tmp_path, monkeypatch, caplog):
+def test_missing_rules_file_is_fail_soft(tmp_path, monkeypatch, caplog):
     monkeypatch.setattr("app.services.build_services.RULES_PATH", tmp_path / "missing.json")
     with caplog.at_level(logging.WARNING):
         services = _build()

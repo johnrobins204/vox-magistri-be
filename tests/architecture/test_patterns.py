@@ -437,7 +437,7 @@ def test_pat_arch_023_adjudication_assembly_is_pure():
     assert not _importers(files, banned)
 
 
-def test_spec_0055_action_economy_executor_is_pure_typed_domain_code():
+def test_action_economy_executor_is_pure_typed_domain_code():
     executor = APP / "services" / "action_economy" / "action_economy_executor.py"
     assert executor.exists()
     banned = (
@@ -453,7 +453,7 @@ def test_spec_0055_action_economy_executor_is_pure_typed_domain_code():
     assert "Any" not in source
 
 
-def test_spec_0058_action_economy_package_owns_one_copy_of_each_surface():
+def test_action_economy_package_owns_one_copy_of_each_surface():
     package = APP / "models" / "action_economy"
     assert not (APP / "models" / "action_economy.py").exists()
     assert {path.name for path in package.glob("*.py")} == {
@@ -607,7 +607,7 @@ def test_pat_arch_003_004_model_transport_is_service_owned():
     assert "app/reference" not in source, "tools read context['reference'], never the JSON files"
 
 
-def test_spec_0052_ollama_transport_has_one_async_pool():
+def test_ollama_transport_has_one_async_pool():
     client_trees = [_parse(path) for path in sorted(OLLAMA_CLIENT_FILES)]
     direct_calls = {
         "get",
@@ -1296,7 +1296,7 @@ def test_pat_spec_001_action_economy_cutover_uses_exact_named_surfaces():
     assert "session_store" not in [argument.arg for argument in service_init.args.args]
 
 
-def test_spec_0060_wp4_uses_domain_owned_strict_boundary_models():
+def test_wp4_uses_domain_owned_strict_boundary_models():
     schemas = _parse(APP / "schemas" / "v1.py")
     classes = {node.name: node for node in schemas.body if isinstance(node, ast.ClassDef)}
     assert ast.unparse(classes["CharacterIn"].bases[0]) == "Character"

@@ -80,7 +80,7 @@ def _ruff_diagnostics(*arguments: str) -> list[dict[str, object]]:
     return json.loads(stdout)
 
 
-def test_t01_ruff_configuration_and_command_scope():
+def test_ruff_configuration_and_command_scope():
     config = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
     assert config["tool"]["ruff"]["target-version"] == "py313"
     assert config["tool"]["ruff"]["lint"]["select"] == [
@@ -104,7 +104,7 @@ def test_t01_ruff_configuration_and_command_scope():
     assert "black --check app tests scripts" in ci
 
 
-def test_t11_current_ruff_policy_has_machine_readable_zero_baseline():
+def test_current_ruff_policy_has_machine_readable_zero_baseline():
     config = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
     assert config["tool"]["ruff"]["lint"]["select"] == [
         "E",
@@ -132,7 +132,7 @@ def test_t11_current_ruff_policy_has_machine_readable_zero_baseline():
         ("B010", 0, 0, 0, "Fix is always available."),
     ],
 )
-def test_t12_candidate_rule_measured_in_isolation(
+def test_candidate_rule_measured_in_isolation(
     code: str,
     count: int,
     file_count: int,
@@ -152,7 +152,7 @@ def test_t12_candidate_rule_measured_in_isolation(
     assert sum(diagnostic["fix"] is not None for diagnostic in diagnostics) == fixable_count
 
 
-def test_t13_candidate_rules_are_not_enabled_or_suppressed_without_approval():
+def test_candidate_rules_are_not_enabled_or_suppressed_without_approval():
     lint = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["tool"]["ruff"][
         "lint"
     ]
@@ -198,7 +198,7 @@ def test_t13_candidate_rules_are_not_enabled_or_suppressed_without_approval():
     ).read_text(encoding="utf-8")
 
 
-def test_t02_named_hotspots_and_extracted_surfaces():
+def test_named_hotspots_and_extracted_surfaces():
     mutations = ast.parse((APP / "services" / "character_mutations.py").read_text())
     game_mutation = ast.parse((APP / "services" / "game_mutation_service.py").read_text())
     assignments = {
@@ -220,7 +220,7 @@ def test_t02_named_hotspots_and_extracted_surfaces():
     )
 
 
-def test_t02_t04_consultant_candidate_counts():
+def test_t04_consultant_candidate_counts():
     getattr_calls: list[ast.Call] = []
     broad_handlers: list[tuple[str, int, ast.ExceptHandler]] = []
     callable_getattr_calls: list[tuple[str, int]] = []
@@ -295,7 +295,7 @@ def test_t02_t04_consultant_candidate_counts():
     assert len(collaborator_arguments) == 5
 
 
-def test_t04_alias_candidates_are_not_registries_or_typing_assignments():
+def test_alias_candidates_are_not_registries_or_typing_assignments():
     character_mutations = ast.parse(
         (APP / "services" / "character_mutations.py").read_text(encoding="utf-8")
     )
@@ -356,7 +356,7 @@ def test_t04_alias_candidates_are_not_registries_or_typing_assignments():
     assert "TYPE_REGISTRY: " in game_mutation
 
 
-def test_t03_review_snapshots_ownership_and_stop_conditions():
+def test_review_snapshots_ownership_and_stop_conditions():
     review = REVIEW.read_text(encoding="utf-8")
     for path in (
         ".github/BACKLOG.json",

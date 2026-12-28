@@ -82,7 +82,7 @@ def _entry(**changes) -> dict:
 
 
 # SPEC-0018 T-7: a full literal entry validates, with typed nested values.
-def test_t7_full_literal_entry_validates_with_typed_nested_values():
+def test_full_literal_entry_validates_with_typed_nested_values():
     creature = Creature(**FULL_ENTRY)
 
     assert isinstance(creature.ability_scores, AbilityScores)
@@ -93,7 +93,7 @@ def test_t7_full_literal_entry_validates_with_typed_nested_values():
 
 
 # SPEC-0018 T-7: only the required keys validate; the rest take their defaults.
-def test_t7_required_keys_only_validates_with_defaults():
+def test_required_keys_only_validates_with_defaults():
     creature = Creature(**REQUIRED_ONLY)
 
     assert creature.armor_class is None
@@ -116,7 +116,7 @@ def test_t7_required_keys_only_validates_with_defaults():
 
 
 # SPEC-0018 T-7: make_creature builds the id from the name, with "-5e" only for 5e.
-def test_t7_make_creature_ids_follow_edition():
+def test_make_creature_ids_follow_edition():
     assert make_creature("Goblin", "5e").id == "goblin-5e"
     assert make_creature("Goblin").id == "goblin"
 
@@ -132,13 +132,13 @@ def test_t7_make_creature_ids_follow_edition():
     ],
     ids=["unknown-key", "bad-id", "bad-edition", "missing-cr"],
 )
-def test_t8_invalid_entries_raise_validation_error(entry):
+def test_invalid_entries_raise_validation_error(entry):
     with pytest.raises(ValidationError):
         Creature(**entry)
 
 
 # SPEC-0018 T-8: the dataset path is app/reference/creatures.json.
-def test_t8_creatures_path_is_the_reference_json():
+def test_creatures_path_is_the_reference_json():
     assert CREATURES_PATH == ROOT / "app" / "reference" / "creatures.json"
 
 

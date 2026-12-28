@@ -126,7 +126,7 @@ def test_explorer_and_combat_remain_mounted_across_mode_switches():
     assert "hidden={!shell.combatVisible}" in app
 
 
-def test_wp4_compact_density_contract():
+def test_compact_density_contract():
     css = "\n".join(path.read_text() for path in (ROOT / "frontend/src").rglob("*.css"))
     explorer = "\n".join(p.read_text() for p in (ROOT / "frontend/src/features/campaign-browser").rglob("*.tsx"))
 
@@ -139,7 +139,7 @@ def test_wp4_compact_density_contract():
     assert "Quick" not in explorer
 
 
-def test_wp4_accessibility_and_status_contract():
+def test_accessibility_and_status_contract():
     css = "\n".join(path.read_text() for path in (ROOT / "frontend/src").rglob("*.css"))
     explorer = "\n".join(p.read_text() for p in (ROOT / "frontend/src/features/campaign-browser").rglob("*.tsx"))
     note = (ROOT / "frontend/src/features/campaign-browser/components/CampaignNoteEditor.tsx").read_text()

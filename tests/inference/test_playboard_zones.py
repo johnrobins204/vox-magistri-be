@@ -154,7 +154,7 @@ def test_contextual_combat_fills_flexible_game_tools_workspace():
     assert 'aria-label="Game Tools"' in app
 
 
-def test_wp4_independent_rail_overflow_and_short_viewports():
+def test_independent_rail_overflow_and_short_viewports():
     css = "\n".join(path.read_text() for path in (ROOT / "frontend/src").rglob("*.css"))
     app = (ROOT / "frontend/src/App.tsx").read_text()
 

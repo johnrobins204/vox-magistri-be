@@ -11,7 +11,7 @@ from tests.fixtures.creature_fixtures import make_creature
 _HEADINGS = {"Traits", "Actions", "Bonus Actions", "Reactions", "Legendary Actions"}
 
 
-def test_t13_golden_2014_goblin_like():
+def test_golden_2014_goblin_like():
     creature = make_creature(
         "Goblin",
         "5e",
@@ -73,7 +73,7 @@ def test_t13_golden_2014_goblin_like():
     assert render_stat_block(creature) == expected
 
 
-def test_t14_golden_2024_legendary_monster():
+def test_golden_2024_legendary_monster():
     creature = make_creature(
         "Drake Wyrm",
         "5.5e",
@@ -182,7 +182,7 @@ def test_t14_golden_2024_legendary_monster():
     ("score", "modifier"),
     [(1, "-5"), (10, "+0"), (11, "+0"), (20, "+5"), (30, "+10")],
 )
-def test_t15_ability_modifiers(score, modifier):
+def test_ability_modifiers(score, modifier):
     creature = make_creature(
         "Mod Test",
         "5.5e",
@@ -205,19 +205,19 @@ def test_t15_ability_modifiers(score, modifier):
     ("cr", "text"),
     [(0, "0"), (0.125, "1/8"), (0.25, "1/4"), (0.5, "1/2"), (11, "11")],
 )
-def test_t15_challenge_rating_text(cr, text):
+def test_challenge_rating_text(cr, text):
     creature = make_creature("CR Test", "5.5e", cr=cr)
     assert f"CR {text}" in render_stat_block(creature).split("\n")
 
 
-def test_t15_xp_thousands_separator_and_omission():
+def test_xp_thousands_separator_and_omission():
     with_xp = make_creature("XP Test", "5.5e", cr=11, experience_points=155000)
     assert render_stat_block(with_xp).split("\n")[-1] == "CR 11 (XP 155,000)"
     without_xp = make_creature("XP Test", "5.5e", cr=11, experience_points=None)
     assert render_stat_block(without_xp).split("\n")[-1] == "CR 11"
 
 
-def test_t16_empty_sections_and_zero_senses_are_absent():
+def test_empty_sections_and_zero_senses_are_absent():
     creature = make_creature(
         "Empty Thing",
         "5.5e",
@@ -236,7 +236,7 @@ def test_t16_empty_sections_and_zero_senses_are_absent():
     assert render_stat_block(creature) == expected
 
 
-def test_t16_long_desc_is_verbatim_and_input_not_mutated():
+def test_long_desc_is_verbatim_and_input_not_mutated():
     desc = "lorem ipsum dolor sit amet " * 200
     assert len(desc) >= 5000
     creature = make_creature(

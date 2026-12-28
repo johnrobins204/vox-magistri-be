@@ -27,7 +27,7 @@ SPECIES_KEYS = {
 SPECIES_URL = "/api/v1/reference/species"
 
 
-def test_t22_species_route_returns_68_entries_with_expected_keys(client):
+def test_species_route_returns_68_entries_with_expected_keys(client):
     resp = client.get(SPECIES_URL)
 
     assert resp.status_code == 200
@@ -37,22 +37,22 @@ def test_t22_species_route_returns_68_entries_with_expected_keys(client):
     assert all(set(item) == SPECIES_KEYS for item in body["species"])
 
 
-def test_t23_species_route_round_trips_the_loaded_catalog(client):
+def test_species_route_round_trips_the_loaded_catalog(client):
     resp = client.get(SPECIES_URL)
 
     assert resp.json()["species"] == [s.model_dump() for s in load_species()]
 
 
-def test_t24_species_route_is_read_only(client):
+def test_species_route_is_read_only(client):
     assert client.post(SPECIES_URL, json={}).status_code == 405
     assert client.put(SPECIES_URL, json={}).status_code == 405
 
 
-def test_t25_no_species_detail_route(client):
+def test_no_species_detail_route(client):
     assert client.get("/api/v1/reference/species/aasimar").status_code == 404
 
 
-def test_t26_missing_reference_service_returns_503_with_detail():
+def test_missing_reference_service_returns_503_with_detail():
     app = create_app(services={"session": make_default_repos()["session"]})
     with TestClient(app) as c:
         resp = c.get(SPECIES_URL)
@@ -61,7 +61,7 @@ def test_t26_missing_reference_service_returns_503_with_detail():
     assert "detail" in resp.json()
 
 
-def test_t27_empty_catalog_returns_200_with_empty_list():
+def test_empty_catalog_returns_200_with_empty_list():
     app = create_app(services={"reference": {"species": []}})
     with TestClient(app) as c:
         resp = c.get(SPECIES_URL)
@@ -70,7 +70,7 @@ def test_t27_empty_catalog_returns_200_with_empty_list():
     assert resp.json() == {"species": []}
 
 
-def test_t28_sqlite_holds_no_reference_tables(tmp_path):
+def test_sqlite_holds_no_reference_tables(tmp_path):
     db_path = tmp_path / "t.db"
     repos = make_default_repos(f"sqlite:///{db_path}")
     services = build_services(repos, enable_tool_discovery=False)

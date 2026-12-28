@@ -17,7 +17,7 @@ def _manifest() -> dict:
     return json.loads((REFERENCE_DIR / config.CATALOG_MANIFEST_FILE).read_text())
 
 
-def test_t24_glob_has_exact_complete_jsonl_inventory():
+def test_glob_has_exact_complete_jsonl_inventory():
     assert {path.name for path in REFERENCE_DIR.glob("*.jsonl")} == {
         *(f"{dataset}.jsonl" for dataset in config.DATASETS),
         "creature_narratives.jsonl",
@@ -25,7 +25,7 @@ def test_t24_glob_has_exact_complete_jsonl_inventory():
 
 
 @pytest.mark.parametrize("dataset", config.DATASETS)
-def test_t24_committed_reference_file_has_manifest_facts_without_cutoffs(dataset):
+def test_committed_reference_file_has_manifest_facts_without_cutoffs(dataset):
     path = REFERENCE_DIR / f"{dataset}.jsonl"
     facts = _manifest()["datasets"][dataset]
     lines = path.read_text(encoding="utf-8").splitlines()

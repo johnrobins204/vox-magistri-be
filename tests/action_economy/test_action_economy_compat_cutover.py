@@ -142,7 +142,7 @@ def test_canonical_schema_owns_character_and_encounter_domain_shapes():
     assert "class EncounterResp(EncounterState)" in schemas
 
 
-def test_wp5_fixtures_use_explicit_canonical_nested_json():
+def test_fixtures_use_explicit_canonical_nested_json():
     nested_shapes = {
         "identity": IDENTITY_FIELDS,
         "hit_points": HIT_POINT_FIELDS,

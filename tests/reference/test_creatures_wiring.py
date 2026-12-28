@@ -20,7 +20,7 @@ def _build():
 
 
 # T-11
-def test_t11_creatures_catalog_is_loaded_once_at_startup():
+def test_creatures_catalog_is_loaded_once_at_startup():
     raw = json.loads(RAW_CREATURES_PATH.read_text(encoding="utf-8"))
     services = _build()
     try:
@@ -37,7 +37,7 @@ def test_t11_creatures_catalog_is_loaded_once_at_startup():
 
 
 # T-12
-def test_t12_missing_creatures_file_is_fail_soft(tmp_path, monkeypatch, caplog):
+def test_missing_creatures_file_is_fail_soft(tmp_path, monkeypatch, caplog):
     monkeypatch.setattr("app.services.build_services.CREATURES_PATH", tmp_path / "missing.json")
     with caplog.at_level(logging.WARNING):
         services = _build()

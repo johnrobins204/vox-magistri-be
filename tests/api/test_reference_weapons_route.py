@@ -39,7 +39,7 @@ def _raw_count() -> int:
     return len(json.loads(WEAPONS_PATH.read_text(encoding="utf-8")))
 
 
-def test_t27_checked_in_weapons_load_without_warnings(caplog):
+def test_checked_in_weapons_load_without_warnings(caplog):
     with caplog.at_level(logging.WARNING):
         weapons = load_entries(WEAPONS_PATH, Weapon, "weapons")
 
@@ -48,7 +48,7 @@ def test_t27_checked_in_weapons_load_without_warnings(caplog):
     assert not [r for r in caplog.records if r.levelno >= logging.WARNING]
 
 
-def test_t28_services_reference_holds_the_weapons_catalog():
+def test_services_reference_holds_the_weapons_catalog():
     services = build_services(make_default_repos(), enable_tool_discovery=False)
     try:
         assert len(services["reference"]["weapons"]) == _raw_count()
@@ -57,7 +57,7 @@ def test_t28_services_reference_holds_the_weapons_catalog():
         asyncio.run(services["inference"].shutdown())
 
 
-def test_t29_weapons_route_returns_catalog_with_expected_keys(client):
+def test_weapons_route_returns_catalog_with_expected_keys(client):
     resp = client.get(WEAPONS_URL)
 
     assert resp.status_code == 200
@@ -69,12 +69,12 @@ def test_t29_weapons_route_returns_catalog_with_expected_keys(client):
     ]
 
 
-def test_t30_weapons_route_is_read_only(client):
+def test_weapons_route_is_read_only(client):
     assert client.post(WEAPONS_URL, json={}).status_code == 405
     assert client.put(WEAPONS_URL, json={}).status_code == 405
 
 
-def test_t31_missing_weapons_key_returns_503_with_detail():
+def test_missing_weapons_key_returns_503_with_detail():
     app = create_app(services={"reference": {"species": []}})
     with TestClient(app) as c:
         resp = c.get(WEAPONS_URL)

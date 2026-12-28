@@ -53,7 +53,7 @@ def test_dm_role_prompt_wording_is_fixed():
     )
 
 
-def test_t07_system_prompt_full_order_and_voice_line():
+def test_system_prompt_full_order_and_voice_line():
     text = build_system_prompt(Settings().prompts, {"dm_voice": "VOICE-SENTENCE"})
 
     assert DM_ROLE_PROMPT in text
@@ -65,7 +65,7 @@ def test_t07_system_prompt_full_order_and_voice_line():
     assert text == "\n\n".join([DM_ROLE_PROMPT, "VOICE-SENTENCE", DEFAULT_VOICE_LINE])
 
 
-def test_t08_system_prompt_empty_voice_configs_add_nothing():
+def test_system_prompt_empty_voice_configs_add_nothing():
     base = build_system_prompt(Settings().prompts, {})
 
     assert isinstance(base, str)
@@ -77,7 +77,7 @@ def test_t08_system_prompt_empty_voice_configs_add_nothing():
     assert build_system_prompt(Settings().prompts, {"other": "x"}) == base
 
 
-def test_t09_system_prompt_reflects_settings():
+def test_system_prompt_reflects_settings():
     prompts = PromptSettings(
         verbosity_default="long",
         dm_voice=PromptVoiceSettings(
@@ -91,7 +91,7 @@ def test_t09_system_prompt_reflects_settings():
     assert text == "\n\n".join([DM_ROLE_PROMPT, voice_line])
 
 
-def test_t10_message_order_prior_then_current():
+def test_message_order_prior_then_current():
     history = [
         _m("u0", "user", "earlier"),
         _m("a0", "assistant", "answer"),
@@ -108,7 +108,7 @@ def test_t10_message_order_prior_then_current():
     ]
 
 
-def test_t11_filters_status_role_and_position():
+def test_filters_status_role_and_position():
     history = [
         _m("u0", "user", "ok-user"),
         _m("a0", "assistant", "ok-asst"),
@@ -131,7 +131,7 @@ def test_t11_filters_status_role_and_position():
     ]
 
 
-def test_t12_max_turns_keeps_last_n_oldest_first():
+def test_max_turns_keeps_last_n_oldest_first():
     history = [_m(f"m{i}", "user" if i % 2 == 0 else "assistant", f"text-{i}") for i in range(10)]
 
     def expected(indices):
@@ -156,7 +156,7 @@ def test_t12_max_turns_keeps_last_n_oldest_first():
 
 
 @pytest.mark.parametrize("max_turns", [0, -3])
-def test_t13_non_positive_max_turns_keep_only_system_and_current(max_turns):
+def test_non_positive_max_turns_keep_only_system_and_current(max_turns):
     history = [_m("u0", "user", "earlier"), _m("a0", "assistant", "answer")]
 
     messages = build_chat_messages(
@@ -169,7 +169,7 @@ def test_t13_non_positive_max_turns_keep_only_system_and_current(max_turns):
     ]
 
 
-def test_t14_empty_history_and_no_campaign_parameter():
+def test_empty_history_and_no_campaign_parameter():
     messages = build_chat_messages(SYSTEM, [], "cur", "hello", max_turns=6, max_field_len=240)
 
     assert messages == [
@@ -187,7 +187,7 @@ def test_t14_empty_history_and_no_campaign_parameter():
     ]
 
 
-def test_t15_truncates_prior_messages_only():
+def test_truncates_prior_messages_only():
     long_prior = "p" * 500
     exact_prior = "e" * 20
     long_current = "c" * 500
@@ -225,7 +225,7 @@ def test_bounded_canon_context_excludes_admin_draft_receipt_and_commands():
     ]
 
 
-def test_t16_unknown_current_id_uses_all_eligible_messages():
+def test_unknown_current_id_uses_all_eligible_messages():
     history = [
         _m("u0", "user", "first"),
         _m("a0", "assistant", "second"),
@@ -248,7 +248,7 @@ def test_t16_unknown_current_id_uses_all_eligible_messages():
     ]
 
 
-def test_t17_plain_dicts_only_and_no_mutation():
+def test_plain_dicts_only_and_no_mutation():
     history = [
         {"id": "u0", "role": "user", "content": "a", "status": "completed"},
         {"id": "a0", "role": "assistant", "content": "b", "status": "completed"},
@@ -359,7 +359,7 @@ def test_max_turns_counts_only_canon():
 # --- voice config loader (T-18..T-22) ----------------------------------------------------
 
 
-def test_t18_loader_reads_real_file():
+def test_loader_reads_real_file():
     configs = load_voice_configs()
 
     assert set(configs) == VOICE_KEYS
@@ -368,7 +368,7 @@ def test_t18_loader_reads_real_file():
     assert VOICE_CONFIGS_PATH.exists()
 
 
-def test_t19_missing_file_returns_empty_with_one_warning(tmp_path, caplog):
+def test_missing_file_returns_empty_with_one_warning(tmp_path, caplog):
     with caplog.at_level(logging.WARNING, logger=LOGGER_NAME):
         assert load_voice_configs(tmp_path / "nope.json") == {}
 
@@ -378,7 +378,7 @@ def test_t19_missing_file_returns_empty_with_one_warning(tmp_path, caplog):
     assert records[0].reason == "missing"
 
 
-def test_t20_invalid_json_returns_empty_with_one_warning(tmp_path, caplog):
+def test_invalid_json_returns_empty_with_one_warning(tmp_path, caplog):
     path = tmp_path / "bad.json"
     path.write_text("{not json", encoding="utf-8")
 
@@ -390,7 +390,7 @@ def test_t20_invalid_json_returns_empty_with_one_warning(tmp_path, caplog):
     assert records[0].reason == "invalid_json"
 
 
-def test_t21_non_object_json_returns_empty_with_one_warning(tmp_path, caplog):
+def test_non_object_json_returns_empty_with_one_warning(tmp_path, caplog):
     path = tmp_path / "list.json"
     path.write_text('["a", "b"]', encoding="utf-8")
 
@@ -402,7 +402,7 @@ def test_t21_non_object_json_returns_empty_with_one_warning(tmp_path, caplog):
     assert records[0].reason == "not_object"
 
 
-def test_t22_non_string_entries_dropped_with_warning_each_and_no_file_text_logged(tmp_path, caplog):
+def test_non_string_entries_dropped_with_warning_each_and_no_file_text_logged(tmp_path, caplog):
     raw = '{"dm_voice": 3, "ok": "fine", "n": null}'
     path = tmp_path / "mixed.json"
     path.write_text(raw, encoding="utf-8")

@@ -20,7 +20,7 @@ def shipped():
 
 
 # SPEC-0018 T-17: exact, then substring.
-def test_t17_exact_then_substring():
+def test_exact_then_substring():
     catalog = [make_creature("Goblin", "5e"), make_creature("Goblin Boss")]
     assert find_creature("goblin", catalog).name == "Goblin"
     assert find_creature("  GOBLIN-boss! ", catalog).name == "Goblin Boss"
@@ -28,7 +28,7 @@ def test_t17_exact_then_substring():
 
 
 # SPEC-0018 T-18: several distinct names raise, listing the first 5 sorted names.
-def test_t18_several_distinct_names_raise_with_five_sorted():
+def test_several_distinct_names_raise_with_five_sorted():
     colours = ["Red", "Blue", "Green", "Black", "White", "Gold", "Silver"]
     catalog = [make_creature(f"{colour} Dragon") for colour in colours]
     with pytest.raises(CreatureLookupError, match="matches several monsters") as info:
@@ -39,7 +39,7 @@ def test_t18_several_distinct_names_raise_with_five_sorted():
 
 
 # SPEC-0018 T-19: edition tie-break and the 2014/2024 token.
-def test_t19_editions_prefer_5_5e_and_honour_year_token():
+def test_editions_prefer_5_5e_and_honour_year_token():
     catalog = [make_creature("Goblin", "5e"), make_creature("Goblin", "5.5e")]
     assert find_creature("goblin", catalog).edition == "5.5e"
     assert find_creature("goblin 2014", catalog).edition == "5e"
@@ -47,7 +47,7 @@ def test_t19_editions_prefer_5_5e_and_honour_year_token():
     assert find_creature("goblin 2014", [make_creature("Goblin", "5.5e")]) is None
 
 
-def test_t19_tie_break_then_non_third_party_then_lowest_id():
+def test_tie_break_then_non_third_party_then_lowest_id():
     catalog = [
         make_creature("Ogre", "5.5e", id="ogre-b"),
         make_creature("Ogre", "5.5e", id="ogre-a", third_party=True),
@@ -57,7 +57,7 @@ def test_t19_tie_break_then_non_third_party_then_lowest_id():
 
 
 # SPEC-0018 T-20: near-typo suggestions (at most 3) and true misses.
-def test_t20_near_typo_suggests_at_most_three_names():
+def test_near_typo_suggests_at_most_three_names():
     catalog = [
         make_creature("Goblin"),
         make_creature("Goblins"),
@@ -72,7 +72,7 @@ def test_t20_near_typo_suggests_at_most_three_names():
     assert 1 <= len(suggested) <= 3
 
 
-def test_t20_true_miss_and_empty_inputs_return_none():
+def test_true_miss_and_empty_inputs_return_none():
     catalog = [make_creature("Goblin")]
     assert find_creature("Zorbax the Unknowable", catalog) is None
     assert find_creature("goblin", []) is None

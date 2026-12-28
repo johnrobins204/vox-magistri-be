@@ -181,7 +181,7 @@ def _migrated_records(caplog):
     return [r for r in caplog.records if r.getMessage() == "store.migrated"]
 
 
-def test_t01_v1_file_db_keeps_rows_and_gains_character_column(tmp_path, caplog):
+def test_v1_file_db_keeps_rows_and_gains_character_column(tmp_path, caplog):
     path = str(tmp_path / "old.db")
     _make_v1_db(path)
 
@@ -206,7 +206,7 @@ def test_t01_v1_file_db_keeps_rows_and_gains_character_column(tmp_path, caplog):
     assert records[0].to == 15
 
 
-def test_t02_reopen_migrated_file_is_a_noop(tmp_path, caplog):
+def test_reopen_migrated_file_is_a_noop(tmp_path, caplog):
     path = str(tmp_path / "old.db")
     _make_v1_db(path)
     SqliteDatabase(path).close()
@@ -224,7 +224,7 @@ def test_t02_reopen_migrated_file_is_a_noop(tmp_path, caplog):
     assert _migrated_records(caplog) == []
 
 
-def test_t1_1_fresh_schema_is_foreign_key_enforced_and_reopen_is_noop(tmp_path):
+def test_1_fresh_schema_is_foreign_key_enforced_and_reopen_is_noop(tmp_path):
     path = str(tmp_path / "characters.db")
     database = SqliteDatabase(path)
     try:
@@ -255,7 +255,7 @@ def test_t1_1_fresh_schema_is_foreign_key_enforced_and_reopen_is_noop(tmp_path):
         assert conn.execute("SELECT COUNT(*) FROM session_characters").fetchone() == (0,)
 
 
-def test_t1_2_v13_backfills_validated_character_and_preserves_legacy_data(tmp_path):
+def test_2_v13_backfills_validated_character_and_preserves_legacy_data(tmp_path):
     path = str(tmp_path / "v13.db")
     legacy_json = json.dumps(LEGACY_CHARACTER)
     _make_v13_character_db(path, [("s-old", legacy_json)])
@@ -282,7 +282,7 @@ def test_t1_2_v13_backfills_validated_character_and_preserves_legacy_data(tmp_pa
     assert _raw_version(path) == 15
 
 
-def test_t1_2_reopen_does_not_repeat_backfill(tmp_path):
+def test_2_reopen_does_not_repeat_backfill(tmp_path):
     path = str(tmp_path / "v13.db")
     _make_v13_character_db(path, [("s-old", json.dumps(LEGACY_CHARACTER))])
     SqliteSessionStore(path).close()
@@ -298,7 +298,7 @@ def test_t1_2_reopen_does_not_repeat_backfill(tmp_path):
     assert _raw_version(path) == 15
 
 
-def test_t1_3_equal_duplicate_character_id_reuses_one_canonical_row(tmp_path):
+def test_3_equal_duplicate_character_id_reuses_one_canonical_row(tmp_path):
     path = str(tmp_path / "duplicates.db")
     _make_v13_character_db(
         path,
@@ -342,7 +342,7 @@ def test_t1_3_equal_duplicate_character_id_reuses_one_canonical_row(tmp_path):
     ],
     ids=["unequal-id", "malformed-json", "invalid-character"],
 )
-def test_t1_3_invalid_backfill_rolls_back_without_advancing_version(
+def test_3_invalid_backfill_rolls_back_without_advancing_version(
     tmp_path, second_payload, error
 ):
     path = str(tmp_path / "invalid.db")
@@ -385,7 +385,7 @@ def test_fresh_store_has_turn_draft_and_committed_turn_storage():
     assert version == 15
 
 
-def test_t03_fresh_file_db_reaches_version_2(tmp_path, caplog):
+def test_fresh_file_db_reaches_version_2(tmp_path, caplog):
     path = str(tmp_path / "fresh.db")
 
     with caplog.at_level(logging.INFO, logger=LOGGER_NAME):
@@ -399,7 +399,7 @@ def test_t03_fresh_file_db_reaches_version_2(tmp_path, caplog):
     assert records[0].to == 15
 
 
-def test_t04_half_applied_step_is_skipped_without_error(tmp_path):
+def test_half_applied_step_is_skipped_without_error(tmp_path):
     path = str(tmp_path / "half.db")
     _make_v1_db(path, extra_statements=("ALTER TABLE sessions ADD COLUMN character TEXT",))
 
@@ -409,7 +409,7 @@ def test_t04_half_applied_step_is_skipped_without_error(tmp_path):
     assert _raw_columns(path, "sessions").count("character") == 1
 
 
-def test_t05_failing_step_rolls_back_and_raises(tmp_path, monkeypatch):
+def test_failing_step_rolls_back_and_raises(tmp_path, monkeypatch):
     path = str(tmp_path / "broken.db")
     bogus = (11, "sessions", "bogus", "ALTER TABLE no_such_table ADD COLUMN x TEXT")
     monkeypatch.setattr(db_module, "_MIGRATIONS", [*db_module._MIGRATIONS, bogus])
@@ -425,7 +425,7 @@ def test_t05_failing_step_rolls_back_and_raises(tmp_path, monkeypatch):
     assert _raw_version(path) == 15
 
 
-def test_t06_newer_schema_is_never_lowered(tmp_path, caplog):
+def test_newer_schema_is_never_lowered(tmp_path, caplog):
     path = str(tmp_path / "newer.db")
     with closing(sqlite3.connect(path)) as conn:
         conn.execute("PRAGMA user_version = 99")

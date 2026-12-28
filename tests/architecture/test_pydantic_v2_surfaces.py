@@ -20,7 +20,7 @@ TARGETS = (
 )
 
 
-def test_t31_target_files_use_only_pydantic_v2_syntax():
+def test_target_files_use_only_pydantic_v2_syntax():
     violations: list[str] = []
 
     for path in TARGETS:
@@ -40,7 +40,7 @@ def test_t31_target_files_use_only_pydantic_v2_syntax():
     assert violations == []
 
 
-def test_t32_affected_models_preserve_defaults_payloads_and_examples():
+def test_affected_models_preserve_defaults_payloads_and_examples():
     assert SessionCreateResp(session_id="session-1").model_dump() == {
         "session_id": "session-1",
         "capabilities": {},
@@ -145,7 +145,7 @@ def test_message_resp_normalizes_naive_timestamps_to_utc():
     assert dumped["updated_at"] == "2026-09-26T12:35:10Z"
 
 
-def test_t33_target_modules_build_without_pydantic_migration_warnings(monkeypatch):
+def test_target_modules_build_without_pydantic_migration_warnings(monkeypatch):
     monkeypatch.setenv("VOX_MAGISTRI_APP__MAX_TURNS", "9")
     result = subprocess.run(
         [

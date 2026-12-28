@@ -39,7 +39,7 @@ def _warnings(caplog):
     return [r for r in caplog.records if r.name == LOGGER_NAME and r.levelno == logging.WARNING]
 
 
-def test_t09_checked_in_file_loads_68_species_without_warnings(caplog):
+def test_checked_in_file_loads_68_species_without_warnings(caplog):
     assert SPECIES_PATH.name == "species.json"
     assert SPECIES_PATH.exists()
 
@@ -51,7 +51,7 @@ def test_t09_checked_in_file_loads_68_species_without_warnings(caplog):
     assert _warnings(caplog) == []
 
 
-def test_t10_missing_file_returns_empty_with_one_warning(tmp_path, caplog):
+def test_missing_file_returns_empty_with_one_warning(tmp_path, caplog):
     with caplog.at_level(logging.WARNING, logger=LOGGER_NAME):
         assert load_species(tmp_path / "nope.json") == []
 
@@ -61,7 +61,7 @@ def test_t10_missing_file_returns_empty_with_one_warning(tmp_path, caplog):
     assert records[0].reason == "missing"
 
 
-def test_t11_invalid_json_returns_empty_with_one_warning(tmp_path, caplog):
+def test_invalid_json_returns_empty_with_one_warning(tmp_path, caplog):
     path = tmp_path / "bad.json"
     path.write_text("[{not json", encoding="utf-8")
 
@@ -74,7 +74,7 @@ def test_t11_invalid_json_returns_empty_with_one_warning(tmp_path, caplog):
     assert records[0].reason == "invalid_json"
 
 
-def test_t12_top_level_not_a_list_returns_empty_with_one_warning(tmp_path, caplog):
+def test_top_level_not_a_list_returns_empty_with_one_warning(tmp_path, caplog):
     path = _write(tmp_path, {"species": [_entry()]})
 
     with caplog.at_level(logging.WARNING, logger=LOGGER_NAME):
@@ -86,7 +86,7 @@ def test_t12_top_level_not_a_list_returns_empty_with_one_warning(tmp_path, caplo
     assert records[0].reason == "not_list"
 
 
-def test_t13_bad_entry_dropped_with_one_warning_and_no_file_text_logged(tmp_path, caplog):
+def test_bad_entry_dropped_with_one_warning_and_no_file_text_logged(tmp_path, caplog):
     path = _write(
         tmp_path,
         [
@@ -109,7 +109,7 @@ def test_t13_bad_entry_dropped_with_one_warning_and_no_file_text_logged(tmp_path
         assert MARKER not in str(vars(record))
 
 
-def test_t14_extra_key_drops_entry_with_one_warning(tmp_path, caplog):
+def test_extra_key_drops_entry_with_one_warning(tmp_path, caplog):
     path = _write(tmp_path, [_entry(id="aasimar"), _entry(id="dragonborn", unexpected="x")])
 
     with caplog.at_level(logging.WARNING, logger=LOGGER_NAME):
@@ -122,7 +122,7 @@ def test_t14_extra_key_drops_entry_with_one_warning(tmp_path, caplog):
     assert records[0].index == 1
 
 
-def test_t15_third_party_edition_label_drops_entry_with_one_warning(tmp_path, caplog):
+def test_third_party_edition_label_drops_entry_with_one_warning(tmp_path, caplog):
     path = _write(tmp_path, [_entry(id="aasimar"), _entry(id="hollow-one", edition="3rd Party")])
 
     with caplog.at_level(logging.WARNING, logger=LOGGER_NAME):
@@ -135,7 +135,7 @@ def test_t15_third_party_edition_label_drops_entry_with_one_warning(tmp_path, ca
     assert records[0].index == 1
 
 
-def test_t16_duplicate_id_keeps_first_and_drops_second_with_one_warning(tmp_path, caplog):
+def test_duplicate_id_keeps_first_and_drops_second_with_one_warning(tmp_path, caplog):
     path = _write(
         tmp_path,
         [_entry(id="aasimar", name="First"), _entry(id="aasimar", name="Second")],
@@ -151,7 +151,7 @@ def test_t16_duplicate_id_keeps_first_and_drops_second_with_one_warning(tmp_path
     assert records[0].index == 1
 
 
-def test_t17_non_slug_id_drops_entry_with_one_warning(tmp_path, caplog):
+def test_non_slug_id_drops_entry_with_one_warning(tmp_path, caplog):
     path = _write(tmp_path, [_entry(id="Aasimar"), _entry(id="dragonborn")])
 
     with caplog.at_level(logging.WARNING, logger=LOGGER_NAME):
@@ -164,7 +164,7 @@ def test_t17_non_slug_id_drops_entry_with_one_warning(tmp_path, caplog):
     assert records[0].index == 0
 
 
-def test_t18_ci_guard_checked_in_file_drops_no_entries(caplog):
+def test_ci_guard_checked_in_file_drops_no_entries(caplog):
     raw = json.loads(SPECIES_PATH.read_text(encoding="utf-8"))
 
     with caplog.at_level(logging.WARNING, logger=LOGGER_NAME):

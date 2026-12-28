@@ -48,7 +48,7 @@ def _work_packages(source: str) -> list[tuple[int, str, str]]:
     ]
 
 
-def test_req95_gate_01_coupled_acceptance_links_and_final_evidence():
+def test_gate_01_coupled_acceptance_links_and_final_evidence():
     spec_source = _text(SPEC)
     adr_source = _text(ADR)
     host_adr_source = _text(HOST_ADR)
@@ -104,7 +104,7 @@ def test_req95_gate_01_coupled_acceptance_links_and_final_evidence():
         assert recorded in evidence_source.casefold()
 
 
-def test_req95_gov_01_four_test_first_one_writer_frontend_only_packages():
+def test_gov_01_four_test_first_one_writer_frontend_only_packages():
     spec_source = _text(SPEC)
     packages = _work_packages(spec_source)
 
@@ -154,7 +154,7 @@ def test_req95_gov_01_four_test_first_one_writer_frontend_only_packages():
     assert "No package may edit `app/`" in spec_source
 
 
-def test_req95_gov_02_backend_gaps_are_separate_and_not_backend_work_packages():
+def test_gov_02_backend_gaps_are_separate_and_not_backend_work_packages():
     spec_source = _text(SPEC)
     discovery = re.search(
         r"\*\*Backend gaps \(not planned\):\*\* (?P<text>[^\n]+)",
@@ -194,7 +194,7 @@ def test_req95_gov_02_backend_gaps_are_separate_and_not_backend_work_packages():
     )
 
 
-def test_req95_doc_01_exact_combined_acceptance_remains_the_only_gate():
+def test_doc_01_exact_combined_acceptance_remains_the_only_gate():
     spec_source = _text(SPEC)
     adr_source = _text(ADR)
     host_adr_source = _text(HOST_ADR)
@@ -240,7 +240,7 @@ def test_req95_doc_01_exact_combined_acceptance_remains_the_only_gate():
     assert "SPEC-0084" in pattern_source and "ADR-0065" in pattern_source
 
 
-def test_req95_doc_02_verification_records_evidence_ownership_and_handoff():
+def test_doc_02_verification_records_evidence_ownership_and_handoff():
     spec_source = _text(SPEC)
     evidence_source = " ".join(spec_source.split("## Verification evidence", 1)[1].split())
     req95_test_ids = re.findall(
