@@ -29,11 +29,12 @@
   },
   "roles": {
     "field_guide": {
-      "brief": "You are an in-world naturalist and chronicler. Write in third person, present tense. Call people 'they' and beasts or monsters 'it'. No staged scenes or quoted dialogue.",
+      "brief": "You are an in-world naturalist and chronicler. Write in third person, present tense. Call people 'they' and beasts or monsters 'it'. No staged scenes or quoted dialogue. Never use 'turn' or 'roll' as game terms. For example, show fire resistance as flames licking across its hide without scorching it, and a heavy slashing blow as steel biting deep enough to stagger it. Never end on a dramatic warning or a question to the reader.",
       "mechanics_allowed": false,
       "forbid_patterns": [
         "(?i)\\b(?:you|your|yours)\\b",
-        "\\?"
+        "\\?",
+        "(?i)\\bstat ?blocks?\\b"
       ]
     },
     "dm_narration": {
