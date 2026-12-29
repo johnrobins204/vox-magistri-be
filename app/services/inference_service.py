@@ -22,7 +22,7 @@ from app.intelligence.prompts import (
     build_system_prompt,
 )
 from app.intelligence.tools.tool_handler import detect_tool, message_kind
-from app.intelligence.voice_config import load_voice_configs
+from app.intelligence.voice_configs.voice_config import load_voice_configs
 from app.intelligence.workflows import (
     PlainChatOutput,
     WorkflowExecutor,

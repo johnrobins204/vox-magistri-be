@@ -4,7 +4,7 @@ from app.config import get_settings
 from app.intelligence.prompts import (
     build_opening_narration_prompt as build_canonical_opening_prompt,
 )
-from app.intelligence.voice_types import VoiceParams
+from app.intelligence.voice_configs.voice_types import VoiceParams
 
 
 def build_opening_narration_prompt(

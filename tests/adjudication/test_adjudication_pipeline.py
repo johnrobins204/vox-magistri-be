@@ -14,7 +14,7 @@ from app.intelligence.prompts import (
     build_adjudication_narrator_prompt,
     build_adjudication_prompt,
 )
-from app.intelligence.voice_types import VoiceParams
+from app.intelligence.voice_configs.voice_types import VoiceParams
 from app.intelligence.workflows import WorkflowExecutor, resolve_workflow
 from app.schemas.adjudication import AdjudicationOutcome
 from app.services.adjudication_pipeline import AdjudicationPipeline

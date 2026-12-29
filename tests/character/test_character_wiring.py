@@ -10,7 +10,7 @@ from app.intelligence.prompts import (
     build_character_section,
     build_sidechat_system_prompt,
 )
-from app.intelligence.voice_config import load_voice_configs
+from app.intelligence.voice_configs.voice_config import load_voice_configs
 from app.models.character import Character
 from app.reference.species import load_species
 from app.repos import SqliteSessionStore, make_default_repos

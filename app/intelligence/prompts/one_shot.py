@@ -6,7 +6,7 @@ from collections.abc import Mapping, Sequence
 
 from pydantic import BaseModel
 
-from app.intelligence.voice_types import VoiceParams
+from app.intelligence.voice_configs.voice_types import VoiceParams
 from app.models.character import Character
 
 _PROMPT_COLLECTION_LIMIT = 20

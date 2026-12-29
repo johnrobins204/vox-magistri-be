@@ -21,8 +21,8 @@ from app.intelligence.adjudication import (
     assemble_last_turn_adjudication_state,
 )
 from app.intelligence.prompts import build_bounded_canon_narrative_context
-from app.intelligence.voice_config import get_voice_params
-from app.intelligence.voice_types import VoiceParams, VoicePreset
+from app.intelligence.voice_configs.voice_config import get_voice_params
+from app.intelligence.voice_configs.voice_types import VoiceParams, VoicePreset
 from app.intelligence.workflows import WorkflowCancelled
 from app.models.character.character import Character
 from app.models.encounter import EncounterState
