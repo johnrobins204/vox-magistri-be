@@ -2,7 +2,7 @@
 
 import pytest
 
-from app.intelligence.tool_handler import NARRATIVE_TOOLS, message_kind
+from app.intelligence.tools.tool_handler import NARRATIVE_TOOLS, message_kind
 from app.services.messages import regenerate_reply, submit_user_message
 from app.type_defs import MessageKind
 from tests.fixtures.api_helpers import post_message

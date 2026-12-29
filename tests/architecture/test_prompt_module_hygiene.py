@@ -53,7 +53,6 @@ def test_writer_module_is_gone():
         "client",
         "prompts",
         "tools",
-        "tool_handler",
     ]
 
 

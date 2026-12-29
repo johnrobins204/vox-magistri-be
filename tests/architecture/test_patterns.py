@@ -542,7 +542,7 @@ def test_pat_arch_013_no_slash_text_sniffing():
 
 
 def _tool_modules():
-    return [p for p in sorted(TOOLS.glob("*.py")) if not p.name.startswith("_") and p.name != "sdk.py"]
+    return [p for p in sorted(TOOLS.glob("*.py")) if not p.name.startswith("_") and p.name not in {"sdk.py", "tool_handler.py", "tool_schema.py"}]
 
 
 def _top_level_names(path: Path) -> set[str]:

@@ -21,7 +21,7 @@ from app.intelligence.prompts import (
     build_sidechat_system_prompt,
     build_system_prompt,
 )
-from app.intelligence.tool_handler import detect_tool, message_kind
+from app.intelligence.tools.tool_handler import detect_tool, message_kind
 from app.intelligence.voice_config import load_voice_configs
 from app.intelligence.workflows import (
     PlainChatOutput,
