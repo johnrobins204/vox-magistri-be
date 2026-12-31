@@ -17,7 +17,6 @@ from app.intelligence.encounter_schema import (
 )
 from app.intelligence.encounter_schema import TOOL_SCHEMA as TOOL_SCHEMA
 from app.intelligence.encounter_schema import EncounterSpec, parse_cr
-from app.intelligence.intent_models import IntentResult
 from app.intelligence.tools.sdk import ToolContext, ToolError
 from app.reference.creatures import Creature
 
@@ -114,7 +113,7 @@ def _resolve_spec(args: str, context: Any) -> EncounterSpec:
         ):
             raise ToolError("cr_min cannot be greater than cr_max.")
         return intent
-    if isinstance(intent, IntentResult | Mapping):
+    if isinstance(intent, Mapping):
         try:
             return build_search(intent)
         except ValueError as exc:

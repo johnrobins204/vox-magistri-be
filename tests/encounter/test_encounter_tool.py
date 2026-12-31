@@ -13,8 +13,6 @@ from app.intelligence.encounter_schema import (
     TOOL_SCHEMA,
     EncounterSpec,
 )
-from app.intelligence.intent_models import IntentResult
-from app.intelligence.intent_normalizer import normalize_intent
 from app.intelligence.tools import ToolError, encounter
 from app.reference.creatures import Creature
 from app.services.tool_service import ToolService
@@ -109,69 +107,16 @@ def test_projected_direct_and_mapped_inputs_select_identical_candidates(
 def test_encounter_declaration_has_exact_nine_field_structural_parity() -> None:
     schema_fields = {parameter.name for parameter in TOOL_SCHEMA.parameters}
     model_fields = {field.name for field in dataclasses.fields(EncounterSpec)}
-    intent_fields = {
-        field.name
-        for field in dataclasses.fields(IntentResult)
-        if field.name not in {"tool", "tags", "confidence"}
-    }
 
     assert encounter.ENCOUNTER_FIELDS is ENCOUNTER_FIELDS
-    assert schema_fields == model_fields == intent_fields == ENCOUNTER_FIELDS
+    assert schema_fields == model_fields == ENCOUNTER_FIELDS
     assert ENCOUNTER_FIELDS == EXPECTED_ENCOUNTER_FIELDS
-    normalized = normalize_intent(
-        "encounter",
-        {
-            "level": 5,
-            "region": "woods",
-            "edition": "2024",
-            "difficulty": "hard",
-            "family": "beast",
-            "theme": "hunting",
-            "role": "skirmisher",
-            "cr_min": "1/2",
-            "cr_max": 6,
-            "confidence": 0.9,
-        },
-    )
-    normalized_fields = {
-        field.name: getattr(normalized, field.name)
-        for field in dataclasses.fields(normalized)
-        if field.name not in {"tool", "tags", "confidence"}
-    }
-
-    assert set(normalized_fields) == ENCOUNTER_FIELDS
-    assert normalized_fields == {
-        "level": 5,
-        "region": "forest",
-        "edition": "2024",
-        "difficulty": "hard",
-        "family": "beast",
-        "theme": "hunting",
-        "role": "skirmisher",
-        "cr_min": 0.5,
-        "cr_max": 6.0,
-    }
 
     spec = encounter._parse_args(
         "level=5 region=FOREST edition=2014 difficulty=hard "
         "family=beast theme=hunting role=skirmisher cr_min=1/2 cr_max=6"
     )
     assert {field.name for field in dataclasses.fields(spec)} == ENCOUNTER_FIELDS
-
-
-@pytest.mark.parametrize(
-    ("raw_edition", "expected"),
-    [
-        (2014, "2014"),
-        (" 2014 ", "2014"),
-        ("5e", "2014"),
-        (2024, "2024"),
-        (" 2024 ", "2024"),
-        ("5.5e", "2024"),
-    ],
-)
-def test_normalize_intent_canonicalizes_edition_aliases(raw_edition: object, expected: str) -> None:
-    assert normalize_intent("encounter", {"edition": raw_edition}).edition == expected
 
 
 @pytest.mark.parametrize("difficulty", ["trivial", "challenging"])

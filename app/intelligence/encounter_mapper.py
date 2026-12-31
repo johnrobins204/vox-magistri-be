@@ -2,7 +2,6 @@ from collections.abc import Mapping
 
 from app.constants import RULES
 from app.intelligence.encounter_schema import EncounterSpec, parse_cr, project_level_cr
-from app.intelligence.intent_models import IntentResult
 
 REGIONS = frozenset(
     {
@@ -28,7 +27,7 @@ REGIONS = frozenset(
 EDITIONS = frozenset({"2014", "2024"})
 
 
-def build_search(intent: IntentResult | Mapping[str, object]) -> EncounterSpec:
+def build_search(intent: Mapping[str, object]) -> EncounterSpec:
     raw_level = _get(intent, "level")
     level = _parse_level(raw_level) if raw_level is not None else None
     difficulty = _normalize_difficulty(_get(intent, "difficulty"))
@@ -57,10 +56,8 @@ def build_search(intent: IntentResult | Mapping[str, object]) -> EncounterSpec:
     )
 
 
-def _get(obj: IntentResult | Mapping[str, object], key: str) -> object:
-    if isinstance(obj, Mapping):
-        return obj.get(key)
-    return getattr(obj, key, None)
+def _get(obj: Mapping[str, object], key: str) -> object:
+    return obj.get(key)
 
 
 def _parse_level(raw: object) -> int:

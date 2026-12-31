@@ -3,8 +3,6 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass, field
 
-from app.intelligence.tool_schema import ToolSchema
-
 WORLD_GUIDANCE_MODES = ("Clarify", "Expand", "Connect", "Challenge")
 
 
@@ -114,41 +112,3 @@ def build_compact_world_guidance_prompt(
         sort_keys=True,
         default=str,
     )
-
-
-def build_tool_intent_prompt(
-    tool_name: str,
-    user_text: str,
-    schema: ToolSchema,
-) -> str:
-    params = []
-    for parameter in schema.parameters:
-        line = f"{parameter.name}: {parameter.type}"
-        if parameter.description:
-            line += f" - {parameter.description}"
-        if parameter.enum:
-            line += f" [{', '.join(parameter.enum)}]"
-        params.append(line)
-
-    return f"""
-You are a tool intent extractor.
-
-Tool:
-{tool_name}
-
-Description:
-{schema.description}
-
-Parameters:
-{chr(10).join(params)}
-
-User Request:
-{user_text}
-
-Return ONLY valid JSON.
-
-Do not include explanations.
-Do not include markdown.
-Do not wrap the JSON in code fences.
-Unknown values should be omitted.
-"""

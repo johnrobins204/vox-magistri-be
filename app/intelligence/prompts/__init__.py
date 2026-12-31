@@ -25,7 +25,6 @@ from .formats import (
     CampaignContext,
     build_compact_world_guidance_prompt,
     build_session_prompt,
-    build_tool_intent_prompt,
     build_world_guidance_prompt,
 )
 from .one_shot import (
@@ -78,7 +77,6 @@ __all__: list[str] = [
     "build_session_prompt",
     "build_sidechat_system_prompt",
     "build_system_prompt",
-    "build_tool_intent_prompt",
     "build_tool_guide",
     "build_turn_plan_prompt",
     "build_turn_state_section",

@@ -113,6 +113,8 @@ def test_prompt_facade_exports_exact_supported_allowlist():
         "build_system_prompt",
         "build_tool_guide",
         "build_turn_plan_prompt",
+        "build_turn_interview_messages",
+        "build_turn_state_section",
         "build_world_guidance_prompt",
         "build_world_section",
         "extract_world_tokens",
@@ -145,6 +147,8 @@ def test_workflow_facade_exports_pure_canonical_builders():
         "build_opening_narration_prompt",
         "build_query_expansion_prompt",
         "build_turn_plan_prompt",
+        "build_turn_interview_messages",
+        "build_turn_state_section",
     ]
     for name in supported:
         assert hasattr(prompts, name)
