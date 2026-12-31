@@ -5,7 +5,7 @@ import re
 from collections.abc import Mapping, Sequence
 
 from app.constants import BUDGETS
-from app.intelligence.voice_types import VoiceParams
+from app.intelligence.voice_configs.voice_types import VoiceParams
 from app.models.character.character import Character
 
 from .chat import build_world_section, select_world_entities

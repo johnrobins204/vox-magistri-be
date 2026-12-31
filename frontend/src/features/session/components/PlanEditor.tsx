@@ -1,7 +1,4 @@
-import type {
-  TurnDraftPlan,
-  TurnDraftPlanStep,
-} from "../../../shared/lib/api";
+import type { TurnDraftPlan, TurnDraftPlanStep } from "../../../shared/lib/api";
 import {
   extractValidationErrors,
   filterErrorsForStep,
@@ -48,7 +45,7 @@ export function PlanEditor({
   const validationErrors = extractValidationErrors(validation);
 
   return (
-    <details className="plan-editor">
+    <details className="plan-editor" open>
       <summary>
         Ordered plan ({steps.length} {steps.length === 1 ? "step" : "steps"})
       </summary>
@@ -63,12 +60,17 @@ export function PlanEditor({
           </p>
         ))}
         <p className="plan-editor-help">
-          Optional structured steps are saved with the prompt. Use Move up and
-          Move down to reorder.
+          Add mechanical steps for movement, attacks, spells, and other actions.
+          These steps are validated by the server. Use Move up and Move down to
+          reorder.
         </p>
         <ol className="plan-steps">
           {steps.map((step, index) => (
-            <li key={`${step.kind}-${index}`} className="plan-step">
+            <li
+              key={`${step.kind}-${index}`}
+              id={`turn-plan-step-${index + 1}`}
+              className="plan-step"
+            >
               <div className="plan-step-heading">
                 <strong>Step {index + 1}</strong>
                 <span>{formatPlanStepLabel(step)}</span>

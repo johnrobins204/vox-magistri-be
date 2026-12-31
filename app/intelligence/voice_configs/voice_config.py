@@ -8,7 +8,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
-from app.intelligence.voice_types import (
+from app.intelligence.voice_configs.voice_types import (
     VoiceFormat,
     VoiceParams,
     VoicePreset,
@@ -19,7 +19,7 @@ from app.services.logger import get_logger
 
 logger = get_logger(__name__)
 
-VOICE_CONFIGS_PATH = Path(__file__).resolve().parent / "voice_configs" / "voice_configs.json"
+VOICE_CONFIGS_PATH = Path(__file__).resolve().parent / "voice_configs.json"
 
 
 class VoiceService:

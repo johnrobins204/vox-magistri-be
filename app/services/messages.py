@@ -8,7 +8,7 @@ import time
 from typing import Any
 from uuid import uuid4
 
-from app.intelligence.tool_handler import detect_tool, message_kind
+from app.intelligence.tools.tool_handler import detect_tool, message_kind
 from app.services.logger import get_logger
 
 logger = get_logger(__name__)

@@ -18,13 +18,13 @@ from app.intelligence.prompts import (
     build_system_prompt,
     truncate_prompt_field,
 )
-from app.intelligence.voice_config import (
+from app.intelligence.voice_configs.voice_config import (
     VOICE_CONFIGS_PATH,
     VoicePreset,
     load_voice_configs,
 )
 
-LOGGER_NAME = "app.intelligence.voice_config"
+LOGGER_NAME = "app.intelligence.voice_configs.voice_config"
 
 VOICE_KEYS = {p.value for p in VoicePreset}
 DEFAULT_VOICE_LINE = (

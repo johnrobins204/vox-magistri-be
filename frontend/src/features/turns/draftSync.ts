@@ -120,6 +120,8 @@ export function useDraftSync({
 }: UseDraftSyncParams): DraftSyncController {
   const [draftSaving, setDraftSaving] = useState(false);
   const [saveError, setSaveError] = useState(false);
+  const [activeTurnDraft, setActiveTurnDraft] =
+    useState<TurnDraft | null>(null);
 
   const turnDraftRef = useRef<TurnDraft | null>(null);
   const desiredPromptRef = useRef("");
@@ -132,6 +134,7 @@ export function useDraftSync({
   const adoptTurnDraft = useCallback(
     (next: TurnDraft, replaceLocal = false) => {
       turnDraftRef.current = next;
+      setActiveTurnDraft(next);
       setTurnValidation(next.validation);
       if (replaceLocal) {
         desiredVersionRef.current += 1;
@@ -193,6 +196,7 @@ export function useDraftSync({
   const clearDraftRefs = useCallback(
     (nextPrompt = "") => {
       turnDraftRef.current = null;
+      setActiveTurnDraft(null);
       desiredVersionRef.current += 1;
       desiredPromptRef.current = nextPrompt;
       desiredPlanRef.current = { steps: [] };
@@ -214,6 +218,7 @@ export function useDraftSync({
   return useMemo(
     () => ({
       turnDraftRef,
+      activeTurnDraft,
       desiredPromptRef,
       desiredPlanRef,
       desiredVersionRef,
@@ -227,6 +232,7 @@ export function useDraftSync({
       resetDraftSync,
     }),
     [
+      activeTurnDraft,
       draftSaving,
       saveError,
       adoptTurnDraft,

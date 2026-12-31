@@ -87,3 +87,8 @@ def require_local_token(authorization: str | None = Header(None)):
     if not is_valid_local_token(token):
         raise HTTPException(status_code=401, detail="Missing or invalid token")
     return token
+
+
+def get_turn_interview_service(connection: HTTPConnection = None):
+    """Resolve the session-scoped turn interview service."""
+    return get_services(connection).get("turn_interview")

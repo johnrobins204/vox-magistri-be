@@ -12,9 +12,9 @@ from app.config import PromptSettings, Settings, get_settings
 from app.factory import create_app
 from app.intelligence import tools as tools_pkg
 from app.intelligence.client import IntelligenceError
-from app.intelligence.tool_handler import get_registry
 from app.intelligence.tools import ToolError
 from app.intelligence.tools import narrate as narrate_tool
+from app.intelligence.tools.tool_handler import get_registry
 from app.models.character import Character
 from app.models.encounter import EncounterState
 from app.reference.rules import Rule
@@ -497,7 +497,9 @@ def test_narrate_builds_current_prompt_and_uses_inference():
     fake = FakeInference()
 
     ctx = {"inference": fake}
-    result = narrate_tool.run("  describe the tavern  ", {**ctx, "services": build_tool_services(ctx)})
+    result = narrate_tool.run(
+        "  describe the tavern  ", {**ctx, "services": build_tool_services(ctx)}
+    )
 
     assert len(fake.prompts) == 1
     assert "BOUNDED_STATE" in fake.prompts[0]

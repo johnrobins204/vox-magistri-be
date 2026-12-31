@@ -1,3 +1,8 @@
+
+import {
+  getTurnInterviewHistory,
+  submitTurnInterview,
+} from "./api";
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
@@ -690,3 +695,98 @@ describe('turn lifecycle API', () => {
     expect(bodies[5]).toMatchObject({ draft_id: 'd1', revision: 5 })
   })
 })
+
+describe("turn interview API", () => {
+  it("submits a question with stable request identity", async () => {
+    const response = {
+      draft_id: "d1",
+      revision: 2,
+      message_id: "m1",
+      reply_id: "r1",
+      reply: "You can move toward the doorway.",
+      authoritative: false,
+    };
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        new Response(JSON.stringify(response), { status: 200 }),
+      ),
+    );
+
+    const result = await submitTurnInterview("s1", {
+      draft_id: "d1",
+      revision: 2,
+      request_id: "request-123",
+      message: "Can I move?",
+    });
+
+    expect(result).toEqual(response);
+
+    const [url, options] = vi.mocked(fetch).mock.calls[0];
+
+    expect(String(url)).toContain(
+      "/api/v1/sessions/s1/turn-workflow/interview",
+    );
+    expect(options?.method).toBe("POST");
+
+    expect(JSON.parse(String(options?.body))).toEqual({
+      draft_id: "d1",
+      revision: 2,
+      request_id: "request-123",
+      message: "Can I move?",
+    });
+  });
+
+  it("restores history for a specific draft revision", async () => {
+    const history = {
+      draft_id: "d1",
+      revision: 3,
+      messages: [
+        { role: "user", content: "Can I attack?" },
+        { role: "assistant", content: "You can attempt an attack." },
+      ],
+    };
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        new Response(JSON.stringify(history), { status: 200 }),
+      ),
+    );
+
+    const result = await getTurnInterviewHistory("s1", "d1", 3);
+
+    expect(result).toEqual(history);
+
+    const [url, options] = vi.mocked(fetch).mock.calls[0];
+
+    expect(options?.method).toBe("GET");
+
+    const parsed = new URL(String(url), "http://localhost");
+
+    expect(parsed.searchParams.get("draft_id")).toBe("d1");
+    expect(parsed.searchParams.get("revision")).toBe("3");
+  });
+
+  it("propagates interview conflicts", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        new Response(
+          JSON.stringify({ detail: "stale_revision" }),
+          { status: 409 },
+        ),
+      ),
+    );
+
+    await expect(
+      submitTurnInterview("s1", {
+        draft_id: "d1",
+        revision: 1,
+        request_id: "request-123",
+        message: "Can I move?",
+      }),
+    ).rejects.toThrow("stale_revision");
+  });
+});

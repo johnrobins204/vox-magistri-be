@@ -12,6 +12,7 @@ from app.services.game_mutation_workflow import GameMutationWorkflow
 from app.services.inference_service import OllamaInferenceService
 from app.services.tool_service import ToolService
 from app.services.turn.turn_draft_service import TurnDraftService
+from app.services.turn.turn_interview_service import TurnInterviewService
 from app.services.turn.turn_plan_guide import TurnPlanGuide
 from app.services.turn.turn_workflow_service import TurnWorkflowService
 
@@ -69,6 +70,7 @@ def build_services(repos: dict[str, Any], enable_tool_discovery: bool = True) ->
         session_store,
         action_economy=action_economy,
     )
+    turn_interview = TurnInterviewService(session_store, inference)
 
     return {
         "session": session_store,
@@ -81,4 +83,5 @@ def build_services(repos: dict[str, Any], enable_tool_discovery: bool = True) ->
         "mutation": mutation,
         "turn": turn,
         "turn_draft": draft_service,
+        "turn_interview": turn_interview,
     }

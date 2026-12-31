@@ -1,4 +1,4 @@
-# intelligence/tool_handler.py
+# intelligence/tools/tool_handler.py
 """
 Tool invocation helpers and a small payload parser.
 

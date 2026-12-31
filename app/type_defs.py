@@ -4,7 +4,7 @@ from enum import StrEnum
 from typing import TYPE_CHECKING, Any, Protocol, TypedDict, runtime_checkable
 
 if TYPE_CHECKING:
-    from app.intelligence.voice_types import VoiceParams
+    from app.intelligence.voice_configs.voice_types import VoiceParams
     from app.intelligence.workflows import PlainChatOutput, WorkflowSubmission
     from app.models.action_economy import NPCProfile
     from app.models.character.character import Character

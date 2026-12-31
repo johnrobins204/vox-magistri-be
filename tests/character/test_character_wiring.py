@@ -10,7 +10,7 @@ from app.intelligence.prompts import (
     build_character_section,
     build_sidechat_system_prompt,
 )
-from app.intelligence.voice_config import load_voice_configs
+from app.intelligence.voice_configs.voice_config import load_voice_configs
 from app.models.character import Character
 from app.reference.species import load_species
 from app.repos import SqliteSessionStore, make_default_repos
@@ -39,7 +39,10 @@ def test_build_services_loads_reference_before_inference():
         assert isinstance(inference._species_by_id, dict)
         assert len(services["reference"]["species"]) == 63
         assert inference._species_by_id == {}
-        assert any(getattr(s, "id", None) == "elf" or (isinstance(s, dict) and s.get("id") == "elf") for s in services["reference"]["species"])
+        assert any(
+            getattr(s, "id", None) == "elf" or (isinstance(s, dict) and s.get("id") == "elf")
+            for s in services["reference"]["species"]
+        )
         assert services["tool"].default_context["reference"] is services["reference"]
         assert set(services) == {
             "session",

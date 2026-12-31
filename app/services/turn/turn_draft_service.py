@@ -92,18 +92,12 @@ class TurnDraftService:
             self._record_start_interview(saved)
             return saved
 
-        proposed_plan, guidance, planner_without_plan = self._propose_plan(request)
+        # Starting a turn is conversational-first. No model-generated
+        # mechanical plan is required to create an editable draft.
+        initial_plan = request.plan if request.plan is not None else TurnDraftPlan()
         normalized_plan, validation = self._check_plan(
-            request.session_id, request.prompt, proposed_plan, guidance
+            request.session_id, request.prompt, initial_plan, []
         )
-        if planner_without_plan:
-            validation = TurnDraftValidation(
-                valid=False,
-                errors=["Planner did not provide a valid plan."],
-                guidance=guidance or validation.guidance,
-            )
-        elif guidance:
-            validation = validation.model_copy(update={"guidance": guidance})
         draft = TurnDraft(
             draft_id=str(uuid4()),
             session_id=request.session_id,
@@ -122,12 +116,6 @@ class TurnDraftService:
         self._record_start_interview(saved)
         return saved
 
-    def _propose_plan(self, request: TurnDraftStartReq) -> tuple[Any, list[str], bool]:
-        if request.plan is not None or self.plan_guide is None:
-            return request.plan, [], False
-        proposal = self.plan_guide.plan(request.prompt)
-        return proposal.plan, [str(proposal.explanation)], proposal.plan is None
-
     def _check_plan(
         self,
         session_id: str,
@@ -143,9 +131,7 @@ class TurnDraftService:
             normalized = TurnDraftPlan.model_validate(plan)
             normalized_plan = normalized
             if normalized.steps and validation.valid and self.preview_collaborator is not None:
-                action_plan = ActionEconomyPlan.model_validate(
-                    normalized.model_dump(mode="json")
-                )
+                action_plan = ActionEconomyPlan.model_validate(normalized.model_dump(mode="json"))
                 self.preview_collaborator.prepare_plan(session_id, action_plan)
         except (ActionEconomyError, ValidationError, ValueError) as exc:
             validation = TurnDraftValidation(
@@ -232,8 +218,10 @@ class TurnDraftService:
         guidance = list(draft.validation.guidance)
         if not guidance:
             guidance = ["Review the draft; validation and samples are not authoritative."]
+        mechanics = None
         try:
-            self._preview_whole_plan(session_id, draft)
+            prepared = self._preview_whole_plan(session_id, draft)
+            mechanics = self._mechanics_projection(draft, prepared)
         except (
             Exception  # noqa: BLE001  # Preview collaborators return one validation contract.
         ) as exc:
@@ -295,6 +283,7 @@ class TurnDraftService:
             validation=draft.validation.model_copy(deep=True),
             guidance=guidance,
             samples=samples,
+            mechanics=mechanics,
         )
         return response
 
@@ -473,6 +462,10 @@ class TurnDraftService:
         draft = self._load(session_id, draft_id, revision)
         if not draft.validation.valid:
             raise TurnDraftServiceError("Draft validation failed")
+        if not draft.plan.steps:
+            raise TurnDraftServiceError(
+                "Draft plan is empty; add at least one step before committing."
+            )
         return draft.model_copy(deep=True)
 
     def _load(self, session_id: str, draft_id: str, revision: int) -> TurnDraft:
@@ -542,7 +535,7 @@ class TurnDraftService:
             return None
         return ActionEconomyPlan.model_validate(draft.plan.model_dump(mode="json"))
 
-    def _preview_whole_plan(self, session_id: str, draft: TurnDraft) -> None:
+    def _preview_whole_plan(self, session_id: str, draft: TurnDraft) -> Any:
         if not draft.plan.steps:
             raise TurnDraftServiceError(
                 "Step 1: whole plan is empty; add at least one editable step and retry preview."
@@ -551,13 +544,63 @@ class TurnDraftService:
         if action_plan is None:
             return
 
+        prepared = None
         if self.preview_collaborator is not None:
-            self.preview_collaborator.prepare_plan(session_id, action_plan)
+            prepared = self.preview_collaborator.prepare_plan(session_id, action_plan)
 
         if self.tool_service is None:
             raise TurnDraftServiceError("Tool preflight unavailable")
         for index, step in enumerate(draft.plan.steps, start=1):
             self._preflight_step(session_id, draft, index, step)
+        return prepared
+
+    @staticmethod
+    def _mechanics_projection(draft: TurnDraft, prepared: Any) -> dict[str, Any] | None:
+        """Project copied, non-authoritative mechanics without exposing actor documents."""
+        if prepared is None:
+            return None
+
+        encounter = getattr(prepared, "encounter", None)
+        resolved_steps = getattr(prepared, "resolved_steps", None)
+        if encounter is None or resolved_steps is None:
+            return None
+
+        actor_id = draft.plan.actor_id
+        if not isinstance(actor_id, str) or not actor_id:
+            return None
+
+        actor_economies = getattr(encounter, "actor_economies", None)
+        if not isinstance(actor_economies, dict):
+            return None
+
+        state = actor_economies.get(actor_id)
+        if state is None:
+            return None
+
+        steps = []
+        for index, step in enumerate(resolved_steps, start=1):
+            steps.append(
+                {
+                    "index": index,
+                    "kind": step.kind,
+                    "definition_id": step.definition_id,
+                    "activation": dict(step.activation),
+                    "resource_cost": dict(step.resource_cost),
+                    "target_ids": list(step.target_ids),
+                }
+            )
+
+        return {
+            "actor_id": actor_id,
+            "authoritative": False,
+            "steps": steps,
+            "remaining": {
+                "walk_feet": state.movement.walk_remaining,
+                "action": state.finite.action_remaining,
+                "bonus": state.finite.bonus_remaining,
+                "reaction": state.finite.reaction_remaining,
+            },
+        }
 
     def _preflight_step(
         self,

@@ -1,3 +1,4 @@
+import { MechanicalPreview } from "./components/MechanicalPreview";
 import { PlanEditor } from "./components/PlanEditor";
 import { SlashPicker } from "./components/SlashPicker";
 import { extractPreviewData } from "./sessionLogic";
@@ -34,6 +35,12 @@ export function Composer({
     validation,
   );
 
+  const editPreviewStep = (index: number) => {
+    const target = document.getElementById(`turn-plan-step-${index}`);
+    target?.scrollIntoView?.({ behavior: "smooth", block: "center" });
+    target?.querySelector<HTMLElement>("select, input, button")?.focus();
+  };
+
   return (
     <form className="composer panel" onSubmit={composer.handleSubmit}>
       <label htmlFor="prompt">What do you do?</label>
@@ -59,12 +66,19 @@ export function Composer({
         disabled={commitLocked}
       />
       {mode === "turn" ? (
-        <PlanEditor
-          plan={plan}
-          onChange={onPlanChange}
-          disabled={commitLocked}
-          validation={mergedValidation}
-        />
+        <>
+          <p className="turn-workbench-help">
+            Describe your intent above. For mechanical actions, add explicit
+            steps below. Generate a preview to validate your plan before
+            committing. Editing the plan requires a new preview.
+          </p>
+          <PlanEditor
+            plan={plan}
+            onChange={onPlanChange}
+            disabled={commitLocked}
+            validation={mergedValidation}
+          />
+        </>
       ) : null}
       <div className="composer-row">
         <span>{draft.length}/4096</span>
@@ -110,7 +124,7 @@ export function Composer({
                 onClick={onPreview}
                 disabled={!canSend || inFlight}
               >
-                Preview
+                Generate Preview
               </button>
             ) : null}
             {onCommit ? (
@@ -147,8 +161,24 @@ export function Composer({
         )}
       </div>
       {mode === "turn" && preview !== undefined ? (
-        <details className="turn-preview">
-          <summary>Disposable preview samples</summary>
+        <details className="turn-preview" open>
+          <summary>Turn preview and validation</summary>
+          {preview ? (
+            <p role="status" aria-live="polite">
+              {mergedValidation &&
+              typeof mergedValidation === "object" &&
+              "valid" in mergedValidation &&
+              mergedValidation.valid === true
+                ? "Preview validation passed. Review your plan before committing."
+                : "Preview validation failed. Review the errors and revise your plan."}
+            </p>
+          ) : null}
+          {preview?.mechanics ? (
+            <MechanicalPreview
+              mechanics={preview.mechanics}
+              onEditStep={editPreviewStep}
+            />
+          ) : null}
           {guidance.length > 0 ? (
             <div className="turn-preview-guidance">
               {guidance.map((entry) => (

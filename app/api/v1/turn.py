@@ -14,6 +14,7 @@ from app.deps import (
     get_inference_service,
     get_session_store,
     get_turn_draft_service,
+    get_turn_interview_service,
     get_turn_workflow_service,
     get_world_store,
     require_local_token,
@@ -23,6 +24,9 @@ from app.schemas.turn import (
     TurnCommitResultResp,
     TurnDraftOperationResp,
     TurnDraftPreviewResp,
+    TurnInterviewHistoryResponse,
+    TurnInterviewRequest,
+    TurnInterviewResponse,
     TurnWorkflowAction,
 )
 from app.services.logger import get_logger
@@ -30,6 +34,10 @@ from app.services.opening_narration import build_opening_narration_prompt
 from app.services.turn.turn_draft_service import (
     TurnDraftConflictError,
     TurnDraftServiceError,
+)
+from app.services.turn.turn_interview_service import (
+    TurnInterviewError,
+    TurnInterviewService,
 )
 from app.services.turn.turn_workflow_service import TurnWorkflowError
 from app.type_defs import (
@@ -272,3 +280,76 @@ async def turn_workflow(
         raise
     except (TurnDraftConflictError, TurnDraftServiceError, TurnWorkflowError, KeyError) as exc:
         _raise_turn_error(exc)
+
+
+@router.post(
+    "/turn-workflow/interview",
+    response_model=TurnInterviewResponse,
+)
+async def interview_turn(
+    session_id: str,
+    request: TurnInterviewRequest,
+    interview: Annotated[
+        TurnInterviewService,
+        Depends(get_turn_interview_service),
+    ],
+):
+    """Ask the contextual DM interviewer without modifying game state."""
+    try:
+        return await asyncio.to_thread(
+            interview.interview,
+            session_id,
+            request.draft_id,
+            request.revision,
+            request.request_id,
+            request.message,
+        )
+    except TurnInterviewError as exc:
+        text = str(exc)
+        if text == "draft_not_found":
+            raise HTTPException(status_code=404, detail=text) from exc
+        if text in {
+            "stale_revision",
+            "draft_not_active",
+            "interview_in_progress",
+            "interview_failed_use_new_request_id",
+            "request_id reused with different question",
+        }:
+            raise HTTPException(status_code=409, detail=text) from exc
+        raise HTTPException(status_code=400, detail=text) from exc
+    except Exception as exc:
+        logger.exception("turn.interview.failed")
+        raise HTTPException(
+            status_code=503,
+            detail="Turn interviewer unavailable",
+        ) from exc
+
+
+@router.get(
+    "/turn-workflow/interview",
+    response_model=TurnInterviewHistoryResponse,
+)
+async def get_turn_interview_history(
+    session_id: str,
+    draft_id: str,
+    revision: int,
+    interview: Annotated[
+        TurnInterviewService,
+        Depends(get_turn_interview_service),
+    ],
+):
+    """Restore the bounded conversation for an active turn draft."""
+    try:
+        messages = interview.history(session_id, draft_id, revision)
+        return TurnInterviewHistoryResponse(
+            draft_id=draft_id,
+            revision=revision,
+            messages=messages,
+        )
+    except TurnInterviewError as exc:
+        text = str(exc)
+        if text == "draft_not_found":
+            raise HTTPException(status_code=404, detail=text) from exc
+        if text in {"stale_revision", "draft_not_active"}:
+            raise HTTPException(status_code=409, detail=text) from exc
+        raise HTTPException(status_code=400, detail=text) from exc

@@ -14,7 +14,7 @@ from app.intelligence.prompts import (
     build_sidechat_system_prompt,
     truncate_prompt_field,
 )
-from app.intelligence.voice_config import load_voice_configs
+from app.intelligence.voice_configs.voice_config import load_voice_configs
 from app.services.messages import submit_user_message
 from app.services.tool_service import ToolService
 from tests.fixtures.session_helpers import AUTH, add_completed_message, wait_idle

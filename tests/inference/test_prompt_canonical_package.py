@@ -27,17 +27,15 @@ from app.intelligence.prompts import (
     build_sidechat_system_prompt,
     build_system_prompt,
     build_tool_guide,
-    build_tool_intent_prompt,
     build_world_guidance_prompt,
     build_world_section,
 )
-from app.intelligence.tool_schema import ParameterSpec, ToolSchema
-from app.intelligence.voice_types import VoiceParams
+from app.intelligence.voice_configs.voice_types import VoiceParams
 
 
 def test_chat_facade_exports_one_canonical_implementation():
     from app.intelligence import prompts
-    from app.intelligence.voice_config import load_voice_configs
+    from app.intelligence.voice_configs.voice_config import load_voice_configs
 
     supported = [
         "DM_ROLE_PROMPT",
@@ -114,8 +112,9 @@ def test_prompt_facade_exports_exact_supported_allowlist():
         "build_sidechat_system_prompt",
         "build_system_prompt",
         "build_tool_guide",
-        "build_tool_intent_prompt",
         "build_turn_plan_prompt",
+        "build_turn_interview_messages",
+        "build_turn_state_section",
         "build_world_guidance_prompt",
         "build_world_section",
         "extract_world_tokens",
@@ -135,7 +134,6 @@ def test_preserved_public_formats_are_exported_from_the_facade():
         "WORLD_GUIDANCE_MODES",
         "build_compact_world_guidance_prompt",
         "build_session_prompt",
-        "build_tool_intent_prompt",
         "build_world_guidance_prompt",
     ]
     for name in supported:
@@ -149,6 +147,8 @@ def test_workflow_facade_exports_pure_canonical_builders():
         "build_opening_narration_prompt",
         "build_query_expansion_prompt",
         "build_turn_plan_prompt",
+        "build_turn_interview_messages",
+        "build_turn_state_section",
     ]
     for name in supported:
         assert hasattr(prompts, name)
@@ -179,7 +179,10 @@ def test_migrated_chat_callers_import_only_the_facade():
     for relative in migrated:
         source = (root / relative).read_text(encoding="utf-8")
         if relative != "app/type_defs.py":
-            assert "services.narration.narrate" in source or "app.intelligence.prompts import" in source
+            assert (
+                "services.narration.narrate" in source
+                or "app.intelligence.prompts import" in source
+            )
         assert "app.intelligence.prompt_builders import" not in source
     assert not (root / "app/intelligence/prompts.py").exists()
 
@@ -770,7 +773,7 @@ def test_rules_monster_and_campaign_formats_are_pinned():
     )
 
 
-def test_session_long_world_compact_world_and_intent_formats_are_pinned():
+def test_session_long_world_and_compact_world_formats_are_pinned():
     assert build_session_prompt(
         CampaignContext(
             "Greyhaven",
@@ -831,37 +834,6 @@ def test_session_long_world_compact_world_and_intent_formats_are_pinned():
     ) == (
         'WORLD_GUIDANCE:{"answers":{"Danger":""},"existing_world":"Old ruins",'
         '"mode":"Clarify","step":"Threat"}'
-    )
-    assert build_tool_intent_prompt(
-        "attack",
-        "at it",
-        ToolSchema(
-            name="attack",
-            description="Take an action",
-            parameters=[
-                ParameterSpec(
-                    name="target",
-                    type="string",
-                    description="Who",
-                    enum=["goblin"],
-                )
-            ],
-        ),
-    ) == (
-        "\nYou are a tool intent extractor.\n\n"
-        "Tool:\n"
-        "attack\n\n"
-        "Description:\n"
-        "Take an action\n\n"
-        "Parameters:\n"
-        "target: string - Who [goblin]\n\n"
-        "User Request:\n"
-        "at it\n\n"
-        "Return ONLY valid JSON.\n\n"
-        "Do not include explanations.\n"
-        "Do not include markdown.\n"
-        "Do not wrap the JSON in code fences.\n"
-        "Unknown values should be omitted.\n"
     )
 
 

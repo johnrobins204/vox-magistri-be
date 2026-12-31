@@ -1,4 +1,3 @@
-from app.intelligence.workflows import PlainChatOutput
 from app.models.character import Character
 from app.type_defs import InferenceRole
 
@@ -506,24 +505,20 @@ def test_turn_workflow_uses_direct_draft_and_commit_service_owners(client, app, 
     ]
 
 
-def test_missing_client_plan_uses_production_wiring_for_one_server_proposal(
-    client, app, monkeypatch
-):
+def test_missing_client_plan_starts_without_model_inference(client, app, monkeypatch):
     inference = app.state.services["inference"]
     calls = []
 
-    def propose(submission, *, message_id=None, role):
-        assert role == InferenceRole.ADJUDICATION
-        calls.append(submission.input["messages"][0]["content"])
-        return PlainChatOutput(
-            text="""```json
-{"explanation":"Move into cover.","plan":{"actor_id":"player","ruleset":"5.5e","steps":[{"kind":"move","ruleset":"5.5e","distance_feet":15}]}}
-```"""
-        )
+    def forbidden_submit(*args, **kwargs):
+        calls.append((args, kwargs))
+        raise AssertionError("Start Turn must not invoke inference")
 
-    monkeypatch.setattr(inference, "submit_workflow", propose)
+    monkeypatch.setattr(inference, "submit_workflow", forbidden_submit)
+
     created = client.post("/api/v1/sessions", json={}, headers=AUTH)
+
     assert created.status_code == 201
+
     session_id = created.json()["session_id"]
     base = f"/api/v1/sessions/{session_id}/turn-workflow"
 
@@ -532,6 +527,7 @@ def test_missing_client_plan_uses_production_wiring_for_one_server_proposal(
         json={"action": "start_turn", "prompt": "I move to cover"},
         headers=AUTH,
     )
+
     repeated = client.post(
         base,
         json={"action": "start_turn", "prompt": "I move to cover"},
@@ -540,10 +536,13 @@ def test_missing_client_plan_uses_production_wiring_for_one_server_proposal(
 
     assert first.status_code == 200
     assert repeated.status_code == 200
+
     draft = first.json()["draft"]
+
     assert draft["draft_id"] == repeated.json()["draft"]["draft_id"]
-    assert [step["kind"] for step in draft["plan"]["steps"]] == ["move"]
-    assert len(calls) == 1
+    assert draft["lifecycle"] == "active"
+    assert draft["plan"]["steps"] == []
+    assert calls == []
 
 
 def test_turn_workflow_records_admin_interview_and_reload_is_server_owned(client):
@@ -725,7 +724,9 @@ def test_turn_workflow_never_exposes_or_mutates_foreign_session_draft(client):
     assert loaded.json()["draft"]["prompt"] == "Owned"
 
 
-def test_commit_rejects_invalid_planner_fallback_without_calling_narrator(client, app, monkeypatch):
+def test_commit_rejects_empty_conversational_plan_without_calling_narrator(
+    client, app, monkeypatch
+):
     session_id = client.post("/api/v1/sessions", json={}, headers=AUTH).json()["session_id"]
     tool_service = app.state.services["tool"]
     original_invoke = tool_service.invoke
@@ -754,7 +755,9 @@ def test_commit_rejects_invalid_planner_fallback_without_calling_narrator(client
     )
 
     assert response.status_code == 400
-    assert response.json()["detail"] == "Draft validation failed"
+    assert response.json()["detail"] == (
+        "Draft plan is empty; add at least one step before committing."
+    )
 
     messages = client.get(f"/api/v1/sessions/{session_id}/messages", headers=AUTH).json()[
         "messages"
@@ -763,3 +766,255 @@ def test_commit_rejects_invalid_planner_fallback_without_calling_narrator(client
     receipts = [row for row in messages if row["meta"].get("receipt")]
     assert finals == []
     assert receipts == []
+
+
+def _start_interview_test_draft(client, app, monkeypatch):
+    """Create an active draft without invoking the one-shot JSON planner."""
+    monkeypatch.setattr(app.state.services["turn_draft"], "plan_guide", None)
+
+    created = client.post(
+        "/api/v1/sessions",
+        json={},
+        headers=AUTH,
+    )
+    assert created.status_code == 201
+
+    session_id = created.json()["session_id"]
+    base = f"/api/v1/sessions/{session_id}/turn-workflow"
+
+    started = client.post(
+        base,
+        json={"action": "start_turn", "prompt": "I consider my options."},
+        headers=AUTH,
+    )
+    assert started.status_code == 200
+
+    return session_id, started.json()["draft"]
+
+
+def _interview_payload(draft, request_id="question-1", message="Can I move?"):
+    return {
+        "draft_id": draft["draft_id"],
+        "revision": draft["revision"],
+        "request_id": request_id,
+        "message": message,
+    }
+
+
+def test_turn_interview_http_success_and_history(client, app, monkeypatch):
+    from app.intelligence.workflows import PlainChatOutput
+
+    session_id, draft = _start_interview_test_draft(client, app, monkeypatch)
+    interview = app.state.services["turn_interview"]
+
+    calls = []
+
+    def fake_submit(submission, **kwargs):
+        calls.append((submission, kwargs))
+        return PlainChatOutput(text="You may move within your remaining speed.")
+
+    monkeypatch.setattr(interview.inference, "submit_workflow", fake_submit)
+
+    url = f"/api/v1/sessions/{session_id}/turn-workflow/interview"
+    payload = _interview_payload(draft)
+
+    response = client.post(url, json=payload, headers=AUTH)
+
+    assert response.status_code == 200, response.text
+
+    result = response.json()
+
+    assert result["draft_id"] == draft["draft_id"]
+    assert result["revision"] == draft["revision"]
+    assert result["reply"] == "You may move within your remaining speed."
+    assert result["authoritative"] is False
+    assert result["message_id"]
+    assert result["reply_id"]
+
+    assert len(calls) == 1
+    assert calls[0][0].workflow == "plain_chat"
+    assert calls[0][1]["role"] == InferenceRole.NARRATION
+
+    history = client.get(
+        url,
+        params={
+            "draft_id": draft["draft_id"],
+            "revision": draft["revision"],
+        },
+        headers=AUTH,
+    )
+
+    assert history.status_code == 200, history.text
+    messages = history.json()["messages"]
+
+    assert messages == [
+        {"role": "user", "content": "Can I move?"},
+        {
+            "role": "assistant",
+            "content": "You may move within your remaining speed.",
+        },
+    ]
+
+
+def test_turn_interview_http_completed_replay(client, app, monkeypatch):
+    from app.intelligence.workflows import PlainChatOutput
+
+    session_id, draft = _start_interview_test_draft(client, app, monkeypatch)
+    interview = app.state.services["turn_interview"]
+
+    calls = []
+
+    def fake_submit(submission, **kwargs):
+        calls.append(submission)
+        return PlainChatOutput(text="You can attempt that.")
+
+    monkeypatch.setattr(interview.inference, "submit_workflow", fake_submit)
+
+    url = f"/api/v1/sessions/{session_id}/turn-workflow/interview"
+    payload = _interview_payload(draft)
+
+    first = client.post(url, json=payload, headers=AUTH)
+    second = client.post(url, json=payload, headers=AUTH)
+
+    assert first.status_code == 200
+    assert second.status_code == 200
+    assert second.json() == first.json()
+    assert len(calls) == 1
+
+
+def test_turn_interview_http_request_identity_conflict(client, app, monkeypatch):
+    from app.intelligence.workflows import PlainChatOutput
+
+    session_id, draft = _start_interview_test_draft(client, app, monkeypatch)
+    interview = app.state.services["turn_interview"]
+
+    monkeypatch.setattr(
+        interview.inference,
+        "submit_workflow",
+        lambda *args, **kwargs: PlainChatOutput(text="Possibly."),
+    )
+
+    url = f"/api/v1/sessions/{session_id}/turn-workflow/interview"
+
+    first = client.post(
+        url,
+        json=_interview_payload(draft),
+        headers=AUTH,
+    )
+    assert first.status_code == 200
+
+    conflicting = client.post(
+        url,
+        json=_interview_payload(
+            draft,
+            request_id="question-1",
+            message="Can I attack instead?",
+        ),
+        headers=AUTH,
+    )
+
+    assert conflicting.status_code == 409
+
+
+def test_turn_interview_http_stale_revision(client, app, monkeypatch):
+    session_id, draft = _start_interview_test_draft(client, app, monkeypatch)
+
+    url = f"/api/v1/sessions/{session_id}/turn-workflow/interview"
+    payload = _interview_payload(draft)
+    payload["revision"] += 1
+
+    response = client.post(url, json=payload, headers=AUTH)
+
+    assert response.status_code == 409
+    assert response.json()["detail"] == "stale_revision"
+
+
+def test_turn_interview_http_missing_draft(client, app, monkeypatch):
+    session_id, draft = _start_interview_test_draft(client, app, monkeypatch)
+
+    url = f"/api/v1/sessions/{session_id}/turn-workflow/interview"
+    payload = _interview_payload(draft)
+    payload["draft_id"] = "missing-draft"
+
+    response = client.post(url, json=payload, headers=AUTH)
+
+    assert response.status_code == 404
+    assert response.json()["detail"] == "draft_not_found"
+
+
+def test_turn_interview_http_inference_failure(client, app, monkeypatch):
+    session_id, draft = _start_interview_test_draft(client, app, monkeypatch)
+    interview = app.state.services["turn_interview"]
+
+    def failing_submit(*args, **kwargs):
+        raise RuntimeError("private model failure details")
+
+    monkeypatch.setattr(
+        interview.inference,
+        "submit_workflow",
+        failing_submit,
+    )
+
+    url = f"/api/v1/sessions/{session_id}/turn-workflow/interview"
+
+    response = client.post(
+        url,
+        json=_interview_payload(draft),
+        headers=AUTH,
+    )
+
+    assert response.status_code == 503
+    assert response.json()["detail"] == "Turn interviewer unavailable"
+    assert "private model failure details" not in response.text
+
+
+def test_turn_interview_http_requires_authentication(client, app, monkeypatch):
+    session_id, draft = _start_interview_test_draft(client, app, monkeypatch)
+
+    url = f"/api/v1/sessions/{session_id}/turn-workflow/interview"
+
+    post_response = client.post(
+        url,
+        json=_interview_payload(draft),
+    )
+
+    get_response = client.get(
+        url,
+        params={
+            "draft_id": draft["draft_id"],
+            "revision": draft["revision"],
+        },
+    )
+
+    assert post_response.status_code == 401
+    assert get_response.status_code == 401
+
+
+def test_turn_interview_http_does_not_mutate_game_state(client, app, monkeypatch):
+    from app.intelligence.workflows import PlainChatOutput
+
+    session_id, draft = _start_interview_test_draft(client, app, monkeypatch)
+
+    store = app.state.services["session"]
+    interview = app.state.services["turn_interview"]
+
+    monkeypatch.setattr(
+        interview.inference,
+        "submit_workflow",
+        lambda *args, **kwargs: PlainChatOutput(text="Let's consider that."),
+    )
+
+    before_character = store.get_character(session_id)
+    before_encounter = store.get_encounter(session_id)
+    before_audit = store.list_mutation_audit(session_id)
+
+    response = client.post(
+        f"/api/v1/sessions/{session_id}/turn-workflow/interview",
+        json=_interview_payload(draft),
+        headers=AUTH,
+    )
+
+    assert response.status_code == 200
+    assert store.get_character(session_id) == before_character
+    assert store.get_encounter(session_id) == before_encounter
+    assert store.list_mutation_audit(session_id) == before_audit

@@ -1,7 +1,7 @@
 import math
 from dataclasses import dataclass
 
-from app.intelligence.tool_schema import ParameterSpec, ToolSchema
+from app.intelligence.tools.tool_schema import ParameterSpec, ToolSchema
 
 ENCOUNTER_FIELDS = frozenset(
     {

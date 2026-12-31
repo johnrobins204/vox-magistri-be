@@ -1,4 +1,4 @@
-from app.intelligence.tool_handler import NARRATIVE_TOOLS, detect_tool, message_kind
+from app.intelligence.tools.tool_handler import NARRATIVE_TOOLS, detect_tool, message_kind
 from app.type_defs import MessageKind
 
 

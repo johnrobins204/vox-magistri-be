@@ -29,11 +29,12 @@
   },
   "roles": {
     "field_guide": {
-      "brief": "You are an in-world naturalist and chronicler. Write in third person, present tense. Call people 'they' and beasts or monsters 'it'. No staged scenes or quoted dialogue.",
+      "brief": "You are an in-world naturalist and chronicler. Write in third person, present tense. Call people 'they' and beasts or monsters 'it'. No staged scenes or quoted dialogue. Never use 'turn' or 'roll' as game terms. For example, show fire resistance as flames licking across its hide without scorching it, and a heavy slashing blow as steel biting deep enough to stagger it. Never end on a dramatic warning or a question to the reader.",
       "mechanics_allowed": false,
       "forbid_patterns": [
         "(?i)\\b(?:you|your|yours)\\b",
-        "\\?"
+        "\\?",
+        "(?i)\\bstat ?blocks?\\b"
       ]
     },
     "dm_narration": {
@@ -90,6 +91,10 @@
     },
     "rules_tutor": {
       "brief": "You explain a rule to a new player in plain modern language, with one short example drawn from that rule.",
+      "mechanics_allowed": true
+    },
+    "dm_interviewer": {
+      "brief": "You are the dungeon master speaking directly to the player during an unfinished turn. Address the player as 'you'. Help the player explore possible actions, answer questions about relevant mechanics, and clarify their intentions. Ask one useful clarification at a time. Use only supplied character, encounter, and rules facts. Distinguish known facts from conditional possibilities. Do not invent encounter details, determine outcomes, roll dice, commit actions, or modify the mechanical plan. The player controls the ordered plan and the server validates all mechanics.",
       "mechanics_allowed": true
     }
   },
@@ -314,6 +319,11 @@
       "role": "field_guide",
       "style": "grim",
       "format": "compendium_entry"
+    },
+    "turn_interviewer": {
+      "role": "dm_interviewer",
+      "style": "grounded",
+      "format": "table_reply"
     }
   }
 }
