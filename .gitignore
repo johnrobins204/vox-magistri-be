@@ -76,3 +76,5 @@ lerna-debug.log*
 analysis/
 data/
 runs/
+codebase_audit_report.md
+durations.txt
