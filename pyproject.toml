@@ -8,6 +8,7 @@ requires-python = ">=3.13"
 # Mutation Testing (mutmut 3.10+)
 # ---------------------------------------------------------------------------
 [tool.mutmut]
+pytest_add_cli_args = ["-n", "0"]
 
 # Mutate the entire Python application.
 source_paths = ["app/"]
@@ -101,7 +102,7 @@ asyncio_default_fixture_loop_scope = "function"
 markers = [
     "regression: curated cross-cutting checks for the quick regression suite",
 ]
-addopts = "-ra --strict-markers --cov --cov-report=term-missing --cov-report=html"
+addopts = "-ra --strict-markers -n logical"
 
 [tool.coverage.run]
 source = ["app"]

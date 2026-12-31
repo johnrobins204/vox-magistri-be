@@ -26,7 +26,7 @@ jobs:
       - run: pip install -r requirements-dev.txt
       - run: ruff check app tests scripts
       - run: black --check app tests scripts
-      - run: pytest -q
+      - run: pytest -q --cov --cov-report=term-missing --cov-report=html
       - run: npm ci
         working-directory: frontend
       - run: npm run test
