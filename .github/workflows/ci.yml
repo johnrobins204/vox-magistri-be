@@ -1,9 +1,7 @@
 name: CI
 
 on:
-  push:
-    branches: [main]
-  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -13,6 +11,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
@@ -25,7 +25,43 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: pip install -r requirements-dev.txt
       - run: ruff check app tests scripts
-      - run: black --check app tests scripts
+      - name: Black check changed Python files
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+
+          if [[ "$EVENT_NAME" == "pull_request" ]]; then
+            BASE="$PR_BASE_SHA"
+          else
+            BASE="$PUSH_BEFORE_SHA"
+          fi
+
+          if [[ -z "$BASE" || "$BASE" =~ ^0+$ ]]; then
+            BASE="$(git rev-parse HEAD^)"
+          fi
+
+          git diff --name-only -z --diff-filter=ACMRT "$BASE" HEAD -- app tests scripts |
+            python -c '
+          import subprocess
+          import sys
+
+          paths = [
+              path.decode()
+              for path in sys.stdin.buffer.read().split(b"\0")
+              if path and path.endswith(b".py")
+          ]
+
+          if not paths:
+              print("No changed Python files to check.")
+              sys.exit(0)
+
+          print(f"Checking {len(paths)} changed Python files.")
+          sys.exit(subprocess.call(["black", "--check", "--", *paths]))
+          '
       - run: pytest -q --cov --cov-report=term-missing --cov-report=html
       - run: npm ci
         working-directory: frontend

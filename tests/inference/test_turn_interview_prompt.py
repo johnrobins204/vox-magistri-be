@@ -76,10 +76,7 @@ def test_turn_state_includes_plan_and_budgets():
 
 
 def test_history_is_bounded():
-    history = [
-        {"role": "user", "content": f"Question {index}"}
-        for index in range(20)
-    ]
+    history = [{"role": "user", "content": f"Question {index}"} for index in range(20)]
 
     messages = build_turn_interview_messages(
         voice=_voice(),

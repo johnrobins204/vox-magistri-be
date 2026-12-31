@@ -497,7 +497,9 @@ def test_narrate_builds_current_prompt_and_uses_inference():
     fake = FakeInference()
 
     ctx = {"inference": fake}
-    result = narrate_tool.run("  describe the tavern  ", {**ctx, "services": build_tool_services(ctx)})
+    result = narrate_tool.run(
+        "  describe the tavern  ", {**ctx, "services": build_tool_services(ctx)}
+    )
 
     assert len(fake.prompts) == 1
     assert "BOUNDED_STATE" in fake.prompts[0]

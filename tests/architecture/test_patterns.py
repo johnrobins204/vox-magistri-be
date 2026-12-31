@@ -542,7 +542,12 @@ def test_pat_arch_013_no_slash_text_sniffing():
 
 
 def _tool_modules():
-    return [p for p in sorted(TOOLS.glob("*.py")) if not p.name.startswith("_") and p.name not in {"sdk.py", "tool_handler.py", "tool_schema.py"}]
+    return [
+        p
+        for p in sorted(TOOLS.glob("*.py"))
+        if not p.name.startswith("_")
+        and p.name not in {"sdk.py", "tool_handler.py", "tool_schema.py"}
+    ]
 
 
 def _top_level_names(path: Path) -> set[str]:
@@ -559,9 +564,9 @@ def _top_level_names(path: Path) -> set[str]:
 
 @pytest.mark.parametrize("path", _tool_modules(), ids=lambda p: p.name)
 def test_pat_arch_004_tool_modules_follow_the_contract(path):
-    assert {"NAME", "DESCRIPTION", "run"} <= _top_level_names(path), (
-        "tool needs NAME, DESCRIPTION and run()"
-    )
+    assert {"NAME", "DESCRIPTION", "run"} <= _top_level_names(
+        path
+    ), "tool needs NAME, DESCRIPTION and run()"
 
 
 def test_pat_arch_004_tools_use_the_inference_service_boundary():
@@ -573,7 +578,12 @@ def test_pat_arch_004_tools_use_the_inference_service_boundary():
                     names = {alias.name for alias in node.names}
                 else:
                     names = {node.module} if node.module else set()
-                if any(n == "app.intelligence.client" or n.startswith("app.intelligence.client.") or n == "app.services.inference_service" for n in names):
+                if any(
+                    n == "app.intelligence.client"
+                    or n.startswith("app.intelligence.client.")
+                    or n == "app.services.inference_service"
+                    for n in names
+                ):
                     offenders.append(f"{path.relative_to(ROOT)}: transport/service import")
             if isinstance(node, ast.Attribute) and node.attr in {"client", "_client"}:
                 offenders.append(f"{path.relative_to(ROOT)}:{node.lineno}: raw client access")
@@ -592,7 +602,14 @@ def test_pat_arch_003_004_model_transport_is_service_owned():
             if isinstance(node, ast.Import):
                 if any(alias.name == "httpx" for alias in node.names):
                     offenders.append(f"{where}: direct httpx access")
-            elif isinstance(node, ast.ImportFrom) and node.module and (node.module == "app.intelligence.client" or node.module.startswith("app.intelligence.client.")):
+            elif (
+                isinstance(node, ast.ImportFrom)
+                and node.module
+                and (
+                    node.module == "app.intelligence.client"
+                    or node.module.startswith("app.intelligence.client.")
+                )
+            ):
                 if any(alias.name == "OllamaClient" for alias in node.names):
                     offenders.append(f"{where}: OllamaClient import")
             elif isinstance(node, ast.Attribute) and node.attr in {"client", "_client"}:
@@ -642,9 +659,9 @@ def test_ollama_transport_has_one_async_pool():
     assert len(pools) == 1, "OllamaClient must construct exactly one httpx.AsyncClient"
     assert not offenders, offenders
     assert pool_requests
-    assert {receiver for _, receiver in pool_requests} == {"self._http"}, (
-        "all Ollama calls must reuse self._http"
-    )
+    assert {receiver for _, receiver in pool_requests} == {
+        "self._http"
+    }, "all Ollama calls must reuse self._http"
 
     for path in _py(APP):
         if path in OLLAMA_CLIENT_FILES:
@@ -807,7 +824,10 @@ def test_cleanup_flexible_annotations_are_named_only():
     assert run is not None
     assert [arg.arg for arg in run.args.args] == ["args", "context"]
     anns = [ast.unparse(arg.annotation) for arg in run.args.args]
-    assert anns[0] == "str" and anns[1] in {"NarrateToolContext", "ToolContext | NarrateToolContext"}
+    assert anns[0] == "str" and anns[1] in {
+        "NarrateToolContext",
+        "ToolContext | NarrateToolContext",
+    }
     assert ast.unparse(run.returns) == "NarrateToolResult"
 
 

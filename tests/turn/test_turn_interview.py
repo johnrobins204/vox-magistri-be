@@ -73,11 +73,7 @@ def test_conversational_start_guidance_is_admin_and_idempotent():
 
     rows = store.list_messages("s1")
 
-    guidance = [
-        row
-        for row in rows
-        if row["meta"].get("turn_interview") == "guidance"
-    ]
+    guidance = [row for row in rows if row["meta"].get("turn_interview") == "guidance"]
 
     assert len(guidance) == 1
     assert guidance[0]["meta"]["authoritative"] is False

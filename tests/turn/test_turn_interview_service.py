@@ -29,11 +29,13 @@ class FakeInference:
         role=InferenceRole.NARRATION,
         request_options=None,
     ):
-        self.calls.append({
-            "submission": submission,
-            "message_id": message_id,
-            "role": role,
-        })
+        self.calls.append(
+            {
+                "submission": submission,
+                "message_id": message_id,
+                "role": role,
+            }
+        )
 
         if self.failure is not None:
             raise self.failure
@@ -108,12 +110,8 @@ def test_successful_interview_persists_question_and_reply(interview_env):
 def test_completed_request_replays_without_model_call(interview_env):
     _, service, inference, _ = interview_env
 
-    first = service.interview(
-        "session-1", "draft-1", 1, "request-1", "Can I move?"
-    )
-    second = service.interview(
-        "session-1", "draft-1", 1, "request-1", "Can I move?"
-    )
+    first = service.interview("session-1", "draft-1", 1, "request-1", "Can I move?")
+    second = service.interview("session-1", "draft-1", 1, "request-1", "Can I move?")
 
     assert second == first
     assert len(inference.calls) == 1
@@ -122,14 +120,10 @@ def test_completed_request_replays_without_model_call(interview_env):
 def test_same_request_id_with_different_question_is_rejected(interview_env):
     _, service, inference, _ = interview_env
 
-    service.interview(
-        "session-1", "draft-1", 1, "request-1", "Can I move?"
-    )
+    service.interview("session-1", "draft-1", 1, "request-1", "Can I move?")
 
     with pytest.raises(TurnInterviewError, match="different question"):
-        service.interview(
-            "session-1", "draft-1", 1, "request-1", "Can I attack?"
-        )
+        service.interview("session-1", "draft-1", 1, "request-1", "Can I attack?")
 
     assert len(inference.calls) == 1
 
@@ -138,9 +132,7 @@ def test_stale_revision_is_rejected(interview_env):
     _, service, inference, _ = interview_env
 
     with pytest.raises(TurnInterviewError, match="stale_revision"):
-        service.interview(
-            "session-1", "draft-1", 99, "request-1", "Can I move?"
-        )
+        service.interview("session-1", "draft-1", 99, "request-1", "Can I move?")
 
     assert inference.calls == []
 
@@ -149,9 +141,7 @@ def test_missing_draft_is_rejected(interview_env):
     _, service, inference, _ = interview_env
 
     with pytest.raises(TurnInterviewError, match="draft_not_found"):
-        service.interview(
-            "session-1", "missing-draft", 1, "request-1", "Can I move?"
-        )
+        service.interview("session-1", "missing-draft", 1, "request-1", "Can I move?")
 
     assert inference.calls == []
 
@@ -161,22 +151,18 @@ def test_inference_failure_marks_question_as_error(interview_env):
     inference.failure = RuntimeError("model unavailable")
 
     with pytest.raises(RuntimeError, match="model unavailable"):
-        service.interview(
-            "session-1", "draft-1", 1, "request-failed", "Can I move?"
-        )
+        service.interview("session-1", "draft-1", 1, "request-failed", "Can I move?")
 
-    message_id = service._message_id(
-        "session-1", "draft-1", "request-failed"
-    )
+    message_id = service._message_id("session-1", "draft-1", "request-failed")
     question = store.get_message("session-1", message_id)
 
     assert question["status"] == "error"
     assert question["meta"]["interview_error"] is True
 
     replies = [
-        row for row in store.list_messages("session-1")
-        if row["role"] == "assistant"
-        and row["meta"].get("turn_interview") == "reply"
+        row
+        for row in store.list_messages("session-1")
+        if row["role"] == "assistant" and row["meta"].get("turn_interview") == "reply"
     ]
     assert replies == []
 
@@ -184,27 +170,20 @@ def test_inference_failure_marks_question_as_error(interview_env):
 def test_multiple_exchanges_preserve_conversation_history(interview_env):
     _, service, inference, _ = interview_env
 
-    service.interview(
-        "session-1", "draft-1", 1, "request-1", "Can I move?"
-    )
+    service.interview("session-1", "draft-1", 1, "request-1", "Can I move?")
 
-    service.interview(
-        "session-1", "draft-1", 1, "request-2", "Can I attack afterward?"
-    )
+    service.interview("session-1", "draft-1", 1, "request-2", "Can I attack afterward?")
 
     assert len(inference.calls) == 2
 
     messages = inference.calls[1]["submission"].input["messages"]
 
     assert any(
-        message["role"] == "user"
-        and message["content"] == "Can I move?"
-        for message in messages
+        message["role"] == "user" and message["content"] == "Can I move?" for message in messages
     )
 
     assert any(
-        message["role"] == "assistant"
-        and message["content"] == inference.reply
+        message["role"] == "assistant" and message["content"] == inference.reply
         for message in messages
     )
 
@@ -217,9 +196,7 @@ def test_interview_does_not_mutate_game_state(interview_env):
     before_character = store.get_character("session-1")
     before_encounter = store.get_encounter("session-1")
 
-    service.interview(
-        "session-1", "draft-1", 1, "request-1", "Can I move?"
-    )
+    service.interview("session-1", "draft-1", 1, "request-1", "Can I move?")
 
     assert store.get_character("session-1") == before_character
     assert store.get_encounter("session-1") == before_encounter
@@ -229,9 +206,7 @@ def test_interview_does_not_mutate_game_state(interview_env):
 def test_history_returns_only_current_draft_exchanges(interview_env):
     _, service, _, _ = interview_env
 
-    service.interview(
-        "session-1", "draft-1", 1, "request-1", "Can I move?"
-    )
+    service.interview("session-1", "draft-1", 1, "request-1", "Can I move?")
 
     history = service.history("session-1", "draft-1", 1)
 
@@ -291,17 +266,12 @@ def test_concurrent_duplicate_requests_generate_only_one_reply(interview_env):
         "concurrent-request",
     )
 
-    questions = [
-        row
-        for row in store.list_messages("session-1")
-        if row["id"] == message_id
-    ]
+    questions = [row for row in store.list_messages("session-1") if row["id"] == message_id]
 
     replies = [
         row
         for row in store.list_messages("session-1")
-        if row["role"] == "assistant"
-        and row["meta"].get("reply_to") == message_id
+        if row["role"] == "assistant" and row["meta"].get("reply_to") == message_id
     ]
 
     assert len(questions) == 1
@@ -348,8 +318,7 @@ def test_reply_persistence_failure_marks_question_failed(interview_env, monkeypa
     replies = [
         row
         for row in store.list_messages("session-1")
-        if row["role"] == "assistant"
-        and row["meta"].get("reply_to") == message_id
+        if row["role"] == "assistant" and row["meta"].get("reply_to") == message_id
     ]
 
     assert replies == []

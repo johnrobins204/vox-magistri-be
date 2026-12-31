@@ -98,10 +98,12 @@ class TurnInterviewService:
             if not isinstance(content, str):
                 continue
 
-            selected.append({
-                "role": row["role"],
-                "content": content,
-            })
+            selected.append(
+                {
+                    "role": row["role"],
+                    "content": content,
+                }
+            )
 
         return selected[-6:]
 
@@ -179,9 +181,7 @@ class TurnInterviewService:
 
         raw_encounter = self.store.get_encounter(session_id)
         encounter = (
-            EncounterState.model_validate(raw_encounter)
-            if raw_encounter is not None
-            else None
+            EncounterState.model_validate(raw_encounter) if raw_encounter is not None else None
         )
 
         raw_character = self.store.get_character(session_id)
@@ -204,11 +204,7 @@ class TurnInterviewService:
             draft=draft.model_dump(mode="json"),
             history=history,
             character=raw_character,
-            encounter=(
-                encounter.model_dump(mode="json")
-                if encounter is not None
-                else None
-            ),
+            encounter=(encounter.model_dump(mode="json") if encounter is not None else None),
             economy=self._economy_context(encounter, actor_id),
         )
 

@@ -724,7 +724,9 @@ def test_turn_workflow_never_exposes_or_mutates_foreign_session_draft(client):
     assert loaded.json()["draft"]["prompt"] == "Owned"
 
 
-def test_commit_rejects_empty_conversational_plan_without_calling_narrator(client, app, monkeypatch):
+def test_commit_rejects_empty_conversational_plan_without_calling_narrator(
+    client, app, monkeypatch
+):
     session_id = client.post("/api/v1/sessions", json={}, headers=AUTH).json()["session_id"]
     tool_service = app.state.services["tool"]
     original_invoke = tool_service.invoke

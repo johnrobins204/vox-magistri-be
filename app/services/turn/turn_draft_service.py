@@ -131,9 +131,7 @@ class TurnDraftService:
             normalized = TurnDraftPlan.model_validate(plan)
             normalized_plan = normalized
             if normalized.steps and validation.valid and self.preview_collaborator is not None:
-                action_plan = ActionEconomyPlan.model_validate(
-                    normalized.model_dump(mode="json")
-                )
+                action_plan = ActionEconomyPlan.model_validate(normalized.model_dump(mode="json"))
                 self.preview_collaborator.prepare_plan(session_id, action_plan)
         except (ActionEconomyError, ValidationError, ValueError) as exc:
             validation = TurnDraftValidation(
@@ -581,14 +579,16 @@ class TurnDraftService:
 
         steps = []
         for index, step in enumerate(resolved_steps, start=1):
-            steps.append({
-                "index": index,
-                "kind": step.kind,
-                "definition_id": step.definition_id,
-                "activation": dict(step.activation),
-                "resource_cost": dict(step.resource_cost),
-                "target_ids": list(step.target_ids),
-            })
+            steps.append(
+                {
+                    "index": index,
+                    "kind": step.kind,
+                    "definition_id": step.definition_id,
+                    "activation": dict(step.activation),
+                    "resource_cost": dict(step.resource_cost),
+                    "target_ids": list(step.target_ids),
+                }
+            )
 
         return {
             "actor_id": actor_id,

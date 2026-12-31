@@ -70,11 +70,7 @@ def build_turn_state_section(
     context = {
         "actor_id": plan.get("actor_id") if isinstance(plan, Mapping) else None,
         "draft_prompt": _bounded(draft.get("prompt"), 500),
-        "ordered_plan": (
-            plan.get("steps", [])
-            if isinstance(plan, Mapping)
-            else []
-        ),
+        "ordered_plan": (plan.get("steps", []) if isinstance(plan, Mapping) else []),
         "validation": validation,
         "remaining_economy": dict(economy or {}),
     }
@@ -137,8 +133,7 @@ def build_turn_interview_messages(
             "content": _bounded(item.get("content"), MAX_HISTORY_CHARS),
         }
         for item in history[-MAX_HISTORY_MESSAGES:]
-        if item.get("role") in {"user", "assistant"}
-        and isinstance(item.get("content"), str)
+        if item.get("role") in {"user", "assistant"} and isinstance(item.get("content"), str)
     ]
 
     return [

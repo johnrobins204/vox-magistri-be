@@ -315,9 +315,7 @@ def test_start_turn_is_conversational_first_even_with_planner_configured():
 
     class ForbiddenGuide:
         def plan(self, prompt):
-            raise AssertionError(
-                "Starting a turn must not invoke the JSON planner"
-            )
+            raise AssertionError("Starting a turn must not invoke the JSON planner")
 
     service = TurnDraftService(
         store=store,
