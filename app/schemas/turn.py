@@ -187,6 +187,7 @@ class TurnDraftPreviewResp(BaseModel):
     validation: TurnDraftValidation
     guidance: list[str] = Field(default_factory=list)
     samples: list[dict[str, Any]] = Field(default_factory=list)
+    mechanics: dict[str, Any] | None = None
 
 
 class TurnDraftOperationResp(BaseModel):
@@ -369,3 +370,37 @@ __all__ = [
     "TurnReceipt",
     "TurnCommitResultResp",
 ]
+
+
+class TurnInterviewRequest(BaseModel):
+    """One player question for an active turn draft."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    draft_id: str = Field(min_length=1, max_length=64)
+    revision: int = Field(ge=1)
+    request_id: str = Field(min_length=1, max_length=128)
+    message: str = Field(min_length=1, max_length=1000)
+
+
+class TurnInterviewResponse(BaseModel):
+    """One non-authoritative DM interview reply."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    draft_id: str
+    revision: int
+    message_id: str
+    reply_id: str
+    reply: str
+    authoritative: Literal[False] = False
+
+
+class TurnInterviewHistoryResponse(BaseModel):
+    """Ordered interview messages belonging to one draft revision."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    draft_id: str
+    revision: int
+    messages: list[dict[str, str]]

@@ -127,6 +127,10 @@ def ensure_commit_ready(live: TurnDraft, request: TurnDraftCommitReq) -> None:
         )
     if not live.validation.valid:
         raise TurnWorkflowError("Draft validation failed")
+    if not live.plan.steps:
+        raise TurnWorkflowError(
+            "Draft plan is empty; add at least one step before committing."
+        )
 
 
 def prepare_action_plan(

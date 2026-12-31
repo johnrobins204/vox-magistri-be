@@ -7,6 +7,7 @@ import type {
   TurnDraftValidation,
 } from "../../shared/lib/api";
 import type { Message } from "../../types";
+import type { useTurnInterview } from "./useTurnInterview";
 
 export type ComposerMode = "chat" | "turn";
 
@@ -23,6 +24,7 @@ export interface UseTurnsLogicParams {
 
 export interface DraftSyncController {
   turnDraftRef: MutableRefObject<TurnDraft | null>;
+  activeTurnDraft: TurnDraft | null;
   desiredPromptRef: MutableRefObject<string>;
   desiredPlanRef: MutableRefObject<TurnDraftPlan>;
   desiredVersionRef: MutableRefObject<number>;
@@ -38,6 +40,8 @@ export interface DraftSyncController {
 
 export interface TurnsController {
   composerMode: ComposerMode;
+  activeTurnDraft: TurnDraft | null;
+  interview: ReturnType<typeof useTurnInterview>;
   turnPlan: TurnDraftPlan;
   turnPreview: TurnDraftPreviewResponse | null;
   turnValidation: TurnDraftValidation | null;

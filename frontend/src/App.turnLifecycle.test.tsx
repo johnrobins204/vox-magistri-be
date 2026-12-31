@@ -23,6 +23,19 @@ vi.mock('./shared/lib/api', () => ({
   listMessages: vi.fn(async () => ({ messages: [] })),
   openSession: vi.fn(),
   updateMessage: vi.fn(),
+  getTurnInterviewHistory: vi.fn(async (_sessionId, draftId, revision) => ({
+    draft_id: draftId,
+    revision,
+    messages: [],
+  })),
+  submitTurnInterview: vi.fn(async (_sessionId, request) => ({
+    draft_id: request.draft_id,
+    revision: request.revision,
+    message_id: "question-1",
+    reply_id: "reply-1",
+    reply: "You can attempt that.",
+    authoritative: false,
+  })),
   startTurnDraft: vi.fn(async (_session, prompt = '', plan = { steps: [] }) => ({ status: 'started', draft: { draft_id: 'd1', session_id: 's1', revision: 1, lifecycle: 'active', prompt, plan, validation: { valid: true, errors: [], guidance: [] } } })),
   updateTurnDraft: vi.fn(async (_s, _d, r, prompt) => ({ status: 'updated', draft: { draft_id: 'd1', session_id: 's1', revision: r + 1, lifecycle: 'active', prompt, plan: { steps: [] }, validation: { valid: true, errors: [], guidance: [] } } })),
   previewTurnDraft: vi.fn(async () => ({ draft: { draft_id: 'd1', session_id: 's1', revision: 1, lifecycle: 'active', prompt: 'Server draft', plan: { steps: [] }, validation: { valid: true, errors: [], guidance: [] } }, validation: { valid: true, errors: [], guidance: [] }, guidance: [], samples: [] })),
@@ -175,7 +188,7 @@ describe('App turn lifecycle', () => {
     act(() => enter(textarea, 'I approach and attack'))
     await startTurnFromComposer(container)
 
-    expect(container.querySelectorAll('textarea')).toHaveLength(1)
+    expect(container.querySelectorAll('.composer textarea')).toHaveLength(1)
     expect(container.querySelectorAll('.plan-editor')).toHaveLength(1)
     expect(container.textContent).toContain('Movement — 20 feet')
     expect(container.textContent).toContain('Action — attack')
@@ -184,12 +197,12 @@ describe('App turn lifecycle', () => {
     act(() => enter(textarea, 'I approach and strike exactly'))
     await act(async () => undefined)
     textarea = container.querySelector<HTMLTextAreaElement>('textarea[aria-label="Prompt"]')!
-    const preview = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === 'Preview')!
+    const preview = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === 'Generate Preview')!
     await act(async () => preview.click())
     await act(async () => undefined)
     expect(textarea.value).toBe('I approach and strike exactly')
     expect(container.textContent).toContain('Step 2: choose an attack target')
-    expect(container.textContent).toContain('Disposable preview samples')
+    expect(container.textContent).toContain('Turn preview and validation')
   })
 
   it('starts turn explicitly and isolates active Enter dispatch', async () => {
@@ -320,6 +333,8 @@ describe('App turn lifecycle', () => {
 
   it('retains stale text for an explicit retry and preview failures', async () => {
     vi.mocked(updateTurnDraft).mockRejectedValueOnce(new Error('stale_revision: draft=d1 revision=1'))
+    // Discard queued preview responses from earlier lifecycle tests.
+    vi.mocked(previewTurnDraft).mockReset()
     vi.mocked(previewTurnDraft).mockRejectedValueOnce(new Error('preview unavailable'))
     await act(async () => { root.render(<App />) })
     await act(async () => undefined)
@@ -337,7 +352,7 @@ describe('App turn lifecycle', () => {
     expect(updateTurnDraft).toHaveBeenCalledTimes(2)
     expect(startTurnDraft).toHaveBeenCalledTimes(1)
 
-    const preview = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === 'Preview')!
+    const preview = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === 'Generate Preview')!
     await act(async () => preview.click())
     expect(textarea.value).toBe('keep this draft')
     expect(container.textContent).toContain('preview unavailable')

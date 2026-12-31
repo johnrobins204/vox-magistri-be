@@ -24,6 +24,7 @@ import {
   useSessionSync,
 } from "./features/session";
 import { useWorkspaceShell } from "./shared/shell/useWorkspaceShell";
+import { TurnInterviewPanel } from "./features/turns/components/TurnInterviewPanel";
 
 const SESSION_STORAGE_KEY = "vox.session_id";
 
@@ -174,6 +175,7 @@ function App() {
               saveError={turns.saveError}
               onRetrySave={turns.retryDraftSave}
             />
+            <TurnInterviewPanel interview={turns.interview} />
           </section>
         </section>
 

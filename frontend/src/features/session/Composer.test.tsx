@@ -27,7 +27,7 @@ describe('Composer lifecycle controls', () => {
     ))
     expect(container.querySelectorAll('textarea')).toHaveLength(1)
     expect(container.querySelector('[aria-label="Prompt"]')).not.toBeNull()
-    for (const name of ['Preview', 'Commit', 'Cancel', 'Restart']) {
+    for (const name of ['Generate Preview', 'Commit', 'Cancel', 'Restart']) {
       expect(Array.from(container.querySelectorAll('button')).some((b) => b.textContent?.trim() === name)).toBe(true)
     }
   })
@@ -98,6 +98,19 @@ describe('Composer lifecycle controls', () => {
         onDraftChange={() => {}}
         plan={plan}
         preview={{
+          draft: {
+            draft_id: 'draft-preview-test',
+            session_id: 'session-preview-test',
+            revision: 1,
+            lifecycle: 'active',
+            prompt: 'I approach and attack',
+            plan,
+            validation: {
+              valid: false,
+              errors: ['Step 2: Choose a valid bonus action'],
+              guidance: ['Attack and then end the turn.'],
+            },
+          },
           validation: { valid: false, errors: ['Step 2: Choose a valid bonus action'], guidance: ['Attack and then end the turn.'] },
           guidance: ['Attack and then end the turn.'],
           samples: [{ sample: 'disposable' }],
@@ -113,7 +126,7 @@ describe('Composer lifecycle controls', () => {
     expect(container.textContent).toContain('End turn')
     expect(container.textContent).toContain('Step 2: Choose a valid bonus action')
     expect(container.textContent).toContain('Attack and then end the turn.')
-    expect(container.textContent).toContain('Disposable preview samples')
+    expect(container.textContent).toContain('Turn preview and validation')
   })
 
   it('keeps turn controls disabled during an in-flight locked action', () => {
@@ -132,7 +145,7 @@ describe('Composer lifecycle controls', () => {
       />
     ))
 
-    for (const name of ['Preview', 'Commit', 'Cancel', 'Restart']) {
+    for (const name of ['Generate Preview', 'Commit', 'Cancel', 'Restart']) {
       const button = Array.from(container.querySelectorAll('button')).find(
         (entry) => entry.textContent === name,
       )

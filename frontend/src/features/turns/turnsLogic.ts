@@ -12,6 +12,7 @@ import {
   type TurnDraftValidation,
 } from "../../shared/lib/api";
 import { isDraftConflict, useDraftSync } from "./draftSync";
+import { useTurnInterview } from "./useTurnInterview";
 import type {
   ComposerMode,
   TurnsController,
@@ -70,6 +71,11 @@ export function useTurnsLogic({
     setTurnPlan,
     setTurnValidation,
     setErrorText,
+  });
+
+  const interview = useTurnInterview({
+    sessionId,
+    draft: sync.activeTurnDraft,
   });
 
   const runTurnAction = useCallback(
@@ -239,6 +245,7 @@ export function useTurnsLogic({
       sync.desiredPromptRef.current = value;
       setDraft(value);
       if (composerMode === "turn") {
+        setTurnPreview(null);
         scheduleActiveDraftSave();
         return;
       }
@@ -252,6 +259,7 @@ export function useTurnsLogic({
       sync.clientPlanEditedRef.current = true;
       sync.desiredPlanRef.current = next;
       setTurnPlan(next);
+      setTurnPreview(null);
       scheduleActiveDraftSave();
     },
     [scheduleActiveDraftSave, setTurnPlan, sync],
@@ -288,6 +296,8 @@ export function useTurnsLogic({
 
   return {
     composerMode,
+    activeTurnDraft: sync.activeTurnDraft,
+    interview,
     turnPlan,
     turnPreview,
     turnValidation,

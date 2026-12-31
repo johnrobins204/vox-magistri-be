@@ -1,6 +1,7 @@
 import type {
   TurnCommitResultResponse,
   TurnDraftPlan,
+  TurnDraftPreviewResponse,
 } from "../../shared/lib/api";
 import type {
   ManualWorldPinDraft,
@@ -72,7 +73,7 @@ export interface ComposerProps {
   inFlight?: boolean;
   commitLocked?: boolean;
   errorText?: string;
-  preview?: unknown;
+  preview?: TurnDraftPreviewResponse | null;
   plan?: TurnDraftPlan;
   onPlanChange?: (plan: TurnDraftPlan) => void;
   draftSaving?: boolean;

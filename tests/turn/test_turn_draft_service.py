@@ -2,14 +2,12 @@ import pytest
 
 from app.repos import SqliteSessionStore
 from app.schemas.action_economy import ActionEconomyPlan
-from app.schemas.turn import TurnDraftPlan
-from app.schemas.turn_plan import TurnPlanProposal
 from app.services.turn.turn_draft_service import (
     TurnDraftConflictError,
     TurnDraftService,
     TurnDraftServiceError,
 )
-from app.type_defs import TurnDraftLifecycleProtocol, TurnPlanGuideProtocol
+from app.type_defs import TurnDraftLifecycleProtocol
 from tests.fixtures.turn_helpers import attack_both_plan
 
 
@@ -62,7 +60,7 @@ def test_update_changes_editable_data_and_stale_revision_is_deterministic():
     assert exc.value.current_revision == 2
 
 
-def test_start_uses_one_planner_proposal_and_edited_plan_is_not_replanned():
+def test_start_creates_editable_plan_without_invoking_planner():
     store = SqliteSessionStore(":memory:")
     store.create_session("s1")
 
@@ -72,23 +70,15 @@ def test_start_uses_one_planner_proposal_and_edited_plan_is_not_replanned():
 
         def plan(self, prompt):
             self.calls += 1
-            return TurnPlanProposal(
-                explanation="Move to cover.",
-                plan=TurnDraftPlan.model_validate(
-                    {
-                        "actor_id": "hero",
-                        "steps": [{"kind": "move", "distance_feet": 15}],
-                    }
-                ),
-            )
+            raise AssertionError("Automatic planning is disabled")
 
     guide = Guide()
-    assert isinstance(guide, TurnPlanGuideProtocol)
     service = TurnDraftService(store=store, plan_guide=guide)
+
     first = service.start_turn("s1", "I move to cover")
 
-    assert guide.calls == 1
-    assert first.plan.steps[0].kind == "move"
+    assert guide.calls == 0
+    assert first.plan.steps == []
 
     edited = service.update_draft(
         "s1",
@@ -99,8 +89,10 @@ def test_start_uses_one_planner_proposal_and_edited_plan_is_not_replanned():
             "steps": [{"kind": "action", "action_id": "dash"}],
         },
     )
-    assert guide.calls == 1
+
+    assert guide.calls == 0
     assert edited.plan.steps[0].kind == "action"
+    assert edited.revision == first.revision + 1
 
 
 def test_missing_optional_plan_guide_is_explicit():
@@ -194,26 +186,26 @@ def test_preview_preflight_receives_shared_step_metadata_and_targets():
     assert context["actor_id"] == "hero"
 
 
-def test_planner_without_a_plan_saves_invalid_fallback_with_guidance():
+def test_unavailable_planner_does_not_block_conversational_draft():
     store = SqliteSessionStore(":memory:")
     store.create_session("s1")
 
     class NoPlanGuide:
         def plan(self, prompt):
-            return TurnPlanProposal(
-                explanation="The requested target is not in the current scene.",
-                plan=None,
-                retryable=True,
-            )
+            raise AssertionError("Planner must not run")
 
     service = TurnDraftService(store=store, plan_guide=NoPlanGuide())
+
     draft = service.start_turn("s1", "Attack the ogre")
 
-    assert draft.validation.valid is False
-    assert draft.validation.errors == ["Planner did not provide a valid plan."]
-    assert draft.validation.guidance == ["The requested target is not in the current scene."]
-    with pytest.raises(TurnDraftServiceError, match="Draft validation failed"):
+    assert draft.lifecycle == "active"
+    assert draft.plan.steps == []
+
+    with pytest.raises(TurnDraftServiceError, match="Draft plan is empty"):
         service.lock_commit("s1", draft.draft_id, draft.revision)
+
+    persisted = store.get_turn_draft("s1", draft.draft_id)
+    assert persisted["lifecycle"] == "active"
 
 
 def test_preview_is_copied_disposable_and_never_mutates(monkeypatch):
@@ -263,12 +255,24 @@ def test_cancel_and_restart_tombstone_and_fresh_draft():
 
 def test_commit_authorization_revalidates_without_terminalizing_draft():
     service = service_for_unit()
-    draft = service.start_turn("s1", "Commit me")
+
+    draft = service.start_turn(
+        "s1",
+        "Commit me",
+        plan={
+            "actor_id": "hero",
+            "steps": [{"kind": "move", "distance_feet": 15}],
+        },
+    )
+
     authorized = service.lock_commit("s1", draft.draft_id, draft.revision)
+
     assert authorized.lifecycle == "active"
+    assert authorized.plan.steps[0].kind == "move"
 
     with pytest.raises(TurnDraftConflictError) as stale:
         service.lock_commit("s1", draft.draft_id, draft.revision + 1)
+
     assert stale.value.code == "stale_revision"
 
 
@@ -303,3 +307,98 @@ def test_foreign_session_cannot_read_or_mutate_durable_draft(tmp_path):
         assert store.get_turn_draft("s1")["prompt"] == "Private"
     finally:
         store.close()
+
+
+def test_start_turn_is_conversational_first_even_with_planner_configured():
+    store = SqliteSessionStore(":memory:")
+    store.create_session("s1")
+
+    class ForbiddenGuide:
+        def plan(self, prompt):
+            raise AssertionError(
+                "Starting a turn must not invoke the JSON planner"
+            )
+
+    service = TurnDraftService(
+        store=store,
+        plan_guide=ForbiddenGuide(),
+    )
+
+    draft = service.start_turn(
+        "s1",
+        "I want to understand my options before acting.",
+    )
+
+    assert draft.lifecycle == "active"
+    assert draft.revision == 1
+    assert draft.prompt == "I want to understand my options before acting."
+    assert draft.plan.steps == []
+    assert draft.plan.actor_id == "player"
+
+    resumed = service.start_turn("s1", "Another question")
+
+    assert resumed.draft_id == draft.draft_id
+    assert resumed.revision == draft.revision
+
+
+def test_start_turn_preserves_explicit_player_plan():
+    store = SqliteSessionStore(":memory:")
+    store.create_session("s1")
+
+    class ForbiddenGuide:
+        def plan(self, prompt):
+            raise AssertionError("Explicit plans must not invoke the planner")
+
+    service = TurnDraftService(
+        store=store,
+        plan_guide=ForbiddenGuide(),
+    )
+
+    draft = service.start_turn(
+        "s1",
+        "I move toward cover.",
+        plan={
+            "actor_id": "hero",
+            "steps": [
+                {
+                    "kind": "move",
+                    "distance_feet": 15,
+                }
+            ],
+        },
+    )
+
+    assert draft.plan.actor_id == "hero"
+    assert len(draft.plan.steps) == 1
+    assert draft.plan.steps[0].kind == "move"
+    assert draft.plan.steps[0].distance_feet == 15
+
+
+def test_conversational_draft_cannot_commit_without_mechanical_steps():
+    store = SqliteSessionStore(":memory:")
+    store.create_session("s1")
+
+    service = TurnDraftService(store=store)
+
+    draft = service.start_turn(
+        "s1",
+        "I want to discuss my options.",
+    )
+
+    assert draft.lifecycle == "active"
+    assert draft.plan.steps == []
+
+    with pytest.raises(
+        TurnDraftServiceError,
+        match="Draft plan is empty",
+    ):
+        service.lock_commit(
+            "s1",
+            draft.draft_id,
+            draft.revision,
+        )
+
+    persisted = store.get_turn_draft("s1", draft.draft_id)
+
+    assert persisted["lifecycle"] == "active"
+    assert persisted["revision"] == 1

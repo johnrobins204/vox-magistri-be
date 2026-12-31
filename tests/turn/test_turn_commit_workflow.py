@@ -423,3 +423,53 @@ def test_commit_marks_copied_pending_effects_before_persisting_payload():
     assert prepared_tool_meta["committed_effect"] is not original_effect
     assert prepared_tool_meta["committed_effect"] is not prepared_outcome_meta["committed_effect"]
     assert returned_meta["committed_effect"] is not action_meta["committed_effect"]
+
+
+def test_commit_rejects_empty_conversational_plan_before_execution():
+    from unittest.mock import MagicMock
+
+    from app.schemas.turn import TurnDraftCommitReq
+    from app.services.turn.turn_workflow_commit import TurnWorkflowError
+    from app.services.turn.turn_workflow_service import TurnWorkflowService
+
+    store = MagicMock()
+
+    store.get_turn_draft.return_value = {
+        "draft_id": "d-1",
+        "session_id": "s-1",
+        "revision": 1,
+        "lifecycle": "active",
+        "prompt": "I want to discuss my options.",
+        "plan": {
+            "actor_id": "player",
+            "ruleset": "5.5e",
+            "steps": [],
+        },
+        "validation": {
+            "valid": True,
+            "errors": [],
+            "guidance": [],
+        },
+    }
+
+    store.get_committed_turn.return_value = None
+
+    tools = MagicMock()
+    economy = MagicMock()
+
+    service = TurnWorkflowService(
+        tools,
+        store,
+        action_economy=economy,
+    )
+
+    with pytest.raises(TurnWorkflowError, match="Draft plan is empty"):
+        service.commit_draft(
+            "s-1",
+            TurnDraftCommitReq(draft_id="d-1", revision=1),
+        )
+
+    economy.prepare_plan.assert_not_called()
+    economy.prepare_commit.assert_not_called()
+    tools.invoke.assert_not_called()
+    store.commit_turn.assert_not_called()

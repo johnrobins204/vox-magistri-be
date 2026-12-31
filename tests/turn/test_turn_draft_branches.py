@@ -41,16 +41,19 @@ def test_preview_wraps_preflight_errors(monkeypatch):
         _preview(monkeypatch, _step(tool="roll"), tools)
 
 
-def test_start_saves_malformed_planner_plan_as_invalid():
+def test_start_rejects_malformed_explicit_plan():
+    from pydantic import ValidationError
+
     store = MagicMock()
     store.get_turn_draft.return_value = None
-    store.start_turn_draft.side_effect = lambda session_id, data: data
-    store.list_messages.return_value = []
-    guide = MagicMock()
-    guide.plan.return_value = SimpleNamespace(
-        plan={"steps": [{"kind": "unknown"}]}, explanation="why"
-    )
-    draft = TurnDraftService(store, plan_guide=guide).start_turn("session-1", "go")
-    assert not draft.validation.valid
-    assert draft.validation.guidance == ["why"]
-    assert not draft.plan.steps
+
+    service = TurnDraftService(store)
+
+    with pytest.raises(ValidationError):
+        service.start_turn(
+            "session-1",
+            "go",
+            plan={"steps": [{"kind": "unknown"}]},
+        )
+
+    store.start_turn_draft.assert_not_called()

@@ -1,5 +1,4 @@
 from app.repos import SqliteSessionStore
-from app.schemas.turn_plan import TurnPlanProposal
 from app.services.turn.turn_draft_service import TurnDraftService
 from app.type_defs import MessageKind
 
@@ -56,24 +55,30 @@ def test_preview_records_disposable_guidance_and_samples_without_mutation():
     assert all(row["meta"].get("authoritative") is not True for row in interview)
 
 
-def test_planner_fallback_is_admin_and_does_not_create_a_second_draft():
+def test_conversational_start_guidance_is_admin_and_idempotent():
     store = SqliteSessionStore(":memory:")
     store.create_session("s1")
 
-    class RetryableGuide:
+    class ForbiddenGuide:
         def plan(self, prompt):
-            return TurnPlanProposal(
-                explanation="Planner unavailable; retry the intent.",
-                plan=None,
-                retryable=True,
-            )
+            raise AssertionError("Planner must not run")
 
-    service = TurnDraftService(store=store, plan_guide=RetryableGuide())
+    service = TurnDraftService(store=store, plan_guide=ForbiddenGuide())
+
     draft = service.start_turn("s1", "I try something")
     repeated = service.start_turn("s1", "I try something")
 
     assert repeated.draft_id == draft.draft_id
+    assert repeated.revision == draft.revision
+
     rows = store.list_messages("s1")
-    guidance = [row for row in rows if row["meta"].get("turn_interview") == "guidance"]
+
+    guidance = [
+        row
+        for row in rows
+        if row["meta"].get("turn_interview") == "guidance"
+    ]
+
     assert len(guidance) == 1
-    assert "Retry" in guidance[0]["content"] or "retry" in guidance[0]["content"]
+    assert guidance[0]["meta"]["authoritative"] is False
+    assert "Planner unavailable" not in guidance[0]["content"]
